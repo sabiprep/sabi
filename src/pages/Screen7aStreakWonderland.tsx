@@ -108,7 +108,7 @@ export function Screen7aStreakWonderland() {
               {!data.practicedToday && (
                 <button
                   type="button"
-                  onClick={() => navigate('/practice/setup?pace=blitz')}
+                  onClick={() => navigate('/practice/setup?pace=smart')}
                   className="px-4 py-3 rounded-[16px] bg-[#FFE824] hover:brightness-105 text-[#260559] font-extrabold text-[13.5px] uppercase tracking-wide inline-flex items-center justify-center gap-1.5 shrink-0 cursor-pointer"
                   style={{
                     fontFamily: "'Fredoka', 'Plus Jakarta Sans', sans-serif",

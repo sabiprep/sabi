@@ -39,13 +39,12 @@ export function Screen6SmartPracticeHubWonderland() {
   );
 
   const paceQuery = searchParams.get('pace');
-  const initialPace: PracticePace =
-    paceQuery === 'guided' || paceQuery === 'smart'
-      ? 'guided'
-      : paceQuery === 'blitz'
-      ? 'blitz'
-      : aiConfig.blueprint?.recommendedPace || 'blitz';
-  const [selectedPace, setSelectedPace] = useState<PracticePace>(initialPace);
+  const [selectedPace, setSelectedPace] = useState<PracticePace>('guided');
+  const [blitzComingSoonNotice, setBlitzComingSoonNotice] = useState<string | null>(
+    paceQuery === 'blitz'
+      ? 'Blitz Mode is Coming Soon! We are redesigning Blitz into a brand-new experience distinct from Smart Practice. Smart Practice is selected for you below.'
+      : null
+  );
 
   const initialFocus = searchParams.get('focus') || data.recommendedSubject;
   const matchedInitialSubject =
@@ -61,10 +60,11 @@ export function Screen6SmartPracticeHubWonderland() {
 
   useEffect(() => {
     const paceParam = searchParams.get('pace');
-    if (paceParam === 'guided' || paceParam === 'smart') {
+    if (paceParam === 'blitz') {
       setSelectedPace('guided');
-    } else if (paceParam === 'blitz') {
-      setSelectedPace('blitz');
+      setBlitzComingSoonNotice(
+        'Blitz Mode is Coming Soon! We are redesigning Blitz into a brand-new experience distinct from Smart Practice. Smart Practice is selected for you below.'
+      );
     }
   }, [searchParams]);
 
@@ -83,7 +83,18 @@ export function Screen6SmartPracticeHubWonderland() {
     } catch {
       // ignore
     }
-    setSelectedPace(pace);
+    if (pace === 'blitz') {
+      const msg =
+        'Blitz Mode is Coming Soon! We are redefining Blitz with a brand-new logic and experience far distinct from Smart Practice.';
+      setBlitzComingSoonNotice(msg);
+      setSelectedPace('guided');
+      window.setTimeout(() => {
+        setBlitzComingSoonNotice((prev) => (prev === msg ? null : prev));
+      }, 4500);
+      return;
+    }
+    setBlitzComingSoonNotice(null);
+    setSelectedPace('guided');
   };
 
   const handleSelectSubject = (canonicalName: string) => {
@@ -101,9 +112,8 @@ export function Screen6SmartPracticeHubWonderland() {
     } catch {
       // ignore
     }
-    const paceParam = selectedPace === 'blitz' ? 'blitz' : 'smart';
     navigate(
-      `/practice/setup?pace=${paceParam}&focus=${encodeURIComponent(
+      `/practice/setup?pace=smart&focus=${encodeURIComponent(
         activeFocusSubject.canonicalName
       )}`
     );
@@ -233,47 +243,48 @@ export function Screen6SmartPracticeHubWonderland() {
               </div>
             </button>
 
-            {/* OPTION B: BLITZ (With floating MOST LOVED pill badge) */}
+            {/* OPTION B: BLITZ (Disabled - Coming Soon) */}
             <button
               type="button"
               onClick={() => handleSelectPace('blitz')}
-              aria-pressed={selectedPace === 'blitz'}
-              className={`relative w-full text-left rounded-[22px] bg-white px-4 py-4 sm:px-6 sm:py-5 flex items-start gap-3.5 transition-all duration-150 active:translate-y-[1px] cursor-pointer ${
-                selectedPace === 'blitz'
-                  ? 'border-[2.5px] border-[#6C19E5]'
-                  : 'border-[2.5px] border-transparent hover:border-[#D8C5FA]'
-              }`}
+              aria-disabled="true"
+              className="relative w-full text-left rounded-[22px] bg-white/85 px-4 py-4 sm:px-6 sm:py-5 flex items-start gap-3.5 transition-all duration-150 active:translate-y-[1px] cursor-pointer border-[2.5px] border-transparent hover:border-[#D8C5FA]"
               style={{ boxShadow: '0 4px 0 #E2C700' }}
             >
-              <span className="absolute -top-3 right-4 px-3 py-1 rounded-full bg-[#FF7A00] text-white text-[10.5px] font-extrabold uppercase tracking-[0.05em] shadow-xs whitespace-nowrap">
-                MOST LOVED
+              <span className="absolute -top-3 right-4 px-3 py-1 rounded-full bg-[#2A085E] text-[#FFE824] text-[10.5px] font-extrabold uppercase tracking-[0.05em] shadow-xs whitespace-nowrap">
+                COMING SOON
               </span>
 
-              <div className="w-[52px] h-[52px] rounded-[16px] bg-[#FFE824] text-[#6C19E5] flex items-center justify-center shrink-0 mt-0.5">
-                <Zap size={25} className="text-[#6C19E5] fill-[#6C19E5]" />
+              <div className="w-[52px] h-[52px] rounded-[16px] bg-[#FFE824]/80 text-[#6C19E5] flex items-center justify-center shrink-0 mt-0.5">
+                <Zap size={25} className="text-[#6C19E5] fill-[#6C19E5] opacity-75" />
               </div>
 
               <div className="flex-1 min-w-0 pr-1">
-                <div className="text-[18.5px] sm:text-[20px] font-extrabold text-[#260559] leading-tight">
-                  Blitz
+                <div className="flex items-center gap-2">
+                  <span className="text-[18.5px] sm:text-[20px] font-extrabold text-[#260559] leading-tight">
+                    Blitz
+                  </span>
+                  <span className="px-2 py-0.5 rounded-full bg-[#F3EEFD] text-[#6C19E5] text-[10.5px] font-extrabold uppercase">
+                    Redesigning
+                  </span>
                 </div>
                 <p className="mt-1.5 text-[13.5px] sm:text-[14.5px] font-medium text-[#4F3B73] leading-[1.45]">
-                  Rapid-fire feed. No setup, no timer. Swipe up for the next one, stop whenever
-                  you like.
+                  Being upgraded with a brand-new logic and high-speed experience far distinct from
+                  Smart Practice.
                 </p>
-              </div>
-
-              <div
-                className={`w-[30px] h-[30px] rounded-full flex items-center justify-center shrink-0 mt-1 transition-colors ${
-                  selectedPace === 'blitz'
-                    ? 'bg-[#6C19E5] text-white'
-                    : 'border-[2.5px] border-[#6C19E5] bg-transparent'
-                }`}
-              >
-                {selectedPace === 'blitz' && <Check size={17} strokeWidth={3} />}
               </div>
             </button>
           </div>
+
+          {blitzComingSoonNotice && (
+            <div
+              role="status"
+              className="mt-3.5 rounded-[18px] bg-[#2A085E] text-[#FFE824] px-4 py-3 text-[13px] sm:text-[13.5px] font-bold flex items-center justify-between gap-3"
+              style={{ boxShadow: '0 3.5px 0 #170338' }}
+            >
+              <span>{blitzComingSoonNotice}</span>
+            </div>
+          )}
         </section>
 
         {/* 5. SUBJECT MIX CHIPS ROW */}

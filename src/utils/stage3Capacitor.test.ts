@@ -28,7 +28,7 @@ describe('Stage 3 — Capacitor Android Deep Links & Release Sync', () => {
     expect(resolveDeepLinkRoute('')).toBeNull();
   });
 
-  it('keeps package.json, android/app/build.gradle, and AndroidManifest.xml aligned to v2.3.0 (code 5)', () => {
+  it('keeps package.json, android/app/build.gradle, and AndroidManifest.xml aligned to v2.4.0 (code 6)', () => {
     const rootDir = process.cwd();
     const pkg = JSON.parse(fs.readFileSync(path.join(rootDir, 'package.json'), 'utf8'));
     const gradle = fs.readFileSync(path.join(rootDir, 'android/app/build.gradle'), 'utf8');
@@ -49,9 +49,9 @@ describe('Stage 3 — Capacitor Android Deep Links & Release Sync', () => {
       'utf8'
     );
 
-    expect(pkg.version).toBe('2.3.0');
-    expect(gradle).toContain('versionCode 5');
-    expect(gradle).toContain('versionName "2.3.0"');
+    expect(pkg.version).toBe('2.4.0');
+    expect(gradle).toContain('versionCode 6');
+    expect(gradle).toContain('versionName "2.4.0"');
     expect(capConfig.server?.allowNavigation).toBeUndefined();
     expect(filePathsXml).toContain('<cache-path');
     expect(filePathsXml).toContain('<external-cache-path');

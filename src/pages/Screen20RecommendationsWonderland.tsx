@@ -45,12 +45,12 @@ export function Screen20RecommendationsWonderland() {
       },
       {
         id: 'block-2',
-        tag: 'PRIORITY #2 · BLITZ RETENTION',
+        tag: 'PRIORITY #2 · SMART RETENTION',
         title: `${second.displayLabel}: ${getTopicsForSubject(second.canonicalName)[1] || getTopicsForSubject(second.canonicalName)[0]}`,
-        evidence: `Mastery ${second.percent}% — rapid-fire recall locks in speed and accuracy`,
+        evidence: `Mastery ${second.percent}% — targeted recall locks in speed and accuracy`,
         minutes: 8,
-        path: `/practice/session?pace=blitz&focus=${encodeURIComponent(second.canonicalName)}`,
-        cta: 'Start Blitz',
+        path: `/practice/session?pace=smart&focus=${encodeURIComponent(second.canonicalName)}`,
+        cta: 'Start Smart Practice',
       },
       {
         id: 'block-3',
@@ -58,7 +58,7 @@ export function Screen20RecommendationsWonderland() {
         title: `${strongest.displayLabel}: Mixed Syllabus Warmup`,
         evidence: `Strongest subject (${strongest.percent}%) — 5 quick questions keep it fresh`,
         minutes: 5,
-        path: `/practice/session?pace=blitz&focus=${encodeURIComponent(strongest.canonicalName)}`,
+        path: `/practice/session?pace=smart&focus=${encodeURIComponent(strongest.canonicalName)}`,
         cta: 'Quick Warmup',
       },
     ];

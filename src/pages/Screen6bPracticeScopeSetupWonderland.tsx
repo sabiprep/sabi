@@ -31,9 +31,27 @@ export function Screen6bPracticeScopeSetupWonderland() {
   const data = useMemo(() => getWonderlandDashboardState(), []);
 
   const rawPace = searchParams.get('pace');
-  const [pace, setPace] = useState<'smart' | 'blitz'>(
-    rawPace === 'blitz' ? 'blitz' : 'smart'
+  const [pace, setPace] = useState<'smart' | 'blitz'>('smart');
+  const [blitzNotice, setBlitzNotice] = useState<string | null>(
+    rawPace === 'blitz'
+      ? 'Blitz Mode is Coming Soon! We are redefining Blitz with a brand-new logic and experience. Smart Practice is active below.'
+      : null
   );
+
+  const handleBlitzSoonTap = () => {
+    try {
+      sound.playTap();
+    } catch {
+      // ignore
+    }
+    const msg =
+      'Blitz Mode is Coming Soon! We are redefining Blitz with a brand-new logic and experience far distinct from Smart Practice.';
+    setBlitzNotice(msg);
+    setPace('smart');
+    window.setTimeout(() => {
+      setBlitzNotice((prev) => (prev === msg ? null : prev));
+    }, 4500);
+  };
 
   const rawScope = searchParams.get('scope');
   const [scope, setScope] = useState<PracticeScope>(() =>
@@ -132,15 +150,12 @@ export function Screen6bPracticeScopeSetupWonderland() {
             </button>
             <button
               type="button"
-              onClick={() => setPace('blitz')}
-              className={`px-3.5 py-1.5 rounded-full text-[12.5px] sm:text-[13px] font-extrabold inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
-                pace === 'blitz'
-                  ? 'bg-[#FFE824] text-[#260559]'
-                  : 'text-[#DCD0F5] hover:text-white'
-              }`}
+              onClick={handleBlitzSoonTap}
+              aria-disabled="true"
+              className="px-3.5 py-1.5 rounded-full text-[12px] sm:text-[12.5px] font-extrabold inline-flex items-center gap-1.5 transition-colors cursor-pointer text-[#DCD0F5] hover:text-white opacity-85"
             >
-              <Zap size={14} className={pace === 'blitz' ? 'fill-[#6C19E5] text-[#6C19E5]' : ''} />
-              <span>Blitz</span>
+              <Zap size={13} />
+              <span>Blitz · Soon</span>
             </button>
           </div>
 
@@ -158,6 +173,16 @@ export function Screen6bPracticeScopeSetupWonderland() {
             <SabiMenuTriggerButton />
           </div>
         </header>
+
+        {blitzNotice && (
+          <div
+            role="status"
+            className="mb-4 rounded-[18px] bg-[#2A085E] text-[#FFE824] px-4 py-3 text-[13px] font-bold"
+            style={{ boxShadow: '0 3.5px 0 #170338' }}
+          >
+            {blitzNotice}
+          </div>
+        )}
 
         {/* 2. HERO TITLE */}
         <section className="mb-4 sm:mb-5">

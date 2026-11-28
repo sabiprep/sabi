@@ -61,9 +61,8 @@ export function Screen8SmartPracticeFeedWonderland() {
   const [searchParams] = useSearchParams();
   const student = useMemo(() => getWonderlandDashboardState(), []);
 
-  const rawPace = searchParams.get('pace');
-  const pace: SmartPracticePace =
-    rawPace === 'guided' || rawPace === 'smart' ? 'guided' : 'blitz';
+  // Blitz mode is temporarily disabled while being redesigned; all sessions run as Smart Practice ('guided')
+  const pace: SmartPracticePace = 'guided' as SmartPracticePace;
   const scope: PracticeScope =
     searchParams.get('scope') === 'single' ? 'single' : 'merged';
   const deckMode: PracticeDeckMode =

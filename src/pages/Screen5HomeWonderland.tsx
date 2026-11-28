@@ -12,7 +12,6 @@ import {
 import { useNavigate } from 'react-router-dom';
 import { SabiAppChrome, SabiMenuTriggerButton } from '../components/common/SabiAppChrome';
 import { getWonderlandDashboardState } from '../utils/wonderlandStudentState';
-import { loadPracticeAiConfig } from '../utils/sabiAiPracticeConfig';
 import { sound } from '../utils/soundEffects';
 
 /**
@@ -181,11 +180,23 @@ export function Screen5HomeWonderland() {
     navigate(path);
   };
 
-  const aiConfig = useMemo(
-    () => loadPracticeAiConfig(data.subjects.map(s => s.canonicalName)),
-    [data.subjects]
-  );
-  const recommendedPace = aiConfig.blueprint?.recommendedPace === 'blitz' ? 'blitz' : 'smart';
+  const [blitzNotice, setBlitzNotice] = useState<string | null>(null);
+
+  const handleBlitzComingSoon = () => {
+    try {
+      sound.playTap();
+    } catch {
+      // ignore audio error
+    }
+    const msg =
+      'Blitz Mode Coming Soon! We are redefining Blitz with a brand-new logic and experience far distinct from Smart Practice. Tap Smart Practice to drill now!';
+    setBlitzNotice(msg);
+    window.setTimeout(() => {
+      setBlitzNotice((prev) => (prev === msg ? null : prev));
+    }, 4500);
+  };
+
+  const recommendedPace = 'smart';
   const focusCanonical =
     data.recommendedSubjectCanonical ||
     data.subjects.find(s => s.displayLabel === data.recommendedSubject)?.canonicalName ||
@@ -379,7 +390,7 @@ export function Screen5HomeWonderland() {
 
                 <button
                   type="button"
-                  onClick={() => goTo('/practice/setup?pace=blitz')}
+                  onClick={() => goTo('/practice/setup?pace=smart')}
                   className="px-3.5 sm:px-4 py-2.5 rounded-[14px] bg-[#FFE824] hover:brightness-105 text-[#260559] font-extrabold text-[12.5px] sm:text-[13px] uppercase tracking-wide shrink-0 inline-flex items-center gap-1 transition-transform active:translate-y-[1px] cursor-pointer whitespace-nowrap"
                   style={{
                     fontFamily: "'Fredoka', 'Plus Jakarta Sans', sans-serif",
@@ -551,24 +562,37 @@ export function Screen5HomeWonderland() {
                   </div>
                 </button>
 
-                {/* Blitz Mode Card */}
+                {/* Blitz Mode Card (Disabled - Coming Soon) */}
                 <button
                   type="button"
-                  onClick={() => goTo('/practice/setup?pace=blitz')}
-                  className="rounded-[18px] bg-[#FFEB2B] px-3.5 sm:px-4 py-3.5 sm:py-4 text-left flex items-center gap-2.5 sm:gap-3 transition-transform duration-100 active:translate-y-[1.5px] hover:brightness-105 cursor-pointer min-h-[74px]"
+                  onClick={handleBlitzComingSoon}
+                  aria-disabled="true"
+                  className="relative rounded-[18px] bg-[#FFEB2B]/85 px-3.5 sm:px-4 py-3.5 sm:py-4 text-left flex items-center gap-2.5 sm:gap-3 transition-transform duration-100 active:translate-y-[1px] cursor-pointer min-h-[74px]"
                   style={{ boxShadow: '0 4px 0 #D6B500' }}
                 >
-                  <Zap size={24} className="text-[#6C19E5] fill-[#6C19E5] shrink-0" />
+                  <span className="absolute -top-2.5 right-2.5 px-2 py-0.5 rounded-full bg-[#2A085E] text-[#FFE824] text-[9.5px] font-extrabold uppercase tracking-wider shadow-xs">
+                    COMING SOON
+                  </span>
+                  <Zap size={24} className="text-[#6C19E5] fill-[#6C19E5] shrink-0 opacity-75" />
                   <div className="min-w-0">
                     <div className="text-[16px] sm:text-[17px] font-extrabold text-[#260559] leading-tight truncate">
                       Blitz
                     </div>
-                    <div className="text-[12px] sm:text-[12.5px] font-semibold text-[#4B3612] leading-tight mt-0.5 truncate">
-                      Rapid-fire feed
+                    <div className="text-[11.5px] sm:text-[12px] font-bold text-[#4B3612] leading-tight mt-0.5 truncate">
+                      Feature coming soon
                     </div>
                   </div>
                 </button>
               </div>
+
+              {blitzNotice && (
+                <div
+                  role="status"
+                  className="relative z-10 mt-3 rounded-[16px] bg-[#2A085E] border border-[#FFE824]/50 px-3.5 py-2.5 text-[12.5px] font-bold text-[#FFE824] leading-snug"
+                >
+                  {blitzNotice}
+                </div>
+              )}
             </section>
 
             {/* 7. SECONDARY MODES: CBT SIMULATOR & CUSTOM */}

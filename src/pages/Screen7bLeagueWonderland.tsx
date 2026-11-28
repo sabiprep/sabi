@@ -180,7 +180,7 @@ export function Screen7bLeagueWonderland() {
 
             <button
               type="button"
-              onClick={() => navigate('/practice/setup?pace=blitz')}
+              onClick={() => navigate('/practice/setup?pace=smart')}
               className="px-5 py-3 rounded-[16px] bg-[#FFE824] hover:brightness-105 text-[#260559] font-extrabold text-[14px] uppercase tracking-wide inline-flex items-center justify-center gap-1.5 shrink-0 cursor-pointer"
               style={{
                 fontFamily: "'Fredoka', 'Plus Jakarta Sans', sans-serif",
@@ -447,7 +447,7 @@ export function Screen7bLeagueWonderland() {
                   </div>
                   <button
                     type="button"
-                    onClick={() => navigate('/practice/setup?pace=blitz')}
+                    onClick={() => navigate('/practice/setup?pace=smart')}
                     className="mt-2.5 w-full py-2.5 rounded-[12px] bg-[#FFE824] hover:brightness-105 text-[#260559] font-extrabold text-[13px] inline-flex items-center justify-center gap-1.5 cursor-pointer"
                   >
                     <span>Earn XP Now</span>

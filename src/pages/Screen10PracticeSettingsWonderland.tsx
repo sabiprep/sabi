@@ -283,7 +283,7 @@ export function Screen10PracticeSettingsWonderland() {
                   type="button"
                   onClick={() =>
                     navigate(
-                      `/practice/session?pace=${config.blueprint?.recommendedPace === 'blitz' ? 'blitz' : 'smart'}&focus=${encodeURIComponent(
+                      `/practice/session?pace=smart&focus=${encodeURIComponent(
                         config.blueprint?.recommendedSubjectCanonical || config.focusSubjectCanonical
                       )}`
                     )
