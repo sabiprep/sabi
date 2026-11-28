@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { Capacitor } from '@capacitor/core';
 import {
   Check,
   Copy,
@@ -165,6 +166,26 @@ export function QuestionShareSheet({
     }
   };
 
+  const handleWhatsAppShare = async () => {
+    const isNative =
+      typeof Capacitor !== 'undefined' &&
+      typeof Capacitor.isNativePlatform === 'function' &&
+      Capacitor.isNativePlatform();
+
+    // On Capacitor Android APK, always invoke the native Android OS Share Sheet outside
+    // the app with the rendered PNG snapshot image + clean link (never open a wa.me webpage
+    // inside the app's WebView).
+    if (isNative) {
+      await handleNativeShare();
+      return;
+    }
+
+    // On Web, open WhatsApp externally in a new tab/app
+    if (typeof window !== 'undefined') {
+      window.open(shareBundle.whatsappUrl, '_blank', 'noopener,noreferrer');
+    }
+  };
+
   const canonicalId = normalizeCanonicalQuestionId(question.id) || question.id;
   const questionDirectPath = `/q/${encodeURIComponent(canonicalId)}`;
 
@@ -328,16 +349,16 @@ export function QuestionShareSheet({
                 <span>{busyAction === 'download' ? 'Saving...' : 'Save PNG Image'}</span>
               </button>
 
-              <a
-                href={shareBundle.whatsappUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="py-3 px-3 rounded-[16px] bg-[#059669] hover:brightness-105 text-white font-extrabold text-[13px] inline-flex items-center justify-center gap-1.5"
+              <button
+                type="button"
+                disabled={busyAction !== null}
+                onClick={() => void handleWhatsAppShare()}
+                className="py-3 px-3 rounded-[16px] bg-[#059669] hover:brightness-105 disabled:opacity-60 text-white font-extrabold text-[13px] inline-flex items-center justify-center gap-1.5 cursor-pointer"
                 style={{ boxShadow: '0 3.5px 0 #047857' }}
               >
                 <MessageCircle size={15} />
                 <span>WhatsApp</span>
-              </a>
+              </button>
             </div>
           </div>
         </div>

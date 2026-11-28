@@ -827,18 +827,19 @@ function triggerWebBlobDownload(blob: Blob, filename: string): boolean {
 export async function saveSnapshotImageToDevice(
   rendered: RenderedSnapshotImage
 ): Promise<{ ok: boolean; message: string }> {
-  // 1. Native Android / iOS via Capacitor Filesystem
+  // 1. Native Android / iOS via Capacitor Filesystem + Native OS Share Sheet
   if (typeof window !== 'undefined' && Capacitor.isNativePlatform()) {
+    const safeFilename =
+      rendered.filename.replace(/[^a-zA-Z0-9._-]/g, '-').replace(/\.png$/i, '') + '.png';
     try {
       const cached = await Filesystem.writeFile({
-        path: rendered.filename,
+        path: safeFilename,
         data: rendered.base64Data,
         directory: Directory.Cache,
-        recursive: true,
       });
       // Also attempt saving a copy into Documents/SABI-Snapshots when allowed by Android OS
       await Filesystem.writeFile({
-        path: `SABI-Snapshots/${rendered.filename}`,
+        path: `SABI-Snapshots/${safeFilename}`,
         data: rendered.base64Data,
         directory: Directory.Documents,
         recursive: true,
@@ -858,7 +859,7 @@ export async function saveSnapshotImageToDevice(
       if (msg.includes('cancel') || err?.name === 'AbortError') {
         return {
           ok: true,
-          message: `Snapshot saved to Documents/SABI-Snapshots/${rendered.filename}`,
+          message: `Snapshot saved to Documents/SABI-Snapshots/${safeFilename}`,
         };
       }
       return {
@@ -885,8 +886,8 @@ export async function saveSnapshotImageToDevice(
 
 /**
  * Shares a rendered PNG Snapshot + clean standalone `/q/:id` link natively on Android APK
- * (via Capacitor Filesystem + Capacitor Share) or Web (via Web Share API -> reliable
- * Clipboard + PNG download fallback so desktop users always get both image and clean link).
+ * (via Capacitor Filesystem + Capacitor Share external OS chooser) or Web (via Web Share API ->
+ * reliable Clipboard + PNG download fallback so desktop users always get both image and clean link).
  */
 export async function shareSnapshotNativeOrWeb(params: {
   rendered: RenderedSnapshotImage | null;
@@ -901,18 +902,22 @@ export async function shareSnapshotNativeOrWeb(params: {
   );
   const finalUrl = url.includes('/q/') ? cleanUrl : url;
 
-  // 1. Native Android / iOS Capacitor Share with real PNG attachment + clean standalone URL
+  // 1. Native Android / iOS Capacitor Share with real PNG attachment + clean standalone URL.
+  //    Always opens the external Android OS Share Sheet (WhatsApp, Telegram, X, Messages, etc.)
+  //    and never navigates the internal WebView.
   if (typeof window !== 'undefined' && Capacitor.isNativePlatform()) {
     try {
       if (rendered?.base64Data) {
+        const safeFilename =
+          rendered.filename.replace(/[^a-zA-Z0-9._-]/g, '-').replace(/\.png$/i, '') + '.png';
         const written = await Filesystem.writeFile({
-          path: rendered.filename,
+          path: safeFilename,
           data: rendered.base64Data,
           directory: Directory.Cache,
-          recursive: true,
         });
-        // Note: On Android Capacitor SharePlugin, when `files` is provided, `text` supplies
-        // EXTRA_TEXT. Passing `text: finalUrl` attaches the PNG image + ONLY the clean URL.
+        // On Android Capacitor SharePlugin, when `files` is provided, `text` supplies
+        // Intent.EXTRA_TEXT (the image caption in WhatsApp/Telegram) and `files` supplies
+        // Intent.EXTRA_STREAM (`image/png`).
         await Share.share({
           title,
           text: finalUrl,
@@ -924,7 +929,7 @@ export async function shareSnapshotNativeOrWeb(params: {
 
       await Share.share({
         title,
-        url: finalUrl,
+        text: finalUrl,
         dialogTitle: 'Share SABI Question',
       });
       return { ok: true, message: 'Shared clean question link!' };
@@ -933,11 +938,15 @@ export async function shareSnapshotNativeOrWeb(params: {
       if (msg.includes('cancel') || err?.name === 'AbortError') {
         return { ok: false, cancelled: true, message: '' };
       }
-      // Fallback to clean URL-only native share if file attachment was rejected by target app
+      // Fallback to clean URL-only native Android share sheet if file attachment was rejected
       try {
-        await Share.share({ title, url: finalUrl, dialogTitle: 'Share SABI Question' });
+        await Share.share({ title, text: finalUrl, dialogTitle: 'Share SABI Question' });
         return { ok: true, message: 'Shared clean question link!' };
-      } catch {
+      } catch (fallbackErr: any) {
+        const fbMsg = String(fallbackErr?.message || '').toLowerCase();
+        if (fbMsg.includes('cancel') || fallbackErr?.name === 'AbortError') {
+          return { ok: false, cancelled: true, message: '' };
+        }
         const copied = await copyTextReliably(finalUrl);
         return {
           ok: copied,

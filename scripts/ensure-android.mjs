@@ -146,6 +146,21 @@ function ensureAndroidPlatform() {
     fs.writeFileSync(stylesPath, cleanStyles, 'utf8');
   }
 
+  // 2b. Patch file_paths.xml so @capacitor/share FileProvider resolves cache & files URIs on all Android OEMs
+  const filePathsXmlPath = path.join(androidDir, 'app', 'src', 'main', 'res', 'xml', 'file_paths.xml');
+  if (fs.existsSync(filePathsXmlPath)) {
+    const filePathsXml = `<?xml version="1.0" encoding="utf-8"?>
+<paths xmlns:android="http://schemas.android.com/apk/res/android">
+    <external-path name="my_images" path="." />
+    <cache-path name="my_cache_images" path="." />
+    <external-cache-path name="my_external_cache_images" path="." />
+    <files-path name="my_files" path="." />
+    <external-files-path name="my_external_files" path="." />
+</paths>
+`;
+    fs.writeFileSync(filePathsXmlPath, filePathsXml, 'utf8');
+  }
+
   // 3. Remove any stale synced web assets so cap sync always writes a 100% fresh bundle
   const androidPublicDir = path.join(androidDir, 'app', 'src', 'main', 'assets', 'public');
   if (fs.existsSync(androidPublicDir)) {

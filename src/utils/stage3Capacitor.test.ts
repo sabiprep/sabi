@@ -41,9 +41,22 @@ describe('Stage 3 — Capacitor Android Deep Links & Release Sync', () => {
       'utf8'
     );
 
+    const capConfig = JSON.parse(
+      fs.readFileSync(path.join(rootDir, 'capacitor.config.json'), 'utf8')
+    );
+    const filePathsXml = fs.readFileSync(
+      path.join(rootDir, 'android/app/src/main/res/xml/file_paths.xml'),
+      'utf8'
+    );
+
     expect(pkg.version).toBe('2.3.0');
     expect(gradle).toContain('versionCode 5');
     expect(gradle).toContain('versionName "2.3.0"');
+    expect(capConfig.server?.allowNavigation).toBeUndefined();
+    expect(filePathsXml).toContain('<cache-path');
+    expect(filePathsXml).toContain('<external-cache-path');
+    expect(filePathsXml).toContain('<files-path');
+    expect(filePathsXml).toContain('<external-files-path');
     expect(manifest).toContain('android:scheme="sabi" android:host="auth"');
     expect(manifest).toContain('android:scheme="sabi" android:host="q"');
     expect(manifest).toContain('android:scheme="sabi" android:host="assistant"');
