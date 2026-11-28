@@ -2,25 +2,18 @@ import { Capacitor } from '@capacitor/core';
 import { App as CapApp } from '@capacitor/app';
 import { StatusBar, Style } from '@capacitor/status-bar';
 import { SplashScreen } from '@capacitor/splash-screen';
+import { getApiBaseUrl, isPlaceholderOrInvalidApiBase } from './apiClient';
 
 /**
  * Remote API base URL for the compiled Android APK, which cannot use a relative
  * `/api/*` path (its WebView origin is `https://localhost`).
- *
- * Phase 0 fix: the old fallback was an AI Studio preview proxy
- * (`https://ais-pre-….run.app`) that answers `/api/*` with an HTML redirect to
- * `/__cookie_check.html`. Every APK built without an explicit VITE_API_BASE_URL
- * therefore could not register or sign in. There is no safe default here: the
- * value must be supplied at build time (see .github/workflows/build-android-apk.yml,
- * which now refuses to build an APK without it).
+ * Automatically rejects doc placeholders like `https://sabi-api-your-project.europe-west1.run.app`
+ * and falls back to `https://sabi-tan.vercel.app`.
  */
-const DEFAULT_NATIVE_API_BASE = (
-  import.meta.env.VITE_API_BASE_URL ||
-  import.meta.env.VITE_PUBLIC_WEB_URL ||
-  'https://sabi-tan.vercel.app'
-)
-  .trim()
-  .replace(/\/+$/, '');
+const RAW_NATIVE_API_BASE = (import.meta.env.VITE_API_BASE_URL || '').trim().replace(/\/+$/, '');
+const DEFAULT_NATIVE_API_BASE = !isPlaceholderOrInvalidApiBase(RAW_NATIVE_API_BASE)
+  ? RAW_NATIVE_API_BASE
+  : getApiBaseUrl() || 'https://sabi-tan.vercel.app';
 
 let bridgeInitialized = false;
 

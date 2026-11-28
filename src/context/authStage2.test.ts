@@ -173,4 +173,29 @@ describe('Stage 2 — Client Auth Hydration, Route Guards & Device Cache Isolati
     expect(oauthErr.error).toBe('access_denied');
     expect(oauthErr.errorDescription).toBe('User cancelled sign in');
   });
+
+  it('rejects documentation placeholder URLs and keys so local Android APK builds never hit your-project-id.supabase.co', async () => {
+    const { isPlaceholderSupabaseUrl, isPlaceholderSupabaseKey } = await import('../lib/supabase');
+    const { isPlaceholderOrInvalidApiBase } = await import('../utils/apiClient');
+
+    expect(isPlaceholderSupabaseUrl('https://your-project-id.supabase.co')).toBe(true);
+    expect(isPlaceholderSupabaseUrl('https://unconfigured.invalid')).toBe(true);
+    expect(isPlaceholderSupabaseUrl('')).toBe(true);
+    expect(isPlaceholderSupabaseUrl('https://dnrzixaasphxiswjyglj.supabase.co')).toBe(false);
+
+    expect(isPlaceholderSupabaseKey('your-supabase-anon-key')).toBe(true);
+    expect(isPlaceholderSupabaseKey('unconfigured-public-anon-key')).toBe(true);
+    expect(isPlaceholderSupabaseKey('short')).toBe(true);
+    expect(
+      isPlaceholderSupabaseKey('eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.real_payload_token_string')
+    ).toBe(false);
+
+    expect(
+      isPlaceholderOrInvalidApiBase('https://sabi-api-your-project.europe-west1.run.app')
+    ).toBe(true);
+    expect(
+      isPlaceholderOrInvalidApiBase('https://ais-pre-abc123.europe-west1.run.app')
+    ).toBe(true);
+    expect(isPlaceholderOrInvalidApiBase('https://sabi-tan.vercel.app')).toBe(false);
+  });
 });

@@ -8,34 +8,122 @@ function normalizeSupabaseUrl(raw: string): string {
     .replace(/\/+$/, '');
 }
 
+export function isPlaceholderSupabaseUrl(raw: string): boolean {
+  const cleaned = normalizeSupabaseUrl(raw);
+  if (!cleaned) return true;
+  if (!/^https?:\/\//i.test(cleaned)) return true;
+  if (
+    /your-project-id|your-project|unconfigured\.invalid|example\.supabase\.co|placeholder/i.test(
+      cleaned
+    )
+  ) {
+    return true;
+  }
+  return false;
+}
+
+export function isPlaceholderSupabaseKey(raw: string): boolean {
+  const cleaned = (raw || '').trim();
+  if (!cleaned || cleaned.length < 20) return true;
+  if (
+    /your-supabase-anon-key|your-anon-key|unconfigured-public-anon-key|placeholder/i.test(cleaned)
+  ) {
+    return true;
+  }
+  return false;
+}
+
 const env: Record<string, string | undefined> =
   typeof import.meta !== 'undefined' && (import.meta as unknown as { env?: Record<string, string | undefined> }).env
     ? (import.meta as unknown as { env: Record<string, string | undefined> }).env
     : {};
 
-const supabaseUrl = normalizeSupabaseUrl(env.VITE_SUPABASE_URL || '');
-const supabaseKey = (
+const rawEnvUrl = normalizeSupabaseUrl(env.VITE_SUPABASE_URL || '');
+const rawEnvKey = (
   env.VITE_SUPABASE_ANON_KEY ||
   env.VITE_SUPABASE_PUBLISHABLE_KEY ||
   ''
 ).trim();
 
-export const isSupabaseConfigured = Boolean(supabaseUrl && supabaseKey);
+let activeSupabaseUrl = !isPlaceholderSupabaseUrl(rawEnvUrl) ? rawEnvUrl : '';
+let activeSupabaseKey = !isPlaceholderSupabaseKey(rawEnvKey) ? rawEnvKey : '';
 
-// When environment variables are not configured (e.g. unit tests or unconfigured local builds),
-// pass non-routable placeholders so module imports never crash while `isSupabaseConfigured`
-// truthfully reports `false`.
-export const supabase: SupabaseClient = createClient(
-  supabaseUrl || 'https://unconfigured.invalid',
-  supabaseKey || 'unconfigured-public-anon-key',
-  {
-    auth: {
-      persistSession: true,
-      autoRefreshToken: true,
-      detectSessionInUrl: true,
-    },
-  }
-);
+export let isSupabaseConfigured = Boolean(activeSupabaseUrl && activeSupabaseKey);
+
+function buildSupabaseClient(url: string, key: string): SupabaseClient {
+  return createClient(
+    url || 'https://unconfigured.invalid',
+    key || 'unconfigured-public-anon-key',
+    {
+      auth: {
+        persistSession: true,
+        autoRefreshToken: true,
+        detectSessionInUrl: true,
+      },
+    }
+  );
+}
+
+let activeClient: SupabaseClient = buildSupabaseClient(activeSupabaseUrl, activeSupabaseKey);
+
+// Proxy delegates all property/method access to `activeClient`, allowing runtime
+// recovery on Android APKs built with placeholder `.env` files.
+export const supabase: SupabaseClient = new Proxy({} as SupabaseClient, {
+  get(_target, prop) {
+    const value = (activeClient as any)[prop];
+    return typeof value === 'function' ? value.bind(activeClient) : value;
+  },
+});
+
+let bootstrapPromise: Promise<boolean> | null = null;
+
+/**
+ * Ensures the Supabase client is configured with real project credentials.
+ * If the local Android APK build had placeholder `.env` values (`your-project-id.supabase.co`),
+ * this fetches the public client config from `https://sabi-tan.vercel.app/api/public-config`
+ * (never any secret keys) and hot-swaps the active Supabase client before authentication runs.
+ */
+export async function ensureSupabaseConfigured(): Promise<boolean> {
+  if (isSupabaseConfigured) return true;
+  if (bootstrapPromise) return bootstrapPromise;
+
+  bootstrapPromise = (async () => {
+    try {
+      const publicOrigin = (
+        env.VITE_PUBLIC_WEB_URL ||
+        env.VITE_PUBLIC_APP_URL ||
+        'https://sabi-tan.vercel.app'
+      )
+        .trim()
+        .replace(/\/+$/, '');
+      const base =
+        /your-project|placeholder|localhost|127\.0\.0\.1|ais-(pre|dev)-/i.test(publicOrigin)
+          ? 'https://sabi-tan.vercel.app'
+          : publicOrigin;
+
+      const resp = await fetch(`${base}/api/public-config`);
+      if (resp.ok) {
+        const data = await resp.json();
+        const fetchedUrl = normalizeSupabaseUrl(String(data?.supabase_url || ''));
+        const fetchedKey = String(data?.supabase_anon_key || '').trim();
+        if (!isPlaceholderSupabaseUrl(fetchedUrl) && !isPlaceholderSupabaseKey(fetchedKey)) {
+          activeSupabaseUrl = fetchedUrl;
+          activeSupabaseKey = fetchedKey;
+          activeClient = buildSupabaseClient(activeSupabaseUrl, activeSupabaseKey);
+          isSupabaseConfigured = true;
+          return true;
+        }
+      }
+    } catch {
+      // Ignore network failure during runtime config recovery
+    } finally {
+      bootstrapPromise = null;
+    }
+    return isSupabaseConfigured;
+  })();
+
+  return bootstrapPromise;
+}
 
 /**
  * Resolves the absolute redirect URL Supabase should send a candidate back to after

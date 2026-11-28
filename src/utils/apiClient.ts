@@ -26,6 +26,26 @@ export function isPreviewProxyHost(url: string): boolean {
   return Boolean(match && /^ais-(pre|dev)-/i.test(match[1]));
 }
 
+/**
+ * Detects placeholder example URLs copied from documentation (e.g.
+ * `https://sabi-api-your-project.europe-west1.run.app` or `https://your-project-id.supabase.co`)
+ * so local Android APK builds never route API calls to a non-existent domain.
+ */
+export function isPlaceholderOrInvalidApiBase(url: string): boolean {
+  const trimmed = (url || '').trim();
+  if (!trimmed) return true;
+  if (!/^https?:\/\//i.test(trimmed)) return true;
+  if (isPreviewProxyHost(trimmed)) return true;
+  if (
+    /your-project|sabi-api-your-project|your-api|placeholder|unconfigured|example\.(com|ng|org)/i.test(
+      trimmed
+    )
+  ) {
+    return true;
+  }
+  return false;
+}
+
 function isNativeCapacitorRuntime(): boolean {
   try {
     return (
@@ -42,36 +62,40 @@ const RAW_CONFIGURED_API_BASE = (import.meta.env.VITE_API_BASE_URL || '')
   .trim()
   .replace(/\/+$/, '');
 
-const PUBLIC_WEB_FALLBACK_BASE = (
+const RAW_PUBLIC_WEB_FALLBACK = (
   import.meta.env.VITE_PUBLIC_WEB_URL ||
   import.meta.env.VITE_PUBLIC_APP_URL ||
-  DEFAULT_PRODUCTION_API_ORIGIN
+  ''
 )
   .trim()
   .replace(/\/+$/, '');
 
+const PUBLIC_WEB_FALLBACK_BASE = !isPlaceholderOrInvalidApiBase(RAW_PUBLIC_WEB_FALLBACK)
+  ? RAW_PUBLIC_WEB_FALLBACK
+  : DEFAULT_PRODUCTION_API_ORIGIN;
+
 /**
  * The effective API base URL:
- * - Uses `VITE_API_BASE_URL` when explicitly configured.
+ * - Uses `VITE_API_BASE_URL` when explicitly configured to a real, non-placeholder origin.
  * - On Capacitor Android/iOS (`https://localhost` WebView), automatically falls back to
  *   `VITE_PUBLIC_WEB_URL` or `https://sabi-tan.vercel.app` so native APK API calls never
- *   hit the local WebView asset server.
+ *   hit the local WebView asset server or a doc placeholder domain.
  * - On Web, defaults to `''` (same-origin `/api/*`).
  */
 export function getApiBaseUrl(): string {
-  if (RAW_CONFIGURED_API_BASE) return RAW_CONFIGURED_API_BASE;
+  if (RAW_CONFIGURED_API_BASE && !isPlaceholderOrInvalidApiBase(RAW_CONFIGURED_API_BASE)) {
+    return RAW_CONFIGURED_API_BASE;
+  }
   if (isNativeCapacitorRuntime()) {
     return PUBLIC_WEB_FALLBACK_BASE || DEFAULT_PRODUCTION_API_ORIGIN;
   }
   return '';
 }
 
-if (RAW_CONFIGURED_API_BASE && isPreviewProxyHost(RAW_CONFIGURED_API_BASE)) {
+if (RAW_CONFIGURED_API_BASE && isPlaceholderOrInvalidApiBase(RAW_CONFIGURED_API_BASE)) {
   console.warn(
-    `[SABI] VITE_API_BASE_URL points at an AI Studio preview proxy (${RAW_CONFIGURED_API_BASE}). ` +
-      'That host does not serve the SABI API: /api/* is answered with an HTML redirect to ' +
-      '__cookie_check.html. Rebuild with VITE_API_BASE_URL empty (same-origin deployment) or ' +
-      'set it to the host that runs server.ts.'
+    `[SABI] Ignoring invalid or placeholder VITE_API_BASE_URL (${RAW_CONFIGURED_API_BASE}). ` +
+      `Using ${isNativeCapacitorRuntime() ? PUBLIC_WEB_FALLBACK_BASE : 'same-origin /api/*'}.`
   );
 }
 

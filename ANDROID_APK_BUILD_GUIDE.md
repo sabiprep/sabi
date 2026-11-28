@@ -68,14 +68,14 @@ Because Git hides secret `.env` files for security, you will only see **`.env.ex
      ```
    *(Or right-click `.env.example` in the VS Code sidebar → **Copy**, paste it in the root folder, and rename the copy to **`.env`**).*
 
-2. Open your newly created **`.env`** file in VS Code and paste your real keys:
+2. Open your newly created **`.env`** file in VS Code and paste your keys:
 ```env
-GEMINI_API_KEY=your-gemini-api-key
-VITE_SUPABASE_URL=https://your-project-id.supabase.co
-VITE_SUPABASE_ANON_KEY=your-supabase-anon-key
-SUPABASE_SERVICE_ROLE_KEY=your-supabase-service-role-or-secret-key
-VITE_API_BASE_URL=https://sabi-api-your-project.europe-west1.run.app
+VITE_SUPABASE_URL=https://dnrzixaasphxiswjyglj.supabase.co
+VITE_SUPABASE_ANON_KEY=your-real-supabase-anon-key-from-supabase-dashboard
+VITE_API_BASE_URL=https://sabi-tan.vercel.app
+VITE_PUBLIC_WEB_URL=https://sabi-tan.vercel.app
 ```
+*(Note: `npm run android:sync` now also automatically validates and syncs the public `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` from `https://sabi-tan.vercel.app` if your local `.env` has placeholder text.)*
 
 > **`VITE_API_BASE_URL` must be the host that runs `server.ts`** — the one that
 > answers JSON on `/api/health`. Never use the AI Studio preview URL

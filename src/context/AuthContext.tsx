@@ -5,6 +5,7 @@ import type { Session, User } from '@supabase/supabase-js';
 import { Navigate, useLocation } from 'react-router-dom';
 import {
   completeSupabaseOAuthFromUrl,
+  ensureSupabaseConfigured,
   isSupabaseConfigured,
   supabase,
   type SabiCandidateProfile,
@@ -372,15 +373,84 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   useEffect(() => {
-    if (!isSupabaseConfigured) {
-      setStatus('unauthenticated');
-      return;
-    }
-
     let cancelled = false;
+    let authSubscription: { subscription: { unsubscribe: () => void } } | null = null;
+
+    const handleIncomingNativeUrl = async (rawIncomingUrl?: string | null) => {
+      if (cancelled || !rawIncomingUrl) return;
+      const incomingUrl = String(rawIncomingUrl);
+      if (
+        incomingUrl.includes('auth/callback') ||
+        incomingUrl.includes('auth/verify') ||
+        incomingUrl.includes('access_token=') ||
+        incomingUrl.includes('code=')
+      ) {
+        setStatus('loading');
+        await ensureSupabaseConfigured();
+        const outcome = await completeSupabaseOAuthFromUrl(incomingUrl);
+        if (outcome.ok) {
+          const { data } = await supabase.auth.getSession();
+          if (data?.session?.user) {
+            await apiPostJson('/api/auth/verify', {
+              email: data.session.user.email,
+            }).catch(() => null);
+            setSession(data.session);
+            setUser(data.session.user);
+            await hydrateProfileForUser(data.session.user);
+            if (!cancelled) setStatus('authenticated');
+            return;
+          }
+        }
+        if (!cancelled) {
+          await refreshProfile();
+        }
+        return;
+      }
+
+      // Handle question share deep link: sabi://q/<questionId>
+      const questionMatch = incomingUrl.match(/sabi:\/\/q\/([^/?#]+)/i);
+      if (questionMatch?.[1] && typeof window !== 'undefined') {
+        const targetPath = `/q/${questionMatch[1]}`;
+        if (window.location.pathname !== targetPath) {
+          window.history.pushState({}, '', targetPath);
+          window.dispatchEvent(new PopStateEvent('popstate'));
+        }
+      }
+    };
 
     const bootstrapSession = async () => {
       try {
+        const ready = await ensureSupabaseConfigured();
+        if (cancelled) return;
+        if (!ready) {
+          setStatus('unauthenticated');
+          return;
+        }
+
+        const sub = supabase.auth.onAuthStateChange((event, nextSession) => {
+          if (cancelled) return;
+          if (event === 'SIGNED_OUT' || !nextSession?.user) {
+            if (event === 'SIGNED_OUT') {
+              clearUserDeviceCache();
+            }
+            setSession(null);
+            setUser(null);
+            setProfile(null);
+            setStatus('unauthenticated');
+            return;
+          }
+
+          setSession(nextSession);
+          setUser(nextSession.user);
+          void (async () => {
+            await hydrateProfileForUser(nextSession.user);
+            if (!cancelled) {
+              setStatus('authenticated');
+            }
+          })();
+        });
+        authSubscription = sub.data;
+
         const { data } = await supabase.auth.getSession();
         if (cancelled) return;
         const activeSession = data?.session ?? null;
@@ -407,30 +477,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     void bootstrapSession();
 
-    const { data: authSubscription } = supabase.auth.onAuthStateChange((event, nextSession) => {
-      if (cancelled) return;
-      if (event === 'SIGNED_OUT' || !nextSession?.user) {
-        if (event === 'SIGNED_OUT') {
-          clearUserDeviceCache();
-        }
-        setSession(null);
-        setUser(null);
-        setProfile(null);
-        setStatus('unauthenticated');
-        return;
-      }
-
-      setSession(nextSession);
-      setUser(nextSession.user);
-      void (async () => {
-        await hydrateProfileForUser(nextSession.user);
-        if (!cancelled) {
-          setStatus('authenticated');
-        }
-      })();
-    });
-
     // Native Capacitor Android deep-link listener for Google OAuth (`sabi://auth/callback`)
+    // Supports BOTH warm app resume (`appUrlOpen`) and cold Activity recreation (`getLaunchUrl`).
     let removeAppUrlListener: (() => void) | null = null;
     if (
       typeof window !== 'undefined' &&
@@ -438,45 +486,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       typeof Capacitor.isNativePlatform === 'function' &&
       Capacitor.isNativePlatform()
     ) {
-      void CapApp.addListener('appUrlOpen', async (event) => {
-        if (cancelled || !event?.url) return;
-        const incomingUrl = String(event.url);
-        if (
-          incomingUrl.includes('auth/callback') ||
-          incomingUrl.includes('auth/verify') ||
-          incomingUrl.includes('access_token=') ||
-          incomingUrl.includes('code=')
-        ) {
-          setStatus('loading');
-          const outcome = await completeSupabaseOAuthFromUrl(incomingUrl);
-          if (outcome.ok) {
-            const { data } = await supabase.auth.getSession();
-            if (data?.session?.user) {
-              await apiPostJson('/api/auth/verify', {
-                email: data.session.user.email,
-              }).catch(() => null);
-              setSession(data.session);
-              setUser(data.session.user);
-              await hydrateProfileForUser(data.session.user);
-              if (!cancelled) setStatus('authenticated');
-              return;
+      if (typeof CapApp.getLaunchUrl === 'function') {
+        void CapApp.getLaunchUrl()
+          .then((launch) => {
+            if (launch?.url) {
+              void handleIncomingNativeUrl(launch.url);
             }
-          }
-          if (!cancelled) {
-            await refreshProfile();
-          }
-          return;
-        }
+          })
+          .catch(() => {});
+      }
 
-        // Handle question share deep link: sabi://q/<questionId>
-        const questionMatch = incomingUrl.match(/sabi:\/\/q\/([^/?#]+)/i);
-        if (questionMatch?.[1] && typeof window !== 'undefined') {
-          const targetPath = `/q/${questionMatch[1]}`;
-          if (window.location.pathname !== targetPath) {
-            window.history.pushState({}, '', targetPath);
-            window.dispatchEvent(new PopStateEvent('popstate'));
-          }
-        }
+      void CapApp.addListener('appUrlOpen', async (event) => {
+        await handleIncomingNativeUrl(event?.url);
       })
         .then((handle) => {
           removeAppUrlListener = () => {

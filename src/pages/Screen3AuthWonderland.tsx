@@ -15,7 +15,14 @@ import {
   FloatingPurpleCube3D,
   FloatingPurpleTorus3D,
 } from '../components/common/SabiWonderlandShell';
-import { supabase, isSupabaseConfigured, getSabiAuthRedirectUrl } from '../lib/supabase';
+import { Capacitor } from '@capacitor/core';
+import {
+  supabase,
+  isSupabaseConfigured,
+  ensureSupabaseConfigured,
+  getSabiAuthRedirectUrl,
+  isPlaceholderSupabaseUrl,
+} from '../lib/supabase';
 import {
   useAuth,
   applyProfileToDeviceCache,
@@ -310,23 +317,31 @@ export function Screen3AuthWonderland({ mode: initialMode = 'sign-up' }: { mode?
   const handleGoogleAuth = async () => {
     setAuthFeedback(null);
     setUnconfirmedEmailForResend('');
+    setGoogleLoading(true);
 
-    if (!isSupabaseConfigured) {
+    const ready = await ensureSupabaseConfigured();
+    if (!ready) {
+      setGoogleLoading(false);
       setAuthFeedback({
         type: 'error',
         message:
-          'Authentication is not configured for this build yet. Add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY to your environment.',
+          'Authentication is not configured for this build yet. Add your real VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY to your environment.',
       });
       return;
     }
 
-    setGoogleLoading(true);
+    const isNative =
+      typeof Capacitor !== 'undefined' &&
+      typeof Capacitor.isNativePlatform === 'function' &&
+      Capacitor.isNativePlatform();
+
     try {
       const redirectTo = getSabiAuthRedirectUrl('/auth/verify');
-      const { error } = await supabase.auth.signInWithOAuth({
+      const { data, error } = await supabase.auth.signInWithOAuth({
         provider: 'google',
         options: {
           ...(redirectTo ? { redirectTo } : {}),
+          skipBrowserRedirect: isNative,
           queryParams: {
             prompt: 'select_account',
           },
@@ -341,6 +356,35 @@ export function Screen3AuthWonderland({ mode: initialMode = 'sign-up' }: { mode?
             error.message ||
             'Could not start Google Sign-In. Check that Google OAuth is enabled in your Supabase project.',
         });
+        return;
+      }
+
+      if (isNative) {
+        const oauthUrl = data?.url || '';
+        if (!oauthUrl || isPlaceholderSupabaseUrl(oauthUrl)) {
+          setGoogleLoading(false);
+          setAuthFeedback({
+            type: 'error',
+            message:
+              'Google Sign-In URL could not be resolved. Please check your internet connection and try again.',
+          });
+          return;
+        }
+
+        // Open Google OAuth in the external Android system browser (Chrome) instead of inside
+        // the embedded WebView (which Google blocks with 403 disallowed_useragent).
+        // Because allowNavigation wildcard is removed from capacitor.config.json, _blank
+        // opens an external Android Intent.ACTION_VIEW and returns via sabi://auth/callback.
+        const onResumeReset = () => {
+          if (typeof document !== 'undefined' && document.visibilityState === 'visible') {
+            window.setTimeout(() => setGoogleLoading(false), 1200);
+            document.removeEventListener('visibilitychange', onResumeReset);
+          }
+        };
+        if (typeof document !== 'undefined') {
+          document.addEventListener('visibilitychange', onResumeReset);
+        }
+        window.open(oauthUrl, '_blank', 'noopener,noreferrer');
       }
     } catch (err: any) {
       setGoogleLoading(false);
@@ -419,7 +463,10 @@ export function Screen3AuthWonderland({ mode: initialMode = 'sign-up' }: { mode?
       return;
     }
 
-    if (!isSupabaseConfigured) {
+    setAuthLoading(true);
+    const ready = await ensureSupabaseConfigured();
+    if (!ready) {
+      setAuthLoading(false);
       setAuthFeedback({
         type: 'error',
         message:
@@ -427,8 +474,6 @@ export function Screen3AuthWonderland({ mode: initialMode = 'sign-up' }: { mode?
       });
       return;
     }
-
-    setAuthLoading(true);
     let uniqueId = getOrGenerateSabiUniqueId(normalizedEmail);
     let syncedProfile: any = null;
     let requiresEmailVerification = false;
@@ -655,7 +700,10 @@ export function Screen3AuthWonderland({ mode: initialMode = 'sign-up' }: { mode?
       return;
     }
 
-    if (!isSupabaseConfigured) {
+    setAuthLoading(true);
+    const ready = await ensureSupabaseConfigured();
+    if (!ready) {
+      setAuthLoading(false);
       setAuthFeedback({
         type: 'error',
         message:
@@ -663,8 +711,6 @@ export function Screen3AuthWonderland({ mode: initialMode = 'sign-up' }: { mode?
       });
       return;
     }
-
-    setAuthLoading(true);
     let matchedProfile: any = null;
     let resolvedEmail = identifier;
     let signInErrorMessage = '';
