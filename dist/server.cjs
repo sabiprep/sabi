@@ -63929,7 +63929,7 @@ function configurationResponse(adminError, route = "/api/*", missing = []) {
   };
 }
 var configurationGuard = (req, res, next) => {
-  if (!req.path.startsWith("/api/") || req.path === "/api/health" || req.path.startsWith("/api/public/questions/")) {
+  if (!req.path.startsWith("/api/") || req.path === "/api/health" || req.path === "/api/public-config" || req.path.startsWith("/api/public/questions/")) {
     next();
     return;
   }
@@ -69749,8 +69749,11 @@ app.use(
     // The SPA relies on inline styles, Google Fonts and remote mascot SVGs, so a
     // strict Content-Security-Policy would break the app. A full CSP lands in the
     // web-hardening phase; the remaining helmet defaults are safe today.
+    // crossOriginResourcePolicy is set to 'cross-origin' so the Capacitor Android APK
+    // (origin https://localhost) can read /api/* responses from https://sabi-tan.vercel.app.
     contentSecurityPolicy: false,
-    crossOriginEmbedderPolicy: false
+    crossOriginEmbedderPolicy: false,
+    crossOriginResourcePolicy: { policy: "cross-origin" }
   })
 );
 app.use(import_express9.default.json({ limit: config.maxJsonBody }));
@@ -69844,6 +69847,17 @@ app.get("/api/health", (_req, res) => {
       process.env.BREVO_API_KEY || process.env.TERMII_API_KEY
     ),
     extra_cors_origins: config.allowedOrigins.length
+  });
+});
+app.get("/api/public-config", (_req, res) => {
+  const publicSupabaseUrl = (process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL || "").trim().replace(/\/rest\/v1\/?$/i, "").replace(/\/+$/, "");
+  const publicAnonKey = (process.env.VITE_SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_PUBLISHABLE_KEY || "").trim();
+  const publicWebUrl = (process.env.VITE_PUBLIC_WEB_URL || process.env.VITE_PUBLIC_APP_URL || process.env.SABI_APP_URL || "https://sabi-tan.vercel.app").trim().replace(/\/+$/, "");
+  res.set("Cache-Control", "public, max-age=300");
+  res.json({
+    supabase_url: publicSupabaseUrl,
+    supabase_anon_key: publicAnonKey,
+    public_web_url: publicWebUrl
   });
 });
 app.post("/api/auth/register", authLimiter, validateBody(registerSchema), async (req, res) => {
