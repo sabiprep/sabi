@@ -22,6 +22,7 @@ import {
   ensureSupabaseConfigured,
   getSabiAuthRedirectUrl,
   isPlaceholderSupabaseUrl,
+  completeSupabaseOAuthFromUrl,
 } from '../lib/supabase';
 import {
   useAuth,
@@ -250,6 +251,9 @@ export function Screen3AuthWonderland({ mode: initialMode = 'sign-up' }: { mode?
     const search = window.location.search || '';
     const combined = `${hash}&${search}`;
 
+    // Pre-warm Supabase client configuration on screen mount for instant Sign-In / Google OAuth response
+    void ensureSupabaseConfigured();
+
     if (
       combined.includes('access_token=') ||
       combined.includes('code=') ||
@@ -261,7 +265,6 @@ export function Screen3AuthWonderland({ mode: initialMode = 'sign-up' }: { mode?
       setAuthLoading(true);
       void (async () => {
         try {
-          const { completeSupabaseOAuthFromUrl } = await import('../lib/supabase');
           const outcome = await completeSupabaseOAuthFromUrl(fullHref);
           window.history.replaceState({}, document.title, window.location.pathname);
 

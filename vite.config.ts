@@ -100,15 +100,13 @@ export default defineConfig(async ({ mode }) => {
   if (isBadSupabaseUrl(resolvedSupabaseUrl) || isBadSupabaseKey(resolvedSupabaseKey)) {
     resolvedSupabaseUrl = '';
     resolvedSupabaseKey = '';
-    if (mode === 'production') {
-      const livePublic = await resolvePublicSupabaseFromLiveWeb();
-      if (livePublic) {
-        resolvedSupabaseUrl = livePublic.url;
-        resolvedSupabaseKey = livePublic.key;
-        console.log(
-          `[SABI Build] Auto-synced public Supabase project (${resolvedSupabaseUrl}) from ${PUBLIC_WEB_ORIGIN}`
-        );
-      }
+    const livePublic = await resolvePublicSupabaseFromLiveWeb();
+    if (livePublic) {
+      resolvedSupabaseUrl = livePublic.url;
+      resolvedSupabaseKey = livePublic.key;
+      console.log(
+        `[SABI Build] Auto-synced public Supabase project (${resolvedSupabaseUrl}) from ${PUBLIC_WEB_ORIGIN}`
+      );
     }
   }
 
@@ -139,6 +137,7 @@ export default defineConfig(async ({ mode }) => {
             },
     },
     build: {
+      chunkSizeWarningLimit: 3500,
       rollupOptions: {
         output: {
           manualChunks(id) {
