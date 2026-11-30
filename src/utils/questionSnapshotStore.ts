@@ -2,7 +2,8 @@ import { Capacitor } from '@capacitor/core';
 import { Directory, Filesystem } from '@capacitor/filesystem';
 import { Share } from '@capacitor/share';
 import { SEED_QUESTIONS } from '../data/questions';
-import type { Question } from '../types';
+import type { Question, QuestionMediaPayload, QuestionMediaType } from '../types';
+import { stripMathToReadableText } from '../components/MathText';
 import { apiFetch, apiPostJson, getAccessToken, isPreviewProxyHost, resolveApiUrl } from './apiClient';
 import {
   getCuratedStarterQuestions,
@@ -22,6 +23,10 @@ export interface QuestionSnapshotRecord {
   subjectLabel: string;
   topicLabel: string;
   year?: number;
+  section?: string | null;
+  imageUrl?: string | null;
+  mediaType?: QuestionMediaType;
+  mediaPayload?: QuestionMediaPayload | null;
   question: string;
   options: Record<'A' | 'B' | 'C' | 'D', string>;
   answer: 'A' | 'B' | 'C' | 'D';
@@ -58,6 +63,10 @@ export interface PublicSharedQuestionPayload {
   subjectLabel: string;
   topicLabel: string;
   year?: number;
+  section?: string | null;
+  imageUrl?: string | null;
+  mediaType?: QuestionMediaType;
+  mediaPayload?: QuestionMediaPayload | null;
   question: string;
   options: Record<'A' | 'B' | 'C' | 'D', string>;
 }
@@ -95,6 +104,10 @@ function normalizeSeedQuestion(q: Question): PracticeFeedQuestion & { year?: num
     subjectCanonical: q.subject,
     subjectLabel: getShortSubjectLabel(q.subject),
     topicLabel: q.topic || q.subtopic || 'Core Syllabus',
+    section: q.section || null,
+    imageUrl: q.image_url || null,
+    mediaType: q.media_type || (q.image_url ? 'image' : 'none'),
+    mediaPayload: q.media_payload || null,
     question: q.question,
     options: q.options,
     answer: q.answer,
@@ -326,6 +339,10 @@ export function toggleQuestionSnapshot(input: SaveSnapshotInput): {
     subjectLabel: input.question.subjectLabel,
     topicLabel: input.question.topicLabel,
     year: input.question.year,
+    section: input.question.section || null,
+    imageUrl: input.question.imageUrl || null,
+    mediaType: input.question.mediaType || (input.question.imageUrl ? 'image' : 'none'),
+    mediaPayload: input.question.mediaPayload || null,
     question: input.question.question,
     options: input.question.options,
     answer: input.question.answer,
@@ -1035,7 +1052,7 @@ function wrapCanvasText(
   maxWidth: number,
   maxLines: number
 ): string[] {
-  const normalized = text.replace(/\s+/g, ' ').trim();
+  const normalized = stripMathToReadableText(text).replace(/\s+/g, ' ').trim();
   if (!normalized) return [];
   const words = normalized.split(' ');
   const lines: string[] = [];

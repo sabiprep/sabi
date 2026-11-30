@@ -23,6 +23,10 @@ import {
   recordSessionDurationBonus,
   recordStudyActivity,
 } from '../utils/userProgressStore';
+import {
+  QuestionOptionText,
+  QuestionStemView,
+} from '../components/common/QuestionContentRenderer';
 import { sound } from '../utils/soundEffects';
 
 const OPTION_KEYS: ('A' | 'B' | 'C' | 'D')[] = ['A', 'B', 'C', 'D'];
@@ -179,9 +183,16 @@ export function Screen18DiagnosticWonderland() {
               <span className="text-[12.5px] font-bold text-[#5A467A]">{q.topicLabel}</span>
             </div>
 
-            <h1 className="text-[18.5px] sm:text-[21px] font-extrabold text-[#260559] leading-[1.4] mb-5">
-              {q.question}
-            </h1>
+            <div className="text-[18.5px] sm:text-[21px] font-extrabold text-[#260559] leading-[1.4] mb-5">
+              <QuestionStemView
+                question={q.question}
+                section={q.section}
+                imageUrl={q.imageUrl}
+                mediaType={q.mediaType}
+                mediaPayload={q.mediaPayload}
+                theme="light"
+              />
+            </div>
 
             <div className="space-y-3 mt-auto">
               {OPTION_KEYS.map(letter => {
@@ -204,7 +215,9 @@ export function Screen18DiagnosticWonderland() {
                     >
                       {letter}
                     </span>
-                    <span className="text-[15.5px] font-bold leading-snug">{q.options[letter]}</span>
+                    <span className="text-[15.5px] font-bold leading-snug">
+                      <QuestionOptionText text={q.options[letter]} />
+                    </span>
                   </button>
                 );
               })}

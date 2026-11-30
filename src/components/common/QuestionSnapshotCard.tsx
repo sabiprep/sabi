@@ -1,6 +1,12 @@
 import React from 'react';
 import { Check, X, Zap } from 'lucide-react';
+import type { QuestionMediaPayload, QuestionMediaType } from '../../types';
 import type { SnapshotSourceMode } from '../../utils/questionSnapshotStore';
+import {
+  QuestionExplanationText,
+  QuestionOptionText,
+  QuestionStemView,
+} from './QuestionContentRenderer';
 
 const OPTIONS: ('A' | 'B' | 'C' | 'D')[] = ['A', 'B', 'C', 'D'];
 
@@ -9,6 +15,10 @@ export interface QuestionSnapshotCardProps {
   subjectLabel: string;
   topicLabel: string;
   year?: number;
+  section?: string | null;
+  imageUrl?: string | null;
+  mediaType?: QuestionMediaType;
+  mediaPayload?: QuestionMediaPayload | null;
   question: string;
   options: Record<'A' | 'B' | 'C' | 'D', string>;
   answer: 'A' | 'B' | 'C' | 'D';
@@ -33,6 +43,10 @@ export function QuestionSnapshotCard({
   subjectLabel,
   topicLabel,
   year,
+  section,
+  imageUrl,
+  mediaType,
+  mediaPayload,
   question,
   options,
   answer,
@@ -84,15 +98,23 @@ export function QuestionSnapshotCard({
         </span>
       </div>
 
-      {/* Question Stem */}
-      <h3
-        className={`font-bold text-white leading-[1.3] whitespace-pre-line mb-3.5 ${
+      {/* Question Stem + Optional Passage/Diagram/Table/Chart */}
+      <div
+        className={`font-bold text-white leading-[1.35] whitespace-pre-line mb-3.5 ${
           compact ? 'text-[16px] sm:text-[17.5px]' : 'text-[18px] sm:text-[20px]'
         }`}
         style={{ fontFamily: "'Fredoka', 'Plus Jakarta Sans', sans-serif" }}
       >
-        {question}
-      </h3>
+        <QuestionStemView
+          question={question}
+          section={section}
+          imageUrl={imageUrl}
+          mediaType={mediaType}
+          mediaPayload={mediaPayload}
+          theme="dark"
+          compact={compact}
+        />
+      </div>
 
       {/* Options A–D */}
       <div className="space-y-2">
@@ -139,7 +161,7 @@ export function QuestionSnapshotCard({
                   {letter}
                 </span>
                 <span className="text-[13.5px] sm:text-[14.5px] font-extrabold leading-snug">
-                  {options[letter]}
+                  <QuestionOptionText text={options[letter]} />
                 </span>
               </div>
 
@@ -170,13 +192,17 @@ export function QuestionSnapshotCard({
                 : `You picked ${selectedOption} · Correct is ${answer}`}
             </span>
           </div>
-          <p className="text-[12.5px] sm:text-[13px] font-semibold leading-snug text-[#240B52]">
-            {usePidgin
-              ? explanationPidgin
-              : compact
-              ? explanationShort
-              : explanationFull}
-          </p>
+          <div className="text-[12.5px] sm:text-[13px] font-semibold leading-snug text-[#240B52]">
+            <QuestionExplanationText
+              text={
+                usePidgin
+                  ? explanationPidgin
+                  : compact
+                  ? explanationShort
+                  : explanationFull
+              }
+            />
+          </div>
         </div>
       ) : (
         <div className="mt-3.5 rounded-[14px] bg-[#FFE824] px-3.5 py-2.5 text-[#260559] flex items-center justify-between gap-2">

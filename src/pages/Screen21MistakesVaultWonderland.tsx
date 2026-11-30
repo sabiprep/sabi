@@ -16,6 +16,11 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { SabiAppChrome, SabiMenuTriggerButton } from '../components/common/SabiAppChrome';
 import { QuestionSnapshotCard } from '../components/common/QuestionSnapshotCard';
 import { QuestionShareSheet } from '../components/common/QuestionShareSheet';
+import {
+  QuestionExplanationText,
+  QuestionOptionText,
+  QuestionStemView,
+} from '../components/common/QuestionContentRenderer';
 import { getWonderlandDashboardState } from '../utils/wonderlandStudentState';
 import {
   loadMistakesVault,
@@ -238,9 +243,17 @@ export function Screen21MistakesVaultWonderland() {
                             {item.subjectLabel} · {item.topicLabel}
                           </span>
                         </div>
-                        <h3 className="text-[15.5px] font-extrabold text-[#260559] leading-snug">
-                          {item.question}
-                        </h3>
+                        <div className="text-[15.5px] font-extrabold text-[#260559] leading-snug">
+                          <QuestionStemView
+                            question={item.question}
+                            section={item.section}
+                            imageUrl={item.imageUrl}
+                            mediaType={item.mediaType}
+                            mediaPayload={item.mediaPayload}
+                            theme="light"
+                            compact
+                          />
+                        </div>
                       </button>
 
                       <div className="flex items-center gap-1.5 shrink-0">
@@ -265,11 +278,14 @@ export function Screen21MistakesVaultWonderland() {
                     {isOpen && (
                       <div className="mt-3 pt-3 border-t border-[#F0E9FA] space-y-2 text-[13.5px]">
                         <div className="font-extrabold text-[#059669]">
-                          Correct Option {item.answer}: {item.options[item.answer]}
+                          Correct Option {item.answer}:{' '}
+                          <QuestionOptionText text={item.options[item.answer]} />
                         </div>
-                        <p className="font-semibold text-[#3B2264] leading-relaxed">
-                          {pidgin ? item.explanationPidgin : item.explanationFull}
-                        </p>
+                        <div className="font-semibold text-[#3B2264] leading-relaxed">
+                          <QuestionExplanationText
+                            text={pidgin ? item.explanationPidgin : item.explanationFull}
+                          />
+                        </div>
                       </div>
                     )}
                   </article>
@@ -338,9 +354,9 @@ export function Screen21MistakesVaultWonderland() {
                         </span>
                       </div>
 
-                      <h3 className="text-[15.5px] font-extrabold text-[#260559] leading-snug">
-                        {snap.question}
-                      </h3>
+                      <div className="text-[15.5px] font-extrabold text-[#260559] leading-snug">
+                        <QuestionOptionText text={snap.question} />
+                      </div>
                     </button>
 
                     <div className="flex items-center gap-1.5 shrink-0">
@@ -378,6 +394,10 @@ export function Screen21MistakesVaultWonderland() {
                         subjectLabel={snap.subjectLabel}
                         topicLabel={snap.topicLabel}
                         year={snap.year}
+                        section={snap.section}
+                        imageUrl={snap.imageUrl}
+                        mediaType={snap.mediaType}
+                        mediaPayload={snap.mediaPayload}
                         question={snap.question}
                         options={snap.options}
                         answer={snap.answer}
@@ -412,6 +432,10 @@ export function Screen21MistakesVaultWonderland() {
               subjectCanonical: shareTarget.subjectCanonical,
               subjectLabel: shareTarget.subjectLabel,
               topicLabel: shareTarget.topicLabel,
+              section: shareTarget.section,
+              imageUrl: shareTarget.imageUrl,
+              mediaType: shareTarget.mediaType,
+              mediaPayload: shareTarget.mediaPayload,
               question: shareTarget.question,
               options: shareTarget.options,
               answer: shareTarget.answer,

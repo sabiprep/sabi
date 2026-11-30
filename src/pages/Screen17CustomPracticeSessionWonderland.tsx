@@ -31,6 +31,11 @@ import {
   type QuestionSnapshotRecord,
 } from '../utils/questionSnapshotStore';
 import { QuestionShareSheet } from '../components/common/QuestionShareSheet';
+import {
+  QuestionExplanationText,
+  QuestionOptionText,
+  QuestionStemView,
+} from '../components/common/QuestionContentRenderer';
 import { loadPracticeAiConfig } from '../utils/sabiAiPracticeConfig';
 import {
   recordSessionDurationBonus,
@@ -353,20 +358,30 @@ export function Screen17CustomPracticeSessionWonderland() {
                       </button>
                     </div>
                   </div>
-                  <p className="text-[14.5px] font-extrabold text-[#260559] mb-1.5">
-                    {q.question}
-                  </p>
+                  <div className="text-[14.5px] font-extrabold text-[#260559] mb-1.5">
+                    <QuestionStemView
+                      question={q.question}
+                      section={q.section}
+                      imageUrl={q.imageUrl}
+                      mediaType={q.mediaType}
+                      mediaPayload={q.mediaPayload}
+                      theme="light"
+                      compact
+                    />
+                  </div>
                   <div className="text-[12.5px] font-bold flex flex-wrap gap-3 mb-2">
                     <span className={ok ? 'text-[#059669]' : 'text-[#DC2626]'}>
                       You picked: {userAns || 'Skipped'}
                     </span>
                     <span className="text-[#059669]">
-                      Correct: {q.answer} ({q.options[q.answer]})
+                      Correct: {q.answer} (<QuestionOptionText text={q.options[q.answer]} />)
                     </span>
                   </div>
-                  <p className="text-[13px] font-semibold text-[#3B2264] leading-relaxed">
-                    {usePidgin ? q.explanationPidgin : q.explanationFull}
-                  </p>
+                  <div className="text-[13px] font-semibold text-[#3B2264] leading-relaxed">
+                    <QuestionExplanationText
+                      text={usePidgin ? q.explanationPidgin : q.explanationFull}
+                    />
+                  </div>
                 </div>
               );
             })}
@@ -494,9 +509,16 @@ export function Screen17CustomPracticeSessionWonderland() {
             </span>
           </div>
 
-          <h1 className="text-[18.5px] sm:text-[21px] font-extrabold text-[#260559] leading-[1.4] mb-5 whitespace-pre-line">
-            {currentQuestion.question}
-          </h1>
+          <div className="text-[18.5px] sm:text-[21px] font-extrabold text-[#260559] leading-[1.4] mb-5 whitespace-pre-line">
+            <QuestionStemView
+              question={currentQuestion.question}
+              section={currentQuestion.section}
+              imageUrl={currentQuestion.imageUrl}
+              mediaType={currentQuestion.mediaType}
+              mediaPayload={currentQuestion.mediaPayload}
+              theme="light"
+            />
+          </div>
 
           {/* 4 Options */}
           <div className="space-y-2.5 sm:space-y-3">
@@ -537,7 +559,7 @@ export function Screen17CustomPracticeSessionWonderland() {
                       {letter}
                     </span>
                     <span className="text-[15.5px] font-bold leading-snug">
-                      {currentQuestion.options[letter]}
+                      <QuestionOptionText text={currentQuestion.options[letter]} />
                     </span>
                   </div>
                   {showInstantFeedback && isRightOpt && <Check size={20} strokeWidth={3} />}

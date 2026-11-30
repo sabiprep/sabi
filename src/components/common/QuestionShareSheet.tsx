@@ -261,6 +261,10 @@ export function QuestionShareSheet({
             subjectLabel={question.subjectLabel}
             topicLabel={question.topicLabel}
             year={question.year}
+            section={question.section}
+            imageUrl={question.imageUrl}
+            mediaType={question.mediaType}
+            mediaPayload={question.mediaPayload}
             question={question.question}
             options={question.options}
             answer={question.answer}

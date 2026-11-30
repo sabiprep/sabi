@@ -1,9 +1,23 @@
+import type {
+  QuestionMediaPayload,
+  QuestionMediaType,
+  QuestionVariantType,
+} from '../types';
+
 export interface CuratedPracticeQuestion {
   id: string;
   subjectCanonical: string;
   subjectLabel: string;
   topicLabel: string;
   question: string;
+  section?: string;
+  imageUrl?: string;
+  mediaType?: QuestionMediaType;
+  mediaPayload?: QuestionMediaPayload;
+  year?: number;
+  difficulty?: 'easy' | 'medium' | 'hard';
+  variant?: QuestionVariantType;
+  parentQuestionId?: string;
   options: Record<'A' | 'B' | 'C' | 'D', string>;
   answer: 'A' | 'B' | 'C' | 'D';
   explanationShort: string;

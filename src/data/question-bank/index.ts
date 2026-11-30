@@ -1,4 +1,9 @@
-import type { Question, SubjectName } from '../../types';
+import type {
+  Question,
+  QuestionMediaPayload,
+  QuestionMediaType,
+  SubjectName,
+} from '../../types';
 
 import english_language_2010_Orig from './english-language/2010/original/questions.json';
 import english_language_2010_Twin1 from './english-language/2010/twin/twin1/questions.json';
@@ -200,7 +205,10 @@ export interface StructuredJambQuestionItem {
   topic: string;
   subtopic: string;
   section?: string | null;
+  passage_group_id?: string | null;
   image_url?: string | null;
+  media_type?: QuestionMediaType;
+  media_payload?: QuestionMediaPayload | null;
   question: string;
   options: {
     A: string;
@@ -445,6 +453,15 @@ export function toRuntimeQuestion(item: StructuredJambQuestionItem): Question {
       ? 'hard'
       : 'medium';
 
+  const variant: 'original' | 'twin1' | 'twin2' | 'twin3' =
+    item.difficulty_id === 'simple'
+      ? 'twin1'
+      : item.difficulty_id === 'medium'
+      ? 'twin2'
+      : item.difficulty_id === 'hard'
+      ? 'twin3'
+      : 'original';
+
   return {
     id: item.question_id,
     exam_type: 'JAMB',
@@ -452,7 +469,13 @@ export function toRuntimeQuestion(item: StructuredJambQuestionItem): Question {
     topic: item.topic,
     subtopic: item.subtopic,
     year: item.year,
+    section: item.section || null,
+    passage_group_id: item.passage_group_id || null,
     image_url: item.image_url || null,
+    media_type: item.media_type || (item.image_url ? 'image' : 'none'),
+    media_payload: item.media_payload || null,
+    variant,
+    parent_question_id: item.parent_question_id || null,
     question: item.question,
     options: item.options,
     answer: item.answer,

@@ -39,6 +39,11 @@ import {
   type QuestionSnapshotRecord,
 } from '../utils/questionSnapshotStore';
 import { QuestionShareSheet } from '../components/common/QuestionShareSheet';
+import {
+  QuestionExplanationText,
+  QuestionOptionText,
+  QuestionStemView,
+} from '../components/common/QuestionContentRenderer';
 import { loadPracticeAiConfig } from '../utils/sabiAiPracticeConfig';
 import { recordMistakeInVault } from '../utils/cbtAndCustomEngine';
 import { recordStudyActivity } from '../utils/userProgressStore';
@@ -777,12 +782,19 @@ export function Screen8SmartPracticeFeedWonderland() {
           <div className="flex items-start gap-3 sm:gap-5">
             {/* Left/Main Column: Question Stem + 4 Options */}
             <div className="flex-1 min-w-0">
-              <h1
+              <div
                 className="text-[22px] sm:text-[26px] lg:text-[28px] font-bold text-white leading-[1.26] mb-4 sm:mb-5 whitespace-pre-line"
                 style={{ fontFamily: "'Fredoka', 'Plus Jakarta Sans', sans-serif" }}
               >
-                {currentQuestion.question}
-              </h1>
+                <QuestionStemView
+                  question={currentQuestion.question}
+                  section={currentQuestion.section}
+                  imageUrl={currentQuestion.imageUrl}
+                  mediaType={currentQuestion.mediaType}
+                  mediaPayload={currentQuestion.mediaPayload}
+                  theme="dark"
+                />
+              </div>
 
               {/* 4 Tactile Answer Option Cards */}
               <div className="space-y-3">
@@ -829,7 +841,7 @@ export function Screen8SmartPracticeFeedWonderland() {
                           {letter}
                         </span>
                         <span className="text-[16px] sm:text-[17px] font-extrabold leading-snug">
-                          {text}
+                          <QuestionOptionText text={text} />
                         </span>
                       </div>
 
@@ -955,11 +967,15 @@ export function Screen8SmartPracticeFeedWonderland() {
 
             {/* Concise or Full Explanation (with Pidgin toggle in Guided mode) */}
             <div className="text-[14px] sm:text-[15px] font-semibold text-[#240B52] leading-[1.45]">
-              {usePidgin
-                ? currentQuestion.explanationPidgin
-                : pace === 'guided'
-                ? currentQuestion.explanationFull
-                : currentQuestion.explanationShort}
+              <QuestionExplanationText
+                text={
+                  usePidgin
+                    ? currentQuestion.explanationPidgin
+                    : pace === 'guided'
+                    ? currentQuestion.explanationFull
+                    : currentQuestion.explanationShort
+                }
+              />
             </div>
 
             {(pace === 'guided' || aiConfig.explanationStyle === 'pidgin_friendly') && (

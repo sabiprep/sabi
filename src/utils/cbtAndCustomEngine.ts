@@ -1,5 +1,6 @@
 import { SEED_QUESTIONS } from '../data/questions';
-import type { Question } from '../types';
+import type { Question, QuestionMediaPayload, QuestionMediaType } from '../types';
+import { isQuestionMissingRequiredMedia } from '../components/common/QuestionContentRenderer';
 import {
   getShortSubjectLabel,
   loadSavedQuestionIds,
@@ -85,6 +86,10 @@ export interface MistakeVaultEntry {
   subjectCanonical: string;
   subjectLabel: string;
   topicLabel: string;
+  section?: string | null;
+  imageUrl?: string | null;
+  mediaType?: QuestionMediaType;
+  mediaPayload?: QuestionMediaPayload | null;
   question: string;
   options: Record<'A' | 'B' | 'C' | 'D', string>;
   answer: 'A' | 'B' | 'C' | 'D';
@@ -142,6 +147,12 @@ function normalizeQuestion(q: Question): PracticeFeedQuestion & {
     subjectCanonical: q.subject,
     subjectLabel: getShortSubjectLabel(q.subject),
     topicLabel: q.topic || q.subtopic || 'Core Syllabus',
+    section: q.section || null,
+    imageUrl: q.image_url || null,
+    mediaType: q.media_type || (q.image_url ? 'image' : 'none'),
+    mediaPayload: q.media_payload || null,
+    variant: q.variant || 'original',
+    parentQuestionId: q.parent_question_id || null,
     question: q.question,
     options: q.options,
     answer: q.answer,
@@ -167,7 +178,9 @@ let cachedSeedQuestions: (PracticeFeedQuestion & {
 
 export function getAllNormalizedQuestions() {
   if (!cachedSeedQuestions) {
-    cachedSeedQuestions = SEED_QUESTIONS.map(normalizeQuestion);
+    cachedSeedQuestions = SEED_QUESTIONS.map(normalizeQuestion).filter(
+      q => !isQuestionMissingRequiredMedia(q.question, q.imageUrl, q.mediaPayload)
+    );
   }
   const liveCached = loadCachedLiveQuestions();
   if (liveCached.length === 0) {
@@ -178,6 +191,9 @@ export function getAllNormalizedQuestions() {
     PracticeFeedQuestion & { difficulty: 'easy' | 'medium' | 'hard'; year?: number }
   >();
   for (const item of liveCached) {
+    if (isQuestionMissingRequiredMedia(item.question, item.imageUrl, item.mediaPayload)) {
+      continue;
+    }
     byId.set(item.id, {
       ...item,
       difficulty: item.difficulty || 'medium',

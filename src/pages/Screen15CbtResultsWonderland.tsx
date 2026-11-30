@@ -14,6 +14,11 @@ import {
 import { useLocation, useNavigate } from 'react-router-dom';
 import { SabiAppChrome, SabiMenuTriggerButton } from '../components/common/SabiAppChrome';
 import { QuestionShareSheet } from '../components/common/QuestionShareSheet';
+import {
+  QuestionExplanationText,
+  QuestionOptionText,
+  QuestionStemView,
+} from '../components/common/QuestionContentRenderer';
 import { getWonderlandDashboardState } from '../utils/wonderlandStudentState';
 import {
   loadLastCbtMockResult,
@@ -356,15 +361,27 @@ export function Screen15CbtResultsWonderland() {
                             </span>
                           )}
                         </div>
-                        <p className="text-[14.5px] sm:text-[15.5px] font-extrabold text-[#260559] leading-snug">
-                          {item.question.question}
-                        </p>
+                        <div className="text-[14.5px] sm:text-[15.5px] font-extrabold text-[#260559] leading-snug">
+                          <QuestionStemView
+                            question={item.question.question}
+                            section={item.question.section}
+                            imageUrl={item.question.imageUrl}
+                            mediaType={item.question.mediaType}
+                            mediaPayload={item.question.mediaPayload}
+                            theme="light"
+                            compact
+                          />
+                        </div>
                         <div className="mt-1.5 flex flex-wrap gap-3 text-[12.5px] font-bold">
                           <span className={item.isCorrect ? 'text-[#059669]' : 'text-[#DC2626]'}>
                             Your answer: {item.selectedOption || 'Skipped'}
                           </span>
                           <span className="text-[#059669]">
-                            Correct: {item.question.answer} ({item.question.options[item.question.answer]})
+                            Correct: {item.question.answer} (
+                            <QuestionOptionText
+                              text={item.question.options[item.question.answer]}
+                            />
+                            )
                           </span>
                         </div>
                       </div>
@@ -375,11 +392,15 @@ export function Screen15CbtResultsWonderland() {
 
                     {isOpen && (
                       <div className="mt-3 pt-3 border-t border-black/10 space-y-3 text-[13.5px] font-semibold text-[#2E1359] leading-relaxed">
-                        <p>
-                          {pidginMode
-                            ? item.question.explanationPidgin
-                            : item.question.explanationFull}
-                        </p>
+                        <div>
+                          <QuestionExplanationText
+                            text={
+                              pidginMode
+                                ? item.question.explanationPidgin
+                                : item.question.explanationFull
+                            }
+                          />
+                        </div>
                         <div className="flex items-center gap-2 flex-wrap pt-1">
                           <button
                             type="button"

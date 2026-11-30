@@ -1,0 +1,616 @@
+import React, { useState } from 'react';
+import { BookOpen, ChevronDown, ChevronUp, Maximize2, X } from 'lucide-react';
+import MathText from '../MathText';
+import type {
+  QuestionChartPayload,
+  QuestionMediaPayload,
+  QuestionMediaType,
+  QuestionTablePayload,
+} from '../../types';
+
+/**
+ * Detects whether a question text explicitly depends on an external diagram, figure, graph,
+ * or circuit that was not attached (`image_url` is null and `media_payload` has no visual).
+ *
+ * Note: Questions that provide their own inline values (e.g. "Use the information below: A machine
+ * bought for ₦35,000..." or "showing: balance brought forward...") are complete and return `false`.
+ */
+export function isQuestionMissingRequiredMedia(
+  questionText: string,
+  imageUrl?: string | null,
+  mediaPayload?: QuestionMediaPayload | null
+): boolean {
+  const hasAttachedMedia = Boolean(
+    (imageUrl && imageUrl.trim().length > 0) ||
+      mediaPayload?.svg ||
+      mediaPayload?.table ||
+      mediaPayload?.chart
+  );
+  if (hasAttachedMedia) return false;
+
+  const text = String(questionText || '').trim();
+  if (!text) return false;
+
+  // If the question already embeds inline data after "showing:" or has a markdown pipe table, it is self-contained
+  if (/showing\s*:/i.test(text) || /\|.+\|.+\|/.test(text)) {
+    return false;
+  }
+
+  // Strictly match references to an external diagram/figure/graph/chart/circuit that is missing
+  const requiresVisualPattern =
+    /\b(?:in the diagram|from the diagram|the diagram (?:above|below|shows|represents)|in the figure|from the figure|the figure (?:above|below|shows)|in the graph|from the graph|the graph (?:above|below|shows)|in the circuit|the circuit (?:above|below|diagram)|shaded (?:portion|region|area|part)|bar chart (?:above|below|shows)|pie chart (?:above|below|shows)|histogram (?:above|below|shows)|venn diagram (?:above|below|shows))\b/i;
+
+  return requiresVisualPattern.test(text);
+}
+
+/**
+ * Extracts a markdown pipe table from question text if present so it can be rendered as a
+ * structured JAMB exam table alongside the stem.
+ */
+export function extractInlineMarkdownTable(rawText: string): {
+  cleanedText: string;
+  inlineTable: QuestionTablePayload | null;
+} {
+  if (!rawText || !rawText.includes('|')) {
+    return { cleanedText: rawText, inlineTable: null };
+  }
+
+  const lines = rawText.split('\n');
+  const tableLines: string[] = [];
+  const otherLines: string[] = [];
+  let inTable = false;
+
+  for (const line of lines) {
+    const trimmed = line.trim();
+    const pipeCount = (trimmed.match(/\|/g) || []).length;
+    if (pipeCount >= 2) {
+      inTable = true;
+      tableLines.push(trimmed);
+    } else {
+      if (inTable && trimmed === '') {
+        inTable = false;
+      }
+      otherLines.push(line);
+    }
+  }
+
+  if (tableLines.length < 2) {
+    return { cleanedText: rawText, inlineTable: null };
+  }
+
+  const parseRow = (rowStr: string) =>
+    rowStr
+      .replace(/^\|/, '')
+      .replace(/\|$/, '')
+      .split('|')
+      .map(cell => cell.trim());
+
+  const headers = parseRow(tableLines[0]);
+  const dataLines = tableLines
+    .slice(1)
+    .filter(l => !/^[\s|:-]+$/.test(l));
+  if (dataLines.length === 0) {
+    return { cleanedText: rawText, inlineTable: null };
+  }
+
+  const rows = dataLines.map(parseRow);
+  return {
+    cleanedText: otherLines.join('\n').trim(),
+    inlineTable: {
+      headers,
+      rows,
+    },
+  };
+}
+
+/**
+ * Renders a structured JAMB exam table (Accounting ledgers, Economics schedules, Statistics tables).
+ */
+export function QuestionTableView({
+  table,
+  theme = 'light',
+}: {
+  table: QuestionTablePayload;
+  theme?: 'dark' | 'light';
+}) {
+  const isDark = theme === 'dark';
+  return (
+    <div
+      className={`my-3 rounded-[16px] overflow-hidden border ${
+        isDark
+          ? 'bg-[#280959] border-white/15 text-white'
+          : 'bg-[#FAF7FF] border-[#E2D4FA] text-[#260559]'
+      }`}
+    >
+      {table.caption && (
+        <div
+          className={`px-3.5 py-2 text-[12px] font-extrabold uppercase tracking-wider border-b ${
+            isDark
+              ? 'bg-[#340E70] border-white/10 text-[#FFE51E]'
+              : 'bg-[#EFE6FF] border-[#E2D4FA] text-[#6C19E5]'
+          }`}
+        >
+          <MathText text={table.caption} />
+        </div>
+      )}
+      <div className="overflow-x-auto">
+        <table className="w-full text-left border-collapse text-[13px] sm:text-[14px]">
+          {table.headers.length > 0 && (
+            <thead>
+              <tr
+                className={
+                  isDark
+                    ? 'bg-[#310C6A] text-[#FFE51E] border-b border-white/15'
+                    : 'bg-[#F2EAFF] text-[#260559] border-b border-[#DFCFFA]'
+                }
+              >
+                {table.headers.map((header, idx) => (
+                  <th
+                    key={`th-${idx}`}
+                    className="px-3.5 py-2.5 font-extrabold whitespace-nowrap"
+                    style={{ textAlign: table.alignments?.[idx] || 'left' }}
+                  >
+                    <MathText text={header} />
+                  </th>
+                ))}
+              </tr>
+            </thead>
+          )}
+          <tbody>
+            {table.rows.map((row, rIdx) => (
+              <tr
+                key={`tr-${rIdx}`}
+                className={
+                  isDark
+                    ? rIdx % 2 === 0
+                      ? 'bg-[#250753]'
+                      : 'bg-[#2C0A61]'
+                    : rIdx % 2 === 0
+                    ? 'bg-white'
+                    : 'bg-[#FAF7FF]'
+                }
+              >
+                {row.map((cell, cIdx) => (
+                  <td
+                    key={`td-${rIdx}-${cIdx}`}
+                    className={`px-3.5 py-2 font-bold border-t ${
+                      isDark ? 'border-white/10' : 'border-[#EDE4FC]'
+                    }`}
+                    style={{ textAlign: table.alignments?.[cIdx] || 'left' }}
+                  >
+                    <MathText text={cell} />
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Renders deterministic SVG Bar, Line, or Pie charts from structured JSON coordinates.
+ */
+export function QuestionChartView({
+  chart,
+  theme = 'light',
+}: {
+  chart: QuestionChartPayload;
+  theme?: 'dark' | 'light';
+}) {
+  const isDark = theme === 'dark';
+  const points = Array.isArray(chart.data) ? chart.data : [];
+  if (points.length === 0) return null;
+
+  const maxVal = Math.max(...points.map(p => Number(p.value) || 0), 1);
+  const defaultPalette = ['#6C19E5', '#FF7A00', '#059669', '#2563EB', '#DC2626', '#D97706'];
+
+  return (
+    <div
+      className={`my-3 rounded-[16px] p-3.5 sm:p-4 border ${
+        isDark
+          ? 'bg-white text-[#260559] border-white/20'
+          : 'bg-[#FAF7FF] text-[#260559] border-[#E2D4FA]'
+      }`}
+    >
+      {chart.title && (
+        <div className="text-[13px] font-extrabold text-[#260559] mb-2 text-center">
+          <MathText text={chart.title} />
+        </div>
+      )}
+
+      {chart.chartType === 'bar' || chart.chartType === 'line' ? (
+        <svg
+          viewBox="0 0 360 190"
+          className="w-full max-w-[420px] mx-auto h-auto overflow-visible"
+          role="img"
+          aria-label={chart.title || 'Question graph'}
+        >
+          {/* Axes */}
+          <line x1="42" y1="16" x2="42" y2="150" stroke="#4A356E" strokeWidth="2" />
+          <line x1="42" y1="150" x2="342" y2="150" stroke="#4A356E" strokeWidth="2" />
+
+          {/* Horizontal grid lines */}
+          {[0, 0.25, 0.5, 0.75, 1].map((ratio, idx) => {
+            const y = 150 - ratio * 124;
+            const labelVal = Math.round(ratio * maxVal * 10) / 10;
+            return (
+              <g key={`grid-${idx}`}>
+                <line
+                  x1="42"
+                  y1={y}
+                  x2="342"
+                  y2={y}
+                  stroke="#E5DCF7"
+                  strokeDasharray="3 3"
+                  strokeWidth="1"
+                />
+                <text
+                  x="36"
+                  y={y + 4}
+                  textAnchor="end"
+                  fontSize="10"
+                  fontWeight="700"
+                  fill="#5A467A"
+                >
+                  {labelVal}
+                </text>
+              </g>
+            );
+          })}
+
+          {chart.chartType === 'bar' &&
+            points.map((pt, idx) => {
+              const slotWidth = 285 / points.length;
+              const barWidth = Math.min(36, slotWidth * 0.62);
+              const x = 50 + idx * slotWidth + (slotWidth - barWidth) / 2;
+              const barHeight = Math.max(2, (Number(pt.value) / maxVal) * 124);
+              const y = 150 - barHeight;
+              const fill = pt.color || defaultPalette[idx % defaultPalette.length];
+              return (
+                <g key={`bar-${idx}`}>
+                  <rect x={x} y={y} width={barWidth} height={barHeight} rx="4" fill={fill} />
+                  <text
+                    x={x + barWidth / 2}
+                    y={y - 5}
+                    textAnchor="middle"
+                    fontSize="10"
+                    fontWeight="800"
+                    fill="#260559"
+                  >
+                    {pt.value}
+                  </text>
+                  <text
+                    x={x + barWidth / 2}
+                    y="166"
+                    textAnchor="middle"
+                    fontSize="10"
+                    fontWeight="700"
+                    fill="#3B2264"
+                  >
+                    {pt.label}
+                  </text>
+                </g>
+              );
+            })}
+
+          {chart.chartType === 'line' && (
+            <>
+              <polyline
+                fill="none"
+                stroke="#6C19E5"
+                strokeWidth="2.8"
+                points={points
+                  .map((pt, idx) => {
+                    const step = points.length > 1 ? 270 / (points.length - 1) : 0;
+                    const x = 55 + idx * step;
+                    const y = 150 - (Number(pt.value) / maxVal) * 124;
+                    return `${x},${y}`;
+                  })
+                  .join(' ')}
+              />
+              {points.map((pt, idx) => {
+                const step = points.length > 1 ? 270 / (points.length - 1) : 0;
+                const x = 55 + idx * step;
+                const y = 150 - (Number(pt.value) / maxVal) * 124;
+                return (
+                  <g key={`pt-${idx}`}>
+                    <circle cx={x} cy={y} r="4.5" fill="#FF7A00" stroke="#fff" strokeWidth="1.5" />
+                    <text
+                      x={x}
+                      y={y - 7}
+                      textAnchor="middle"
+                      fontSize="10"
+                      fontWeight="800"
+                      fill="#260559"
+                    >
+                      {pt.value}
+                    </text>
+                    <text
+                      x={x}
+                      y="166"
+                      textAnchor="middle"
+                      fontSize="10"
+                      fontWeight="700"
+                      fill="#3B2264"
+                    >
+                      {pt.label}
+                    </text>
+                  </g>
+                );
+              })}
+            </>
+          )}
+        </svg>
+      ) : (
+        <div className="flex flex-wrap items-center justify-center gap-3 text-[12.5px] font-bold">
+          {points.map((pt, idx) => (
+            <div
+              key={`pie-item-${idx}`}
+              className="px-3 py-1.5 rounded-full bg-white border border-[#DFCFFA] flex items-center gap-1.5"
+            >
+              <span
+                className="w-2.5 h-2.5 rounded-full shrink-0"
+                style={{
+                  backgroundColor: pt.color || defaultPalette[idx % defaultPalette.length],
+                }}
+              />
+              <span>
+                {pt.label}: <strong>{pt.value}</strong>
+              </span>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/**
+ * Renders any attached visual media for a question:
+ * - Raster diagram image (`imageUrl`) with tap-to-zoom full-screen lightbox
+ * - Vector diagram (`mediaPayload.svg`)
+ * - Structured data table (`mediaPayload.table`)
+ * - Structured chart/graph (`mediaPayload.chart`)
+ */
+export function QuestionMediaView({
+  imageUrl,
+  mediaType,
+  mediaPayload,
+  altText = 'JAMB question diagram',
+  theme = 'light',
+  compact = false,
+}: {
+  imageUrl?: string | null;
+  mediaType?: QuestionMediaType;
+  mediaPayload?: QuestionMediaPayload | null;
+  altText?: string;
+  theme?: 'dark' | 'light';
+  compact?: boolean;
+}) {
+  const [zoomed, setZoomed] = useState(false);
+  const [imageFailed, setImageFailed] = useState(false);
+
+  const hasImage = Boolean(imageUrl && imageUrl.trim().length > 0 && !imageFailed);
+  const hasSvg = Boolean(mediaPayload?.svg && mediaPayload.svg.trim().startsWith('<svg'));
+  const hasTable = Boolean(mediaPayload?.table && mediaPayload.table.rows?.length);
+  const hasChart = Boolean(mediaPayload?.chart && mediaPayload.chart.data?.length);
+
+  if (!hasImage && !hasSvg && !hasTable && !hasChart && (!mediaType || mediaType === 'none')) {
+    return null;
+  }
+
+  return (
+    <div className={compact ? 'my-2.5' : 'my-3.5'}>
+      {/* 1. Raster Diagram / Figure Image with Tap-to-Zoom Lightbox */}
+      {hasImage && (
+        <div className="relative inline-block max-w-full">
+          <div
+            onClick={() => setZoomed(true)}
+            role="button"
+            tabIndex={0}
+            onKeyDown={e => {
+              if (e.key === 'Enter' || e.key === ' ') setZoomed(true);
+            }}
+            aria-label="Tap to zoom diagram"
+            className="group relative rounded-[18px] bg-white p-2.5 sm:p-3.5 border-2 border-[#E2D4FA] shadow-xs inline-flex flex-col items-center cursor-zoom-in max-w-full"
+          >
+            <img
+              src={imageUrl!}
+              alt={mediaPayload?.alt || altText}
+              loading="eager"
+              onError={() => setImageFailed(true)}
+              className={`w-auto object-contain rounded-[10px] ${
+                compact ? 'max-h-[165px]' : 'max-h-[230px] sm:max-h-[270px]'
+              }`}
+            />
+            <span className="mt-1.5 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#F3ECFF] text-[#6C19E5] text-[11px] font-extrabold">
+              <Maximize2 size={11} />
+              <span>Tap diagram to zoom</span>
+            </span>
+          </div>
+
+          {zoomed && (
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-label="Zoomed question diagram"
+              className="fixed inset-0 z-50 bg-black/85 backdrop-blur-xs flex flex-col items-center justify-center p-4"
+              onClick={() => setZoomed(false)}
+            >
+              <button
+                type="button"
+                onClick={() => setZoomed(false)}
+                aria-label="Close zoomed diagram"
+                className="self-end mb-3 px-3.5 py-2 rounded-full bg-white text-[#260559] font-extrabold text-[13px] inline-flex items-center gap-1.5 cursor-pointer"
+              >
+                <X size={16} />
+                <span>Close</span>
+              </button>
+              <div
+                className="bg-white rounded-[22px] p-4 max-w-[94vw] max-h-[82dvh] overflow-auto flex items-center justify-center"
+                onClick={e => e.stopPropagation()}
+              >
+                <img
+                  src={imageUrl!}
+                  alt={mediaPayload?.alt || altText}
+                  className="max-w-full max-h-[75dvh] w-auto h-auto object-contain"
+                />
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* 2. Sanitized Inline Vector Diagram (SVG) */}
+      {hasSvg && (
+        <div className="my-2.5 rounded-[18px] bg-white p-3.5 border-2 border-[#E2D4FA] flex flex-col items-center justify-center overflow-x-auto text-[#260559]">
+          <div
+            className="w-full max-w-[380px] flex items-center justify-center [&>svg]:w-full [&>svg]:h-auto [&>svg]:max-h-[240px]"
+            dangerouslySetInnerHTML={{
+              __html: mediaPayload!.svg!.replace(/<script[\s\S]*?>[\s\S]*?<\/script>/gi, ''),
+            }}
+          />
+          {mediaPayload?.caption && (
+            <div className="mt-1.5 text-[11.5px] font-bold text-[#5A467A] text-center">
+              <MathText text={mediaPayload.caption} />
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* 3. Structured Table */}
+      {hasTable && <QuestionTableView table={mediaPayload!.table!} theme={theme} />}
+
+      {/* 4. Structured Chart / Graph */}
+      {hasChart && <QuestionChartView chart={mediaPayload!.chart!} theme={theme} />}
+    </div>
+  );
+}
+
+/**
+ * Renders the complete Question Stem including:
+ * - Optional English/Literature Comprehension Passage or Section Instruction Banner
+ * - KaTeX-formatted Question Stem (`<MathText />`)
+ * - Inline or Attached Diagram, SVG, Table, or Chart (`<QuestionMediaView />`)
+ */
+export function QuestionStemView({
+  question,
+  section,
+  imageUrl,
+  mediaType,
+  mediaPayload,
+  theme = 'light',
+  className = '',
+  compact = false,
+}: {
+  question: string;
+  section?: string | null;
+  imageUrl?: string | null;
+  mediaType?: QuestionMediaType;
+  mediaPayload?: QuestionMediaPayload | null;
+  theme?: 'dark' | 'light';
+  className?: string;
+  compact?: boolean;
+}) {
+  const [passageExpanded, setPassageExpanded] = useState(true);
+  const isDark = theme === 'dark';
+
+  const trimmedSection = (section || '').trim();
+  const isLongPassage = trimmedSection.length > 200;
+
+  const { cleanedText, inlineTable } = extractInlineMarkdownTable(question);
+  const effectivePayload: QuestionMediaPayload | null =
+    mediaPayload || (inlineTable ? { table: inlineTable } : null);
+
+  return (
+    <div className="w-full">
+      {/* Comprehension Passage or Section Instruction Card */}
+      {trimmedSection && (
+        <div
+          className={`mb-3.5 rounded-[16px] px-3.5 py-2.5 border ${
+            isDark
+              ? 'bg-[#2C0A5E]/90 border-white/15 text-[#EDE3FF]'
+              : 'bg-[#F5EFFF] border-[#DFCFFA] text-[#2E1359]'
+          }`}
+        >
+          <div className="flex items-center justify-between gap-2">
+            <span
+              className={`text-[11px] font-extrabold uppercase tracking-[0.07em] inline-flex items-center gap-1.5 ${
+                isDark ? 'text-[#FFE51E]' : 'text-[#6C19E5]'
+              }`}
+            >
+              <BookOpen size={13} />
+              <span>{isLongPassage ? 'Reading Passage / Context' : 'Instruction'}</span>
+            </span>
+
+            {isLongPassage && (
+              <button
+                type="button"
+                onClick={() => setPassageExpanded(prev => !prev)}
+                className={`text-[11.5px] font-extrabold inline-flex items-center gap-1 cursor-pointer ${
+                  isDark ? 'text-[#FFE51E]' : 'text-[#6C19E5]'
+                }`}
+              >
+                <span>{passageExpanded ? 'Hide Passage' : 'Read Passage'}</span>
+                {passageExpanded ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+              </button>
+            )}
+          </div>
+
+          {(!isLongPassage || passageExpanded) && (
+            <div
+              className={`mt-1.5 text-[13px] sm:text-[14px] font-semibold leading-relaxed ${
+                isLongPassage ? 'max-h-[210px] overflow-y-auto pr-1' : ''
+              }`}
+            >
+              <MathText text={trimmedSection} />
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Question Stem with Full KaTeX & Emphasis Rendering */}
+      <div className={className}>
+        <MathText text={cleanedText} />
+      </div>
+
+      {/* Attached Diagram / SVG / Table / Graph */}
+      <QuestionMediaView
+        imageUrl={imageUrl}
+        mediaType={mediaType}
+        mediaPayload={effectivePayload}
+        theme={theme}
+        compact={compact}
+      />
+    </div>
+  );
+}
+
+/**
+ * Renders Option A/B/C/D text with full KaTeX support.
+ */
+export function QuestionOptionText({
+  text,
+  className = '',
+}: {
+  text: string;
+  className?: string;
+}) {
+  return <MathText text={text} className={className} />;
+}
+
+/**
+ * Renders Standard, Short, or Nigerian Pidgin Explanation with full KaTeX support.
+ */
+export function QuestionExplanationText({
+  text,
+  className = '',
+}: {
+  text: string;
+  className?: string;
+}) {
+  return <MathText text={text} className={className} />;
+}

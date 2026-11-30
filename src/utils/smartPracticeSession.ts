@@ -4,7 +4,13 @@ import {
   getCuratedStarterQuestions,
   getShortSubjectLabel,
 } from '../data/curatedStarterQuestions';
-import type { Question } from '../types';
+import type {
+  Question,
+  QuestionMediaPayload,
+  QuestionMediaType,
+  QuestionVariantType,
+} from '../types';
+import { isQuestionMissingRequiredMedia } from '../components/common/QuestionContentRenderer';
 import { getRealUserProgress, recordSessionDurationBonus } from './userProgressStore';
 import {
   getDailyFailureDrillPlan,
@@ -23,6 +29,14 @@ export interface PracticeFeedQuestion {
   subjectCanonical: string;
   subjectLabel: string;
   topicLabel: string;
+  section?: string | null;
+  imageUrl?: string | null;
+  mediaType?: QuestionMediaType;
+  mediaPayload?: QuestionMediaPayload | null;
+  year?: number;
+  difficulty?: 'easy' | 'medium' | 'hard';
+  variant?: QuestionVariantType;
+  parentQuestionId?: string | null;
   question: string;
   options: Record<'A' | 'B' | 'C' | 'D', string>;
   answer: 'A' | 'B' | 'C' | 'D';
@@ -82,6 +96,10 @@ interface StoredMistakeLite {
   subjectCanonical: string;
   subjectLabel: string;
   topicLabel: string;
+  section?: string | null;
+  imageUrl?: string | null;
+  mediaType?: QuestionMediaType;
+  mediaPayload?: QuestionMediaPayload | null;
   question: string;
   options: Record<'A' | 'B' | 'C' | 'D', string>;
   answer: 'A' | 'B' | 'C' | 'D';
@@ -134,7 +152,15 @@ function convertSeedQuestion(q: Question): PracticeFeedQuestion {
     subjectCanonical: q.subject,
     subjectLabel: getShortSubjectLabel(q.subject),
     topicLabel: q.subtopic || q.topic || 'Core Syllabus',
-    question: q.question.replace(/\*/g, ''),
+    section: q.section || null,
+    imageUrl: q.image_url || null,
+    mediaType: q.media_type || (q.image_url ? 'image' : 'none'),
+    mediaPayload: q.media_payload || null,
+    year: q.year,
+    difficulty: q.difficulty,
+    variant: q.variant || 'original',
+    parentQuestionId: q.parent_question_id || null,
+    question: q.question,
     options: {
       A: q.options.A,
       B: q.options.B,
@@ -184,9 +210,12 @@ export function buildSmartPracticeDeck(
   const convertedBank = SEED_QUESTIONS.map(convertSeedQuestion);
   const allPool = [...CURATED_STARTER_QUESTIONS, ...convertedBank];
 
-  // Deduplicate by ID
+  // Deduplicate by ID and exclude any incomplete question missing a required visual diagram
   const uniqueMap = new Map<string, PracticeFeedQuestion>();
   for (const item of allPool) {
+    if (isQuestionMissingRequiredMedia(item.question, item.imageUrl, item.mediaPayload)) {
+      continue;
+    }
     if (!uniqueMap.has(item.id)) {
       uniqueMap.set(item.id, item);
     }

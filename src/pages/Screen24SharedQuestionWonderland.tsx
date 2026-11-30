@@ -23,6 +23,11 @@ import {
   type SnapshotSourceMode,
 } from '../utils/questionSnapshotStore';
 import { sound } from '../utils/soundEffects';
+import {
+  QuestionExplanationText,
+  QuestionOptionText,
+  QuestionStemView,
+} from '../components/common/QuestionContentRenderer';
 
 const OPTIONS: ('A' | 'B' | 'C' | 'D')[] = ['A', 'B', 'C', 'D'];
 
@@ -300,12 +305,19 @@ export function Screen24SharedQuestionWonderland() {
         </div>
 
         {/* Question Stem */}
-        <h1
+        <div
           className="text-[23px] sm:text-[28px] lg:text-[30px] font-bold text-white leading-[1.26] mb-5 sm:mb-6 whitespace-pre-line"
           style={{ fontFamily: "'Fredoka', 'Plus Jakarta Sans', sans-serif" }}
         >
-          {question.question}
-        </h1>
+          <QuestionStemView
+            question={question.question}
+            section={question.section}
+            imageUrl={question.imageUrl}
+            mediaType={question.mediaType}
+            mediaPayload={question.mediaPayload}
+            theme="dark"
+          />
+        </div>
 
         {/* 4 Tactile Option Cards */}
         <div className="space-y-3">
@@ -358,7 +370,7 @@ export function Screen24SharedQuestionWonderland() {
                     {letter}
                   </span>
                   <span className="text-[16px] sm:text-[17.5px] font-extrabold leading-snug">
-                    {text}
+                    <QuestionOptionText text={text} />
                   </span>
                 </div>
 
@@ -417,9 +429,11 @@ export function Screen24SharedQuestionWonderland() {
                   {usePidgin ? 'Standard English' : 'Naija Pidgin'}
                 </button>
               </div>
-              <p className="text-[14.5px] sm:text-[15.5px] font-semibold text-[#240B52] leading-relaxed">
-                {usePidgin ? verdict.explanationPidgin : verdict.explanationFull}
-              </p>
+              <div className="text-[14.5px] sm:text-[15.5px] font-semibold text-[#240B52] leading-relaxed">
+                <QuestionExplanationText
+                  text={usePidgin ? verdict.explanationPidgin : verdict.explanationFull}
+                />
+              </div>
             </div>
 
             {/* Device-Aware Sign-Up & Play Store Conversion Card */}

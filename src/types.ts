@@ -28,6 +28,38 @@ export type SubjectName =
   | 'Hausa'
   | 'Home Economics';
 
+export type QuestionMediaType = 'none' | 'image' | 'svg' | 'table' | 'chart';
+export type QuestionVariantType = 'original' | 'twin1' | 'twin2' | 'twin3';
+
+export interface QuestionTablePayload {
+  caption?: string;
+  headers: string[];
+  rows: string[][];
+  alignments?: ('left' | 'center' | 'right')[];
+}
+
+export interface QuestionChartSeriesPoint {
+  label: string;
+  value: number;
+  color?: string;
+}
+
+export interface QuestionChartPayload {
+  chartType: 'bar' | 'line' | 'pie';
+  title?: string;
+  xLabel?: string;
+  yLabel?: string;
+  data: QuestionChartSeriesPoint[];
+}
+
+export interface QuestionMediaPayload {
+  svg?: string;
+  alt?: string;
+  caption?: string;
+  table?: QuestionTablePayload;
+  chart?: QuestionChartPayload;
+}
+
 export interface Question {
   id: string;
   exam_type: 'JAMB' | 'WAEC' | 'NECO' | 'AI-Generated';
@@ -35,7 +67,13 @@ export interface Question {
   topic: string;
   subtopic: string;
   year: number;
+  section?: string | null;
+  passage_group_id?: string | null;
   image_url?: string | null;
+  media_type?: QuestionMediaType;
+  media_payload?: QuestionMediaPayload | null;
+  variant?: QuestionVariantType;
+  parent_question_id?: string | null;
   question: string;
   options: {
     A: string;
@@ -52,7 +90,7 @@ export interface Question {
   concepts: string[];
   common_wrong_answer?: string;
   source: string;
-  status: 'verified' | 'ai-draft' | 'low-confidence' | 'flagged';
+  status: 'verified' | 'ai-draft' | 'low-confidence' | 'flagged' | 'needs_media';
   confidence_score: number;
   flag_count?: number;
   verified_by?: string;

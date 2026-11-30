@@ -19,6 +19,10 @@ import {
   type CbtMockPreset,
   type CbtSourceMode,
 } from '../utils/cbtAndCustomEngine';
+import {
+  QuestionOptionText,
+  QuestionStemView,
+} from '../components/common/QuestionContentRenderer';
 import { sound } from '../utils/soundEffects';
 
 const OPTION_KEYS: ('A' | 'B' | 'C' | 'D')[] = ['A', 'B', 'C', 'D'];
@@ -466,9 +470,16 @@ export function Screen14CbtExamWonderland() {
             </div>
 
             {/* Question Stem */}
-            <h1 className="text-[17.5px] sm:text-[20px] font-extrabold text-[#260559] leading-[1.45] mb-5 whitespace-pre-line">
-              {currentQuestion.question}
-            </h1>
+            <div className="text-[17.5px] sm:text-[20px] font-extrabold text-[#260559] leading-[1.45] mb-5 whitespace-pre-line">
+              <QuestionStemView
+                question={currentQuestion.question}
+                section={currentQuestion.section}
+                imageUrl={currentQuestion.imageUrl}
+                mediaType={currentQuestion.mediaType}
+                mediaPayload={currentQuestion.mediaPayload}
+                theme="light"
+              />
+            </div>
 
             {/* 4 Clean A/B/C/D Option Cards */}
             <div className="space-y-2.5 sm:space-y-3 mt-auto">
@@ -496,7 +507,7 @@ export function Screen14CbtExamWonderland() {
                       {letter}
                     </span>
                     <span className="text-[15px] sm:text-[16px] font-bold leading-snug">
-                      {currentQuestion.options[letter]}
+                      <QuestionOptionText text={currentQuestion.options[letter]} />
                     </span>
                   </button>
                 );
