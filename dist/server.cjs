@@ -62219,6 +62219,7 @@ var REGISTERED_TWIN_ENVELOPES = [
 ];
 function toRuntimeQuestion(item) {
   const mappedDifficulty = item.difficulty_id === "simple" ? "easy" : item.difficulty_id === "hard" ? "hard" : "medium";
+  const variant = item.difficulty_id === "simple" ? "twin1" : item.difficulty_id === "medium" ? "twin2" : item.difficulty_id === "hard" ? "twin3" : "original";
   return {
     id: item.question_id,
     exam_type: "JAMB",
@@ -62226,7 +62227,13 @@ function toRuntimeQuestion(item) {
     topic: item.topic,
     subtopic: item.subtopic,
     year: item.year,
+    section: item.section || null,
+    passage_group_id: item.passage_group_id || null,
     image_url: item.image_url || null,
+    media_type: item.media_type || (item.image_url ? "image" : "none"),
+    media_payload: item.media_payload || null,
+    variant,
+    parent_question_id: item.parent_question_id || null,
     question: item.question,
     options: item.options,
     answer: item.answer,
