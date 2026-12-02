@@ -6,6 +6,7 @@ import {
   ChevronLeft,
   ChevronUp,
   HelpCircle,
+  MessageCircle,
   RotateCcw,
   Share2,
   Trash2,
@@ -13,6 +14,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
+import type { AssistantQuestionHandoff } from '../utils/sabiAiTutorClient';
 import { SabiAppChrome, SabiMenuTriggerButton } from '../components/common/SabiAppChrome';
 import { QuestionSnapshotCard } from '../components/common/QuestionSnapshotCard';
 import { QuestionShareSheet } from '../components/common/QuestionShareSheet';
@@ -285,6 +287,32 @@ export function Screen21MistakesVaultWonderland() {
                           <QuestionExplanationText
                             text={pidgin ? item.explanationPidgin : item.explanationFull}
                           />
+                        </div>
+                        <div className="pt-1">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const handoffQuestion: AssistantQuestionHandoff = {
+                                questionId: item.questionId,
+                                subject: item.subjectCanonical,
+                                topic: item.topicLabel,
+                                question: item.question,
+                                options: item.options,
+                                correctOption: item.answer,
+                                selectedOption: item.lastSelectedOption || null,
+                                section: item.section,
+                                sourceMode: 'mistakes',
+                              };
+                              navigate(
+                                `/assistant?subject=${encodeURIComponent(item.subjectCanonical)}&topic=${encodeURIComponent(item.topicLabel)}`,
+                                { state: { handoffQuestion } }
+                              );
+                            }}
+                            className="px-3 py-1.5 rounded-[11px] bg-[#2A085E] text-[#FFE51E] text-[12px] font-extrabold inline-flex items-center gap-1.5 cursor-pointer"
+                          >
+                            <MessageCircle size={13} />
+                            <span>Ask SABI AI about this mistake</span>
+                          </button>
                         </div>
                       </div>
                     )}

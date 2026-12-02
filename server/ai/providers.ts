@@ -95,20 +95,29 @@ export async function invokeProvider(
   if (!config.apiKey || !config.model) throw new Error('provider_not_configured');
 
   if (provider === 'gemini') {
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(config.model)}:generateContent?key=${encodeURIComponent(config.apiKey)}`;
-    const data = await postJson(url, {}, {
-      systemInstruction: { parts: [{ text: input.systemInstruction }] },
-      contents: [{ role: 'user', parts: [{ text: input.prompt }] }],
-      generationConfig: { temperature: input.temperature, maxOutputTokens: input.maxOutputTokens },
-    }, input.timeoutMs);
-    const text = (data?.candidates?.[0]?.content?.parts || [])
-      .map((part: any) => typeof part?.text === 'string' ? part.text : '').join('').trim();
+    const { GoogleGenAI } = await import('@google/genai');
+    const ai = new GoogleGenAI({
+      apiKey: config.apiKey,
+      httpOptions: {
+        headers: {
+          'User-Agent': 'aistudio-build',
+        },
+      },
+    });
+    const response = await ai.models.generateContent({
+      model: config.model,
+      contents: input.prompt,
+      config: {
+        systemInstruction: input.systemInstruction,
+      },
+    });
+    const text = (response.text ?? '').trim();
     if (!text) throw new Error('provider_empty_response');
     return {
       text,
       usage: {
-        inputTokens: numberOrNull(data?.usageMetadata?.promptTokenCount),
-        outputTokens: numberOrNull(data?.usageMetadata?.candidatesTokenCount),
+        inputTokens: numberOrNull(response.usageMetadata?.promptTokenCount),
+        outputTokens: numberOrNull(response.usageMetadata?.candidatesTokenCount),
       },
     };
   }

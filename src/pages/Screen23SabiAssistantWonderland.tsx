@@ -23,9 +23,15 @@ import {
   X,
   Zap,
 } from 'lucide-react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { SabiAppChrome, SabiMenuTriggerButton } from '../components/common/SabiAppChrome';
 import { SabiBrandEmblem } from '../components/common/SabiBrandEmblem';
+import { AiRichText } from '../components/common/AiRichText';
+import MathText from '../components/MathText';
+import {
+  buildAskSabiPromptFromHandoff,
+  type AssistantQuestionHandoff,
+} from '../utils/sabiAiTutorClient';
 import { apiPostJson } from '../utils/apiClient';
 import {
   AI_CREDIT_COST_PER_REPLY,
@@ -89,45 +95,11 @@ function formatMessageTime(iso: string): string {
 }
 
 /**
- * Renders assistant replies as structured paragraphs and bullet lists
- * safely with React elements only (no raw HTML injection).
+ * Renders assistant replies as structured KaTeX math, headings, bold text,
+ * and numbered/bullet lists safely with pure React elements (no raw HTML injection).
  */
 function SafeAssistantMessageBody({ text }: { text: string }) {
-  const blocks = text
-    .split(/\n{2,}/)
-    .map((b) => b.trim())
-    .filter(Boolean);
-
-  return (
-    <div className="space-y-2 text-[14px] sm:text-[15px] font-semibold leading-relaxed text-[#260559] break-words">
-      {blocks.map((block, bIdx) => {
-        const lines = block
-          .split('\n')
-          .map((l) => l.trim())
-          .filter(Boolean);
-        const isList = lines.length > 1 && lines.every((l) => /^([-*•]|\d+[.)])\s+/.test(l));
-
-        if (isList) {
-          return (
-            <ul key={bIdx} className="space-y-1.5 pl-0.5">
-              {lines.map((line, lIdx) => (
-                <li key={lIdx} className="flex items-start gap-2">
-                  <span className="mt-2 w-1.5 h-1.5 rounded-full bg-[#6C19E5] shrink-0" />
-                  <span>{line.replace(/^([-*•]|\d+[.)])\s+/, '')}</span>
-                </li>
-              ))}
-            </ul>
-          );
-        }
-
-        return (
-          <p key={bIdx} className="whitespace-pre-line">
-            {block}
-          </p>
-        );
-      })}
-    </div>
-  );
+  return <AiRichText text={text} />;
 }
 
 /**
@@ -138,7 +110,15 @@ function SafeAssistantMessageBody({ text }: { text: string }) {
  */
 export function Screen23SabiAssistantWonderland() {
   const navigate = useNavigate();
+  const location = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
+
+  const initialHandoff =
+    (location.state as { handoffQuestion?: AssistantQuestionHandoff } | null)?.handoffQuestion ||
+    null;
+  const [handoffQuestion, setHandoffQuestion] = useState<AssistantQuestionHandoff | null>(
+    initialHandoff
+  );
 
   const dashboard = useMemo(() => getWonderlandDashboardState(), []);
   const subjectOptions = useMemo(
@@ -153,8 +133,8 @@ export function Screen23SabiAssistantWonderland() {
     [dashboard.subjects]
   );
 
-  const querySubject = searchParams.get('subject') || '';
-  const queryTopic = searchParams.get('topic') || '';
+  const querySubject = handoffQuestion?.subject || searchParams.get('subject') || '';
+  const queryTopic = handoffQuestion?.topic || searchParams.get('topic') || '';
 
   const matchedQuerySubject = useMemo(() => {
     if (!querySubject) return '';
@@ -455,6 +435,12 @@ export function Screen23SabiAssistantWonderland() {
         chosenSubjects: dashboard.subjects.map((s) => s.canonicalName),
         languagePreference: settings.language,
         explanationPreference: settings.explanationDepth,
+        masterySummary: dashboard.subjects.map((s) => ({
+          subject: s.canonicalName,
+          status: s.masteryStage,
+          attemptedCount: s.attempts,
+          accuracyPercent: s.hasRealData ? s.percent : null,
+        })),
       },
       ...(rollingMemory ? { topicMemory: rollingMemory } : {}),
     });
@@ -1129,6 +1115,83 @@ export function Screen23SabiAssistantWonderland() {
         {/* ================================================================= */}
         <main className="flex-1 overflow-y-auto px-3 sm:px-6 py-4 select-text">
           <div className="max-w-[860px] mx-auto space-y-4 pb-2">
+            {handoffQuestion && (
+              <section
+                className="rounded-[22px] bg-white border-2 border-[#6C19E5]/25 p-4 space-y-3"
+                style={{ boxShadow: '0 4px 0 #E2C700' }}
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <span className="inline-block px-2.5 py-0.5 rounded-full bg-[#EFE6FF] text-[#6C19E5] text-[10.5px] font-extrabold uppercase tracking-wider">
+                      Question Context · {handoffQuestion.subject}
+                      {handoffQuestion.topic ? ` · ${handoffQuestion.topic}` : ''}
+                    </span>
+                    <div className="mt-1.5 text-[14px] font-bold text-[#260559] leading-snug">
+                      <MathText text={handoffQuestion.question} />
+                    </div>
+                    <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-[12px] font-bold">
+                      <span className="text-[#059669]">
+                        Verified Answer: {handoffQuestion.correctOption} (
+                        <MathText text={handoffQuestion.options[handoffQuestion.correctOption]} />)
+                      </span>
+                      {handoffQuestion.selectedOption && (
+                        <span
+                          className={
+                            handoffQuestion.selectedOption === handoffQuestion.correctOption
+                              ? 'text-[#059669]'
+                              : 'text-[#DC2626]'
+                          }
+                        >
+                          Your Pick: {handoffQuestion.selectedOption}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setHandoffQuestion(null)}
+                    aria-label="Dismiss question context"
+                    className="w-7 h-7 rounded-lg bg-[#F5F0FF] text-[#5A467A] hover:text-[#260559] flex items-center justify-center shrink-0 cursor-pointer"
+                  >
+                    <X size={14} />
+                  </button>
+                </div>
+
+                <div className="flex flex-wrap gap-2">
+                  {(
+                    [
+                      {
+                        id: 'why_wrong',
+                        label:
+                          handoffQuestion.selectedOption &&
+                          handoffQuestion.selectedOption !== handoffQuestion.correctOption
+                            ? `Why was ${handoffQuestion.selectedOption} wrong?`
+                            : 'Walk me through step by step',
+                      },
+                      { id: 'pidgin', label: 'Break am down in Pidgin' },
+                      { id: 'shortcut', label: 'Fast JAMB Shortcut' },
+                    ] as const
+                  ).map((chip) => (
+                    <button
+                      key={chip.id}
+                      type="button"
+                      disabled={isSending}
+                      onClick={() => {
+                        const prompt = buildAskSabiPromptFromHandoff(handoffQuestion, chip.id);
+                        if (chip.id === 'pidgin' && settings.language !== 'pidgin') {
+                          setSettings(saveAssistantSettings({ language: 'pidgin' }));
+                        }
+                        void sendQuestion(prompt, handoffQuestion.subject, handoffQuestion.topic);
+                      }}
+                      className="px-3 py-1.5 rounded-[12px] bg-[#6C19E5] hover:brightness-105 disabled:opacity-50 text-white text-[12px] font-extrabold cursor-pointer"
+                    >
+                      {chip.label}
+                    </button>
+                  ))}
+                </div>
+              </section>
+            )}
+
             {activeMessages.length === 0 ? (
               <div className="pt-2 sm:pt-6 space-y-5">
                 {/* Welcome Hero Card */}

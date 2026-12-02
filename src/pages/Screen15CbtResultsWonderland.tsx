@@ -7,19 +7,29 @@ import {
   ChevronLeft,
   ChevronUp,
   Flag,
+  MessageCircle,
   RotateCcw,
   Share2,
+  Sparkles,
   XCircle,
 } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { SabiAppChrome, SabiMenuTriggerButton } from '../components/common/SabiAppChrome';
 import { QuestionShareSheet } from '../components/common/QuestionShareSheet';
 import { ReportQuestionModal } from '../components/common/ReportQuestionModal';
+import { AiRichText } from '../components/common/AiRichText';
 import {
   QuestionExplanationText,
   QuestionOptionText,
   QuestionStemView,
 } from '../components/common/QuestionContentRenderer';
+import {
+  requestAnswerDiagnosis,
+  requestStudyPlanCoach,
+  type AnswerDiagnosisResponse,
+  type AssistantQuestionHandoff,
+  type StudyPlanCoachResponse,
+} from '../utils/sabiAiTutorClient';
 import { getWonderlandDashboardState } from '../utils/wonderlandStudentState';
 import {
   loadLastCbtMockResult,
@@ -60,6 +70,12 @@ export function Screen15CbtResultsWonderland() {
   const [snapshotNotice, setSnapshotNotice] = useState<string | null>(null);
   const [shareItem, setShareItem] = useState<CbtMockResult['reviewItems'][number] | null>(null);
   const [reportTarget, setReportTarget] = useState<{ id: string; subjectLabel: string } | null>(null);
+  const [coachLoading, setCoachLoading] = useState(false);
+  const [coachPlan, setCoachPlan] = useState<StudyPlanCoachResponse | null>(null);
+  const [coachError, setCoachError] = useState<string | null>(null);
+  const [itemDiagnosisMap, setItemDiagnosisMap] = useState<
+    Record<string, { loading?: boolean; data?: AnswerDiagnosisResponse; error?: string }>
+  >({});
 
   useEffect(() => {
     let active = true;
@@ -139,6 +155,99 @@ export function Screen15CbtResultsWonderland() {
   }
 
   const minsUsed = Math.max(1, Math.round(result.durationUsedSeconds / 60));
+
+  const handleRequestCbtCoach = async () => {
+    if (coachLoading) return;
+    setCoachLoading(true);
+    setCoachError(null);
+    const missedTopicCounts = new Map<string, number>();
+    for (const item of result.reviewItems) {
+      if (!item.isCorrect && item.question.topicLabel) {
+        const key = `${item.question.subjectLabel}: ${item.question.topicLabel}`;
+        missedTopicCounts.set(key, (missedTopicCounts.get(key) || 0) + 1);
+      }
+    }
+    const topMissedTopics = Array.from(missedTopicCounts.entries())
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 6)
+      .map(([label]) => label);
+
+    const res = await requestStudyPlanCoach({
+      firstName: student.firstName,
+      chosenSubjects: student.subjects.map((s) => s.canonicalName),
+      masterySnapshots: student.subjects.map((s) => ({
+        subject: s.canonicalName,
+        status: s.masteryStage,
+        accuracyPercent: s.hasRealData ? s.percent : null,
+        attemptedCount: s.attempts,
+      })),
+      dailyMinutes: student.dailyStudyMinutes || 30,
+      focusSubject: result.weakestSubjectCanonical,
+      explanationStyle: pidginMode ? 'pidgin_friendly' : 'step_by_step',
+      cbtSummary: {
+        title: result.title,
+        scaledUtme400: result.scaledUtme400,
+        accuracyPercent: result.accuracyPercent,
+        correctCount: result.correctCount,
+        totalQuestions: result.totalQuestions,
+        durationUsedMinutes: minsUsed,
+        subjectBreakdown: result.subjectScores.map((s) => ({
+          subject: s.subjectCanonical,
+          scaledScore100: s.scaledScore100,
+          correct: s.correct,
+          total: s.total,
+        })),
+        missedTopics: topMissedTopics,
+      },
+    });
+    setCoachLoading(false);
+    if (res.ok) {
+      setCoachPlan(res.data);
+    } else {
+      setCoachError(res.message);
+    }
+  };
+
+  const handleDiagnoseReviewItem = async (item: CbtMockResult['reviewItems'][number]) => {
+    const qid = item.question.id;
+    setItemDiagnosisMap((prev) => ({ ...prev, [qid]: { loading: true } }));
+    const res = await requestAnswerDiagnosis({
+      mode: 'cbt_review',
+      subject: item.question.subjectCanonical,
+      topic: item.question.topicLabel,
+      section: item.question.section,
+      question: item.question.question,
+      options: item.question.options,
+      correctOption: item.question.answer,
+      selectedOption: item.selectedOption,
+      storedExplanation: item.question.explanationFull,
+      language: pidginMode ? 'pidgin' : 'english',
+      depth: 'detailed',
+    });
+    if (res.ok) {
+      setItemDiagnosisMap((prev) => ({ ...prev, [qid]: { data: res.data } }));
+    } else {
+      setItemDiagnosisMap((prev) => ({ ...prev, [qid]: { error: res.message } }));
+    }
+  };
+
+  const handleAskSabiForReviewItem = (item: CbtMockResult['reviewItems'][number]) => {
+    const handoffQuestion: AssistantQuestionHandoff = {
+      questionId: item.question.id,
+      subject: item.question.subjectCanonical,
+      topic: item.question.topicLabel,
+      question: item.question.question,
+      options: item.question.options,
+      correctOption: item.question.answer,
+      selectedOption: item.selectedOption,
+      section: item.question.section,
+      sourceMode: 'cbt_review',
+    };
+    navigate(
+      `/assistant?subject=${encodeURIComponent(item.question.subjectCanonical)}&topic=${encodeURIComponent(item.question.topicLabel)}`,
+      { state: { handoffQuestion } }
+    );
+  };
 
   const filteredReview = result.reviewItems.filter(item => {
     if (filter === 'missed') return !item.isCorrect;
@@ -254,6 +363,90 @@ export function Screen15CbtResultsWonderland() {
               </div>
             ))}
           </div>
+        </section>
+
+        {/* POST-CBT SABI AI EXAM COACH */}
+        <section
+          className="bg-white rounded-[24px] p-4 sm:p-5 mb-5"
+          style={{ boxShadow: '0 4px 0 #E2C700' }}
+        >
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <div className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-[#6C19E5]">
+                <Sparkles size={13} />
+                <span>Post-Mock Exam Coach</span>
+              </div>
+              <h2 className="mt-0.5 text-[18px] sm:text-[20px] font-extrabold text-[#260559]">
+                {coachPlan ? coachPlan.headline : 'Get your personalized recovery plan'}
+              </h2>
+              {!coachPlan && (
+                <p className="text-[13px] font-semibold text-[#5A467A]">
+                  SABI AI analyzes your 4-subject mock breakdown and missed topics to map your next
+                  3 drills.
+                </p>
+              )}
+            </div>
+            <button
+              type="button"
+              disabled={coachLoading}
+              onClick={() => void handleRequestCbtCoach()}
+              className="self-start sm:self-auto px-4 py-2.5 rounded-[14px] bg-[#6C19E5] hover:brightness-105 disabled:opacity-60 text-white text-[13px] font-extrabold inline-flex items-center gap-1.5 cursor-pointer shrink-0"
+              style={{ boxShadow: '0 3px 0 #46099E' }}
+            >
+              <Sparkles size={14} />
+              <span>
+                {coachLoading
+                  ? 'Building plan...'
+                  : coachPlan
+                  ? 'Refresh AI Plan'
+                  : 'Coach Me on This CBT'}
+              </span>
+            </button>
+          </div>
+
+          {coachError && (
+            <div className="mt-3 rounded-[14px] bg-[#FAF7FF] border border-[#E6D9FC] px-3.5 py-2.5 text-[13px] font-bold text-[#5A467A]">
+              {coachError}
+            </div>
+          )}
+
+          {coachPlan && (
+            <div className="mt-3.5 pt-3.5 border-t border-[#EFE8FA] space-y-3">
+              <AiRichText
+                text={coachPlan.coachSummary}
+                className="text-[14px] font-semibold text-[#260559] leading-relaxed"
+              />
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+                {coachPlan.actionSteps.map((step, idx) => (
+                  <div
+                    key={idx}
+                    className="rounded-[14px] bg-[#F8F4FF] border border-[#E8DDFB] p-3 text-[13px] font-bold text-[#2E1359]"
+                  >
+                    <span className="inline-block mb-1 text-[10.5px] font-extrabold uppercase tracking-wider text-[#6C19E5]">
+                      Step {idx + 1}
+                    </span>
+                    <p className="leading-snug">{step}</p>
+                  </div>
+                ))}
+              </div>
+              <div className="flex flex-wrap items-center justify-between gap-2 text-[12px] font-bold text-[#5A467A]">
+                <span>{coachPlan.examReadinessNote}</span>
+                <button
+                  type="button"
+                  onClick={() =>
+                    navigate(
+                      `/practice/setup?pace=smart&scope=single&focus=${encodeURIComponent(
+                        coachPlan.prioritySubject
+                      )}`
+                    )
+                  }
+                  className="text-[#6C19E5] font-extrabold underline underline-offset-4 cursor-pointer"
+                >
+                  Drill {coachPlan.prioritySubject} ({coachPlan.priorityTopic}) →
+                </button>
+              </div>
+            </div>
+          )}
         </section>
 
         {/* FULL SCRIPT REVIEW SECTION */}
@@ -404,7 +597,69 @@ export function Screen15CbtResultsWonderland() {
                             }
                           />
                         </div>
+                        {itemDiagnosisMap[item.question.id]?.error && (
+                          <div className="rounded-[12px] bg-[#FAF7FF] border border-[#E6D9FC] px-3 py-2 text-[12.5px] font-bold text-[#5A467A]">
+                            {itemDiagnosisMap[item.question.id]?.error}
+                          </div>
+                        )}
+
+                        {itemDiagnosisMap[item.question.id]?.data && (
+                          <div className="rounded-[14px] bg-white border border-[#6C19E5]/25 p-3 space-y-2">
+                            <div className="inline-flex items-center gap-1 text-[11px] font-extrabold uppercase tracking-wider text-[#6C19E5]">
+                              <Sparkles size={12} />
+                              <span>SABI AI Diagnosis</span>
+                            </div>
+                            <AiRichText
+                              text={itemDiagnosisMap[item.question.id]!.data!.diagnosis}
+                              className="text-[13px] font-extrabold text-[#260559]"
+                            />
+                            {itemDiagnosisMap[item.question.id]!.data!.whySelectedFailed && (
+                              <div className="rounded-[10px] bg-[#FFF1F2] px-2.5 py-1.5 text-[12.5px] font-semibold text-[#9F1239]">
+                                <AiRichText
+                                  text={`**Why ${item.selectedOption} missed:** ${itemDiagnosisMap[item.question.id]!.data!.whySelectedFailed}`}
+                                  className="text-[12.5px] font-semibold text-[#9F1239]"
+                                />
+                              </div>
+                            )}
+                            <AiRichText
+                              text={itemDiagnosisMap[item.question.id]!.data!.stepByStep}
+                              className="space-y-1 text-[13px] font-semibold text-[#2E1359]"
+                            />
+                            {itemDiagnosisMap[item.question.id]!.data!.jambExamTip && (
+                              <div className="rounded-[10px] bg-[#F5F0FF] px-2.5 py-1.5 text-[12px] font-bold text-[#5B14C9]">
+                                <AiRichText
+                                  text={`**JAMB Tip:** ${itemDiagnosisMap[item.question.id]!.data!.jambExamTip}`}
+                                  className="text-[12px] font-bold text-[#5B14C9]"
+                                />
+                              </div>
+                            )}
+                          </div>
+                        )}
+
                         <div className="flex items-center gap-2 flex-wrap pt-1">
+                          <button
+                            type="button"
+                            disabled={itemDiagnosisMap[item.question.id]?.loading}
+                            onClick={() => void handleDiagnoseReviewItem(item)}
+                            className="px-3 py-1.5 rounded-[11px] bg-[#6C19E5] hover:brightness-105 disabled:opacity-60 text-white text-[12px] font-extrabold inline-flex items-center gap-1.5 cursor-pointer"
+                          >
+                            <Sparkles size={13} />
+                            <span>
+                              {itemDiagnosisMap[item.question.id]?.loading
+                                ? 'Analyzing...'
+                                : !item.isCorrect && item.selectedOption
+                                ? `Why was ${item.selectedOption} wrong? (AI)`
+                                : 'AI Breakdown'}
+                            </span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleAskSabiForReviewItem(item)}
+                            className="px-3 py-1.5 rounded-[11px] bg-[#2A085E] text-[#FFE51E] text-[12px] font-extrabold inline-flex items-center gap-1.5 cursor-pointer"
+                          >
+                            <MessageCircle size={13} />
+                            <span>Ask SABI Chat</span>
+                          </button>
                           <button
                             type="button"
                             onClick={() => handleToggleCbtSnapshot(item)}

@@ -38,6 +38,12 @@ import adminRoutes from './server/admin/routes';
 import aiRoutes from './server/ai/routes';
 import aiKnowledgeRoutes from './server/ai/knowledgeRoutes';
 import contentStudioRoutes from './server/ai/contentStudioRoutes';
+import tutorRoutes from './server/ai/tutorRoutes';
+import {
+  getStudioGeminiClient,
+  getStudioGeminiModel,
+  isGeminiStudioConfigured,
+} from './server/ai/geminiClient';
 import billingRoutes from './server/billing/routes';
 import gamificationRoutes from './server/gamification/routes';
 import notificationRoutes from './server/notifications/routes';
@@ -1253,12 +1259,25 @@ app.post('/api/chat', aiLimiter, requireAuth, validateBody(chatSchema), async (r
       .reverse()
       .find((m: any) => m.sender === 'user' || m.role === 'user')?.text || '';
 
-  if (!ai) {
+  if (!isGeminiStudioConfigured()) {
     return res.status(503).json({
-      error: 'SABI AI Assistant is temporarily unavailable because the AI service key is not configured on the server.',
+      error: 'SABI AI Assistant is temporarily unavailable because GEMINI_API_KEY is not configured on the server.',
       code: 'AI_UNAVAILABLE',
     });
   }
+
+  const masterySummaryLines = Array.isArray(studentProfile?.masterySummary)
+    ? (studentProfile.masterySummary as Array<Record<string, unknown>>)
+        .slice(0, 6)
+        .map((item) => {
+          const subj = String(item?.subject || '').trim();
+          const status = String(item?.status || 'unassessed');
+          const acc = typeof item?.accuracyPercent === 'number' ? `${item.accuracyPercent}%` : 'no score yet';
+          const attempts = typeof item?.attemptedCount === 'number' ? item.attemptedCount : 0;
+          return `${subj}: ${status} (${attempts} attempts, ${acc})`;
+        })
+        .join('; ')
+    : '';
 
   const systemInstruction = `
       You are Sabi AI Tutor, the highly intelligent, friendly, and expert Nigerian JAMB tutor.
@@ -1273,8 +1292,8 @@ app.post('/api/chat', aiLimiter, requireAuth, validateBody(chatSchema), async (r
              ? (studentProfile.chosenSubjects as string[]).join(', ')
              : 'JAMB Subjects'
          }
-         - Target Course & University: ${studentProfile?.targetCourse || 'Medicine'} at ${
-    studentProfile?.targetUniversity || 'University'
+         - Target Course & University: ${studentProfile?.targetCourse || 'University Admission'} at ${
+    studentProfile?.targetUniversity || 'Nigerian University'
   }
          - Explanation preference: ${
            studentProfile?.explanationPreference === 'short'
@@ -1283,6 +1302,9 @@ app.post('/api/chat', aiLimiter, requireAuth, validateBody(chatSchema), async (r
          }
          - Language preference: ${studentProfile?.languagePreference || 'english'}
          - Motivation: ${studentProfile?.motivation || 'General excellence'}
+         - Real Mastery Status (NEVER invent scores for unassessed subjects): ${
+           masterySummaryLines || 'No verified subject mastery data attached yet.'
+         }
 
       2. Topic Summary Memory (Tier 2):
          - Existing rolling memory about the topic "${
@@ -1296,18 +1318,21 @@ app.post('/api/chat', aiLimiter, requireAuth, validateBody(chatSchema), async (r
 
       Behavioral Directives:
       - Answer the student's JAMB question clearly, accurately, and step by step using the official JAMB UTME syllabus.
+      - Format ALL math, physics, and chemistry expressions cleanly in KaTeX using single $...$ inline delimiters (e.g., $\\frac{x^2 - 4}{x - 2} = x + 2$, $\\text{H}_2\\text{SO}_4$) or $$...$$ for key equations.
+      - NEVER fabricate student scores, mastery percentages, or performance history for unassessed subjects.
       - Highlight common JAMB exam traps or shortcuts where helpful, and end with one quick check-in question when appropriate.
-      - Match the student's language preference strictly: if language preference is "pidgin", explain warmly and clearly in Nigerian Pidgin English; otherwise use crisp Standard English.
+      - Match the student's language preference strictly: if language preference is "pidgin", explain warmly and clearly in Nigerian Pidgin English; if "mixed", blend crisp Standard English with warm Naija phrasing; otherwise use crisp Standard English.
       - Reference their chosen subjects or target course naturally without sounding robotic.
 
       Return your outputs strictly as a JSON object adhering to this schema:
       {
-        "reply": "tutor's message supporting the user with clear explanations, formulas, and exam tips",
+        "reply": "tutor's message supporting the user with clear explanations, KaTeX formulas, and exam tips",
         "topicMemoryUpdate": "re-written, updated single-paragraph rolling summary of the user's progress, strengths, and remaining weak concepts in this specific topic."
       }
     `;
 
   try {
+    const liveAi = getStudioGeminiClient();
     let rawHistory = (messages || [])
       .filter((m: any) => m && (m.text || m.content))
       .slice(-8)
@@ -1336,8 +1361,8 @@ app.post('/api/chat', aiLimiter, requireAuth, validateBody(chatSchema), async (r
     }
 
     const response = await callAiWithTimeout(
-      ai.models.generateContent({
-        model: 'gemini-4-hydrogen',
+      liveAi.models.generateContent({
+        model: getStudioGeminiModel(),
         contents: rawHistory,
         config: {
           systemInstruction: systemInstruction,
@@ -1527,6 +1552,7 @@ app.use('/api/learning', learningRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/ai/knowledge', aiKnowledgeRoutes);
 app.use('/api/ai/studio', contentStudioRoutes);
+app.use('/api/ai/tutor', tutorRoutes);
 app.use('/api/ai', aiRoutes);
 app.use('/api/billing', billingRoutes);
 app.use('/api/gamification', gamificationRoutes);

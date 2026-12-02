@@ -6,7 +6,12 @@ import {
   ChevronUp,
   Flag,
   Flame,
+  Lightbulb,
+  MessageCircle,
   Share2,
+  Sparkles,
+  TrendingDown,
+  TrendingUp,
   X,
   Zap,
 } from 'lucide-react';
@@ -45,6 +50,14 @@ import {
   QuestionOptionText,
   QuestionStemView,
 } from '../components/common/QuestionContentRenderer';
+import { AiRichText } from '../components/common/AiRichText';
+import {
+  requestAnswerDiagnosis,
+  requestSocraticHint,
+  type AnswerDiagnosisResponse,
+  type AssistantQuestionHandoff,
+  type SocraticHintResponse,
+} from '../utils/sabiAiTutorClient';
 import { loadPracticeAiConfig } from '../utils/sabiAiPracticeConfig';
 import {
   adaptUpcomingQueue,
@@ -182,6 +195,14 @@ export function Screen8SmartPracticeFeedWonderland() {
     message: string;
     showVaultLink?: boolean;
   } | null>(null);
+
+  // Stage 5: Live Socratic Hint & Wrong-Option AI Diagnosis state
+  const [hintLoading, setHintLoading] = useState(false);
+  const [activeHint, setActiveHint] = useState<SocraticHintResponse | null>(null);
+  const [hintError, setHintError] = useState<string | null>(null);
+  const [diagnosisLoading, setDiagnosisLoading] = useState(false);
+  const [activeDiagnosis, setActiveDiagnosis] = useState<AnswerDiagnosisResponse | null>(null);
+  const [diagnosisError, setDiagnosisError] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -354,9 +375,96 @@ export function Screen8SmartPracticeFeedWonderland() {
 
     setSelectedOption(null);
     setComboUpBanner(null);
+    setActiveHint(null);
+    setHintError(null);
+    setActiveDiagnosis(null);
+    setDiagnosisError(null);
     setCurrentIndex(prev => prev + 1);
     setQuestionStartMs(Date.now());
   }, [finishAndOpenResults, isAnswered, pace, records, showCheckpoint]);
+
+  const handleRequestHint = async () => {
+    if (isAnswered || hintLoading || activeHint) return;
+    setHintLoading(true);
+    setHintError(null);
+    const res = await requestSocraticHint({
+      mode: 'smart',
+      subject: currentQuestion.subjectCanonical,
+      topic: currentQuestion.topicLabel,
+      section: currentQuestion.section,
+      question: currentQuestion.question,
+      options: currentQuestion.options,
+      language: usePidgin ? 'pidgin' : 'english',
+    });
+    setHintLoading(false);
+    if (res.ok) {
+      setActiveHint(res.data);
+    } else {
+      setHintError(res.message);
+    }
+  };
+
+  const handleRequestDiagnosis = async () => {
+    if (!isAnswered || diagnosisLoading) return;
+    setDiagnosisLoading(true);
+    setDiagnosisError(null);
+    const res = await requestAnswerDiagnosis({
+      mode: 'smart',
+      subject: currentQuestion.subjectCanonical,
+      topic: currentQuestion.topicLabel,
+      section: currentQuestion.section,
+      question: currentQuestion.question,
+      options: currentQuestion.options,
+      correctOption: currentQuestion.answer,
+      selectedOption,
+      storedExplanation: currentQuestion.explanationFull,
+      language: usePidgin ? 'pidgin' : 'english',
+      depth: aiConfig.explanationStyle === 'brief' ? 'short' : 'detailed',
+    });
+    setDiagnosisLoading(false);
+    if (res.ok) {
+      setActiveDiagnosis(res.data);
+    } else {
+      setDiagnosisError(res.message);
+    }
+  };
+
+  const handleTwinTierHandoff = (targetTier: AdaptiveTwinTier) => {
+    if (!isAnswered) return;
+    setAdaptiveTier(targetTier);
+    adaptiveTierRef.current = targetTier;
+    setDeck((prev) =>
+      adaptUpcomingQueue(prev, currentIndexRef.current, {
+        targetTier,
+        seen: getSeenQuestionMemory(),
+        activePassageGroupId: null,
+      })
+    );
+    showQuickNotice(
+      targetTier === 'twin1'
+        ? 'Stepping down to an Easy foundation twin next'
+        : 'Stepping up to a Hard JAMB challenge twin next'
+    );
+    handleAdvance();
+  };
+
+  const handleOpenInSabiChat = () => {
+    const handoffQuestion: AssistantQuestionHandoff = {
+      questionId: currentQuestion.id,
+      subject: currentQuestion.subjectCanonical,
+      topic: currentQuestion.topicLabel,
+      question: currentQuestion.question,
+      options: currentQuestion.options,
+      correctOption: currentQuestion.answer,
+      selectedOption,
+      section: currentQuestion.section,
+      sourceMode: 'smart',
+    };
+    navigate(
+      `/assistant?subject=${encodeURIComponent(currentQuestion.subjectCanonical)}&topic=${encodeURIComponent(currentQuestion.topicLabel)}`,
+      { state: { handoffQuestion } }
+    );
+  };
 
   const handleContinueFromCheckpoint = () => {
     try {
@@ -367,6 +475,10 @@ export function Screen8SmartPracticeFeedWonderland() {
     setShowCheckpoint(false);
     setSelectedOption(null);
     setComboUpBanner(null);
+    setActiveHint(null);
+    setHintError(null);
+    setActiveDiagnosis(null);
+    setDiagnosisError(null);
     setCurrentIndex(prev => prev + 1);
     setQuestionStartMs(Date.now());
   };
@@ -991,10 +1103,56 @@ export function Screen8SmartPracticeFeedWonderland() {
             </aside>
           </div>
 
-          {/* 5. BOTTOM PROMPT (Before Answering — Screen 03) */}
+          {/* 5. PRE-ANSWER SOCRATIC HINT + BOTTOM PROMPT */}
           {!isAnswered && (
-            <div className="mt-auto pt-6 pb-[max(env(safe-area-inset-bottom,0px),18px)] text-center">
-              <p className="text-[13.5px] font-bold text-[#B39AD9] tracking-wide">
+            <div className="mt-4 space-y-3 pb-[max(env(safe-area-inset-bottom,0px),18px)]">
+              <div className="flex items-center justify-center">
+                {!activeHint && (
+                  <button
+                    type="button"
+                    disabled={hintLoading}
+                    onClick={() => void handleRequestHint()}
+                    className="px-4 py-2 rounded-full bg-[#36126D] hover:bg-[#461A8C] border border-[#FFE51E]/40 text-[#FFE51E] text-[12.5px] font-extrabold inline-flex items-center gap-1.5 transition-colors disabled:opacity-60 cursor-pointer"
+                  >
+                    <Lightbulb size={15} />
+                    <span>{hintLoading ? 'Getting Socratic hint...' : 'Need a Hint? (No spoilers)'}</span>
+                  </button>
+                )}
+              </div>
+
+              {hintError && (
+                <div className="rounded-[16px] bg-[#36126D]/90 border border-white/15 px-3.5 py-2.5 text-[12.5px] font-semibold text-[#F5D0FE] text-center">
+                  {hintError}
+                </div>
+              )}
+
+              {activeHint && (
+                <div className="rounded-[18px] bg-[#2D0C60] border border-[#FFE51E]/45 px-4 py-3 text-left space-y-1.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-[#FFE51E]">
+                      <Lightbulb size={13} />
+                      <span>SABI Hint · {activeHint.keyConcept}</span>
+                    </span>
+                  </div>
+                  <AiRichText
+                    text={activeHint.hint}
+                    className="space-y-1 text-[13.5px] font-semibold text-white leading-relaxed"
+                    bulletClassName="bg-[#FFE51E]"
+                    headingClassName="text-[13.5px] font-extrabold text-[#FFE51E]"
+                  />
+                  {activeHint.formulaOrRule && (
+                    <div className="pt-1 text-[12.5px] font-bold text-[#E9D5FF]">
+                      <AiRichText
+                        text={`Rule / Formula: ${activeHint.formulaOrRule}`}
+                        className="text-[12.5px] font-bold text-[#E9D5FF]"
+                        bulletClassName="bg-[#FFE51E]"
+                      />
+                    </div>
+                  )}
+                </div>
+              )}
+
+              <p className="pt-1 text-center text-[13.5px] font-bold text-[#B39AD9] tracking-wide">
                 Tap an answer. Then SWIPE
               </p>
             </div>
@@ -1062,13 +1220,102 @@ export function Screen8SmartPracticeFeedWonderland() {
             </div>
 
             {(pace === 'guided' || aiConfig.explanationStyle === 'pidgin_friendly') && (
-              <button
-                type="button"
-                onClick={() => setUsePidgin(prev => !prev)}
-                className="mt-2 text-xs font-extrabold text-[#5B14C9] underline underline-offset-4 cursor-pointer"
-              >
-                {usePidgin ? 'Show Standard English explanation' : 'Explain am in Naija Pidgin'}
-              </button>
+              <div className="mt-2.5 flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setUsePidgin(prev => !prev)}
+                  className="px-3 py-1.5 rounded-[12px] bg-white/75 hover:bg-white text-[#5B14C9] text-[12px] font-extrabold cursor-pointer"
+                >
+                  {usePidgin ? 'Standard English' : 'Naija Pidgin'}
+                </button>
+
+                <button
+                  type="button"
+                  disabled={diagnosisLoading}
+                  onClick={() => void handleRequestDiagnosis()}
+                  className="px-3 py-1.5 rounded-[12px] bg-[#6C19E5] hover:brightness-105 disabled:opacity-60 text-white text-[12px] font-extrabold inline-flex items-center gap-1.5 cursor-pointer"
+                >
+                  <Sparkles size={13} />
+                  <span>
+                    {diagnosisLoading
+                      ? 'Analyzing...'
+                      : !isCorrect && selectedOption
+                      ? `Why was ${selectedOption} wrong? (AI)`
+                      : 'AI Step-by-Step'}
+                  </span>
+                </button>
+
+                {!isCorrect ? (
+                  <button
+                    type="button"
+                    onClick={() => handleTwinTierHandoff('twin1')}
+                    className="px-3 py-1.5 rounded-[12px] bg-[#260559] hover:bg-[#3A0E7D] text-[#FFE51E] text-[12px] font-extrabold inline-flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <TrendingDown size={13} />
+                    <span>Try Easier Twin</span>
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => handleTwinTierHandoff('twin3')}
+                    className="px-3 py-1.5 rounded-[12px] bg-[#260559] hover:bg-[#3A0E7D] text-[#FFE51E] text-[12px] font-extrabold inline-flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <TrendingUp size={13} />
+                    <span>Step Up: Harder Twin</span>
+                  </button>
+                )}
+
+                <button
+                  type="button"
+                  onClick={handleOpenInSabiChat}
+                  className="px-3 py-1.5 rounded-[12px] bg-white/80 hover:bg-white text-[#260559] text-[12px] font-extrabold inline-flex items-center gap-1.5 cursor-pointer"
+                >
+                  <MessageCircle size={13} />
+                  <span>Ask SABI Chat</span>
+                </button>
+              </div>
+            )}
+
+            {diagnosisError && (
+              <div className="mt-2.5 rounded-[14px] bg-white/80 border border-[#6C19E5]/20 px-3.5 py-2 text-[12.5px] font-bold text-[#4A356E]">
+                {diagnosisError}
+              </div>
+            )}
+
+            {activeDiagnosis && (
+              <div className="mt-3 rounded-[18px] bg-white/95 border border-[#6C19E5]/25 p-3.5 space-y-2 text-[#260559]">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-[#6C19E5]">
+                    <Sparkles size={13} />
+                    <span>SABI AI Diagnosis</span>
+                  </span>
+                </div>
+                <AiRichText
+                  text={activeDiagnosis.diagnosis}
+                  className="text-[13.5px] font-extrabold text-[#260559] leading-snug"
+                />
+                {activeDiagnosis.whySelectedFailed && (
+                  <div className="rounded-[12px] bg-[#FFF1F2] border border-[#FECDD3] px-3 py-2 text-[13px] font-semibold text-[#9F1239]">
+                    <AiRichText
+                      text={`**Why Option ${selectedOption} missed:** ${activeDiagnosis.whySelectedFailed}`}
+                      className="text-[13px] font-semibold text-[#9F1239] leading-relaxed"
+                      bulletClassName="bg-[#BE123C]"
+                    />
+                  </div>
+                )}
+                <AiRichText
+                  text={activeDiagnosis.stepByStep}
+                  className="space-y-1.5 text-[13.5px] font-semibold text-[#2E1359] leading-relaxed"
+                />
+                {activeDiagnosis.jambExamTip && (
+                  <div className="rounded-[12px] bg-[#F5F0FF] px-3 py-2 text-[12.5px] font-bold text-[#5B14C9]">
+                    <AiRichText
+                      text={`**JAMB Tip:** ${activeDiagnosis.jambExamTip}`}
+                      className="text-[12.5px] font-bold text-[#5B14C9]"
+                    />
+                  </div>
+                )}
+              </div>
             )}
 
             {/* SWIPE UP FOR NEXT Interactive Trigger */}

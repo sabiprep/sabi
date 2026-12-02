@@ -1,5 +1,7 @@
-import { apiPostJson } from './apiClient';
 import { getShortSubjectLabel } from '../data/curatedStarterQuestions';
+import { requestStudyPlanCoach, type MasterySnapshotInput } from './sabiAiTutorClient';
+import { getRealUserProgress } from './userProgressStore';
+import { classifyMasteryStage } from './adaptiveTwinEngine';
 
 export type ConcentrationLevel = 'light' | 'balanced' | 'deep' | 'sprint';
 export type ConcentrationMode = 'guided_first' | 'blitz_heavy' | 'balanced_mix' | 'cbt_readiness';
@@ -307,46 +309,52 @@ export async function submitPracticeConfigToSabiAi(params: {
   }
 
   let source: 'sabi-ai-api' | 'sabi-ai-engine' = 'sabi-ai-engine';
+  let aiActionSteps: string[] | null = null;
+  let aiHeadline: string | null = null;
 
-  // Opportunistically consult live backend SABI AI Coach when signed in
+  // Consult live Stage 5 SABI Exam Coach (/api/ai/tutor/study-plan) with real mastery data
   try {
-    const prompt = [
-      `Student ${firstName} updated their SABI Practice Studio configuration:`,
-      `Primary subject: ${primarySubjectLabel}. Focus topics: ${config.focusTopics.join(', ')}.`,
-      `Concentration mode: ${config.concentrationMode}. Difficulty: ${config.difficultyPosture}.`,
-      `Explanation style: ${config.explanationStyle}. Daily time: ${config.dailyMinutes} mins.`,
-      config.customInstructions.trim()
-        ? `Student note: "${config.customInstructions.trim()}"`
-        : '',
-      'Reply in 2 short, warm, motivating sentences confirming how SABI will structure their next study sessions.',
-    ]
-      .filter(Boolean)
-      .join(' ');
-
-    const apiResp = await apiPostJson('/api/ai/chat', {
-      subject: config.focusSubjectCanonical,
-      topic: primaryTopic,
-      messages: [{ role: 'user', content: prompt }],
+    const progress = getRealUserProgress();
+    const masterySnapshots: MasterySnapshotInput[] = subjects.map((subj) => {
+      const stats = progress.subjectStats?.[subj];
+      const attempted = stats?.solved ?? 0;
+      const correct = stats?.correct ?? 0;
+      const stage = classifyMasteryStage(attempted);
+      const accuracyPercent =
+        attempted > 0 ? Math.round((correct / attempted) * 100) : null;
+      return {
+        subject: subj,
+        status: stage,
+        accuracyPercent,
+        attemptedCount: attempted,
+      };
     });
 
-    const aiReply =
-      apiResp.ok &&
-      typeof (apiResp.data?.reply || apiResp.data?.message || apiResp.data?.text) === 'string'
-        ? String(apiResp.data?.reply || apiResp.data?.message || apiResp.data?.text).trim()
-        : '';
+    const aiRes = await requestStudyPlanCoach({
+      firstName,
+      chosenSubjects: subjects,
+      masterySnapshots,
+      dailyMinutes: config.dailyMinutes,
+      focusSubject: config.focusSubjectCanonical,
+      focusTopics: config.focusTopics,
+      explanationStyle: config.explanationStyle,
+      customNote: config.customInstructions.trim() || undefined,
+    });
 
-    if (aiReply.length >= 24) {
-      coachSummary = aiReply;
+    if (aiRes.ok && aiRes.data.coachSummary.length >= 20) {
+      coachSummary = aiRes.data.coachSummary;
+      aiHeadline = aiRes.data.headline || null;
+      if (aiRes.data.actionSteps.length > 0) {
+        aiActionSteps = aiRes.data.actionSteps;
+      }
       source = 'sabi-ai-api';
     }
   } catch {
-    // Offline or preview mode without auth token — deterministic blueprint remains active
+    // Offline or unauthenticated preview — deterministic blueprint remains active
   }
 
-  const actionSteps: string[] = [
-    `Focus block: ${primarySubjectLabel} · ${primaryTopic} (~${recommendedMinutes} min ${
-      recommendedPace === 'blitz' ? 'Blitz feed' : 'Smart Practice set'
-    })`,
+  const actionSteps: string[] = aiActionSteps || [
+    `Focus block: ${primarySubjectLabel} · ${primaryTopic} (~${recommendedMinutes} min Smart Practice set)`,
     `Daily rhythm: ${config.dailyMinutes} min/day targeting ${dailyXpGoal} XP with ${stylePhrase[config.explanationStyle]}`,
     `Subject balance: ${subjectAllocations
       .map(s => `${s.subjectLabel} ${s.sharePercent}%`)
@@ -354,7 +362,7 @@ export async function submitPracticeConfigToSabiAi(params: {
   ];
 
   const blueprint: SabiAiBlueprint = {
-    headline: `${primarySubjectLabel} · ${primaryTopic}`,
+    headline: aiHeadline || `${primarySubjectLabel} · ${primaryTopic}`,
     coachSummary,
     recommendedSubjectCanonical: config.focusSubjectCanonical,
     recommendedSubjectLabel: primarySubjectLabel,

@@ -6,6 +6,8 @@ import {
   CheckCircle2,
   Clock,
   Flag,
+  Lightbulb,
+  MessageCircle,
   RotateCcw,
   Share2,
   X,
@@ -38,6 +40,12 @@ import {
   QuestionOptionText,
   QuestionStemView,
 } from '../components/common/QuestionContentRenderer';
+import { AiRichText } from '../components/common/AiRichText';
+import {
+  requestSocraticHint,
+  type AssistantQuestionHandoff,
+  type SocraticHintResponse,
+} from '../utils/sabiAiTutorClient';
 import { loadPracticeAiConfig } from '../utils/sabiAiPracticeConfig';
 import { recordSeenQuestion } from '../utils/adaptiveTwinEngine';
 import {
@@ -86,6 +94,9 @@ export function Screen17CustomPracticeSessionWonderland() {
     config.timerMinutes ? config.timerMinutes * 60 : null
   );
   const [finished, setFinished] = useState(false);
+  const [hintMap, setHintMap] = useState<
+    Record<string, { loading?: boolean; data?: SocraticHintResponse; error?: string }>
+  >({});
   const sessionStartedAtRef = useRef<number>(Date.now());
 
   useEffect(() => {
@@ -137,6 +148,47 @@ export function Screen17CustomPracticeSessionWonderland() {
   const selected = answers[currentIdx] ?? null;
   const showInstantFeedback = config.feedbackTiming === 'instant' && selected !== null;
   const isCorrectNow = selected !== null && selected === currentQuestion.answer;
+
+  const handleRequestCustomHint = async () => {
+    const qid = currentQuestion.id;
+    if (hintMap[qid]?.loading || hintMap[qid]?.data) return;
+    setHintMap((prev) => ({ ...prev, [qid]: { loading: true } }));
+    const res = await requestSocraticHint({
+      mode: 'custom',
+      subject: currentQuestion.subjectCanonical,
+      topic: currentQuestion.topicLabel,
+      section: currentQuestion.section,
+      question: currentQuestion.question,
+      options: currentQuestion.options,
+      language: usePidgin ? 'pidgin' : 'english',
+    });
+    if (res.ok) {
+      setHintMap((prev) => ({ ...prev, [qid]: { data: res.data } }));
+    } else {
+      setHintMap((prev) => ({ ...prev, [qid]: { error: res.message } }));
+    }
+  };
+
+  const handleAskSabiCustomQuestion = (
+    q: PracticeFeedQuestion,
+    picked: 'A' | 'B' | 'C' | 'D' | null
+  ) => {
+    const handoffQuestion: AssistantQuestionHandoff = {
+      questionId: q.id,
+      subject: q.subjectCanonical,
+      topic: q.topicLabel,
+      question: q.question,
+      options: q.options,
+      correctOption: q.answer,
+      selectedOption: picked,
+      section: q.section,
+      sourceMode: 'custom',
+    };
+    navigate(
+      `/assistant?subject=${encodeURIComponent(q.subjectCanonical)}&topic=${encodeURIComponent(q.topicLabel)}`,
+      { state: { handoffQuestion } }
+    );
+  };
 
   const completeSession = () => {
     if (finished) return;
@@ -402,6 +454,16 @@ export function Screen17CustomPracticeSessionWonderland() {
                       text={usePidgin ? q.explanationPidgin : q.explanationFull}
                     />
                   </div>
+                  <div className="mt-2.5">
+                    <button
+                      type="button"
+                      onClick={() => handleAskSabiCustomQuestion(q, userAns)}
+                      className="px-3 py-1.5 rounded-[11px] bg-[#2A085E] text-[#FFE51E] text-[12px] font-extrabold inline-flex items-center gap-1.5 cursor-pointer"
+                    >
+                      <MessageCircle size={13} />
+                      <span>Ask SABI AI</span>
+                    </button>
+                  </div>
                 </div>
               );
             })}
@@ -604,6 +666,50 @@ export function Screen17CustomPracticeSessionWonderland() {
             })}
           </div>
 
+          {/* Pre-Answer Socratic Hint (Instant-Feedback Custom Practice only) */}
+          {config.feedbackTiming === 'instant' && !selected && (
+            <div className="mt-3.5 space-y-2">
+              {!hintMap[currentQuestion.id]?.data && (
+                <button
+                  type="button"
+                  disabled={hintMap[currentQuestion.id]?.loading}
+                  onClick={() => void handleRequestCustomHint()}
+                  className="px-3.5 py-2 rounded-full bg-[#F5F0FF] hover:bg-[#EAE0FC] text-[#6C19E5] text-[12.5px] font-extrabold inline-flex items-center gap-1.5 disabled:opacity-60 cursor-pointer"
+                >
+                  <Lightbulb size={14} />
+                  <span>
+                    {hintMap[currentQuestion.id]?.loading
+                      ? 'Getting Socratic hint...'
+                      : 'Need a Hint? (No spoilers)'}
+                  </span>
+                </button>
+              )}
+              {hintMap[currentQuestion.id]?.error && (
+                <div className="rounded-[14px] bg-[#FAF7FF] border border-[#E6D9FC] px-3 py-2 text-[12.5px] font-semibold text-[#5A467A]">
+                  {hintMap[currentQuestion.id]?.error}
+                </div>
+              )}
+              {hintMap[currentQuestion.id]?.data && (
+                <div className="rounded-[16px] bg-[#F8F4FF] border border-[#D9C6FA] p-3 space-y-1">
+                  <div className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-[#6C19E5]">
+                    <Lightbulb size={13} />
+                    <span>SABI Hint · {hintMap[currentQuestion.id]!.data!.keyConcept}</span>
+                  </div>
+                  <AiRichText
+                    text={hintMap[currentQuestion.id]!.data!.hint}
+                    className="text-[13px] font-semibold text-[#260559] leading-relaxed"
+                  />
+                  {hintMap[currentQuestion.id]!.data!.formulaOrRule && (
+                    <AiRichText
+                      text={`**Rule / Formula:** ${hintMap[currentQuestion.id]!.data!.formulaOrRule}`}
+                      className="text-[12.5px] font-bold text-[#5B14C9]"
+                    />
+                  )}
+                </div>
+              )}
+            </div>
+          )}
+
           {/* Instant Feedback Box */}
           {showInstantFeedback && (
             <div
@@ -623,9 +729,21 @@ export function Screen17CustomPracticeSessionWonderland() {
                   {usePidgin ? 'Standard English' : 'Naija Pidgin'}
                 </button>
               </div>
-              <p className="text-[13.5px] font-semibold leading-relaxed">
-                {usePidgin ? currentQuestion.explanationPidgin : currentQuestion.explanationFull}
-              </p>
+              <div className="text-[13.5px] font-semibold leading-relaxed">
+                <QuestionExplanationText
+                  text={usePidgin ? currentQuestion.explanationPidgin : currentQuestion.explanationFull}
+                />
+              </div>
+              <div className="mt-2.5">
+                <button
+                  type="button"
+                  onClick={() => handleAskSabiCustomQuestion(currentQuestion, selected)}
+                  className="px-3 py-1.5 rounded-[11px] bg-[#260559] text-[#FFE51E] text-[12px] font-extrabold inline-flex items-center gap-1.5 cursor-pointer"
+                >
+                  <MessageCircle size={13} />
+                  <span>Ask SABI AI</span>
+                </button>
+              </div>
             </div>
           )}
 
