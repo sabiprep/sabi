@@ -37,6 +37,7 @@ import learningRoutes from './server/learning/routes';
 import adminRoutes from './server/admin/routes';
 import aiRoutes from './server/ai/routes';
 import aiKnowledgeRoutes from './server/ai/knowledgeRoutes';
+import contentStudioRoutes from './server/ai/contentStudioRoutes';
 import billingRoutes from './server/billing/routes';
 import gamificationRoutes from './server/gamification/routes';
 import notificationRoutes from './server/notifications/routes';
@@ -1525,6 +1526,7 @@ app.post(
 app.use('/api/learning', learningRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/ai/knowledge', aiKnowledgeRoutes);
+app.use('/api/ai/studio', contentStudioRoutes);
 app.use('/api/ai', aiRoutes);
 app.use('/api/billing', billingRoutes);
 app.use('/api/gamification', gamificationRoutes);
