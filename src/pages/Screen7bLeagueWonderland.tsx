@@ -304,6 +304,15 @@ export function Screen7bLeagueWonderland() {
               )}
             </div>
 
+            {/* Honest transparency strip when viewing offline/unauthenticated division benchmarks */}
+            {syncSource === 'local' && (
+              <div className="px-4 py-2.5 bg-[#FAF5FF] border-b border-[#EDE4FD] text-[12px] font-bold text-[#5A467A] flex items-center justify-between gap-2 flex-wrap">
+                <span>
+                  Showing division XP benchmarks offline · Sign in online to sync live SABI scholar standings.
+                </span>
+              </div>
+            )}
+
             {/* Standings Rows (Top to Lowest) */}
             <div className="p-3.5 sm:p-5 space-y-2">
               {rows.map((row, idx) => {

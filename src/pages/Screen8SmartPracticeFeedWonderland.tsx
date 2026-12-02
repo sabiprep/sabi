@@ -46,6 +46,16 @@ import {
   QuestionStemView,
 } from '../components/common/QuestionContentRenderer';
 import { loadPracticeAiConfig } from '../utils/sabiAiPracticeConfig';
+import {
+  adaptUpcomingQueue,
+  getAdaptiveQuestionBadge,
+  getRecentSeenQuestionIds,
+  getSeenQuestionMemory,
+  recordSeenQuestion,
+  resolveAdaptiveTargetTier,
+  twinTierToDifficulty,
+  type AdaptiveTwinTier,
+} from '../utils/adaptiveTwinEngine';
 import { recordMistakeInVault } from '../utils/cbtAndCustomEngine';
 import { recordStudyActivity } from '../utils/userProgressStore';
 import { sound } from '../utils/soundEffects';
@@ -90,8 +100,18 @@ export function Screen8SmartPracticeFeedWonderland() {
   );
   const chosenSubjectsKey = chosenSubjects.join('|');
 
+  const [adaptiveTier, setAdaptiveTier] = useState<AdaptiveTwinTier>(
+    () => resolveAdaptiveTargetTier({ subjectCanonical: focusSubject }).targetTier
+  );
+  const adaptiveTierRef = useRef<AdaptiveTwinTier>(adaptiveTier);
+  adaptiveTierRef.current = adaptiveTier;
+
   const [deck, setDeck] = useState<PracticeFeedQuestion[]>(() =>
-    buildSmartPracticeDeck(focusSubject, chosenSubjects, { scope, mode: deckMode })
+    buildSmartPracticeDeck(focusSubject, chosenSubjects, {
+      scope,
+      mode: deckMode,
+      targetTier: resolveAdaptiveTargetTier({ subjectCanonical: focusSubject }).targetTier,
+    })
   );
 
   const [sessionStartMs] = useState<number>(() => Date.now());
@@ -101,16 +121,35 @@ export function Screen8SmartPracticeFeedWonderland() {
   currentIndexRef.current = currentIndex;
 
   useEffect(() => {
-    setDeck(buildSmartPracticeDeck(focusSubject, chosenSubjects, { scope, mode: deckMode }));
+    const initialTier = resolveAdaptiveTargetTier({ subjectCanonical: focusSubject }).targetTier;
+    setAdaptiveTier(initialTier);
+    adaptiveTierRef.current = initialTier;
+    setDeck(
+      buildSmartPracticeDeck(focusSubject, chosenSubjects, {
+        scope,
+        mode: deckMode,
+        targetTier: initialTier,
+      })
+    );
     let active = true;
     void fetchLiveQuestionFeed({
       subjects: chosenSubjects,
       focusSubject,
       scope,
       limit: 40,
+      pool: 'twin',
+      difficulty: twinTierToDifficulty(initialTier),
+      excludeIds: getRecentSeenQuestionIds(80),
     }).then((res) => {
       if (!active || !res.questions.length) return;
-      setDeck((prev) => mergeLiveQuestionsIntoDeck(prev, res.questions, currentIndexRef.current));
+      setDeck((prev) =>
+        mergeLiveQuestionsIntoDeck(
+          prev,
+          res.questions,
+          currentIndexRef.current,
+          adaptiveTierRef.current
+        )
+      );
     });
     return () => {
       active = false;
@@ -245,6 +284,7 @@ export function Screen8SmartPracticeFeedWonderland() {
         xpEarned: earnedXp,
         elapsedSeconds,
       };
+      recordSeenQuestion(currentQuestion.id, currentQuestion.contentHash);
       recordStudyActivity({
         questionId: currentQuestion.id,
         subject: currentQuestion.subjectCanonical,
@@ -259,6 +299,25 @@ export function Screen8SmartPracticeFeedWonderland() {
       if (!answeredCorrectly) {
         recordMistakeInVault(currentQuestion, opt);
       }
+
+      // Real-time adaptive twin tier adjustment & dynamic upcoming queue re-ordering
+      const nextAdaptive = resolveAdaptiveTargetTier({
+        subjectCanonical: currentQuestion.subjectCanonical,
+        topicLabel: currentQuestion.topicLabel,
+        recentStreak: nextStreak,
+        lastWasCorrect: answeredCorrectly,
+        currentTier: adaptiveTierRef.current,
+      });
+      setAdaptiveTier(nextAdaptive.targetTier);
+      adaptiveTierRef.current = nextAdaptive.targetTier;
+      setDeck((prev) =>
+        adaptUpcomingQueue(prev, currentIndexRef.current, {
+          targetTier: nextAdaptive.targetTier,
+          seen: getSeenQuestionMemory(),
+          activePassageGroupId: currentQuestion.passageGroupId,
+        })
+      );
+
       setRecords(prev => [...prev, record]);
     },
     [currentQuestion, currentStreak, isAnswered, pace, questionStartMs, showCheckpoint]
@@ -774,11 +833,27 @@ export function Screen8SmartPracticeFeedWonderland() {
           </div>
         )}
 
-        {/* 3. SUBJECT PILL + TOPIC · Q# */}
-        <div className="flex items-center flex-wrap gap-2.5 mb-2.5 sm:mb-3">
+        {/* 3. SUBJECT PILL + TOPIC · Q# + ADAPTIVE TIER INDICATOR */}
+        <div className="flex items-center flex-wrap gap-2 mb-2.5 sm:mb-3">
           <span className="px-3.5 py-1 rounded-full bg-[#FFE51E] text-[#260559] font-extrabold text-[12.5px] sm:text-[13px] tracking-tight whitespace-nowrap">
             {currentQuestion.subjectLabel}
           </span>
+          {(() => {
+            const badge = getAdaptiveQuestionBadge(currentQuestion, adaptiveTier);
+            const toneClass =
+              badge.tier === 'twin3'
+                ? 'bg-[#6C19E5]/45 text-[#E9D5FF] border-[#A855F7]/40'
+                : badge.tier === 'twin1'
+                ? 'bg-[#059669]/25 text-[#A7F3D0] border-[#10B981]/35'
+                : 'bg-[#2563EB]/25 text-[#BFDBFE] border-[#60A5FA]/35';
+            return (
+              <span
+                className={`px-2.5 py-0.5 rounded-full border text-[11px] font-extrabold tracking-tight whitespace-nowrap ${toneClass}`}
+              >
+                {badge.label}
+              </span>
+            );
+          })()}
           <span className="text-[13.5px] sm:text-[14.5px] font-bold text-[#C8B5EA]">
             {currentQuestion.topicLabel} · Q{currentIndex + 1}
           </span>

@@ -546,6 +546,14 @@ export function registerStage3LearningRoutes(router: Router): void {
       req.query.pool === 'original' || req.query.pool === 'twin'
         ? req.query.pool
         : 'all';
+    const rawExcludeIds =
+      typeof req.query.excludeIds === 'string'
+        ? req.query.excludeIds
+            .split(',')
+            .map((s) => s.trim())
+            .filter((s) => s.length > 0 && s.length <= 120 && /^[a-zA-Z0-9_.:-]+$/.test(s))
+            .slice(0, 100)
+        : [];
 
     const targetSubjects =
       scope === 'single' && focusSubject
@@ -569,6 +577,8 @@ export function registerStage3LearningRoutes(router: Router): void {
 
     const supabaseQuestions: LiveFeedQuestionDto[] = [];
     const weakTopicsSet = new Set<string>();
+    const previouslyAttemptedIds = new Set<string>(rawExcludeIds);
+    let poolFallbackUsed = false;
 
     try {
       const v2Columns =
@@ -576,29 +586,49 @@ export function registerStage3LearningRoutes(router: Router): void {
       const v1Columns =
         'id, subject, topic, subtopic, year, difficulty, question, option_a, option_b, option_c, option_d, answer, explanation, explanation_short';
 
-      const buildV2Query = () => {
+      const buildV2Query = (overridePool: 'original' | 'twin' | 'all') => {
         let q = supabaseAdmin
           .from('question_bank')
           .select(v2Columns)
           .eq('status', 'published')
           .lt('flag_count', 3)
           .in('subject', dbSubjects);
-        if (poolFilter === 'original') q = q.eq('variant_type', 'original');
-        else if (poolFilter === 'twin') q = q.in('variant_type', ['twin1', 'twin2', 'twin3']);
+        if (overridePool === 'original') q = q.eq('variant_type', 'original');
+        else if (overridePool === 'twin') q = q.in('variant_type', ['twin1', 'twin2', 'twin3']);
         if (yearFilter) q = q.eq('year', yearFilter);
         if (difficultyFilter) q = q.ilike('difficulty', difficultyFilter);
-        return q.limit(220);
+        return q.limit(240);
       };
 
-      const [v2BankRes, masteryRes] = await Promise.all([
-        buildV2Query(),
+      const [v2BankRes, masteryRes, attemptsRes] = await Promise.all([
+        buildV2Query(poolFilter),
         supabaseAdmin
           .from('student_topic_mastery')
           .select('subject, topic, mastery_score')
           .eq('user_id', userId)
           .lt('mastery_score', 75)
           .limit(40),
+        Promise.resolve(
+          supabaseAdmin
+            .from('student_activity_events')
+            .select('question_id')
+            .eq('user_id', userId)
+            .eq('event_type', 'question_attempt')
+            .order('occurred_at', { ascending: false })
+            .limit(500)
+        ).catch(() => ({ data: null, error: null })),
       ]);
+
+      if (!attemptsRes.error && Array.isArray(attemptsRes.data)) {
+        for (const row of attemptsRes.data) {
+          if (row.question_id) {
+            const rawId = String(row.question_id).trim();
+            previouslyAttemptedIds.add(rawId);
+            // Also normalize CBT suffix so CBT-answered questions are recognized
+            previouslyAttemptedIds.add(rawId.replace(/-cbt-\d+$/, ''));
+          }
+        }
+      }
 
       let bankRes: { data: any[] | null; error: { message?: string } | null } = v2BankRes;
       if (bankRes.error && /column|schema cache/i.test(bankRes.error.message || '')) {
@@ -611,6 +641,20 @@ export function registerStage3LearningRoutes(router: Router): void {
         if (yearFilter) fallbackQ = fallbackQ.eq('year', yearFilter);
         if (difficultyFilter) fallbackQ = fallbackQ.ilike('difficulty', difficultyFilter);
         bankRes = await fallbackQ.limit(200);
+      } else if (
+        !bankRes.error &&
+        poolFilter === 'twin' &&
+        (!Array.isArray(bankRes.data) || bankRes.data.length < Math.min(limit, 10))
+      ) {
+        // Transparent fallback to originals if twin variants have not yet been generated for these subjects
+        const fallbackAllRes = await buildV2Query('original');
+        if (!fallbackAllRes.error && Array.isArray(fallbackAllRes.data)) {
+          poolFallbackUsed = true;
+          bankRes = {
+            data: [...(bankRes.data || []), ...fallbackAllRes.data],
+            error: null,
+          };
+        }
       }
 
       if (!masteryRes.error && Array.isArray(masteryRes.data)) {
@@ -629,15 +673,27 @@ export function registerStage3LearningRoutes(router: Router): void {
       // Keep practice flowing smoothly via verified catalog below
     }
 
-    // Prioritize student's weak topics first among live Supabase questions
-    const prioritizedLive = [
-      ...shuffleItems(
-        supabaseQuestions.filter((q) => weakTopicsSet.has(q.topicLabel.toLowerCase()))
-      ),
-      ...shuffleItems(
-        supabaseQuestions.filter((q) => !weakTopicsSet.has(q.topicLabel.toLowerCase()))
-      ),
-    ];
+    // Partition Supabase results: unseen twins -> unseen weak-topic -> unseen rest -> seen fallback (only if exhausted)
+    const isTwinItem = (q: LiveFeedQuestionDto) =>
+      q.variant === 'twin1' || q.variant === 'twin2' || q.variant === 'twin3';
+    const isUnseen = (q: LiveFeedQuestionDto) => !previouslyAttemptedIds.has(q.id);
+
+    const unseenLive = supabaseQuestions.filter(isUnseen);
+    const seenLive = supabaseQuestions.filter((q) => !isUnseen(q));
+
+    const orderBucket = (list: LiveFeedQuestionDto[]) => {
+      const twins = list.filter(isTwinItem);
+      const originals = list.filter((q) => !isTwinItem(q));
+      const prioritizeWeak = (arr: LiveFeedQuestionDto[]) => [
+        ...shuffleItems(arr.filter((q) => weakTopicsSet.has(q.topicLabel.toLowerCase()))),
+        ...shuffleItems(arr.filter((q) => !weakTopicsSet.has(q.topicLabel.toLowerCase()))),
+      ];
+      return poolFilter === 'original'
+        ? prioritizeWeak(originals)
+        : [...prioritizeWeak(twins), ...prioritizeWeak(originals)];
+    };
+
+    const prioritizedLive = [...orderBucket(unseenLive), ...orderBucket(seenLive)];
 
     const seenIds = new Set<string>();
     const seenHashes = new Set<string>();
@@ -673,14 +729,6 @@ export function registerStage3LearningRoutes(router: Router): void {
         if (yearFilter && q.year !== yearFilter) return false;
         if (difficultyFilter && q.difficulty !== difficultyFilter) return false;
         if (poolFilter === 'original' && q.variant && q.variant !== 'original') return false;
-        if (
-          poolFilter === 'twin' &&
-          q.variant !== 'twin1' &&
-          q.variant !== 'twin2' &&
-          q.variant !== 'twin3'
-        ) {
-          return false;
-        }
         if (isQuestionMissingRequiredMedia(q.question, q.image_url, q.media_payload)) return false;
         return true;
       }).map((q) => ({
@@ -713,7 +761,11 @@ export function registerStage3LearningRoutes(router: Router): void {
         source: 'seed' as const,
       }));
 
-      for (const item of shuffleItems([...curatedBackfill, ...seedBackfill])) {
+      const allBackfill = [...curatedBackfill, ...seedBackfill];
+      const unseenBackfill = allBackfill.filter(isUnseen);
+      const seenBackfill = allBackfill.filter((q) => !isUnseen(q));
+
+      for (const item of [...orderBucket(unseenBackfill), ...orderBucket(seenBackfill)]) {
         if (combined.length >= limit) break;
         pushDeduped(item);
       }
@@ -723,6 +775,7 @@ export function registerStage3LearningRoutes(router: Router): void {
     res.set('Cache-Control', 'no-store');
     return res.json({
       source: supabaseCount > 0 ? 'supabase' : 'verified_catalog',
+      poolFallbackUsed,
       supabaseCount,
       total: combined.length,
       questions: combined,

@@ -39,6 +39,7 @@ import {
   QuestionStemView,
 } from '../components/common/QuestionContentRenderer';
 import { loadPracticeAiConfig } from '../utils/sabiAiPracticeConfig';
+import { recordSeenQuestion } from '../utils/adaptiveTwinEngine';
 import {
   recordSessionDurationBonus,
   recordStudyActivity,
@@ -160,6 +161,7 @@ export function Screen17CustomPracticeSessionWonderland() {
       } else if (config.feedbackTiming !== 'instant') {
         recordMistakeInVault(q, picked);
       }
+      recordSeenQuestion(q.id, q.contentHash);
       recordStudyActivity({
         questionId: q.id,
         subject: q.subjectCanonical,
@@ -224,6 +226,7 @@ export function Screen17CustomPracticeSessionWonderland() {
       // ignore
     }
     setAnswers(prev => ({ ...prev, [currentIdx]: opt }));
+    recordSeenQuestion(currentQuestion.id, currentQuestion.contentHash);
     if (config.feedbackTiming === 'instant' && opt !== currentQuestion.answer) {
       recordMistakeInVault(currentQuestion, opt);
     }

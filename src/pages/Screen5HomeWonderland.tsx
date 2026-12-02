@@ -67,11 +67,15 @@ function StudentAvatarBadge({ level }: { level: number }) {
 function SubjectMasteryRing({
   shortCode,
   percent,
+  masteryStage,
+  attempts,
   ringColor,
   textColor,
 }: {
   shortCode: string;
   percent: number;
+  masteryStage: 'unassessed' | 'calibrating' | 'assessed';
+  attempts: number;
   ringColor: string;
   textColor: string;
 }) {
@@ -79,7 +83,7 @@ function SubjectMasteryRing({
   const strokeWidth = 7;
   const radius = (size - strokeWidth) / 2;
   const circumference = 2 * Math.PI * radius;
-  const clamped = Math.max(0, Math.min(100, percent));
+  const clamped = masteryStage === 'unassessed' ? 0 : Math.max(0, Math.min(100, percent));
   const strokeDashoffset = circumference - (clamped / 100) * circumference;
 
   return (
@@ -98,28 +102,48 @@ function SubjectMasteryRing({
             stroke="#EDE8F8"
             strokeWidth={strokeWidth}
           />
-          <circle
-            cx={size / 2}
-            cy={size / 2}
-            r={radius}
-            fill="none"
-            stroke={ringColor}
-            strokeWidth={strokeWidth}
-            strokeLinecap="round"
-            strokeDasharray={circumference}
-            strokeDashoffset={strokeDashoffset}
-          />
+          {masteryStage !== 'unassessed' && (
+            <circle
+              cx={size / 2}
+              cy={size / 2}
+              r={radius}
+              fill="none"
+              stroke={ringColor}
+              strokeWidth={strokeWidth}
+              strokeLinecap="round"
+              strokeDasharray={circumference}
+              strokeDashoffset={strokeDashoffset}
+            />
+          )}
         </svg>
         <span className="absolute inset-0 flex items-center justify-center text-[13px] sm:text-[14px] lg:text-[15px] font-extrabold text-[#260559] tracking-tight">
           {shortCode}
         </span>
       </div>
-      <span
-        className="mt-1.5 text-[14px] sm:text-[15px] font-extrabold tabular-nums"
-        style={{ color: textColor }}
-      >
-        {clamped}%
-      </span>
+      {masteryStage === 'unassessed' ? (
+        <span className="mt-1.5 text-[12px] sm:text-[13px] font-extrabold text-[#7E6B9E]">
+          — · New
+        </span>
+      ) : masteryStage === 'calibrating' ? (
+        <div className="mt-1.5 flex flex-col items-center leading-tight">
+          <span
+            className="text-[13.5px] sm:text-[14.5px] font-extrabold tabular-nums"
+            style={{ color: textColor }}
+          >
+            {clamped}%
+          </span>
+          <span className="text-[10px] font-bold text-[#7E6B9E] tabular-nums">
+            Calib. {attempts}/5
+          </span>
+        </div>
+      ) : (
+        <span
+          className="mt-1.5 text-[14px] sm:text-[15px] font-extrabold tabular-nums"
+          style={{ color: textColor }}
+        >
+          {clamped}%
+        </span>
+      )}
     </div>
   );
 }
@@ -304,6 +328,8 @@ export function Screen5HomeWonderland() {
                     <SubjectMasteryRing
                       shortCode={subj.shortCode}
                       percent={subj.percent}
+                      masteryStage={subj.masteryStage}
+                      attempts={subj.attempts}
                       ringColor={subj.ringColor}
                       textColor={subj.textColor}
                     />

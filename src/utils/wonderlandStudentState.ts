@@ -10,6 +10,10 @@ import {
   getDailyFailureDrillPlan,
   loadDiagnosticBaseline,
 } from './dailyFailurePlan';
+import {
+  classifyMasteryStage,
+  type MasteryStage,
+} from './adaptiveTwinEngine';
 
 export interface SubjectMasteryItem {
   canonicalName: string;
@@ -19,6 +23,7 @@ export interface SubjectMasteryItem {
   attempts: number;
   correct: number;
   hasRealData: boolean;
+  masteryStage: MasteryStage;
   ringColor: string;
   textColor: string;
 }
@@ -271,6 +276,8 @@ export function getWonderlandDashboardState(): WonderlandDashboardState {
       hasRealData = true;
     }
 
+    const masteryStage = classifyMasteryStage(solved, typeof diagPct === 'number');
+
     return {
       canonicalName,
       shortCode: meta.code,
@@ -279,6 +286,7 @@ export function getWonderlandDashboardState(): WonderlandDashboardState {
       attempts: solved,
       correct,
       hasRealData,
+      masteryStage,
       ringColor: palette.ringColor,
       textColor: palette.textColor,
     };

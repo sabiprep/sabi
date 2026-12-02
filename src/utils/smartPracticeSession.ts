@@ -11,11 +11,21 @@ import type {
   QuestionVariantType,
 } from '../types';
 import { isQuestionMissingRequiredMedia } from '../components/common/QuestionContentRenderer';
+import {
+  getRecentSeenQuestionIds,
+  getSeenQuestionMemory,
+  isQuestionSeen,
+  rankAdaptiveCandidates,
+  resolveAdaptiveTargetTier,
+  type AdaptiveTwinTier,
+} from './adaptiveTwinEngine';
 import { getRealUserProgress, recordSessionDurationBonus } from './userProgressStore';
 import {
   getDailyFailureDrillPlan,
   type DailyFailureDrillPlan,
 } from './dailyFailurePlan';
+
+export { getRecentSeenQuestionIds };
 
 export { getCuratedStarterQuestions, getShortSubjectLabel, getDailyFailureDrillPlan };
 export type { DailyFailureDrillPlan };
@@ -203,6 +213,7 @@ export function buildSmartPracticeDeck(
   options?: {
     scope?: PracticeScope;
     mode?: PracticeDeckMode;
+    targetTier?: AdaptiveTwinTier;
   }
 ): PracticeFeedQuestion[] {
   const scope: PracticeScope = options?.scope === 'single' ? 'single' : 'merged';
@@ -215,6 +226,25 @@ export function buildSmartPracticeDeck(
 
   const convertedBank = SEED_QUESTIONS.map(convertSeedQuestion);
   const allPool = [...CURATED_STARTER_QUESTIONS, ...convertedBank];
+  const progress = getRealUserProgress();
+  const seenMemory = getSeenQuestionMemory();
+
+  // Compute weak topic labels per subject from genuine student performance
+  const weakTopicSet = new Set<string>();
+  for (const subj of validSubjects) {
+    const tMap = progress.topicStats[subj] || {};
+    Object.entries(tMap).forEach(([topic, stat]) => {
+      if (stat.solved > 0 && stat.correct / stat.solved < 0.75) {
+        weakTopicSet.add(topic.toLowerCase());
+      }
+    });
+  }
+
+  const focusResolution = resolveAdaptiveTargetTier({
+    subjectCanonical: focusSubjectCanonical,
+    currentTier: options?.targetTier,
+    progress,
+  });
 
   // Deduplicate by ID and cross-year concept fingerprint (`contentHash`), excluding incomplete missing-diagram questions
   const uniqueMap = new Map<string, PracticeFeedQuestion>();
@@ -233,15 +263,31 @@ export function buildSmartPracticeDeck(
   }
   const uniquePool = Array.from(uniqueMap.values());
   const usedIds = new Set<string>();
+  const usedHashes = new Set<string>();
   const deck: PracticeFeedQuestion[] = [];
 
   const pushUnique = (q: PracticeFeedQuestion) => {
-    if (!usedIds.has(q.id)) {
-      usedIds.add(q.id);
-      deck.push(q);
-      return true;
-    }
-    return false;
+    if (usedIds.has(q.id)) return false;
+    if (q.contentHash && usedHashes.has(q.contentHash)) return false;
+    usedIds.add(q.id);
+    if (q.contentHash) usedHashes.add(q.contentHash);
+    deck.push(q);
+    return true;
+  };
+
+  const rankSubjectPool = (subjectName: string, list: PracticeFeedQuestion[]) => {
+    const tierRes = resolveAdaptiveTargetTier({
+      subjectCanonical: subjectName,
+      currentTier: options?.targetTier,
+      progress,
+    });
+    return rankAdaptiveCandidates(list, {
+      targetTier: tierRes.targetTier,
+      weakTopicSet,
+      seen: seenMemory,
+      preferPool: 'adaptive_twins',
+      allowOriginalFallback: true,
+    }).ordered;
   };
 
   // MODE A: Daily Failure-Driven Prepared Drill
@@ -256,6 +302,10 @@ export function buildSmartPracticeDeck(
         subjectCanonical: m.subjectCanonical,
         subjectLabel: m.subjectLabel || getShortSubjectLabel(m.subjectCanonical),
         topicLabel: m.topicLabel || 'Missed Review',
+        section: m.section || null,
+        imageUrl: m.imageUrl || null,
+        mediaType: m.mediaType || (m.imageUrl ? 'image' : 'none'),
+        mediaPayload: m.mediaPayload || null,
         question: m.question,
         options: m.options,
         answer: m.answer,
@@ -265,8 +315,7 @@ export function buildSmartPracticeDeck(
       });
     }
 
-    // Add real weak-topic questions from userProgressStore.topicStats
-    const progress = getRealUserProgress();
+    // Add real weak-topic unseen adaptive twins / originals from userProgressStore.topicStats
     const weakTopicLabels: { subject: string; topic: string }[] = [];
     for (const subj of validSubjects) {
       const tMap = progress.topicStats[subj] || {};
@@ -278,33 +327,46 @@ export function buildSmartPracticeDeck(
     }
 
     if (weakTopicLabels.length > 0) {
-      const weakMatches = shuffleArray(
-        uniquePool.filter(q =>
-          weakTopicLabels.some(
-            wt =>
-              q.subjectCanonical.toLowerCase() === wt.subject &&
-              (q.topicLabel.toLowerCase().includes(wt.topic) ||
-                wt.topic.includes(q.topicLabel.toLowerCase()))
-          )
+      const weakRaw = uniquePool.filter(q =>
+        weakTopicLabels.some(
+          wt =>
+            q.subjectCanonical.toLowerCase() === wt.subject &&
+            (q.topicLabel.toLowerCase().includes(wt.topic) ||
+              wt.topic.includes(q.topicLabel.toLowerCase()))
         )
       );
+      const weakMatches = rankAdaptiveCandidates(weakRaw, {
+        targetTier: focusResolution.targetTier,
+        weakTopicSet,
+        seen: seenMemory,
+        preferPool: 'adaptive_twins',
+        allowOriginalFallback: true,
+      }).ordered;
       for (const q of weakMatches) {
         if (deck.length >= 20) break;
         pushUnique(q);
       }
     }
 
-    // Top up with focus subject + chosen subjects so daily drill always has a rich set
-    const focusFill = shuffleArray(
+    // Top up with adaptive focus subject + chosen subjects
+    const focusFill = rankSubjectPool(
+      focusSubjectCanonical,
       uniquePool.filter(
         q => q.subjectCanonical.toLowerCase() === focusSubjectCanonical.toLowerCase()
       )
     );
-    const chosenFill = shuffleArray(
+    const chosenFill = rankAdaptiveCandidates(
       uniquePool.filter(q =>
         validSubjects.some(s => s.toLowerCase() === q.subjectCanonical.toLowerCase())
-      )
-    );
+      ),
+      {
+        targetTier: focusResolution.targetTier,
+        weakTopicSet,
+        seen: seenMemory,
+        preferPool: 'adaptive_twins',
+        allowOriginalFallback: true,
+      }
+    ).ordered;
     for (const q of [...focusFill, ...chosenFill]) {
       if (deck.length >= 24) break;
       pushUnique(q);
@@ -313,18 +375,22 @@ export function buildSmartPracticeDeck(
     return deck.length > 0 ? deck : CURATED_STARTER_QUESTIONS;
   }
 
-  // MODE B: Single-Subject Exclusive Scope (100% strictly the selected subject)
+  // MODE B: Single-Subject Exclusive Scope (100% strictly the selected subject, adaptive twin-first, unseen-first)
   if (scope === 'single') {
     const subjectMistakes = readMistakesVaultSafe()
       .filter(m => m.subjectCanonical.toLowerCase() === focusSubjectCanonical.toLowerCase())
       .sort((a, b) => b.missedCount - a.missedCount);
 
-    for (const m of subjectMistakes.slice(0, 6)) {
+    for (const m of subjectMistakes.slice(0, 4)) {
       pushUnique({
         id: m.questionId,
         subjectCanonical: m.subjectCanonical,
         subjectLabel: m.subjectLabel || getShortSubjectLabel(m.subjectCanonical),
         topicLabel: m.topicLabel || 'Review',
+        section: m.section || null,
+        imageUrl: m.imageUrl || null,
+        mediaType: m.mediaType || (m.imageUrl ? 'image' : 'none'),
+        mediaPayload: m.mediaPayload || null,
         question: m.question,
         options: m.options,
         answer: m.answer,
@@ -334,7 +400,8 @@ export function buildSmartPracticeDeck(
       });
     }
 
-    const strictSubjectPool = shuffleArray(
+    const strictSubjectPool = rankSubjectPool(
+      focusSubjectCanonical,
       uniquePool.filter(
         q => q.subjectCanonical.toLowerCase() === focusSubjectCanonical.toLowerCase()
       )
@@ -347,8 +414,9 @@ export function buildSmartPracticeDeck(
     return deck.length > 0 ? deck : strictSubjectPool.slice(0, 20);
   }
 
-  // MODE C: Merged Scope (Interleaves focusSubject with the student's other 3 JAMB subjects)
-  const focusPool = shuffleArray(
+  // MODE C: Merged Scope (Interleaves focusSubject with the student's other 3 JAMB subjects, adaptive twin-first)
+  const focusPool = rankSubjectPool(
+    focusSubjectCanonical,
     uniquePool.filter(
       q => q.subjectCanonical.toLowerCase() === focusSubjectCanonical.toLowerCase()
     )
@@ -358,9 +426,16 @@ export function buildSmartPracticeDeck(
       .filter(s => s.toLowerCase() !== focusSubjectCanonical.toLowerCase())
       .map(s => s.toLowerCase())
   );
-  const otherPool = shuffleArray(
-    uniquePool.filter(q => otherSubjectsSet.has(q.subjectCanonical.toLowerCase()))
-  );
+  const otherPool = rankAdaptiveCandidates(
+    uniquePool.filter(q => otherSubjectsSet.has(q.subjectCanonical.toLowerCase())),
+    {
+      targetTier: focusResolution.targetTier,
+      weakTopicSet,
+      seen: seenMemory,
+      preferPool: 'adaptive_twins',
+      allowOriginalFallback: true,
+    }
+  ).ordered;
   const fallbackPool = shuffleArray(
     uniquePool.filter(
       q =>
@@ -370,9 +445,12 @@ export function buildSmartPracticeDeck(
   );
 
   const pushNext = (list: PracticeFeedQuestion[]) => {
-    const found = list.find(item => !usedIds.has(item.id));
+    const found = list.find(
+      item => !usedIds.has(item.id) && (!item.contentHash || !usedHashes.has(item.contentHash))
+    );
     if (found) {
       usedIds.add(found.id);
+      if (found.contentHash) usedHashes.add(found.contentHash);
       deck.push(found);
       return true;
     }
@@ -395,34 +473,46 @@ export function buildSmartPracticeDeck(
 }
 
 /**
- * Seamlessly upgrades upcoming unseen cards in an active Blitz / Smart Practice deck
+ * Seamlessly upgrades upcoming unseen cards in an active Smart Practice deck
  * with fresh questions fetched from Supabase `question_bank` without disturbing the
- * current question or already-answered cards.
+ * current question or already-answered cards, while preserving seen-question exclusion
+ * and adaptive twin prioritization.
  */
 export function mergeLiveQuestionsIntoDeck(
   currentDeck: PracticeFeedQuestion[],
   liveQuestions: PracticeFeedQuestion[],
-  currentIndex: number
+  currentIndex: number,
+  targetTier: AdaptiveTwinTier = 'twin2'
 ): PracticeFeedQuestion[] {
   if (!liveQuestions.length) return currentDeck;
   const keepCount = Math.min(currentDeck.length, Math.max(1, currentIndex + 1));
   const lockedPrefix = currentDeck.slice(0, keepCount);
-  const seen = new Set(lockedPrefix.map((q) => q.id));
-  const merged: PracticeFeedQuestion[] = [...lockedPrefix];
+  const lockedIds = new Set(lockedPrefix.map((q) => q.id));
+  const lockedHashes = new Set(
+    lockedPrefix.map((q) => q.contentHash).filter((h): h is string => Boolean(h))
+  );
+  const seenMemory = getSeenQuestionMemory();
 
-  for (const live of liveQuestions) {
-    if (!seen.has(live.id)) {
-      seen.add(live.id);
-      merged.push(live);
-    }
-  }
-  for (const fallback of currentDeck.slice(keepCount)) {
-    if (!seen.has(fallback.id)) {
-      seen.add(fallback.id);
-      merged.push(fallback);
-    }
-  }
-  return merged;
+  const unseenLive = liveQuestions.filter(
+    (q) =>
+      !lockedIds.has(q.id) &&
+      (!q.contentHash || !lockedHashes.has(q.contentHash)) &&
+      !isQuestionSeen(q, seenMemory)
+  );
+  const remainingLocal = currentDeck.slice(keepCount).filter(
+    (q) =>
+      !lockedIds.has(q.id) && (!q.contentHash || !lockedHashes.has(q.contentHash))
+  );
+
+  const rankedUpcoming = rankAdaptiveCandidates([...unseenLive, ...remainingLocal], {
+    targetTier,
+    seen: seenMemory,
+    preferPool: 'adaptive_twins',
+    allowOriginalFallback: true,
+    preserveOrderWithinBucket: true,
+  }).ordered;
+
+  return [...lockedPrefix, ...rankedUpcoming];
 }
 
 /**

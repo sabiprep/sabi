@@ -10,6 +10,15 @@ import {
 import { recordSessionDurationBonus, recordStudyActivity } from './userProgressStore';
 import { flushOfflineActivityQueue, loadCachedLiveQuestions } from './activitySyncEngine';
 import {
+  difficultyToTwinTier,
+  getSeenQuestionMemory,
+  isOriginalVariant,
+  rankAdaptiveCandidates,
+  recordSeenQuestion,
+  resolveAdaptiveTargetTier,
+  type AdaptivePoolMode,
+} from './adaptiveTwinEngine';
+import {
   loadDiagnosticBaseline,
   saveDiagnosticBaseline,
   type DiagnosticBaselineResult,
@@ -76,6 +85,7 @@ export interface CustomPracticeConfig {
   topics: string[];
   questionCount: number;
   difficulty: 'mix' | 'easy' | 'medium' | 'hard';
+  sourcePool?: AdaptivePoolMode;
   feedbackTiming: 'instant' | 'end';
   timerMinutes: number | null;
   onlyMistakesOrSaved?: boolean;
@@ -228,6 +238,7 @@ export function getAvailableCbtYearsForSubjects(chosenSubjects: string[]): CbtYe
   const byYear = new Map<number, { subjects: Set<string>; count: number }>();
 
   for (const q of all) {
+    if (!isOriginalVariant(q.variant)) continue;
     if (!q.year || q.year < 2000) continue;
     if (!subjectSet.has(q.subjectCanonical.toLowerCase())) continue;
     const entry = byYear.get(q.year) || { subjects: new Set<string>(), count: 0 };
@@ -253,14 +264,24 @@ export function getQuestionsForSubject(
     topics?: string[];
     difficulty?: 'mix' | 'easy' | 'medium' | 'hard';
     year?: number | null;
+    sourcePool?: AdaptivePoolMode;
   }
 ): (PracticeFeedQuestion & { difficulty: 'easy' | 'medium' | 'hard'; year?: number })[] {
+  const sourcePool: AdaptivePoolMode = options?.sourcePool || 'original_past_years';
   const all = getAllNormalizedQuestions();
   const normalizedTarget = subjectCanonical.toLowerCase();
 
   let pool = all.filter(q => q.subjectCanonical.toLowerCase() === normalizedTarget);
   if (pool.length === 0) {
     pool = all;
+  }
+
+  // CBT Simulator and Past-Year Custom CBT strictly pull ONLY authentic original JAMB questions
+  if (sourcePool === 'original_past_years') {
+    const originalsOnly = pool.filter(q => isOriginalVariant(q.variant));
+    if (originalsOnly.length > 0) {
+      pool = originalsOnly;
+    }
   }
 
   // Optional strict year prioritization with nearest-year fallback if that subject lacks the exact year
@@ -317,19 +338,30 @@ export function getQuestionsForSubject(
     }
   }
 
-  // Varied shuffle per run
-  const shuffled = [...pool].sort(() => Math.random() - 0.5);
+  const targetTier =
+    options?.difficulty && options.difficulty !== 'mix'
+      ? difficultyToTwinTier(options.difficulty)
+      : resolveAdaptiveTargetTier({ subjectCanonical }).targetTier;
+
+  const ranked = rankAdaptiveCandidates(pool, {
+    targetTier,
+    seen: getSeenQuestionMemory(),
+    preferPool: sourcePool,
+    allowOriginalFallback: true,
+  }).ordered;
+
+  const orderedPool = ranked.length > 0 ? ranked : pool;
   const picked: (PracticeFeedQuestion & { difficulty: 'easy' | 'medium' | 'hard'; year?: number })[] =
     [];
 
   for (let i = 0; i < count; i += 1) {
-    const base = shuffled[i % shuffled.length];
+    const base = orderedPool[i % orderedPool.length];
     picked.push(
-      i < shuffled.length
+      i < orderedPool.length
         ? base
         : {
             ...base,
-            id: `${base.id}-r${Math.floor(i / shuffled.length)}`,
+            id: `${base.id}-r${Math.floor(i / orderedPool.length)}`,
           }
     );
   }
@@ -338,7 +370,7 @@ export function getQuestionsForSubject(
 }
 
 /**
- * Builds an authentic JAMB UTME CBT mock deck:
+ * Builds an authentic JAMB UTME CBT mock deck strictly from `original` past questions:
  * - `full_180`: 60 English + 40 × 3 remaining chosen subjects = 180 questions (120 mins)
  * - `quick_40`: 10 × 4 chosen subjects = 40 questions (30 mins)
  * Supports `source: 'shuffle'` (Full Curriculum Random Shuffle) or `source: 'year'` (Specific Past Year).
@@ -375,6 +407,7 @@ export function buildCbtMockDeck(
       preset === 'full_180' ? (subject === 'English Language' ? 60 : 40) : 10;
     const questions = getQuestionsForSubject(subject, perSubjectCount, {
       year: targetYear,
+      sourcePool: 'original_past_years',
     });
     questions.forEach((q, subIdx) => {
       deck.push({
@@ -436,6 +469,7 @@ export function gradeCbtExam(params: {
     bySubject.set(q.subjectCanonical, bucket);
 
     if (selectedOption) {
+      recordSeenQuestion(q.id.replace(/-cbt-\d+$/, ''), q.contentHash);
       recordStudyActivity({
         questionId: q.id,
         subject: q.subjectCanonical,
@@ -570,6 +604,7 @@ export function loadCustomPracticeConfig(defaultSubjects: string[]): CustomPract
     topics: [],
     questionCount: 15,
     difficulty: 'mix',
+    sourcePool: 'adaptive_twins',
     feedbackTiming: 'instant',
     timerMinutes: null,
   };
@@ -581,6 +616,8 @@ export function loadCustomPracticeConfig(defaultSubjects: string[]): CustomPract
     return {
       ...fallback,
       ...parsed,
+      sourcePool:
+        parsed.sourcePool === 'original_past_years' ? 'original_past_years' : 'adaptive_twins',
       subjects:
         Array.isArray(parsed.subjects) && parsed.subjects.length > 0
           ? parsed.subjects
@@ -604,6 +641,10 @@ export function buildCustomPracticeDeck(config: CustomPracticeConfig): PracticeF
         subjectCanonical: m.subjectCanonical,
         subjectLabel: m.subjectLabel,
         topicLabel: m.topicLabel,
+        section: m.section || null,
+        imageUrl: m.imageUrl || null,
+        mediaType: m.mediaType || (m.imageUrl ? 'image' : 'none'),
+        mediaPayload: m.mediaPayload || null,
         question: m.question,
         options: m.options,
         answer: m.answer,
@@ -621,6 +662,8 @@ export function buildCustomPracticeDeck(config: CustomPracticeConfig): PracticeF
   const subjects = config.subjects.length > 0 ? config.subjects : ['English Language', 'Mathematics'];
   const basePerSubject = Math.max(1, Math.floor(config.questionCount / subjects.length));
   const remainder = config.questionCount - basePerSubject * subjects.length;
+  const sourcePool: AdaptivePoolMode =
+    config.sourcePool === 'original_past_years' ? 'original_past_years' : 'adaptive_twins';
 
   const deck: PracticeFeedQuestion[] = [];
   subjects.forEach((subj, idx) => {
@@ -628,6 +671,7 @@ export function buildCustomPracticeDeck(config: CustomPracticeConfig): PracticeF
     const items = getQuestionsForSubject(subj, take, {
       topics: config.topics,
       difficulty: config.difficulty,
+      sourcePool,
     });
     deck.push(...items);
   });

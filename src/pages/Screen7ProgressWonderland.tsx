@@ -108,8 +108,13 @@ export function Screen7ProgressWonderland() {
               className="mt-1 text-[23px] sm:text-[26px] font-bold text-[#059669] tabular-nums leading-none"
               style={{ fontFamily: "'Fredoka', 'Plus Jakarta Sans', sans-serif" }}
             >
-              {subjectRatings.averageMastery}%
+              {subjectRatings.subjects.some(s => s.subject.hasRealData)
+                ? `${subjectRatings.averageMastery}%`
+                : '—'}
             </div>
+            {!subjectRatings.subjects.some(s => s.subject.hasRealData) && (
+              <div className="mt-1 text-[10.5px] font-bold text-[#7E6B9E]">Unassessed yet</div>
+            )}
           </div>
 
           <div
@@ -367,9 +372,11 @@ export function Screen7ProgressWonderland() {
                       <div className="flex items-center gap-2 shrink-0">
                         <span
                           className="text-[15.5px] font-extrabold tabular-nums"
-                          style={{ color: item.subject.textColor }}
+                          style={{
+                            color: item.subject.hasRealData ? item.subject.textColor : '#7E6B9E',
+                          }}
                         >
-                          {item.subject.percent}%
+                          {item.subject.hasRealData ? `${item.subject.percent}%` : '—'}
                         </span>
                         <ArrowRight size={15} className="text-[#6E5C91]" />
                       </div>
@@ -388,9 +395,11 @@ export function Screen7ProgressWonderland() {
 
                     <div className="mt-2 flex items-center justify-between gap-2 text-[12px] font-bold">
                       <span className="text-[#5A467A]">
-                        {item.subject.attempts > 0
+                        {item.subject.masteryStage === 'calibrating'
+                          ? `Calibrating (${item.subject.attempts}/5 solved) · ${item.subject.correct}/${item.subject.attempts} right`
+                          : item.subject.attempts > 0
                           ? `${item.subject.correct}/${item.subject.attempts} correct · ${item.readinessLabel}`
-                          : 'No questions solved yet'}
+                          : 'Unassessed · Solve 5 questions to calibrate'}
                       </span>
                       {item.primaryWeakTopic && (
                         <span className="inline-flex items-center gap-1 text-[#C2410C] truncate max-w-[52%]">

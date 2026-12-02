@@ -279,8 +279,10 @@ export async function fetchLiveQuestionFeed(params: {
   year?: number | null;
   difficulty?: 'mix' | 'easy' | 'medium' | 'hard';
   pool?: 'original' | 'twin' | 'all';
+  excludeIds?: string[];
 }): Promise<{
   source: 'supabase' | 'verified_catalog' | 'device_cache';
+  poolFallbackUsed?: boolean;
   questions: LiveQuestionFeedItem[];
 }> {
   const qs = new URLSearchParams();
@@ -291,12 +293,20 @@ export async function fetchLiveQuestionFeed(params: {
   if (typeof params.year === 'number' && params.year >= 1978) qs.set('year', String(params.year));
   if (params.difficulty && params.difficulty !== 'mix') qs.set('difficulty', params.difficulty);
   if (params.pool && params.pool !== 'all') qs.set('pool', params.pool);
+  if (Array.isArray(params.excludeIds) && params.excludeIds.length > 0) {
+    const cleanIds = params.excludeIds
+      .map((id) => String(id || '').trim())
+      .filter((id) => id.length > 0 && id.length <= 120)
+      .slice(0, 80);
+    if (cleanIds.length > 0) qs.set('excludeIds', cleanIds.join(','));
+  }
 
   try {
     const token = await getAccessToken();
     if (token) {
       const res = await apiGetJson<{
         source?: 'supabase' | 'verified_catalog';
+        poolFallbackUsed?: boolean;
         questions?: LiveQuestionFeedItem[];
       }>(`/api/learning/question-feed?${qs.toString()}`);
 
@@ -304,6 +314,7 @@ export async function fetchLiveQuestionFeed(params: {
         saveCachedLiveQuestions(res.data.questions);
         return {
           source: res.data.source || 'verified_catalog',
+          poolFallbackUsed: Boolean(res.data.poolFallbackUsed),
           questions: res.data.questions,
         };
       }
@@ -313,20 +324,27 @@ export async function fetchLiveQuestionFeed(params: {
   }
 
   const cached = loadCachedLiveQuestions();
+  const excludedSet = new Set(params.excludeIds || []);
   const targetLower = new Set(
     (params.scope === 'single' && params.focusSubject
       ? [params.focusSubject]
       : params.subjects
     ).map((s) => s.toLowerCase())
   );
-  const filteredCache =
+  const subjectMatched =
     targetLower.size > 0
       ? cached.filter((q) => targetLower.has(q.subjectCanonical.toLowerCase()))
       : cached;
+  const poolFiltered =
+    params.pool === 'original'
+      ? subjectMatched.filter((q) => !q.variant || q.variant === 'original')
+      : subjectMatched;
+  const unseenCache = poolFiltered.filter((q) => !excludedSet.has(q.id));
+  const finalCache = unseenCache.length > 0 ? unseenCache : poolFiltered;
 
   return {
     source: 'device_cache',
-    questions: filteredCache.slice(0, params.limit || 30),
+    questions: finalCache.slice(0, params.limit || 30),
   };
 }
 

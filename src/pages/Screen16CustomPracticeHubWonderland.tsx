@@ -288,6 +288,59 @@ export function Screen16CustomPracticeHubWonderland() {
                 </div>
               </div>
 
+              {/* Question Source Pool */}
+              <div>
+                <div className="text-[12px] font-extrabold uppercase tracking-wider text-[#5A467A] mb-2">
+                  Question Source
+                </div>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setConfig(prev => ({ ...prev, sourcePool: 'adaptive_twins' }))
+                    }
+                    className={`py-2.5 px-3 rounded-[13px] text-left transition-colors cursor-pointer ${
+                      (config.sourcePool || 'adaptive_twins') === 'adaptive_twins'
+                        ? 'bg-[#6C19E5] text-white'
+                        : 'bg-[#F5F0FF] text-[#260559] hover:bg-[#EAE0FC]'
+                    }`}
+                  >
+                    <div className="font-extrabold text-[13px] leading-tight">Adaptive Twins</div>
+                    <div
+                      className={`text-[10.5px] font-semibold mt-0.5 ${
+                        (config.sourcePool || 'adaptive_twins') === 'adaptive_twins'
+                          ? 'text-[#E9D5FF]'
+                          : 'text-[#6E5C91]'
+                      }`}
+                    >
+                      Varied non-repeat drills
+                    </div>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setConfig(prev => ({ ...prev, sourcePool: 'original_past_years' }))
+                    }
+                    className={`py-2.5 px-3 rounded-[13px] text-left transition-colors cursor-pointer ${
+                      config.sourcePool === 'original_past_years'
+                        ? 'bg-[#2A085E] text-[#FFE51E]'
+                        : 'bg-[#F5F0FF] text-[#260559] hover:bg-[#EAE0FC]'
+                    }`}
+                  >
+                    <div className="font-extrabold text-[13px] leading-tight">Original Past Years</div>
+                    <div
+                      className={`text-[10.5px] font-semibold mt-0.5 ${
+                        config.sourcePool === 'original_past_years'
+                          ? 'text-[#D8C5FA]'
+                          : 'text-[#6E5C91]'
+                      }`}
+                    >
+                      Authentic JAMB archive
+                    </div>
+                  </button>
+                </div>
+              </div>
+
               {/* Difficulty */}
               <div>
                 <div className="text-[12px] font-extrabold uppercase tracking-wider text-[#5A467A] mb-2">

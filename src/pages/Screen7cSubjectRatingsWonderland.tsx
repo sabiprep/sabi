@@ -125,10 +125,12 @@ export function Screen7cSubjectRatingsWonderland() {
               className="mt-0.5 text-[22px] sm:text-[26px] font-bold text-white leading-tight"
               style={{ fontFamily: "'Fredoka', 'Plus Jakarta Sans', sans-serif" }}
             >
-              {snapshot.averageMastery}% overall accuracy · {snapshot.totalSolved} questions solved
+              {snapshot.subjects.some(s => s.subject.hasRealData)
+                ? `${snapshot.averageMastery}% overall accuracy · ${snapshot.totalSolved} questions solved`
+                : 'Unassessed · Solve 5 questions to calibrate your true JAMB level'}
             </h2>
             <p className="text-[13px] font-semibold text-[#D9C7FA]">
-              Tap any subject card to inspect topic accuracy and weak areas detected by SABI.
+              SABI never fakes performance. Tap any subject card to inspect verified topic accuracy and weak areas.
             </p>
           </div>
 
@@ -178,11 +180,17 @@ export function Screen7cSubjectRatingsWonderland() {
                           {item.subject.shortCode}
                         </span>
                         <span
-                          className={`px-2.5 py-0.5 rounded-full text-[11px] font-extrabold ${readinessChipStyle(
-                            item.readinessTone
-                          )}`}
+                          className={`px-2.5 py-0.5 rounded-full text-[11px] font-extrabold ${
+                            item.subject.masteryStage === 'calibrating'
+                              ? 'bg-[#FFFBEB] text-[#B45309]'
+                              : readinessChipStyle(item.readinessTone)
+                          }`}
                         >
-                          {item.readinessLabel}
+                          {item.subject.masteryStage === 'unassessed'
+                            ? 'Unassessed'
+                            : item.subject.masteryStage === 'calibrating'
+                            ? `Calibrating (${item.subject.attempts}/5)`
+                            : item.readinessLabel}
                         </span>
                       </div>
                       <h3 className="mt-1.5 text-[18px] font-extrabold text-[#260559] truncate">
@@ -195,13 +203,15 @@ export function Screen7cSubjectRatingsWonderland() {
                         className="text-[26px] font-bold tabular-nums leading-none"
                         style={{
                           fontFamily: "'Fredoka', 'Plus Jakarta Sans', sans-serif",
-                          color: item.subject.textColor,
+                          color: item.subject.hasRealData ? item.subject.textColor : '#7E6B9E',
                         }}
                       >
-                        {item.subject.percent}%
+                        {item.subject.hasRealData ? `${item.subject.percent}%` : '—'}
                       </div>
                       <div className="mt-1 text-[11.5px] font-bold text-[#6E5C91] tabular-nums">
-                        {item.subject.correct}/{item.subject.attempts} right
+                        {item.subject.hasRealData
+                          ? `${item.subject.correct}/${item.subject.attempts} right`
+                          : 'Not assessed'}
                       </div>
                     </div>
                   </div>
