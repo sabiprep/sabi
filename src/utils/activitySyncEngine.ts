@@ -278,6 +278,7 @@ export async function fetchLiveQuestionFeed(params: {
   limit?: number;
   year?: number | null;
   difficulty?: 'mix' | 'easy' | 'medium' | 'hard';
+  pool?: 'original' | 'twin' | 'all';
 }): Promise<{
   source: 'supabase' | 'verified_catalog' | 'device_cache';
   questions: LiveQuestionFeedItem[];
@@ -289,6 +290,7 @@ export async function fetchLiveQuestionFeed(params: {
   if (params.limit) qs.set('limit', String(Math.max(1, Math.min(80, params.limit))));
   if (typeof params.year === 'number' && params.year >= 1978) qs.set('year', String(params.year));
   if (params.difficulty && params.difficulty !== 'mix') qs.set('difficulty', params.difficulty);
+  if (params.pool && params.pool !== 'all') qs.set('pool', params.pool);
 
   try {
     const token = await getAccessToken();
@@ -327,3 +329,83 @@ export async function fetchLiveQuestionFeed(params: {
     questions: filteredCache.slice(0, params.limit || 30),
   };
 }
+
+export type ClientQuestionReportReason =
+  | 'wrong_answer'
+  | 'broken_math'
+  | 'missing_diagram'
+  | 'missing_passage'
+  | 'typo'
+  | 'other';
+
+const LOCAL_REPORTED_QUESTIONS_KEY = 'sabi_reported_questions_v1';
+
+/**
+ * Submits a one-tap broken question report to `POST /api/learning/questions/:id/report`,
+ * feeding straight into Supabase `question_reports` + `question_bank.flag_count`
+ * (with automatic quarantine after 3 unique student reports).
+ */
+export async function reportQuestionIssue(input: {
+  questionId: string;
+  reason: ClientQuestionReportReason;
+  details?: string;
+}): Promise<{
+  ok: boolean;
+  quarantined: boolean;
+  message: string;
+}> {
+  const cleanId = String(input.questionId || '').trim();
+  if (!cleanId) {
+    return { ok: false, quarantined: false, message: 'Invalid question ID.' };
+  }
+
+  try {
+    const token = await getAccessToken();
+    if (token) {
+      const res = await apiPostJson<{
+        status?: string;
+        quarantined?: boolean;
+        message?: string;
+        error?: string;
+      }>(`/api/learning/questions/${encodeURIComponent(cleanId)}/report`, {
+        reason: input.reason,
+        ...(input.details?.trim() ? { details: input.details.trim().slice(0, 400) } : {}),
+      });
+
+      if (res.ok && res.data) {
+        return {
+          ok: true,
+          quarantined: Boolean(res.data.quarantined),
+          message:
+            res.data.message || 'Question flagged for SABI content review. Thank you!',
+        };
+      }
+    }
+  } catch {
+    // Save local record below when offline
+  }
+
+  if (typeof window !== 'undefined') {
+    try {
+      const raw = localStorage.getItem(LOCAL_REPORTED_QUESTIONS_KEY);
+      const list = raw ? JSON.parse(raw) : [];
+      const next = Array.isArray(list) ? list : [];
+      next.push({
+        questionId: cleanId,
+        reason: input.reason,
+        details: input.details?.trim().slice(0, 400) || '',
+        reportedAt: new Date().toISOString(),
+      });
+      localStorage.setItem(LOCAL_REPORTED_QUESTIONS_KEY, JSON.stringify(next.slice(-100)));
+    } catch {
+      // ignore storage failure
+    }
+  }
+
+  return {
+    ok: true,
+    quarantined: false,
+    message: 'Report saved! Sign in or reconnect to sync it directly with SABI review.',
+  };
+}
+

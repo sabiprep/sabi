@@ -30,6 +30,13 @@ export type SubjectName =
 
 export type QuestionMediaType = 'none' | 'image' | 'svg' | 'table' | 'chart';
 export type QuestionVariantType = 'original' | 'twin1' | 'twin2' | 'twin3';
+export type QuestionReportReason =
+  | 'wrong_answer'
+  | 'broken_math'
+  | 'missing_diagram'
+  | 'missing_passage'
+  | 'typo'
+  | 'other';
 
 export interface QuestionTablePayload {
   caption?: string;
@@ -74,6 +81,8 @@ export interface Question {
   media_payload?: QuestionMediaPayload | null;
   variant?: QuestionVariantType;
   parent_question_id?: string | null;
+  content_hash?: string | null;
+  appeared_years?: number[];
   question: string;
   options: {
     A: string;

@@ -30,6 +30,7 @@ export interface PracticeFeedQuestion {
   subjectLabel: string;
   topicLabel: string;
   section?: string | null;
+  passageGroupId?: string | null;
   imageUrl?: string | null;
   mediaType?: QuestionMediaType;
   mediaPayload?: QuestionMediaPayload | null;
@@ -37,6 +38,8 @@ export interface PracticeFeedQuestion {
   difficulty?: 'easy' | 'medium' | 'hard';
   variant?: QuestionVariantType;
   parentQuestionId?: string | null;
+  contentHash?: string | null;
+  appearedYears?: number[];
   question: string;
   options: Record<'A' | 'B' | 'C' | 'D', string>;
   answer: 'A' | 'B' | 'C' | 'D';
@@ -153,6 +156,7 @@ function convertSeedQuestion(q: Question): PracticeFeedQuestion {
     subjectLabel: getShortSubjectLabel(q.subject),
     topicLabel: q.subtopic || q.topic || 'Core Syllabus',
     section: q.section || null,
+    passageGroupId: q.passage_group_id || null,
     imageUrl: q.image_url || null,
     mediaType: q.media_type || (q.image_url ? 'image' : 'none'),
     mediaPayload: q.media_payload || null,
@@ -160,6 +164,8 @@ function convertSeedQuestion(q: Question): PracticeFeedQuestion {
     difficulty: q.difficulty,
     variant: q.variant || 'original',
     parentQuestionId: q.parent_question_id || null,
+    contentHash: q.content_hash || null,
+    appearedYears: q.appeared_years,
     question: q.question,
     options: {
       A: q.options.A,
@@ -210,14 +216,19 @@ export function buildSmartPracticeDeck(
   const convertedBank = SEED_QUESTIONS.map(convertSeedQuestion);
   const allPool = [...CURATED_STARTER_QUESTIONS, ...convertedBank];
 
-  // Deduplicate by ID and exclude any incomplete question missing a required visual diagram
+  // Deduplicate by ID and cross-year concept fingerprint (`contentHash`), excluding incomplete missing-diagram questions
   const uniqueMap = new Map<string, PracticeFeedQuestion>();
+  const seenHashes = new Set<string>();
   for (const item of allPool) {
     if (isQuestionMissingRequiredMedia(item.question, item.imageUrl, item.mediaPayload)) {
       continue;
     }
+    if (item.contentHash && seenHashes.has(item.contentHash)) {
+      continue;
+    }
     if (!uniqueMap.has(item.id)) {
       uniqueMap.set(item.id, item);
+      if (item.contentHash) seenHashes.add(item.contentHash);
     }
   }
   const uniquePool = Array.from(uniqueMap.values());

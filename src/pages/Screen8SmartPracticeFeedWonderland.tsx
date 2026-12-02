@@ -39,6 +39,7 @@ import {
   type QuestionSnapshotRecord,
 } from '../utils/questionSnapshotStore';
 import { QuestionShareSheet } from '../components/common/QuestionShareSheet';
+import { ReportQuestionModal } from '../components/common/ReportQuestionModal';
 import {
   QuestionExplanationText,
   QuestionOptionText,
@@ -137,6 +138,7 @@ export function Screen8SmartPracticeFeedWonderland() {
     loadSavedQuestionSnapshots()
   );
   const [shareSheetOpen, setShareSheetOpen] = useState(false);
+  const [reportModalOpen, setReportModalOpen] = useState(false);
   const [actionToast, setActionToast] = useState<{
     message: string;
     showVaultLink?: boolean;
@@ -369,7 +371,12 @@ export function Screen8SmartPracticeFeedWonderland() {
   };
 
   const handleReportQuestion = () => {
-    showQuickNotice('Question flagged for SABI review. Thank you!');
+    try {
+      sound.playTap();
+    } catch {
+      // ignore
+    }
+    setReportModalOpen(true);
   };
 
   const handleShareQuestion = () => {
@@ -792,6 +799,7 @@ export function Screen8SmartPracticeFeedWonderland() {
                   imageUrl={currentQuestion.imageUrl}
                   mediaType={currentQuestion.mediaType}
                   mediaPayload={currentQuestion.mediaPayload}
+                  appearedYears={currentQuestion.appearedYears}
                   theme="dark"
                 />
               </div>
@@ -1077,6 +1085,14 @@ export function Screen8SmartPracticeFeedWonderland() {
         wasAnswered={isAnswered}
         selectedOption={selectedOption}
         usePidgin={usePidgin}
+      />
+
+      <ReportQuestionModal
+        open={reportModalOpen}
+        questionId={currentQuestion.id}
+        subjectLabel={currentQuestion.subjectLabel}
+        onClose={() => setReportModalOpen(false)}
+        onReported={(res) => showQuickNotice(res.message)}
       />
     </div>
   );

@@ -2,8 +2,16 @@ import type {
   Question,
   QuestionMediaPayload,
   QuestionMediaType,
+  QuestionVariantType,
   SubjectName,
 } from '../../types';
+import {
+  buildAppearedYearsIndex,
+  computePassageGroupId,
+  computeQuestionContentHash,
+  inferQuestionMediaType,
+  toSubjectSlug,
+} from '../../utils/questionFingerprinting';
 
 import english_language_2010_Orig from './english-language/2010/original/questions.json';
 import english_language_2010_Twin1 from './english-language/2010/twin/twin1/questions.json';
@@ -209,6 +217,8 @@ export interface StructuredJambQuestionItem {
   image_url?: string | null;
   media_type?: QuestionMediaType;
   media_payload?: QuestionMediaPayload | null;
+  content_hash?: string | null;
+  appeared_years?: number[];
   question: string;
   options: {
     A: string;
@@ -443,9 +453,12 @@ const REGISTERED_TWIN_ENVELOPES: YearQuestionFileEnvelope[] = [
 
 /**
  * Converts a StructuredJambQuestionItem from the .json folder hierarchy
- * into the runtime Question interface consumed by CBT, Blitz, and Smart Practice.
+ * into the runtime Question interface consumed by CBT, Custom, and Smart Practice.
  */
-export function toRuntimeQuestion(item: StructuredJambQuestionItem): Question {
+export function toRuntimeQuestion(
+  item: StructuredJambQuestionItem,
+  appearedYearsLookup?: Map<string, number[]>
+): Question {
   const mappedDifficulty: 'easy' | 'medium' | 'hard' =
     item.difficulty_id === 'simple'
       ? 'easy'
@@ -453,7 +466,7 @@ export function toRuntimeQuestion(item: StructuredJambQuestionItem): Question {
       ? 'hard'
       : 'medium';
 
-  const variant: 'original' | 'twin1' | 'twin2' | 'twin3' =
+  const variant: QuestionVariantType =
     item.difficulty_id === 'simple'
       ? 'twin1'
       : item.difficulty_id === 'medium'
@@ -461,6 +474,23 @@ export function toRuntimeQuestion(item: StructuredJambQuestionItem): Question {
       : item.difficulty_id === 'hard'
       ? 'twin3'
       : 'original';
+
+  const subjectSlug = toSubjectSlug(item.subject);
+  const contentHash =
+    item.content_hash ||
+    computeQuestionContentHash(item.subject, item.question, item.options);
+  const passageGroupId =
+    item.passage_group_id ||
+    computePassageGroupId(subjectSlug, item.year, item.section);
+  const mediaType = inferQuestionMediaType({
+    image_url: item.image_url,
+    media_type: item.media_type,
+    media_payload: item.media_payload,
+  });
+  const linkedYears =
+    (Array.isArray(item.appeared_years) && item.appeared_years.length > 0
+      ? item.appeared_years
+      : appearedYearsLookup?.get(contentHash)) || [item.year];
 
   return {
     id: item.question_id,
@@ -470,12 +500,14 @@ export function toRuntimeQuestion(item: StructuredJambQuestionItem): Question {
     subtopic: item.subtopic,
     year: item.year,
     section: item.section || null,
-    passage_group_id: item.passage_group_id || null,
+    passage_group_id: passageGroupId,
     image_url: item.image_url || null,
-    media_type: item.media_type || (item.image_url ? 'image' : 'none'),
+    media_type: mediaType,
     media_payload: item.media_payload || null,
     variant,
     parent_question_id: item.parent_question_id || null,
+    content_hash: contentHash,
+    appeared_years: linkedYears,
     question: item.question,
     options: item.options,
     answer: item.answer,
@@ -542,18 +574,31 @@ export function getStructuredQuestionBank(): Record<string, Record<number, YearQ
 }
 
 /**
- * Returns all questions (Originals + Simple/Medium/Hard Twins) flattened into runtime Question objects.
+ * Returns all questions (Originals + Simple/Medium/Hard Twins) flattened into runtime Question objects,
+ * enriched with cross-year concept fingerprints (`content_hash`, `appeared_years`) and `passage_group_id`.
  */
 export function getAllStructuredQuestionsAsRuntime(): Question[] {
+  const originalHashes: Array<{ contentHash: string; year: number }> = [];
+  REGISTERED_ORIGINAL_ENVELOPES.forEach(env => {
+    if (!env?.questions) return;
+    for (const item of env.questions) {
+      const hash =
+        item.content_hash ||
+        computeQuestionContentHash(item.subject, item.question, item.options);
+      originalHashes.push({ contentHash: hash, year: item.year });
+    }
+  });
+  const appearedYearsLookup = buildAppearedYearsIndex(originalHashes);
+
   const results: Question[] = [];
   REGISTERED_ORIGINAL_ENVELOPES.forEach(env => {
     if (env?.questions) {
-      results.push(...env.questions.map(toRuntimeQuestion));
+      results.push(...env.questions.map(item => toRuntimeQuestion(item, appearedYearsLookup)));
     }
   });
   REGISTERED_TWIN_ENVELOPES.forEach(env => {
     if (env?.questions) {
-      results.push(...env.questions.map(toRuntimeQuestion));
+      results.push(...env.questions.map(item => toRuntimeQuestion(item, appearedYearsLookup)));
     }
   });
   return results;

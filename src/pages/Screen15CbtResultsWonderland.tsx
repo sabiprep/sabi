@@ -14,6 +14,7 @@ import {
 import { useLocation, useNavigate } from 'react-router-dom';
 import { SabiAppChrome, SabiMenuTriggerButton } from '../components/common/SabiAppChrome';
 import { QuestionShareSheet } from '../components/common/QuestionShareSheet';
+import { ReportQuestionModal } from '../components/common/ReportQuestionModal';
 import {
   QuestionExplanationText,
   QuestionOptionText,
@@ -58,6 +59,7 @@ export function Screen15CbtResultsWonderland() {
   );
   const [snapshotNotice, setSnapshotNotice] = useState<string | null>(null);
   const [shareItem, setShareItem] = useState<CbtMockResult['reviewItems'][number] | null>(null);
+  const [reportTarget, setReportTarget] = useState<{ id: string; subjectLabel: string } | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -368,6 +370,7 @@ export function Screen15CbtResultsWonderland() {
                             imageUrl={item.question.imageUrl}
                             mediaType={item.question.mediaType}
                             mediaPayload={item.question.mediaPayload}
+                            appearedYears={item.question.appearedYears}
                             theme="light"
                             compact
                           />
@@ -431,6 +434,19 @@ export function Screen15CbtResultsWonderland() {
                             <Share2 size={13} />
                             <span>Share Snapshot</span>
                           </button>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setReportTarget({
+                                id: item.question.id,
+                                subjectLabel: item.question.subjectLabel,
+                              })
+                            }
+                            className="px-3 py-1.5 rounded-[11px] bg-[#FFF1F2] text-[#BE123C] text-[12px] font-extrabold inline-flex items-center gap-1.5 cursor-pointer"
+                          >
+                            <Flag size={13} />
+                            <span>Report Issue</span>
+                          </button>
                         </div>
                       </div>
                     )}
@@ -450,6 +466,19 @@ export function Screen15CbtResultsWonderland() {
             wasAnswered={Boolean(shareItem.selectedOption)}
             selectedOption={shareItem.selectedOption}
             usePidgin={pidginMode}
+          />
+        )}
+
+        {reportTarget && (
+          <ReportQuestionModal
+            open={Boolean(reportTarget)}
+            questionId={reportTarget.id}
+            subjectLabel={reportTarget.subjectLabel}
+            onClose={() => setReportTarget(null)}
+            onReported={(res) => {
+              setSnapshotNotice(res.message);
+              window.setTimeout(() => setSnapshotNotice(null), 2600);
+            }}
           />
         )}
       </main>

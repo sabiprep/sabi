@@ -27,7 +27,10 @@ const SUBJECT_META: Record<
   'literature-in-english': { displayName: 'Literature-in-English', code: 'LIT' },
   crk: { displayName: 'Christian Religious Studies', code: 'CRS' },
   'christian-religious-studies': { displayName: 'Christian Religious Studies', code: 'CRS' },
+  irk: { displayName: 'Islamic Religious Studies', code: 'IRS' },
+  'islamic-religious-studies': { displayName: 'Islamic Religious Studies', code: 'IRS' },
   geography: { displayName: 'Geography', code: 'GEO' },
+  'agricultural-science': { displayName: 'Agricultural Science', code: 'AGR' },
 };
 
 function formatTitleCase(slugOrText: string | null | undefined, fallback: string): string {

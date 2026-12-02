@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { BookOpen, ChevronDown, ChevronUp, Maximize2, X } from 'lucide-react';
+import { BookOpen, ChevronDown, ChevronUp, Flame, Maximize2, X } from 'lucide-react';
 import MathText from '../MathText';
 import type {
   QuestionChartPayload,
@@ -7,41 +7,12 @@ import type {
   QuestionMediaType,
   QuestionTablePayload,
 } from '../../types';
+import {
+  formatHighYieldYearsBadge,
+  isQuestionMissingRequiredMedia,
+} from '../../utils/questionFingerprinting';
 
-/**
- * Detects whether a question text explicitly depends on an external diagram, figure, graph,
- * or circuit that was not attached (`image_url` is null and `media_payload` has no visual).
- *
- * Note: Questions that provide their own inline values (e.g. "Use the information below: A machine
- * bought for ₦35,000..." or "showing: balance brought forward...") are complete and return `false`.
- */
-export function isQuestionMissingRequiredMedia(
-  questionText: string,
-  imageUrl?: string | null,
-  mediaPayload?: QuestionMediaPayload | null
-): boolean {
-  const hasAttachedMedia = Boolean(
-    (imageUrl && imageUrl.trim().length > 0) ||
-      mediaPayload?.svg ||
-      mediaPayload?.table ||
-      mediaPayload?.chart
-  );
-  if (hasAttachedMedia) return false;
-
-  const text = String(questionText || '').trim();
-  if (!text) return false;
-
-  // If the question already embeds inline data after "showing:" or has a markdown pipe table, it is self-contained
-  if (/showing\s*:/i.test(text) || /\|.+\|.+\|/.test(text)) {
-    return false;
-  }
-
-  // Strictly match references to an external diagram/figure/graph/chart/circuit that is missing
-  const requiresVisualPattern =
-    /\b(?:in the diagram|from the diagram|the diagram (?:above|below|shows|represents)|in the figure|from the figure|the figure (?:above|below|shows)|in the graph|from the graph|the graph (?:above|below|shows)|in the circuit|the circuit (?:above|below|diagram)|shaded (?:portion|region|area|part)|bar chart (?:above|below|shows)|pie chart (?:above|below|shows)|histogram (?:above|below|shows)|venn diagram (?:above|below|shows))\b/i;
-
-  return requiresVisualPattern.test(text);
-}
+export { isQuestionMissingRequiredMedia };
 
 /**
  * Extracts a markdown pipe table from question text if present so it can be rendered as a
@@ -470,7 +441,10 @@ export function QuestionMediaView({
           <div
             className="w-full max-w-[380px] flex items-center justify-center [&>svg]:w-full [&>svg]:h-auto [&>svg]:max-h-[240px]"
             dangerouslySetInnerHTML={{
-              __html: mediaPayload!.svg!.replace(/<script[\s\S]*?>[\s\S]*?<\/script>/gi, ''),
+              __html: mediaPayload!.svg!
+                .replace(/<script[\s\S]*?>[\s\S]*?<\/script>/gi, '')
+                .replace(/\son[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '')
+                .replace(/javascript:/gi, ''),
             }}
           />
           {mediaPayload?.caption && (
@@ -502,6 +476,7 @@ export function QuestionStemView({
   imageUrl,
   mediaType,
   mediaPayload,
+  appearedYears,
   theme = 'light',
   className = '',
   compact = false,
@@ -511,6 +486,7 @@ export function QuestionStemView({
   imageUrl?: string | null;
   mediaType?: QuestionMediaType;
   mediaPayload?: QuestionMediaPayload | null;
+  appearedYears?: number[];
   theme?: 'dark' | 'light';
   className?: string;
   compact?: boolean;
@@ -520,6 +496,7 @@ export function QuestionStemView({
 
   const trimmedSection = (section || '').trim();
   const isLongPassage = trimmedSection.length > 200;
+  const highYieldLabel = formatHighYieldYearsBadge(appearedYears);
 
   const { cleanedText, inlineTable } = extractInlineMarkdownTable(question);
   const effectivePayload: QuestionMediaPayload | null =
@@ -527,6 +504,22 @@ export function QuestionStemView({
 
   return (
     <div className="w-full">
+      {/* High-Yield Cross-Year Repeat Badge (e.g., Appeared in JAMB 2012 & 2019) */}
+      {highYieldLabel && (
+        <div className="mb-2.5">
+          <span
+            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[10px] text-[11px] font-extrabold tracking-wide ${
+              isDark
+                ? 'bg-[#FFE51E]/18 text-[#FFE51E] border border-[#FFE51E]/35'
+                : 'bg-[#FFF5CC] text-[#9A3412] border border-[#FCD34D]'
+            }`}
+          >
+            <Flame size={12} className="shrink-0" />
+            <span>{highYieldLabel}</span>
+          </span>
+        </div>
+      )}
+
       {/* Comprehension Passage or Section Instruction Card */}
       {trimmedSection && (
         <div

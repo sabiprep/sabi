@@ -5,6 +5,7 @@ import {
   Check,
   CheckCircle2,
   Clock,
+  Flag,
   RotateCcw,
   Share2,
   X,
@@ -31,6 +32,7 @@ import {
   type QuestionSnapshotRecord,
 } from '../utils/questionSnapshotStore';
 import { QuestionShareSheet } from '../components/common/QuestionShareSheet';
+import { ReportQuestionModal } from '../components/common/ReportQuestionModal';
 import {
   QuestionExplanationText,
   QuestionOptionText,
@@ -75,6 +77,7 @@ export function Screen17CustomPracticeSessionWonderland() {
     wasAnswered: boolean;
     selectedOption: 'A' | 'B' | 'C' | 'D' | null;
   } | null>(null);
+  const [reportTarget, setReportTarget] = useState<{ id: string; subjectLabel: string } | null>(null);
   const [usePidgin, setUsePidgin] = useState(
     () => aiConfig.explanationStyle === 'pidgin_friendly'
   );
@@ -356,6 +359,19 @@ export function Screen17CustomPracticeSessionWonderland() {
                       >
                         <Share2 size={14} />
                       </button>
+                      <button
+                        type="button"
+                        aria-label="Report question issue"
+                        onClick={() =>
+                          setReportTarget({
+                            id: q.id,
+                            subjectLabel: q.subjectLabel,
+                          })
+                        }
+                        className="w-8 h-8 rounded-[10px] bg-[#FFF1F2] text-[#BE123C] flex items-center justify-center cursor-pointer"
+                      >
+                        <Flag size={14} />
+                      </button>
                     </div>
                   </div>
                   <div className="text-[14.5px] font-extrabold text-[#260559] mb-1.5">
@@ -365,6 +381,7 @@ export function Screen17CustomPracticeSessionWonderland() {
                       imageUrl={q.imageUrl}
                       mediaType={q.mediaType}
                       mediaPayload={q.mediaPayload}
+                      appearedYears={q.appearedYears}
                       theme="light"
                       compact
                     />
@@ -397,6 +414,19 @@ export function Screen17CustomPracticeSessionWonderland() {
             wasAnswered={shareTarget.wasAnswered}
             selectedOption={shareTarget.selectedOption}
             usePidgin={usePidgin}
+          />
+        )}
+
+        {reportTarget && (
+          <ReportQuestionModal
+            open={Boolean(reportTarget)}
+            questionId={reportTarget.id}
+            subjectLabel={reportTarget.subjectLabel}
+            onClose={() => setReportTarget(null)}
+            onReported={(res) => {
+              setSnapshotToast(res.message);
+              window.setTimeout(() => setSnapshotToast(null), 2600);
+            }}
           />
         )}
       </div>

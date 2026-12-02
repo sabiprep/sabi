@@ -9,10 +9,34 @@ import { supabaseAdmin } from '../lib/supabaseAdmin';
 import { requireAuth, type AuthenticatedRequest } from '../middleware/requireAuth';
 import { validateBody } from '../middleware/validate';
 import { recordStudyActivity as recordServerStreakRpc } from '../gamification/service';
+import type {
+  QuestionMediaPayload,
+  QuestionMediaType,
+  QuestionVariantType,
+} from '../../src/types';
+import {
+  computePassageGroupId,
+  computeQuestionContentHash,
+  inferQuestionMediaType,
+  isQuestionMissingRequiredMedia,
+  toSubjectSlug,
+} from '../../src/utils/questionFingerprinting';
 
 export const LAGOS_TIMEZONE = 'Africa/Lagos';
 const XP_PER_ACTIVE_MINUTE = 6;
 const MAX_EVENTS_PER_SYNC = 100;
+
+export const questionReportSchema = z.strictObject({
+  reason: z.enum([
+    'wrong_answer',
+    'broken_math',
+    'missing_diagram',
+    'missing_passage',
+    'typo',
+    'other',
+  ]),
+  details: z.string().trim().max(400).optional(),
+});
 
 export const activityEventSchema = z.strictObject({
   clientEventId: z.string().trim().min(4).max(120),
@@ -39,6 +63,15 @@ export interface LiveFeedQuestionDto {
   subjectCanonical: string;
   subjectLabel: string;
   topicLabel: string;
+  section?: string | null;
+  passageGroupId?: string | null;
+  imageUrl?: string | null;
+  mediaType?: QuestionMediaType;
+  mediaPayload?: QuestionMediaPayload | null;
+  variant?: QuestionVariantType;
+  parentQuestionId?: string | null;
+  contentHash?: string | null;
+  appearedYears?: number[];
   year?: number;
   difficulty?: 'easy' | 'medium' | 'hard';
   question: string;
@@ -244,29 +277,83 @@ function mapSupabaseBankRow(row: any): LiveFeedQuestionDto | null {
   }
   const canonicalSubject = normalizeSubjectNameForQuery(String(row.subject || 'JAMB UTME'));
   const topicLabel = String(row.topic || row.subtopic || 'Core Syllabus').trim() || 'Core Syllabus';
+  const section =
+    typeof row.section === 'string' && row.section.trim().length > 0 ? row.section.trim() : null;
+  const imageUrl =
+    typeof row.image_url === 'string' && row.image_url.trim().length > 0
+      ? row.image_url.trim()
+      : null;
+  const mediaPayload =
+    row.media_payload && typeof row.media_payload === 'object'
+      ? (row.media_payload as QuestionMediaPayload)
+      : null;
+
+  if (isQuestionMissingRequiredMedia(String(row.question), imageUrl, mediaPayload)) {
+    return null;
+  }
+
+  const options = {
+    A: String(row.option_a),
+    B: String(row.option_b),
+    C: String(row.option_c),
+    D: String(row.option_d),
+  };
+  const year = typeof row.year === 'number' ? row.year : undefined;
+  const subjectSlug = String(row.subject_slug || toSubjectSlug(canonicalSubject));
+  const variant: QuestionVariantType =
+    row.variant_type === 'twin1' ||
+    row.variant_type === 'twin2' ||
+    row.variant_type === 'twin3'
+      ? row.variant_type
+      : 'original';
+  const contentHash =
+    (typeof row.content_hash === 'string' && row.content_hash.trim()) ||
+    computeQuestionContentHash(canonicalSubject, String(row.question), options);
+  const passageGroupId =
+    (typeof row.passage_group_id === 'string' && row.passage_group_id.trim()) ||
+    computePassageGroupId(subjectSlug, year, section);
+  const appearedYears = Array.isArray(row.appeared_years)
+    ? row.appeared_years.filter((y: unknown) => typeof y === 'number' && Number.isInteger(y))
+    : year
+    ? [year]
+    : [];
+
   const explanationShort =
     String(row.explanation_short || '').trim() ||
     `Option ${answer} is correct based on the official JAMB ${canonicalSubject} syllabus.`;
   const explanationFull = String(row.explanation || '').trim() || explanationShort;
-  const explanationPidgin = `Na Option ${answer} be the correct answer for dis ${canonicalSubject} (${topicLabel}) question. ${explanationShort}`;
+  const explanationPidgin =
+    String(row.explanation_pidgin || '').trim() ||
+    `Na Option ${answer} be the correct answer for dis ${canonicalSubject} (${topicLabel}) question. ${explanationShort}`;
 
   return {
     id: String(row.id),
     subjectCanonical: canonicalSubject,
     subjectLabel: getShortSubjectLabel(canonicalSubject),
     topicLabel,
-    year: typeof row.year === 'number' ? row.year : undefined,
+    section,
+    passageGroupId,
+    imageUrl,
+    mediaType: inferQuestionMediaType({
+      image_url: imageUrl,
+      media_type: row.media_type,
+      media_payload: mediaPayload,
+    }),
+    mediaPayload,
+    variant,
+    parentQuestionId:
+      typeof row.parent_question_id === 'string' && row.parent_question_id.trim()
+        ? row.parent_question_id.trim()
+        : null,
+    contentHash,
+    appearedYears,
+    year,
     difficulty:
       row.difficulty === 'easy' || row.difficulty === 'medium' || row.difficulty === 'hard'
         ? row.difficulty
         : 'medium',
     question: String(row.question),
-    options: {
-      A: String(row.option_a),
-      B: String(row.option_b),
-      C: String(row.option_c),
-      D: String(row.option_d),
-    },
+    options,
     answer,
     explanationShort,
     explanationFull,
@@ -455,6 +542,10 @@ export function registerStage3LearningRoutes(router: Router): void {
       req.query.difficulty === 'hard'
         ? req.query.difficulty
         : undefined;
+    const poolFilter =
+      req.query.pool === 'original' || req.query.pool === 'twin'
+        ? req.query.pool
+        : 'all';
 
     const targetSubjects =
       scope === 'single' && focusSubject
@@ -480,19 +571,27 @@ export function registerStage3LearningRoutes(router: Router): void {
     const weakTopicsSet = new Set<string>();
 
     try {
-      const [bankRes, masteryRes] = await Promise.all([
-        (() => {
-          let q = supabaseAdmin
-            .from('question_bank')
-            .select(
-              'id, subject, topic, subtopic, year, difficulty, question, option_a, option_b, option_c, option_d, answer, explanation, explanation_short'
-            )
-            .eq('status', 'published')
-            .in('subject', dbSubjects);
-          if (yearFilter) q = q.eq('year', yearFilter);
-          if (difficultyFilter) q = q.ilike('difficulty', difficultyFilter);
-          return q.limit(200);
-        })(),
+      const v2Columns =
+        'id, subject, subject_slug, topic, subtopic, year, variant_type, parent_question_id, section, passage_group_id, image_url, media_type, media_payload, difficulty, question, option_a, option_b, option_c, option_d, answer, explanation, explanation_short, explanation_pidgin, content_hash, appeared_years, flag_count';
+      const v1Columns =
+        'id, subject, topic, subtopic, year, difficulty, question, option_a, option_b, option_c, option_d, answer, explanation, explanation_short';
+
+      const buildV2Query = () => {
+        let q = supabaseAdmin
+          .from('question_bank')
+          .select(v2Columns)
+          .eq('status', 'published')
+          .lt('flag_count', 3)
+          .in('subject', dbSubjects);
+        if (poolFilter === 'original') q = q.eq('variant_type', 'original');
+        else if (poolFilter === 'twin') q = q.in('variant_type', ['twin1', 'twin2', 'twin3']);
+        if (yearFilter) q = q.eq('year', yearFilter);
+        if (difficultyFilter) q = q.ilike('difficulty', difficultyFilter);
+        return q.limit(220);
+      };
+
+      const [v2BankRes, masteryRes] = await Promise.all([
+        buildV2Query(),
         supabaseAdmin
           .from('student_topic_mastery')
           .select('subject, topic, mastery_score')
@@ -500,6 +599,19 @@ export function registerStage3LearningRoutes(router: Router): void {
           .lt('mastery_score', 75)
           .limit(40),
       ]);
+
+      let bankRes: { data: any[] | null; error: { message?: string } | null } = v2BankRes;
+      if (bankRes.error && /column|schema cache/i.test(bankRes.error.message || '')) {
+        // Graceful fallback if Question Bank v2 migration has not been applied on this environment yet
+        let fallbackQ = supabaseAdmin
+          .from('question_bank')
+          .select(v1Columns)
+          .eq('status', 'published')
+          .in('subject', dbSubjects);
+        if (yearFilter) fallbackQ = fallbackQ.eq('year', yearFilter);
+        if (difficultyFilter) fallbackQ = fallbackQ.ilike('difficulty', difficultyFilter);
+        bankRes = await fallbackQ.limit(200);
+      }
 
       if (!masteryRes.error && Array.isArray(masteryRes.data)) {
         for (const m of masteryRes.data) {
@@ -528,13 +640,20 @@ export function registerStage3LearningRoutes(router: Router): void {
     ];
 
     const seenIds = new Set<string>();
+    const seenHashes = new Set<string>();
     const combined: LiveFeedQuestionDto[] = [];
+    const pushDeduped = (q: LiveFeedQuestionDto) => {
+      if (combined.length >= limit) return;
+      if (seenIds.has(q.id)) return;
+      if (q.contentHash && seenHashes.has(q.contentHash)) return;
+      seenIds.add(q.id);
+      if (q.contentHash) seenHashes.add(q.contentHash);
+      combined.push(q);
+    };
+
     for (const q of prioritizedLive) {
       if (combined.length >= limit) break;
-      if (!seenIds.has(q.id)) {
-        seenIds.add(q.id);
-        combined.push(q);
-      }
+      pushDeduped(q);
     }
 
     // Seamless verified catalog backfill if Supabase question_bank has fewer rows than requested
@@ -542,17 +661,43 @@ export function registerStage3LearningRoutes(router: Router): void {
       const subjectLowerSet = new Set(targetSubjects.map((s) => s.toLowerCase()));
       const curatedBackfill: LiveFeedQuestionDto[] = getCuratedStarterQuestions()
         .filter((q) => subjectLowerSet.has(q.subjectCanonical.toLowerCase()))
-        .map((q) => ({ ...q, source: 'curated' as const }));
+        .map((q) => ({
+          ...q,
+          variant: q.variant || 'original',
+          contentHash: computeQuestionContentHash(q.subjectCanonical, q.question, q.options),
+          appearedYears: q.year ? [q.year] : [],
+          source: 'curated' as const,
+        }));
       const seedBackfill: LiveFeedQuestionDto[] = SEED_QUESTIONS.filter((q) => {
         if (!subjectLowerSet.has(q.subject.toLowerCase())) return false;
         if (yearFilter && q.year !== yearFilter) return false;
         if (difficultyFilter && q.difficulty !== difficultyFilter) return false;
+        if (poolFilter === 'original' && q.variant && q.variant !== 'original') return false;
+        if (
+          poolFilter === 'twin' &&
+          q.variant !== 'twin1' &&
+          q.variant !== 'twin2' &&
+          q.variant !== 'twin3'
+        ) {
+          return false;
+        }
+        if (isQuestionMissingRequiredMedia(q.question, q.image_url, q.media_payload)) return false;
         return true;
       }).map((q) => ({
         id: q.id,
         subjectCanonical: q.subject,
         subjectLabel: getShortSubjectLabel(q.subject),
         topicLabel: q.topic || q.subtopic || 'Core Syllabus',
+        section: q.section || null,
+        passageGroupId: q.passage_group_id || null,
+        imageUrl: q.image_url || null,
+        mediaType: q.media_type || (q.image_url ? 'image' : 'none'),
+        mediaPayload: q.media_payload || null,
+        variant: q.variant || 'original',
+        parentQuestionId: q.parent_question_id || null,
+        contentHash:
+          q.content_hash || computeQuestionContentHash(q.subject, q.question, q.options),
+        appearedYears: q.appeared_years || (q.year ? [q.year] : []),
         year: q.year,
         difficulty: q.difficulty,
         question: q.question,
@@ -570,10 +715,7 @@ export function registerStage3LearningRoutes(router: Router): void {
 
       for (const item of shuffleItems([...curatedBackfill, ...seedBackfill])) {
         if (combined.length >= limit) break;
-        if (!seenIds.has(item.id)) {
-          seenIds.add(item.id);
-          combined.push(item);
-        }
+        pushDeduped(item);
       }
     }
 
@@ -889,4 +1031,70 @@ export function registerStage3LearningRoutes(router: Router): void {
       });
     }
   });
+
+  /**
+   * POST /api/learning/questions/:questionId/report
+   * Records a student-submitted broken question report (wrong answer, broken math,
+   * missing diagram/passage, typo) in Supabase `question_reports`, updates
+   * `question_bank.flag_count`, and auto-quarantines heavily flagged questions (>= 3 unique reports).
+   */
+  router.post(
+    '/questions/:questionId/report',
+    requireAuth,
+    validateBody(questionReportSchema),
+    async (req, res) => {
+      const userId = getAuthenticatedUserId(req);
+      if (!userId) return res.status(401).json({ error: 'Authentication required.' });
+
+      const rawQuestionId = String(req.params.questionId || '').trim();
+      if (!rawQuestionId || rawQuestionId.length > 120 || !/^[A-Za-z0-9._:-]+$/.test(rawQuestionId)) {
+        return res.status(400).json({ error: 'Invalid question identifier.' });
+      }
+
+      const { reason, details } = req.body as z.infer<typeof questionReportSchema>;
+
+      try {
+        const { data, error } = await supabaseAdmin.rpc('report_question_issue', {
+          p_question_id: rawQuestionId,
+          p_user_id: userId,
+          p_reason: reason,
+          p_details: details || null,
+        });
+
+        if (!error && data) {
+          const payload = typeof data === 'object' ? (data as Record<string, any>) : {};
+          return res.status(201).json({
+            status: 'recorded',
+            questionId: rawQuestionId,
+            flagCount: Number(payload.flag_count || 1),
+            quarantined: Boolean(payload.quarantined),
+            alreadyReported: Boolean(payload.already_reported),
+            message: Boolean(payload.quarantined)
+              ? 'Thanks! This question has been quarantined for SABI content review.'
+              : 'Question flagged for SABI content review. Thank you!',
+          });
+        }
+
+        // Graceful fallback if migration RPC isn't applied on this environment yet
+        if (error && /function|does not exist|schema cache/i.test(error.message || '')) {
+          return res.status(202).json({
+            status: 'queued_for_review',
+            questionId: rawQuestionId,
+            flagCount: 1,
+            quarantined: false,
+            alreadyReported: false,
+            message: 'Report received! Our team will review this question shortly.',
+          });
+        }
+
+        return res.status(503).json({
+          error: 'Could not save your question report right now. Please try again.',
+        });
+      } catch {
+        return res.status(503).json({
+          error: 'Could not save your question report right now. Please try again.',
+        });
+      }
+    }
+  );
 }

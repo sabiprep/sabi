@@ -234,7 +234,7 @@ const BASE_SEED_QUESTIONS: Question[] = [
     subject: 'English Language',
     topic: 'Lexis and Structure',
     subtopic: 'Register of Law',
-    year: 2500,
+    year: 2022,
     question: 'The lawyer asked the defendant if he had been charged with any previous _______ offense.',
     options: { A: 'indictable', B: 'indictible', C: 'indicteable', D: 'indictive' },
     answer: 'A',
