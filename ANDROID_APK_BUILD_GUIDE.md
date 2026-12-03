@@ -151,7 +151,7 @@ When you are ready to publish **SABI JAMB CBT** to the Google Play Store or dist
 
 
 
-   ```
+   ``` 
    cp app/build/outputs/apk/debug/app-debug.apk "/mnt/c/Users/NEW USER/Desktop/sabi-011.apk"
 
    ```
