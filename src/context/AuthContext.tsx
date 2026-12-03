@@ -17,6 +17,11 @@ import {
   scheduleBackgroundActivityFlush,
 } from '../utils/activitySyncEngine';
 import { saveRealUserProgress } from '../utils/userProgressStore';
+import {
+  buildPracticeAiConfigFromOnboarding,
+  savePracticeAiConfig,
+  type SabiPracticeAiConfig,
+} from '../utils/sabiAiPracticeConfig';
 
 export type AuthStatus = 'loading' | 'authenticated' | 'unauthenticated';
 
@@ -61,7 +66,9 @@ export const ACCOUNT_SCOPED_STORAGE_KEYS = [
   'sabi_plan_label',
   'sabi_assistant_threads_v1',
   'sabi_assistant_active_thread_v1',
+  'sabi_ai_practice_config_v1',
   'sabi_practice_ai_config_v1',
+  'sabi_practice_scope_pref_v1',
   'sabi_cbt_last_result_v1',
   'sabi_cbt_mock_history_v1',
   'sabi_custom_practice_config_v1',
@@ -69,7 +76,9 @@ export const ACCOUNT_SCOPED_STORAGE_KEYS = [
   'sabi_diagnostic_baseline_v1',
   'sabi_last_smart_practice_result_v1',
   'sabi_smart_practice_last_result_v1',
+  'sabi_seen_questions_v1',
   'sabi_notifications_v1',
+  'sabi_league_last_tier_v1',
   'sabi_league_previous_tier_v1',
 ] as const;
 
@@ -100,7 +109,12 @@ export function applyProfileToDeviceCache(
   if (typeof window === 'undefined') return;
   try {
     const previousUserId = localStorage.getItem('sabi_active_user_id');
-    if (profile.id && previousUserId && previousUserId !== profile.id) {
+    const switchingAccounts = Boolean(profile.id && previousUserId && previousUserId !== profile.id);
+    const freshUnonboardedAccount = Boolean(
+      profile.id && previousUserId !== profile.id && !profile.onboarding_completed
+    );
+
+    if (switchingAccounts || freshUnonboardedAccount) {
       clearUserDeviceCache();
     }
 
@@ -120,10 +134,24 @@ export function applyProfileToDeviceCache(
       profile.onboarding_completed ? 'true' : 'false'
     );
 
+    if (!profile.onboarding_completed) {
+      // Guarantee an un-onboarded account starts cleanly without stale onboarding/AI configs
+      localStorage.removeItem('sabi_onboarding_v3_answers');
+      localStorage.removeItem('sabi_onboarding_v2_answers');
+      localStorage.removeItem('sabi_onboarding_v2_10q');
+      localStorage.removeItem('sabi_onboarding_profile_v1');
+      localStorage.removeItem('sabi_ai_practice_config_v1');
+      if (switchingAccounts) {
+        localStorage.removeItem('sabi_onboarding_wonderland_v3_draft');
+      }
+      return;
+    }
+
     if (profile.onboarding_answers && typeof profile.onboarding_answers === 'object') {
-      const { live_progress, ...onboardingOnly } = profile.onboarding_answers;
+      const { live_progress, ai_config, ...onboardingOnly } = profile.onboarding_answers;
+      let normalizedOnboarding: Record<string, any> | null = null;
       if (Object.keys(onboardingOnly).length > 0) {
-        const normalizedOnboarding = {
+        normalizedOnboarding = {
           ...onboardingOnly,
           ...(Array.isArray(profile.registered_subjects) && profile.registered_subjects.length === 4
             ? { chosenSubjects: profile.registered_subjects }
@@ -134,8 +162,24 @@ export function applyProfileToDeviceCache(
         localStorage.setItem('sabi_onboarding_v2_answers', JSON.stringify(normalizedOnboarding));
         localStorage.setItem('sabi_onboarding_v2_10q', JSON.stringify(normalizedOnboarding));
       }
+
+      if (ai_config && typeof ai_config === 'object' && 'focusSubjectCanonical' in ai_config) {
+        savePracticeAiConfig(ai_config as SabiPracticeAiConfig);
+      } else if (normalizedOnboarding && !localStorage.getItem('sabi_ai_practice_config_v1')) {
+        savePracticeAiConfig(buildPracticeAiConfigFromOnboarding(normalizedOnboarding));
+      }
+
       if (live_progress && typeof live_progress === 'object') {
         saveRealUserProgress(live_progress as any, { skipRemoteSync: true });
+      }
+    } else if (Array.isArray(profile.registered_subjects) && profile.registered_subjects.length === 4) {
+      if (!localStorage.getItem('sabi_ai_practice_config_v1')) {
+        savePracticeAiConfig(
+          buildPracticeAiConfigFromOnboarding({
+            fullName: profile.full_name,
+            chosenSubjects: profile.registered_subjects,
+          })
+        );
       }
     }
   } catch {

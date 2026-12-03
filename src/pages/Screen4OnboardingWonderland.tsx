@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Check, ChevronLeft, Lock, Star } from 'lucide-react';
+import { Check, ChevronLeft, Lock, Sparkles, Star } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Capacitor } from '@capacitor/core';
 import { StatusBar, Style } from '@capacitor/status-bar';
@@ -18,6 +18,11 @@ import { supabase } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
 import { apiPostJson } from '../utils/apiClient';
 import { sound } from '../utils/soundEffects';
+import {
+  initializeAiPracticeConfigFromOnboarding,
+  loadPracticeAiConfig,
+  type SabiPracticeAiConfig,
+} from '../utils/sabiAiPracticeConfig';
 
 export interface WonderlandOnboardingAnswers {
   fullName: string;
@@ -80,7 +85,7 @@ function loadSavedOnboardingAnswers(): WonderlandOnboardingAnswers {
         fullName: savedName && savedName !== 'Candidate' ? savedName : '',
       };
     }
-    const parsed = JSON.parse(raw);
+    const { ai_config: _aiCfg, live_progress: _liveProg, ...parsed } = JSON.parse(raw);
     const rawSubjects = Array.isArray(parsed.chosenSubjects)
       ? parsed.chosenSubjects.filter((s: unknown) => typeof s === 'string' && s.trim())
       : ['English Language'];
@@ -142,6 +147,11 @@ export function Screen4OnboardingWonderland() {
   );
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [generatedAiConfig, setGeneratedAiConfig] = useState<SabiPracticeAiConfig | null>(null);
+
+  useEffect(() => {
+    setAnswers(loadSavedOnboardingAnswers());
+  }, [profile?.id]);
 
   // Sync native Android status bar to #FFE51E yellow
   useEffect(() => {
@@ -309,12 +319,14 @@ export function Screen4OnboardingWonderland() {
     };
 
     try {
-      localStorage.setItem(COMPLETED_STORAGE_KEY, JSON.stringify(finalPayload));
-      localStorage.setItem(LEGACY_STORAGE_KEY, JSON.stringify(finalPayload));
-      localStorage.setItem('sabi_onboarding_completed', 'true');
-      localStorage.removeItem(DRAFT_STORAGE_KEY);
+      // 1. Run SABI AI Configuration Engine directly from the candidate's onboarding profile
+      const configuredAi = await initializeAiPracticeConfigFromOnboarding(finalPayload);
+      const serverPayload = {
+        ...finalPayload,
+        ai_config: configuredAi,
+      };
 
-      // Sync to backend for the authenticated Supabase session
+      // 2. Validate and persist to backend for the authenticated Supabase session BEFORE marking complete
       const { data: authData } = await supabase.auth
         .getUser()
         .catch(() => ({ data: null }));
@@ -325,7 +337,7 @@ export function Screen4OnboardingWonderland() {
         const saveRes = await apiPostJson('/api/profile/onboarding', {
           questionSetVersion: 'v3',
           submissionKey,
-          onboardingAnswers: finalPayload,
+          onboardingAnswers: serverPayload,
           registeredSubjects: selectedSubjects,
         });
         if (!saveRes.ok && saveRes.status >= 400 && saveRes.status < 500) {
@@ -340,7 +352,13 @@ export function Screen4OnboardingWonderland() {
         }
       }
 
-      markOnboardingCompleted(finalPayload, selectedSubjects);
+      localStorage.setItem(COMPLETED_STORAGE_KEY, JSON.stringify(finalPayload));
+      localStorage.setItem(LEGACY_STORAGE_KEY, JSON.stringify(finalPayload));
+      localStorage.setItem('sabi_onboarding_completed', 'true');
+      localStorage.removeItem(DRAFT_STORAGE_KEY);
+      setGeneratedAiConfig(configuredAi);
+
+      markOnboardingCompleted(serverPayload, selectedSubjects);
       void refreshProfile();
 
       try {
@@ -926,7 +944,13 @@ export function Screen4OnboardingWonderland() {
                       : '0 5px 0 #C4B8DF',
                 }}
               >
-                {submitting ? 'SAVING PROFILE...' : 'CONTINUE'}
+                {submitting
+                  ? currentStep === totalSteps
+                    ? 'CONFIGURING SABI AI...'
+                    : 'SAVING PROFILE...'
+                  : currentStep === totalSteps
+                  ? 'FINISH & CONFIGURE SABI AI'
+                  : 'CONTINUE'}
               </button>
             </footer>
           </>
@@ -934,79 +958,161 @@ export function Screen4OnboardingWonderland() {
           /* =============================================================== */
           /* ONBOARDING COMPLETE SUMMARY VIEW (Uses sabi-academic-hero.png)  */
           /* =============================================================== */
-          <section className="flex-1 flex flex-col justify-between">
-            <div>
-              <div className="flex items-center gap-3.5 sm:gap-4 mb-4">
-                <SabiOnboardingMascot />
-                <div
-                  className="flex-1 bg-white rounded-[22px] px-5 py-4"
-                  style={{ boxShadow: '0 4px 0 #E2C700' }}
-                >
-                  <h1 className="text-[20px] sm:text-[22px] font-extrabold text-[#260559] leading-[1.2]">
-                    Your SABI profile is ready!
-                  </h1>
-                  <p className="mt-1 text-[13.5px] sm:text-[14.5px] font-medium text-[#463266] leading-[1.4]">
-                    We’ve locked in your 4 JAMB subjects and personalized your study engine.
-                  </p>
-                </div>
-              </div>
-
-              <div className="my-2">
-                <SabiGraduationBooksIllustration />
-              </div>
-
-              <div
-                className="bg-white rounded-[22px] p-4 sm:p-5 space-y-3"
-                style={{ boxShadow: '0 4px 0 #E2C700' }}
-              >
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-extrabold uppercase tracking-wider text-[#6C19E5]">
-                    Your 4 JAMB Subjects
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => navigate('/onboarding/1')}
-                    className="text-xs font-extrabold text-[#6C19E5] underline cursor-pointer"
-                  >
-                    Edit
-                  </button>
-                </div>
-                <div className="grid grid-cols-2 gap-2">
-                  {selectedSubjects.map(subj => (
-                    <div
-                      key={subj}
-                      className="px-3 py-2 rounded-xl bg-[#F4EEFF] text-[#260559] text-xs font-extrabold"
-                    >
-                      {getSubjectDisplayLabel(subj)}
-                    </div>
-                  ))}
-                </div>
-
-                <div className="pt-2 border-t border-[#F4EEFF] flex items-center justify-between text-xs font-bold text-[#463266]">
-                  <span>Goal: {answers.targetCourse || 'Medicine and Surgery'}</span>
-                  <span className="font-extrabold text-[#260559]">
-                    {answers.targetUniversity || 'University of Uyo'}
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            <footer className="mt-auto pt-4 pb-1">
-              <button
-                type="button"
-                onClick={() => navigate('/home')}
-                className="w-full py-4 sm:py-4.5 rounded-[20px] bg-[#6C19E5] text-white font-extrabold text-[17px] sm:text-[18px] tracking-[0.06em] uppercase active:translate-y-[2px] hover:brightness-105 transition-all cursor-pointer"
-                style={{
-                  fontFamily: "'Fredoka', 'Plus Jakarta Sans', sans-serif",
-                  boxShadow: '0 5px 0 #46099E',
-                }}
-              >
-                ENTER HOME DASHBOARD
-              </button>
-            </footer>
-          </section>
+          <OnboardingCompleteSummary
+            selectedSubjects={selectedSubjects}
+            answers={answers}
+            generatedAiConfig={generatedAiConfig}
+            onEdit={() => navigate('/onboarding/1')}
+            onEnterHome={() => navigate('/home')}
+            onTuneAi={() => navigate('/settings/practice')}
+            onStartDiagnostic={() => navigate('/diagnostic')}
+          />
         )}
       </main>
     </div>
+  );
+}
+
+function OnboardingCompleteSummary({
+  selectedSubjects,
+  answers,
+  generatedAiConfig,
+  onEdit,
+  onEnterHome,
+  onTuneAi,
+  onStartDiagnostic,
+}: {
+  selectedSubjects: string[];
+  answers: WonderlandOnboardingAnswers;
+  generatedAiConfig: SabiPracticeAiConfig | null;
+  onEdit: () => void;
+  onEnterHome: () => void;
+  onTuneAi: () => void;
+  onStartDiagnostic: () => void;
+}) {
+  const aiConfig = useMemo(
+    () => generatedAiConfig || loadPracticeAiConfig(selectedSubjects),
+    [generatedAiConfig, selectedSubjects]
+  );
+  const blueprint = aiConfig.blueprint;
+
+  return (
+    <section className="flex-1 flex flex-col justify-between">
+      <div className="space-y-3">
+        <div className="flex items-center gap-3.5 sm:gap-4">
+          <SabiOnboardingMascot />
+          <div
+            className="flex-1 bg-white rounded-[22px] px-4 py-3.5 sm:px-5 sm:py-4"
+            style={{ boxShadow: '0 4px 0 #E2C700' }}
+          >
+            <h1 className="text-[19px] sm:text-[22px] font-extrabold text-[#260559] leading-[1.2]">
+              Your SABI profile is ready!
+            </h1>
+            <p className="mt-1 text-[13px] sm:text-[14.5px] font-medium text-[#463266] leading-[1.4]">
+              We’ve locked in your 4 JAMB subjects and configured SABI AI for your study plan.
+            </p>
+          </div>
+        </div>
+
+        <div className="my-1">
+          <SabiGraduationBooksIllustration />
+        </div>
+
+        <div
+          className="bg-white rounded-[22px] p-4 sm:p-5 space-y-3"
+          style={{ boxShadow: '0 4px 0 #E2C700' }}
+        >
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-extrabold uppercase tracking-wider text-[#6C19E5]">
+              Your 4 JAMB Subjects
+            </span>
+            <button
+              type="button"
+              onClick={onEdit}
+              className="text-xs font-extrabold text-[#6C19E5] underline cursor-pointer"
+            >
+              Edit
+            </button>
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            {selectedSubjects.map(subj => (
+              <div
+                key={subj}
+                className="px-3 py-2 rounded-xl bg-[#F4EEFF] text-[#260559] text-xs font-extrabold"
+              >
+                {getSubjectDisplayLabel(subj)}
+              </div>
+            ))}
+          </div>
+
+          <div className="pt-2 border-t border-[#F4EEFF] flex items-center justify-between gap-2 text-xs font-bold text-[#463266]">
+            <span className="truncate">Goal: {answers.targetCourse || 'JAMB UTME Candidate'}</span>
+            <span className="font-extrabold text-[#260559] shrink-0">
+              {answers.targetUniversity || 'Dream Institution'}
+            </span>
+          </div>
+        </div>
+
+        {blueprint && (
+          <div
+            className="rounded-[22px] bg-[#2A085E] text-white p-4 sm:p-5 space-y-2.5"
+            style={{ boxShadow: '0 4px 0 #170338' }}
+          >
+            <div className="flex items-center justify-between gap-2">
+              <div className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-[0.07em] text-[#FFE824]">
+                <Sparkles size={14} />
+                <span>SABI AI Blueprint Active</span>
+              </div>
+              <button
+                type="button"
+                onClick={onTuneAi}
+                className="text-[11px] font-extrabold text-[#FFE824] underline cursor-pointer"
+              >
+                Tune AI
+              </button>
+            </div>
+            <div className="text-[15px] sm:text-[16px] font-extrabold text-white leading-snug">
+              Focus: {blueprint.recommendedSubjectLabel} · {blueprint.recommendedTopic}
+            </div>
+            <p className="text-[12.5px] sm:text-[13.5px] font-medium text-[#E5DAFB] leading-[1.4]">
+              {blueprint.coachSummary}
+            </p>
+            <div className="flex flex-wrap gap-1.5 pt-0.5 text-[11px] font-extrabold">
+              <span className="px-2.5 py-1 rounded-full bg-white/15 text-[#FFE824]">
+                {aiConfig.dailyMinutes} min/day · {blueprint.dailyXpGoal} XP goal
+              </span>
+              <span className="px-2.5 py-1 rounded-full bg-white/15 text-white">
+                {aiConfig.explanationStyle === 'brief'
+                  ? 'Brief explanations'
+                  : aiConfig.explanationStyle === 'pidgin_friendly'
+                  ? 'Naija Pidgin friendly'
+                  : 'Step-by-step explanations'}
+              </span>
+            </div>
+          </div>
+        )}
+      </div>
+
+      <footer className="mt-auto pt-4 pb-1 space-y-2">
+        <button
+          type="button"
+          onClick={onEnterHome}
+          className="w-full py-4 sm:py-4.5 rounded-[20px] bg-[#6C19E5] text-white font-extrabold text-[17px] sm:text-[18px] tracking-[0.06em] uppercase active:translate-y-[2px] hover:brightness-105 transition-all cursor-pointer"
+          style={{
+            fontFamily: "'Fredoka', 'Plus Jakarta Sans', sans-serif",
+            boxShadow: '0 5px 0 #46099E',
+          }}
+        >
+          ENTER HOME DASHBOARD
+        </button>
+        <button
+          type="button"
+          onClick={onStartDiagnostic}
+          className="w-full py-2 text-center text-[13px] font-extrabold text-[#260559] underline decoration-2 underline-offset-4 hover:text-[#6C19E5] cursor-pointer"
+        >
+          Or take a 12-question baseline diagnostic first →
+        </button>
+      </footer>
+    </section>
   );
 }

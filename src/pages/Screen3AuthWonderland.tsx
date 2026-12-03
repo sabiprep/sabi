@@ -213,7 +213,6 @@ export function Screen3AuthWonderland({ mode: initialMode = 'sign-up' }: { mode?
       localStorage.getItem('sabi_user_state') ||
       'Lagos';
 
-    localStorage.setItem('sabi_active_user_id', synced.id);
     localStorage.setItem('sabi_user_email', email);
     localStorage.setItem('sabi_user_name', fullName);
     localStorage.setItem('sabi_user_phone', phone);
@@ -221,14 +220,19 @@ export function Screen3AuthWonderland({ mode: initialMode = 'sign-up' }: { mode?
     localStorage.setItem('sabi_unique_id', uniqueId);
     localStorage.setItem('sabi_user_signed_in', 'true');
 
-    if (synced?.onboarding_answers && typeof synced.onboarding_answers === 'object') {
-      const { live_progress, ...onboardingOnly } = synced.onboarding_answers;
+    if (
+      synced?.onboarding_completed &&
+      synced?.onboarding_answers &&
+      typeof synced.onboarding_answers === 'object'
+    ) {
+      const { live_progress, ai_config: _aiCfg, ...onboardingOnly } = synced.onboarding_answers;
       if (Object.keys(onboardingOnly).length > 0) {
+        localStorage.setItem('sabi_onboarding_v3_answers', JSON.stringify(onboardingOnly));
         localStorage.setItem('sabi_onboarding_v2_10q', JSON.stringify(onboardingOnly));
         localStorage.setItem('sabi_onboarding_v2_answers', JSON.stringify(onboardingOnly));
       }
       if (live_progress && typeof live_progress === 'object') {
-        saveRealUserProgress(live_progress);
+        saveRealUserProgress(live_progress, { skipRemoteSync: true });
       }
     }
     return { email, uniqueId, fullName };
@@ -625,8 +629,8 @@ export function Screen3AuthWonderland({ mode: initialMode = 'sign-up' }: { mode?
           onboarding_completed: Boolean(syncedProfile?.onboarding_completed),
         };
 
-    applySyncedProfileToLocal(verifiedProfile, normalizedEmail, cleanedName);
     applyProfileToDeviceCache(verifiedProfile, normalizedEmail);
+    applySyncedProfileToLocal(verifiedProfile, normalizedEmail, cleanedName);
 
     const hydratedProfile = await refreshProfile();
     setGeneratedUniqueId(hydratedProfile?.sabi_unique_id || uniqueId);
@@ -804,8 +808,8 @@ export function Screen3AuthWonderland({ mode: initialMode = 'sign-up' }: { mode?
     const effectiveProfile = hydratedProfile || matchedProfile;
 
     if (effectiveProfile?.id) {
-      applySyncedProfileToLocal(effectiveProfile, effectiveProfile.email || resolvedEmail);
       applyProfileToDeviceCache(effectiveProfile, effectiveProfile.email || resolvedEmail);
+      applySyncedProfileToLocal(effectiveProfile, effectiveProfile.email || resolvedEmail);
     }
 
     const resolvedUniqueId =

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { SabiIronManAssemble } from '../components/common/SabiIronManAssemble';
 import { useAuth } from '../context/AuthContext';
@@ -11,18 +11,32 @@ import { useAuth } from '../context/AuthContext';
 export function Screen1AssembleSplash() {
   const navigate = useNavigate();
   const { status, onboardingCompleted } = useAuth();
+  const [readyToProceed, setReadyToProceed] = useState(false);
 
-  const handleComplete = () => {
+  const routeNow = () => {
     if (status === 'authenticated') {
       navigate(onboardingCompleted ? '/home' : '/onboarding/1', { replace: true });
-    } else {
+    } else if (status === 'unauthenticated') {
       navigate('/welcome', { replace: true });
     }
   };
 
+  useEffect(() => {
+    if (!readyToProceed || status === 'loading') return;
+    routeNow();
+  }, [readyToProceed, status, onboardingCompleted]);
+
+  const handleTriggerProceed = () => {
+    if (status !== 'loading') {
+      routeNow();
+      return;
+    }
+    setReadyToProceed(true);
+  };
+
   return (
     <main
-      onClick={handleComplete}
+      onClick={handleTriggerProceed}
       className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#060B18] text-white px-4 overflow-hidden select-none cursor-pointer"
       title="Click or tap anywhere to continue"
     >
@@ -30,18 +44,20 @@ export function Screen1AssembleSplash() {
       <div className="absolute w-[300px] h-[300px] rounded-full bg-amber-500/10 blur-2xl pointer-events-none" />
 
       <div className="relative z-10 w-full flex flex-col items-center justify-center animate-fade-in">
-        <SabiIronManAssemble onComplete={handleComplete} autoCompleteDelay={4000} />
+        <SabiIronManAssemble onComplete={handleTriggerProceed} autoCompleteDelay={4000} />
       </div>
 
       <button
         type="button"
         onClick={e => {
           e.stopPropagation();
-          handleComplete();
+          handleTriggerProceed();
         }}
         className="absolute bottom-6 text-[11px] font-mono tracking-wider text-slate-400 hover:text-white transition-colors uppercase py-1.5 px-4 rounded-full cursor-pointer"
       >
-        TAP TO CONTINUE →
+        {readyToProceed && status === 'loading'
+          ? 'SYNCING YOUR SABI ACCOUNT...'
+          : 'TAP TO CONTINUE →'}
       </button>
     </main>
   );

@@ -228,24 +228,27 @@ export function savePracticeAiConfig(config: SabiPracticeAiConfig): void {
   }
 }
 
-/**
- * Generates a structured SABI AI Study Blueprint from the student's practice settings.
- * Opportunistically calls `/api/ai/chat` if an authenticated session is available,
- * and always falls back smoothly to SABI's deterministic Study Architect so the app
- * immediately restructures Home, Smart Practice Hub, and Blitz/Guided feeds.
- */
-export async function submitPracticeConfigToSabiAi(params: {
+function buildDeterministicAiBlueprint(params: {
   config: SabiPracticeAiConfig;
   chosenSubjects: string[];
   firstName: string;
-}): Promise<SabiPracticeAiConfig> {
+}): {
+  blueprint: SabiAiBlueprint;
+  dailyXpGoal: number;
+  recommendedMinutes: number;
+  primarySubjectLabel: string;
+  primaryTopic: string;
+  modePhrase: Record<ConcentrationMode, string>;
+  posturePhrase: Record<DifficultyPosture, string>;
+  stylePhrase: Record<ExplanationStyle, string>;
+  subjectAllocations: SabiAiBlueprint['subjectAllocations'];
+} {
   const { config, chosenSubjects, firstName } = params;
   const subjects =
     chosenSubjects.length > 0
       ? chosenSubjects
       : ['English Language', 'Mathematics', 'Physics', 'Chemistry'];
 
-  // Compute normalized subject allocation shares
   const weighted = subjects.map(subj => {
     const level: ConcentrationLevel = config.subjectLevels[subj] || 'balanced';
     return {
@@ -308,14 +311,213 @@ export async function submitPracticeConfigToSabiAi(params: {
     coachSummary = `${firstName}, your note has been locked in. SABI AI is now prioritizing ${primarySubjectLabel} — especially ${config.focusTopics.join(', ')} — via ${modePhrase[config.concentrationMode]} and ${stylePhrase[config.explanationStyle]}.`;
   }
 
+  const actionSteps: string[] = [
+    `Focus block: ${primarySubjectLabel} · ${primaryTopic} (~${recommendedMinutes} min Smart Practice set)`,
+    `Daily rhythm: ${config.dailyMinutes} min/day targeting ${dailyXpGoal} XP with ${stylePhrase[config.explanationStyle]}`,
+    `Subject balance: ${subjectAllocations
+      .map(s => `${s.subjectLabel} ${s.sharePercent}%`)
+      .join(' · ')}`,
+  ];
+
+  return {
+    blueprint: {
+      headline: `${primarySubjectLabel} · ${primaryTopic}`,
+      coachSummary,
+      recommendedSubjectCanonical: config.focusSubjectCanonical,
+      recommendedSubjectLabel: primarySubjectLabel,
+      recommendedTopic: primaryTopic,
+      recommendedPace,
+      recommendedMinutes,
+      dailyXpGoal,
+      subjectAllocations,
+      actionSteps,
+      generatedAt: new Date().toISOString(),
+      source: 'sabi-ai-engine',
+    },
+    dailyXpGoal,
+    recommendedMinutes,
+    primarySubjectLabel,
+    primaryTopic,
+    modePhrase,
+    posturePhrase,
+    stylePhrase,
+    subjectAllocations,
+  };
+}
+
+export interface OnboardingAiSeed {
+  fullName?: string;
+  chosenSubjects?: string[];
+  currentClass?: string;
+  attempts?: string;
+  targetCourse?: string;
+  targetUniversity?: string;
+  subjectConfidence?: Record<string, number>;
+  prioritySubject?: string;
+  struggleType?: string;
+  troubleTopic?: string;
+  studyStyle?: string;
+  dailyStudyHours?: string;
+  explanationPreference?: string;
+}
+
+/**
+ * Translates a candidate's 10-step onboarding answers into a complete SabiPracticeAiConfig
+ * with an initial SabiAiBlueprint so Home, Smart Practice, and AI Studio adapt immediately.
+ */
+export function buildPracticeAiConfigFromOnboarding(
+  answers: OnboardingAiSeed
+): SabiPracticeAiConfig {
+  const subjects =
+    Array.isArray(answers.chosenSubjects) && answers.chosenSubjects.length > 0
+      ? answers.chosenSubjects.slice(0, 4)
+      : ['English Language', 'Mathematics', 'Physics', 'Chemistry'];
+
+  const confidence = answers.subjectConfidence || {};
+  const lowestConfidenceSubj =
+    [...subjects].sort((a, b) => (confidence[a] || 3) - (confidence[b] || 3))[0] ||
+    subjects[subjects.length - 1];
+
+  const focusSubjectCanonical =
+    answers.prioritySubject && subjects.includes(answers.prioritySubject)
+      ? answers.prioritySubject
+      : lowestConfidenceSubj;
+
+  const subjectLevels: Record<string, ConcentrationLevel> = {};
+  for (const subj of subjects) {
+    const rating = Number(confidence[subj] || 3);
+    if (subj === focusSubjectCanonical) {
+      subjectLevels[subj] = rating <= 2 ? 'sprint' : 'deep';
+    } else if (rating <= 2) {
+      subjectLevels[subj] = 'deep';
+    } else if (rating >= 4) {
+      subjectLevels[subj] = 'light';
+    } else {
+      subjectLevels[subj] = 'balanced';
+    }
+  }
+
+  const trimmedTroubleTopic = (answers.troubleTopic || '').trim();
+  const catalogDefaultTopic = getTopicsForSubject(focusSubjectCanonical)[0];
+  const focusTopics = trimmedTroubleTopic
+    ? Array.from(new Set([trimmedTroubleTopic, catalogDefaultTopic])).slice(0, 3)
+    : [catalogDefaultTopic];
+
+  const struggleLower = (answers.struggleType || '').toLowerCase();
+  const studyStyleLower = (answers.studyStyle || '').toLowerCase();
+  const concentrationMode: ConcentrationMode = struggleLower.includes('time')
+    ? 'cbt_readiness'
+    : struggleLower.includes('method') ||
+      struggleLower.includes('concept') ||
+      struggleLower.includes('formula')
+    ? 'guided_first'
+    : studyStyleLower.includes('structured')
+    ? 'balanced_mix'
+    : 'guided_first';
+
+  const focusRating = Number(confidence[focusSubjectCanonical] || 3);
+  const difficultyPosture: DifficultyPosture =
+    focusRating <= 2 || struggleLower.includes('method') || struggleLower.includes('concept')
+      ? 'confidence'
+      : focusRating >= 4
+      ? 'challenge'
+      : 'adaptive';
+
+  const explLower = (answers.explanationPreference || '').toLowerCase();
+  const explanationStyle: ExplanationStyle =
+    explLower.includes('brief') || explLower.includes('straight')
+      ? 'brief'
+      : explLower.includes('pidgin')
+      ? 'pidgin_friendly'
+      : 'step_by_step';
+
+  const hoursLower = (answers.dailyStudyHours || '').toLowerCase();
+  const dailyMinutes = hoursLower.includes('4')
+    ? 90
+    : hoursLower.includes('2') || hoursLower.includes('3')
+    ? 60
+    : 30;
+
+  const instructionParts: string[] = [];
+  if (answers.targetCourse?.trim() || answers.targetUniversity?.trim()) {
+    const coursePart = answers.targetCourse?.trim() || 'JAMB UTME target';
+    const uniPart = answers.targetUniversity?.trim()
+      ? ` at ${answers.targetUniversity.trim()}`
+      : '';
+    instructionParts.push(`Goal: ${coursePart}${uniPart}`);
+  }
+  if (answers.currentClass?.trim()) {
+    instructionParts.push(`Status: ${answers.currentClass.trim()}`);
+  }
+  if (answers.struggleType?.trim()) {
+    instructionParts.push(`Main challenge: ${answers.struggleType.trim()}`);
+  }
+  if (trimmedTroubleTopic) {
+    instructionParts.push(`Priority topic: ${trimmedTroubleTopic}`);
+  }
+
+  const baseConfig: SabiPracticeAiConfig = {
+    focusSubjectCanonical,
+    focusTopics,
+    subjectLevels,
+    concentrationMode,
+    difficultyPosture,
+    explanationStyle,
+    dailyMinutes,
+    customInstructions: instructionParts.join(' · '),
+    blueprint: null,
+  };
+
+  const firstName =
+    (answers.fullName || '').trim() &&
+    (answers.fullName || '').trim().toLowerCase() !== 'candidate'
+      ? (answers.fullName || '').trim().split(/\s+/)[0]
+      : 'Scholar';
+
+  const deterministic = buildDeterministicAiBlueprint({
+    config: baseConfig,
+    chosenSubjects: subjects,
+    firstName,
+  });
+
+  return {
+    ...baseConfig,
+    blueprint: deterministic.blueprint,
+  };
+}
+
+/**
+ * Generates a structured SABI AI Study Blueprint from the student's practice settings.
+ * Consults `/api/ai/tutor/study-plan` if an authenticated session + live AI key is available,
+ * and always falls back smoothly to SABI's deterministic Study Architect so the app
+ * immediately restructures Home, Smart Practice Hub, and study recommendations.
+ */
+export async function submitPracticeConfigToSabiAi(params: {
+  config: SabiPracticeAiConfig;
+  chosenSubjects: string[];
+  firstName: string;
+}): Promise<SabiPracticeAiConfig> {
+  const { config, chosenSubjects, firstName } = params;
+  const subjects =
+    chosenSubjects.length > 0
+      ? chosenSubjects
+      : ['English Language', 'Mathematics', 'Physics', 'Chemistry'];
+
+  const deterministic = buildDeterministicAiBlueprint({
+    config,
+    chosenSubjects: subjects,
+    firstName,
+  });
+
+  let coachSummary = deterministic.blueprint.coachSummary;
   let source: 'sabi-ai-api' | 'sabi-ai-engine' = 'sabi-ai-engine';
   let aiActionSteps: string[] | null = null;
   let aiHeadline: string | null = null;
 
-  // Consult live Stage 5 SABI Exam Coach (/api/ai/tutor/study-plan) with real mastery data
+  // Consult live SABI Exam Coach (/api/ai/tutor/study-plan) with real mastery data
   try {
     const progress = getRealUserProgress();
-    const masterySnapshots: MasterySnapshotInput[] = subjects.map((subj) => {
+    const masterySnapshots: MasterySnapshotInput[] = subjects.map(subj => {
       const stats = progress.subjectStats?.[subj];
       const attempted = stats?.solved ?? 0;
       const correct = stats?.correct ?? 0;
@@ -341,7 +543,7 @@ export async function submitPracticeConfigToSabiAi(params: {
       customNote: config.customInstructions.trim() || undefined,
     });
 
-    if (aiRes.ok && aiRes.data.coachSummary.length >= 20) {
+    if (aiRes.ok && aiRes.data && aiRes.data.coachSummary.length >= 20) {
       coachSummary = aiRes.data.coachSummary;
       aiHeadline = aiRes.data.headline || null;
       if (aiRes.data.actionSteps.length > 0) {
@@ -353,25 +555,11 @@ export async function submitPracticeConfigToSabiAi(params: {
     // Offline or unauthenticated preview — deterministic blueprint remains active
   }
 
-  const actionSteps: string[] = aiActionSteps || [
-    `Focus block: ${primarySubjectLabel} · ${primaryTopic} (~${recommendedMinutes} min Smart Practice set)`,
-    `Daily rhythm: ${config.dailyMinutes} min/day targeting ${dailyXpGoal} XP with ${stylePhrase[config.explanationStyle]}`,
-    `Subject balance: ${subjectAllocations
-      .map(s => `${s.subjectLabel} ${s.sharePercent}%`)
-      .join(' · ')}`,
-  ];
-
   const blueprint: SabiAiBlueprint = {
-    headline: aiHeadline || `${primarySubjectLabel} · ${primaryTopic}`,
+    ...deterministic.blueprint,
+    headline: aiHeadline || deterministic.blueprint.headline,
     coachSummary,
-    recommendedSubjectCanonical: config.focusSubjectCanonical,
-    recommendedSubjectLabel: primarySubjectLabel,
-    recommendedTopic: primaryTopic,
-    recommendedPace,
-    recommendedMinutes,
-    dailyXpGoal,
-    subjectAllocations,
-    actionSteps,
+    actionSteps: aiActionSteps || deterministic.blueprint.actionSteps,
     generatedAt: new Date().toISOString(),
     source,
   };
@@ -382,4 +570,45 @@ export async function submitPracticeConfigToSabiAi(params: {
   };
   savePracticeAiConfig(nextConfig);
   return nextConfig;
+}
+
+/**
+ * Automatically initializes and persists SABI AI Practice Configuration straight from
+ * onboarding completion. Uses live `/api/ai/tutor/study-plan` with a bounded timeout and
+ * seamless deterministic fallback so onboarding never stalls offline or without an AI key.
+ */
+export async function initializeAiPracticeConfigFromOnboarding(
+  answers: OnboardingAiSeed
+): Promise<SabiPracticeAiConfig> {
+  const initialConfig = buildPracticeAiConfigFromOnboarding(answers);
+  savePracticeAiConfig(initialConfig);
+
+  const subjects =
+    Array.isArray(answers.chosenSubjects) && answers.chosenSubjects.length > 0
+      ? answers.chosenSubjects.slice(0, 4)
+      : ['English Language', 'Mathematics', 'Physics', 'Chemistry'];
+
+  const firstName =
+    (answers.fullName || '').trim() &&
+    (answers.fullName || '').trim().toLowerCase() !== 'candidate'
+      ? (answers.fullName || '').trim().split(/\s+/)[0]
+      : 'Scholar';
+
+  try {
+    const liveOrTimedOut = await Promise.race<SabiPracticeAiConfig>([
+      submitPracticeConfigToSabiAi({
+        config: initialConfig,
+        chosenSubjects: subjects,
+        firstName,
+      }),
+      new Promise<SabiPracticeAiConfig>(resolve =>
+        setTimeout(() => resolve(initialConfig), 4500)
+      ),
+    ]);
+    savePracticeAiConfig(liveOrTimedOut);
+    return liveOrTimedOut;
+  } catch {
+    savePracticeAiConfig(initialConfig);
+    return initialConfig;
+  }
 }
