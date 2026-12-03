@@ -12,6 +12,12 @@ import {
 import { useNavigate } from 'react-router-dom';
 import { SabiAppChrome, SabiMenuTriggerButton } from '../components/common/SabiAppChrome';
 import { getWonderlandDashboardState } from '../utils/wonderlandStudentState';
+import {
+  getCachedLearningBoostSnapshot,
+  refreshLearningBoostFromServer,
+  type UnifiedBoostSnapshot,
+} from '../utils/learningBoostClient';
+import { TWIN_TIER_META, resolveAdaptiveTargetTier } from '../utils/adaptiveTwinEngine';
 import { sound } from '../utils/soundEffects';
 
 /**
@@ -188,6 +194,25 @@ export function Screen5HomeWonderland() {
     return () => window.removeEventListener('sabi-progress-updated', onUpdated);
   }, []);
   const data = useMemo(() => getWonderlandDashboardState(), [progressRev]);
+  const chosenSubjects = useMemo(
+    () => data.subjects.map((s) => s.canonicalName),
+    [data.subjects]
+  );
+  const chosenSubjectsKey = chosenSubjects.join('|');
+  const [boost, setBoost] = useState<UnifiedBoostSnapshot>(() =>
+    getCachedLearningBoostSnapshot(chosenSubjects)
+  );
+
+  useEffect(() => {
+    setBoost(getCachedLearningBoostSnapshot(chosenSubjects));
+    let active = true;
+    void refreshLearningBoostFromServer(chosenSubjects).then((fresh) => {
+      if (active) setBoost(fresh);
+    });
+    return () => {
+      active = false;
+    };
+  }, [chosenSubjectsKey, progressRev]);
 
   const goalPercent = Math.min(100, Math.round((data.dailyGoalDone / data.dailyGoalTarget) * 100));
   const xpRemaining = Math.max(0, data.dailyGoalTarget - data.dailyGoalDone);
@@ -223,11 +248,31 @@ export function Screen5HomeWonderland() {
   };
 
   const recommendedPace = 'smart';
+  const topDueReview = boost.dueReviews[0] || null;
+  const topFocusTopic = !topDueReview ? boost.focusTopics[0] || null : null;
+
   const focusCanonical =
+    topDueReview?.subject ||
+    topFocusTopic?.subject ||
     data.recommendedSubjectCanonical ||
     data.subjects.find(s => s.displayLabel === data.recommendedSubject)?.canonicalName ||
     data.subjects[3]?.canonicalName ||
     'Chemistry';
+
+  const activeTopicTitle =
+    topDueReview?.topic || topFocusTopic?.topic || data.recommendedTopic;
+  const activeTopicEvidence = topDueReview
+    ? `${topDueReview.subject} · ${topDueReview.reason}`
+    : topFocusTopic
+    ? `${topFocusTopic.subject} · Topic mastery ${topFocusTopic.masteryScore}% (${topFocusTopic.attemptedCount} attempts)`
+    : data.recommendedEvidence;
+  const activeTargetTier =
+    topDueReview?.targetTier ||
+    topFocusTopic?.targetTier ||
+    boost.subjectPostures[focusCanonical]?.targetTier ||
+    resolveAdaptiveTargetTier({ subjectCanonical: focusCanonical }).targetTier;
+  const activeTierLabel = TWIN_TIER_META[activeTargetTier].label;
+  const isDueReviewActive = Boolean(topDueReview);
 
   return (
     <SabiAppChrome
@@ -338,6 +383,22 @@ export function Screen5HomeWonderland() {
                     />
                   </button>
                 ))}
+              </div>
+
+              <div className="mt-3 pt-3 border-t border-[#F0EAF9] flex items-center justify-between gap-2 text-[12px]">
+                <span className="font-bold text-[#5A467A] truncate">
+                  {boost.scorePrediction.status === 'ready' &&
+                  boost.scorePrediction.predictedScore !== null
+                    ? `Projected UTME: ~${boost.scorePrediction.predictedScore}/400 (${boost.scorePrediction.lowerBound}–${boost.scorePrediction.upperBound})`
+                    : `${boost.scorePrediction.readySubjectsCount}/4 subjects ready for 0–400 projection`}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => goTo('/recommendations')}
+                  className="font-extrabold text-[#6C19E5] hover:underline whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  Study Plan →
+                </button>
               </div>
             </section>
 
@@ -495,23 +556,30 @@ export function Screen5HomeWonderland() {
               </div>
             </section>
 
-            {/* 5. RECOMMENDED ACTION CARD (FAILURE-DRIVEN DAILY DRILL) */}
+            {/* 5. RECOMMENDED ACTION CARD (FAILURE-DRIVEN & SM-2 SPACED REVIEW DRILL) */}
             <section
               className="bg-white rounded-[22px] px-4 py-4 sm:px-6 sm:py-5 border-[2.5px] border-[#6C19E5]"
               style={{ boxShadow: '0 4px 0 #E2C700' }}
             >
               <div className="flex items-center justify-between gap-2 mb-2.5">
-                <span
-                  className={`inline-block px-3 py-1 rounded-full text-[11px] font-extrabold tracking-[0.04em] uppercase whitespace-nowrap ${
-                    data.dailyDrillIsFailureDriven
-                      ? 'bg-[#FFF0E0] text-[#C2410C]'
-                      : 'bg-[#EFE6FF] text-[#6C19E5]'
-                  }`}
-                >
-                  {data.dailyDrillIsFailureDriven
-                    ? "TODAY'S FAILURE DRILL"
-                    : 'SABI PICKED THIS FOR YOU'}
-                </span>
+                <div className="flex flex-wrap items-center gap-1.5 min-w-0">
+                  <span
+                    className={`inline-block px-3 py-1 rounded-full text-[11px] font-extrabold tracking-[0.04em] uppercase whitespace-nowrap ${
+                      isDueReviewActive || data.dailyDrillIsFailureDriven
+                        ? 'bg-[#FFF0E0] text-[#C2410C]'
+                        : 'bg-[#EFE6FF] text-[#6C19E5]'
+                    }`}
+                  >
+                    {isDueReviewActive
+                      ? `SPACED REVIEW DUE (${boost.dueReviewCount})`
+                      : data.dailyDrillIsFailureDriven
+                      ? "TODAY'S FAILURE DRILL"
+                      : 'SABI PICKED THIS FOR YOU'}
+                  </span>
+                  <span className="inline-block px-2.5 py-1 rounded-full bg-[#F3EEFF] text-[#260559] text-[10.5px] font-extrabold uppercase tracking-wide whitespace-nowrap">
+                    {activeTierLabel}
+                  </span>
+                </div>
                 <span className="text-[13px] font-bold text-[#5A467A] whitespace-nowrap tabular-nums">
                   ~{data.recommendedMinutes} min
                 </span>
@@ -520,10 +588,10 @@ export function Screen5HomeWonderland() {
               <div className="flex items-center justify-between gap-3">
                 <div className="min-w-0">
                   <h2 className="text-[18.5px] sm:text-[20px] font-extrabold text-[#260559] leading-tight truncate">
-                    {data.recommendedTopic}
+                    {activeTopicTitle}
                   </h2>
                   <p className="mt-0.5 text-[13.5px] sm:text-[14px] font-semibold text-[#5A467A] truncate">
-                    {data.recommendedEvidence}
+                    {activeTopicEvidence}
                   </p>
                 </div>
 
@@ -531,9 +599,13 @@ export function Screen5HomeWonderland() {
                   type="button"
                   onClick={() =>
                     goTo(
-                      `/practice/session?pace=${recommendedPace}&mode=daily-failure&focus=${encodeURIComponent(
-                        focusCanonical
-                      )}`
+                      `/practice/session?pace=${recommendedPace}&mode=${
+                        data.dailyDrillIsFailureDriven && !isDueReviewActive
+                          ? 'daily-failure'
+                          : 'standard'
+                      }&focus=${encodeURIComponent(focusCanonical)}&topic=${encodeURIComponent(
+                        activeTopicTitle
+                      )}&tier=${activeTargetTier}`
                     )
                   }
                   className="px-5 sm:px-6 py-3 rounded-[16px] bg-[#6C19E5] hover:brightness-105 text-white font-extrabold text-[15px] tracking-[0.04em] uppercase shrink-0 transition-transform duration-100 active:translate-y-[1.5px] cursor-pointer whitespace-nowrap"

@@ -214,10 +214,12 @@ export function buildSmartPracticeDeck(
     scope?: PracticeScope;
     mode?: PracticeDeckMode;
     targetTier?: AdaptiveTwinTier;
+    preferredTopic?: string;
   }
 ): PracticeFeedQuestion[] {
   const scope: PracticeScope = options?.scope === 'single' ? 'single' : 'merged';
   const mode: PracticeDeckMode = options?.mode === 'daily-failure' ? 'daily-failure' : 'standard';
+  const preferredTopicLower = options?.preferredTopic?.trim().toLowerCase() || '';
 
   const validSubjects =
     chosenSubjects.length > 0
@@ -281,13 +283,24 @@ export function buildSmartPracticeDeck(
       currentTier: options?.targetTier,
       progress,
     });
-    return rankAdaptiveCandidates(list, {
+    const ranked = rankAdaptiveCandidates(list, {
       targetTier: tierRes.targetTier,
       weakTopicSet,
       seen: seenMemory,
       preferPool: 'adaptive_twins',
       allowOriginalFallback: true,
     }).ordered;
+    if (!preferredTopicLower) return ranked;
+    return [
+      ...ranked.filter((q) => {
+        const t = q.topicLabel.toLowerCase();
+        return t === preferredTopicLower || t.includes(preferredTopicLower) || preferredTopicLower.includes(t);
+      }),
+      ...ranked.filter((q) => {
+        const t = q.topicLabel.toLowerCase();
+        return !(t === preferredTopicLower || t.includes(preferredTopicLower) || preferredTopicLower.includes(t));
+      }),
+    ];
   };
 
   // MODE A: Daily Failure-Driven Prepared Drill

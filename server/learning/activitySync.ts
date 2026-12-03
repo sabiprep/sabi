@@ -249,6 +249,108 @@ export function computeAuthoritativeStreak(
   };
 }
 
+export type ServerAdaptiveTwinTier = 'twin1' | 'twin2' | 'twin3';
+
+export interface Sm2TopicMasteryInput {
+  prevAttempted?: number | null;
+  prevCorrect?: number | null;
+  prevStreak?: number | null;
+  prevEaseFactor?: number | null;
+  prevIntervalDays?: number | null;
+  outcomes: boolean[];
+  lastAttemptAt: string;
+  nowMs?: number;
+}
+
+export interface Sm2TopicMasteryResult {
+  attemptedCount: number;
+  correctCount: number;
+  masteryScore: number;
+  correctStreak: number;
+  easeFactor: number;
+  intervalDays: number;
+  lastResult: 'correct' | 'incorrect';
+  lastAttemptAt: string;
+  nextReviewAt: string;
+}
+
+export function deriveTargetTwinTierFromScore(
+  masteryScore: number | null | undefined,
+  attemptedCount = 0
+): {
+  targetTier: ServerAdaptiveTwinTier;
+  targetDifficulty: 'easy' | 'medium' | 'hard';
+  label: 'Foundation' | 'Standard' | 'Challenge';
+} {
+  const safeScore = typeof masteryScore === 'number' && Number.isFinite(masteryScore) ? masteryScore : 50;
+  const safeAttempts = Math.max(0, Math.floor(attemptedCount || 0));
+
+  if (safeAttempts >= 3 && safeScore < 48) {
+    return { targetTier: 'twin1', targetDifficulty: 'easy', label: 'Foundation' };
+  }
+  if (safeAttempts >= 5 && safeScore >= 80) {
+    return { targetTier: 'twin3', targetDifficulty: 'hard', label: 'Challenge' };
+  }
+  return { targetTier: 'twin2', targetDifficulty: 'medium', label: 'Standard' };
+}
+
+/**
+ * Computes SM-2 spaced repetition state and Bayesian-smoothed mastery for a topic.
+ * Replays every attempt in chronological order so mixed batches (e.g. wrong then lucky right)
+ * cannot falsely inflate `correct_streak` or double `interval_days`.
+ */
+export function computeSm2TopicMasteryUpdate(input: Sm2TopicMasteryInput): Sm2TopicMasteryResult {
+  let attempted = Math.max(0, Math.floor(Number(input.prevAttempted || 0)));
+  let correct = Math.max(0, Math.min(attempted, Math.floor(Number(input.prevCorrect || 0))));
+  let streak = Math.max(0, Math.floor(Number(input.prevStreak || 0)));
+  const rawEase = Number(input.prevEaseFactor);
+  let ease = Number.isFinite(rawEase) && rawEase >= 1.3 && rawEase <= 2.8 ? rawEase : 2.5;
+  let interval = Math.max(1, Math.min(90, Math.floor(Number(input.prevIntervalDays || 1))));
+  let lastResult: 'correct' | 'incorrect' = streak > 0 ? 'correct' : 'incorrect';
+
+  for (const isCorrect of input.outcomes) {
+    attempted += 1;
+    if (isCorrect) {
+      correct += 1;
+      ease = Math.max(1.3, Math.min(2.8, Number((ease + 0.05).toFixed(2))));
+      if (streak === 0) {
+        interval = 1;
+      } else if (streak === 1) {
+        interval = 3;
+      } else {
+        interval = Math.min(90, Math.max(interval + 1, Math.round(interval * ease)));
+      }
+      streak += 1;
+      lastResult = 'correct';
+    } else {
+      ease = Math.max(1.3, Math.min(2.8, Number((ease - 0.2).toFixed(2))));
+      streak = 0;
+      interval = 1;
+      lastResult = 'incorrect';
+    }
+  }
+
+  // Bayesian Beta(2,2) prior aligned with SQL `submit_learning_answer` so 1/1 never claims 100% mastery
+  const masteryScore = Math.round(((correct + 2) / (attempted + 4)) * 100);
+  const nowMs = typeof input.nowMs === 'number' ? input.nowMs : Date.now();
+  const nextReviewAt =
+    lastResult === 'incorrect'
+      ? new Date(nowMs).toISOString()
+      : new Date(nowMs + interval * 24 * 60 * 60 * 1000).toISOString();
+
+  return {
+    attemptedCount: attempted,
+    correctCount: correct,
+    masteryScore,
+    correctStreak: streak,
+    easeFactor: ease,
+    intervalDays: interval,
+    lastResult,
+    lastAttemptAt: input.lastAttemptAt,
+    nextReviewAt,
+  };
+}
+
 function normalizeSubjectNameForQuery(raw: string): string {
   const trimmed = raw.trim();
   if (/^use of english$/i.test(trimmed)) return 'English Language';
@@ -542,6 +644,16 @@ export function registerStage3LearningRoutes(router: Router): void {
       req.query.difficulty === 'hard'
         ? req.query.difficulty
         : undefined;
+    const requestedTargetTier: ServerAdaptiveTwinTier | undefined =
+      req.query.targetTier === 'twin1' ||
+      req.query.targetTier === 'twin2' ||
+      req.query.targetTier === 'twin3'
+        ? req.query.targetTier
+        : undefined;
+    const requestedTopic =
+      typeof req.query.topic === 'string' && req.query.topic.trim()
+        ? req.query.topic.trim().slice(0, 120)
+        : undefined;
     const poolFilter =
       req.query.pool === 'original' || req.query.pool === 'twin'
         ? req.query.pool
@@ -577,8 +689,13 @@ export function registerStage3LearningRoutes(router: Router): void {
 
     const supabaseQuestions: LiveFeedQuestionDto[] = [];
     const weakTopicsSet = new Set<string>();
+    const dueTopicsSet = new Set<string>();
     const previouslyAttemptedIds = new Set<string>(rawExcludeIds);
     let poolFallbackUsed = false;
+    let inferredTargetTier: ServerAdaptiveTwinTier = requestedTargetTier || 'twin2';
+    let adaptiveReason = requestedTargetTier
+      ? 'client_target_tier'
+      : 'default_standard_calibration';
 
     try {
       const v2Columns =
@@ -596,7 +713,7 @@ export function registerStage3LearningRoutes(router: Router): void {
         if (overridePool === 'original') q = q.eq('variant_type', 'original');
         else if (overridePool === 'twin') q = q.in('variant_type', ['twin1', 'twin2', 'twin3']);
         if (yearFilter) q = q.eq('year', yearFilter);
-        if (difficultyFilter) q = q.ilike('difficulty', difficultyFilter);
+        if (difficultyFilter && !requestedTargetTier) q = q.ilike('difficulty', difficultyFilter);
         return q.limit(240);
       };
 
@@ -604,10 +721,9 @@ export function registerStage3LearningRoutes(router: Router): void {
         buildV2Query(poolFilter),
         supabaseAdmin
           .from('student_topic_mastery')
-          .select('subject, topic, mastery_score')
+          .select('subject, topic, attempted_count, correct_count, mastery_score, next_review_at')
           .eq('user_id', userId)
-          .lt('mastery_score', 75)
-          .limit(40),
+          .limit(250),
         Promise.resolve(
           supabaseAdmin
             .from('student_activity_events')
@@ -639,7 +755,7 @@ export function registerStage3LearningRoutes(router: Router): void {
           .eq('status', 'published')
           .in('subject', dbSubjects);
         if (yearFilter) fallbackQ = fallbackQ.eq('year', yearFilter);
-        if (difficultyFilter) fallbackQ = fallbackQ.ilike('difficulty', difficultyFilter);
+        if (difficultyFilter && !requestedTargetTier) fallbackQ = fallbackQ.ilike('difficulty', difficultyFilter);
         bankRes = await fallbackQ.limit(200);
       } else if (
         !bankRes.error &&
@@ -658,8 +774,51 @@ export function registerStage3LearningRoutes(router: Router): void {
       }
 
       if (!masteryRes.error && Array.isArray(masteryRes.data)) {
+        const nowMs = Date.now();
+        let focusAttempted = 0;
+        let focusCorrect = 0;
+        let focusScoreSum = 0;
+        let focusScoreCount = 0;
+        const dbSubjectsLower = new Set(dbSubjects.map((s) => s.toLowerCase()));
+
         for (const m of masteryRes.data) {
-          if (m.topic) weakTopicsSet.add(String(m.topic).toLowerCase());
+          const score = Number(m.mastery_score ?? 50);
+          const attempts = Number(m.attempted_count ?? 0);
+          const correct = Number(m.correct_count ?? 0);
+          if (m.topic && score < 75) {
+            weakTopicsSet.add(String(m.topic).toLowerCase());
+          }
+          if (m.topic && m.next_review_at && Date.parse(String(m.next_review_at)) <= nowMs) {
+            dueTopicsSet.add(String(m.topic).toLowerCase());
+          }
+          if (dbSubjectsLower.has(normalizeSubjectNameForQuery(String(m.subject || '')).toLowerCase())) {
+            focusAttempted += attempts;
+            focusCorrect += correct;
+            focusScoreSum += score;
+            focusScoreCount += 1;
+          }
+        }
+
+        if (!requestedTargetTier) {
+          if (difficultyFilter) {
+            inferredTargetTier =
+              difficultyFilter === 'easy'
+                ? 'twin1'
+                : difficultyFilter === 'hard'
+                ? 'twin3'
+                : 'twin2';
+            adaptiveReason = 'explicit_difficulty_filter';
+          } else if (focusAttempted > 0) {
+            const bayesianPct = Math.round(((focusCorrect + 5) / (focusAttempted + 10)) * 100);
+            const derived = deriveTargetTwinTierFromScore(bayesianPct, focusAttempted);
+            inferredTargetTier = derived.targetTier;
+            adaptiveReason = `server_mastery_${derived.label.toLowerCase()}`;
+          } else if (focusScoreCount > 0) {
+            const avgScore = Math.round(focusScoreSum / focusScoreCount);
+            const derived = deriveTargetTwinTierFromScore(avgScore, 5);
+            inferredTargetTier = derived.targetTier;
+            adaptiveReason = `server_topic_mastery_${derived.label.toLowerCase()}`;
+          }
         }
       }
 
@@ -673,26 +832,53 @@ export function registerStage3LearningRoutes(router: Router): void {
       // Keep practice flowing smoothly via verified catalog below
     }
 
-    // Partition Supabase results: unseen twins -> unseen weak-topic -> unseen rest -> seen fallback (only if exhausted)
+    const effectiveTargetDifficulty: 'easy' | 'medium' | 'hard' =
+      inferredTargetTier === 'twin1'
+        ? 'easy'
+        : inferredTargetTier === 'twin3'
+        ? 'hard'
+        : 'medium';
+
+    // Partition Supabase results:
+    // Priority topic (requestedTopic) -> SM-2 due review -> weak topic -> rest,
+    // preferring exact adaptive twin tier -> target difficulty -> adjacent twins -> originals.
     const isTwinItem = (q: LiveFeedQuestionDto) =>
       q.variant === 'twin1' || q.variant === 'twin2' || q.variant === 'twin3';
     const isUnseen = (q: LiveFeedQuestionDto) => !previouslyAttemptedIds.has(q.id);
+    const requestedTopicLower = requestedTopic?.toLowerCase() || '';
+
+    const getTopicMatchRank = (q: LiveFeedQuestionDto): number => {
+      const t = q.topicLabel.toLowerCase();
+      if (requestedTopicLower && (t === requestedTopicLower || t.includes(requestedTopicLower) || requestedTopicLower.includes(t))) {
+        return 0;
+      }
+      if (dueTopicsSet.has(t)) return 1;
+      if (weakTopicsSet.has(t)) return 2;
+      return 3;
+    };
+
+    const getTierFitRank = (q: LiveFeedQuestionDto): number => {
+      if (poolFilter === 'original') {
+        return q.difficulty === effectiveTargetDifficulty ? 0 : 1;
+      }
+      if (q.variant === inferredTargetTier) return 0;
+      if (isTwinItem(q) && q.difficulty === effectiveTargetDifficulty) return 1;
+      if (isTwinItem(q)) return 2;
+      if (q.difficulty === effectiveTargetDifficulty) return 3;
+      return 4;
+    };
+
+    const orderBucket = (list: LiveFeedQuestionDto[]) => {
+      const shuffled = shuffleItems(list);
+      return shuffled.sort((a, b) => {
+        const topicDiff = getTopicMatchRank(a) - getTopicMatchRank(b);
+        if (topicDiff !== 0) return topicDiff;
+        return getTierFitRank(a) - getTierFitRank(b);
+      });
+    };
 
     const unseenLive = supabaseQuestions.filter(isUnseen);
     const seenLive = supabaseQuestions.filter((q) => !isUnseen(q));
-
-    const orderBucket = (list: LiveFeedQuestionDto[]) => {
-      const twins = list.filter(isTwinItem);
-      const originals = list.filter((q) => !isTwinItem(q));
-      const prioritizeWeak = (arr: LiveFeedQuestionDto[]) => [
-        ...shuffleItems(arr.filter((q) => weakTopicsSet.has(q.topicLabel.toLowerCase()))),
-        ...shuffleItems(arr.filter((q) => !weakTopicsSet.has(q.topicLabel.toLowerCase()))),
-      ];
-      return poolFilter === 'original'
-        ? prioritizeWeak(originals)
-        : [...prioritizeWeak(twins), ...prioritizeWeak(originals)];
-    };
-
     const prioritizedLive = [...orderBucket(unseenLive), ...orderBucket(seenLive)];
 
     const seenIds = new Set<string>();
@@ -727,7 +913,7 @@ export function registerStage3LearningRoutes(router: Router): void {
       const seedBackfill: LiveFeedQuestionDto[] = SEED_QUESTIONS.filter((q) => {
         if (!subjectLowerSet.has(q.subject.toLowerCase())) return false;
         if (yearFilter && q.year !== yearFilter) return false;
-        if (difficultyFilter && q.difficulty !== difficultyFilter) return false;
+        if (difficultyFilter && !requestedTargetTier && q.difficulty !== difficultyFilter) return false;
         if (poolFilter === 'original' && q.variant && q.variant !== 'original') return false;
         if (isQuestionMissingRequiredMedia(q.question, q.image_url, q.media_payload)) return false;
         return true;
@@ -778,6 +964,14 @@ export function registerStage3LearningRoutes(router: Router): void {
       poolFallbackUsed,
       supabaseCount,
       total: combined.length,
+      adaptiveMeta: {
+        targetTier: inferredTargetTier,
+        targetDifficulty: effectiveTargetDifficulty,
+        reason: adaptiveReason,
+        dueTopicsCount: dueTopicsSet.size,
+        weakTopicsCount: weakTopicsSet.size,
+        requestedTopic: requestedTopic || null,
+      },
       questions: combined,
     });
   });
@@ -904,9 +1098,7 @@ export function registerStage3LearningRoutes(router: Router): void {
             {
               subject: string;
               topic: string;
-              attempted: number;
-              correct: number;
-              lastResult: 'correct' | 'incorrect';
+              outcomes: Array<{ isCorrect: boolean; occurredAt: string }>;
               lastAttemptAt: string;
             }
           >();
@@ -928,14 +1120,13 @@ export function registerStage3LearningRoutes(router: Router): void {
               const tBucket = topicDeltas.get(tKey) || {
                 subject: row.subject,
                 topic: row.topic,
-                attempted: 0,
-                correct: 0,
-                lastResult: row.is_correct ? 'correct' : 'incorrect',
+                outcomes: [],
                 lastAttemptAt: row.occurred_at,
               };
-              tBucket.attempted += 1;
-              if (row.is_correct) tBucket.correct += 1;
-              tBucket.lastResult = row.is_correct ? 'correct' : 'incorrect';
+              tBucket.outcomes.push({
+                isCorrect: Boolean(row.is_correct),
+                occurredAt: row.occurred_at,
+              });
               if (row.occurred_at > tBucket.lastAttemptAt) {
                 tBucket.lastAttemptAt = row.occurred_at;
               }
@@ -988,11 +1179,11 @@ export function registerStage3LearningRoutes(router: Router): void {
             .from('student_daily_usage')
             .upsert(dailyUpserts, { onConflict: 'user_id,activity_date' });
 
-          // 3. Update `student_topic_mastery` for every practiced topic (feeds Stage 4 AI Failure Intelligence)
+          // 3. Update `student_topic_mastery` with deterministic SM-2 spaced repetition & Bayesian mastery
           if (topicDeltas.size > 0) {
             const { data: existingMastery } = await supabaseAdmin
               .from('student_topic_mastery')
-              .select('subject, topic, attempted_count, correct_count, correct_streak, interval_days')
+              .select('subject, topic, attempted_count, correct_count, correct_streak, ease_factor, interval_days')
               .eq('user_id', userId);
 
             const masteryMap = new Map(
@@ -1001,31 +1192,32 @@ export function registerStage3LearningRoutes(router: Router): void {
 
             const masteryUpserts = Array.from(topicDeltas.values()).map((delta) => {
               const prev = masteryMap.get(`${delta.subject}::${delta.topic}`);
-              const nextAttempted = Number(prev?.attempted_count || 0) + delta.attempted;
-              const nextCorrect = Number(prev?.correct_count || 0) + delta.correct;
-              const nextScore = Math.round((nextCorrect / Math.max(1, nextAttempted)) * 100);
-              const nextStreak =
-                delta.lastResult === 'correct' ? Number(prev?.correct_streak || 0) + 1 : 0;
-              const nextInterval =
-                delta.lastResult === 'correct'
-                  ? Math.min(30, Math.max(1, Number(prev?.interval_days || 1) * 2))
-                  : 1;
-              const nextReview = new Date(
-                Date.now() + nextInterval * 24 * 60 * 60 * 1000
-              ).toISOString();
+              const orderedOutcomes = [...delta.outcomes]
+                .sort((a, b) => a.occurredAt.localeCompare(b.occurredAt))
+                .map((o) => o.isCorrect);
+              const sm2 = computeSm2TopicMasteryUpdate({
+                prevAttempted: prev?.attempted_count,
+                prevCorrect: prev?.correct_count,
+                prevStreak: prev?.correct_streak,
+                prevEaseFactor: prev?.ease_factor,
+                prevIntervalDays: prev?.interval_days,
+                outcomes: orderedOutcomes,
+                lastAttemptAt: delta.lastAttemptAt,
+              });
 
               return {
                 user_id: userId,
                 subject: delta.subject,
                 topic: delta.topic,
-                attempted_count: nextAttempted,
-                correct_count: nextCorrect,
-                mastery_score: nextScore,
-                correct_streak: nextStreak,
-                interval_days: nextInterval,
-                last_result: delta.lastResult,
-                last_attempt_at: delta.lastAttemptAt,
-                next_review_at: nextReview,
+                attempted_count: sm2.attemptedCount,
+                correct_count: sm2.correctCount,
+                mastery_score: sm2.masteryScore,
+                correct_streak: sm2.correctStreak,
+                ease_factor: sm2.easeFactor,
+                interval_days: sm2.intervalDays,
+                last_result: sm2.lastResult,
+                last_attempt_at: sm2.lastAttemptAt,
+                next_review_at: sm2.nextReviewAt,
                 updated_at: new Date().toISOString(),
               };
             });

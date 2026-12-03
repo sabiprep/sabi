@@ -1,10 +1,12 @@
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
   ArrowRight,
   Bookmark,
+  CalendarClock,
   ChevronLeft,
   SlidersHorizontal,
+  Sparkles,
   Target,
   Zap,
 } from 'lucide-react';
@@ -13,56 +15,194 @@ import { SabiAppChrome, SabiMenuTriggerButton } from '../components/common/SabiA
 import { getWonderlandDashboardState } from '../utils/wonderlandStudentState';
 import { getTopicsForSubject } from '../utils/sabiAiPracticeConfig';
 import { loadMistakesVault } from '../utils/cbtAndCustomEngine';
+import {
+  getCachedLearningBoostSnapshot,
+  refreshLearningBoostFromServer,
+  type UnifiedBoostSnapshot,
+} from '../utils/learningBoostClient';
+import { TWIN_TIER_META, resolveAdaptiveTargetTier } from '../utils/adaptiveTwinEngine';
+
+interface StudyQueueBlock {
+  id: string;
+  tag: string;
+  tierLabel: string;
+  title: string;
+  evidence: string;
+  minutes: number;
+  path: string;
+  cta: string;
+  isDueReview?: boolean;
+}
 
 /**
- * SCREEN 20 (`/recommendations`): WEAK AREAS & DAILY STUDY RECOMMENDATIONS
- * Evidence-backed priority queue showing where the student can lift mastery fastest.
+ * SCREEN 20 (`/recommendations`): WEAK AREAS, SPACED REPETITION & STUDY PLAN
+ * Unified with backend Boost engines (`/api/learning/recommendations`, `/study-plan`,
+ * and `/score-prediction`) plus honest Bayesian local calibration fallback.
  */
 export function Screen20RecommendationsWonderland() {
   const navigate = useNavigate();
-  const data = useMemo(() => getWonderlandDashboardState(), []);
-  const mistakes = useMemo(() => loadMistakesVault(), []);
+  const [progressRev, setProgressRev] = useState(0);
 
-  const rankedSubjects = useMemo(
-    () => [...data.subjects].sort((a, b) => a.percent - b.percent),
+  useEffect(() => {
+    const onUpdated = () => setProgressRev((r) => r + 1);
+    window.addEventListener('sabi-progress-updated', onUpdated);
+    return () => window.removeEventListener('sabi-progress-updated', onUpdated);
+  }, []);
+
+  const data = useMemo(() => getWonderlandDashboardState(), [progressRev]);
+  const mistakes = useMemo(() => loadMistakesVault(), [progressRev]);
+  const chosenSubjects = useMemo(
+    () => data.subjects.map((s) => s.canonicalName),
     [data.subjects]
   );
+  const chosenSubjectsKey = chosenSubjects.join('|');
 
-  const studyPlanBlocks = useMemo(() => {
-    const weakest = rankedSubjects[0];
-    const second = rankedSubjects[1] || rankedSubjects[0];
-    const strongest = rankedSubjects[rankedSubjects.length - 1] || rankedSubjects[0];
+  const [boost, setBoost] = useState<UnifiedBoostSnapshot>(() =>
+    getCachedLearningBoostSnapshot(chosenSubjects)
+  );
 
-    return [
-      {
-        id: 'block-1',
-        tag: 'PRIORITY #1 · SMART PRACTICE',
-        title: `${weakest.displayLabel}: ${getTopicsForSubject(weakest.canonicalName)[0]}`,
-        evidence: `Current mastery estimate ${weakest.percent}% — biggest score gain opportunity`,
-        minutes: 10,
-        path: `/practice/session?pace=smart&focus=${encodeURIComponent(weakest.canonicalName)}`,
-        cta: 'Start Smart Practice',
-      },
-      {
-        id: 'block-2',
-        tag: 'PRIORITY #2 · SMART RETENTION',
-        title: `${second.displayLabel}: ${getTopicsForSubject(second.canonicalName)[1] || getTopicsForSubject(second.canonicalName)[0]}`,
-        evidence: `Mastery ${second.percent}% — targeted recall locks in speed and accuracy`,
+  useEffect(() => {
+    setBoost(getCachedLearningBoostSnapshot(chosenSubjects));
+    let active = true;
+    void refreshLearningBoostFromServer(chosenSubjects).then((fresh) => {
+      if (active) setBoost(fresh);
+    });
+    return () => {
+      active = false;
+    };
+  }, [chosenSubjectsKey, progressRev]);
+
+  const rankedSubjects = useMemo(() => {
+    return [...data.subjects]
+      .map((subj) => {
+        const posture = boost.subjectPostures[subj.canonicalName];
+        const fallbackTier = resolveAdaptiveTargetTier({
+          subjectCanonical: subj.canonicalName,
+        });
+        const targetTier = posture?.targetTier || fallbackTier.targetTier;
+        const tierLabel = posture?.tierLabel || TWIN_TIER_META[targetTier].label;
+        const effectivePercent =
+          posture && posture.attempted > subj.attempts
+            ? posture.smoothedPercent
+            : subj.percent;
+        const effectiveAttempts = Math.max(subj.attempts, posture?.attempted || 0);
+        const effectiveStage =
+          effectiveAttempts === 0
+            ? 'unassessed'
+            : effectiveAttempts < 15 && !subj.hasRealData
+            ? 'calibrating'
+            : subj.masteryStage === 'unassessed' && effectiveAttempts > 0
+            ? effectiveAttempts < 15
+              ? 'calibrating'
+              : 'assessed'
+            : subj.masteryStage;
+
+        return {
+          ...subj,
+          percent: effectivePercent,
+          attempts: effectiveAttempts,
+          masteryStage: effectiveStage,
+          targetTier,
+          tierLabel,
+        };
+      })
+      .sort((a, b) => a.percent - b.percent);
+  }, [boost.subjectPostures, data.subjects]);
+
+  const studyPlanBlocks = useMemo<StudyQueueBlock[]>(() => {
+    const blocks: StudyQueueBlock[] = [];
+    const usedTopics = new Set<string>();
+
+    // 1. Server SM-2 Spaced Repetition Due Reviews first
+    for (const review of boost.dueReviews.slice(0, 2)) {
+      const key = `${review.subject.toLowerCase()}::${review.topic.toLowerCase()}`;
+      if (usedTopics.has(key)) continue;
+      usedTopics.add(key);
+
+      const subjDisplay =
+        data.subjects.find((s) => s.canonicalName.toLowerCase() === review.subject.toLowerCase())
+          ?.displayLabel || review.subject;
+
+      blocks.push({
+        id: `due-${blocks.length + 1}`,
+        tag: `SPACED REVIEW DUE · ${review.intervalDays}D CYCLE`,
+        tierLabel: review.tierLabel,
+        title: `${subjDisplay}: ${review.topic}`,
+        evidence: `${review.reason} (Mastery ${review.masteryScore}%)`,
         minutes: 8,
-        path: `/practice/session?pace=smart&focus=${encodeURIComponent(second.canonicalName)}`,
-        cta: 'Start Smart Practice',
-      },
-      {
-        id: 'block-3',
-        tag: 'KEEP SHARP · MAINTENANCE',
-        title: `${strongest.displayLabel}: Mixed Syllabus Warmup`,
-        evidence: `Strongest subject (${strongest.percent}%) — 5 quick questions keep it fresh`,
-        minutes: 5,
-        path: `/practice/session?pace=smart&focus=${encodeURIComponent(strongest.canonicalName)}`,
-        cta: 'Quick Warmup',
-      },
-    ];
-  }, [rankedSubjects]);
+        path: `/practice/session?pace=smart&scope=single&focus=${encodeURIComponent(
+          review.subject
+        )}&topic=${encodeURIComponent(review.topic)}&tier=${review.targetTier}`,
+        cta: 'Review Now',
+        isDueReview: true,
+      });
+    }
+
+    // 2. Weak Focus Topics from server / local topic mastery
+    for (const focus of boost.focusTopics) {
+      if (blocks.length >= 3) break;
+      const key = `${focus.subject.toLowerCase()}::${focus.topic.toLowerCase()}`;
+      if (usedTopics.has(key)) continue;
+      usedTopics.add(key);
+
+      const subjDisplay =
+        data.subjects.find((s) => s.canonicalName.toLowerCase() === focus.subject.toLowerCase())
+          ?.displayLabel || focus.subject;
+
+      blocks.push({
+        id: `focus-${blocks.length + 1}`,
+        tag: `PRIORITY #${blocks.length + 1} · WEAK TOPIC`,
+        tierLabel: focus.tierLabel,
+        title: `${subjDisplay}: ${focus.topic}`,
+        evidence: `Topic mastery ${focus.masteryScore}% across ${focus.attemptedCount} attempt${
+          focus.attemptedCount === 1 ? '' : 's'
+        } — targeted drill recommended`,
+        minutes: 10,
+        path: `/practice/session?pace=smart&scope=single&focus=${encodeURIComponent(
+          focus.subject
+        )}&topic=${encodeURIComponent(focus.topic)}&tier=${focus.targetTier}`,
+        cta: 'Drill Topic',
+      });
+    }
+
+    // 3. Fill remaining slots up to 3 using ranked subject priority + recommended topic
+    for (const subj of rankedSubjects) {
+      if (blocks.length >= 3) break;
+      const fallbackTopic = getTopicsForSubject(subj.canonicalName)[0] || 'Core Syllabus';
+      const key = `${subj.canonicalName.toLowerCase()}::${fallbackTopic.toLowerCase()}`;
+      if (usedTopics.has(key)) continue;
+      usedTopics.add(key);
+
+      const honestyLabel =
+        subj.masteryStage === 'unassessed'
+          ? 'Unassessed yet — baseline drill starts calibration cleanly'
+          : subj.masteryStage === 'calibrating'
+          ? `Calibrating (~${subj.percent}% · ${subj.attempts}/${subj.calibrationTarget || 15} Qs) — build confidence`
+          : `Mastery ${subj.percent}% — targeted recall locks in speed and accuracy`;
+
+      blocks.push({
+        id: `subj-${blocks.length + 1}`,
+        tag:
+          blocks.length === 0
+            ? 'PRIORITY #1 · SMART PRACTICE'
+            : blocks.length === 1
+            ? 'PRIORITY #2 · SMART RETENTION'
+            : 'KEEP SHARP · MAINTENANCE',
+        tierLabel: subj.tierLabel,
+        title: `${subj.displayLabel}: ${fallbackTopic}`,
+        evidence: honestyLabel,
+        minutes: blocks.length === 2 ? 5 : 9,
+        path: `/practice/session?pace=smart&scope=single&focus=${encodeURIComponent(
+          subj.canonicalName
+        )}&topic=${encodeURIComponent(fallbackTopic)}&tier=${subj.targetTier}`,
+        cta: blocks.length === 2 ? 'Quick Warmup' : 'Start Smart Practice',
+      });
+    }
+
+    return blocks;
+  }, [boost.dueReviews, boost.focusTopics, data.subjects, rankedSubjects]);
+
+  const totalMinutes = studyPlanBlocks.reduce((s, b) => s + b.minutes, 0);
 
   return (
     <SabiAppChrome
@@ -90,7 +230,7 @@ export function Screen20RecommendationsWonderland() {
                 Weak Areas & Study Plan
               </h1>
               <p className="text-[0.8125rem] font-semibold text-[#3C2263]">
-                Evidence-based priorities that recalculate as you practise.
+                Adaptive levels & SM-2 spaced reviews recalculate after every answer.
               </p>
             </div>
           </div>
@@ -110,10 +250,20 @@ export function Screen20RecommendationsWonderland() {
                 </div>
                 <div className="min-w-0">
                   <div className="text-[11px] font-extrabold uppercase tracking-wider text-[#FFE51E]">
-                    TODAY’S STUDY QUEUE (~23 MIN)
+                    {boost.dueReviewCount > 0
+                      ? `${boost.dueReviewCount} SPACED REVIEW${boost.dueReviewCount === 1 ? '' : 'S'} DUE · ~${totalMinutes} MIN`
+                      : `TODAY’S STUDY QUEUE · ~${totalMinutes} MIN`}
                   </div>
                   <div className="text-[16.5px] sm:text-[18px] font-extrabold text-white truncate">
-                    Focus on {rankedSubjects[0].displayLabel} & {rankedSubjects[1]?.displayLabel}
+                    {studyPlanBlocks[0]?.title ||
+                      `Focus on ${rankedSubjects[0].displayLabel} & ${rankedSubjects[1]?.displayLabel}`}
+                  </div>
+                  <div className="text-[12px] font-bold text-[#D9C7FF] truncate">
+                    Adaptive Posture: {boost.overallTierLabel}
+                    {boost.scorePrediction.status === 'ready' &&
+                    boost.scorePrediction.predictedScore !== null
+                      ? ` · UTME Est. ~${boost.scorePrediction.predictedScore}/400`
+                      : ` · ${boost.scorePrediction.readySubjectsCount}/4 subjects calibrated`}
                   </div>
                 </div>
               </div>
@@ -127,16 +277,27 @@ export function Screen20RecommendationsWonderland() {
               </button>
             </section>
 
-            {studyPlanBlocks.map(block => (
+            {studyPlanBlocks.map((block) => (
               <section
                 key={block.id}
-                className="bg-white rounded-[22px] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                className={`bg-white rounded-[22px] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
+                  block.isDueReview ? 'border-2 border-[#FF7A00]' : ''
+                }`}
                 style={{ boxShadow: '0 4px 0 #E2C700' }}
               >
                 <div className="min-w-0">
-                  <div className="flex items-center gap-2 mb-1">
-                    <span className="px-2.5 py-0.5 rounded-full bg-[#EFE6FF] text-[#6C19E5] text-[10.5px] font-extrabold uppercase tracking-wider">
+                  <div className="flex flex-wrap items-center gap-2 mb-1">
+                    <span
+                      className={`px-2.5 py-0.5 rounded-full text-[10.5px] font-extrabold uppercase tracking-wider ${
+                        block.isDueReview
+                          ? 'bg-[#FFF0E0] text-[#C2410C]'
+                          : 'bg-[#EFE6FF] text-[#6C19E5]'
+                      }`}
+                    >
                       {block.tag}
+                    </span>
+                    <span className="px-2 py-0.5 rounded-full bg-[#F3EEFF] text-[#260559] text-[10.5px] font-extrabold uppercase tracking-wide">
+                      {block.tierLabel} Level
                     </span>
                     <span className="text-[12px] font-bold text-[#6E5C91]">
                       ~{block.minutes} min
@@ -164,10 +325,93 @@ export function Screen20RecommendationsWonderland() {
                 </button>
               </section>
             ))}
+
+            {boost.studyPlanDays.length > 0 && (
+              <section
+                className="bg-white rounded-[22px] p-4 sm:p-5"
+                style={{ boxShadow: '0 4px 0 #E2C700' }}
+              >
+                <div className="flex items-center gap-2 mb-2.5">
+                  <CalendarClock size={16} className="text-[#6C19E5]" />
+                  <h2 className="text-[15.5px] font-extrabold text-[#260559]">
+                    5-Day SM-2 Study Schedule
+                  </h2>
+                </div>
+                {boost.studyPlanSummary && (
+                  <p className="text-[12.5px] font-semibold text-[#5A467A] mb-3">
+                    {boost.studyPlanSummary}
+                  </p>
+                )}
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                  {boost.studyPlanDays.slice(0, 3).map((d) => {
+                    const primary = d.actions[0];
+                    return (
+                      <div
+                        key={d.day}
+                        className="rounded-[16px] bg-[#FAF7FF] border border-[#E9DFFE] p-3"
+                      >
+                        <div className="text-[11px] font-extrabold uppercase text-[#6C19E5]">
+                          Day {d.day}
+                        </div>
+                        <div className="text-[13.5px] font-extrabold text-[#260559] truncate mt-0.5">
+                          {primary ? `${primary.subject}` : 'Balanced mix'}
+                        </div>
+                        <div className="text-[12px] font-semibold text-[#5A467A] truncate">
+                          {primary ? primary.topic : 'Keep steady daily pace'}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </section>
+            )}
           </div>
 
-          {/* RIGHT (5/12): Subject Weakness Ladder + Mistakes Link */}
+          {/* RIGHT (5/12): UTME Projection, Weakness Ladder + Mistakes Link */}
           <div className="md:col-span-5 space-y-4">
+            <section
+              className="bg-white rounded-[24px] p-4 sm:p-5"
+              style={{ boxShadow: '0 4px 0 #E2C700' }}
+            >
+              <div className="flex items-center justify-between mb-2">
+                <div className="flex items-center gap-1.5 text-[12px] font-extrabold text-[#6C19E5] uppercase">
+                  <Sparkles size={14} />
+                  <span>UTME Score Projection</span>
+                </div>
+                <span className="text-[11px] font-extrabold uppercase text-[#5A467A]">
+                  {boost.scorePrediction.confidence} confidence
+                </span>
+              </div>
+              {boost.scorePrediction.status === 'ready' &&
+              boost.scorePrediction.predictedScore !== null ? (
+                <div>
+                  <div className="flex items-baseline gap-2">
+                    <span
+                      className="text-[2rem] font-bold text-[#260559] tabular-nums leading-none"
+                      style={{ fontFamily: "'Fredoka', 'Plus Jakarta Sans', sans-serif" }}
+                    >
+                      {boost.scorePrediction.predictedScore}
+                    </span>
+                    <span className="text-[14px] font-extrabold text-[#6E5C91]">
+                      / 400 ({boost.scorePrediction.lowerBound}–{boost.scorePrediction.upperBound})
+                    </span>
+                  </div>
+                  <p className="mt-1.5 text-[12px] font-semibold text-[#5A467A]">
+                    {boost.scorePrediction.message}
+                  </p>
+                </div>
+              ) : (
+                <div>
+                  <div className="text-[15.5px] font-extrabold text-[#260559]">
+                    {boost.scorePrediction.readySubjectsCount}/4 UTME subjects ready
+                  </div>
+                  <p className="mt-1 text-[12.5px] font-semibold text-[#5A467A]">
+                    {boost.scorePrediction.message}
+                  </p>
+                </div>
+              )}
+            </section>
+
             <section
               className="bg-white rounded-[24px] p-4 sm:p-5"
               style={{ boxShadow: '0 4px 0 #E2C700' }}
@@ -182,27 +426,42 @@ export function Screen20RecommendationsWonderland() {
               </div>
 
               <div className="space-y-3">
-                {rankedSubjects.map((subj, idx) => (
-                  <div key={subj.canonicalName} className="space-y-1.5">
-                    <div className="flex items-center justify-between text-[14px] font-extrabold text-[#260559]">
-                      <span className="flex items-center gap-2">
-                        {idx === 0 && (
-                          <AlertTriangle size={15} className="text-[#EA580C] shrink-0" />
-                        )}
-                        {subj.displayLabel}
-                      </span>
-                      <span className="tabular-nums" style={{ color: subj.textColor }}>
-                        {subj.percent}%
-                      </span>
+                {rankedSubjects.map((subj, idx) => {
+                  const pctDisplay =
+                    subj.masteryStage === 'unassessed'
+                      ? '— · New'
+                      : subj.masteryStage === 'calibrating'
+                      ? `~${subj.percent}% · Calib. ${subj.attempts}/${subj.calibrationTarget || 15}`
+                      : `${subj.percent}%`;
+
+                  return (
+                    <div key={subj.canonicalName} className="space-y-1.5">
+                      <div className="flex items-center justify-between gap-2 text-[14px] font-extrabold text-[#260559]">
+                        <span className="flex items-center gap-2 min-w-0 truncate">
+                          {idx === 0 && (
+                            <AlertTriangle size={15} className="text-[#EA580C] shrink-0" />
+                          )}
+                          <span className="truncate">{subj.displayLabel}</span>
+                          <span className="px-2 py-0.5 rounded-full bg-[#F3EEFF] text-[#6C19E5] text-[10px] font-extrabold uppercase shrink-0">
+                            {subj.tierLabel}
+                          </span>
+                        </span>
+                        <span className="tabular-nums shrink-0" style={{ color: subj.textColor }}>
+                          {pctDisplay}
+                        </span>
+                      </div>
+                      <div className="h-2.5 rounded-full bg-[#F1ECFA] overflow-hidden">
+                        <div
+                          className="h-full rounded-full transition-all"
+                          style={{
+                            width: `${subj.masteryStage === 'unassessed' ? 0 : subj.percent}%`,
+                            backgroundColor: subj.ringColor,
+                          }}
+                        />
+                      </div>
                     </div>
-                    <div className="h-2.5 rounded-full bg-[#F1ECFA] overflow-hidden">
-                      <div
-                        className="h-full rounded-full transition-all"
-                        style={{ width: `${subj.percent}%`, backgroundColor: subj.ringColor }}
-                      />
-                    </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             </section>
 

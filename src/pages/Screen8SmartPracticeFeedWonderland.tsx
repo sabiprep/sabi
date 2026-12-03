@@ -66,7 +66,6 @@ import {
   getSeenQuestionMemory,
   recordSeenQuestion,
   resolveAdaptiveTargetTier,
-  twinTierToDifficulty,
   type AdaptiveTwinTier,
 } from '../utils/adaptiveTwinEngine';
 import { recordMistakeInVault } from '../utils/cbtAndCustomEngine';
@@ -101,6 +100,14 @@ export function Screen8SmartPracticeFeedWonderland() {
     student.recommendedSubjectCanonical ||
     student.subjects[student.subjects.length - 1]?.canonicalName ||
     'Chemistry';
+  const requestedTopic = searchParams.get('topic')?.trim() || undefined;
+  const rawRequestedTier = searchParams.get('tier');
+  const requestedTier: AdaptiveTwinTier | undefined =
+    rawRequestedTier === 'twin1' ||
+    rawRequestedTier === 'twin2' ||
+    rawRequestedTier === 'twin3'
+      ? rawRequestedTier
+      : undefined;
 
   const focusShortLabel =
     student.subjects.find(
@@ -114,7 +121,12 @@ export function Screen8SmartPracticeFeedWonderland() {
   const chosenSubjectsKey = chosenSubjects.join('|');
 
   const [adaptiveTier, setAdaptiveTier] = useState<AdaptiveTwinTier>(
-    () => resolveAdaptiveTargetTier({ subjectCanonical: focusSubject }).targetTier
+    () =>
+      resolveAdaptiveTargetTier({
+        subjectCanonical: focusSubject,
+        topicLabel: requestedTopic,
+        currentTier: requestedTier,
+      }).targetTier
   );
   const adaptiveTierRef = useRef<AdaptiveTwinTier>(adaptiveTier);
   adaptiveTierRef.current = adaptiveTier;
@@ -123,7 +135,12 @@ export function Screen8SmartPracticeFeedWonderland() {
     buildSmartPracticeDeck(focusSubject, chosenSubjects, {
       scope,
       mode: deckMode,
-      targetTier: resolveAdaptiveTargetTier({ subjectCanonical: focusSubject }).targetTier,
+      preferredTopic: requestedTopic,
+      targetTier: resolveAdaptiveTargetTier({
+        subjectCanonical: focusSubject,
+        topicLabel: requestedTopic,
+        currentTier: requestedTier,
+      }).targetTier,
     })
   );
 
@@ -134,13 +151,18 @@ export function Screen8SmartPracticeFeedWonderland() {
   currentIndexRef.current = currentIndex;
 
   useEffect(() => {
-    const initialTier = resolveAdaptiveTargetTier({ subjectCanonical: focusSubject }).targetTier;
+    const initialTier = resolveAdaptiveTargetTier({
+      subjectCanonical: focusSubject,
+      topicLabel: requestedTopic,
+      currentTier: requestedTier,
+    }).targetTier;
     setAdaptiveTier(initialTier);
     adaptiveTierRef.current = initialTier;
     setDeck(
       buildSmartPracticeDeck(focusSubject, chosenSubjects, {
         scope,
         mode: deckMode,
+        preferredTopic: requestedTopic,
         targetTier: initialTier,
       })
     );
@@ -151,23 +173,29 @@ export function Screen8SmartPracticeFeedWonderland() {
       scope,
       limit: 40,
       pool: 'twin',
-      difficulty: twinTierToDifficulty(initialTier),
+      targetTier: initialTier,
+      topic: requestedTopic,
       excludeIds: getRecentSeenQuestionIds(80),
     }).then((res) => {
       if (!active || !res.questions.length) return;
+      const effectiveTier = res.adaptiveMeta?.targetTier || initialTier;
+      if (!requestedTier && res.adaptiveMeta?.targetTier) {
+        setAdaptiveTier(effectiveTier);
+        adaptiveTierRef.current = effectiveTier;
+      }
       setDeck((prev) =>
         mergeLiveQuestionsIntoDeck(
           prev,
           res.questions,
           currentIndexRef.current,
-          adaptiveTierRef.current
+          effectiveTier
         )
       );
     });
     return () => {
       active = false;
     };
-  }, [chosenSubjectsKey, deckMode, focusSubject, scope]);
+  }, [chosenSubjectsKey, deckMode, focusSubject, requestedTier, requestedTopic, scope]);
   const [selectedOption, setSelectedOption] = useState<'A' | 'B' | 'C' | 'D' | null>(null);
   const [records, setRecords] = useState<PracticeAnswerRecord[]>([]);
   const [currentStreak, setCurrentStreak] = useState(0);

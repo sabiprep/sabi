@@ -278,11 +278,21 @@ export async function fetchLiveQuestionFeed(params: {
   limit?: number;
   year?: number | null;
   difficulty?: 'mix' | 'easy' | 'medium' | 'hard';
+  targetTier?: 'twin1' | 'twin2' | 'twin3';
+  topic?: string;
   pool?: 'original' | 'twin' | 'all';
   excludeIds?: string[];
 }): Promise<{
   source: 'supabase' | 'verified_catalog' | 'device_cache';
   poolFallbackUsed?: boolean;
+  adaptiveMeta?: {
+    targetTier: 'twin1' | 'twin2' | 'twin3';
+    targetDifficulty: 'easy' | 'medium' | 'hard';
+    reason: string;
+    dueTopicsCount: number;
+    weakTopicsCount: number;
+    requestedTopic: string | null;
+  };
   questions: LiveQuestionFeedItem[];
 }> {
   const qs = new URLSearchParams();
@@ -292,6 +302,8 @@ export async function fetchLiveQuestionFeed(params: {
   if (params.limit) qs.set('limit', String(Math.max(1, Math.min(80, params.limit))));
   if (typeof params.year === 'number' && params.year >= 1978) qs.set('year', String(params.year));
   if (params.difficulty && params.difficulty !== 'mix') qs.set('difficulty', params.difficulty);
+  if (params.targetTier) qs.set('targetTier', params.targetTier);
+  if (params.topic?.trim()) qs.set('topic', params.topic.trim().slice(0, 120));
   if (params.pool && params.pool !== 'all') qs.set('pool', params.pool);
   if (Array.isArray(params.excludeIds) && params.excludeIds.length > 0) {
     const cleanIds = params.excludeIds
@@ -307,6 +319,14 @@ export async function fetchLiveQuestionFeed(params: {
       const res = await apiGetJson<{
         source?: 'supabase' | 'verified_catalog';
         poolFallbackUsed?: boolean;
+        adaptiveMeta?: {
+          targetTier: 'twin1' | 'twin2' | 'twin3';
+          targetDifficulty: 'easy' | 'medium' | 'hard';
+          reason: string;
+          dueTopicsCount: number;
+          weakTopicsCount: number;
+          requestedTopic: string | null;
+        };
         questions?: LiveQuestionFeedItem[];
       }>(`/api/learning/question-feed?${qs.toString()}`);
 
@@ -315,6 +335,7 @@ export async function fetchLiveQuestionFeed(params: {
         return {
           source: res.data.source || 'verified_catalog',
           poolFallbackUsed: Boolean(res.data.poolFallbackUsed),
+          adaptiveMeta: res.data.adaptiveMeta,
           questions: res.data.questions,
         };
       }

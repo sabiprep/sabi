@@ -80,6 +80,7 @@ export const ACCOUNT_SCOPED_STORAGE_KEYS = [
   'sabi_notifications_v1',
   'sabi_league_last_tier_v1',
   'sabi_league_previous_tier_v1',
+  'sabi_learning_boost_cache_v1',
 ] as const;
 
 /**

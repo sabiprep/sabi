@@ -17,7 +17,7 @@ import { buildLearningAnalytics, buildStudyPlan, buildSyllabusCoverage } from '.
 import { buildAdaptiveDecisionRows, selectPersonalizedQuestions, type PersonalizedSelection } from './selectors';
 import { enqueueNotification } from '../notifications/queue';
 import { awardXP, recordStudyActivity } from '../gamification/service';
-import { registerStage3LearningRoutes } from './activitySync';
+import { deriveTargetTwinTierFromScore, registerStage3LearningRoutes } from './activitySync';
 
 const router = Router();
 registerStage3LearningRoutes(router);
@@ -1257,7 +1257,7 @@ router.get('/recommendations', requireAuth, async (req, res) => {
   try {
     const { data, error } = await supabaseAdmin
       .from('student_topic_mastery')
-      .select('subject, topic, attempted_count, correct_count, mastery_score, last_attempt_at, next_review_at, correct_streak, interval_days, last_result')
+      .select('subject, topic, attempted_count, correct_count, mastery_score, last_attempt_at, next_review_at, correct_streak, ease_factor, interval_days, last_result')
       .eq('user_id', userId)
       .order('mastery_score', { ascending: true });
     if (error) {
@@ -1269,24 +1269,89 @@ router.get('/recommendations', requireAuth, async (req, res) => {
     const now = Date.now();
     const dueReviews = mastery
       .filter((item) => item.next_review_at && new Date(item.next_review_at).getTime() <= now)
-      .sort((a, b) => new Date(a.next_review_at!).getTime() - new Date(b.next_review_at!).getTime());
+      .sort((a, b) => {
+        const timeDiff = new Date(a.next_review_at!).getTime() - new Date(b.next_review_at!).getTime();
+        if (timeDiff !== 0) return timeDiff;
+        return Number(a.mastery_score) - Number(b.mastery_score);
+      });
     const focusTopics = mastery
       .filter((item) => item.attempted_count >= 2 && item.mastery_score < 75)
       .sort((a, b) => Number(a.mastery_score) - Number(b.mastery_score))
       .slice(0, 5);
     const weakestTopic = focusTopics[0] || mastery[0] || null;
-    const reviewPlan = dueReviews.slice(0, 10).map((item) => ({
-      subject: item.subject, topic: item.topic, masteryScore: Number(item.mastery_score),
-      intervalDays: item.interval_days || 1, reason: item.last_result === 'incorrect'
-        ? 'Your last answer was incorrect; revisit this topic.' : 'This topic is due for spaced review.',
-    }));
+    const reviewPlan = dueReviews.slice(0, 10).map((item) => {
+      const tier = deriveTargetTwinTierFromScore(Number(item.mastery_score), Number(item.attempted_count || 0));
+      return {
+        subject: item.subject,
+        topic: item.topic,
+        masteryScore: Number(item.mastery_score),
+        attemptedCount: Number(item.attempted_count || 0),
+        intervalDays: item.interval_days || 1,
+        nextReviewAt: item.next_review_at || null,
+        lastResult: item.last_result || null,
+        targetTier: tier.targetTier,
+        targetDifficulty: tier.targetDifficulty,
+        tierLabel: tier.label,
+        reason: item.last_result === 'incorrect'
+          ? 'Your last answer was incorrect; revisit this topic.'
+          : 'This topic is due for spaced review.',
+      };
+    });
 
+    const subjectTotals = new Map<string, { attempted: number; correct: number }>();
+    let totalAttempted = 0;
+    let totalCorrect = 0;
+    for (const item of mastery) {
+      const rawSubj = String(item.subject || '').trim();
+      const canonicalSubj = /^use of english$/i.test(rawSubj) ? 'English Language' : rawSubj || 'General';
+      const entry = subjectTotals.get(canonicalSubj) || { attempted: 0, correct: 0 };
+      const a = Number(item.attempted_count || 0);
+      const c = Number(item.correct_count || 0);
+      entry.attempted += a;
+      entry.correct += c;
+      totalAttempted += a;
+      totalCorrect += c;
+      subjectTotals.set(canonicalSubj, entry);
+    }
+
+    const subjectPostures = Array.from(subjectTotals.entries()).map(([subject, stat]) => {
+      const smoothedPercent = stat.attempted > 0
+        ? Math.round(((stat.correct + 5) / (stat.attempted + 10)) * 100)
+        : 0;
+      const tier = deriveTargetTwinTierFromScore(smoothedPercent, stat.attempted);
+      const masteryStage = stat.attempted === 0
+        ? 'unassessed'
+        : stat.attempted < 15
+        ? 'calibrating'
+        : 'assessed';
+      return {
+        subject,
+        attempted: stat.attempted,
+        correct: stat.correct,
+        smoothedPercent,
+        masteryStage,
+        targetTier: tier.targetTier,
+        targetDifficulty: tier.targetDifficulty,
+        tierLabel: tier.label,
+      };
+    });
+
+    const overallSmoothed = totalAttempted > 0
+      ? Math.round(((totalCorrect + 5) / (totalAttempted + 10)) * 100)
+      : 50;
+    const overallTier = deriveTargetTwinTierFromScore(overallSmoothed, totalAttempted);
+
+    res.set('Cache-Control', 'no-store');
     return res.json({
       dueReviews,
       dueReviewCount: dueReviews.length,
       reviewPlan,
       focusTopics,
       weakestTopic,
+      subjectPostures,
+      overallTargetTier: overallTier.targetTier,
+      overallTierLabel: overallTier.label,
+      generatedAt: new Date(now).toISOString(),
       nextAction: dueReviews.length
         ? { type: 'review', subject: dueReviews[0].subject, topic: dueReviews[0].topic }
         : weakestTopic
@@ -1304,7 +1369,7 @@ router.get('/score-prediction', requireAuth, async (req, res) => {
   if (!userId) return res.status(401).json({ error: 'Authentication required.' });
 
   try {
-    const [profileResult, catalogueResult, attemptsResult] = await Promise.all([
+    const [profileResult, catalogueResult, attemptsResult, masteryResult] = await Promise.all([
       supabaseAdmin.from('profiles').select('registered_subjects').eq('id', userId).maybeSingle(),
       supabaseAdmin.from('jamb_subjects').select('slug, display_name, aliases').eq('is_active', true),
       supabaseAdmin.from('learning_session_items')
@@ -1313,6 +1378,10 @@ router.get('/score-prediction', requireAuth, async (req, res) => {
         .not('answered_at', 'is', null)
         .order('answered_at', { ascending: false })
         .limit(5000),
+      supabaseAdmin.from('student_topic_mastery')
+        .select('subject, attempted_count, correct_count')
+        .eq('user_id', userId)
+        .limit(500),
     ]);
     if (profileResult.error || catalogueResult.error || attemptsResult.error) {
       console.error('[SABI] Score prediction data lookup failed:',
@@ -1344,13 +1413,40 @@ router.get('/score-prediction', requireAuth, async (req, res) => {
       return res.status(400).json({ error: 'Your saved UTME subject combination is invalid. Update your subjects first.' });
     }
 
+    const normalizeSubjMatch = (s: string) => {
+      const lower = String(s || '').trim().toLowerCase();
+      return lower === 'use of english' || lower === 'english' ? 'english language' : lower;
+    };
+
+    const masteryBySubject = new Map<string, { attempted: number; correct: number }>();
+    if (!masteryResult.error && Array.isArray(masteryResult.data)) {
+      for (const row of masteryResult.data) {
+        const key = normalizeSubjMatch(row.subject);
+        const curr = masteryBySubject.get(key) || { attempted: 0, correct: 0 };
+        curr.attempted += Number(row.attempted_count || 0);
+        curr.correct += Number(row.correct_count || 0);
+        masteryBySubject.set(key, curr);
+      }
+    }
+
     const attempts = attemptsResult.data || [];
+    let combinedTotalAttempts = 0;
     const breakdown = subjects.map((subject: any) => {
+      const targetNorm = normalizeSubjMatch(subject.bankName);
       const relevant = attempts.filter((attempt: any) =>
-        String(attempt.question_bank?.subject || '').toLowerCase() === String(subject.bankName).toLowerCase()
+        normalizeSubjMatch(String(attempt.question_bank?.subject || '')) === targetNorm
       );
-      const attempted = relevant.length;
-      const correct = relevant.filter((attempt) => attempt.is_correct).length;
+      const sessionAttempted = relevant.length;
+      const sessionCorrect = relevant.filter((attempt) => attempt.is_correct).length;
+      const masteryStat = masteryBySubject.get(normalizeSubjMatch(subject.name)) ||
+        masteryBySubject.get(targetNorm) || { attempted: 0, correct: 0 };
+
+      // Prefer the richer server-verified attempt pool (session items or synced topic mastery)
+      const useMastery = masteryStat.attempted > sessionAttempted;
+      const attempted = useMastery ? masteryStat.attempted : sessionAttempted;
+      const correct = useMastery ? masteryStat.correct : sessionCorrect;
+      combinedTotalAttempts += attempted;
+
       // A 50% prior across ten virtual questions reduces volatility in early practice.
       const estimatedAccuracy = attempted ? (correct + 5) / (attempted + 10) : null;
       const projectedSubjectScore = estimatedAccuracy === null ? null : Math.round(estimatedAccuracy * 100);
@@ -1371,6 +1467,7 @@ router.get('/score-prediction', requireAuth, async (req, res) => {
       : null;
     const margin = enoughData ? Math.max(5, Math.min(25, Math.round(40 / Math.sqrt(minSample)))) : null;
 
+    res.set('Cache-Control', 'no-store');
     return res.json({
       status: enoughData ? 'ready' : 'insufficient_data',
       predictedScore: projectedScore,
@@ -1382,7 +1479,7 @@ router.get('/score-prediction', requireAuth, async (req, res) => {
         ? minSample >= 50 ? 'high' : minSample >= 25 ? 'medium' : 'low'
         : 'insufficient',
       minimumAttemptsPerSubject: 10,
-      totalAttempts: attempts.length,
+      totalAttempts: Math.max(attempts.length, combinedTotalAttempts),
       subjects: breakdown,
       message: enoughData
         ? 'This is an estimate from your recent answered UTME practice questions, not a guaranteed examination result.'
