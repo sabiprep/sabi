@@ -145,21 +145,21 @@ export function Screen18DiagnosticWonderland() {
     const progress = Math.round(((idx + 1) / deck.length) * 100);
     return (
       <div
-        className="min-h-[100dvh] w-full bg-[#FFE824] text-[#260559] pt-[env(safe-area-inset-top,0px)] pb-[max(env(safe-area-inset-bottom,0px),16px)] flex flex-col"
+        className="min-h-[100dvh] w-full bg-[#FFE824] text-[#260559] pt-safe pb-safe-footer flex flex-col"
         style={{
           fontFamily: "'Plus Jakarta Sans', sans-serif",
           background: 'linear-gradient(180deg, #FFEC2E 0%, #FFE61E 60%, #FFE014 100%)',
         }}
       >
-        <main className="flex-1 w-full max-w-[820px] mx-auto px-3.5 sm:px-6 pt-4 flex flex-col">
-          <header className="flex items-center gap-3 mb-4">
+        <main className="flex-1 w-full max-w-[820px] mx-auto px-3.5 sm:px-6 pt-2.5 sm:pt-4 flex flex-col">
+          <header className="flex items-center gap-3 mb-3.5">
             <button
               type="button"
               onClick={() => setPhase('intro')}
-              className="w-[42px] h-[42px] rounded-[14px] bg-white text-[#260559] flex items-center justify-center shrink-0 cursor-pointer"
+              className="w-10 h-10 sm:w-11 sm:h-11 rounded-[0.875rem] bg-white text-[#260559] flex items-center justify-center shrink-0 cursor-pointer"
               style={{ boxShadow: '0 3px 0 #E2C700' }}
             >
-              <ChevronLeft size={21} strokeWidth={2.7} />
+              <ChevronLeft size={20} strokeWidth={2.7} />
             </button>
             <div className="flex-1 h-3 rounded-full bg-white/80 overflow-hidden p-0.5">
               <div
@@ -235,25 +235,25 @@ export function Screen18DiagnosticWonderland() {
       streakDays={data.streakDays}
       xpBalance={data.xpBalance}
     >
-      <main className="w-full max-w-[1100px] mx-auto px-3 sm:px-5 lg:px-8 pt-3.5 sm:pt-5 pb-6">
-        <header className="flex items-center justify-between gap-3 mb-4">
-          <div className="flex items-center gap-3 min-w-0">
+      <main className="w-full max-w-[1100px] mx-auto px-3 sm:px-5 lg:px-8 pt-2.5 sm:pt-5 pb-6">
+        <header className="flex items-center justify-between gap-3 mb-3.5">
+          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
             <button
               type="button"
               onClick={() => navigate('/home')}
-              className="w-[44px] h-[44px] rounded-[14px] bg-white text-[#260559] flex items-center justify-center shrink-0 cursor-pointer"
+              className="w-10 h-10 sm:w-11 sm:h-11 rounded-[0.875rem] bg-white text-[#260559] flex items-center justify-center shrink-0 cursor-pointer"
               style={{ boxShadow: '0 3px 0 #E2C700' }}
             >
-              <ChevronLeft size={22} strokeWidth={2.7} />
+              <ChevronLeft size={21} strokeWidth={2.7} />
             </button>
             <div className="min-w-0">
               <h1
-                className="text-[26px] sm:text-[32px] font-bold text-[#260559] leading-tight truncate"
+                className="text-[1.45rem] sm:text-[2rem] font-bold text-[#260559] leading-tight truncate"
                 style={{ fontFamily: "'Fredoka', 'Plus Jakarta Sans', sans-serif" }}
               >
                 JAMB Diagnostic
               </h1>
-              <p className="text-[13.5px] font-semibold text-[#3C2263]">
+              <p className="text-[0.8125rem] font-semibold text-[#3C2263]">
                 Quick 12-question baseline across all 4 subjects — no 180-question stress.
               </p>
             </div>

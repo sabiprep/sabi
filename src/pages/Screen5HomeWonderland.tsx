@@ -234,12 +234,12 @@ export function Screen5HomeWonderland() {
       streakDays={data.streakDays}
       xpBalance={data.xpBalance}
     >
-      <main className="w-full max-w-[1380px] mx-auto px-3 sm:px-5 lg:px-8 pt-3 sm:pt-5 lg:pt-7">
+      <main className="w-full max-w-[1380px] mx-auto px-3 sm:px-5 lg:px-8 pt-2.5 sm:pt-5 lg:pt-7">
         {/* =============================================================== */}
         {/* 1. TOP GREETING HEADER + STREAK & XP PILLS                      */}
         {/* =============================================================== */}
-        <header className="flex items-center justify-between gap-2.5 mb-3.5 sm:mb-5 lg:mb-6">
-          <div className="flex items-center gap-3 min-w-0">
+        <header className="flex items-center justify-between gap-2 mb-3 sm:mb-5 lg:mb-6">
+          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
             <button
               type="button"
               onClick={() => goTo('/profile')}
@@ -250,12 +250,12 @@ export function Screen5HomeWonderland() {
             </button>
             <div className="min-w-0">
               <h1
-                className="text-[22px] sm:text-[26px] lg:text-[30px] font-bold text-[#260559] leading-tight truncate"
+                className="text-[1.25rem] sm:text-[1.625rem] lg:text-[1.875rem] font-bold text-[#260559] leading-tight truncate"
                 style={{ fontFamily: "'Fredoka', 'Plus Jakarta Sans', sans-serif" }}
               >
                 Oya, {data.firstName}!
               </h1>
-              <p className="text-[13.5px] sm:text-[14.5px] font-semibold text-[#3C2263] leading-snug">
+              <p className="text-[0.8125rem] sm:text-[0.90625rem] font-semibold text-[#3C2263] leading-snug truncate">
                 Make we sabi something today.
               </p>
             </div>
@@ -267,7 +267,7 @@ export function Screen5HomeWonderland() {
               type="button"
               onClick={() => goTo('/progress/streak')}
               aria-label={`${data.streakDays} day streak`}
-              className="flex items-center gap-1.5 px-2.5 sm:px-3.5 py-2 rounded-full bg-white text-[#260559] font-extrabold text-[13.5px] sm:text-[15px] tabular-nums transition-transform active:translate-y-[1px] cursor-pointer whitespace-nowrap"
+              className="flex items-center gap-1 px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-full bg-white text-[#260559] font-extrabold text-[0.8125rem] sm:text-[0.9375rem] tabular-nums transition-transform active:translate-y-[1px] cursor-pointer whitespace-nowrap"
               style={{ boxShadow: '0 3px 0 #E2C700' }}
             >
               <Flame size={15} className="text-[#FF7A00] fill-[#FF7A00] shrink-0" />
@@ -278,7 +278,7 @@ export function Screen5HomeWonderland() {
               type="button"
               onClick={() => goTo('/progress')}
               aria-label={`${data.xpBalance.toLocaleString()} XP`}
-              className="flex items-center gap-1.5 px-2.5 sm:px-3.5 py-2 rounded-full bg-white text-[#260559] font-extrabold text-[13.5px] sm:text-[15px] tabular-nums transition-transform active:translate-y-[1px] cursor-pointer whitespace-nowrap"
+              className="flex items-center gap-1 px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-full bg-white text-[#260559] font-extrabold text-[0.8125rem] sm:text-[0.9375rem] tabular-nums transition-transform active:translate-y-[1px] cursor-pointer whitespace-nowrap"
               style={{ boxShadow: '0 3px 0 #E2C700' }}
             >
               <Zap size={14} className="text-[#711AE3] fill-[#711AE3] shrink-0" />

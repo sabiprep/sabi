@@ -561,17 +561,17 @@ export function Screen23SabiAssistantWonderland() {
         {/* ================================================================= */}
         {/* 1. PINNED TOP CHAT HEADER WITH DEDICATED MIDDLE-TOP DASH MENU     */}
         {/* ================================================================= */}
-        <header className="relative z-30 shrink-0 px-3 sm:px-6 pt-3 pb-2.5 bg-[#FFE824]/95 backdrop-blur-xs border-b border-[#E5CA00]/65">
+        <header className="relative z-30 shrink-0 px-3 sm:px-6 pt-2.5 pb-2.5 bg-[#FFE824]/95 backdrop-blur-xs border-b border-[#E5CA00]/65">
           <div className="max-w-[920px] mx-auto grid grid-cols-[auto_1fr_auto] items-center gap-2 sm:gap-3">
             {/* LEFT: Back to Home */}
             <button
               type="button"
               onClick={() => navigate('/home')}
               aria-label="Back to Home"
-              className="w-[42px] h-[42px] rounded-[14px] bg-white text-[#260559] flex items-center justify-center shrink-0 cursor-pointer active:translate-y-[1px]"
+              className="w-10 h-10 sm:w-11 sm:h-11 rounded-[0.875rem] bg-white text-[#260559] flex items-center justify-center shrink-0 cursor-pointer active:translate-y-[1px]"
               style={{ boxShadow: '0 3px 0 #E2C700' }}
             >
-              <ChevronLeft size={22} strokeWidth={2.7} />
+              <ChevronLeft size={21} strokeWidth={2.7} />
             </button>
 
             {/* MIDDLE-TOP: Dedicated SABI Assistant Dash Menu Trigger */}
@@ -711,7 +711,7 @@ export function Screen23SabiAssistantWonderland() {
             role="dialog"
             aria-modal="true"
             aria-label="SABI Assistant chats and settings"
-            className="fixed inset-0 z-50 bg-[#170338]/60 backdrop-blur-xs flex flex-col items-center px-3 pt-[max(env(safe-area-inset-top,0px),12px)] pb-4"
+            className="fixed inset-0 z-50 bg-[#170338]/60 backdrop-blur-xs flex flex-col items-center px-3 pt-safe-header pb-4"
             onClick={() => setTopMenuOpen(false)}
           >
             <div
@@ -1449,7 +1449,7 @@ export function Screen23SabiAssistantWonderland() {
         {/* ================================================================= */}
         {/* 4. STICKY BOTTOM COMPOSER BAR                                     */}
         {/* ================================================================= */}
-        <footer className="relative z-20 shrink-0 px-3 sm:px-6 pt-2 pb-[max(env(safe-area-inset-bottom,0px),10px)] bg-gradient-to-t from-[#FFE014] via-[#FFE61E]/95 to-transparent">
+        <footer className="relative z-20 shrink-0 px-3 sm:px-6 pt-2 pb-safe-footer bg-gradient-to-t from-[#FFE014] via-[#FFE61E]/95 to-transparent">
           <form
             onSubmit={(e) => {
               e.preventDefault();

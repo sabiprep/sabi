@@ -94,7 +94,7 @@ export function resolveDeepLinkRoute(rawUrl: string): string | null {
  * 2. Rewrites relative `/api/...` fetch requests to the remote backend URL when running inside the native Android APK.
  * 3. Handles `sabi://auth` deep links for Android email confirmation & OAuth callbacks.
  * 4. Wires the Android hardware Back button to navigate React Router history cleanly.
- * 5. Configures the native Android StatusBar (`overlaysWebView: false`) and hides the SplashScreen.
+ * 5. Configures the native Android StatusBar (`overlaysWebView: true`, aligned with SystemBars CSS inset handling) and hides the SplashScreen.
  */
 export function initCapacitorAndroidBridge(): void {
   if (typeof window === 'undefined' || bridgeInitialized) return;
@@ -109,6 +109,9 @@ export function initCapacitorAndroidBridge(): void {
   if (isAndroidDevice) {
     document.documentElement.classList.add('is-android-view');
     document.body?.classList.add('is-android-view');
+  }
+  if (isNative) {
+    document.documentElement.classList.add('is-native-android');
   }
 
   // 1. Intercept relative `/api/*` calls inside the native Android WebView.
@@ -161,8 +164,8 @@ export function initCapacitorAndroidBridge(): void {
   // 2. Hide native splash screen smoothly once DOM is interactive
   SplashScreen.hide().catch(() => {});
 
-  // 3. Configure initial status bar (prevent WebView overlap with battery/network icons)
-  StatusBar.setOverlaysWebView({ overlay: false }).catch(() => {});
+  // 3. Configure initial status bar aligned with Capacitor 8 SystemBars CSS inset handling
+  StatusBar.setOverlaysWebView({ overlay: true }).catch(() => {});
   const initialDark =
     localStorage.getItem('sabi-theme') === 'dark' &&
     document.documentElement.classList.contains('dark');
@@ -214,7 +217,7 @@ export function initCapacitorAndroidBridge(): void {
  */
 export function syncAndroidStatusBar(isDark: boolean): void {
   if (typeof window === 'undefined' || !Capacitor.isNativePlatform()) return;
-  StatusBar.setOverlaysWebView({ overlay: false }).catch(() => {});
+  StatusBar.setOverlaysWebView({ overlay: true }).catch(() => {});
   StatusBar.setStyle({ style: isDark ? Style.Dark : Style.Light }).catch(() => {});
   StatusBar.setBackgroundColor({ color: isDark ? '#1E0342' : '#FFE51E' }).catch(() => {});
 }

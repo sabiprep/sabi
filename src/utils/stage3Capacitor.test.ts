@@ -67,4 +67,32 @@ describe('Stage 3 — Capacitor Android Deep Links & Release Sync', () => {
       fs.existsSync(path.join(rootDir, 'android/app/src/main/assets/public/server.cjs'))
     ).toBe(false);
   });
+
+  it('locks Android WebView scaling (textZoom=100) and avoids double safe-area top pushdown', () => {
+    const rootDir = process.cwd();
+    const mainActivity = fs.readFileSync(
+      path.join(rootDir, 'android/app/src/main/java/ng/sabi/jambcbt/MainActivity.java'),
+      'utf8'
+    );
+    const stylesXml = fs.readFileSync(
+      path.join(rootDir, 'android/app/src/main/res/values/styles.xml'),
+      'utf8'
+    );
+    const capConfig = JSON.parse(
+      fs.readFileSync(path.join(rootDir, 'capacitor.config.json'), 'utf8')
+    );
+    const indexCss = fs.readFileSync(path.join(rootDir, 'src/index.css'), 'utf8');
+
+    expect(mainActivity).toContain('setTextZoom(100)');
+    expect(mainActivity).toContain('fontScale = 1.0f');
+    expect(mainActivity).toContain('setSupportZoom(false)');
+    expect(stylesXml).not.toContain('android:fitsSystemWindows');
+    expect(stylesXml).toContain('android:windowBackground">#FFE51E');
+    expect(capConfig.plugins?.SystemBars?.insetsHandling).toBe('css');
+    expect(capConfig.plugins?.StatusBar?.overlaysWebView).toBe(true);
+    expect(capConfig.plugins?.Keyboard?.resizeOnFullScreen).toBeUndefined();
+    expect(indexCss).not.toContain('34px');
+    expect(indexCss).toContain('--sabi-top-safe-offset: var(--safe-area-inset-top');
+    expect(indexCss).toContain('clamp(');
+  });
 });

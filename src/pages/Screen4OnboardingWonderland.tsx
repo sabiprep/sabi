@@ -146,7 +146,7 @@ export function Screen4OnboardingWonderland() {
   // Sync native Android status bar to #FFE51E yellow
   useEffect(() => {
     if (typeof window !== 'undefined' && Capacitor.isNativePlatform()) {
-      StatusBar.setOverlaysWebView({ overlay: false }).catch(() => {});
+      StatusBar.setOverlaysWebView({ overlay: true }).catch(() => {});
       StatusBar.setBackgroundColor({ color: '#FFE51E' }).catch(() => {});
       StatusBar.setStyle({ style: Style.Light }).catch(() => {});
     }
@@ -393,7 +393,7 @@ export function Screen4OnboardingWonderland() {
 
   return (
     <div
-      className="relative min-h-[100dvh] w-full overflow-x-hidden bg-[#FFE824] text-[#260559] flex flex-col justify-between select-none pt-[env(safe-area-inset-top,0px)] pb-[env(safe-area-inset-bottom,0px)]"
+      className="relative min-h-[100dvh] w-full overflow-x-hidden bg-[#FFE824] text-[#260559] flex flex-col justify-between select-none pt-safe pb-safe"
       style={{
         fontFamily: "'Plus Jakarta Sans', sans-serif",
         background: 'linear-gradient(180deg, #FFEC2E 0%, #FFE61E 60%, #FFE014 100%)',
@@ -423,24 +423,24 @@ export function Screen4OnboardingWonderland() {
       {/* ================================================================= */}
       {/* FOREGROUND ONBOARDING CONTAINER (Mobile APK & Desktop Responsive) */}
       {/* ================================================================= */}
-      <main className="relative z-10 w-full flex-1 flex flex-col max-w-none md:max-w-[760px] lg:max-w-[840px] mx-auto px-3.5 sm:px-6 pt-3 sm:pt-6 pb-3 sm:pb-6">
+      <main className="relative z-10 w-full flex-1 flex flex-col max-w-none md:max-w-[760px] lg:max-w-[840px] mx-auto px-3.5 sm:px-6 pt-2.5 sm:pt-5 pb-3 sm:pb-6">
         {/* 1. TOP BAR: Back Square Button + White/Purple Pill Progress Track + Step Counter */}
-        <header className="flex items-center justify-between gap-3 sm:gap-4 mb-4 sm:mb-5">
+        <header className="flex items-center justify-between gap-2.5 sm:gap-4 mb-3 sm:mb-5">
           <button
             type="button"
             onClick={handleBack}
             aria-label="Go back"
-            className={`w-[46px] h-[46px] rounded-[15px] flex items-center justify-center shrink-0 transition-transform duration-150 active:translate-y-[1.5px] cursor-pointer ${
+            className={`w-10 h-10 sm:w-11 sm:h-11 rounded-[0.875rem] flex items-center justify-center shrink-0 transition-transform duration-150 active:translate-y-[1.5px] cursor-pointer ${
               currentStep === 1 && !isCompletedView
                 ? 'bg-[#FFF38A]/80 text-[#7E6624] shadow-[0_3px_0_rgba(222,194,0,0.45)]'
                 : 'bg-white text-[#29065E] shadow-[0_3.5px_0_#E2C700]'
             }`}
           >
-            <ChevronLeft size={23} strokeWidth={2.8} />
+            <ChevronLeft size={21} strokeWidth={2.8} />
           </button>
 
           {/* Horizontal White Pill Track with Purple Progress Fill */}
-          <div className="flex-1 h-[15px] sm:h-[16px] rounded-full bg-white overflow-hidden">
+          <div className="flex-1 h-3.5 sm:h-4 rounded-full bg-white overflow-hidden">
             <div
               className="h-full rounded-full bg-[#6C19E5] transition-all duration-300 ease-out"
               style={{ width: `${progressPercentage}%` }}
@@ -448,7 +448,7 @@ export function Screen4OnboardingWonderland() {
           </div>
 
           {/* Step Counter (e.g. 1/10, 2/10, 3/10) */}
-          <div className="text-[16.5px] sm:text-[17.5px] font-extrabold text-[#29065E] tabular-nums shrink-0 min-w-[38px] text-right">
+          <div className="text-[0.9375rem] sm:text-[1.09375rem] font-extrabold text-[#29065E] tabular-nums shrink-0 min-w-[2.25rem] text-right">
             {currentStep}/{totalSteps}
           </div>
         </header>
@@ -459,19 +459,19 @@ export function Screen4OnboardingWonderland() {
         {!isCompletedView ? (
           <>
             {/* 2. SABI OPEN-BOOK MASCOT + WHITE SPEECH BUBBLE PROMPT */}
-            <section className="flex items-center gap-3.5 sm:gap-4 mb-6">
+            <section className="flex items-center gap-3 sm:gap-4 mb-4 sm:mb-6">
               <SabiOnboardingMascot />
 
               <div
-                className="flex-1 bg-white rounded-[22px] px-5 py-4"
+                className="flex-1 bg-white rounded-[1.25rem] sm:rounded-[1.375rem] px-4 py-3 sm:px-5 sm:py-4"
                 style={{
                   boxShadow: '0 4px 0 #E2C700',
                 }}
               >
-                <h1 className="text-[20px] sm:text-[22px] font-extrabold text-[#260559] leading-[1.22] tracking-[-0.01em]">
+                <h1 className="text-[1.0625rem] sm:text-[1.375rem] font-extrabold text-[#260559] leading-[1.22] tracking-[-0.01em]">
                   {question.question}
                 </h1>
-                <p className="mt-1.5 text-[13.5px] sm:text-[14.5px] font-medium text-[#463266] leading-[1.4]">
+                <p className="mt-1 text-[0.8125rem] sm:text-[0.90625rem] font-medium text-[#463266] leading-[1.38]">
                   {question.subtext}
                 </p>
               </div>
@@ -493,7 +493,7 @@ export function Screen4OnboardingWonderland() {
                     </span>
                   </div>
 
-                  <div className="grid grid-cols-2 md:grid-cols-3 gap-2.5 sm:gap-3">
+                  <div className="grid grid-cols-2 md:grid-cols-3 gap-2 sm:gap-3">
                     {WONDERLAND_ONBOARDING_SUBJECTS.map(subj => {
                       const isLocked = Boolean(subj.locked);
                       const isSelected = selectedSubjects.includes(subj.canonicalName);
@@ -502,14 +502,14 @@ export function Screen4OnboardingWonderland() {
                         return (
                           <div
                             key={subj.canonicalName}
-                            className="rounded-[17px] bg-[#260559] text-[#FFE51E] px-3.5 sm:px-4 py-3.5 min-h-[54px] flex items-center justify-between gap-2 font-extrabold text-[14.5px] sm:text-[15px]"
+                            className="rounded-[1rem] bg-[#260559] text-[#FFE51E] px-3 sm:px-4 py-2.5 sm:py-3.5 min-h-[2.875rem] sm:min-h-[3.375rem] flex items-center justify-between gap-2 font-extrabold text-[0.84375rem] sm:text-[0.9375rem]"
                             style={{
                               boxShadow: '0 4px 0 #160236',
                             }}
                           >
                             <span className="leading-snug">{subj.displayLabel}</span>
                             <Lock
-                              size={16}
+                              size={15}
                               strokeWidth={2.5}
                               className="shrink-0 text-[#FFE51E]"
                             />
@@ -522,7 +522,7 @@ export function Screen4OnboardingWonderland() {
                           key={subj.canonicalName}
                           type="button"
                           onClick={() => handleToggleSubject(subj.canonicalName)}
-                          className={`rounded-[17px] px-3.5 sm:px-4 py-3.5 min-h-[54px] flex items-center justify-between gap-2 text-left font-extrabold text-[14.5px] sm:text-[15px] transition-transform duration-100 active:translate-y-[1.5px] cursor-pointer ${
+                          className={`rounded-[1rem] px-3 sm:px-4 py-2.5 sm:py-3.5 min-h-[2.875rem] sm:min-h-[3.375rem] flex items-center justify-between gap-2 text-left font-extrabold text-[0.84375rem] sm:text-[0.9375rem] transition-transform duration-100 active:translate-y-[1.5px] cursor-pointer ${
                             isSelected
                               ? 'bg-[#6C19E5] text-white'
                               : 'bg-white text-[#260559] hover:bg-[#FFFDF4]'
@@ -536,7 +536,7 @@ export function Screen4OnboardingWonderland() {
                           <span className="leading-snug">{subj.displayLabel}</span>
                           {isSelected && (
                             <Check
-                              size={18}
+                              size={17}
                               strokeWidth={2.8}
                               className="shrink-0 text-white"
                             />
@@ -552,12 +552,12 @@ export function Screen4OnboardingWonderland() {
               {/* Q2: WHERE ARE YOU RIGHT NOW? (Screen 00a 1:1 Match)       */}
               {/* --------------------------------------------------------- */}
               {question.type === 'status' && (
-                <div className="space-y-5">
+                <div className="space-y-4">
                   <div>
-                    <div className="text-[15.5px] sm:text-[16px] font-extrabold text-[#260559] mb-2.5">
+                    <div className="text-[0.9375rem] sm:text-[1rem] font-extrabold text-[#260559] mb-2">
                       Your current class
                     </div>
-                    <div className="space-y-3">
+                    <div className="space-y-2.5">
                       {CURRENT_CLASS_OPTIONS.map(option => {
                         const isSelected = answers.currentClass === option;
                         return (
@@ -565,7 +565,7 @@ export function Screen4OnboardingWonderland() {
                             key={option}
                             type="button"
                             onClick={() => updateAnswer('currentClass', option)}
-                            className={`w-full rounded-[18px] px-5 py-4 text-left font-extrabold text-[16px] sm:text-[16.5px] transition-transform duration-100 active:translate-y-[1.5px] cursor-pointer ${
+                            className={`w-full rounded-[1.0625rem] px-4 sm:px-5 py-3 sm:py-4 text-left font-extrabold text-[0.9375rem] sm:text-[1.03rem] transition-transform duration-100 active:translate-y-[1.5px] cursor-pointer ${
                               isSelected
                                 ? 'bg-[#6C19E5] text-white'
                                 : 'bg-white text-[#260559] hover:bg-[#FFFDF4]'
@@ -584,10 +584,10 @@ export function Screen4OnboardingWonderland() {
                   </div>
 
                   <div>
-                    <div className="text-[15.5px] sm:text-[16px] font-extrabold text-[#260559] mb-2.5">
+                    <div className="text-[0.9375rem] sm:text-[1rem] font-extrabold text-[#260559] mb-2">
                       Times you’ve written JAMB before
                     </div>
-                    <div className="grid grid-cols-3 gap-3">
+                    <div className="grid grid-cols-3 gap-2.5 sm:gap-3">
                       {JAMB_ATTEMPT_OPTIONS.map(attempt => {
                         const isSelected = answers.attempts === attempt;
                         return (
@@ -595,7 +595,7 @@ export function Screen4OnboardingWonderland() {
                             key={attempt}
                             type="button"
                             onClick={() => updateAnswer('attempts', attempt)}
-                            className={`rounded-[18px] py-3.5 sm:py-4 text-center font-extrabold text-[18px] sm:text-[19px] transition-transform duration-100 active:translate-y-[1.5px] cursor-pointer ${
+                            className={`rounded-[1.0625rem] py-3 sm:py-4 text-center font-extrabold text-[1.0625rem] sm:text-[1.1875rem] transition-transform duration-100 active:translate-y-[1.5px] cursor-pointer ${
                               isSelected
                                 ? 'bg-[#6C19E5] text-white'
                                 : 'bg-white text-[#260559] hover:bg-[#FFFDF4]'
@@ -798,7 +798,7 @@ export function Screen4OnboardingWonderland() {
                   <div className="text-[15.5px] sm:text-[16px] font-extrabold text-[#260559] mb-2.5">
                     {question.sectionLabel}
                   </div>
-                  <div className="space-y-3">
+                  <div className="space-y-2.5">
                     {question.options.map(option => {
                       const currentVal =
                         answers[question.key as keyof WonderlandOnboardingAnswers];
@@ -813,7 +813,7 @@ export function Screen4OnboardingWonderland() {
                               option as never
                             )
                           }
-                          className={`w-full rounded-[18px] px-5 py-4 flex items-center justify-between gap-3 text-left font-extrabold text-[15.5px] sm:text-[16.5px] transition-transform duration-100 active:translate-y-[1.5px] cursor-pointer ${
+                          className={`w-full rounded-[1.0625rem] px-4 sm:px-5 py-3 sm:py-4 flex items-center justify-between gap-3 text-left font-extrabold text-[0.9375rem] sm:text-[1.03rem] transition-transform duration-100 active:translate-y-[1.5px] cursor-pointer ${
                             isSelected
                               ? 'bg-[#6C19E5] text-white'
                               : 'bg-white text-[#260559] hover:bg-[#FFFDF4]'
@@ -827,7 +827,7 @@ export function Screen4OnboardingWonderland() {
                           <span className="leading-snug">{option}</span>
                           {isSelected && (
                             <Check
-                              size={19}
+                              size={18}
                               strokeWidth={2.8}
                               className="shrink-0 text-white"
                             />
@@ -908,12 +908,12 @@ export function Screen4OnboardingWonderland() {
             )}
 
             {/* 4. BOTTOM PRIMARY CTA: CONTINUE */}
-            <footer className="mt-auto pt-4 pb-1">
+            <footer className="mt-auto pt-3 pb-1">
               <button
                 type="button"
                 disabled={!canContinue || submitting}
                 onClick={handleContinue}
-                className={`w-full py-4 sm:py-4.5 rounded-[20px] font-extrabold text-[17px] sm:text-[18px] tracking-[0.06em] uppercase transition-all duration-150 ${
+                className={`w-full py-3.5 sm:py-4 rounded-[1.125rem] sm:rounded-[1.25rem] font-extrabold text-[1rem] sm:text-[1.125rem] tracking-[0.06em] uppercase transition-all duration-150 ${
                   canContinue && !submitting
                     ? 'bg-[#6C19E5] text-white active:translate-y-[2px] hover:brightness-105 cursor-pointer'
                     : 'bg-[#DFD5F5] text-[#6B5A8E] cursor-not-allowed'

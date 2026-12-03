@@ -127,17 +127,17 @@ export function Screen6SmartPracticeHubWonderland() {
       streakDays={data.streakDays}
       xpBalance={data.xpBalance}
     >
-      <main className="w-full max-w-[1160px] mx-auto px-3.5 sm:px-6 lg:px-8 pt-3 sm:pt-5 lg:pt-7 pb-2 flex-1 flex flex-col">
+      <main className="w-full max-w-[1160px] mx-auto px-3.5 sm:px-6 lg:px-8 pt-2.5 sm:pt-5 lg:pt-7 pb-2 flex-1 flex flex-col">
         {/* 1. TOP BAR: Back Square Button + Streak Chip */}
-        <header className="flex items-center justify-between mb-3.5 sm:mb-5">
+        <header className="flex items-center justify-between mb-3 sm:mb-5">
           <button
             type="button"
             onClick={() => navigate('/home')}
             aria-label="Back to Home"
-            className="w-[46px] h-[46px] rounded-[15px] bg-white text-[#29065E] flex items-center justify-center transition-transform duration-100 active:translate-y-[1.5px] cursor-pointer"
+            className="w-10 h-10 sm:w-11 sm:h-11 rounded-[0.875rem] bg-white text-[#29065E] flex items-center justify-center transition-transform duration-100 active:translate-y-[1.5px] cursor-pointer"
             style={{ boxShadow: '0 3.5px 0 #E2C700' }}
           >
-            <ChevronLeft size={23} strokeWidth={2.8} />
+            <ChevronLeft size={21} strokeWidth={2.8} />
           </button>
 
           <div className="flex items-center gap-2">
@@ -145,10 +145,10 @@ export function Screen6SmartPracticeHubWonderland() {
               type="button"
               onClick={() => navigate('/progress')}
               aria-label={`${data.streakDays} day streak`}
-              className="flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white text-[#260559] font-extrabold text-[15px] tabular-nums transition-transform active:translate-y-[1px] cursor-pointer"
+              className="flex items-center gap-1.5 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-full bg-white text-[#260559] font-extrabold text-[0.875rem] sm:text-[0.9375rem] tabular-nums transition-transform active:translate-y-[1px] cursor-pointer"
               style={{ boxShadow: '0 3.5px 0 #E2C700' }}
             >
-              <Flame size={17} className="text-[#FF7A00] fill-[#FF7A00] shrink-0" />
+              <Flame size={16} className="text-[#FF7A00] fill-[#FF7A00] shrink-0" />
               <span>{data.streakDays}</span>
             </button>
             <SabiMenuTriggerButton />

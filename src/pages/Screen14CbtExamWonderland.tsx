@@ -242,7 +242,7 @@ export function Screen14CbtExamWonderland() {
   // Sync native status bar to deep purple header
   useEffect(() => {
     if (typeof window !== 'undefined' && Capacitor.isNativePlatform()) {
-      StatusBar.setOverlaysWebView({ overlay: false }).catch(() => {});
+      StatusBar.setOverlaysWebView({ overlay: true }).catch(() => {});
       StatusBar.setBackgroundColor({ color: '#2A085E' }).catch(() => {});
       StatusBar.setStyle({ style: Style.Dark }).catch(() => {});
     }
@@ -341,7 +341,7 @@ export function Screen14CbtExamWonderland() {
       }}
     >
       {/* 1. FIXED DEEP PURPLE EXAM TOP BAR */}
-      <header className="sticky top-0 z-30 w-full bg-[#2A085E] text-white border-b-4 border-[#170338] pt-[env(safe-area-inset-top,0px)]">
+      <header className="sticky top-0 z-30 w-full bg-[#2A085E] text-white border-b-4 border-[#170338] pt-safe">
         <div className="w-full max-w-[1380px] mx-auto px-3 sm:px-5 lg:px-8 py-2.5 flex items-center justify-between gap-2">
           {/* Left: Title + Progress */}
           <div className="flex items-center gap-2.5 min-w-0">
@@ -516,7 +516,7 @@ export function Screen14CbtExamWonderland() {
           </div>
 
           {/* Bottom Prev / Navigator (Mobile) / Next Controls */}
-          <div className="mt-3.5 grid grid-cols-3 gap-2.5 pb-[env(safe-area-inset-bottom,0px)]">
+          <div className="mt-3.5 grid grid-cols-3 gap-2.5 pb-safe">
             <button
               type="button"
               disabled={currentIdx === 0}

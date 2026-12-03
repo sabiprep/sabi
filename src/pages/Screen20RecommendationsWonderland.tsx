@@ -71,25 +71,25 @@ export function Screen20RecommendationsWonderland() {
       streakDays={data.streakDays}
       xpBalance={data.xpBalance}
     >
-      <main className="w-full max-w-[1360px] mx-auto px-3 sm:px-5 lg:px-8 pt-3.5 sm:pt-5 pb-6">
-        <header className="flex items-center justify-between gap-3 mb-4 sm:mb-5">
-          <div className="flex items-center gap-3 min-w-0">
+      <main className="w-full max-w-[1360px] mx-auto px-3 sm:px-5 lg:px-8 pt-2.5 sm:pt-5 pb-6">
+        <header className="flex items-center justify-between gap-3 mb-3.5 sm:mb-5">
+          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
             <button
               type="button"
               onClick={() => navigate('/home')}
-              className="w-[44px] h-[44px] rounded-[14px] bg-white text-[#260559] flex items-center justify-center shrink-0 cursor-pointer"
+              className="w-10 h-10 sm:w-11 sm:h-11 rounded-[0.875rem] bg-white text-[#260559] flex items-center justify-center shrink-0 cursor-pointer"
               style={{ boxShadow: '0 3px 0 #E2C700' }}
             >
-              <ChevronLeft size={22} strokeWidth={2.7} />
+              <ChevronLeft size={21} strokeWidth={2.7} />
             </button>
             <div className="min-w-0">
               <h1
-                className="text-[26px] sm:text-[32px] font-bold text-[#260559] leading-tight truncate"
+                className="text-[1.45rem] sm:text-[2rem] font-bold text-[#260559] leading-tight truncate"
                 style={{ fontFamily: "'Fredoka', 'Plus Jakarta Sans', sans-serif" }}
               >
                 Weak Areas & Study Plan
               </h1>
-              <p className="text-[13.5px] font-semibold text-[#3C2263]">
+              <p className="text-[0.8125rem] font-semibold text-[#3C2263]">
                 Evidence-based priorities that recalculate as you practise.
               </p>
             </div>

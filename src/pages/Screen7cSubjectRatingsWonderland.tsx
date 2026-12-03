@@ -84,25 +84,25 @@ export function Screen7cSubjectRatingsWonderland() {
       streakDays={dashboard.streakDays}
       xpBalance={dashboard.xpBalance}
     >
-      <main className="w-full max-w-[1340px] mx-auto px-3 sm:px-5 lg:px-8 pt-3.5 sm:pt-5 lg:pt-7 pb-5">
+      <main className="w-full max-w-[1340px] mx-auto px-3 sm:px-5 lg:px-8 pt-2.5 sm:pt-5 lg:pt-7 pb-5">
         {/* TOP BAR */}
-        <header className="flex items-center justify-between gap-3 mb-4 sm:mb-5">
-          <div className="flex items-center gap-3 min-w-0">
+        <header className="flex items-center justify-between gap-3 mb-3.5 sm:mb-5">
+          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
             <button
               type="button"
               onClick={() => navigate('/progress')}
               aria-label="Back to Progress Hub"
-              className="w-[44px] h-[44px] rounded-[14px] bg-white text-[#29065E] flex items-center justify-center transition-transform active:translate-y-[1px] cursor-pointer shrink-0"
+              className="w-10 h-10 sm:w-11 sm:h-11 rounded-[0.875rem] bg-white text-[#29065E] flex items-center justify-center transition-transform active:translate-y-[1px] cursor-pointer shrink-0"
               style={{ boxShadow: '0 3.5px 0 #E2C700' }}
             >
-              <ChevronLeft size={22} strokeWidth={2.8} />
+              <ChevronLeft size={21} strokeWidth={2.8} />
             </button>
             <div className="min-w-0">
               <div className="text-[11px] font-extrabold uppercase tracking-[0.06em] text-[#5B21B6]">
                 PROGRESS · REAL MASTERY RATINGS
               </div>
               <h1
-                className="text-[25px] sm:text-[31px] font-bold text-[#260559] leading-tight truncate"
+                className="text-[1.45rem] sm:text-[1.9375rem] font-bold text-[#260559] leading-tight truncate"
                 style={{ fontFamily: "'Fredoka', 'Plus Jakarta Sans', sans-serif" }}
               >
                 Subject Performance

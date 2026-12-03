@@ -220,28 +220,28 @@ export function Screen10PracticeSettingsWonderland() {
       streakDays={dashboard.streakDays}
       xpBalance={dashboard.xpBalance}
     >
-      <main className="w-full max-w-[1340px] mx-auto px-3 sm:px-5 lg:px-8 pt-3 sm:pt-5 lg:pt-7">
+      <main className="w-full max-w-[1340px] mx-auto px-3 sm:px-5 lg:px-8 pt-2.5 sm:pt-5 lg:pt-7">
         {/* 1. TOP BAR: Back + Title + 3-Dash Menu */}
-        <header className="flex items-center justify-between gap-3 mb-4 sm:mb-5">
-          <div className="flex items-center gap-3 min-w-0">
+        <header className="flex items-center justify-between gap-2.5 sm:gap-3 mb-3.5 sm:mb-5">
+          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
             <button
               type="button"
               onClick={() => navigate('/home')}
               aria-label="Back to Home"
-              className="w-[44px] h-[44px] rounded-[14px] bg-white text-[#260559] flex items-center justify-center transition-transform active:translate-y-[1.5px] cursor-pointer shrink-0"
+              className="w-10 h-10 sm:w-11 sm:h-11 rounded-[0.875rem] bg-white text-[#260559] flex items-center justify-center transition-transform active:translate-y-[1.5px] cursor-pointer shrink-0"
               style={{ boxShadow: '0 3px 0 #E2C700' }}
             >
-              <ChevronLeft size={22} strokeWidth={2.8} />
+              <ChevronLeft size={21} strokeWidth={2.8} />
             </button>
 
             <div className="min-w-0">
               <h1
-                className="text-[24px] sm:text-[30px] font-bold text-[#260559] leading-tight truncate"
+                className="text-[1.4rem] sm:text-[1.875rem] font-bold text-[#260559] leading-tight truncate"
                 style={{ fontFamily: "'Fredoka', 'Plus Jakarta Sans', sans-serif" }}
               >
                 SABI AI Practice Studio
               </h1>
-              <p className="text-[13px] sm:text-[14.5px] font-semibold text-[#3C2263] leading-snug">
+              <p className="text-[0.8125rem] sm:text-[0.90625rem] font-semibold text-[#3C2263] leading-snug">
                 Tell SABI where to concentrate — hit Finish and AI structures your whole app.
               </p>
             </div>

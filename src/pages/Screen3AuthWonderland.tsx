@@ -990,17 +990,17 @@ export function Screen3AuthWonderland({ mode: initialMode = 'sign-up' }: { mode?
 
   return (
     <SabiWonderlandShell>
-      <main className="w-full flex-1 flex flex-col items-center justify-center px-3.5 sm:px-6 py-4 sm:py-7">
-        <div className="w-full max-w-[460px] sm:max-w-[500px] mx-auto flex flex-col items-center">
+      <main className="w-full flex-1 flex flex-col items-center justify-center px-3.5 sm:px-6 py-3 sm:py-7">
+        <div className="w-full max-w-[28.75rem] sm:max-w-[31.25rem] mx-auto flex flex-col items-center">
           {/* 1. Top SABI 3D Open-Book Logo + Wordmark */}
-          <div className="mb-2.5">
+          <div className="mb-2">
             <SabiPurpleBookLogo size="md" to="/welcome" />
           </div>
 
           {/* 2. Screen Headline + Subtitle with Hand-Drawn Purple Curved Underline */}
-          <div className="text-center mb-4 sm:mb-5">
+          <div className="text-center mb-3.5 sm:mb-5">
             <h1
-              className="text-[25px] sm:text-[29px] font-bold tracking-[0.02em] text-[#31006E] leading-tight uppercase"
+              className="text-[1.5rem] sm:text-[1.8125rem] font-bold tracking-[0.02em] text-[#31006E] leading-tight uppercase"
               style={{
                 fontFamily: "'Fredoka', 'Plus Jakarta Sans', sans-serif",
                 fontWeight: 700,
@@ -1013,7 +1013,7 @@ export function Screen3AuthWonderland({ mode: initialMode = 'sign-up' }: { mode?
             </h1>
 
             <div className="relative inline-block mt-1">
-              <p className="text-[13.5px] sm:text-[14.5px] font-bold text-[#22064B]">
+              <p className="text-[0.8125rem] sm:text-[0.90625rem] font-bold text-[#22064B]">
                 {currentMode === 'sign-up' &&
                   'Your journey to academic excellence starts here.'}
                 {currentMode === 'sign-in' &&
@@ -1049,11 +1049,11 @@ export function Screen3AuthWonderland({ mode: initialMode = 'sign-up' }: { mode?
             <div className="pointer-events-none absolute -top-6 right-2 w-28 h-28 rounded-full bg-[#F59E0B]/30 blur-xl z-0" />
 
             {/* Floating 3D Purple Cube (Top-Right Corner of Card) */}
-            <FloatingPurpleCube3D className="absolute -top-9 -right-3 sm:-right-5 w-[74px] h-[74px] sm:w-[84px] sm:h-[84px] z-20" />
+            <FloatingPurpleCube3D className="absolute -top-8 -right-2.5 sm:-right-5 w-[4.25rem] h-[4.25rem] sm:w-[5.25rem] sm:h-[5.25rem] z-20" />
 
             {/* Floating 3D Glossy Orange Sphere (Middle-Right Edge of Card) */}
             <div
-              className="pointer-events-none absolute top-[38%] -right-3.5 sm:-right-4 w-7 h-7 rounded-full z-20"
+              className="pointer-events-none absolute top-[38%] -right-3 sm:-right-4 w-6 h-6 sm:w-7 sm:h-7 rounded-full z-20"
               style={{
                 background:
                   'radial-gradient(circle at 35% 30%, #FFD180 0%, #FB8C00 55%, #E65100 100%)',
@@ -1071,11 +1071,11 @@ export function Screen3AuthWonderland({ mode: initialMode = 'sign-up' }: { mode?
             />
 
             {/* Floating 3D Purple Torus / Donut Ring (Bottom-Left Corner of Card) */}
-            <FloatingPurpleTorus3D className="absolute -bottom-5 -left-6 sm:-left-8 w-[76px] h-[76px] sm:w-[86px] sm:h-[86px] z-20" />
+            <FloatingPurpleTorus3D className="absolute -bottom-5 -left-5 sm:-left-8 w-[4.5rem] h-[4.5rem] sm:w-[5.375rem] sm:h-[5.375rem] z-20" />
 
             {/* Frosted Translucent Yellow-Glass Card Container */}
             <div
-              className="relative z-10 w-full rounded-[28px] px-5 sm:px-7 py-6 sm:py-7 border-[1.5px] border-white/65"
+              className="relative z-10 w-full rounded-[1.5rem] sm:rounded-[1.75rem] px-4 sm:px-7 py-5 sm:py-7 border-[1.5px] border-white/65"
               style={{
                 background:
                   'linear-gradient(155deg, rgba(255, 247, 174, 0.78) 0%, rgba(255, 240, 122, 0.68) 100%)',

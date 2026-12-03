@@ -121,17 +121,17 @@ export function Screen6bPracticeScopeSetupWonderland() {
       streakDays={data.streakDays}
       xpBalance={data.xpBalance}
     >
-      <main className="w-full max-w-[1120px] mx-auto px-3.5 sm:px-6 lg:px-8 pt-3 sm:pt-5 lg:pt-7 pb-3 flex-1 flex flex-col">
+      <main className="w-full max-w-[1120px] mx-auto px-3.5 sm:px-6 lg:px-8 pt-2.5 sm:pt-5 lg:pt-7 pb-3 flex-1 flex flex-col">
         {/* 1. TOP BAR: Back + Streak + 3-Dash Menu */}
-        <header className="flex items-center justify-between gap-3 mb-4 sm:mb-5">
+        <header className="flex items-center justify-between gap-2.5 sm:gap-3 mb-3 sm:mb-5">
           <button
             type="button"
             onClick={() => navigate(`/practice?pace=${pace}`)}
             aria-label="Back to Practice Hub"
-            className="w-[46px] h-[46px] rounded-[15px] bg-white text-[#29065E] flex items-center justify-center transition-transform duration-100 active:translate-y-[1.5px] cursor-pointer shrink-0"
+            className="w-10 h-10 sm:w-11 sm:h-11 rounded-[0.875rem] bg-white text-[#29065E] flex items-center justify-center transition-transform duration-100 active:translate-y-[1.5px] cursor-pointer shrink-0"
             style={{ boxShadow: '0 3.5px 0 #E2C700' }}
           >
-            <ChevronLeft size={23} strokeWidth={2.8} />
+            <ChevronLeft size={21} strokeWidth={2.8} />
           </button>
 
           {/* Compact Pace Switcher Pill */}

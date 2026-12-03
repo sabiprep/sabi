@@ -66,10 +66,10 @@ export function SabiMenuTriggerButton({ className = '' }: { className?: string }
         openMenu();
       }}
       aria-label="Open SABI menu"
-      className={`w-[42px] h-[42px] sm:w-[44px] sm:h-[44px] rounded-[14px] bg-white text-[#260559] flex items-center justify-center transition-transform duration-100 active:translate-y-[1.5px] cursor-pointer shrink-0 ${className}`}
+      className={`w-10 h-10 sm:w-11 sm:h-11 rounded-[0.875rem] bg-white text-[#260559] flex items-center justify-center transition-transform duration-100 active:translate-y-[1.5px] cursor-pointer shrink-0 ${className}`}
       style={{ boxShadow: '0 3px 0 #E2C700' }}
     >
-      <Menu size={21} strokeWidth={2.7} />
+      <Menu size={20} strokeWidth={2.7} />
     </button>
   );
 }
@@ -198,10 +198,10 @@ export function SabiAppChrome({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [drawerOpen]);
 
-  // Keep Android native StatusBar matched to SABI Yellow
+  // Keep Android native StatusBar aligned with SystemBars CSS inset handling
   useEffect(() => {
     if (typeof window !== 'undefined' && Capacitor.isNativePlatform()) {
-      StatusBar.setOverlaysWebView({ overlay: false }).catch(() => {});
+      StatusBar.setOverlaysWebView({ overlay: true }).catch(() => {});
       StatusBar.setBackgroundColor({ color: '#FFE824' }).catch(() => {});
       StatusBar.setStyle({ style: Style.Light }).catch(() => {});
     }
@@ -231,7 +231,7 @@ export function SabiAppChrome({
       }}
     >
       <div
-        className="relative min-h-[100dvh] w-full overflow-x-hidden bg-[#FFE824] text-[#260559] flex flex-col lg:flex-row select-none pt-[env(safe-area-inset-top,0px)]"
+        className="relative min-h-[100dvh] w-full overflow-x-hidden bg-[#FFE824] text-[#260559] flex flex-col lg:flex-row select-none pt-safe"
         style={{
           fontFamily: "'Plus Jakarta Sans', sans-serif",
           background: 'linear-gradient(180deg, #FFEC2E 0%, #FFE61E 60%, #FFE014 100%)',
@@ -393,8 +393,8 @@ export function SabiAppChrome({
             fullViewport
               ? 'h-[100dvh] max-h-[100dvh] overflow-hidden pb-0'
               : hideMobileBottomNav
-              ? 'pb-[max(env(safe-area-inset-bottom,0px),12px)] lg:pb-8'
-              : 'pb-[calc(76px+env(safe-area-inset-bottom,0px))] lg:pb-8'
+              ? 'pb-safe-footer lg:pb-8'
+              : 'pb-safe-main-with-nav'
           }`}
         >
           {children}
@@ -406,7 +406,7 @@ export function SabiAppChrome({
         {!hideMobileBottomNav && (
           <nav
             aria-label="Mobile navigation"
-            className="lg:hidden fixed bottom-0 left-0 right-0 z-40 px-2 sm:px-4 pt-1 pb-[max(env(safe-area-inset-bottom,0px),8px)] pointer-events-none"
+            className="lg:hidden fixed bottom-0 left-0 right-0 z-40 px-2 sm:px-4 pt-1 pb-safe-bottom-nav pointer-events-none"
           >
             <div
               className="pointer-events-auto w-full md:max-w-[640px] mx-auto rounded-[22px] bg-[#2A085E] px-1.5 py-1.5 grid grid-cols-5 items-center"
@@ -460,7 +460,7 @@ export function SabiAppChrome({
             onClick={() => setDrawerOpen(false)}
           >
             <div
-              className="relative w-full max-w-[360px] sm:max-w-[390px] h-full bg-[#FFE824] text-[#260559] flex flex-col justify-between shadow-[-12px_0_36px_rgba(23,3,56,0.38)] overflow-y-auto pt-[max(env(safe-area-inset-top,0px),14px)] pb-[max(env(safe-area-inset-bottom,0px),18px)] px-4"
+              className="relative w-full max-w-[360px] sm:max-w-[390px] h-full bg-[#FFE824] text-[#260559] flex flex-col justify-between shadow-[-12px_0_36px_rgba(23,3,56,0.38)] overflow-y-auto pt-safe-header pb-safe-footer px-4"
               style={{
                 background: 'linear-gradient(180deg, #FFEC2E 0%, #FFE61E 60%, #FFE014 100%)',
               }}

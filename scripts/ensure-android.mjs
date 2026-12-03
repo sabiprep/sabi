@@ -119,6 +119,7 @@ function ensureAndroidPlatform() {
         <item name="colorPrimary">@color/colorPrimary</item>
         <item name="colorPrimaryDark">@color/colorPrimaryDark</item>
         <item name="colorAccent">@color/colorAccent</item>
+        <item name="android:windowBackground">#FFE51E</item>
         <item name="android:statusBarColor">#FFE51E</item>
         <item name="android:windowLightStatusBar">true</item>
         <item name="android:navigationBarColor">#2A085E</item>
@@ -128,15 +129,15 @@ function ensureAndroidPlatform() {
         <item name="windowActionBar">false</item>
         <item name="windowNoTitle">true</item>
         <item name="android:background">@null</item>
+        <item name="android:windowBackground">#FFE51E</item>
         <item name="android:statusBarColor">#FFE51E</item>
         <item name="android:windowLightStatusBar">true</item>
         <item name="android:navigationBarColor">#2A085E</item>
-        <item name="android:fitsSystemWindows">true</item>
-        <item name="android:windowOptOutEdgeToEdgeEnforcement">true</item>
     </style>
 
     <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
         <item name="android:background">@drawable/splash</item>
+        <item name="android:windowBackground">#FFE51E</item>
         <item name="android:statusBarColor">#FFE51E</item>
         <item name="android:windowLightStatusBar">true</item>
         <item name="android:navigationBarColor">#2A085E</item>

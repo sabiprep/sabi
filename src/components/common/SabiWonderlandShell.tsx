@@ -88,7 +88,7 @@ export function SabiGraduationBooksIllustration({ className = '' }: { className?
       <img
         src="/assets/aistudio/sabi-academic-hero_0dfb21da.png"
         alt="SABI 3D Graduation Cap and Books"
-        className="w-full max-w-[305px] sm:max-w-[345px] lg:max-w-[365px] h-auto object-contain drop-shadow-[0_14px_24px_rgba(180,115,0,0.24)] pointer-events-none select-none"
+        className="w-full max-w-[16.5rem] sm:max-w-[21.5rem] lg:max-w-[22.8rem] h-auto object-contain drop-shadow-[0_14px_24px_rgba(180,115,0,0.24)] pointer-events-none select-none"
         draggable={false}
       />
     </div>
@@ -104,7 +104,7 @@ export function SabiOnboardingMascot({ className = '' }: { className?: string })
     <div className={`relative shrink-0 select-none ${className}`}>
       <svg
         viewBox="0 0 84 82"
-        className="w-[62px] h-[62px] sm:w-[68px] sm:h-[68px] overflow-visible"
+        className="w-13 h-13 sm:w-[4.25rem] sm:h-[4.25rem] overflow-visible"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
       >
@@ -262,7 +262,7 @@ export function SabiWonderlandShell({
   // Sync native Android status bar to #FFE51E yellow with dark icons while on Wonderland screens
   useEffect(() => {
     if (typeof window !== 'undefined' && Capacitor.isNativePlatform()) {
-      StatusBar.setOverlaysWebView({ overlay: false }).catch(() => {});
+      StatusBar.setOverlaysWebView({ overlay: true }).catch(() => {});
       StatusBar.setBackgroundColor({ color: '#FFE51E' }).catch(() => {});
       StatusBar.setStyle({ style: Style.Light }).catch(() => {});
     }
@@ -270,7 +270,7 @@ export function SabiWonderlandShell({
 
   return (
     <div
-      className={`relative min-h-[100dvh] w-full overflow-x-hidden bg-[#FFE51E] text-[#2B055C] flex flex-col justify-between select-none pt-[env(safe-area-inset-top,0px)] pb-[env(safe-area-inset-bottom,0px)] ${className}`}
+      className={`relative min-h-[100dvh] w-full overflow-x-hidden bg-[#FFE51E] text-[#2B055C] flex flex-col justify-between select-none pt-safe pb-safe ${className}`}
       style={{
         fontFamily: "'Plus Jakarta Sans', sans-serif",
         background: 'linear-gradient(180deg, #FFEA24 0%, #FFE51E 55%, #FFDD12 100%)',

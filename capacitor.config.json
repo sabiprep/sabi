@@ -25,12 +25,16 @@
     "StatusBar": {
       "style": "LIGHT",
       "backgroundColor": "#FFE51E",
-      "overlaysWebView": false
+      "overlaysWebView": true
+    },
+    "SystemBars": {
+      "insetsHandling": "css",
+      "initialViewportFitValueHint": "cover",
+      "style": "LIGHT"
     },
     "Keyboard": {
       "resize": "body",
-      "style": "LIGHT",
-      "resizeOnFullScreen": true
+      "style": "LIGHT"
     }
   }
 }

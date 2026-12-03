@@ -30,7 +30,7 @@ export function Screen9SmartPracticeResultsWonderland() {
 
   useEffect(() => {
     if (typeof window !== 'undefined' && Capacitor.isNativePlatform()) {
-      StatusBar.setOverlaysWebView({ overlay: false }).catch(() => {});
+      StatusBar.setOverlaysWebView({ overlay: true }).catch(() => {});
       StatusBar.setBackgroundColor({ color: '#FFE824' }).catch(() => {});
       StatusBar.setStyle({ style: Style.Light }).catch(() => {});
     }
@@ -51,7 +51,7 @@ export function Screen9SmartPracticeResultsWonderland() {
 
   return (
     <div
-      className="relative min-h-[100dvh] w-full overflow-x-hidden bg-[#F5F2FF] text-[#260559] flex flex-col select-none pt-[env(safe-area-inset-top,0px)] pb-[max(env(safe-area-inset-bottom,0px),20px)]"
+      className="relative min-h-[100dvh] w-full overflow-x-hidden bg-[#F5F2FF] text-[#260559] flex flex-col select-none pt-safe pb-safe-footer"
       style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
     >
       {/* Top Curved SABI Yellow Hero Backdrop (Matches Screen 06 two-tone split) */}
@@ -63,17 +63,17 @@ export function Screen9SmartPracticeResultsWonderland() {
         aria-hidden="true"
       />
 
-      <main className="relative z-10 w-full max-w-[1140px] mx-auto px-3.5 sm:px-6 lg:px-8 pt-3.5 sm:pt-6 flex-1 flex flex-col">
+      <main className="relative z-10 w-full max-w-[1140px] mx-auto px-3.5 sm:px-6 lg:px-8 pt-2.5 sm:pt-5 flex-1 flex flex-col">
         {/* 1. TOP BAR: Close X + Mode Dark Purple Pill */}
-        <header className="flex items-center gap-3 mb-4 sm:mb-5">
+        <header className="flex items-center gap-2.5 sm:gap-3 mb-3.5 sm:mb-5">
           <button
             type="button"
             onClick={() => navigate('/home')}
             aria-label="Back to Home"
-            className="w-[46px] h-[46px] rounded-[15px] bg-white text-[#260559] flex items-center justify-center transition-transform active:translate-y-[1.5px] cursor-pointer shrink-0"
+            className="w-10 h-10 sm:w-11 sm:h-11 rounded-[0.875rem] bg-white text-[#260559] flex items-center justify-center transition-transform active:translate-y-[1.5px] cursor-pointer shrink-0"
             style={{ boxShadow: '0 3.5px 0 #E2C700' }}
           >
-            <X size={21} strokeWidth={2.7} />
+            <X size={20} strokeWidth={2.7} />
           </button>
 
           <div className="px-4 py-2 rounded-full bg-[#2A085E] text-[#FFE51E] font-extrabold text-[14px] sm:text-[15px] whitespace-nowrap">

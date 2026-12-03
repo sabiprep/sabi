@@ -92,17 +92,17 @@ export function Screen13CbtHubWonderland() {
       streakDays={data.streakDays}
       xpBalance={data.xpBalance}
     >
-      <main className="w-full max-w-[1360px] mx-auto px-3 sm:px-5 lg:px-8 pt-3.5 sm:pt-5 lg:pt-7 pb-4">
+      <main className="w-full max-w-[1360px] mx-auto px-3 sm:px-5 lg:px-8 pt-2.5 sm:pt-5 lg:pt-7 pb-4">
         {/* 1. HEADER */}
-        <header className="flex items-center justify-between gap-3 mb-4 sm:mb-5">
+        <header className="flex items-center justify-between gap-3 mb-3.5 sm:mb-5">
           <div className="min-w-0">
             <h1
-              className="text-[28px] sm:text-[34px] font-bold text-[#260559] leading-tight truncate"
+              className="text-[1.55rem] sm:text-[2.125rem] font-bold text-[#260559] leading-tight truncate"
               style={{ fontFamily: "'Fredoka', 'Plus Jakarta Sans', sans-serif" }}
             >
               CBT Simulator
             </h1>
-            <p className="text-[13.5px] sm:text-[15px] font-semibold text-[#3C2263] leading-snug">
+            <p className="text-[0.8125rem] sm:text-[0.9375rem] font-semibold text-[#3C2263] leading-snug">
               Real JAMB UTME exam hall conditions. Strict timer, zero hints.
             </p>
           </div>

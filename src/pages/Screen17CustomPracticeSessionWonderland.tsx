@@ -301,13 +301,13 @@ export function Screen17CustomPracticeSessionWonderland() {
 
     return (
       <div
-        className="min-h-[100dvh] w-full bg-[#FFE824] text-[#260559] pt-[env(safe-area-inset-top,0px)] pb-[max(env(safe-area-inset-bottom,0px),24px)]"
+        className="min-h-[100dvh] w-full bg-[#FFE824] text-[#260559] pt-safe pb-safe-footer"
         style={{
           fontFamily: "'Plus Jakarta Sans', sans-serif",
           background: 'linear-gradient(180deg, #FFEC2E 0%, #FFE61E 60%, #FFE014 100%)',
         }}
       >
-        <main className="w-full max-w-[920px] mx-auto px-3.5 sm:px-6 pt-5 space-y-4">
+        <main className="w-full max-w-[920px] mx-auto px-3.5 sm:px-6 pt-3 sm:pt-5 space-y-4">
           <section
             className="rounded-[26px] bg-[#2A085E] p-5 sm:p-7 text-white text-center"
             style={{ boxShadow: '0 6px 0 #170338' }}
@@ -506,20 +506,20 @@ export function Screen17CustomPracticeSessionWonderland() {
 
   return (
     <div
-      className="min-h-[100dvh] w-full flex flex-col bg-[#FFE824] text-[#260559] pt-[env(safe-area-inset-top,0px)] pb-[max(env(safe-area-inset-bottom,0px),14px)]"
+      className="min-h-[100dvh] w-full flex flex-col bg-[#FFE824] text-[#260559] pt-safe pb-safe-footer"
       style={{
         fontFamily: "'Plus Jakarta Sans', sans-serif",
         background: 'linear-gradient(180deg, #FFEC2E 0%, #FFE61E 60%, #FFE014 100%)',
       }}
     >
-      <main className="flex-1 w-full max-w-[880px] mx-auto px-3.5 sm:px-6 pt-3.5 sm:pt-5 flex flex-col">
+      <main className="flex-1 w-full max-w-[880px] mx-auto px-3.5 sm:px-6 pt-2.5 sm:pt-5 flex flex-col">
         {/* Top Bar */}
-        <header className="flex items-center justify-between gap-2.5 mb-3.5">
+        <header className="flex items-center justify-between gap-2.5 mb-3">
           <button
             type="button"
             onClick={() => navigate('/practice/custom')}
             aria-label="Exit custom practice"
-            className="w-[42px] h-[42px] rounded-[14px] bg-white text-[#260559] flex items-center justify-center cursor-pointer shrink-0"
+            className="w-10 h-10 sm:w-11 sm:h-11 rounded-[0.875rem] bg-white text-[#260559] flex items-center justify-center cursor-pointer shrink-0"
             style={{ boxShadow: '0 3px 0 #E2C700' }}
           >
             <X size={20} strokeWidth={2.7} />

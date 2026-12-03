@@ -261,7 +261,7 @@ export function Screen24SharedQuestionWonderland() {
 
   return (
     <div
-      className="relative min-h-[100dvh] w-full overflow-x-hidden bg-[#1E0342] text-white flex flex-col select-none pt-[env(safe-area-inset-top,0px)]"
+      className="relative min-h-[100dvh] w-full overflow-x-hidden bg-[#1E0342] text-white flex flex-col select-none pt-safe"
       style={{
         fontFamily: "'Plus Jakarta Sans', sans-serif",
         background: 'linear-gradient(180deg, #21044A 0%, #1C033E 55%, #160233 100%)',
@@ -405,7 +405,7 @@ export function Screen24SharedQuestionWonderland() {
       {/* ================================================================= */}
       {isAnswered && verdict && (
         <section
-          className={`relative z-20 w-full mt-2 rounded-t-[28px] px-4 sm:px-6 pt-5 pb-[max(env(safe-area-inset-bottom,0px),22px)] text-[#1D0547] shadow-[0_-12px_36px_rgba(12,2,28,0.5)] ${
+          className={`relative z-20 w-full mt-2 rounded-t-[28px] px-4 sm:px-6 pt-5 pb-safe-footer text-[#1D0547] shadow-[0_-12px_36px_rgba(12,2,28,0.5)] ${
             isCorrect ? 'bg-[#B7F7D4]' : 'bg-[#FFD9DC]'
           }`}
         >

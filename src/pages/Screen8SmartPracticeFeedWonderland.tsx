@@ -225,7 +225,7 @@ export function Screen8SmartPracticeFeedWonderland() {
   // Sync native Android StatusBar color: Midnight Purple on feed, SABI Yellow on Checkpoint
   useEffect(() => {
     if (typeof window !== 'undefined' && Capacitor.isNativePlatform()) {
-      StatusBar.setOverlaysWebView({ overlay: false }).catch(() => {});
+      StatusBar.setOverlaysWebView({ overlay: true }).catch(() => {});
       if (showCheckpoint) {
         StatusBar.setBackgroundColor({ color: '#FFE824' }).catch(() => {});
         StatusBar.setStyle({ style: Style.Light }).catch(() => {});
@@ -604,7 +604,7 @@ export function Screen8SmartPracticeFeedWonderland() {
 
     return (
       <div
-        className="relative min-h-[100dvh] w-full overflow-x-hidden bg-[#FFE824] text-[#260559] flex flex-col select-none pt-[env(safe-area-inset-top,0px)] pb-[env(safe-area-inset-bottom,0px)]"
+        className="relative min-h-[100dvh] w-full overflow-x-hidden bg-[#FFE824] text-[#260559] flex flex-col select-none pt-safe pb-safe"
         style={{
           fontFamily: "'Plus Jakarta Sans', sans-serif",
           background: 'linear-gradient(180deg, #FFEC2E 0%, #FFE61E 60%, #FFE014 100%)',
@@ -626,7 +626,7 @@ export function Screen8SmartPracticeFeedWonderland() {
           />
         </div>
 
-        <main className="relative z-10 flex-1 w-full max-w-[680px] mx-auto px-4 sm:px-6 pt-10 sm:pt-14 pb-5 sm:pb-8 flex flex-col justify-between">
+        <main className="relative z-10 flex-1 w-full max-w-[680px] mx-auto px-4 sm:px-6 pt-6 sm:pt-12 pb-5 sm:pb-8 flex flex-col justify-between">
           {/* Center Hero + Stats */}
           <div className="flex flex-col items-center text-center my-auto py-4">
             {/* Tilted 3D Purple Lightning Badge + Geometric Accent Ring */}
@@ -755,7 +755,7 @@ export function Screen8SmartPracticeFeedWonderland() {
   // =========================================================================
   return (
     <div
-      className="relative min-h-[100dvh] w-full overflow-x-hidden bg-[#1E0342] text-white flex flex-col select-none pt-[env(safe-area-inset-top,0px)]"
+      className="relative min-h-[100dvh] w-full overflow-x-hidden bg-[#1E0342] text-white flex flex-col select-none pt-safe"
       style={{
         fontFamily: "'Plus Jakarta Sans', sans-serif",
         background: 'linear-gradient(180deg, #21044A 0%, #1C033E 55%, #160233 100%)',
@@ -776,9 +776,9 @@ export function Screen8SmartPracticeFeedWonderland() {
       </div>
 
       {/* Main Content Area — Full-width on Mobile, Centered Generous Arena on Desktop */}
-      <div className="relative z-10 flex-1 w-full max-w-[900px] mx-auto px-3.5 sm:px-6 lg:px-8 pt-3.5 sm:pt-5 flex flex-col">
+      <div className="relative z-10 flex-1 w-full max-w-[900px] mx-auto px-3.5 sm:px-6 lg:px-8 pt-2.5 sm:pt-5 flex flex-col">
         {/* 1. TOP BAR: Close X | Mode Pill | Yellow XP Pill */}
-        <header className="flex items-center justify-between gap-2 mb-3.5 sm:mb-4">
+        <header className="flex items-center justify-between gap-2 mb-3 sm:mb-4">
           <button
             type="button"
             onClick={() => {
@@ -795,9 +795,9 @@ export function Screen8SmartPracticeFeedWonderland() {
               }
             }}
             aria-label="Exit practice session"
-            className="w-[44px] h-[44px] rounded-[15px] bg-[#320D68] hover:bg-[#3F1380] text-white flex items-center justify-center transition-transform active:scale-95 cursor-pointer shrink-0"
+            className="w-10 h-10 sm:w-11 sm:h-11 rounded-[0.875rem] bg-[#320D68] hover:bg-[#3F1380] text-white flex items-center justify-center transition-transform active:scale-95 cursor-pointer shrink-0"
           >
-            <X size={21} strokeWidth={2.6} />
+            <X size={20} strokeWidth={2.6} />
           </button>
 
           {/* Center Mode Pill */}
@@ -1105,7 +1105,7 @@ export function Screen8SmartPracticeFeedWonderland() {
 
           {/* 5. PRE-ANSWER SOCRATIC HINT + BOTTOM PROMPT */}
           {!isAnswered && (
-            <div className="mt-4 space-y-3 pb-[max(env(safe-area-inset-bottom,0px),18px)]">
+            <div className="mt-4 space-y-3 pb-safe-footer">
               <div className="flex items-center justify-center">
                 {!activeHint && (
                   <button
@@ -1165,7 +1165,7 @@ export function Screen8SmartPracticeFeedWonderland() {
       {/* =================================================================== */}
       {isAnswered && (
         <div
-          className={`relative z-20 w-full mt-4 rounded-t-[28px] px-4 sm:px-6 pt-5 pb-[max(env(safe-area-inset-bottom,0px),16px)] text-[#1D0547] shadow-[0_-10px_30px_rgba(12,2,28,0.45)] ${
+          className={`relative z-20 w-full mt-4 rounded-t-[28px] px-4 sm:px-6 pt-5 pb-safe-footer text-[#1D0547] shadow-[0_-10px_30px_rgba(12,2,28,0.45)] ${
             isCorrect ? 'bg-[#B7F7D4]' : 'bg-[#FFD9DC]'
           }`}
         >
