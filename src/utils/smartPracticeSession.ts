@@ -689,7 +689,7 @@ export function loadLastSmartPracticeResult(firstName: string): SmartPracticeSes
     subjectsCount: 0,
     topics: [],
     coachMessage:
-      'Complete your first Blitz or Smart Practice session to see your real topic-by-topic breakdown and SABI Coach recommendations here.',
+      'Complete your first Smart Practice session to see your real topic-by-topic breakdown and SABI Coach recommendations here.',
     nextBestStep: {
       subjectCanonical: plan.subjectCanonical,
       subjectLabel: plan.subjectLabel,

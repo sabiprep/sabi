@@ -1,7 +1,7 @@
 import { getShortSubjectLabel } from '../data/curatedStarterQuestions';
 import { requestStudyPlanCoach, type MasterySnapshotInput } from './sabiAiTutorClient';
 import { getRealUserProgress } from './userProgressStore';
-import { classifyMasteryStage } from './adaptiveTwinEngine';
+import { classifyMasteryStage, computeBayesianSubjectMastery } from './adaptiveTwinEngine';
 
 export type ConcentrationLevel = 'light' | 'balanced' | 'deep' | 'sprint';
 export type ConcentrationMode = 'guided_first' | 'blitz_heavy' | 'balanced_mix' | 'cbt_readiness';
@@ -284,9 +284,9 @@ export async function submitPracticeConfigToSabiAi(params: {
   const recommendedMinutes = Math.max(6, Math.min(18, Math.round(config.dailyMinutes * 0.35)));
 
   const modePhrase: Record<ConcentrationMode, string> = {
-    guided_first: 'step-by-step Smart Practice sessions before speeding up in Blitz',
-    blitz_heavy: 'high-volume Blitz rapid reinforcement with micro-explanations',
-    balanced_mix: 'Smart Practice mastery drills paired with Blitz retention sweeps',
+    guided_first: 'step-by-step Smart Practice sessions with full worked explanations',
+    blitz_heavy: 'high-frequency adaptive Smart Practice sprints with concise takeaways',
+    balanced_mix: 'Smart Practice mastery drills paired with targeted topic sweeps',
     cbt_readiness: 'exam-paced accuracy sets leading into timed CBT mocks',
   };
 
@@ -321,7 +321,7 @@ export async function submitPracticeConfigToSabiAi(params: {
       const correct = stats?.correct ?? 0;
       const stage = classifyMasteryStage(attempted);
       const accuracyPercent =
-        attempted > 0 ? Math.round((correct / attempted) * 100) : null;
+        attempted > 0 ? computeBayesianSubjectMastery(correct, attempted).smoothedPercent : null;
       return {
         subject: subj,
         status: stage,

@@ -164,7 +164,7 @@ export function Screen6SmartPracticeHubWonderland() {
             Practice Hub
           </h1>
           <p className="mt-1.5 text-[15px] sm:text-[16.5px] font-semibold text-[#2E1359] leading-[1.4]">
-            Choose Smart Practice for deep adaptive sets or Blitz for rapid-fire drills.
+            Adaptive JAMB sets tailored to your mastery — Blitz rapid mode is coming soon.
           </p>
         </section>
 

@@ -69,6 +69,7 @@ function SubjectMasteryRing({
   percent,
   masteryStage,
   attempts,
+  calibrationTarget = 15,
   ringColor,
   textColor,
 }: {
@@ -76,6 +77,7 @@ function SubjectMasteryRing({
   percent: number;
   masteryStage: 'unassessed' | 'calibrating' | 'assessed';
   attempts: number;
+  calibrationTarget?: number;
   ringColor: string;
   textColor: string;
 }) {
@@ -130,10 +132,10 @@ function SubjectMasteryRing({
             className="text-[13.5px] sm:text-[14.5px] font-extrabold tabular-nums"
             style={{ color: textColor }}
           >
-            {clamped}%
+            ~{clamped}%
           </span>
           <span className="text-[10px] font-bold text-[#7E6B9E] tabular-nums">
-            Calib. {attempts}/5
+            Calib. {attempts}/{calibrationTarget}
           </span>
         </div>
       ) : (
@@ -330,6 +332,7 @@ export function Screen5HomeWonderland() {
                       percent={subj.percent}
                       masteryStage={subj.masteryStage}
                       attempts={subj.attempts}
+                      calibrationTarget={subj.calibrationTarget}
                       ringColor={subj.ringColor}
                       textColor={subj.textColor}
                     />

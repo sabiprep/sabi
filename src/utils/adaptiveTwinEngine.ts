@@ -8,10 +8,23 @@ export type AdaptiveDifficulty = 'easy' | 'medium' | 'hard';
 export type MasteryStage = 'unassessed' | 'calibrating' | 'assessed';
 export type AdaptivePoolMode = 'adaptive_twins' | 'original_past_years';
 
-export const CALIBRATION_MIN_SOLVED = 5;
+export const CALIBRATION_MIN_SOLVED = 15;
+export const ADAPTIVE_TIER_MIN_SAMPLE = 5;
+export const BAYESIAN_PRIOR_CORRECT = 5;
+export const BAYESIAN_PRIOR_ATTEMPTS = 10;
 export const SEEN_QUESTIONS_STORAGE_KEY = 'sabi_seen_questions_v1';
 const MAX_SEEN_IDS = 2500;
 const MAX_SEEN_HASHES = 2500;
+
+export interface BayesianMasteryEstimate {
+  smoothedPercent: number;
+  rawAccuracy: number | null;
+  lowerBound: number;
+  upperBound: number;
+  masteryStage: MasteryStage;
+  isCalibrating: boolean;
+  calibrationTarget: number;
+}
 
 export interface TwinTierMeta {
   tier: AdaptiveTwinTier;
@@ -104,7 +117,7 @@ export function stepDownTwinTier(tier: AdaptiveTwinTier): AdaptiveTwinTier {
 
 /**
  * Classifies a student's mastery honesty stage so SABI never shows misleading
- * fake 0% or overconfident 100% scores from 1 question.
+ * fake 0% or overconfident 100% scores from small question samples.
  */
 export function classifyMasteryStage(
   solved: number,
@@ -118,6 +131,69 @@ export function classifyMasteryStage(
     return 'calibrating';
   }
   return 'assessed';
+}
+
+/**
+ * Computes Bayesian-smoothed subject mastery matching backend `/api/learning/score-prediction`
+ * (`(correct + 5) / (solved + 10)`) plus confidence bounds so tiny samples (1–14 Qs) never
+ * spike to misleading 0% or 100% claims.
+ */
+export function computeBayesianSubjectMastery(
+  correct: number,
+  solved: number,
+  diagnosticBaselinePercent?: number | null
+): BayesianMasteryEstimate {
+  const safeSolved = Math.max(0, Math.floor(solved || 0));
+  const safeCorrect = Math.max(0, Math.min(safeSolved, Math.floor(correct || 0)));
+  const hasDiagnostic =
+    typeof diagnosticBaselinePercent === 'number' && Number.isFinite(diagnosticBaselinePercent);
+  const masteryStage = classifyMasteryStage(safeSolved, hasDiagnostic);
+
+  if (safeSolved === 0) {
+    if (hasDiagnostic) {
+      const baseline = Math.max(0, Math.min(100, Math.round(diagnosticBaselinePercent!)));
+      return {
+        smoothedPercent: baseline,
+        rawAccuracy: baseline,
+        lowerBound: Math.max(0, baseline - 12),
+        upperBound: Math.min(100, baseline + 12),
+        masteryStage,
+        isCalibrating: false,
+        calibrationTarget: CALIBRATION_MIN_SOLVED,
+      };
+    }
+    return {
+      smoothedPercent: 0,
+      rawAccuracy: null,
+      lowerBound: 0,
+      upperBound: 0,
+      masteryStage: 'unassessed',
+      isCalibrating: false,
+      calibrationTarget: CALIBRATION_MIN_SOLVED,
+    };
+  }
+
+  const rawAccuracy = Math.round((safeCorrect / safeSolved) * 100);
+  const smoothedPercent = Math.max(
+    0,
+    Math.min(
+      100,
+      Math.round(
+        ((safeCorrect + BAYESIAN_PRIOR_CORRECT) / (safeSolved + BAYESIAN_PRIOR_ATTEMPTS)) * 100
+      )
+    )
+  );
+  const spread = Math.max(4, Math.min(25, Math.round(35 / Math.sqrt(safeSolved + 2))));
+
+  return {
+    smoothedPercent,
+    rawAccuracy,
+    lowerBound: Math.max(0, smoothedPercent - spread),
+    upperBound: Math.min(100, smoothedPercent + spread),
+    masteryStage,
+    isCalibrating: masteryStage === 'calibrating',
+    calibrationTarget: CALIBRATION_MIN_SOLVED,
+  };
 }
 
 function readSeenPayload(): StoredSeenQuestionsPayload {
@@ -244,7 +320,7 @@ export function resolveAdaptiveTargetTier(params: {
   } else if (baselineAccuracy < 50) {
     baselineTier = 'twin1';
     reason = `Rebuilding ${params.subjectCanonical} foundation (${baselineAccuracy}% real accuracy)`;
-  } else if (baselineAccuracy >= 80 && sampleSize >= CALIBRATION_MIN_SOLVED) {
+  } else if (baselineAccuracy >= 80 && sampleSize >= ADAPTIVE_TIER_MIN_SAMPLE) {
     baselineTier = 'twin3';
     reason = `Pushing to distinction level (${baselineAccuracy}% real accuracy)`;
   } else {

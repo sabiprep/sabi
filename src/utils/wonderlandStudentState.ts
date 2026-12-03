@@ -11,7 +11,8 @@ import {
   loadDiagnosticBaseline,
 } from './dailyFailurePlan';
 import {
-  classifyMasteryStage,
+  CALIBRATION_MIN_SOLVED,
+  computeBayesianSubjectMastery,
   type MasteryStage,
 } from './adaptiveTwinEngine';
 
@@ -20,6 +21,10 @@ export interface SubjectMasteryItem {
   shortCode: string;
   displayLabel: string;
   percent: number;
+  rawAccuracy?: number | null;
+  rangeLow?: number;
+  rangeHigh?: number;
+  calibrationTarget?: number;
   attempts: number;
   correct: number;
   hasRealData: boolean;
@@ -266,27 +271,22 @@ export function getWonderlandDashboardState(): WonderlandDashboardState {
     const solved = stat?.solved || 0;
     const correct = stat?.correct || 0;
 
-    let percent = 0;
-    let hasRealData = false;
-    if (solved > 0) {
-      percent = Math.min(100, Math.round((correct / solved) * 100));
-      hasRealData = true;
-    } else if (typeof diagPct === 'number') {
-      percent = Math.min(100, Math.round(diagPct));
-      hasRealData = true;
-    }
-
-    const masteryStage = classifyMasteryStage(solved, typeof diagPct === 'number');
+    const bayesian = computeBayesianSubjectMastery(correct, solved, diagPct);
+    const hasRealData = solved > 0 || typeof diagPct === 'number';
 
     return {
       canonicalName,
       shortCode: meta.code,
       displayLabel: meta.shortName,
-      percent,
+      percent: bayesian.smoothedPercent,
+      rawAccuracy: bayesian.rawAccuracy,
+      rangeLow: bayesian.lowerBound,
+      rangeHigh: bayesian.upperBound,
+      calibrationTarget: CALIBRATION_MIN_SOLVED,
       attempts: solved,
       correct,
       hasRealData,
-      masteryStage,
+      masteryStage: bayesian.masteryStage,
       ringColor: palette.ringColor,
       textColor: palette.textColor,
     };
@@ -358,54 +358,20 @@ export function getWonderlandDashboardState(): WonderlandDashboardState {
     gold: { name: 'Gold League', meta: 'Top tier · defend your spot to stay in Gold' },
   };
 
-  const tierSeeds: Record<Exclude<LeagueTierId, 'unranked'>, Omit<LeagueRow, 'rank'>[]> = {
-    blue: [
-      { name: 'Bola', initial: 'B', avatarBg: '#2563EB', xp: 360 },
-      { name: 'Ibrahim', initial: 'I', avatarBg: '#05A85C', xp: 295 },
-      { name: 'Chisom', initial: 'C', avatarBg: '#FF7A00', xp: 220 },
-      { name: 'Tope', initial: 'T', avatarBg: '#0D9488', xp: 145 },
-      { name: 'Hauwa', initial: 'H', avatarBg: '#E11D48', xp: 80 },
-    ],
-    silver: [
-      { name: 'Emeka', initial: 'E', avatarBg: '#2563EB', xp: 1080 },
-      { name: 'Fatima', initial: 'F', avatarBg: '#FF7A00', xp: 940 },
-      { name: 'Kemi', initial: 'K', avatarBg: '#05A85C', xp: 790 },
-      { name: 'Sadiq', initial: 'S', avatarBg: '#0D9488', xp: 610 },
-      { name: 'Zainab', initial: 'Z', avatarBg: '#E11D48', xp: 495 },
-    ],
-    gold: [
-      { name: 'Chidi', initial: 'C', avatarBg: '#05A85C', xp: 1840 },
-      { name: 'Amina', initial: 'A', avatarBg: '#FF7A00', xp: 1620 },
-      { name: 'Damilola', initial: 'D', avatarBg: '#2563EB', xp: 1470 },
-      { name: 'Uche', initial: 'U', avatarBg: '#0D9488', xp: 1310 },
-      { name: 'Ngozi', initial: 'N', avatarBg: '#E11D48', xp: 1215 },
-    ],
-  };
-
-  let leagueRows: LeagueRow[] = [];
-  if (leagueTier !== 'unranked') {
-    const combined: Omit<LeagueRow, 'rank'>[] = [
-      ...tierSeeds[leagueTier],
-      {
-        name: `${firstName} (You)`,
-        initial: userInitial,
-        avatarBg: '#711AE3',
-        xp: xpBalance,
-        isCurrentUser: true,
-      },
-    ].sort((a, b) => b.xp - a.xp);
-
-    leagueRows = combined.map((row, idx) => ({
-      ...row,
-      rank: idx + 1,
-      zone:
-        idx < 3 && leagueTier !== 'gold'
-          ? 'promote'
-          : idx >= combined.length - 2 && leagueTier !== 'blue'
-          ? 'demote'
-          : 'safe',
-    }));
-  }
+  const leagueRows: LeagueRow[] =
+    leagueTier !== 'unranked'
+      ? [
+          {
+            rank: 1,
+            name: `${firstName} (You)`,
+            initial: userInitial,
+            avatarBg: '#711AE3',
+            xp: xpBalance,
+            isCurrentUser: true,
+            zone: 'safe',
+          },
+        ]
+      : [];
 
   return {
     firstName,

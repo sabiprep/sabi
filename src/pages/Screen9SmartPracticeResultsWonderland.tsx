@@ -152,7 +152,7 @@ export function Screen9SmartPracticeResultsWonderland() {
             <div className="space-y-3.5">
               {result.topics.length === 0 && (
                 <p className="text-[14px] font-semibold text-[#5A467A] leading-relaxed">
-                  Finish your first Blitz or Smart Practice run to see your topic-by-topic accuracy
+                  Finish your first Smart Practice session to see your topic-by-topic accuracy
                   breakdown here.
                 </p>
               )}

@@ -126,8 +126,12 @@ export function Screen7cSubjectRatingsWonderland() {
               style={{ fontFamily: "'Fredoka', 'Plus Jakarta Sans', sans-serif" }}
             >
               {snapshot.subjects.some(s => s.subject.hasRealData)
-                ? `${snapshot.averageMastery}% overall accuracy · ${snapshot.totalSolved} questions solved`
-                : 'Unassessed · Solve 5 questions to calibrate your true JAMB level'}
+                ? snapshot.subjects.some(
+                    s => s.subject.hasRealData && s.subject.masteryStage === 'assessed'
+                  )
+                  ? `${snapshot.averageMastery}% estimated mastery · ${snapshot.totalSolved} questions solved`
+                  : `Calibrating · ~${snapshot.averageMastery}% provisional estimate (${snapshot.totalSolved} questions solved)`
+                : 'Unassessed · Solve 15 questions to calibrate your true JAMB level'}
             </h2>
             <p className="text-[13px] font-semibold text-[#D9C7FA]">
               SABI never fakes performance. Tap any subject card to inspect verified topic accuracy and weak areas.
@@ -189,7 +193,7 @@ export function Screen7cSubjectRatingsWonderland() {
                           {item.subject.masteryStage === 'unassessed'
                             ? 'Unassessed'
                             : item.subject.masteryStage === 'calibrating'
-                            ? `Calibrating (${item.subject.attempts}/5)`
+                            ? `Calibrating (${item.subject.attempts}/${item.subject.calibrationTarget || 15})`
                             : item.readinessLabel}
                         </span>
                       </div>
@@ -206,10 +210,16 @@ export function Screen7cSubjectRatingsWonderland() {
                           color: item.subject.hasRealData ? item.subject.textColor : '#7E6B9E',
                         }}
                       >
-                        {item.subject.hasRealData ? `${item.subject.percent}%` : '—'}
+                        {item.subject.hasRealData
+                          ? `${item.subject.masteryStage === 'calibrating' ? '~' : ''}${item.subject.percent}%`
+                          : '—'}
                       </div>
                       <div className="mt-1 text-[11.5px] font-bold text-[#6E5C91] tabular-nums">
-                        {item.subject.hasRealData
+                        {item.subject.masteryStage === 'calibrating' &&
+                        typeof item.subject.rangeLow === 'number' &&
+                        typeof item.subject.rangeHigh === 'number'
+                          ? `${item.subject.correct}/${item.subject.attempts} · band ${item.subject.rangeLow}–${item.subject.rangeHigh}%`
+                          : item.subject.hasRealData
                           ? `${item.subject.correct}/${item.subject.attempts} right`
                           : 'Not assessed'}
                       </div>

@@ -396,10 +396,10 @@ export function Screen7ProgressWonderland() {
                     <div className="mt-2 flex items-center justify-between gap-2 text-[12px] font-bold">
                       <span className="text-[#5A467A]">
                         {item.subject.masteryStage === 'calibrating'
-                          ? `Calibrating (${item.subject.attempts}/5 solved) · ${item.subject.correct}/${item.subject.attempts} right`
+                          ? `Calibrating (${item.subject.attempts}/${item.subject.calibrationTarget || 15} solved) · ${item.subject.correct}/${item.subject.attempts} right`
                           : item.subject.attempts > 0
                           ? `${item.subject.correct}/${item.subject.attempts} correct · ${item.readinessLabel}`
-                          : 'Unassessed · Solve 5 questions to calibrate'}
+                          : `Unassessed · Solve ${item.subject.calibrationTarget || 15} questions to calibrate`}
                       </span>
                       {item.primaryWeakTopic && (
                         <span className="inline-flex items-center gap-1 text-[#C2410C] truncate max-w-[52%]">

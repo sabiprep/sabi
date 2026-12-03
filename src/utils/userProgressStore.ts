@@ -609,7 +609,8 @@ export function recordStudyActivity(params: {
   };
   const nextSolved = prevSub.solved + 1;
   const nextCorrect = prevSub.correct + (params.isCorrect ? 1 : 0);
-  const realRating = nextSolved > 0 ? Math.round((nextCorrect / nextSolved) * 100) : 0;
+  const realRating =
+    nextSolved > 0 ? Math.round(((nextCorrect + 5) / (nextSolved + 10)) * 100) : 0;
 
   const updatedSub: SubjectProgressStat = {
     ...prevSub,
@@ -826,7 +827,8 @@ export function recordLevelCompletion(
     };
     const nextSolved = prevSub.solved + (levelResult.totalQuestions || 0);
     const nextCorrect = prevSub.correct + (levelResult.correctCount || 0);
-    const realRating = nextSolved > 0 ? Math.round((nextCorrect / nextSolved) * 100) : 0;
+    const realRating =
+      nextSolved > 0 ? Math.round(((nextCorrect + 5) / (nextSolved + 10)) * 100) : 0;
 
     updatedSubjectStats[subj] = {
       ...prevSub,

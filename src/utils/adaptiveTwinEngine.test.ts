@@ -3,6 +3,7 @@ import {
   adaptUpcomingQueue,
   classifyMasteryStage,
   clearSeenQuestionMemory,
+  computeBayesianSubjectMastery,
   getAdaptiveQuestionBadge,
   getRecentSeenQuestionIds,
   getSeenQuestionMemory,
@@ -191,24 +192,34 @@ describe('Stage 3 — Adaptive Twin Engine, Pool Separation & Zero-Fake Performa
     expect(adapted.map((q) => q.id)).toEqual(['q0', 'q3', 'q2', 'q1']);
   });
 
-  it('enforces Zero-Fake Performance mastery stages (unassessed -> calibrating -> assessed)', () => {
+  it('enforces Zero-Fake Performance Bayesian mastery stages (unassessed -> calibrating up to 15 Qs -> assessed)', () => {
     expect(classifyMasteryStage(0, false)).toBe('unassessed');
     expect(classifyMasteryStage(1, false)).toBe('calibrating');
-    expect(classifyMasteryStage(4, false)).toBe('calibrating');
-    expect(classifyMasteryStage(5, false)).toBe('assessed');
+    expect(classifyMasteryStage(5, false)).toBe('calibrating');
+    expect(classifyMasteryStage(14, false)).toBe('calibrating');
+    expect(classifyMasteryStage(15, false)).toBe('assessed');
     expect(classifyMasteryStage(0, true)).toBe('assessed');
+
+    // Bayesian smoothing prevents 3/5 (raw 60%) or 1/1 (raw 100%) from jumping prematurely
+    const smallSample = computeBayesianSubjectMastery(3, 5);
+    expect(smallSample.masteryStage).toBe('calibrating');
+    expect(smallSample.rawAccuracy).toBe(60);
+    expect(smallSample.smoothedPercent).toBe(53); // (3+5)/(5+10) = 53%
+    expect(smallSample.lowerBound).toBeLessThan(smallSample.smoothedPercent);
+    expect(smallSample.upperBound).toBeGreaterThan(smallSample.smoothedPercent);
 
     // Brand-new student dashboard reports unassessed across all 4 subjects
     const freshDash = getWonderlandDashboardState();
     expect(freshDash.subjects.every((s) => s.masteryStage === 'unassessed')).toBe(true);
 
-    // After 2 Chemistry answers -> calibrating (not falsely fully assessed)
+    // After 2 Chemistry answers (2/2 = 100% raw) -> calibrating with Bayesian 58% instead of fake 100%
     recordStudyActivity({ subject: 'Chemistry', topic: 'Acids', isCorrect: true, mode: 'smart', elapsedSeconds: 15 });
     recordStudyActivity({ subject: 'Chemistry', topic: 'Acids', isCorrect: true, mode: 'smart', elapsedSeconds: 15 });
     const calibDash = getWonderlandDashboardState();
     const chem = calibDash.subjects.find((s) => s.canonicalName === 'Chemistry');
     expect(chem?.masteryStage).toBe('calibrating');
     expect(chem?.attempts).toBe(2);
+    expect(chem?.percent).toBe(58); // (2+5)/(2+10) = 58%
 
     // Badge formatting check
     expect(getAdaptiveQuestionBadge({ variant: 'twin1' }).label).toBe('Twin 1 · Easy');

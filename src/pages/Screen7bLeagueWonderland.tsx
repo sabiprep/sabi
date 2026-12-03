@@ -172,7 +172,7 @@ export function Screen7bLeagueWonderland() {
                   You’re not placed in a league yet
                 </h2>
                 <p className="mt-0.5 text-[13px] font-semibold text-[#D9C7FA]">
-                  Complete any Smart Practice, Blitz, or CBT session to enter Blue League and start
+                  Complete any Smart Practice, Custom, or CBT session to enter Blue League and start
                   competing for Silver and Gold awards.
                 </p>
               </div>
@@ -304,104 +304,126 @@ export function Screen7bLeagueWonderland() {
               )}
             </div>
 
-            {/* Honest transparency strip when viewing offline/unauthenticated division benchmarks */}
+            {/* Honest transparency strip when viewing offline/unauthenticated division state */}
             {syncSource === 'local' && (
               <div className="px-4 py-2.5 bg-[#FAF5FF] border-b border-[#EDE4FD] text-[12px] font-bold text-[#5A467A] flex items-center justify-between gap-2 flex-wrap">
                 <span>
-                  Showing division XP benchmarks offline · Sign in online to sync live SABI scholar standings.
+                  Showing your real offline XP · Sign in online to view live SABI scholar standings in{' '}
+                  {tierMeta.name}.
                 </span>
               </div>
             )}
 
-            {/* Standings Rows (Top to Lowest) */}
+            {/* Standings Rows (Real cohort peers or honest solo/empty state) */}
             <div className="p-3.5 sm:p-5 space-y-2">
-              {rows.map((row, idx) => {
-                const showPromotionLine =
-                  tierMeta.promoteTarget !== null &&
-                  promoteCutoffIndex > 0 &&
-                  idx === promoteCutoffIndex;
-                const showDemotionLine =
-                  tierMeta.demoteTarget !== null &&
-                  firstDemoteIndex > 0 &&
-                  idx === firstDemoteIndex;
+              {rows.length === 0 ? (
+                <div className="rounded-[18px] bg-[#FAF8FF] border border-dashed border-[#D8C5FA] px-4 py-6 text-center">
+                  <div className="text-[15.5px] font-extrabold text-[#260559]">
+                    No synced peers in {tierMeta.name} yet
+                  </div>
+                  <p className="mt-1 text-[13px] font-semibold text-[#5A467A] max-w-[420px] mx-auto leading-snug">
+                    {selectedTier === 'blue'
+                      ? 'Practise any JAMB question while signed in to place yourself in Blue League and compete with real scholars.'
+                      : `Reach ${selectedTier === 'silver' ? '450' : '1,200'}+ XP while signed in to enter ${tierMeta.name} and match with real scholars.`}
+                  </p>
+                </div>
+              ) : (
+                rows.map((row, idx) => {
+                  const showPromotionLine =
+                    tierMeta.promoteTarget !== null &&
+                    promoteCutoffIndex > 0 &&
+                    idx === promoteCutoffIndex;
+                  const showDemotionLine =
+                    tierMeta.demoteTarget !== null &&
+                    firstDemoteIndex > 0 &&
+                    idx === firstDemoteIndex;
 
-                return (
-                  <React.Fragment key={`${selectedTier}-${row.rank}-${row.name}`}>
-                    {showPromotionLine && (
-                      <div className="py-1.5 flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-wider text-[#059669]">
-                        <div className="flex-1 h-px bg-[#A7F3D0]" />
-                        <span className="inline-flex items-center gap-1">
-                          <ArrowUpRight size={13} />
-                          Top {promoteCutoffIndex} promote to {tierMeta.promoteTarget}
-                        </span>
-                        <div className="flex-1 h-px bg-[#A7F3D0]" />
-                      </div>
-                    )}
-
-                    {showDemotionLine && (
-                      <div className="py-1.5 flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-wider text-[#DC2626]">
-                        <div className="flex-1 h-px bg-[#FECACA]" />
-                        <span className="inline-flex items-center gap-1">
-                          <ArrowDownRight size={13} />
-                          Demotion zone · drops to {tierMeta.demoteTarget}
-                        </span>
-                        <div className="flex-1 h-px bg-[#FECACA]" />
-                      </div>
-                    )}
-
-                    <div
-                      className={`flex items-center justify-between gap-3 px-3.5 py-3 rounded-[16px] transition-colors ${
-                        row.isCurrentUser
-                          ? 'bg-[#F3ECFF] ring-2 ring-[#6C19E5]'
-                          : row.zone === 'demote'
-                          ? 'bg-[#FFF5F5]'
-                          : 'bg-[#FAF8FF]'
-                      }`}
-                    >
-                      <div className="flex items-center gap-3 min-w-0">
-                        <span
-                          className={`w-6 text-center text-[15.5px] font-extrabold tabular-nums shrink-0 ${
-                            row.rank === 1
-                              ? 'text-[#D97706]'
-                              : row.rank === 2
-                              ? 'text-[#475569]'
-                              : row.rank === 3
-                              ? 'text-[#B45309]'
-                              : 'text-[#5E4A80]'
-                          }`}
-                        >
-                          {row.rank}
-                        </span>
-                        <div
-                          className="w-[38px] h-[38px] rounded-full flex items-center justify-center text-white font-extrabold text-[14.5px] shrink-0"
-                          style={{ backgroundColor: row.avatarBg }}
-                        >
-                          {row.initial}
+                  return (
+                    <React.Fragment key={`${selectedTier}-${row.rank}-${row.name}`}>
+                      {showPromotionLine && (
+                        <div className="py-1.5 flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-wider text-[#059669]">
+                          <div className="flex-1 h-px bg-[#A7F3D0]" />
+                          <span className="inline-flex items-center gap-1">
+                            <ArrowUpRight size={13} />
+                            Top {promoteCutoffIndex} promote to {tierMeta.promoteTarget}
+                          </span>
+                          <div className="flex-1 h-px bg-[#A7F3D0]" />
                         </div>
-                        <div className="min-w-0">
-                          <div className="text-[15px] sm:text-[16px] font-extrabold text-[#260559] truncate">
-                            {row.name}
+                      )}
+
+                      {showDemotionLine && (
+                        <div className="py-1.5 flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-wider text-[#DC2626]">
+                          <div className="flex-1 h-px bg-[#FECACA]" />
+                          <span className="inline-flex items-center gap-1">
+                            <ArrowDownRight size={13} />
+                            Demotion zone · drops to {tierMeta.demoteTarget}
+                          </span>
+                          <div className="flex-1 h-px bg-[#FECACA]" />
+                        </div>
+                      )}
+
+                      <div
+                        className={`flex items-center justify-between gap-3 px-3.5 py-3 rounded-[16px] transition-colors ${
+                          row.isCurrentUser
+                            ? 'bg-[#F3ECFF] ring-2 ring-[#6C19E5]'
+                            : row.zone === 'demote'
+                            ? 'bg-[#FFF5F5]'
+                            : 'bg-[#FAF8FF]'
+                        }`}
+                      >
+                        <div className="flex items-center gap-3 min-w-0">
+                          <span
+                            className={`w-6 text-center text-[15.5px] font-extrabold tabular-nums shrink-0 ${
+                              row.rank === 1
+                                ? 'text-[#D97706]'
+                                : row.rank === 2
+                                ? 'text-[#475569]'
+                                : row.rank === 3
+                                ? 'text-[#B45309]'
+                                : 'text-[#5E4A80]'
+                            }`}
+                          >
+                            {row.rank}
+                          </span>
+                          <div
+                            className="w-[38px] h-[38px] rounded-full flex items-center justify-center text-white font-extrabold text-[14.5px] shrink-0"
+                            style={{ backgroundColor: row.avatarBg }}
+                          >
+                            {row.initial}
                           </div>
-                          {row.zone === 'promote' && tierMeta.promoteTarget && (
-                            <div className="text-[11px] font-bold text-[#059669]">
-                              Promoting to {tierMeta.promoteTarget}
+                          <div className="min-w-0">
+                            <div className="text-[15px] sm:text-[16px] font-extrabold text-[#260559] truncate">
+                              {row.name}
                             </div>
-                          )}
-                          {row.zone === 'demote' && tierMeta.demoteTarget && (
-                            <div className="text-[11px] font-bold text-[#DC2626]">
-                              At risk of dropping to {tierMeta.demoteTarget}
-                            </div>
-                          )}
+                            {row.zone === 'promote' && tierMeta.promoteTarget && (
+                              <div className="text-[11px] font-bold text-[#059669]">
+                                Promoting to {tierMeta.promoteTarget}
+                              </div>
+                            )}
+                            {row.zone === 'demote' && tierMeta.demoteTarget && (
+                              <div className="text-[11px] font-bold text-[#DC2626]">
+                                At risk of dropping to {tierMeta.demoteTarget}
+                              </div>
+                            )}
+                          </div>
                         </div>
-                      </div>
 
-                      <span className="text-[15px] sm:text-[16px] font-extrabold text-[#260559] tabular-nums whitespace-nowrap shrink-0">
-                        {row.xp.toLocaleString()} XP
-                      </span>
-                    </div>
-                  </React.Fragment>
-                );
-              })}
+                        <span className="text-[15px] sm:text-[16px] font-extrabold text-[#260559] tabular-nums whitespace-nowrap shrink-0">
+                          {row.xp.toLocaleString()} XP
+                        </span>
+                      </div>
+                    </React.Fragment>
+                  );
+                })
+              )}
+
+              {rows.length === 1 && rows[0]?.isCurrentUser && (
+                <div className="mt-2 rounded-[14px] bg-[#FAF8FF] border border-[#EDE4FD] px-3.5 py-2.5 text-[12px] font-semibold text-[#5A467A]">
+                  {syncSource === 'supabase'
+                    ? `You're the first active scholar in ${tierMeta.name} this week — more SABI learners will appear here as they earn XP.`
+                    : `Showing your solo ${tierMeta.name} standing offline. Connect online and sign in to match with other real SABI scholars.`}
+                </div>
+              )}
             </div>
           </section>
 

@@ -464,7 +464,7 @@ export function Screen23SabiAssistantWonderland() {
         result.status === 503 ||
         /api[_\s-]?key|not configured|provider/i.test(rawServerMsg);
       const serverMsg = isAiPaused
-        ? 'SABI AI Tutor is temporarily paused while the live AI engine is being connected. No AI Credit was charged — you can keep practising in Blitz, Smart Practice, and CBT right now.'
+        ? 'SABI AI Tutor is temporarily paused while the live AI engine is being connected. No AI Credit was charged — you can keep practising in Smart Practice, Custom Practice, and CBT right now.'
         : rawServerMsg ||
           'Could not reach SABI Assistant right now. Please try again — no AI Credit was charged.';
       setErrorBanner({

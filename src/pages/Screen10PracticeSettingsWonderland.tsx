@@ -45,17 +45,17 @@ const CONCENTRATION_MODES: {
   {
     id: 'guided_first',
     title: 'Smart Practice First',
-    subtitle: 'Calm step-by-step adaptive drills before rapid Blitz reinforcement.',
+    subtitle: 'Calm step-by-step adaptive drills with full worked explanations.',
   },
   {
     id: 'blitz_heavy',
-    title: 'Blitz Rapid Feed',
-    subtitle: 'High-volume rapid-fire questions with micro-explanations and streaks.',
+    title: 'Rapid Adaptive Sprint',
+    subtitle: 'High-frequency adaptive Smart Practice with concise takeaways and streaks.',
   },
   {
     id: 'balanced_mix',
-    title: 'Balanced Smart Practice + Blitz',
-    subtitle: 'SABI alternates deep Smart Practice fixes with quick Blitz retention runs.',
+    title: 'Balanced Smart + Custom',
+    subtitle: 'SABI alternates deep Smart Practice fixes with targeted topic retention runs.',
   },
   {
     id: 'cbt_readiness',
@@ -669,7 +669,7 @@ export function Screen10PracticeSettingsWonderland() {
                   setConfig(prev => ({ ...prev, customInstructions: e.target.value }));
                   setJustStructured(false);
                 }}
-                placeholder="e.g. I keep missing Organic Chemistry naming and Laws of Logarithms. Give me more worked steps when I fail calculations and mix Physics units into my Blitz runs..."
+                placeholder="e.g. I keep missing Organic Chemistry naming and Laws of Logarithms. Give me more worked steps when I fail calculations and mix Physics units into my Smart Practice runs..."
                 className="w-full rounded-[16px] bg-[#FAF8FF] border border-[#E2D6FA] p-3.5 text-[14px] font-semibold text-[#260559] placeholder:text-[#8672AB] focus:outline-none focus:ring-2 focus:ring-[#6C19E5] resize-none mb-4"
               />
 

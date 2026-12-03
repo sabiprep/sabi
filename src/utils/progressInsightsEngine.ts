@@ -1,3 +1,4 @@
+import { CALIBRATION_MIN_SOLVED, type MasteryStage } from './adaptiveTwinEngine';
 import { apiFetch } from './apiClient';
 import {
   loadDiagnosticBaseline,
@@ -58,7 +59,13 @@ export interface TopicInsightRow {
 
 export interface SubjectRatingInsight {
   subject: SubjectMasteryItem;
-  readinessLabel: 'Not Started' | 'Needs Urgent Focus' | 'Building Momentum' | 'Exam Ready' | 'Distinction Track';
+  readinessLabel:
+    | 'Not Started'
+    | 'Calibrating'
+    | 'Needs Urgent Focus'
+    | 'Building Momentum'
+    | 'Exam Ready'
+    | 'Distinction Track';
   readinessTone: 'neutral' | 'danger' | 'amber' | 'emerald' | 'purple';
   topics: TopicInsightRow[];
   weakTopics: TopicInsightRow[];
@@ -123,39 +130,6 @@ export const LEAGUE_TIER_META: Record<PlacedLeagueTier, LeagueTierMeta> = {
   },
 };
 
-const TIER_COHORT_PEERS: Record<PlacedLeagueTier, Omit<LeagueRow, 'rank'>[]> = {
-  blue: [
-    { name: 'Bola', initial: 'B', avatarBg: '#2563EB', xp: 410 },
-    { name: 'Ibrahim', initial: 'I', avatarBg: '#05A85C', xp: 345 },
-    { name: 'Chisom', initial: 'C', avatarBg: '#FF7A00', xp: 290 },
-    { name: 'Tope', initial: 'T', avatarBg: '#0D9488', xp: 225 },
-    { name: 'Hauwa', initial: 'H', avatarBg: '#E11D48', xp: 170 },
-    { name: 'Daniel', initial: 'D', avatarBg: '#7C3AED', xp: 115 },
-    { name: 'Rukayat', initial: 'R', avatarBg: '#0284C7', xp: 75 },
-    { name: 'Samuel', initial: 'S', avatarBg: '#EA580C', xp: 35 },
-  ],
-  silver: [
-    { name: 'Emeka', initial: 'E', avatarBg: '#2563EB', xp: 1140 },
-    { name: 'Fatima', initial: 'F', avatarBg: '#FF7A00', xp: 1020 },
-    { name: 'Kemi', initial: 'K', avatarBg: '#05A85C', xp: 910 },
-    { name: 'Sadiq', initial: 'S', avatarBg: '#0D9488', xp: 805 },
-    { name: 'Zainab', initial: 'Z', avatarBg: '#E11D48', xp: 710 },
-    { name: 'Tunde', initial: 'T', avatarBg: '#7C3AED', xp: 605 },
-    { name: 'Blessing', initial: 'B', avatarBg: '#0284C7', xp: 525 },
-    { name: 'Musa', initial: 'M', avatarBg: '#EA580C', xp: 465 },
-  ],
-  gold: [
-    { name: 'Chidi', initial: 'C', avatarBg: '#05A85C', xp: 2150 },
-    { name: 'Amina', initial: 'A', avatarBg: '#FF7A00', xp: 1940 },
-    { name: 'Damilola', initial: 'D', avatarBg: '#2563EB', xp: 1760 },
-    { name: 'Uche', initial: 'U', avatarBg: '#0D9488', xp: 1580 },
-    { name: 'Ngozi', initial: 'N', avatarBg: '#E11D48', xp: 1455 },
-    { name: 'Yusuf', initial: 'Y', avatarBg: '#7C3AED', xp: 1340 },
-    { name: 'Precious', initial: 'P', avatarBg: '#0284C7', xp: 1265 },
-    { name: 'Olamide', initial: 'O', avatarBg: '#EA580C', xp: 1210 },
-  ],
-};
-
 const TIER_ORDER: Record<LeagueTierId, number> = {
   unranked: 0,
   blue: 1,
@@ -176,41 +150,27 @@ function buildTierTable(
   xpBalance: number,
   remoteRows?: LeagueRow[]
 ): LeagueRow[] {
-  if (remoteRows && remoteRows.length >= 2) {
+  if (remoteRows && remoteRows.length >= 1) {
     return remoteRows;
   }
 
-  const base: Omit<LeagueRow, 'rank'>[] = [...TIER_COHORT_PEERS[tier]];
-  if (currentUserTier === tier) {
-    const initial = firstName.charAt(0).toUpperCase() || 'S';
-    base.push({
+  // Zero fake peer bots: offline/solo state displays only the real placed student row (or empty cohort).
+  if (currentUserTier !== tier) {
+    return [];
+  }
+
+  const initial = firstName.charAt(0).toUpperCase() || 'S';
+  return [
+    {
+      rank: 1,
       name: `${firstName} (You)`,
       initial,
       avatarBg: '#711AE3',
       xp: xpBalance,
       isCurrentUser: true,
-    });
-  }
-
-  const sorted = base.sort((a, b) => b.xp - a.xp);
-  const total = sorted.length;
-  const promoteCutoff = tier === 'gold' ? 0 : 5;
-  const demoteStart = tier === 'blue' ? total + 1 : Math.max(promoteCutoff + 1, total - 2);
-
-  return sorted.map((row, idx) => {
-    const rank = idx + 1;
-    let zone: 'promote' | 'safe' | 'demote' = 'safe';
-    if (promoteCutoff > 0 && rank <= promoteCutoff) {
-      zone = 'promote';
-    } else if (rank >= demoteStart) {
-      zone = 'demote';
-    }
-    return {
-      ...row,
-      rank,
-      zone,
-    };
-  });
+      zone: 'safe',
+    },
+  ];
 }
 
 function readPreviousTier(): LeagueTierId {
@@ -375,8 +335,7 @@ export async function syncAndFetchRemoteLeague(
         isCurrentUser: row.isCurrentUser,
         zone: row.zone,
       }));
-      // Only use remote rows if there is real league population (>1) or the user is placed
-      if (mapped.length >= 2 || realProgress.totalXp > 0) {
+      if (mapped.length >= 1 || realProgress.totalXp > 0) {
         return { standings: mapped, source: 'supabase' };
       }
     }
@@ -389,12 +348,14 @@ export async function syncAndFetchRemoteLeague(
 
 function classifyReadiness(
   percent: number,
-  hasRealData: boolean
+  hasRealData: boolean,
+  masteryStage: MasteryStage
 ): {
   label: SubjectRatingInsight['readinessLabel'];
   tone: SubjectRatingInsight['readinessTone'];
 } {
-  if (!hasRealData) return { label: 'Not Started', tone: 'neutral' };
+  if (!hasRealData || masteryStage === 'unassessed') return { label: 'Not Started', tone: 'neutral' };
+  if (masteryStage === 'calibrating') return { label: 'Calibrating', tone: 'amber' };
   if (percent >= 82) return { label: 'Distinction Track', tone: 'purple' };
   if (percent >= 68) return { label: 'Exam Ready', tone: 'emerald' };
   if (percent >= 50) return { label: 'Building Momentum', tone: 'amber' };
@@ -474,14 +435,27 @@ export function getSubjectRatingsSnapshot(): SubjectRatingsDashboardSnapshot {
     const strongTopics = topics.filter(t => t.status === 'strong');
     const primaryWeakTopic = weakTopics[0]?.topicLabel || null;
 
-    const readiness = classifyReadiness(subj.percent, subj.hasRealData);
+    const readiness = classifyReadiness(subj.percent, subj.hasRealData, subj.masteryStage);
 
     let aiSummary = '';
     let recommendedAction = '';
 
     if (!subj.hasRealData) {
-      aiSummary = `You haven't solved any ${subj.displayLabel} questions yet. Complete a quick 10-question Smart Practice or Diagnostic set so SABI can map your exact strong and weak topics.`;
+      aiSummary = `You haven't solved any ${subj.displayLabel} questions yet. Complete a quick ${CALIBRATION_MIN_SOLVED}-question Smart Practice or Diagnostic set so SABI can calibrate your true JAMB level.`;
       recommendedAction = `Start a ${subj.displayLabel} baseline drill`;
+    } else if (subj.masteryStage === 'calibrating') {
+      const rangeText =
+        typeof subj.rangeLow === 'number' && typeof subj.rangeHigh === 'number'
+          ? ` (estimated band ${subj.rangeLow}–${subj.rangeHigh}%)`
+          : '';
+      if (weakTopics.length > 0) {
+        const topWeak = weakTopics[0];
+        aiSummary = `Calibrating your true ${subj.displayLabel} level (${subj.attempts}/${CALIBRATION_MIN_SOLVED} questions solved${rangeText}). Early friction noticed in ${topWeak.topicLabel} (${topWeak.correct}/${topWeak.solved} right) — solve ${Math.max(1, CALIBRATION_MIN_SOLVED - subj.attempts)} more to lock in your verified rating.`;
+        recommendedAction = `Continue ${topWeak.topicLabel} calibration`;
+      } else {
+        aiSummary = `Calibrating your true ${subj.displayLabel} level (${subj.attempts}/${CALIBRATION_MIN_SOLVED} questions solved · provisional mastery ${subj.percent}%${rangeText}). Solve ${Math.max(1, CALIBRATION_MIN_SOLVED - subj.attempts)} more questions to finalize your JAMB rating.`;
+        recommendedAction = `Complete ${subj.displayLabel} calibration`;
+      }
     } else if (weakTopics.length > 0) {
       const topWeak = weakTopics[0];
       aiSummary = `SABI detected friction in ${topWeak.topicLabel} (${topWeak.accuracy}% accuracy across ${topWeak.solved} attempt${topWeak.solved === 1 ? '' : 's'}${
@@ -489,13 +463,13 @@ export function getSubjectRatingsSnapshot(): SubjectRatingsDashboardSnapshot {
       }). Fixing this topic first gives your fastest ${subj.displayLabel} score lift.`;
       recommendedAction = `Drill ${topWeak.topicLabel} in ${subj.displayLabel}`;
     } else if (topics.length > 0) {
-      aiSummary = `Strong control across ${topics.length} tracked ${subj.displayLabel} topic${topics.length === 1 ? '' : 's'} (${subj.percent}% accuracy). Keep pushing harder JAMB past questions to lock in 80+ UTME points.`;
+      aiSummary = `Strong control across ${topics.length} tracked ${subj.displayLabel} topic${topics.length === 1 ? '' : 's'} (${subj.percent}% calibrated mastery). Keep pushing harder JAMB past questions to lock in 80+ UTME points.`;
       recommendedAction = `Take a timed ${subj.displayLabel} challenge`;
     } else if (typeof diagnostic?.subjectMastery?.[subj.canonicalName] === 'number') {
       aiSummary = `Baseline estimated at ${subj.percent}% from your Diagnostic check. Practise individual ${subj.displayLabel} sets to unlock full topic-by-topic tracking.`;
       recommendedAction = `Unlock topic tracking in ${subj.displayLabel}`;
     } else {
-      aiSummary = `Current ${subj.displayLabel} accuracy sits at ${subj.percent}%. Keep solving questions to deepen SABI's topic diagnostics.`;
+      aiSummary = `Calibrated ${subj.displayLabel} mastery sits at ${subj.percent}%. Keep solving questions to deepen SABI's topic diagnostics.`;
       recommendedAction = `Practise ${subj.displayLabel}`;
     }
 
