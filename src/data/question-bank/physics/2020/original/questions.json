@@ -138,7 +138,7 @@
       "subtopic": "Radioactivity",
       "section": null,
       "image_url": null,
-      "question": "Which of the following statements about radioactivity is true?\n\n(i) Alpha particle is positively charged\n\n(ii) Beta particle is negatively charged\n\n(iii) Gamma ray is neutral\n\n(iv) Beta particle has the  same mass as helium atom\n\n(v) Gamma ray is charged.",
+      "question": "Which of the following statements about radioactivity is true?\n\n(i) Alpha particle is positively charged\n\n(ii) Beta particle is negatively charged\n\n(iii) Gamma ray is neutral\n\n(iv) Beta particle has the same mass as helium atom\n\n(v) Gamma ray is charged.",
       "options": {
         "A": "i, ii, iii, iv only",
         "B": "i, ii, iii only",
@@ -236,15 +236,15 @@
       "image_url": null,
       "question": "Natural radioactivity consists of emission?",
       "options": {
-        "A": "α\n -particles and β\n-rays",
+        "A": "α\n-particles and β\n-rays",
         "B": "α\n-particles and X-rays",
-        "C": "γ\n -ray and X-rays",
-        "D": "α\n -particles and β\n-rays and γ\n-rays"
+        "C": "γ\n-ray and X-rays",
+        "D": "α\n-particles and β\n-rays and γ\n-rays"
       },
       "answer": "D",
-      "explanation": "Official JAMB 2020 Physics Question 10 (Modern Physics — Radioactivity). Syllabus objective: relate diodes to rectification and transistor to amplification Verified answer: Option D (α\n -particles and β\n-rays and γ\n-rays).",
-      "explanation_short": "Correct Option: D (α\n -particles and β\n-rays and γ\n-rays) · Topic: Modern Physics (Radioactivity).",
-      "explanation_pidgin": "For dis JAMB 2020 Physics question under Modern Physics (Radioactivity), the correct answer na Option D (α\n -particles and β\n-rays and γ\n-rays)."
+      "explanation": "Official JAMB 2020 Physics Question 10 (Modern Physics — Radioactivity). Syllabus objective: relate diodes to rectification and transistor to amplification Verified answer: Option D (α\n-particles and β\n-rays and γ\n-rays).",
+      "explanation_short": "Correct Option: D (α\n-particles and β\n-rays and γ\n-rays) · Topic: Modern Physics (Radioactivity).",
+      "explanation_pidgin": "For dis JAMB 2020 Physics question under Modern Physics (Radioactivity), the correct answer na Option D (α\n-particles and β\n-rays and γ\n-rays)."
     },
     {
       "question_number": 11,
@@ -450,7 +450,7 @@
       "subtopic": "Optical Instruments",
       "section": null,
       "image_url": null,
-      "question": "A convex mirror is used as a driving mirror because \n\nI. its image is erect     \n\nII. It has a large field of view\n\nIII. It has a long focal length \n\nIdentify the CORRECT statement(s)",
+      "question": "A convex mirror is used as a driving mirror because\n\nI. its image is erect\n\nII. It has a large field of view\n\nIII. It has a long focal length\n\nIdentify the CORRECT statement(s)",
       "options": {
         "A": "I and III only",
         "B": "I and II only",
@@ -618,7 +618,7 @@
       "subtopic": "Light Refraction",
       "section": null,
       "image_url": null,
-      "question": "Which of the following statements about defects of vision is/are CORRECT? \n\nI. For a long sighted person, close objects appear blurred\n\nII. For a short sighted person, distant objects appear blurred \n\nIII. Short sight is corrected by using a pair of converging lenses",
+      "question": "Which of the following statements about defects of vision is/are CORRECT?\n\nI. For a long sighted person, close objects appear blurred\n\nII. For a short sighted person, distant objects appear blurred\n\nIII. Short sight is corrected by using a pair of converging lenses",
       "options": {
         "A": "I only",
         "B": "II only",
@@ -642,7 +642,7 @@
       "subtopic": "Light Refraction",
       "section": null,
       "image_url": null,
-      "question": "Which of the following conditions are necessary and sufficient for total internal reflection to take place at the boundary between two optical media?\n\nI. Light is passing from optical denser medium to optically less dense medium\n\nII. Light is passing from optically less dense medium to optically denser medium\n\nIII. Angle of incidence is greater than a certain critical value\n\nIV. Angle of incidence is lesser  than a certain critical value",
+      "question": "Which of the following conditions are necessary and sufficient for total internal reflection to take place at the boundary between two optical media?\n\nI. Light is passing from optical denser medium to optically less dense medium\n\nII. Light is passing from optically less dense medium to optically denser medium\n\nIII. Angle of incidence is greater than a certain critical value\n\nIV. Angle of incidence is lesser than a certain critical value",
       "options": {
         "A": "I and II only",
         "B": "II only III only",
@@ -906,7 +906,7 @@
       "subtopic": "Electromagnetic Spectrum",
       "section": null,
       "image_url": null,
-      "question": "Which of the following pairs is part of the electromagnetic spectrum? \n\nI. Radio waves\n\nII. sound waves\n\nIII. Gamma rays\n\nIV. water waves",
+      "question": "Which of the following pairs is part of the electromagnetic spectrum?\n\nI. Radio waves\n\nII. sound waves\n\nIII. Gamma rays\n\nIV. water waves",
       "options": {
         "A": "I and II",
         "B": "III and IV",

@@ -234,7 +234,7 @@
       "subtopic": "UTME Objective",
       "section": null,
       "image_url": null,
-      "question": "In a slide wire bridge, the balance is obtained at a point 25cm from one end of wire 1m long. The resistance to be tested is connected to that end and a standard resistance of 3.6Ω\n is connected to the other end of the wire. Determine the value of the unknown resistance",
+      "question": "In a slide wire bridge, the balance is obtained at a point 25cm from one end of wire 1m long. The resistance to be tested is connected to that end and a standard resistance of 3.6Ω\nis connected to the other end of the wire. Determine the value of the unknown resistance",
       "options": {
         "A": "3.2Ω",
         "B": "1.4Ω",
@@ -308,15 +308,15 @@
       "image_url": null,
       "question": "Which of the following equations is the correct definition of the reactance of an indicator L?",
       "options": {
-        "A": "Reactance = (Amplitude of voltage) ÷\n (Amplitude of current)",
+        "A": "Reactance = (Amplitude of voltage) ÷\n(Amplitude of current)",
         "B": "Reactance = (Amplitude of voltage) × (Amplitude of current)",
         "C": "Reactance = (Amplitude of current)² ÷ (Amplitude of voltage)",
         "D": "Reactance = (Amplitude of current)² ÷ (Amplitude of voltage)½"
       },
       "answer": "A",
-      "explanation": "Official JAMB 2019 Physics Question 13 (Core Syllabus — UTME Objective). Syllabus objective: Master Core Syllabus (UTME Objective) under JAMB UTME conditions. Verified answer: Option A (Reactance = (Amplitude of voltage) ÷\n (Amplitude of current)).",
-      "explanation_short": "Correct Option: A (Reactance = (Amplitude of voltage) ÷\n (Amplitude of current)) · Topic: Core Syllabus (UTME Objective).",
-      "explanation_pidgin": "For dis JAMB 2019 Physics question under Core Syllabus (UTME Objective), the correct answer na Option A (Reactance = (Amplitude of voltage) ÷\n (Amplitude of current))."
+      "explanation": "Official JAMB 2019 Physics Question 13 (Core Syllabus — UTME Objective). Syllabus objective: Master Core Syllabus (UTME Objective) under JAMB UTME conditions. Verified answer: Option A (Reactance = (Amplitude of voltage) ÷\n(Amplitude of current)).",
+      "explanation_short": "Correct Option: A (Reactance = (Amplitude of voltage) ÷\n(Amplitude of current)) · Topic: Core Syllabus (UTME Objective).",
+      "explanation_pidgin": "For dis JAMB 2019 Physics question under Core Syllabus (UTME Objective), the correct answer na Option A (Reactance = (Amplitude of voltage) ÷\n(Amplitude of current))."
     },
     {
       "question_number": 14,

@@ -26,6 +26,7 @@
     "questions:twins:audit": "tsx scripts/generate-twins-ai.ts --dry-run",
     "questions:twins:generate": "tsx scripts/generate-twins-ai.ts",
     "questions:repair:audit": "tsx scripts/repair-questions-ai.ts",
+    "questions:repair:clean": "tsx scripts/repair-questions-ai.ts --clean-deterministic",
     "questions:repair:apply": "tsx scripts/repair-questions-ai.ts --apply"
   },
   "dependencies": {

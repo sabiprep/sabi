@@ -1,4 +1,8 @@
-import { SEED_QUESTIONS } from '../data/questions';
+import {
+  getCatalogAvailableCbtYears,
+  getClientSeedQuestions,
+  getClientSeedQuestionsRevision,
+} from '../data/clientQuestionBank';
 import type { Question, QuestionMediaPayload, QuestionMediaType } from '../types';
 import { isQuestionMissingRequiredMedia } from '../components/common/QuestionContentRenderer';
 import {
@@ -188,12 +192,17 @@ let cachedSeedQuestions: (PracticeFeedQuestion & {
   difficulty: 'easy' | 'medium' | 'hard';
   year?: number;
 })[] | null = null;
+let cachedSeedRevision = -1;
 
 export function getAllNormalizedQuestions() {
-  if (!cachedSeedQuestions) {
-    cachedSeedQuestions = SEED_QUESTIONS.map(normalizeQuestion).filter(
-      q => !isQuestionMissingRequiredMedia(q.question, q.imageUrl, q.mediaPayload)
-    );
+  const currentRevision = getClientSeedQuestionsRevision();
+  if (!cachedSeedQuestions || cachedSeedRevision !== currentRevision) {
+    cachedSeedQuestions = getClientSeedQuestions()
+      .map(normalizeQuestion)
+      .filter(
+        q => !isQuestionMissingRequiredMedia(q.question, q.imageUrl, q.mediaPayload)
+      );
+    cachedSeedRevision = currentRevision;
   }
   const liveCached = loadCachedLiveQuestions();
   if (liveCached.length === 0) {
@@ -233,18 +242,28 @@ export function getAvailableCbtYearsForSubjects(chosenSubjects: string[]): CbtYe
     ])
   ).slice(0, 4);
   const subjectSet = new Set(orderedSubjects.map(s => s.toLowerCase()));
-  const all = getAllNormalizedQuestions();
-
   const byYear = new Map<number, { subjects: Set<string>; count: number }>();
 
-  for (const q of all) {
+  // 1. Seed with lightweight pre-indexed catalog metadata (covers all 14 subjects & years synchronously)
+  for (const cat of getCatalogAvailableCbtYears(orderedSubjects)) {
+    byYear.set(cat.year, {
+      subjects: new Set(cat.matchedSubjects),
+      count: cat.questionCount,
+    });
+  }
+
+  // 2. Merge any live Supabase cached questions not already counted
+  const liveCached = loadCachedLiveQuestions();
+  for (const q of liveCached) {
     if (!isOriginalVariant(q.variant)) continue;
     if (!q.year || q.year < 2000) continue;
     if (!subjectSet.has(q.subjectCanonical.toLowerCase())) continue;
     const entry = byYear.get(q.year) || { subjects: new Set<string>(), count: 0 };
-    entry.subjects.add(q.subjectCanonical);
-    entry.count += 1;
-    byYear.set(q.year, entry);
+    if (!entry.subjects.has(q.subjectCanonical)) {
+      entry.subjects.add(q.subjectCanonical);
+      entry.count += 1;
+      byYear.set(q.year, entry);
+    }
   }
 
   return Array.from(byYear.entries())

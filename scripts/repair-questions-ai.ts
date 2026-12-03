@@ -33,6 +33,7 @@ interface RepairCliOptions {
   subjectFilter: string | null;
   limit: number;
   apply: boolean;
+  cleanDeterministic: boolean;
   includePidginOnly: boolean;
 }
 
@@ -40,10 +41,12 @@ function parseArgs(argv: string[]): RepairCliOptions {
   let subjectFilter: string | null = null;
   let limit = 25;
   let apply = false;
+  let cleanDeterministic = false;
   let includePidginOnly = false;
 
   for (const arg of argv) {
     if (arg === '--apply') apply = true;
+    else if (arg === '--clean-deterministic') cleanDeterministic = true;
     else if (arg === '--include-pidgin') includePidginOnly = true;
     else if (arg.startsWith('--subject=')) subjectFilter = arg.slice('--subject='.length).trim().toLowerCase();
     else if (arg.startsWith('--limit=')) {
@@ -51,7 +54,7 @@ function parseArgs(argv: string[]): RepairCliOptions {
       if (Number.isInteger(n) && n > 0) limit = n;
     }
   }
-  return { subjectFilter, limit, apply, includePidginOnly };
+  return { subjectFilter, limit, apply, cleanDeterministic, includePidginOnly };
 }
 
 function toStudioInput(raw: any, envelopeSubject: string, year: number): StudioQuestionInput | null {
@@ -99,7 +102,13 @@ async function run() {
   const opts = parseArgs(process.argv.slice(2));
   console.log('\n[SABI Stage 4] Question Bank KaTeX Math & Diagram Repair Scanner');
   console.log(
-    `[SABI Stage 4] Mode: ${opts.apply ? `LIVE AI REPAIR (${getStudioGeminiModel()})` : 'AUDIT ONLY (no API calls)'}`
+    `[SABI Stage 4] Mode: ${
+      opts.apply
+        ? `LIVE AI REPAIR (${getStudioGeminiModel()})`
+        : opts.cleanDeterministic
+        ? 'DETERMINISTIC MARKUP CLEANUP (offline)'
+        : 'AUDIT ONLY (no API calls)'
+    }`
   );
 
   if (opts.apply && !isGeminiStudioConfigured()) {
@@ -120,6 +129,7 @@ async function run() {
   let totalScanned = 0;
   let totalStructuralIssues = 0;
   let repairedCount = 0;
+  let deterministicCleanedCount = 0;
   let skippedUnverified = 0;
 
   for (const subjectSlug of subjects) {
@@ -163,7 +173,49 @@ async function run() {
           if (!parsed) continue;
           totalScanned += 1;
 
-          const audit = auditQuestionForMathOrMediaRepair(parsed);
+          if (opts.cleanDeterministic) {
+            const cleanQ = normalizeMathAndLatex(parsed.question);
+            const cleanSection = parsed.section ? normalizeMathAndLatex(parsed.section) : null;
+            const cleanOpts = {
+              A: normalizeMathAndLatex(parsed.options.A),
+              B: normalizeMathAndLatex(parsed.options.B),
+              C: normalizeMathAndLatex(parsed.options.C),
+              D: normalizeMathAndLatex(parsed.options.D),
+            };
+            const cleanExp = normalizeMathAndLatex(parsed.explanation || '');
+            const cleanShort = normalizeMathAndLatex(parsed.explanation_short || '');
+            const cleanPidgin = normalizeMathAndLatex(parsed.explanation_pidgin || '');
+
+            if (
+              cleanQ !== parsed.question ||
+              (parsed.section && cleanSection !== parsed.section) ||
+              cleanOpts.A !== parsed.options.A ||
+              cleanOpts.B !== parsed.options.B ||
+              cleanOpts.C !== parsed.options.C ||
+              cleanOpts.D !== parsed.options.D ||
+              cleanExp !== (parsed.explanation || '') ||
+              cleanShort !== (parsed.explanation_short || '') ||
+              cleanPidgin !== (parsed.explanation_pidgin || '')
+            ) {
+              items[i] = {
+                ...items[i],
+                question: cleanQ,
+                ...(parsed.section ? { section: cleanSection } : {}),
+                options: cleanOpts,
+                ...(cleanExp ? { explanation: cleanExp } : {}),
+                ...(cleanShort ? { explanation_short: cleanShort } : {}),
+                ...(cleanPidgin ? { explanation_pidgin: cleanPidgin } : {}),
+              };
+              fileModified = true;
+              deterministicCleanedCount += 1;
+            }
+          }
+
+          const updatedParsed = opts.cleanDeterministic
+            ? toStudioInput(items[i], envelopeSubject, year) || parsed
+            : parsed;
+
+          const audit = auditQuestionForMathOrMediaRepair(updatedParsed);
           const structuralReasons = opts.includePidginOnly
             ? audit.reasons
             : audit.reasons.filter((r) => r !== 'missing_pidgin_explanation');
@@ -215,7 +267,7 @@ async function run() {
           }
         }
 
-        if (fileModified && opts.apply) {
+        if (fileModified && (opts.apply || opts.cleanDeterministic)) {
           const output = isEnvelope
             ? { ...parsedFile, total_questions: items.length, questions: items }
             : items;
@@ -237,6 +289,10 @@ async function run() {
     .forEach(([reason, count]) => {
       console.log(`    - ${reason}: ${count}`);
     });
+
+  if (opts.cleanDeterministic) {
+    console.log(`  Deterministic markup fixes saved: ${deterministicCleanedCount}`);
+  }
 
   if (opts.apply) {
     console.log(`  AI repairs verified & saved:      ${repairedCount}`);

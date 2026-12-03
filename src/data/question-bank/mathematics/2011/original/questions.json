@@ -17,7 +17,7 @@
       "topic": "Number Theory",
       "subtopic": "Number Bases",
       "image_url": null,
-      "question": "If 2q3<sub>5</sub>  = 77<sub>8</sub> , find q",
+      "question": "If 2q3_(5) = 77_(8) , find q",
       "options": {
         "A": "2",
         "B": "1",
@@ -109,7 +109,7 @@
       "topic": "Algebra",
       "subtopic": "Indices Logarithms",
       "image_url": null,
-      "question": "Simplify (16/81 )<sup>(1/4)</sup>÷(9/16 )<sup>(-1/2)</sup>",
+      "question": "Simplify (16/81 )^((1/4))÷(9/16 )^((-1/2))",
       "options": {
         "A": "2/3",
         "B": "1/2",
@@ -132,7 +132,7 @@
       "topic": "Algebra",
       "subtopic": "Indices Logarithms",
       "image_url": null,
-      "question": "If log<sub>3</sub>18 + log<sub>3</sub>3 - log<sub>3</sub>x = 3, Find x.",
+      "question": "If log_(3)18 + log_(3)3 - log_(3)x = 3, Find x.",
       "options": {
         "A": "1",
         "B": "2",
@@ -224,7 +224,7 @@
       "topic": "Algebra",
       "subtopic": "Equations",
       "image_url": null,
-      "question": "Make R the subject of the formula if T = KR<sup>2</sup>+M/3",
+      "question": "Make R the subject of the formula if T = KR^(2)+M/3",
       "options": {
         "A": "√((3T-K)/M)",
         "B": "√((3T-M)/K)",
@@ -270,7 +270,7 @@
       "topic": "Algebra",
       "subtopic": "Polynomials",
       "image_url": null,
-      "question": "Factorize completely 9y<sup>2</sup> - 16X<sup>2</sup>",
+      "question": "Factorize completely 9y^(2) - 16X^(2)",
       "options": {
         "A": "(3y - 2x)(3y + 4x)",
         "B": "(3y + 4x)(3y + 4x)",
@@ -385,7 +385,7 @@
       "topic": "Algebra",
       "subtopic": "Inequalities",
       "image_url": null,
-      "question": "Solve the inequality x<sup>2</sup> + 2x > 15.",
+      "question": "Solve the inequality x^(2) + 2x > 15.",
       "options": {
         "A": "x < -3 or x > 5",
         "B": "-5 < x < 3",
@@ -571,15 +571,15 @@
       "image_url": null,
       "question": "A solid metal cube of side 3 cm is placed in a rectangular tank of dimension 3, 4 and 5 cm. What volume of water can the tank now hold",
       "options": {
-        "A": "48 cm<sup>3</sup>",
-        "B": "33 cm<sup>3</sup>",
-        "C": "60 cm<sup>3</sup>",
-        "D": "27 cm<sup>3</sup>"
+        "A": "48 cm^(3)",
+        "B": "33 cm^(3)",
+        "C": "60 cm^(3)",
+        "D": "27 cm^(3)"
       },
       "answer": "B",
-      "explanation": "Official JAMB 2011 Mathematics Question 27 (Geometry — Mensuration). Syllabus objective: Find the equation of a straight line using two-point, point-slope, slope-intercept and general forms. Verified answer: Option B (33 cm<sup>3</sup>).",
-      "explanation_short": "Correct Option: B (33 cm<sup>3</sup>) · Topic: Geometry (Mensuration).",
-      "explanation_pidgin": "For dis JAMB 2011 Mathematics question under Geometry (Mensuration), the correct answer na Option B (33 cm<sup>3</sup>)."
+      "explanation": "Official JAMB 2011 Mathematics Question 27 (Geometry — Mensuration). Syllabus objective: Find the equation of a straight line using two-point, point-slope, slope-intercept and general forms. Verified answer: Option B (33 cm^(3)).",
+      "explanation_short": "Correct Option: B (33 cm^(3)) · Topic: Geometry (Mensuration).",
+      "explanation_pidgin": "For dis JAMB 2011 Mathematics question under Geometry (Mensuration), the correct answer na Option B (33 cm^(3))."
     },
     {
       "question_number": 28,
@@ -661,7 +661,7 @@
       "topic": "Trigonometry",
       "subtopic": "Sine Cosine Tangent",
       "image_url": null,
-      "question": "In a right angled triangle, if tan θ = 3/4. What is cosθ\n - sinθ?",
+      "question": "In a right angled triangle, if tan θ = 3/4. What is cosθ\n- sinθ?",
       "options": {
         "A": "2/3",
         "B": "3/5",
@@ -730,7 +730,7 @@
       "topic": "Statistics",
       "subtopic": "Frequency Distribution",
       "image_url": "https://res.cloudinary.com/aloc-ng/image/upload/v1716129744/ALOC-Questions/Mathematics/2011/MATH_JAMB_2011_Q33_qgwykn.jpg",
-      "question": "ClassIntervalsFrequency0−233−526−859−113\n \nFind the mode of the above distribution.",
+      "question": "ClassIntervalsFrequency0−233−526−859−113\n\nFind the mode of the above distribution.",
       "options": {
         "A": "9",
         "B": "8",
@@ -753,7 +753,7 @@
       "topic": "Calculus",
       "subtopic": "Maxima Minima",
       "image_url": null,
-      "question": "Find the value of x at the minimum point of the curve y = x<sup>3</sup> + x<sup>2</sup> - x + 1",
+      "question": "Find the value of x at the minimum point of the curve y = x^(3) + x^(2) - x + 1",
       "options": {
         "A": "1/3",
         "B": "1/3",
@@ -776,7 +776,7 @@
       "topic": "Calculus",
       "subtopic": "Integration",
       "image_url": null,
-      "question": "Evaluate ∫<sup>1</sup><sub>0</sub>(3 - 2x)dx",
+      "question": "Evaluate ∫^(1)_(0)(3 - 2x)dx",
       "options": {
         "A": "33m",
         "B": "5",
@@ -962,15 +962,15 @@
       "image_url": null,
       "question": "Find the derivative of sinθ/cosθ",
       "options": {
-        "A": "sec<sup>2</sup> θ",
-        "B": "tan θ\n cosec θ",
+        "A": "sec^(2) θ",
+        "B": "tan θ\ncosec θ",
         "C": "cosec θ\nsec θ",
-        "D": "cosec<sup>2</sup>θ"
+        "D": "cosec^(2)θ"
       },
       "answer": "A",
-      "explanation": "Official JAMB 2011 Mathematics Question 44 (Calculus — Differentiation). Syllabus objective: Calculate the area under a curve for simple cases. Verified answer: Option A (sec<sup>2</sup> θ).",
-      "explanation_short": "Correct Option: A (sec<sup>2</sup> θ) · Topic: Calculus (Differentiation).",
-      "explanation_pidgin": "For dis JAMB 2011 Mathematics question under Calculus (Differentiation), the correct answer na Option A (sec<sup>2</sup> θ)."
+      "explanation": "Official JAMB 2011 Mathematics Question 44 (Calculus — Differentiation). Syllabus objective: Calculate the area under a curve for simple cases. Verified answer: Option A (sec^(2) θ).",
+      "explanation_short": "Correct Option: A (sec^(2) θ) · Topic: Calculus (Differentiation).",
+      "explanation_pidgin": "For dis JAMB 2011 Mathematics question under Calculus (Differentiation), the correct answer na Option A (sec^(2) θ)."
     },
     {
       "question_number": 45,

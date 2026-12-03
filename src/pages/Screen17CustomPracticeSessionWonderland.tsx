@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import confetti from 'canvas-confetti';
+import { preloadQuestionBankSubjects } from '../data/clientQuestionBank';
 import { getWonderlandDashboardState } from '../utils/wonderlandStudentState';
 import {
   buildCustomPracticeDeck,
@@ -73,10 +74,12 @@ export function Screen17CustomPracticeSessionWonderland() {
     return fromState || loadCustomPracticeConfig(mySubjects);
   }, [location.state, mySubjects]);
 
-  const deck = useMemo(() => buildCustomPracticeDeck(config), [config]);
+  const [deck, setDeck] = useState<PracticeFeedQuestion[]>(() => buildCustomPracticeDeck(config));
 
   const [currentIdx, setCurrentIdx] = useState(0);
   const [answers, setAnswers] = useState<Record<number, 'A' | 'B' | 'C' | 'D'>>({});
+  const answersCountRef = useRef(0);
+  answersCountRef.current = Object.keys(answers).length;
   const [savedSnapshots, setSavedSnapshots] = useState<QuestionSnapshotRecord[]>(() =>
     loadSavedQuestionSnapshots()
   );
@@ -94,10 +97,24 @@ export function Screen17CustomPracticeSessionWonderland() {
     config.timerMinutes ? config.timerMinutes * 60 : null
   );
   const [finished, setFinished] = useState(false);
+  const finishedRef = useRef(false);
+  finishedRef.current = finished;
   const [hintMap, setHintMap] = useState<
     Record<string, { loading?: boolean; data?: SocraticHintResponse; error?: string }>
   >({});
   const sessionStartedAtRef = useRef<number>(Date.now());
+
+  useEffect(() => {
+    let active = true;
+    const subjectsToLoad = config.subjects.length > 0 ? config.subjects : mySubjects;
+    void preloadQuestionBankSubjects(subjectsToLoad).then(() => {
+      if (!active || answersCountRef.current > 0 || finishedRef.current) return;
+      setDeck(buildCustomPracticeDeck(config));
+    });
+    return () => {
+      active = false;
+    };
+  }, [config, mySubjects]);
 
   useEffect(() => {
     let active = true;

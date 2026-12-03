@@ -1,4 +1,4 @@
-import { SEED_QUESTIONS } from '../data/questions';
+import { getClientSeedQuestions } from '../data/clientQuestionBank';
 import {
   CURATED_STARTER_QUESTIONS,
   getCuratedStarterQuestions,
@@ -226,7 +226,7 @@ export function buildSmartPracticeDeck(
       ? chosenSubjects
       : ['English Language', 'Mathematics', 'Physics', 'Chemistry'];
 
-  const convertedBank = SEED_QUESTIONS.map(convertSeedQuestion);
+  const convertedBank = getClientSeedQuestions().map(convertSeedQuestion);
   const allPool = [...CURATED_STARTER_QUESTIONS, ...convertedBank];
   const progress = getRealUserProgress();
   const seenMemory = getSeenQuestionMemory();

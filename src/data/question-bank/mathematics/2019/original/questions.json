@@ -4,31 +4,8 @@
   "subject": "Mathematics",
   "subject_slug": "mathematics",
   "year": 2019,
-  "total_questions": 49,
+  "total_questions": 48,
   "questions": [
-    {
-      "question_number": 1,
-      "question_id": "MTH-2019-ORIG-Q01",
-      "canonical_id": "MTH-2019-Q01",
-      "aloc_id": "0f986012-77f9-4b18-addc-abacdfca4a5d",
-      "difficulty_id": "original",
-      "subject": "Mathematics",
-      "year": 2019,
-      "topic": "Core Syllabus",
-      "subtopic": "UTME Objective",
-      "image_url": null,
-      "question": "Make q the subject of the formula in the equation mn/a<sup>2</sup>− pq/b<sup>2</sup> = 1",
-      "options": {
-        "A": "q=(b<sup>2</sup> (mn-a<sup>2</sup>))/(a<sup>2</sup> p)",
-        "B": "q=(m<sup>2</sup> n-a<sup>2</sup>)/p<sup>2</sup>",
-        "C": "q=(mn-2b<sup>2</sup>)/a<sup>2</sup>",
-        "D": ""
-      },
-      "answer": "A",
-      "explanation": "Official JAMB 2019 Mathematics Question 1 (Core Syllabus — UTME Objective). Syllabus objective: Master Core Syllabus (UTME Objective) under JAMB UTME conditions. Verified answer: Option A (q=(b<sup>2</sup> (mn-a<sup>2</sup>))/(a<sup>2</sup> p)).",
-      "explanation_short": "Correct Option: A (q=(b<sup>2</sup> (mn-a<sup>2</sup>))/(a<sup>2</sup> p)) · Topic: Core Syllabus (UTME Objective).",
-      "explanation_pidgin": "For dis JAMB 2019 Mathematics question under Core Syllabus (UTME Objective), the correct answer na Option A (q=(b<sup>2</sup> (mn-a<sup>2</sup>))/(a<sup>2</sup> p))."
-    },
     {
       "question_number": 2,
       "question_id": "MTH-2019-ORIG-Q02",
@@ -63,7 +40,7 @@
       "topic": "Core Syllabus",
       "subtopic": "UTME Objective",
       "image_url": null,
-      "question": "A binary operation ⊗\n is defined by m ⊗ n = mn + m − n on the set of real numbers, for all m, n ∈\n R. Find the value of 3 ⊗ (2⊗ 4).",
+      "question": "A binary operation ⊗\nis defined by m ⊗ n = mn + m − n on the set of real numbers, for all m, n ∈\nR. Find the value of 3 ⊗ (2⊗ 4).",
       "options": {
         "A": "6",
         "B": "25",
@@ -132,7 +109,7 @@
       "topic": "Core Syllabus",
       "subtopic": "UTME Objective",
       "image_url": null,
-      "question": "Rationalize  (√2+√3)/(√2-√3)",
+      "question": "Rationalize (√2+√3)/(√2-√3)",
       "options": {
         "A": "−5−2√6",
         "B": "−5 + 3√2",
@@ -224,7 +201,7 @@
       "topic": "Core Syllabus",
       "subtopic": "UTME Objective",
       "image_url": null,
-      "question": "if 6x<sup>3</sup>+2x<sup>2</sup>-5x+1 divides x<sup>2</sup>−x−1\n, find the remainder.",
+      "question": "if 6x^(3)+2x^(2)-5x+1 divides x^(2)−x−1\n, find the remainder.",
       "options": {
         "A": "9x + 9",
         "B": "2x + 6",
@@ -410,15 +387,15 @@
       "image_url": "https://res.cloudinary.com/aloc-ng/image/upload/v1724006832/ALOC-Questions/Mathematics/2019/MATH_JAMB_2019_Q19_o3ffor.jpg",
       "question": "In the figure above, |CD| is the base of the triangle CDE. Find the area of the figure to the nearest whole number.",
       "options": {
-        "A": "56 cm<sup>2</sup>",
-        "B": "24 cm<sup>2</sup>",
-        "C": "42 cm<sup>2</sup>",
-        "D": "34 cm<sup>2</sup>"
+        "A": "56 cm^(2)",
+        "B": "24 cm^(2)",
+        "C": "42 cm^(2)",
+        "D": "34 cm^(2)"
       },
       "answer": "D",
-      "explanation": "Official JAMB 2019 Mathematics Question 19 (Core Syllabus — UTME Objective). Syllabus objective: Master Core Syllabus (UTME Objective) under JAMB UTME conditions. Verified answer: Option D (34 cm<sup>2</sup>).",
-      "explanation_short": "Correct Option: D (34 cm<sup>2</sup>) · Topic: Core Syllabus (UTME Objective).",
-      "explanation_pidgin": "For dis JAMB 2019 Mathematics question under Core Syllabus (UTME Objective), the correct answer na Option D (34 cm<sup>2</sup>)."
+      "explanation": "Official JAMB 2019 Mathematics Question 19 (Core Syllabus — UTME Objective). Syllabus objective: Master Core Syllabus (UTME Objective) under JAMB UTME conditions. Verified answer: Option D (34 cm^(2)).",
+      "explanation_short": "Correct Option: D (34 cm^(2)) · Topic: Core Syllabus (UTME Objective).",
+      "explanation_pidgin": "For dis JAMB 2019 Mathematics question under Core Syllabus (UTME Objective), the correct answer na Option D (34 cm^(2))."
     },
     {
       "question_number": 20,
@@ -523,17 +500,17 @@
       "topic": "Core Syllabus",
       "subtopic": "UTME Objective",
       "image_url": null,
-      "question": "If y=6x<sup>3</sup> +2x<sup>(-2)</sup> - x<sup>(-3</sup>), find dy/dx\n.",
+      "question": "If y=6x^(3) +2x^((-2)) - x^((-3)), find dy/dx\n.",
       "options": {
-        "A": "dy/dx=15x<sup>2</sup> -4x<sup>(-2)</sup> - 3x<sup>(-2)</sup>",
-        "B": "dy/dx = 6x + 4x<sup>(-1)</sup> - 3x<sup>(-4)</sup>",
-        "C": "dy/dx=18x<sup>2</sup>-4x<sup>(-3)</sup> + 3x<sup>(-4)</sup>",
-        "D": "dy/dx=12x<sup>2</sup> + 4x<sup>(-1)</sup>-3x<sup>(-2)</sup>"
+        "A": "dy/dx=15x^(2) -4x^((-2)) - 3x^((-2))",
+        "B": "dy/dx = 6x + 4x^((-1)) - 3x^((-4))",
+        "C": "dy/dx=18x^(2)-4x^((-3)) + 3x^((-4))",
+        "D": "dy/dx=12x^(2) + 4x^((-1))-3x^((-2))"
       },
       "answer": "C",
-      "explanation": "Official JAMB 2019 Mathematics Question 24 (Core Syllabus — UTME Objective). Syllabus objective: Master Core Syllabus (UTME Objective) under JAMB UTME conditions. Verified answer: Option C (dy/dx=18x<sup>2</sup>-4x<sup>(-3)</sup> + 3x<sup>(-4)</sup>).",
-      "explanation_short": "Correct Option: C (dy/dx=18x<sup>2</sup>-4x<sup>(-3)</sup> + 3x<sup>(-4)</sup>) · Topic: Core Syllabus (UTME Objective).",
-      "explanation_pidgin": "For dis JAMB 2019 Mathematics question under Core Syllabus (UTME Objective), the correct answer na Option C (dy/dx=18x<sup>2</sup>-4x<sup>(-3)</sup> + 3x<sup>(-4)</sup>)."
+      "explanation": "Official JAMB 2019 Mathematics Question 24 (Core Syllabus — UTME Objective). Syllabus objective: Master Core Syllabus (UTME Objective) under JAMB UTME conditions. Verified answer: Option C (dy/dx=18x^(2)-4x^((-3)) + 3x^((-4))).",
+      "explanation_short": "Correct Option: C (dy/dx=18x^(2)-4x^((-3)) + 3x^((-4))) · Topic: Core Syllabus (UTME Objective).",
+      "explanation_pidgin": "For dis JAMB 2019 Mathematics question under Core Syllabus (UTME Objective), the correct answer na Option C (dy/dx=18x^(2)-4x^((-3)) + 3x^((-4)))."
     },
     {
       "question_number": 25,
@@ -546,17 +523,17 @@
       "topic": "Core Syllabus",
       "subtopic": "UTME Objective",
       "image_url": null,
-      "question": "d/dx [log⁡(4x<sup>3</sup> - 2x) ] is equal to",
+      "question": "d/dx [log⁡(4x^(3) - 2x) ] is equal to",
       "options": {
-        "A": "(12x−2)/4x<sup>2</sup>",
-        "B": "(43x<sup>2</sup>−2x)/7x",
-        "C": "(4x<sup>2</sup>−2)/7x+6",
-        "D": "(12x<sup>2</sup>−2)/4x<sup>3</sup>−2x"
+        "A": "(12x−2)/4x^(2)",
+        "B": "(43x^(2)−2x)/7x",
+        "C": "(4x^(2)−2)/7x+6",
+        "D": "(12x^(2)−2)/4x^(3)−2x"
       },
       "answer": "D",
-      "explanation": "Official JAMB 2019 Mathematics Question 25 (Core Syllabus — UTME Objective). Syllabus objective: Master Core Syllabus (UTME Objective) under JAMB UTME conditions. Verified answer: Option D ((12x<sup>2</sup>−2)/4x<sup>3</sup>−2x).",
-      "explanation_short": "Correct Option: D ((12x<sup>2</sup>−2)/4x<sup>3</sup>−2x) · Topic: Core Syllabus (UTME Objective).",
-      "explanation_pidgin": "For dis JAMB 2019 Mathematics question under Core Syllabus (UTME Objective), the correct answer na Option D ((12x<sup>2</sup>−2)/4x<sup>3</sup>−2x)."
+      "explanation": "Official JAMB 2019 Mathematics Question 25 (Core Syllabus — UTME Objective). Syllabus objective: Master Core Syllabus (UTME Objective) under JAMB UTME conditions. Verified answer: Option D ((12x^(2)−2)/4x^(3)−2x).",
+      "explanation_short": "Correct Option: D ((12x^(2)−2)/4x^(3)−2x) · Topic: Core Syllabus (UTME Objective).",
+      "explanation_pidgin": "For dis JAMB 2019 Mathematics question under Core Syllabus (UTME Objective), the correct answer na Option D ((12x^(2)−2)/4x^(3)−2x)."
     },
     {
       "question_number": 26,
@@ -569,7 +546,7 @@
       "topic": "Core Syllabus",
       "subtopic": "UTME Objective",
       "image_url": null,
-      "question": "if f(x)=3x<sup>3</sup>+4x<sup>2</sup>+x - 8, what is the value of f(-2)?",
+      "question": "if f(x)=3x^(3)+4x^(2)+x - 8, what is the value of f(-2)?",
       "options": {
         "A": "-24",
         "B": "30",
@@ -615,7 +592,7 @@
       "topic": "Core Syllabus",
       "subtopic": "UTME Objective",
       "image_url": null,
-      "question": "Solve the inequality: -7 ≤\n 9 - 8x < 16 - x",
+      "question": "Solve the inequality: -7 ≤\n9 - 8x < 16 - x",
       "options": {
         "A": "-1 ≤ x ≤ 2",
         "B": "-1 ≤ x < 2",
@@ -638,7 +615,7 @@
       "topic": "Core Syllabus",
       "subtopic": "UTME Objective",
       "image_url": null,
-      "question": "The nth term of a sequence is given by 2<sup>(2n−1)</sup>. Find the sum of the first four terms.",
+      "question": "The nth term of a sequence is given by 2^((2n−1)). Find the sum of the first four terms.",
       "options": {
         "A": "74",
         "B": "32",
@@ -661,7 +638,7 @@
       "topic": "Core Syllabus",
       "subtopic": "UTME Objective",
       "image_url": null,
-      "question": "Integrate ∫<sub>(-1)</sub><sup>2</sup>(2x<sup>2</sup> + x)dx",
+      "question": "Integrate ∫_((-1))^(2)(2x^(2) + x)dx",
       "options": {
         "A": "4(1/2)",
         "B": "3(1/2)",
@@ -753,7 +730,7 @@
       "topic": "Core Syllabus",
       "subtopic": "UTME Objective",
       "image_url": null,
-      "question": "Simplify 81<sup>(−3/4)</sup> x 25<sup>(1/2)</sup>\n x 243<sup>2/5</sup>",
+      "question": "Simplify 81^((−3/4)) x 25^((1/2))\nx 243^(2/5)",
       "options": {
         "A": "2/5",
         "B": "3/5",
@@ -776,7 +753,7 @@
       "topic": "Core Syllabus",
       "subtopic": "UTME Objective",
       "image_url": null,
-      "question": "Find the value of ((0.5436)<sup>3</sup>)/(0.017×0.219) to 3 significant figures.",
+      "question": "Find the value of ((0.5436)^(3))/(0.017×0.219) to 3 significant figures.",
       "options": {
         "A": "46.2",
         "B": "43.1",
@@ -868,7 +845,7 @@
       "topic": "Core Syllabus",
       "subtopic": "UTME Objective",
       "image_url": null,
-      "question": "Evaluate  (6/0.32÷2/0.084 )<sup>(-1)</sup> correct to 1 decimal place.",
+      "question": "Evaluate (6/0.32÷2/0.084 )^((-1)) correct to 1 decimal place.",
       "options": {
         "A": "1.3",
         "B": "2.5",
@@ -891,7 +868,7 @@
       "topic": "Core Syllabus",
       "subtopic": "UTME Objective",
       "image_url": null,
-      "question": "If 2<sup>(x+y)</sup>\n = 16 and 4<sup>(x-y)</sup>=1/32\n, find the values of x and y.",
+      "question": "If 2^((x+y))\n= 16 and 4^((x-y))=1/32\n, find the values of x and y.",
       "options": {
         "A": "x = 3/4, y = 11/4",
         "B": "x = 3/4, y = 13/4",
@@ -914,7 +891,7 @@
       "topic": "Core Syllabus",
       "subtopic": "UTME Objective",
       "image_url": null,
-      "question": "Simplify (0.0839 × 6.381)/5.44\n to 2 significant figures.",
+      "question": "Simplify (0.0839 × 6.381)/5.44\nto 2 significant figures.",
       "options": {
         "A": "0.2809",
         "B": "2.51",
@@ -983,17 +960,17 @@
       "topic": "Core Syllabus",
       "subtopic": "UTME Objective",
       "image_url": null,
-      "question": "IfP=((Q(R-T))/15 )<sup>(1/3)</sup>, make T the subject of the formula.",
+      "question": "IfP=((Q(R-T))/15 )^((1/3)), make T the subject of the formula.",
       "options": {
-        "A": "T=(15R-Q)/P<sup>3</sup>",
-        "B": "T=R-(15P<sup>3</sup>)/Q",
-        "C": "T=(R-15P<sup>3</sup>)/Q",
-        "D": "T=(R+P<sup>3</sup>)/15Q"
+        "A": "T=(15R-Q)/P^(3)",
+        "B": "T=R-(15P^(3))/Q",
+        "C": "T=(R-15P^(3))/Q",
+        "D": "T=(R+P^(3))/15Q"
       },
       "answer": "B",
-      "explanation": "Official JAMB 2019 Mathematics Question 44 (Core Syllabus — UTME Objective). Syllabus objective: Master Core Syllabus (UTME Objective) under JAMB UTME conditions. Verified answer: Option B (T=R-(15P<sup>3</sup>)/Q).",
-      "explanation_short": "Correct Option: B (T=R-(15P<sup>3</sup>)/Q) · Topic: Core Syllabus (UTME Objective).",
-      "explanation_pidgin": "For dis JAMB 2019 Mathematics question under Core Syllabus (UTME Objective), the correct answer na Option B (T=R-(15P<sup>3</sup>)/Q)."
+      "explanation": "Official JAMB 2019 Mathematics Question 44 (Core Syllabus — UTME Objective). Syllabus objective: Master Core Syllabus (UTME Objective) under JAMB UTME conditions. Verified answer: Option B (T=R-(15P^(3))/Q).",
+      "explanation_short": "Correct Option: B (T=R-(15P^(3))/Q) · Topic: Core Syllabus (UTME Objective).",
+      "explanation_pidgin": "For dis JAMB 2019 Mathematics question under Core Syllabus (UTME Objective), the correct answer na Option B (T=R-(15P^(3))/Q)."
     },
     {
       "question_number": 45,
@@ -1075,12 +1052,12 @@
       "topic": "Core Syllabus",
       "subtopic": "UTME Objective",
       "image_url": null,
-      "question": "If the volume of a frustrum is given as V=πh/3(R<sup>2</sup + Rr + r<sup>2</sup), find dV/dR\n.",
+      "question": "If the volume of a frustrum is given as V=πh/3(R^(2) + Rr + r^(2)), find dV/dR\n.",
       "options": {
         "A": "πh/3(2R + r)",
         "B": "2R + r + πh/3",
-        "C": "πh/3(2R<sup>2</sup + r + 2r)",
-        "D": "2R<sup>2</sup/3πh"
+        "C": "πh/3(2R^(2) + r + 2r)",
+        "D": "2R^(2)/3πh"
       },
       "answer": "A",
       "explanation": "Official JAMB 2019 Mathematics Question 48 (Core Syllabus — UTME Objective). Syllabus objective: Master Core Syllabus (UTME Objective) under JAMB UTME conditions. Verified answer: Option A (πh/3(2R + r)).",
@@ -1098,7 +1075,7 @@
       "topic": "Core Syllabus",
       "subtopic": "UTME Objective",
       "image_url": null,
-      "question": "Express (0.0439÷3.62)\n as a fraction.",
+      "question": "Express (0.0439÷3.62)\nas a fraction.",
       "options": {
         "A": "21/100",
         "B": "21/1000",

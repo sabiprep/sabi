@@ -109,7 +109,7 @@
       "topic": "Core Syllabus",
       "subtopic": "UTME Objective",
       "image_url": null,
-      "question": "If two graphs Y = px<sup>2</sup> + q and y = 2x<sup>2</sup> − 1 intersect at x =2, find the value of p in terms of q",
+      "question": "If two graphs Y = px^(2) + q and y = 2x^(2) − 1 intersect at x =2, find the value of p in terms of q",
       "options": {
         "A": "q − 8/7",
         "B": "7 − q/4",
@@ -227,14 +227,14 @@
       "question": "Given m = N√(SL/T) make T the subject of the formula",
       "options": {
         "A": "NSL/M",
-        "B": "N<sup>2</sup>SL/M<sup>2</sup>",
-        "C": "N<sup>2</sup>SLM",
-        "D": "NSL/M<sup>2</sup>"
+        "B": "N^(2)SL/M^(2)",
+        "C": "N^(2)SLM",
+        "D": "NSL/M^(2)"
       },
       "answer": "B",
-      "explanation": "Official JAMB 2017 Mathematics Question 10 (Core Syllabus — UTME Objective). Syllabus objective: Master Core Syllabus (UTME Objective) under JAMB UTME conditions. Verified answer: Option B (N<sup>2</sup>SL/M<sup>2</sup>).",
-      "explanation_short": "Correct Option: B (N<sup>2</sup>SL/M<sup>2</sup>) · Topic: Core Syllabus (UTME Objective).",
-      "explanation_pidgin": "For dis JAMB 2017 Mathematics question under Core Syllabus (UTME Objective), the correct answer na Option B (N<sup>2</sup>SL/M<sup>2</sup>)."
+      "explanation": "Official JAMB 2017 Mathematics Question 10 (Core Syllabus — UTME Objective). Syllabus objective: Master Core Syllabus (UTME Objective) under JAMB UTME conditions. Verified answer: Option B (N^(2)SL/M^(2)).",
+      "explanation_short": "Correct Option: B (N^(2)SL/M^(2)) · Topic: Core Syllabus (UTME Objective).",
+      "explanation_pidgin": "For dis JAMB 2017 Mathematics question under Core Syllabus (UTME Objective), the correct answer na Option B (N^(2)SL/M^(2))."
     },
     {
       "question_number": 11,
@@ -247,12 +247,12 @@
       "topic": "Core Syllabus",
       "subtopic": "UTME Objective",
       "image_url": null,
-      "question": "Simplify 3<sup>n−1</sup> ×  (27<sup>n+1</sup>)/81<sup>n</sup>",
+      "question": "Simplify 3^(n−1) × (27^(n+1))/81^(n)",
       "options": {
-        "A": "32<sup>2n</sup>",
+        "A": "32^(2n)",
         "B": "9",
-        "C": "3<sup>n</sup>",
-        "D": "3<sup>n + 1</sup>"
+        "C": "3^(n)",
+        "D": "3^(n + 1)"
       },
       "answer": "B",
       "explanation": "Official JAMB 2017 Mathematics Question 11 (Core Syllabus — UTME Objective). Syllabus objective: Master Core Syllabus (UTME Objective) under JAMB UTME conditions. Verified answer: Option B (9).",
@@ -500,17 +500,17 @@
       "topic": "Core Syllabus",
       "subtopic": "UTME Objective",
       "image_url": null,
-      "question": "Divide 4x<sup>23</sup>  - 3x + 1 by 2x - 1",
+      "question": "Divide 4x^(23) - 3x + 1 by 2x - 1",
       "options": {
-        "A": "2x<sup>2</sup>  -x + 1",
-        "B": "2x<sup>2</sup>  - x -1",
-        "C": "2x<sup>2</sup>  + x + 1",
-        "D": "2x<sup>2</sup>  + x -1"
+        "A": "2x^(2) -x + 1",
+        "B": "2x^(2) - x -1",
+        "C": "2x^(2) + x + 1",
+        "D": "2x^(2) + x -1"
       },
       "answer": "D",
-      "explanation": "Official JAMB 2017 Mathematics Question 23 (Core Syllabus — UTME Objective). Syllabus objective: Master Core Syllabus (UTME Objective) under JAMB UTME conditions. Verified answer: Option D (2x<sup>2</sup>  + x -1).",
-      "explanation_short": "Correct Option: D (2x<sup>2</sup>  + x -1) · Topic: Core Syllabus (UTME Objective).",
-      "explanation_pidgin": "For dis JAMB 2017 Mathematics question under Core Syllabus (UTME Objective), the correct answer na Option D (2x<sup>2</sup>  + x -1)."
+      "explanation": "Official JAMB 2017 Mathematics Question 23 (Core Syllabus — UTME Objective). Syllabus objective: Master Core Syllabus (UTME Objective) under JAMB UTME conditions. Verified answer: Option D (2x^(2) + x -1).",
+      "explanation_short": "Correct Option: D (2x^(2) + x -1) · Topic: Core Syllabus (UTME Objective).",
+      "explanation_pidgin": "For dis JAMB 2017 Mathematics question under Core Syllabus (UTME Objective), the correct answer na Option D (2x^(2) + x -1)."
     },
     {
       "question_number": 24,
@@ -569,17 +569,17 @@
       "topic": "Core Syllabus",
       "subtopic": "UTME Objective",
       "image_url": null,
-      "question": "Evaluate 0.00000231/0.007\n and leave the answer in standard form",
+      "question": "Evaluate 0.00000231/0.007\nand leave the answer in standard form",
       "options": {
-        "A": "3.3 x 10<sup>-4</sup>",
-        "B": "3.3 x 10<sup>-3</sup>",
-        "C": "3.3 x 10<sup>-5</sup>",
-        "D": "3.3 x 10<sup>-8</sup>"
+        "A": "3.3 x 10^(-4)",
+        "B": "3.3 x 10^(-3)",
+        "C": "3.3 x 10^(-5)",
+        "D": "3.3 x 10^(-8)"
       },
       "answer": "A",
-      "explanation": "Official JAMB 2017 Mathematics Question 26 (Core Syllabus — UTME Objective). Syllabus objective: Master Core Syllabus (UTME Objective) under JAMB UTME conditions. Verified answer: Option A (3.3 x 10<sup>-4</sup>).",
-      "explanation_short": "Correct Option: A (3.3 x 10<sup>-4</sup>) · Topic: Core Syllabus (UTME Objective).",
-      "explanation_pidgin": "For dis JAMB 2017 Mathematics question under Core Syllabus (UTME Objective), the correct answer na Option A (3.3 x 10<sup>-4</sup>)."
+      "explanation": "Official JAMB 2017 Mathematics Question 26 (Core Syllabus — UTME Objective). Syllabus objective: Master Core Syllabus (UTME Objective) under JAMB UTME conditions. Verified answer: Option A (3.3 x 10^(-4)).",
+      "explanation_short": "Correct Option: A (3.3 x 10^(-4)) · Topic: Core Syllabus (UTME Objective).",
+      "explanation_pidgin": "For dis JAMB 2017 Mathematics question under Core Syllabus (UTME Objective), the correct answer na Option A (3.3 x 10^(-4))."
     },
     {
       "question_number": 27,
@@ -753,17 +753,17 @@
       "topic": "Core Syllabus",
       "subtopic": "UTME Objective",
       "image_url": null,
-      "question": "Find ∫(x<sup>2</sup>  + 3x − 5)dx",
+      "question": "Find ∫(x^(2) + 3x − 5)dx",
       "options": {
-        "A": "x3/3  - 3x2/2 - 5x + k",
-        "B": "x3/3 - 3x2/2\n + 5x + k",
-        "C": "x3/3  + 3x2/2 - 5x + k",
-        "D": "x3/3  + 3x2/2\n + 5x + k"
+        "A": "x3/3 - 3x2/2 - 5x + k",
+        "B": "x3/3 - 3x2/2\n+ 5x + k",
+        "C": "x3/3 + 3x2/2 - 5x + k",
+        "D": "x3/3 + 3x2/2\n+ 5x + k"
       },
       "answer": "C",
-      "explanation": "Official JAMB 2017 Mathematics Question 34 (Core Syllabus — UTME Objective). Syllabus objective: Master Core Syllabus (UTME Objective) under JAMB UTME conditions. Verified answer: Option C (x3/3  + 3x2/2 - 5x + k).",
-      "explanation_short": "Correct Option: C (x3/3  + 3x2/2 - 5x + k) · Topic: Core Syllabus (UTME Objective).",
-      "explanation_pidgin": "For dis JAMB 2017 Mathematics question under Core Syllabus (UTME Objective), the correct answer na Option C (x3/3  + 3x2/2 - 5x + k)."
+      "explanation": "Official JAMB 2017 Mathematics Question 34 (Core Syllabus — UTME Objective). Syllabus objective: Master Core Syllabus (UTME Objective) under JAMB UTME conditions. Verified answer: Option C (x3/3 + 3x2/2 - 5x + k).",
+      "explanation_short": "Correct Option: C (x3/3 + 3x2/2 - 5x + k) · Topic: Core Syllabus (UTME Objective).",
+      "explanation_pidgin": "For dis JAMB 2017 Mathematics question under Core Syllabus (UTME Objective), the correct answer na Option C (x3/3 + 3x2/2 - 5x + k)."
     },
     {
       "question_number": 35,
@@ -799,7 +799,7 @@
       "topic": "Core Syllabus",
       "subtopic": "UTME Objective",
       "image_url": null,
-      "question": "Factorize completely X<sup>2</sup> +2XY+Y<sup>2</sup> +3X+3Y-18",
+      "question": "Factorize completely X^(2) +2XY+Y^(2) +3X+3Y-18",
       "options": {
         "A": "(x + y + 6)(x + y -3)",
         "B": "(x - y - 6)(x - y + 3)",
@@ -822,17 +822,17 @@
       "topic": "Core Syllabus",
       "subtopic": "UTME Objective",
       "image_url": null,
-      "question": "Make S the subject of the relation\np = s + (sm<sup>2</sup>)/nr",
+      "question": "Make S the subject of the relation\np = s + (sm^(2))/nr",
       "options": {
-        "A": "s = nrpn/r+m<sup>2</sup>",
-        "B": "s = nr + m<sup>2</sup> /mrp",
-        "C": "s = nrp/mr\n + m<sup>2</sup>",
-        "D": "s = nrp/nr\n + m<sup>2</sup>"
+        "A": "s = nrpn/r+m^(2)",
+        "B": "s = nr + m^(2) /mrp",
+        "C": "s = nrp/mr\n+ m^(2)",
+        "D": "s = nrp/nr\n+ m^(2)"
       },
       "answer": "A",
-      "explanation": "Official JAMB 2017 Mathematics Question 37 (Core Syllabus — UTME Objective). Syllabus objective: Master Core Syllabus (UTME Objective) under JAMB UTME conditions. Verified answer: Option A (s = nrpn/r+m<sup>2</sup>).",
-      "explanation_short": "Correct Option: A (s = nrpn/r+m<sup>2</sup>) · Topic: Core Syllabus (UTME Objective).",
-      "explanation_pidgin": "For dis JAMB 2017 Mathematics question under Core Syllabus (UTME Objective), the correct answer na Option A (s = nrpn/r+m<sup>2</sup>)."
+      "explanation": "Official JAMB 2017 Mathematics Question 37 (Core Syllabus — UTME Objective). Syllabus objective: Master Core Syllabus (UTME Objective) under JAMB UTME conditions. Verified answer: Option A (s = nrpn/r+m^(2)).",
+      "explanation_short": "Correct Option: A (s = nrpn/r+m^(2)) · Topic: Core Syllabus (UTME Objective).",
+      "explanation_pidgin": "For dis JAMB 2017 Mathematics question under Core Syllabus (UTME Objective), the correct answer na Option A (s = nrpn/r+m^(2))."
     },
     {
       "question_number": 38,
@@ -914,7 +914,7 @@
       "topic": "Core Syllabus",
       "subtopic": "UTME Objective",
       "image_url": null,
-      "question": "If α and β are the roots of the equation 3x<sup>2</sup + 5x - 2 = 0, find the value of 1/α + 1/β",
+      "question": "If α and β are the roots of the equation 3x^(2) + 5x - 2 = 0, find the value of 1/α + 1/β",
       "options": {
         "A": "-5/4",
         "B": "-2/3",
@@ -983,17 +983,17 @@
       "topic": "Core Syllabus",
       "subtopic": "UTME Objective",
       "image_url": null,
-      "question": "What is the product of 2x<sup>2</sup − x + 1 and 3 − 2x",
+      "question": "What is the product of 2x^(2) − x + 1 and 3 − 2x",
       "options": {
-        "A": "4x<sup>3</sup> − 8x<sup>2</sup> + 5x + 3",
-        "B": "−4x<sup>3</sup> + 8x<sup>2</sup> − 5x + 3",
-        "C": "−4x<sup>3</sup> − 8x<sup>2</sup> + 5x + 3",
-        "D": "4x<sup>3</sup> + 8x<sup>2</sup> − 5x + 3"
+        "A": "4x^(3) − 8x^(2) + 5x + 3",
+        "B": "−4x^(3) + 8x^(2) − 5x + 3",
+        "C": "−4x^(3) − 8x^(2) + 5x + 3",
+        "D": "4x^(3) + 8x^(2) − 5x + 3"
       },
       "answer": "B",
-      "explanation": "Official JAMB 2017 Mathematics Question 45 (Core Syllabus — UTME Objective). Syllabus objective: Master Core Syllabus (UTME Objective) under JAMB UTME conditions. Verified answer: Option B (−4x<sup>3</sup> + 8x<sup>2</sup> − 5x + 3).",
-      "explanation_short": "Correct Option: B (−4x<sup>3</sup> + 8x<sup>2</sup> − 5x + 3) · Topic: Core Syllabus (UTME Objective).",
-      "explanation_pidgin": "For dis JAMB 2017 Mathematics question under Core Syllabus (UTME Objective), the correct answer na Option B (−4x<sup>3</sup> + 8x<sup>2</sup> − 5x + 3)."
+      "explanation": "Official JAMB 2017 Mathematics Question 45 (Core Syllabus — UTME Objective). Syllabus objective: Master Core Syllabus (UTME Objective) under JAMB UTME conditions. Verified answer: Option B (−4x^(3) + 8x^(2) − 5x + 3).",
+      "explanation_short": "Correct Option: B (−4x^(3) + 8x^(2) − 5x + 3) · Topic: Core Syllabus (UTME Objective).",
+      "explanation_pidgin": "For dis JAMB 2017 Mathematics question under Core Syllabus (UTME Objective), the correct answer na Option B (−4x^(3) + 8x^(2) − 5x + 3)."
     },
     {
       "question_number": 46,

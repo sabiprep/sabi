@@ -137,8 +137,21 @@ export function normalizeMathAndLatex(raw: string): string {
     out = out.replace(pattern, replacement);
   }
 
-  // Strip stray HTML tags like <p>, <br>, <b> while keeping math inequality symbols intact
+  // Repair known ALOC HTML tag typos before tag conversion (e.g. `10sup>-4</sup>`, `<sp>`, `<u>...</a>`)
   out = out
+    .replace(/([a-zA-Z0-9)\]])sup>/gi, '$1<sup>')
+    .replace(/([a-zA-Z0-9)\]])sub>/gi, '$1<sub>')
+    .replace(/<sp>/gi, '<sup>')
+    .replace(/<\/sup(?![a-zA-Z>])/gi, '</sup>')
+    .replace(/<\/sub(?![a-zA-Z>])/gi, '</sub>')
+    .replace(/<\/u(?![a-zA-Z>])/gi, '</u>')
+    .replace(/<u>([^<]*?)<\/a>/gi, '<u>$1</u>');
+
+  // Preserve bold/italic emphasis in markdown before stripping layout HTML tags
+  out = out
+    .replace(/<(?:b|strong)[^>]*>([\s\S]*?)<\/(?:b|strong)>/gi, ' **$1** ')
+    .replace(/<(?:i|em|u)[^>]*>([\s\S]*?)<\/(?:i|em|u)>/gi, ' *$1* ')
+    .replace(/<\/p>\s*<p[^>]*>/gi, '\n\n')
     .replace(/<br\s*\/?>/gi, '\n')
     .replace(/<\/?(?:p|div|span|strong|b|em|i|u|sub|sup)[^>]*>/gi, (tag) => {
       if (/^<sup/i.test(tag)) return '^(';
@@ -147,6 +160,11 @@ export function normalizeMathAndLatex(raw: string): string {
       if (/^<\/sub/i.test(tag)) return ')';
       return ' ';
     });
+
+  // Clean extra spaces introduced around inline emphasis markers
+  out = out
+    .replace(/\s+\*([^*\n]+?)\*\s+/g, ' *$1* ')
+    .replace(/\s+\*\*([^*\n]+?)\*\*\s+/g, ' **$1** ');
 
   // Normalize double-escaped LaTeX delimiters occasionally produced by JSON serializers
   out = out.replace(/\\\\(frac|sqrt|times|div|pm|le|ge|neq|pi|theta|alpha|beta|sin|cos|tan|log|ln|sum|int|rightarrow|leftarrow|rightleftharpoons|text|mathrm)\b/g, '\\$1');
@@ -298,15 +316,15 @@ export function auditQuestionForMathOrMediaRepair(q: StudioQuestionInput): Quest
   if (/&(?:nbsp|times|divide|plusmn|le|ge|pi|theta|radic|deg|amp|lt|gt);/i.test(combined)) {
     reasons.push('contains_raw_html_entities');
   }
-  if (/<\/?(?:p|br|div|span|sup|sub|b|i|table|tr|td)\b/i.test(combined)) {
+  if (/<\/?(?:p|br|div|span|sup|sub|b|i|u|table|tr|td)\b/i.test(combined)) {
     reasons.push('contains_raw_html_tags');
   }
   if (isQuestionMissingRequiredMedia(q.question, q.image_url, q.media_payload)) {
     reasons.push('missing_required_diagram_or_table');
   }
 
-  // Unbalanced $ delimiters break KaTeX rendering
-  const dollarMatches = combined.match(/(?<!\\)\$/g);
+  // Unbalanced $ delimiters break KaTeX rendering (ignore standalone currency like $30,000)
+  const dollarMatches = combined.match(/(?<!\\)\$(?!\d[\d,]*(?:\.\d+)?(?:\s|[.,;:!?\)]|$))/g);
   if (dollarMatches && dollarMatches.length % 2 !== 0) {
     reasons.push('unbalanced_katex_delimiters');
   }

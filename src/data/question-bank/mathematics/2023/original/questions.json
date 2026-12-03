@@ -40,11 +40,11 @@
       "topic": "Core Syllabus",
       "subtopic": "UTME Objective",
       "image_url": null,
-      "question": "Evaluate: 16<sup>(0.16)</sup>\n × 16<sup>(0.04)</sup>(0.04) × 2<sup>(0.2)</sup>",
+      "question": "Evaluate: 16^((0.16))\n× 16^((0.04))(0.04) × 2^((0.2))",
       "options": {
         "A": "2",
         "B": "0",
-        "C": "2<sup>0</sup>",
+        "C": "2^(0)",
         "D": "1/2"
       },
       "answer": "A",
@@ -63,7 +63,7 @@
       "topic": "Core Syllabus",
       "subtopic": "UTME Objective",
       "image_url": null,
-      "question": "Let '*' and '^' be two binary operations such that a * b = a<sup>2</sup>b and a ^ b = 2a + b. Find (-4 * 2) ^ (7 * -1).",
+      "question": "Let '*' and '^' be two binary operations such that a * b = a^(2)b and a ^ b = 2a + b. Find (-4 * 2) ^ (7 * -1).",
       "options": {
         "A": "-49",
         "B": "64",
@@ -86,7 +86,7 @@
       "topic": "Core Syllabus",
       "subtopic": "UTME Objective",
       "image_url": null,
-      "question": "Evaluate ∫<sup>1</sup> <sub>0</sub> 4x−6<sup>3</sup>√x<sup>2</sup>−dx",
+      "question": "Evaluate ∫^(1) _(0) 4x−6^(3)√x^(2)−dx",
       "options": {
         "A": "- 5/8",
         "B": "-8/5",
@@ -155,17 +155,17 @@
       "topic": "Core Syllabus",
       "subtopic": "UTME Objective",
       "image_url": null,
-      "question": "The area A of a circle is increasing at a constant rate of 1.5 cm <sup>2</sup>s<sup>−1</sup>\n. Find, to 3 significant figures, the rate at which the radius r of the circle is increasing when the area of the circle is 2 cm<sup>2</sup>\n.",
+      "question": "The area A of a circle is increasing at a constant rate of 1.5 cm ^(2)s^(−1)\n. Find, to 3 significant figures, the rate at which the radius r of the circle is increasing when the area of the circle is 2 cm^(2)\n.",
       "options": {
-        "A": "0.200 cms<sup>−1</sup>",
-        "B": "0.798 cms<sup>−1</sup>",
-        "C": "0.300 cms<sup>−1</sup>",
-        "D": "0.299 cms<sup>−1</sup>"
+        "A": "0.200 cms^(−1)",
+        "B": "0.798 cms^(−1)",
+        "C": "0.300 cms^(−1)",
+        "D": "0.299 cms^(−1)"
       },
       "answer": "D",
-      "explanation": "Official JAMB 2023 Mathematics Question 7 (Core Syllabus — UTME Objective). Syllabus objective: Master Core Syllabus (UTME Objective) under JAMB UTME conditions. Verified answer: Option D (0.299 cms<sup>−1</sup>).",
-      "explanation_short": "Correct Option: D (0.299 cms<sup>−1</sup>) · Topic: Core Syllabus (UTME Objective).",
-      "explanation_pidgin": "For dis JAMB 2023 Mathematics question under Core Syllabus (UTME Objective), the correct answer na Option D (0.299 cms<sup>−1</sup>)."
+      "explanation": "Official JAMB 2023 Mathematics Question 7 (Core Syllabus — UTME Objective). Syllabus objective: Master Core Syllabus (UTME Objective) under JAMB UTME conditions. Verified answer: Option D (0.299 cms^(−1)).",
+      "explanation_short": "Correct Option: D (0.299 cms^(−1)) · Topic: Core Syllabus (UTME Objective).",
+      "explanation_pidgin": "For dis JAMB 2023 Mathematics question under Core Syllabus (UTME Objective), the correct answer na Option D (0.299 cms^(−1))."
     },
     {
       "question_number": 8,
@@ -224,17 +224,17 @@
       "topic": "Core Syllabus",
       "subtopic": "UTME Objective",
       "image_url": "https://res.cloudinary.com/aloc-ng/image/upload/v1724007804/ALOC-Questions/Mathematics/2023/Screenshot_2024-08-18_at_8.03.15_PM_e3llyp.png",
-      "question": "The diagram above is a circle with centre C. P, Q and S are points on the circumference. PS and SR are tangents to the circle. ∠PSR = 36<sup>o</sup>\n. Find ∠PQR",
+      "question": "The diagram above is a circle with centre C. P, Q and S are points on the circumference. PS and SR are tangents to the circle. ∠PSR = 36^(o)\n. Find ∠PQR",
       "options": {
-        "A": "72<sup>o</sup>",
-        "B": "36<sup>o</sup>",
-        "C": "144<sup>o</sup>",
-        "D": "54<sup>o</sup>"
+        "A": "72^(o)",
+        "B": "36^(o)",
+        "C": "144^(o)",
+        "D": "54^(o)"
       },
       "answer": "A",
-      "explanation": "Official JAMB 2023 Mathematics Question 10 (Core Syllabus — UTME Objective). Syllabus objective: Master Core Syllabus (UTME Objective) under JAMB UTME conditions. Verified answer: Option A (72<sup>o</sup>).",
-      "explanation_short": "Correct Option: A (72<sup>o</sup>) · Topic: Core Syllabus (UTME Objective).",
-      "explanation_pidgin": "For dis JAMB 2023 Mathematics question under Core Syllabus (UTME Objective), the correct answer na Option A (72<sup>o</sup>)."
+      "explanation": "Official JAMB 2023 Mathematics Question 10 (Core Syllabus — UTME Objective). Syllabus objective: Master Core Syllabus (UTME Objective) under JAMB UTME conditions. Verified answer: Option A (72^(o)).",
+      "explanation_short": "Correct Option: A (72^(o)) · Topic: Core Syllabus (UTME Objective).",
+      "explanation_pidgin": "For dis JAMB 2023 Mathematics question under Core Syllabus (UTME Objective), the correct answer na Option A (72^(o))."
     },
     {
       "question_number": 11,
@@ -270,17 +270,17 @@
       "topic": "Core Syllabus",
       "subtopic": "UTME Objective",
       "image_url": null,
-      "question": "Divide 1101001<sub>two</sub> by 101<sub>two</sub>",
+      "question": "Divide 1101001_(two) by 101_(two)",
       "options": {
-        "A": "11101<sub>two</sub>",
-        "B": "111<sub>two</sub>",
-        "C": "10111<sub>two</sub>",
-        "D": "10101<sub>two</sub>"
+        "A": "11101_(two)",
+        "B": "111_(two)",
+        "C": "10111_(two)",
+        "D": "10101_(two)"
       },
       "answer": "D",
-      "explanation": "Official JAMB 2023 Mathematics Question 12 (Core Syllabus — UTME Objective). Syllabus objective: Master Core Syllabus (UTME Objective) under JAMB UTME conditions. Verified answer: Option D (10101<sub>two</sub>).",
-      "explanation_short": "Correct Option: D (10101<sub>two</sub>) · Topic: Core Syllabus (UTME Objective).",
-      "explanation_pidgin": "For dis JAMB 2023 Mathematics question under Core Syllabus (UTME Objective), the correct answer na Option D (10101<sub>two</sub>)."
+      "explanation": "Official JAMB 2023 Mathematics Question 12 (Core Syllabus — UTME Objective). Syllabus objective: Master Core Syllabus (UTME Objective) under JAMB UTME conditions. Verified answer: Option D (10101_(two)).",
+      "explanation_short": "Correct Option: D (10101_(two)) · Topic: Core Syllabus (UTME Objective).",
+      "explanation_pidgin": "For dis JAMB 2023 Mathematics question under Core Syllabus (UTME Objective), the correct answer na Option D (10101_(two))."
     },
     {
       "question_number": 13,
@@ -362,7 +362,7 @@
       "topic": "Core Syllabus",
       "subtopic": "UTME Objective",
       "image_url": null,
-      "question": "Evaluate the following limit: lim <sub>(x→2)</sub> (x<sup>2</sup> + 4x − 12)/(x<sup>2</sup> − 2x)",
+      "question": "Evaluate the following limit: lim _((x→2)) (x^(2) + 4x − 12)/(x^(2) − 2x)",
       "options": {
         "A": "4",
         "B": "8",
@@ -385,7 +385,7 @@
       "topic": "Core Syllabus",
       "subtopic": "UTME Objective",
       "image_url": "https://res.cloudinary.com/aloc-ng/image/upload/v1724007869/ALOC-Questions/Mathematics/2023/MATH_2023_Q32_qhpmgj.jpg",
-      "question": "The ages of students in a small primary school were recorded in the table below.  Estimate the mean",
+      "question": "The ages of students in a small primary school were recorded in the table below. Estimate the mean",
       "options": {
         "A": "7.7",
         "B": "7.5",
@@ -456,15 +456,15 @@
       "image_url": null,
       "question": "A boat sails 8 km north from P to Q and then sails 6 km west from Q to R. Calculate the bearing of R from P. Give your answer to the nearest degree.",
       "options": {
-        "A": "217<sup>o</sup>",
-        "B": "323<sup>o</sup>",
-        "C": "037<sup>o</sup>",
-        "D": "053<sup>o</sup>"
+        "A": "217^(o)",
+        "B": "323^(o)",
+        "C": "037^(o)",
+        "D": "053^(o)"
       },
       "answer": "B",
-      "explanation": "Official JAMB 2023 Mathematics Question 20 (Core Syllabus — UTME Objective). Syllabus objective: Master Core Syllabus (UTME Objective) under JAMB UTME conditions. Verified answer: Option B (323<sup>o</sup>).",
-      "explanation_short": "Correct Option: B (323<sup>o</sup>) · Topic: Core Syllabus (UTME Objective).",
-      "explanation_pidgin": "For dis JAMB 2023 Mathematics question under Core Syllabus (UTME Objective), the correct answer na Option B (323<sup>o</sup>)."
+      "explanation": "Official JAMB 2023 Mathematics Question 20 (Core Syllabus — UTME Objective). Syllabus objective: Master Core Syllabus (UTME Objective) under JAMB UTME conditions. Verified answer: Option B (323^(o)).",
+      "explanation_short": "Correct Option: B (323^(o)) · Topic: Core Syllabus (UTME Objective).",
+      "explanation_pidgin": "For dis JAMB 2023 Mathematics question under Core Syllabus (UTME Objective), the correct answer na Option B (323^(o))."
     },
     {
       "question_number": 21,
@@ -523,17 +523,17 @@
       "topic": "Core Syllabus",
       "subtopic": "UTME Objective",
       "image_url": null,
-      "question": "Differentiate the function y = <sup>3</sup>√x<sup>2</sup>(2x − x<sup>2</sup>)",
+      "question": "Differentiate the function y = ^(3)√x^(2)(2x − x^(2))",
       "options": {
-        "A": "dy/dx=10x<sup>5/3</sup>/3−8x<sup>2/3</sup>/3",
-        "B": "dy/dx=10x<sup>2/3</sup>/3−8x<sup>5/3</sup>/3",
-        "C": "dy/dx=10x<sup>5/3</sup>/3−8x<sup>5/3</sup>/3",
-        "D": "dy/dx=10x<sup>2/3</sup>/3−8x<sup>5/3</sup>/3"
+        "A": "dy/dx=10x^(5/3)/3−8x^(2/3)/3",
+        "B": "dy/dx=10x^(2/3)/3−8x^(5/3)/3",
+        "C": "dy/dx=10x^(5/3)/3−8x^(5/3)/3",
+        "D": "dy/dx=10x^(2/3)/3−8x^(5/3)/3"
       },
       "answer": "B",
-      "explanation": "Official JAMB 2023 Mathematics Question 23 (Core Syllabus — UTME Objective). Syllabus objective: Master Core Syllabus (UTME Objective) under JAMB UTME conditions. Verified answer: Option B (dy/dx=10x<sup>2/3</sup>/3−8x<sup>5/3</sup>/3).",
-      "explanation_short": "Correct Option: B (dy/dx=10x<sup>2/3</sup>/3−8x<sup>5/3</sup>/3) · Topic: Core Syllabus (UTME Objective).",
-      "explanation_pidgin": "For dis JAMB 2023 Mathematics question under Core Syllabus (UTME Objective), the correct answer na Option B (dy/dx=10x<sup>2/3</sup>/3−8x<sup>5/3</sup>/3)."
+      "explanation": "Official JAMB 2023 Mathematics Question 23 (Core Syllabus — UTME Objective). Syllabus objective: Master Core Syllabus (UTME Objective) under JAMB UTME conditions. Verified answer: Option B (dy/dx=10x^(2/3)/3−8x^(5/3)/3).",
+      "explanation_short": "Correct Option: B (dy/dx=10x^(2/3)/3−8x^(5/3)/3) · Topic: Core Syllabus (UTME Objective).",
+      "explanation_pidgin": "For dis JAMB 2023 Mathematics question under Core Syllabus (UTME Objective), the correct answer na Option B (dy/dx=10x^(2/3)/3−8x^(5/3)/3)."
     },
     {
       "question_number": 24,
@@ -569,7 +569,7 @@
       "topic": "Core Syllabus",
       "subtopic": "UTME Objective",
       "image_url": null,
-      "question": "Determine the area of the region bounded by y = 2x<sup>2</sup> + 10 and Y = 4x + 16\n.",
+      "question": "Determine the area of the region bounded by y = 2x^(2) + 10 and Y = 4x + 16\n.",
       "options": {
         "A": "18",
         "B": "−10/3",
@@ -592,7 +592,7 @@
       "topic": "Core Syllabus",
       "subtopic": "UTME Objective",
       "image_url": null,
-      "question": "Find the value of y if 402<sub>y</sub> =102<sub>ten</sub>",
+      "question": "Find the value of y if 402_(y) =102_(ten)",
       "options": {
         "A": "4",
         "B": "2",
@@ -661,17 +661,17 @@
       "topic": "Core Syllabus",
       "subtopic": "UTME Objective",
       "image_url": null,
-      "question": "Factorize: 16x<sup>4</sup>−y<sup>4</sup>",
+      "question": "Factorize: 16x^(4)−y^(4)",
       "options": {
-        "A": "(2x−y)(2x+y)(4x<sup>2</sup>+y<sup>2</sup>)",
-        "B": "(2x+y)(2x+y)(4x<sup>2</sup>+y<sup>2</sup>)",
-        "C": "(2x−y)(2x−y)(4x<sup>2</sup>+y<sup>2</sup>)",
-        "D": "(2x−y)(2x+y)(4x<sup>2</sup>−y<sup>2</sup>)"
+        "A": "(2x−y)(2x+y)(4x^(2)+y^(2))",
+        "B": "(2x+y)(2x+y)(4x^(2)+y^(2))",
+        "C": "(2x−y)(2x−y)(4x^(2)+y^(2))",
+        "D": "(2x−y)(2x+y)(4x^(2)−y^(2))"
       },
       "answer": "A",
-      "explanation": "Official JAMB 2023 Mathematics Question 29 (Core Syllabus — UTME Objective). Syllabus objective: Master Core Syllabus (UTME Objective) under JAMB UTME conditions. Verified answer: Option A ((2x−y)(2x+y)(4x<sup>2</sup>+y<sup>2</sup>)).",
-      "explanation_short": "Correct Option: A ((2x−y)(2x+y)(4x<sup>2</sup>+y<sup>2</sup>)) · Topic: Core Syllabus (UTME Objective).",
-      "explanation_pidgin": "For dis JAMB 2023 Mathematics question under Core Syllabus (UTME Objective), the correct answer na Option A ((2x−y)(2x+y)(4x<sup>2</sup>+y<sup>2</sup>))."
+      "explanation": "Official JAMB 2023 Mathematics Question 29 (Core Syllabus — UTME Objective). Syllabus objective: Master Core Syllabus (UTME Objective) under JAMB UTME conditions. Verified answer: Option A ((2x−y)(2x+y)(4x^(2)+y^(2))).",
+      "explanation_short": "Correct Option: A ((2x−y)(2x+y)(4x^(2)+y^(2))) · Topic: Core Syllabus (UTME Objective).",
+      "explanation_pidgin": "For dis JAMB 2023 Mathematics question under Core Syllabus (UTME Objective), the correct answer na Option A ((2x−y)(2x+y)(4x^(2)+y^(2)))."
     },
     {
       "question_number": 30,
@@ -730,7 +730,7 @@
       "topic": "Core Syllabus",
       "subtopic": "UTME Objective",
       "image_url": "https://res.cloudinary.com/aloc-ng/image/upload/v1724007869/ALOC-Questions/Mathematics/2023/MATH_2023_Q32_qhpmgj.jpg",
-      "question": "The ages of students in a small primary school were recorded in the table below.                                                                               Estimate the median.",
+      "question": "The ages of students in a small primary school were recorded in the table below. Estimate the median.",
       "options": {
         "A": "7.725",
         "B": "6.225",
@@ -776,7 +776,7 @@
       "topic": "Core Syllabus",
       "subtopic": "UTME Objective",
       "image_url": null,
-      "question": "If −2x<sup></sup> +6x<sup>2</sup> +17x - 21 is divided by (x+1), then the remainder is",
+      "question": "If −2x^() +6x^(2) +17x - 21 is divided by (x+1), then the remainder is",
       "options": {
         "A": "32",
         "B": "30",
@@ -822,7 +822,7 @@
       "topic": "Core Syllabus",
       "subtopic": "UTME Objective",
       "image_url": null,
-      "question": "Solve the following quadratic inequality: x<sup>2</sup> − x - 4 ≤ 2",
+      "question": "Solve the following quadratic inequality: x^(2) − x - 4 ≤ 2",
       "options": {
         "A": "−3 < x < 2",
         "B": "−2 ≤ x ≤ 3",
@@ -1008,15 +1008,15 @@
       "image_url": null,
       "question": "A rectangular plot of land has sides with lengths of 38 m and 52 m corrected to the nearest m. Find the range of the possible values of the area of the rectangle",
       "options": {
-        "A": "1931.25 m<sup>2</sup> ≤ A < 2021.25 m<sup>2</sup>",
-        "B": "1950 m<sup>2</sup>\n ≤ A < 2002m<sup>2</sup>",
-        "C": "1957 m<sup>2</sup>\n ≤ A < 1995 m<sup>2</sup>",
-        "D": "1931.25 m<sup>2</sup>\n ≥ A > 2021.25 m<sup>2</sup>"
+        "A": "1931.25 m^(2) ≤ A < 2021.25 m^(2)",
+        "B": "1950 m^(2)\n≤ A < 2002m^(2)",
+        "C": "1957 m^(2)\n≤ A < 1995 m^(2)",
+        "D": "1931.25 m^(2)\n≥ A > 2021.25 m^(2)"
       },
       "answer": "A",
-      "explanation": "Official JAMB 2023 Mathematics Question 45 (Core Syllabus — UTME Objective). Syllabus objective: Master Core Syllabus (UTME Objective) under JAMB UTME conditions. Verified answer: Option A (1931.25 m<sup>2</sup> ≤ A < 2021.25 m<sup>2</sup>).",
-      "explanation_short": "Correct Option: A (1931.25 m<sup>2</sup> ≤ A < 2021.25 m<sup>2</sup>) · Topic: Core Syllabus (UTME Objective).",
-      "explanation_pidgin": "For dis JAMB 2023 Mathematics question under Core Syllabus (UTME Objective), the correct answer na Option A (1931.25 m<sup>2</sup> ≤ A < 2021.25 m<sup>2</sup>)."
+      "explanation": "Official JAMB 2023 Mathematics Question 45 (Core Syllabus — UTME Objective). Syllabus objective: Master Core Syllabus (UTME Objective) under JAMB UTME conditions. Verified answer: Option A (1931.25 m^(2) ≤ A < 2021.25 m^(2)).",
+      "explanation_short": "Correct Option: A (1931.25 m^(2) ≤ A < 2021.25 m^(2)) · Topic: Core Syllabus (UTME Objective).",
+      "explanation_pidgin": "For dis JAMB 2023 Mathematics question under Core Syllabus (UTME Objective), the correct answer na Option A (1931.25 m^(2) ≤ A < 2021.25 m^(2))."
     },
     {
       "question_number": 46,
@@ -1029,7 +1029,7 @@
       "topic": "Core Syllabus",
       "subtopic": "UTME Objective",
       "image_url": null,
-      "question": "A man sells different brands of an items. 1/9\n of the items he has in his shop are from Brand A, 5/8\n of the remainder are from Brand B and the rest are from Brand C. If the total number of Brand C items in the man's shop is 81, how many more Brand B items than Brand C does the shop has?",
+      "question": "A man sells different brands of an items. 1/9\nof the items he has in his shop are from Brand A, 5/8\nof the remainder are from Brand B and the rest are from Brand C. If the total number of Brand C items in the man's shop is 81, how many more Brand B items than Brand C does the shop has?",
       "options": {
         "A": "243",
         "B": "108",
@@ -1052,17 +1052,17 @@
       "topic": "Core Syllabus",
       "subtopic": "UTME Objective",
       "image_url": null,
-      "question": "Find the area, to the nearest cm<sup>2</sup>, of the triangle whose sides are in the ratio 2 : 3 : 4 and whose perimeter is 180 cm.",
+      "question": "Find the area, to the nearest cm^(2), of the triangle whose sides are in the ratio 2 : 3 : 4 and whose perimeter is 180 cm.",
       "options": {
-        "A": "1162 cm<sup>2</sup>",
-        "B": "1163 cm<sup>2</sup>",
-        "C": "1160 cm<sup>2</sup>",
-        "D": "1161 cm<sup>2</sup>"
+        "A": "1162 cm^(2)",
+        "B": "1163 cm^(2)",
+        "C": "1160 cm^(2)",
+        "D": "1161 cm^(2)"
       },
       "answer": "A",
-      "explanation": "Official JAMB 2023 Mathematics Question 47 (Core Syllabus — UTME Objective). Syllabus objective: Master Core Syllabus (UTME Objective) under JAMB UTME conditions. Verified answer: Option A (1162 cm<sup>2</sup>).",
-      "explanation_short": "Correct Option: A (1162 cm<sup>2</sup>) · Topic: Core Syllabus (UTME Objective).",
-      "explanation_pidgin": "For dis JAMB 2023 Mathematics question under Core Syllabus (UTME Objective), the correct answer na Option A (1162 cm<sup>2</sup>)."
+      "explanation": "Official JAMB 2023 Mathematics Question 47 (Core Syllabus — UTME Objective). Syllabus objective: Master Core Syllabus (UTME Objective) under JAMB UTME conditions. Verified answer: Option A (1162 cm^(2)).",
+      "explanation_short": "Correct Option: A (1162 cm^(2)) · Topic: Core Syllabus (UTME Objective).",
+      "explanation_pidgin": "For dis JAMB 2023 Mathematics question under Core Syllabus (UTME Objective), the correct answer na Option A (1162 cm^(2))."
     },
     {
       "question_number": 48,
@@ -1100,15 +1100,15 @@
       "image_url": "https://res.cloudinary.com/aloc-ng/image/upload/v1724008105/ALOC-Questions/Mathematics/2023/MATH_2023_Q49_sjanft.jpg",
       "question": "Find the volume of the cylinder above[Take π=22/7\n]",
       "options": {
-        "A": "9,856 cm<sup>3</sup>",
-        "B": "14,784 cm<sup>3</sup>",
-        "C": "4,928 cm<sup>3</sup>",
-        "D": "19,712 cm<sup>3</sup>"
+        "A": "9,856 cm^(3)",
+        "B": "14,784 cm^(3)",
+        "C": "4,928 cm^(3)",
+        "D": "19,712 cm^(3)"
       },
       "answer": "B",
-      "explanation": "Official JAMB 2023 Mathematics Question 49 (Core Syllabus — UTME Objective). Syllabus objective: Master Core Syllabus (UTME Objective) under JAMB UTME conditions. Verified answer: Option B (14,784 cm<sup>3</sup>).",
-      "explanation_short": "Correct Option: B (14,784 cm<sup>3</sup>) · Topic: Core Syllabus (UTME Objective).",
-      "explanation_pidgin": "For dis JAMB 2023 Mathematics question under Core Syllabus (UTME Objective), the correct answer na Option B (14,784 cm<sup>3</sup>)."
+      "explanation": "Official JAMB 2023 Mathematics Question 49 (Core Syllabus — UTME Objective). Syllabus objective: Master Core Syllabus (UTME Objective) under JAMB UTME conditions. Verified answer: Option B (14,784 cm^(3)).",
+      "explanation_short": "Correct Option: B (14,784 cm^(3)) · Topic: Core Syllabus (UTME Objective).",
+      "explanation_pidgin": "For dis JAMB 2023 Mathematics question under Core Syllabus (UTME Objective), the correct answer na Option B (14,784 cm^(3))."
     },
     {
       "question_number": 50,

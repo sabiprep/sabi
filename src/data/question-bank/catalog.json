@@ -1,10 +1,10 @@
 {
   "database": "SABI JAMB UTME Structured Question Bank",
-  "total_subjects": 12,
-  "total_subject_years": 46,
-  "total_json_files": 184,
-  "total_original_questions": 2525,
-  "total_diagrams": 144,
+  "total_subjects": 14,
+  "total_subject_years": 48,
+  "total_json_files": 192,
+  "total_original_questions": 2532,
+  "total_diagrams": 143,
   "subjects": [
     {
       "order": 1,
@@ -198,8 +198,8 @@
         2026
       ],
       "total_years": 17,
-      "total_original_questions": 781,
-      "total_diagrams": 131,
+      "total_original_questions": 779,
+      "total_diagrams": 130,
       "years": [
         {
           "year": 2010,
@@ -247,8 +247,8 @@
         },
         {
           "year": 2014,
-          "original_questions": 48,
-          "diagrams": 12,
+          "original_questions": 47,
+          "diagrams": 11,
           "paths": {
             "original": "src/data/question-bank/mathematics/2014/original/questions.json",
             "twin1_simple": "src/data/question-bank/mathematics/2014/twin/twin1/questions.json",
@@ -302,7 +302,7 @@
         },
         {
           "year": 2019,
-          "original_questions": 49,
+          "original_questions": 48,
           "diagrams": 8,
           "paths": {
             "original": "src/data/question-bank/mathematics/2019/original/questions.json",
@@ -471,12 +471,12 @@
         2012
       ],
       "total_years": 2,
-      "total_original_questions": 83,
+      "total_original_questions": 82,
       "total_diagrams": 0,
       "years": [
         {
           "year": 2011,
-          "original_questions": 44,
+          "original_questions": 43,
           "diagrams": 0,
           "paths": {
             "original": "src/data/question-bank/biology/2011/original/questions.json",
@@ -680,6 +680,30 @@
     },
     {
       "order": 12,
+      "subject": "Islamic Religious Studies",
+      "subject_slug": "islamic-religious-studies",
+      "years_extracted": [
+        2020
+      ],
+      "total_years": 1,
+      "total_original_questions": 5,
+      "total_diagrams": 0,
+      "years": [
+        {
+          "year": 2020,
+          "original_questions": 5,
+          "diagrams": 0,
+          "paths": {
+            "original": "src/data/question-bank/islamic-religious-studies/2020/original/questions.json",
+            "twin1_simple": "src/data/question-bank/islamic-religious-studies/2020/twin/twin1/questions.json",
+            "twin2_medium": "src/data/question-bank/islamic-religious-studies/2020/twin/twin2/questions.json",
+            "twin3_hard": "src/data/question-bank/islamic-religious-studies/2020/twin/twin3/questions.json"
+          }
+        }
+      ]
+    },
+    {
+      "order": 13,
       "subject": "Geography",
       "subject_slug": "geography",
       "years_extracted": [
@@ -698,6 +722,30 @@
             "twin1_simple": "src/data/question-bank/geography/2020/twin/twin1/questions.json",
             "twin2_medium": "src/data/question-bank/geography/2020/twin/twin2/questions.json",
             "twin3_hard": "src/data/question-bank/geography/2020/twin/twin3/questions.json"
+          }
+        }
+      ]
+    },
+    {
+      "order": 14,
+      "subject": "Agricultural Science",
+      "subject_slug": "agricultural-science",
+      "years_extracted": [
+        2020
+      ],
+      "total_years": 1,
+      "total_original_questions": 5,
+      "total_diagrams": 0,
+      "years": [
+        {
+          "year": 2020,
+          "original_questions": 5,
+          "diagrams": 0,
+          "paths": {
+            "original": "src/data/question-bank/agricultural-science/2020/original/questions.json",
+            "twin1_simple": "src/data/question-bank/agricultural-science/2020/twin/twin1/questions.json",
+            "twin2_medium": "src/data/question-bank/agricultural-science/2020/twin/twin2/questions.json",
+            "twin3_hard": "src/data/question-bank/agricultural-science/2020/twin/twin3/questions.json"
           }
         }
       ]

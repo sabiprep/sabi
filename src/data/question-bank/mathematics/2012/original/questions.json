@@ -17,7 +17,7 @@
       "topic": "Number Theory",
       "subtopic": "Number Bases",
       "image_url": null,
-      "question": "Convert 112<sub>6</sub>  to a number in base three",
+      "question": "Convert 112_(6) to a number in base three",
       "options": {
         "A": "2211",
         "B": "2121",
@@ -109,7 +109,7 @@
       "topic": "Algebra",
       "subtopic": "Indices Logarithms",
       "image_url": null,
-      "question": "If 27<sup>x+2</sup> ÷ 9<sup>x+1</sup> = 3<sup>2x</sup>, find x.",
+      "question": "If 27^(x+2) ÷ 9^(x+1) = 3^(2x), find x.",
       "options": {
         "A": "3",
         "B": "4",
@@ -132,7 +132,7 @@
       "topic": "Algebra",
       "subtopic": "Indices Logarithms",
       "image_url": null,
-      "question": "If log<sub>3</sub> x<sup>2</sup> = -8, what is x?",
+      "question": "If log_(3) x^(2) = -8, what is x?",
       "options": {
         "A": "1/3",
         "B": "1/9",
@@ -155,7 +155,7 @@
       "topic": "Algebra",
       "subtopic": "Surds",
       "image_url": null,
-      "question": "Simplify (√6+2)<sup>2</sup> −(√6−2)<sup>2</sup>",
+      "question": "Simplify (√6+2)^(2) −(√6−2)^(2)",
       "options": {
         "A": "2√6",
         "B": "4√6",
@@ -247,7 +247,7 @@
       "topic": "Algebra",
       "subtopic": "Polynomials",
       "image_url": null,
-      "question": "Find the remainder when 2x<sup>3</sup>  - 11x<sup>2</sup>  + 8x - 1 is divided by x + 3",
+      "question": "Find the remainder when 2x^(3) - 11x^(2) + 8x - 1 is divided by x + 3",
       "options": {
         "A": "-871",
         "B": "-781",
@@ -270,7 +270,7 @@
       "topic": "Algebra",
       "subtopic": "Simultaneous Equations",
       "image_url": null,
-      "question": "Solve for x and y in the equations below\nx<sup>2</sup>  - y<sup>2</sup>  = 4\nx + y = 2",
+      "question": "Solve for x and y in the equations below\nx^(2) - y^(2) = 4\nx + y = 2",
       "options": {
         "A": "x = 0, y = -2",
         "B": "x = 0, y = 2",
@@ -293,7 +293,7 @@
       "topic": "Algebra",
       "subtopic": "Variation",
       "image_url": null,
-      "question": "If y varies directly as √n\n and y = 4 when n = 4, find y when n = 1(7/9)",
+      "question": "If y varies directly as √n\nand y = 4 when n = 4, find y when n = 1(7/9)",
       "options": {
         "A": "√17",
         "B": "4/3",
@@ -408,7 +408,7 @@
       "topic": "Algebra",
       "subtopic": "Sequences Series",
       "image_url": null,
-      "question": "The sum to infinity of a geometric progression is −1/10\n and the first term is −1/8\n. Find the common ratio of the progression.",
+      "question": "The sum to infinity of a geometric progression is −1/10\nand the first term is −1/8\n. Find the common ratio of the progression.",
       "options": {
         "A": "−1/5",
         "B": "−1/4",
@@ -454,7 +454,7 @@
       "topic": "Algebra",
       "subtopic": "Sets",
       "image_url": null,
-      "question": "The binary operation on the set of real numbers is defined by m*n = mn/2\n for all m, n ∈ R. If the identity element is 2, find the inverse of -5",
+      "question": "The binary operation on the set of real numbers is defined by m*n = mn/2\nfor all m, n ∈ R. If the identity element is 2, find the inverse of -5",
       "options": {
         "A": "−4/5",
         "B": "−2/5",
@@ -500,7 +500,7 @@
       "topic": "Algebra",
       "subtopic": "Matrices",
       "image_url": null,
-      "question": "Given that I<sub>3</sub>  is a unit matrix of order 3, find |I<sub>3</sub> |",
+      "question": "Given that I_(3) is a unit matrix of order 3, find |I_(3) |",
       "options": {
         "A": "-1",
         "B": "0",
@@ -548,15 +548,15 @@
       "image_url": null,
       "question": "Calculate the volume of a cuboid of length 0.76cm, breadth 2.6cm and height 0.82cm.",
       "options": {
-        "A": "3.92cm<sup>3</sup>",
-        "B": "2.13cm<sup>3</sup>",
-        "C": "1.97cm<sup>3</sup>",
-        "D": "1.62cm<sup>3</sup>"
+        "A": "3.92cm^(3)",
+        "B": "2.13cm^(3)",
+        "C": "1.97cm^(3)",
+        "D": "1.62cm^(3)"
       },
       "answer": "D",
-      "explanation": "Official JAMB 2012 Mathematics Question 25 (Geometry — Mensuration). Syllabus objective: Find the equation of a straight line using two-point, point-slope, slope-intercept and general forms. Verified answer: Option D (1.62cm<sup>3</sup>).",
-      "explanation_short": "Correct Option: D (1.62cm<sup>3</sup>) · Topic: Geometry (Mensuration).",
-      "explanation_pidgin": "For dis JAMB 2012 Mathematics question under Geometry (Mensuration), the correct answer na Option D (1.62cm<sup>3</sup>)."
+      "explanation": "Official JAMB 2012 Mathematics Question 25 (Geometry — Mensuration). Syllabus objective: Find the equation of a straight line using two-point, point-slope, slope-intercept and general forms. Verified answer: Option D (1.62cm^(3)).",
+      "explanation_short": "Correct Option: D (1.62cm^(3)) · Topic: Geometry (Mensuration).",
+      "explanation_pidgin": "For dis JAMB 2012 Mathematics question under Geometry (Mensuration), the correct answer na Option D (1.62cm^(3))."
     },
     {
       "question_number": 26,
@@ -661,17 +661,17 @@
       "topic": "Calculus",
       "subtopic": "Differentiation",
       "image_url": null,
-      "question": "If y = x<sup>2</sup>  - 1/x, find δy/δx",
+      "question": "If y = x^(2) - 1/x, find δy/δx",
       "options": {
-        "A": "2x - 1/x<sup>2</sup>",
-        "B": "2x + x<sup>2</sup>",
-        "C": "2x - x<sup>2</sup>",
-        "D": "2x + 1x<sup>2</sup>"
+        "A": "2x - 1/x^(2)",
+        "B": "2x + x^(2)",
+        "C": "2x - x^(2)",
+        "D": "2x + 1x^(2)"
       },
       "answer": "D",
-      "explanation": "Official JAMB 2012 Mathematics Question 30 (Calculus — Differentiation). Syllabus objective: Calculate the area under a curve for simple cases. Verified answer: Option D (2x + 1x<sup>2</sup>).",
-      "explanation_short": "Correct Option: D (2x + 1x<sup>2</sup>) · Topic: Calculus (Differentiation).",
-      "explanation_pidgin": "For dis JAMB 2012 Mathematics question under Calculus (Differentiation), the correct answer na Option D (2x + 1x<sup>2</sup>)."
+      "explanation": "Official JAMB 2012 Mathematics Question 30 (Calculus — Differentiation). Syllabus objective: Calculate the area under a curve for simple cases. Verified answer: Option D (2x + 1x^(2)).",
+      "explanation_short": "Correct Option: D (2x + 1x^(2)) · Topic: Calculus (Differentiation).",
+      "explanation_pidgin": "For dis JAMB 2012 Mathematics question under Calculus (Differentiation), the correct answer na Option D (2x + 1x^(2))."
     },
     {
       "question_number": 31,
@@ -684,7 +684,7 @@
       "topic": "Calculus",
       "subtopic": "Integration",
       "image_url": null,
-      "question": "Evaluate ∫<sup>2</sup> <sub>1</sub> (x<sup>2</sup> −4x)dx",
+      "question": "Evaluate ∫^(2) _(1) (x^(2) −4x)dx",
       "options": {
         "A": "11/3",
         "B": "3/11",
@@ -707,7 +707,7 @@
       "topic": "Calculus",
       "subtopic": "Integration",
       "image_url": null,
-      "question": "Evaluate ∫<sup>π/4</sup>, <sub>0</sub>sec<sup>2</sup>θdθ",
+      "question": "Evaluate ∫^(π/4), _(0)sec^(2)θdθ",
       "options": {
         "A": "1",
         "B": "2",
@@ -822,7 +822,7 @@
       "topic": "Further Topics",
       "subtopic": "Combinations",
       "image_url": null,
-      "question": "Evaluate <sup>n+1</sup>C<sub>n-2</sub> If n =15",
+      "question": "Evaluate ^(n+1)C_(n-2) If n =15",
       "options": {
         "A": "3630",
         "B": "3360",
@@ -985,15 +985,15 @@
       "image_url": "https://res.cloudinary.com/aloc-ng/image/upload/v1716130466/ALOC-Questions/Mathematics/2012/2012_MATH_JAMB_Q43_ylpswm.jpg",
       "question": "Find the area of the trapezium above.",
       "options": {
-        "A": "91 cm<sub>2</sub>",
-        "B": "78 cm<sub>2</sub>",
-        "C": "60 cm<sub>2</sub>",
-        "D": "19 cm<sub>2</sub>"
+        "A": "91 cm_(2)",
+        "B": "78 cm_(2)",
+        "C": "60 cm_(2)",
+        "D": "19 cm_(2)"
       },
       "answer": "C",
-      "explanation": "Official JAMB 2012 Mathematics Question 44 (Geometry — Mensuration). Syllabus objective: Find the equation of a straight line using two-point, point-slope, slope-intercept and general forms. Verified answer: Option C (60 cm<sub>2</sub>).",
-      "explanation_short": "Correct Option: C (60 cm<sub>2</sub>) · Topic: Geometry (Mensuration).",
-      "explanation_pidgin": "For dis JAMB 2012 Mathematics question under Geometry (Mensuration), the correct answer na Option C (60 cm<sub>2</sub>)."
+      "explanation": "Official JAMB 2012 Mathematics Question 44 (Geometry — Mensuration). Syllabus objective: Find the equation of a straight line using two-point, point-slope, slope-intercept and general forms. Verified answer: Option C (60 cm_(2)).",
+      "explanation_short": "Correct Option: C (60 cm_(2)) · Topic: Geometry (Mensuration).",
+      "explanation_pidgin": "For dis JAMB 2012 Mathematics question under Geometry (Mensuration), the correct answer na Option C (60 cm_(2))."
     },
     {
       "question_number": 45,
@@ -1054,15 +1054,15 @@
       "image_url": null,
       "question": "A circular arc subtends angle 150° at the centre of a circle of radius 12cm. Calculate the area of the sector of the arc.",
       "options": {
-        "A": "30π cm<sup>2</sup>",
-        "B": "60π cm<sup>2</sup>",
-        "C": "120π cm<sup>2</sup>",
-        "D": "150π cm<sup>2</sup>"
+        "A": "30π cm^(2)",
+        "B": "60π cm^(2)",
+        "C": "120π cm^(2)",
+        "D": "150π cm^(2)"
       },
       "answer": "B",
-      "explanation": "Official JAMB 2012 Mathematics Question 47 (Core Syllabus — UTME Objective). Syllabus objective: Master Core Syllabus (UTME Objective) under JAMB UTME conditions. Verified answer: Option B (60π cm<sup>2</sup>).",
-      "explanation_short": "Correct Option: B (60π cm<sup>2</sup>) · Topic: Core Syllabus (UTME Objective).",
-      "explanation_pidgin": "For dis JAMB 2012 Mathematics question under Core Syllabus (UTME Objective), the correct answer na Option B (60π cm<sup>2</sup>)."
+      "explanation": "Official JAMB 2012 Mathematics Question 47 (Core Syllabus — UTME Objective). Syllabus objective: Master Core Syllabus (UTME Objective) under JAMB UTME conditions. Verified answer: Option B (60π cm^(2)).",
+      "explanation_short": "Correct Option: B (60π cm^(2)) · Topic: Core Syllabus (UTME Objective).",
+      "explanation_pidgin": "For dis JAMB 2012 Mathematics question under Core Syllabus (UTME Objective), the correct answer na Option B (60π cm^(2))."
     },
     {
       "question_number": 48,

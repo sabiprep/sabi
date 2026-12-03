@@ -19,6 +19,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Capacitor } from '@capacitor/core';
 import { StatusBar, Style } from '@capacitor/status-bar';
 import confetti from 'canvas-confetti';
+import { preloadQuestionBankSubjects } from '../data/clientQuestionBank';
 import { getWonderlandDashboardState } from '../utils/wonderlandStudentState';
 import {
   buildSmartPracticeDeck,
@@ -150,6 +151,11 @@ export function Screen8SmartPracticeFeedWonderland() {
   const currentIndexRef = useRef(0);
   currentIndexRef.current = currentIndex;
 
+  const [selectedOption, setSelectedOption] = useState<'A' | 'B' | 'C' | 'D' | null>(null);
+  const [records, setRecords] = useState<PracticeAnswerRecord[]>([]);
+  const recordsCountRef = useRef(0);
+  recordsCountRef.current = records.length;
+
   useEffect(() => {
     const initialTier = resolveAdaptiveTargetTier({
       subjectCanonical: focusSubject,
@@ -167,6 +173,28 @@ export function Screen8SmartPracticeFeedWonderland() {
       })
     );
     let active = true;
+    const subjectsToHydrate = scope === 'single' ? [focusSubject] : chosenSubjects;
+    void preloadQuestionBankSubjects(subjectsToHydrate).then(() => {
+      if (!active) return;
+      const hydratedDeck = buildSmartPracticeDeck(focusSubject, chosenSubjects, {
+        scope,
+        mode: deckMode,
+        preferredTopic: requestedTopic,
+        targetTier: adaptiveTierRef.current,
+      });
+      if (recordsCountRef.current === 0 && currentIndexRef.current === 0) {
+        setDeck(hydratedDeck);
+      } else {
+        setDeck((prev) =>
+          mergeLiveQuestionsIntoDeck(
+            prev,
+            hydratedDeck,
+            currentIndexRef.current,
+            adaptiveTierRef.current
+          )
+        );
+      }
+    });
     void fetchLiveQuestionFeed({
       subjects: chosenSubjects,
       focusSubject,
@@ -196,8 +224,6 @@ export function Screen8SmartPracticeFeedWonderland() {
       active = false;
     };
   }, [chosenSubjectsKey, deckMode, focusSubject, requestedTier, requestedTopic, scope]);
-  const [selectedOption, setSelectedOption] = useState<'A' | 'B' | 'C' | 'D' | null>(null);
-  const [records, setRecords] = useState<PracticeAnswerRecord[]>([]);
   const [currentStreak, setCurrentStreak] = useState(0);
   const [bestStreak, setBestStreak] = useState(0);
   const [sessionXp, setSessionXp] = useState(0);

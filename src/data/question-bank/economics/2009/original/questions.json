@@ -114,7 +114,7 @@
       "subtopic": "UTME Objective",
       "section": null,
       "image_url": null,
-      "question": "If the  active  population  is 50  million and unemployed is 5 million, what is the unemployment rate?",
+      "question": "If the active population is 50 million and unemployed is 5 million, what is the unemployment rate?",
       "options": {
         "A": "10%",
         "B": "45%",
@@ -282,7 +282,7 @@
       "subtopic": "UTME Objective",
       "section": null,
       "image_url": null,
-      "question": "The short-run supply curve for medical doctors is more  likely to be",
+      "question": "The short-run supply curve for medical doctors is more likely to be",
       "options": {
         "A": "perfectly elastic",
         "B": "perfectly inelastic",
@@ -400,9 +400,9 @@
       "year": 2009,
       "topic": "Core Syllabus",
       "subtopic": "UTME Objective",
-      "section": "Use the table below to answer questions. Unit of capital [1,2,3,4,5,6]\t  Total output (kg) [16, 64, 126, 212, 425, 684]",
+      "section": "Use the table below to answer questions. Unit of capital [1,2,3,4,5,6] Total output (kg) [16, 64, 126, 212, 425, 684]",
       "image_url": null,
-      "question": "[Use the table below to answer questions. Unit of capital [1,2,3,4,5,6]\t  Total output (kg) [16, 64, 126, 212, 425, 684]] The marginal product of the 5th unit of capital is",
+      "question": "[Use the table below to answer questions. Unit of capital [1,2,3,4,5,6] Total output (kg) [16, 64, 126, 212, 425, 684]] The marginal product of the 5th unit of capital is",
       "options": {
         "A": "42",
         "B": "85",
@@ -424,9 +424,9 @@
       "year": 2009,
       "topic": "Core Syllabus",
       "subtopic": "UTME Objective",
-      "section": "Use the table below to answer questions. Unit of capital [1,2,3,4,5,6]\t  Total output (kg) [16, 64, 126, 212, 425, 684]",
+      "section": "Use the table below to answer questions. Unit of capital [1,2,3,4,5,6] Total output (kg) [16, 64, 126, 212, 425, 684]",
       "image_url": null,
-      "question": "[Use the table below to answer questions. Unit of capital [1,2,3,4,5,6]\t  Total output (kg) [16, 64, 126, 212, 425, 684]] Determine the average product of the 4th unit of capital",
+      "question": "[Use the table below to answer questions. Unit of capital [1,2,3,4,5,6] Total output (kg) [16, 64, 126, 212, 425, 684]] Determine the average product of the 4th unit of capital",
       "options": {
         "A": "53",
         "B": "86",
@@ -572,15 +572,15 @@
       "image_url": null,
       "question": "In the long run, one of the characteristics of monopolistic competitive firms is that the",
       "options": {
-        "A": "make  abnormal profits",
+        "A": "make abnormal profits",
         "B": "suffer losses",
         "C": "make normal profits",
         "D": "collude with each other"
       },
       "answer": "A",
-      "explanation": "Official JAMB 2009 Economics Question 24 (Core Syllabus — UTME Objective). Syllabus objective: Master Core Syllabus (UTME Objective) under JAMB UTME conditions. Verified answer: Option A (make  abnormal profits).",
-      "explanation_short": "Correct Option: A (make  abnormal profits) · Topic: Core Syllabus (UTME Objective).",
-      "explanation_pidgin": "For dis JAMB 2009 Economics question under Core Syllabus (UTME Objective), the correct answer na Option A (make  abnormal profits)."
+      "explanation": "Official JAMB 2009 Economics Question 24 (Core Syllabus — UTME Objective). Syllabus objective: Master Core Syllabus (UTME Objective) under JAMB UTME conditions. Verified answer: Option A (make abnormal profits).",
+      "explanation_short": "Correct Option: A (make abnormal profits) · Topic: Core Syllabus (UTME Objective).",
+      "explanation_pidgin": "For dis JAMB 2009 Economics question under Core Syllabus (UTME Objective), the correct answer na Option A (make abnormal profits)."
     },
     {
       "question_number": 25,
@@ -690,7 +690,7 @@
       "subtopic": "UTME Objective",
       "section": null,
       "image_url": null,
-      "question": "The reform in the banking sector in Nigeria is principally \tmotivated by the need to",
+      "question": "The reform in the banking sector in Nigeria is principally motivated by the need to",
       "options": {
         "A": "increase the capital base of banks",
         "B": "provide more money to run the economy",

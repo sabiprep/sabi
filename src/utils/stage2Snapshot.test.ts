@@ -11,9 +11,10 @@ import {
   recordSnapshotAttempt,
   removeQuestionSnapshot,
   resolvePublicQuestionById,
+  resolvePublicQuestionByIdAsync,
   toggleQuestionSnapshot,
 } from './questionSnapshotStore';
-import { SEED_QUESTIONS } from '../data/questions';
+import { BASE_SEED_QUESTIONS, SEED_QUESTIONS } from '../data/questions';
 
 function createMemoryStorage(): Storage {
   const store = new Map<string, string>();
@@ -53,7 +54,7 @@ describe('Stage 1B & 2 — Question Save Snapshots & Universal Public Share-Link
     vi.unstubAllGlobals();
   });
 
-  it('normalizes canonical IDs and resolves both curated and seed JAMB questions publicly', () => {
+  it('normalizes canonical IDs and resolves both curated and seed JAMB questions publicly', async () => {
     expect(normalizeCanonicalQuestionId('SABI-CHM-PT-1-loop2')).toBe('SABI-CHM-PT-1');
     expect(normalizeCanonicalQuestionId('bad<script>id!')).toBe('badscriptid');
 
@@ -62,10 +63,15 @@ describe('Stage 1B & 2 — Question Save Snapshots & Universal Public Share-Link
     expect(curated?.id).toBe('SABI-CHM-PT-1');
     expect(curated?.answer).toBe('B');
 
-    const firstSeed = SEED_QUESTIONS[0];
-    const resolvedSeed = resolvePublicQuestionById(`${firstSeed.id}-y1`);
-    expect(resolvedSeed).not.toBeNull();
-    expect(resolvedSeed?.id).toBe(firstSeed.id);
+    const firstBaseSeed = BASE_SEED_QUESTIONS[0];
+    const resolvedBase = resolvePublicQuestionById(`${firstBaseSeed.id}-y1`);
+    expect(resolvedBase).not.toBeNull();
+    expect(resolvedBase?.id).toBe(firstBaseSeed.id);
+
+    const firstStructured = SEED_QUESTIONS[0];
+    const resolvedLazy = await resolvePublicQuestionByIdAsync(`${firstStructured.id}-y1`);
+    expect(resolvedLazy).not.toBeNull();
+    expect(resolvedLazy?.id).toBe(firstStructured.id);
 
     expect(resolvePublicQuestionById('DOES-NOT-EXIST-999')).toBeNull();
   });

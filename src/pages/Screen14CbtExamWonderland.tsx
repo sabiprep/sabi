@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Calculator,
   ChevronLeft,
@@ -12,10 +12,12 @@ import {
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Capacitor } from '@capacitor/core';
 import { StatusBar, Style } from '@capacitor/status-bar';
+import { preloadQuestionBankSubjects } from '../data/clientQuestionBank';
 import { getWonderlandDashboardState } from '../utils/wonderlandStudentState';
 import {
   buildCbtMockDeck,
   gradeCbtExam,
+  type CbtExamQuestion,
   type CbtMockPreset,
   type CbtSourceMode,
 } from '../utils/cbtAndCustomEngine';
@@ -194,14 +196,14 @@ export function Screen14CbtExamWonderland() {
       : null;
   const timeLimitSeconds = preset === 'full_180' ? 120 * 60 : 30 * 60;
 
-  const deck = useMemo(
-    () =>
-      buildCbtMockDeck(
-        student.subjects.map(s => s.canonicalName),
-        preset,
-        { source: sourceMode, year: selectedYear }
-      ),
-    [student.subjects, preset, sourceMode, selectedYear]
+  const subjectNames = useMemo(
+    () => student.subjects.map(s => s.canonicalName),
+    [student.subjects]
+  );
+  const subjectNamesKey = subjectNames.join('|');
+
+  const [deck, setDeck] = useState<CbtExamQuestion[]>(() =>
+    buildCbtMockDeck(subjectNames, preset, { source: sourceMode, year: selectedYear })
   );
 
   // Build ordered subject slices for the 4 top tabs
@@ -230,12 +232,28 @@ export function Screen14CbtExamWonderland() {
 
   const [currentIdx, setCurrentIdx] = useState(0);
   const [answers, setAnswers] = useState<Record<number, 'A' | 'B' | 'C' | 'D'>>({});
+  const answersCountRef = useRef(0);
+  answersCountRef.current = Object.keys(answers).length;
   const [flagged, setFlagged] = useState<Record<number, boolean>>({});
   const [secondsLeft, setSecondsLeft] = useState(timeLimitSeconds);
   const [showCalculator, setShowCalculator] = useState(false);
   const [showMobileGrid, setShowMobileGrid] = useState(false);
   const [showSubmitModal, setShowSubmitModal] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const submittedRef = useRef(false);
+  submittedRef.current = submitted;
+
+  useEffect(() => {
+    let active = true;
+    const subjectsForMock = Array.from(new Set(['English Language', ...subjectNames]));
+    void preloadQuestionBankSubjects(subjectsForMock).then(() => {
+      if (!active || answersCountRef.current > 0 || submittedRef.current) return;
+      setDeck(buildCbtMockDeck(subjectNames, preset, { source: sourceMode, year: selectedYear }));
+    });
+    return () => {
+      active = false;
+    };
+  }, [preset, selectedYear, sourceMode, subjectNamesKey]);
 
   const currentQuestion = deck[currentIdx] || deck[0];
 

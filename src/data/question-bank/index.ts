@@ -1,17 +1,13 @@
-import type {
-  Question,
-  QuestionMediaPayload,
-  QuestionMediaType,
-  QuestionVariantType,
-  SubjectName,
-} from '../../types';
+import type { Question } from '../../types';
 import {
-  buildAppearedYearsIndex,
-  computePassageGroupId,
-  computeQuestionContentHash,
-  inferQuestionMediaType,
-  toSubjectSlug,
-} from '../../utils/questionFingerprinting';
+  convertEnvelopesToRuntimeQuestions,
+  toRuntimeQuestion,
+  type QuestionVariantFolder,
+  type StructuredJambQuestionItem,
+  type TwinDifficultyId,
+  type YearQuestionBundle,
+  type YearQuestionFileEnvelope,
+} from './runtimeTransform';
 
 import english_language_2010_Orig from './english-language/2010/original/questions.json';
 import english_language_2010_Twin1 from './english-language/2010/twin/twin1/questions.json';
@@ -193,73 +189,27 @@ import christian_religious_studies_2019_Orig from './christian-religious-studies
 import christian_religious_studies_2019_Twin1 from './christian-religious-studies/2019/twin/twin1/questions.json';
 import christian_religious_studies_2019_Twin2 from './christian-religious-studies/2019/twin/twin2/questions.json';
 import christian_religious_studies_2019_Twin3 from './christian-religious-studies/2019/twin/twin3/questions.json';
+import islamic_religious_studies_2020_Orig from './islamic-religious-studies/2020/original/questions.json';
+import islamic_religious_studies_2020_Twin1 from './islamic-religious-studies/2020/twin/twin1/questions.json';
+import islamic_religious_studies_2020_Twin2 from './islamic-religious-studies/2020/twin/twin2/questions.json';
+import islamic_religious_studies_2020_Twin3 from './islamic-religious-studies/2020/twin/twin3/questions.json';
 import geography_2020_Orig from './geography/2020/original/questions.json';
 import geography_2020_Twin1 from './geography/2020/twin/twin1/questions.json';
 import geography_2020_Twin2 from './geography/2020/twin/twin2/questions.json';
 import geography_2020_Twin3 from './geography/2020/twin/twin3/questions.json';
+import agricultural_science_2020_Orig from './agricultural-science/2020/original/questions.json';
+import agricultural_science_2020_Twin1 from './agricultural-science/2020/twin/twin1/questions.json';
+import agricultural_science_2020_Twin2 from './agricultural-science/2020/twin/twin2/questions.json';
+import agricultural_science_2020_Twin3 from './agricultural-science/2020/twin/twin3/questions.json';
 
-export type TwinDifficultyId = 'original' | 'simple' | 'medium' | 'hard';
-export type QuestionVariantFolder = 'original' | 'twin1' | 'twin2' | 'twin3';
-
-export interface StructuredJambQuestionItem {
-  question_number: number;
-  question_id: string;
-  canonical_id: string;
-  aloc_id?: string;
-  parent_question_id?: string;
-  difficulty_id: TwinDifficultyId;
-  subject: SubjectName;
-  year: number;
-  topic: string;
-  subtopic: string;
-  section?: string | null;
-  passage_group_id?: string | null;
-  image_url?: string | null;
-  media_type?: QuestionMediaType;
-  media_payload?: QuestionMediaPayload | null;
-  content_hash?: string | null;
-  appeared_years?: number[];
-  question: string;
-  options: {
-    A: string;
-    B: string;
-    C: string;
-    D: string;
-  };
-  answer: 'A' | 'B' | 'C' | 'D';
-  explanation: string;
-  explanation_short: string;
-  explanation_pidgin: string;
-}
-
-export interface YearQuestionFileEnvelope {
-  /**
-   * Differentiates the file difficulty mode:
-   * - "original" for <subject>/<year>/original/questions.json
-   * - "simple"   for <subject>/<year>/twin/twin1/questions.json
-   * - "medium"   for <subject>/<year>/twin/twin2/questions.json
-   * - "hard"     for <subject>/<year>/twin/twin3/questions.json
-   */
-  id: TwinDifficultyId;
-  variant: QuestionVariantFolder;
-  subject: SubjectName;
-  subject_slug: string;
-  year: number;
-  total_questions?: number;
-  questions: StructuredJambQuestionItem[];
-}
-
-export interface YearQuestionBundle {
-  subject: SubjectName;
-  subjectSlug: string;
-  year: number;
-  original: StructuredJambQuestionItem[];
-  twin: {
-    twin1: StructuredJambQuestionItem[]; // id = "simple"
-    twin2: StructuredJambQuestionItem[]; // id = "medium"
-    twin3: StructuredJambQuestionItem[]; // id = "hard"
-  };
-}
+export type {
+  QuestionVariantFolder,
+  StructuredJambQuestionItem,
+  TwinDifficultyId,
+  YearQuestionBundle,
+  YearQuestionFileEnvelope,
+};
+export { toRuntimeQuestion };
 
 const REGISTERED_ORIGINAL_ENVELOPES: YearQuestionFileEnvelope[] = [
   english_language_2010_Orig as YearQuestionFileEnvelope,
@@ -307,7 +257,9 @@ const REGISTERED_ORIGINAL_ENVELOPES: YearQuestionFileEnvelope[] = [
   government_2020_Orig as YearQuestionFileEnvelope,
   literature_in_english_2020_Orig as YearQuestionFileEnvelope,
   christian_religious_studies_2019_Orig as YearQuestionFileEnvelope,
+  islamic_religious_studies_2020_Orig as YearQuestionFileEnvelope,
   geography_2020_Orig as YearQuestionFileEnvelope,
+  agricultural_science_2020_Orig as YearQuestionFileEnvelope,
 ];
 
 const REGISTERED_TWIN_ENVELOPES: YearQuestionFileEnvelope[] = [
@@ -446,85 +398,16 @@ const REGISTERED_TWIN_ENVELOPES: YearQuestionFileEnvelope[] = [
   christian_religious_studies_2019_Twin1 as YearQuestionFileEnvelope,
   christian_religious_studies_2019_Twin2 as YearQuestionFileEnvelope,
   christian_religious_studies_2019_Twin3 as YearQuestionFileEnvelope,
+  islamic_religious_studies_2020_Twin1 as YearQuestionFileEnvelope,
+  islamic_religious_studies_2020_Twin2 as YearQuestionFileEnvelope,
+  islamic_religious_studies_2020_Twin3 as YearQuestionFileEnvelope,
   geography_2020_Twin1 as YearQuestionFileEnvelope,
   geography_2020_Twin2 as YearQuestionFileEnvelope,
   geography_2020_Twin3 as YearQuestionFileEnvelope,
+  agricultural_science_2020_Twin1 as YearQuestionFileEnvelope,
+  agricultural_science_2020_Twin2 as YearQuestionFileEnvelope,
+  agricultural_science_2020_Twin3 as YearQuestionFileEnvelope,
 ];
-
-/**
- * Converts a StructuredJambQuestionItem from the .json folder hierarchy
- * into the runtime Question interface consumed by CBT, Custom, and Smart Practice.
- */
-export function toRuntimeQuestion(
-  item: StructuredJambQuestionItem,
-  appearedYearsLookup?: Map<string, number[]>
-): Question {
-  const mappedDifficulty: 'easy' | 'medium' | 'hard' =
-    item.difficulty_id === 'simple'
-      ? 'easy'
-      : item.difficulty_id === 'hard'
-      ? 'hard'
-      : 'medium';
-
-  const variant: QuestionVariantType =
-    item.difficulty_id === 'simple'
-      ? 'twin1'
-      : item.difficulty_id === 'medium'
-      ? 'twin2'
-      : item.difficulty_id === 'hard'
-      ? 'twin3'
-      : 'original';
-
-  const subjectSlug = toSubjectSlug(item.subject);
-  const contentHash =
-    item.content_hash ||
-    computeQuestionContentHash(item.subject, item.question, item.options);
-  const passageGroupId =
-    item.passage_group_id ||
-    computePassageGroupId(subjectSlug, item.year, item.section);
-  const mediaType = inferQuestionMediaType({
-    image_url: item.image_url,
-    media_type: item.media_type,
-    media_payload: item.media_payload,
-  });
-  const linkedYears =
-    (Array.isArray(item.appeared_years) && item.appeared_years.length > 0
-      ? item.appeared_years
-      : appearedYearsLookup?.get(contentHash)) || [item.year];
-
-  return {
-    id: item.question_id,
-    exam_type: 'JAMB',
-    subject: item.subject,
-    topic: item.topic,
-    subtopic: item.subtopic,
-    year: item.year,
-    section: item.section || null,
-    passage_group_id: passageGroupId,
-    image_url: item.image_url || null,
-    media_type: mediaType,
-    media_payload: item.media_payload || null,
-    variant,
-    parent_question_id: item.parent_question_id || null,
-    content_hash: contentHash,
-    appeared_years: linkedYears,
-    question: item.question,
-    options: item.options,
-    answer: item.answer,
-    explanation: item.explanation,
-    explanation_short: item.explanation_short,
-    explanation_pidgin: item.explanation_pidgin,
-    difficulty: mappedDifficulty,
-    concepts: [item.topic.toLowerCase(), item.subtopic.toLowerCase()],
-    source:
-      item.difficulty_id === 'original'
-        ? `JAMB ${item.year} Original`
-        : `JAMB ${item.year} Twin (${item.difficulty_id.toUpperCase()})`,
-    status: 'verified',
-    confidence_score: 1.0,
-    created_at: '2026-11-19T00:00:00Z',
-  };
-}
 
 /**
  * Builds the complete indexed hierarchy:
@@ -552,13 +435,13 @@ export function getStructuredQuestionBank(): Record<string, Record<number, YearQ
     return tree[slug][env.year];
   };
 
-  REGISTERED_ORIGINAL_ENVELOPES.forEach(env => {
+  REGISTERED_ORIGINAL_ENVELOPES.forEach((env) => {
     if (!env || !Array.isArray(env.questions)) return;
     const node = ensureNode(env);
     node.original.push(...env.questions);
   });
 
-  REGISTERED_TWIN_ENVELOPES.forEach(env => {
+  REGISTERED_TWIN_ENVELOPES.forEach((env) => {
     if (!env || !Array.isArray(env.questions)) return;
     const node = ensureNode(env);
     if (env.variant === 'twin1' || env.id === 'simple') {
@@ -578,28 +461,8 @@ export function getStructuredQuestionBank(): Record<string, Record<number, YearQ
  * enriched with cross-year concept fingerprints (`content_hash`, `appeared_years`) and `passage_group_id`.
  */
 export function getAllStructuredQuestionsAsRuntime(): Question[] {
-  const originalHashes: Array<{ contentHash: string; year: number }> = [];
-  REGISTERED_ORIGINAL_ENVELOPES.forEach(env => {
-    if (!env?.questions) return;
-    for (const item of env.questions) {
-      const hash =
-        item.content_hash ||
-        computeQuestionContentHash(item.subject, item.question, item.options);
-      originalHashes.push({ contentHash: hash, year: item.year });
-    }
-  });
-  const appearedYearsLookup = buildAppearedYearsIndex(originalHashes);
-
-  const results: Question[] = [];
-  REGISTERED_ORIGINAL_ENVELOPES.forEach(env => {
-    if (env?.questions) {
-      results.push(...env.questions.map(item => toRuntimeQuestion(item, appearedYearsLookup)));
-    }
-  });
-  REGISTERED_TWIN_ENVELOPES.forEach(env => {
-    if (env?.questions) {
-      results.push(...env.questions.map(item => toRuntimeQuestion(item, appearedYearsLookup)));
-    }
-  });
-  return results;
+  return convertEnvelopesToRuntimeQuestions(
+    REGISTERED_ORIGINAL_ENVELOPES,
+    REGISTERED_TWIN_ENVELOPES
+  );
 }

@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowRight,
   CheckCircle2,
@@ -10,6 +10,7 @@ import { useNavigate } from 'react-router-dom';
 import confetti from 'canvas-confetti';
 import { SabiAppChrome, SabiMenuTriggerButton } from '../components/common/SabiAppChrome';
 import { SabiBrandEmblem } from '../components/common/SabiBrandEmblem';
+import { preloadQuestionBankSubjects } from '../data/clientQuestionBank';
 import { getWonderlandDashboardState } from '../utils/wonderlandStudentState';
 import {
   buildDiagnosticDeck,
@@ -48,8 +49,22 @@ export function Screen18DiagnosticWonderland() {
   const [deck, setDeck] = useState(() => buildDiagnosticDeck(mySubjects));
   const [idx, setIdx] = useState(0);
   const [answers, setAnswers] = useState<Record<number, 'A' | 'B' | 'C' | 'D'>>({});
+  const answersCountRef = useRef(0);
+  answersCountRef.current = Object.keys(answers).length;
   const [report, setReport] = useState<DiagnosticBaselineResult | null>(existingBaseline);
   const startedAtRef = useRef<number>(Date.now());
+
+  const mySubjectsKey = mySubjects.join('|');
+  useEffect(() => {
+    let active = true;
+    void preloadQuestionBankSubjects(mySubjects).then(() => {
+      if (!active || answersCountRef.current > 0 || phase === 'report') return;
+      setDeck(buildDiagnosticDeck(mySubjects));
+    });
+    return () => {
+      active = false;
+    };
+  }, [mySubjectsKey, phase]);
 
   const startDiagnostic = () => {
     try {

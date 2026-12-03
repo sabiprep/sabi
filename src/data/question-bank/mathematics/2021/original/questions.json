@@ -17,7 +17,7 @@
       "topic": "Core Syllabus",
       "subtopic": "UTME Objective",
       "image_url": null,
-      "question": "Solve the following equation: 2(2r−1) - 5/3 =  1(r+2)",
+      "question": "Solve the following equation: 2(2r−1) - 5/3 = 1(r+2)",
       "options": {
         "A": "( -1, 5/2 )",
         "B": "( 1, - 5/2 )",
@@ -86,7 +86,7 @@
       "topic": "Core Syllabus",
       "subtopic": "UTME Objective",
       "image_url": null,
-      "question": "determine the maximum value of y=3x<sup>2</sup> + 5x - 3",
+      "question": "determine the maximum value of y=3x^(2) + 5x - 3",
       "options": {
         "A": "6",
         "B": "0",
@@ -155,17 +155,17 @@
       "topic": "Core Syllabus",
       "subtopic": "UTME Objective",
       "image_url": null,
-      "question": "The ratio of the length of two similar rectangular blocks is 2 : 3. If the volume of the larger block is 351 cm<sup>3</sup>\n, then the volume of the other block is?",
+      "question": "The ratio of the length of two similar rectangular blocks is 2 : 3. If the volume of the larger block is 351 cm^(3)\n, then the volume of the other block is?",
       "options": {
-        "A": "234.00 cm<sup>3</sup>",
-        "B": "526.50 cm<sup>3</sup>",
-        "C": "166.00 cm<sup>3</sup>",
-        "D": "687cm<sup>3</sup>"
+        "A": "234.00 cm^(3)",
+        "B": "526.50 cm^(3)",
+        "C": "166.00 cm^(3)",
+        "D": "687cm^(3)"
       },
       "answer": "A",
-      "explanation": "Official JAMB 2021 Mathematics Question 7 (Core Syllabus — UTME Objective). Syllabus objective: Master Core Syllabus (UTME Objective) under JAMB UTME conditions. Verified answer: Option A (234.00 cm<sup>3</sup>).",
-      "explanation_short": "Correct Option: A (234.00 cm<sup>3</sup>) · Topic: Core Syllabus (UTME Objective).",
-      "explanation_pidgin": "For dis JAMB 2021 Mathematics question under Core Syllabus (UTME Objective), the correct answer na Option A (234.00 cm<sup>3</sup>)."
+      "explanation": "Official JAMB 2021 Mathematics Question 7 (Core Syllabus — UTME Objective). Syllabus objective: Master Core Syllabus (UTME Objective) under JAMB UTME conditions. Verified answer: Option A (234.00 cm^(3)).",
+      "explanation_short": "Correct Option: A (234.00 cm^(3)) · Topic: Core Syllabus (UTME Objective).",
+      "explanation_pidgin": "For dis JAMB 2021 Mathematics question under Core Syllabus (UTME Objective), the correct answer na Option A (234.00 cm^(3))."
     },
     {
       "question_number": 8,
@@ -178,7 +178,7 @@
       "topic": "Core Syllabus",
       "subtopic": "UTME Objective",
       "image_url": null,
-      "question": "Find the derivative of the function y = 2x<sup>2</sup>(2x - 1) at the point x = -1?",
+      "question": "Find the derivative of the function y = 2x^(2)(2x - 1) at the point x = -1?",
       "options": {
         "A": "18",
         "B": "16",
@@ -201,7 +201,7 @@
       "topic": "Core Syllabus",
       "subtopic": "UTME Objective",
       "image_url": null,
-      "question": "Correct 241.34(3 x 10<sup>-3</sup>\n)2<sup>2</sup>\n to 4 significant figures",
+      "question": "Correct 241.34(3 x 10^(-3)\n)2^(2)\nto 4 significant figures",
       "options": {
         "A": "0.0014",
         "B": "0.001448",
@@ -295,15 +295,15 @@
       "image_url": null,
       "question": "Simplify and express in standard form (0.00275 × 0.00640)/(0.025 × 0.08)",
       "options": {
-        "A": "8.8 x 10<sup>-1</sup>",
-        "B": "8.8 x 10<sup>-2</sup>",
-        "C": "8.8 x 10<sup>-2</sup>",
-        "D": "8.8 x 10<sup>3</sup>"
+        "A": "8.8 x 10^(-1)",
+        "B": "8.8 x 10^(-2)",
+        "C": "8.8 x 10^(-2)",
+        "D": "8.8 x 10^(3)"
       },
       "answer": "C",
-      "explanation": "Official JAMB 2021 Mathematics Question 13 (Core Syllabus — UTME Objective). Syllabus objective: Master Core Syllabus (UTME Objective) under JAMB UTME conditions. Verified answer: Option C (8.8 x 10<sup>-2</sup>).",
-      "explanation_short": "Correct Option: C (8.8 x 10<sup>-2</sup>) · Topic: Core Syllabus (UTME Objective).",
-      "explanation_pidgin": "For dis JAMB 2021 Mathematics question under Core Syllabus (UTME Objective), the correct answer na Option C (8.8 x 10<sup>-2</sup>)."
+      "explanation": "Official JAMB 2021 Mathematics Question 13 (Core Syllabus — UTME Objective). Syllabus objective: Master Core Syllabus (UTME Objective) under JAMB UTME conditions. Verified answer: Option C (8.8 x 10^(-2)).",
+      "explanation_short": "Correct Option: C (8.8 x 10^(-2)) · Topic: Core Syllabus (UTME Objective).",
+      "explanation_pidgin": "For dis JAMB 2021 Mathematics question under Core Syllabus (UTME Objective), the correct answer na Option C (8.8 x 10^(-2))."
     },
     {
       "question_number": 14,
@@ -339,7 +339,7 @@
       "topic": "Core Syllabus",
       "subtopic": "UTME Objective",
       "image_url": null,
-      "question": "Three brothers in a business deal share the profit at the end of a contract. The first received 13\n of the profit and the second 23\n of the remainder. If the third received the remaining N12000.00 how much profit did they share?",
+      "question": "Three brothers in a business deal share the profit at the end of a contract. The first received 13\nof the profit and the second 23\nof the remainder. If the third received the remaining N12000.00 how much profit did they share?",
       "options": {
         "A": "N60 000.00",
         "B": "N54 000.00",
@@ -456,15 +456,15 @@
       "image_url": null,
       "question": "A cylinder pipe, made of metal is 3cm thick.If the internal radius of the pipe is 10cm.Find the volume of metal used in making 3m of the pipe.",
       "options": {
-        "A": "153π cm<sup>3</sup>",
-        "B": "207π cm<sup>3</sup>",
-        "C": "15300π cm<sup>3</sup>",
-        "D": "20700π cm<sup>3</sup>"
+        "A": "153π cm^(3)",
+        "B": "207π cm^(3)",
+        "C": "15300π cm^(3)",
+        "D": "20700π cm^(3)"
       },
       "answer": "D",
-      "explanation": "Official JAMB 2021 Mathematics Question 20 (Core Syllabus — UTME Objective). Syllabus objective: Master Core Syllabus (UTME Objective) under JAMB UTME conditions. Verified answer: Option D (20700π cm<sup>3</sup>).",
-      "explanation_short": "Correct Option: D (20700π cm<sup>3</sup>) · Topic: Core Syllabus (UTME Objective).",
-      "explanation_pidgin": "For dis JAMB 2021 Mathematics question under Core Syllabus (UTME Objective), the correct answer na Option D (20700π cm<sup>3</sup>)."
+      "explanation": "Official JAMB 2021 Mathematics Question 20 (Core Syllabus — UTME Objective). Syllabus objective: Master Core Syllabus (UTME Objective) under JAMB UTME conditions. Verified answer: Option D (20700π cm^(3)).",
+      "explanation_short": "Correct Option: D (20700π cm^(3)) · Topic: Core Syllabus (UTME Objective).",
+      "explanation_pidgin": "For dis JAMB 2021 Mathematics question under Core Syllabus (UTME Objective), the correct answer na Option D (20700π cm^(3))."
     },
     {
       "question_number": 21,
@@ -684,12 +684,12 @@
       "topic": "Core Syllabus",
       "subtopic": "UTME Objective",
       "image_url": null,
-      "question": "If g(x) = x2<sup>2</sup> + 3x  find g(x + 1) - g(x)",
+      "question": "If g(x) = x2^(2) + 3x find g(x + 1) - g(x)",
       "options": {
         "A": "(x + 2)",
         "B": "2(x + 2)",
         "C": "(2x + 1)",
-        "D": "(x<sup>2</sup> + 4)"
+        "D": "(x^(2) + 4)"
       },
       "answer": "B",
       "explanation": "Official JAMB 2021 Mathematics Question 30 (Core Syllabus — UTME Objective). Syllabus objective: Master Core Syllabus (UTME Objective) under JAMB UTME conditions. Verified answer: Option B (2(x + 2)).",
@@ -707,17 +707,17 @@
       "topic": "Core Syllabus",
       "subtopic": "UTME Objective",
       "image_url": null,
-      "question": "factorize m<sup>3</sup> - m<sup>2</sup> + 2m - 2",
+      "question": "factorize m^(3) - m^(2) + 2m - 2",
       "options": {
-        "A": "(m<sup>2</sup> + 1)(m - 2)",
+        "A": "(m^(2) + 1)(m - 2)",
         "B": "(m - 1)(m + 1)(m + 2)",
         "C": "(m - 2)(m + 1)(m - 1)",
-        "D": "(m<sup>2</sup> + 2)(m - 1)"
+        "D": "(m^(2) + 2)(m - 1)"
       },
       "answer": "D",
-      "explanation": "Official JAMB 2021 Mathematics Question 31 (Core Syllabus — UTME Objective). Syllabus objective: Master Core Syllabus (UTME Objective) under JAMB UTME conditions. Verified answer: Option D ((m<sup>2</sup> + 2)(m - 1)).",
-      "explanation_short": "Correct Option: D ((m<sup>2</sup> + 2)(m - 1)) · Topic: Core Syllabus (UTME Objective).",
-      "explanation_pidgin": "For dis JAMB 2021 Mathematics question under Core Syllabus (UTME Objective), the correct answer na Option D ((m<sup>2</sup> + 2)(m - 1))."
+      "explanation": "Official JAMB 2021 Mathematics Question 31 (Core Syllabus — UTME Objective). Syllabus objective: Master Core Syllabus (UTME Objective) under JAMB UTME conditions. Verified answer: Option D ((m^(2) + 2)(m - 1)).",
+      "explanation_short": "Correct Option: D ((m^(2) + 2)(m - 1)) · Topic: Core Syllabus (UTME Objective).",
+      "explanation_pidgin": "For dis JAMB 2021 Mathematics question under Core Syllabus (UTME Objective), the correct answer na Option D ((m^(2) + 2)(m - 1))."
     },
     {
       "question_number": 32,
@@ -756,14 +756,14 @@
       "question": "What is the n-th term of the sequence 2, 6, 12, 20...?",
       "options": {
         "A": "4n - 2",
-        "B": "2(3<sup>(n - 1)</sup>)",
-        "C": "n<sup>2</sup> + n",
-        "D": "n<sup>2</sup> + 3n + 2"
+        "B": "2(3^((n - 1)))",
+        "C": "n^(2) + n",
+        "D": "n^(2) + 3n + 2"
       },
       "answer": "C",
-      "explanation": "Official JAMB 2021 Mathematics Question 33 (Core Syllabus — UTME Objective). Syllabus objective: Master Core Syllabus (UTME Objective) under JAMB UTME conditions. Verified answer: Option C (n<sup>2</sup> + n).",
-      "explanation_short": "Correct Option: C (n<sup>2</sup> + n) · Topic: Core Syllabus (UTME Objective).",
-      "explanation_pidgin": "For dis JAMB 2021 Mathematics question under Core Syllabus (UTME Objective), the correct answer na Option C (n<sup>2</sup> + n)."
+      "explanation": "Official JAMB 2021 Mathematics Question 33 (Core Syllabus — UTME Objective). Syllabus objective: Master Core Syllabus (UTME Objective) under JAMB UTME conditions. Verified answer: Option C (n^(2) + n).",
+      "explanation_short": "Correct Option: C (n^(2) + n) · Topic: Core Syllabus (UTME Objective).",
+      "explanation_pidgin": "For dis JAMB 2021 Mathematics question under Core Syllabus (UTME Objective), the correct answer na Option C (n^(2) + n)."
     },
     {
       "question_number": 34,
@@ -776,7 +776,7 @@
       "topic": "Core Syllabus",
       "subtopic": "UTME Objective",
       "image_url": null,
-      "question": "If the binary operation ∗\n is defined by m ∗\n n = mn + m + n for any real number m and n, find the identity of the elements under this operation",
+      "question": "If the binary operation ∗\nis defined by m ∗\nn = mn + m + n for any real number m and n, find the identity of the elements under this operation",
       "options": {
         "A": "e = 1",
         "B": "e = -1",
@@ -799,17 +799,17 @@
       "topic": "Core Syllabus",
       "subtopic": "UTME Objective",
       "image_url": null,
-      "question": "Factorize completely 81a<sup>4</sup> - 16b<sup>4</sup>",
+      "question": "Factorize completely 81a^(4) - 16b^(4)",
       "options": {
-        "A": "(3a + 2b)(2a - 3b)(9a<sup>2</sup> + 4b<sup>2</sup>)",
-        "B": "(3a - 2b)(2a - 3b)(4a<sup>2</sup> - 9b<sup>2</sup>)",
-        "C": "(3a - 2b)(3a + 2b)(9a<sup>2</sup> + 4b<sup>2</sup>)",
-        "D": "(6a - 2b)(8a - 3b)(4a<sup>3</sup> - 9b<sup>2</sup>)"
+        "A": "(3a + 2b)(2a - 3b)(9a^(2) + 4b^(2))",
+        "B": "(3a - 2b)(2a - 3b)(4a^(2) - 9b^(2))",
+        "C": "(3a - 2b)(3a + 2b)(9a^(2) + 4b^(2))",
+        "D": "(6a - 2b)(8a - 3b)(4a^(3) - 9b^(2))"
       },
       "answer": "C",
-      "explanation": "Official JAMB 2021 Mathematics Question 35 (Core Syllabus — UTME Objective). Syllabus objective: Master Core Syllabus (UTME Objective) under JAMB UTME conditions. Verified answer: Option C ((3a - 2b)(3a + 2b)(9a<sup>2</sup> + 4b<sup>2</sup>)).",
-      "explanation_short": "Correct Option: C ((3a - 2b)(3a + 2b)(9a<sup>2</sup> + 4b<sup>2</sup>)) · Topic: Core Syllabus (UTME Objective).",
-      "explanation_pidgin": "For dis JAMB 2021 Mathematics question under Core Syllabus (UTME Objective), the correct answer na Option C ((3a - 2b)(3a + 2b)(9a<sup>2</sup> + 4b<sup>2</sup>))."
+      "explanation": "Official JAMB 2021 Mathematics Question 35 (Core Syllabus — UTME Objective). Syllabus objective: Master Core Syllabus (UTME Objective) under JAMB UTME conditions. Verified answer: Option C ((3a - 2b)(3a + 2b)(9a^(2) + 4b^(2))).",
+      "explanation_short": "Correct Option: C ((3a - 2b)(3a + 2b)(9a^(2) + 4b^(2))) · Topic: Core Syllabus (UTME Objective).",
+      "explanation_pidgin": "For dis JAMB 2021 Mathematics question under Core Syllabus (UTME Objective), the correct answer na Option C ((3a - 2b)(3a + 2b)(9a^(2) + 4b^(2)))."
     },
     {
       "question_number": 36,
@@ -822,7 +822,7 @@
       "topic": "Core Syllabus",
       "subtopic": "UTME Objective",
       "image_url": null,
-      "question": "Find x if log<sub>9</sub>\nx = 1.5",
+      "question": "Find x if log_(9)\nx = 1.5",
       "options": {
         "A": "27",
         "B": "15",

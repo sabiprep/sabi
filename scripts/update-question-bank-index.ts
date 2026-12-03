@@ -4,13 +4,17 @@ import path from 'node:path';
 /**
  * Automatically scans src/data/question-bank/<subject>/<year>/,
  * normalizes and arranges all .json files in strict JAMB curriculum & chronological order,
- * writes src/data/question-bank/catalog.json,
- * and generates src/data/question-bank/index.ts with explicit JSON imports
- * (compatible with both Node/tsx server.ts and Vite frontend bundler).
+ * writes:
+ *  - src/data/question-bank/catalog.json
+ *  - src/data/question-bank/index.ts (full server & CLI export)
+ *  - src/data/question-bank/subjects/<slug>.ts (lazy per-subject chunks for browser)
+ *  - src/data/question-bank/subjectLoaders.ts (dynamic loader map + lightweight catalog metadata)
  */
 
 const QUESTION_BANK_DIR = path.resolve(process.cwd(), 'src/data/question-bank');
+const SUBJECTS_PACK_DIR = path.join(QUESTION_BANK_DIR, 'subjects');
 const INDEX_FILE = path.join(QUESTION_BANK_DIR, 'index.ts');
+const SUBJECT_LOADERS_FILE = path.join(QUESTION_BANK_DIR, 'subjectLoaders.ts');
 const CATALOG_FILE = path.join(QUESTION_BANK_DIR, 'catalog.json');
 
 // Official JAMB Curriculum Subject Order (all 14 core UTME subjects)
@@ -36,6 +40,7 @@ interface DiscoveredFile {
   year: number;
   varName: string;
   importPath: string;
+  subjectRelativeImportPath: string;
   isOriginal: boolean;
 }
 
@@ -69,8 +74,8 @@ function normalizeAndSortEnvelopeFile(filePath: string) {
 function main() {
   const rawSubjects = fs
     .readdirSync(QUESTION_BANK_DIR, { withFileTypes: true })
-    .filter(d => d.isDirectory())
-    .map(d => d.name);
+    .filter((d) => d.isDirectory() && d.name !== 'subjects')
+    .map((d) => d.name);
 
   const subjects = rawSubjects.sort((a, b) => {
     const idxA = SUBJECT_PRIORITY_ORDER.indexOf(a);
@@ -81,6 +86,10 @@ function main() {
     return a.localeCompare(b);
   });
 
+  if (!fs.existsSync(SUBJECTS_PACK_DIR)) {
+    fs.mkdirSync(SUBJECTS_PACK_DIR, { recursive: true });
+  }
+
   const discovered: DiscoveredFile[] = [];
   const catalogSubjects: any[] = [];
   let grandTotalOriginalQuestions = 0;
@@ -90,8 +99,8 @@ function main() {
     const subjectDir = path.join(QUESTION_BANK_DIR, subject);
     const years = fs
       .readdirSync(subjectDir, { withFileTypes: true })
-      .filter(d => d.isDirectory() && /^\d{4}$/.test(d.name))
-      .map(d => d.name)
+      .filter((d) => d.isDirectory() && /^\d{4}$/.test(d.name))
+      .map((d) => d.name)
       .sort((a, b) => Number(a) - Number(b));
 
     const prefix = makeVarPrefix(subject);
@@ -99,6 +108,7 @@ function main() {
     let subjectQuestionsTotal = 0;
     let subjectDiagramsTotal = 0;
     const yearEntries: any[] = [];
+    const subjectFiles: DiscoveredFile[] = [];
 
     for (const year of years) {
       const yrNum = Number(year);
@@ -115,13 +125,16 @@ function main() {
           subjectQuestionsTotal += origCount;
           subjectDiagramsTotal += diagCount;
         }
-        discovered.push({
+        const entry: DiscoveredFile = {
           subjectSlug: subject,
           year: yrNum,
           varName: `${prefix}_${year}_Orig`,
           importPath: `./${subject}/${year}/original/questions.json`,
+          subjectRelativeImportPath: `../${subject}/${year}/original/questions.json`,
           isOriginal: true,
-        });
+        };
+        discovered.push(entry);
+        subjectFiles.push(entry);
       }
 
       for (const twinNum of ['1', '2', '3']) {
@@ -134,13 +147,16 @@ function main() {
         );
         if (fs.existsSync(twinPath)) {
           normalizeAndSortEnvelopeFile(twinPath);
-          discovered.push({
+          const entry: DiscoveredFile = {
             subjectSlug: subject,
             year: yrNum,
             varName: `${prefix}_${year}_Twin${twinNum}`,
             importPath: `./${subject}/${year}/twin/twin${twinNum}/questions.json`,
+            subjectRelativeImportPath: `../${subject}/${year}/twin/twin${twinNum}/questions.json`,
             isOriginal: false,
-          });
+          };
+          discovered.push(entry);
+          subjectFiles.push(entry);
         }
       }
 
@@ -170,13 +186,48 @@ function main() {
       total_diagrams: subjectDiagramsTotal,
       years: yearEntries,
     });
+
+    // Generate lazy per-subject chunk module (`src/data/question-bank/subjects/<slug>.ts`)
+    const subjImports = subjectFiles
+      .map((d) => `import ${d.varName} from '${d.subjectRelativeImportPath}';`)
+      .join('\n');
+    const subjOrigList = subjectFiles
+      .filter((d) => d.isOriginal)
+      .map((d) => `  ${d.varName} as YearQuestionFileEnvelope,`)
+      .join('\n');
+    const subjTwinList = subjectFiles
+      .filter((d) => !d.isOriginal)
+      .map((d) => `  ${d.varName} as YearQuestionFileEnvelope,`)
+      .join('\n');
+
+    const subjectPackCode = `import type { Question } from '../../../types';
+import {
+  convertEnvelopesToRuntimeQuestions,
+  type YearQuestionFileEnvelope,
+} from '../runtimeTransform';
+
+${subjImports}
+
+const ORIGINAL_ENVELOPES: YearQuestionFileEnvelope[] = [
+${subjOrigList}
+];
+
+const TWIN_ENVELOPES: YearQuestionFileEnvelope[] = [
+${subjTwinList}
+];
+
+export function loadSubjectQuestions(): Question[] {
+  return convertEnvelopesToRuntimeQuestions(ORIGINAL_ENVELOPES, TWIN_ENVELOPES);
+}
+`;
+    fs.writeFileSync(path.join(SUBJECTS_PACK_DIR, `${subject}.ts`), subjectPackCode, 'utf8');
   }
 
-  // Write well-arranged master catalog.json
+  // Write master catalog.json
   const catalogPayload = {
     database: 'SABI JAMB UTME Structured Question Bank',
     total_subjects: catalogSubjects.length,
-    total_subject_years: discovered.filter(d => d.isOriginal).length,
+    total_subject_years: discovered.filter((d) => d.isOriginal).length,
     total_json_files: discovered.length,
     total_original_questions: grandTotalOriginalQuestions,
     total_diagrams: grandTotalDiagrams,
@@ -184,99 +235,90 @@ function main() {
   };
   fs.writeFileSync(CATALOG_FILE, JSON.stringify(catalogPayload, null, 2) + '\n', 'utf8');
 
+  // Write lazy dynamic loader index (`src/data/question-bank/subjectLoaders.ts`)
+  const loaderEntries = subjects
+    .map(
+      (slug) =>
+        `  '${slug}': () => import('./subjects/${slug}').then((mod) => mod.loadSubjectQuestions()),`
+    )
+    .join('\n');
+
+  const catalogLightMetadata = catalogSubjects.map((s) => ({
+    subject: s.subject,
+    subjectSlug: s.subject_slug,
+    years: s.years.map((y: any) => ({
+      year: y.year,
+      originalQuestions: y.original_questions,
+    })),
+  }));
+
+  const subjectLoadersCode = `import type { Question } from '../../types';
+
+export interface CatalogSubjectYearMeta {
+  year: number;
+  originalQuestions: number;
+}
+
+export interface CatalogSubjectMeta {
+  subject: string;
+  subjectSlug: string;
+  years: CatalogSubjectYearMeta[];
+}
+
+export const CATALOG_SUBJECT_METADATA: CatalogSubjectMeta[] = ${JSON.stringify(
+    catalogLightMetadata,
+    null,
+    2
+  )};
+
+export const SUBJECT_QUESTION_PACK_LOADERS: Record<string, () => Promise<Question[]>> = {
+${loaderEntries}
+};
+
+export async function loadSubjectQuestionPackBySlug(slug: string): Promise<Question[]> {
+  const loader = SUBJECT_QUESTION_PACK_LOADERS[slug];
+  if (!loader) return [];
+  return loader();
+}
+`;
+  fs.writeFileSync(SUBJECT_LOADERS_FILE, subjectLoadersCode, 'utf8');
+
+  // Write full server/CLI index (`src/data/question-bank/index.ts`)
   const importsBlock = discovered
-    .map(d => `import ${d.varName} from '${d.importPath}';`)
+    .map((d) => `import ${d.varName} from '${d.importPath}';`)
     .join('\n');
 
   const origList = discovered
-    .filter(d => d.isOriginal)
-    .map(d => `  ${d.varName} as YearQuestionFileEnvelope,`)
+    .filter((d) => d.isOriginal)
+    .map((d) => `  ${d.varName} as YearQuestionFileEnvelope,`)
     .join('\n');
 
   const twinList = discovered
-    .filter(d => !d.isOriginal)
-    .map(d => `  ${d.varName} as YearQuestionFileEnvelope,`)
+    .filter((d) => !d.isOriginal)
+    .map((d) => `  ${d.varName} as YearQuestionFileEnvelope,`)
     .join('\n');
 
-  const code = `import type {
-  Question,
-  QuestionMediaPayload,
-  QuestionMediaType,
-  QuestionVariantType,
-  SubjectName,
-} from '../../types';
+  const code = `import type { Question } from '../../types';
 import {
-  buildAppearedYearsIndex,
-  computePassageGroupId,
-  computeQuestionContentHash,
-  inferQuestionMediaType,
-  toSubjectSlug,
-} from '../../utils/questionFingerprinting';
+  convertEnvelopesToRuntimeQuestions,
+  toRuntimeQuestion,
+  type QuestionVariantFolder,
+  type StructuredJambQuestionItem,
+  type TwinDifficultyId,
+  type YearQuestionBundle,
+  type YearQuestionFileEnvelope,
+} from './runtimeTransform';
 
 ${importsBlock}
 
-export type TwinDifficultyId = 'original' | 'simple' | 'medium' | 'hard';
-export type QuestionVariantFolder = 'original' | 'twin1' | 'twin2' | 'twin3';
-
-export interface StructuredJambQuestionItem {
-  question_number: number;
-  question_id: string;
-  canonical_id: string;
-  aloc_id?: string;
-  parent_question_id?: string;
-  difficulty_id: TwinDifficultyId;
-  subject: SubjectName;
-  year: number;
-  topic: string;
-  subtopic: string;
-  section?: string | null;
-  passage_group_id?: string | null;
-  image_url?: string | null;
-  media_type?: QuestionMediaType;
-  media_payload?: QuestionMediaPayload | null;
-  content_hash?: string | null;
-  appeared_years?: number[];
-  question: string;
-  options: {
-    A: string;
-    B: string;
-    C: string;
-    D: string;
-  };
-  answer: 'A' | 'B' | 'C' | 'D';
-  explanation: string;
-  explanation_short: string;
-  explanation_pidgin: string;
-}
-
-export interface YearQuestionFileEnvelope {
-  /**
-   * Differentiates the file difficulty mode:
-   * - "original" for <subject>/<year>/original/questions.json
-   * - "simple"   for <subject>/<year>/twin/twin1/questions.json
-   * - "medium"   for <subject>/<year>/twin/twin2/questions.json
-   * - "hard"     for <subject>/<year>/twin/twin3/questions.json
-   */
-  id: TwinDifficultyId;
-  variant: QuestionVariantFolder;
-  subject: SubjectName;
-  subject_slug: string;
-  year: number;
-  total_questions?: number;
-  questions: StructuredJambQuestionItem[];
-}
-
-export interface YearQuestionBundle {
-  subject: SubjectName;
-  subjectSlug: string;
-  year: number;
-  original: StructuredJambQuestionItem[];
-  twin: {
-    twin1: StructuredJambQuestionItem[]; // id = "simple"
-    twin2: StructuredJambQuestionItem[]; // id = "medium"
-    twin3: StructuredJambQuestionItem[]; // id = "hard"
-  };
-}
+export type {
+  QuestionVariantFolder,
+  StructuredJambQuestionItem,
+  TwinDifficultyId,
+  YearQuestionBundle,
+  YearQuestionFileEnvelope,
+};
+export { toRuntimeQuestion };
 
 const REGISTERED_ORIGINAL_ENVELOPES: YearQuestionFileEnvelope[] = [
 ${origList}
@@ -285,81 +327,6 @@ ${origList}
 const REGISTERED_TWIN_ENVELOPES: YearQuestionFileEnvelope[] = [
 ${twinList}
 ];
-
-/**
- * Converts a StructuredJambQuestionItem from the .json folder hierarchy
- * into the runtime Question interface consumed by CBT, Custom, and Smart Practice.
- */
-export function toRuntimeQuestion(
-  item: StructuredJambQuestionItem,
-  appearedYearsLookup?: Map<string, number[]>
-): Question {
-  const mappedDifficulty: 'easy' | 'medium' | 'hard' =
-    item.difficulty_id === 'simple'
-      ? 'easy'
-      : item.difficulty_id === 'hard'
-      ? 'hard'
-      : 'medium';
-
-  const variant: QuestionVariantType =
-    item.difficulty_id === 'simple'
-      ? 'twin1'
-      : item.difficulty_id === 'medium'
-      ? 'twin2'
-      : item.difficulty_id === 'hard'
-      ? 'twin3'
-      : 'original';
-
-  const subjectSlug = toSubjectSlug(item.subject);
-  const contentHash =
-    item.content_hash ||
-    computeQuestionContentHash(item.subject, item.question, item.options);
-  const passageGroupId =
-    item.passage_group_id ||
-    computePassageGroupId(subjectSlug, item.year, item.section);
-  const mediaType = inferQuestionMediaType({
-    image_url: item.image_url,
-    media_type: item.media_type,
-    media_payload: item.media_payload,
-  });
-  const linkedYears =
-    (Array.isArray(item.appeared_years) && item.appeared_years.length > 0
-      ? item.appeared_years
-      : appearedYearsLookup?.get(contentHash)) || [item.year];
-
-  return {
-    id: item.question_id,
-    exam_type: 'JAMB',
-    subject: item.subject,
-    topic: item.topic,
-    subtopic: item.subtopic,
-    year: item.year,
-    section: item.section || null,
-    passage_group_id: passageGroupId,
-    image_url: item.image_url || null,
-    media_type: mediaType,
-    media_payload: item.media_payload || null,
-    variant,
-    parent_question_id: item.parent_question_id || null,
-    content_hash: contentHash,
-    appeared_years: linkedYears,
-    question: item.question,
-    options: item.options,
-    answer: item.answer,
-    explanation: item.explanation,
-    explanation_short: item.explanation_short,
-    explanation_pidgin: item.explanation_pidgin,
-    difficulty: mappedDifficulty,
-    concepts: [item.topic.toLowerCase(), item.subtopic.toLowerCase()],
-    source:
-      item.difficulty_id === 'original'
-        ? \`JAMB \${item.year} Original\`
-        : \`JAMB \${item.year} Twin (\${item.difficulty_id.toUpperCase()})\`,
-    status: 'verified',
-    confidence_score: 1.0,
-    created_at: '2026-11-19T00:00:00Z',
-  };
-}
 
 /**
  * Builds the complete indexed hierarchy:
@@ -387,13 +354,13 @@ export function getStructuredQuestionBank(): Record<string, Record<number, YearQ
     return tree[slug][env.year];
   };
 
-  REGISTERED_ORIGINAL_ENVELOPES.forEach(env => {
+  REGISTERED_ORIGINAL_ENVELOPES.forEach((env) => {
     if (!env || !Array.isArray(env.questions)) return;
     const node = ensureNode(env);
     node.original.push(...env.questions);
   });
 
-  REGISTERED_TWIN_ENVELOPES.forEach(env => {
+  REGISTERED_TWIN_ENVELOPES.forEach((env) => {
     if (!env || !Array.isArray(env.questions)) return;
     const node = ensureNode(env);
     if (env.variant === 'twin1' || env.id === 'simple') {
@@ -413,36 +380,16 @@ export function getStructuredQuestionBank(): Record<string, Record<number, YearQ
  * enriched with cross-year concept fingerprints (\`content_hash\`, \`appeared_years\`) and \`passage_group_id\`.
  */
 export function getAllStructuredQuestionsAsRuntime(): Question[] {
-  const originalHashes: Array<{ contentHash: string; year: number }> = [];
-  REGISTERED_ORIGINAL_ENVELOPES.forEach(env => {
-    if (!env?.questions) return;
-    for (const item of env.questions) {
-      const hash =
-        item.content_hash ||
-        computeQuestionContentHash(item.subject, item.question, item.options);
-      originalHashes.push({ contentHash: hash, year: item.year });
-    }
-  });
-  const appearedYearsLookup = buildAppearedYearsIndex(originalHashes);
-
-  const results: Question[] = [];
-  REGISTERED_ORIGINAL_ENVELOPES.forEach(env => {
-    if (env?.questions) {
-      results.push(...env.questions.map(item => toRuntimeQuestion(item, appearedYearsLookup)));
-    }
-  });
-  REGISTERED_TWIN_ENVELOPES.forEach(env => {
-    if (env?.questions) {
-      results.push(...env.questions.map(item => toRuntimeQuestion(item, appearedYearsLookup)));
-    }
-  });
-  return results;
+  return convertEnvelopesToRuntimeQuestions(
+    REGISTERED_ORIGINAL_ENVELOPES,
+    REGISTERED_TWIN_ENVELOPES
+  );
 }
 `;
 
   fs.writeFileSync(INDEX_FILE, code, 'utf8');
   console.log(
-    `[SABI Question Bank Indexer] Arranged & registered ${discovered.filter(d => d.isOriginal).length} subject-year original files and ${discovered.filter(d => !d.isOriginal).length} twin files (${grandTotalOriginalQuestions} total Original questions) in src/data/question-bank/index.ts & catalog.json`
+    `[SABI Question Bank Indexer] Arranged & registered ${discovered.filter((d) => d.isOriginal).length} subject-year original files and ${discovered.filter((d) => !d.isOriginal).length} twin files (${grandTotalOriginalQuestions} total Original questions) + ${subjects.length} lazy subject packs.`
   );
 }
 

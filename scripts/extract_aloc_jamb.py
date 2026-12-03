@@ -28,7 +28,7 @@ from typing import Any, Dict, List, Optional
 
 SUBJECT_META: Dict[str, Dict[str, str]] = {
     "english-language": {"name": "English Language", "code": "ENG", "aloc_slug": "english"},
-    "mathematics": {"name": "Mathematics", "code": "MAT", "aloc_slug": "mathematics"},
+    "mathematics": {"name": "Mathematics", "code": "MTH", "aloc_slug": "mathematics"},
     "physics": {"name": "Physics", "code": "PHY", "aloc_slug": "physics"},
     "chemistry": {"name": "Chemistry", "code": "CHM", "aloc_slug": "chemistry"},
     "biology": {"name": "Biology", "code": "BIO", "aloc_slug": "biology"},
@@ -36,9 +36,13 @@ SUBJECT_META: Dict[str, Dict[str, str]] = {
     "government": {"name": "Government", "code": "GOV", "aloc_slug": "government"},
     "accounting": {"name": "Financial Accounting", "code": "ACC", "aloc_slug": "accounting"},
     "commerce": {"name": "Commerce", "code": "COM", "aloc_slug": "commerce"},
+    "christian-religious-studies": {"name": "Christian Religious Studies", "code": "CRS", "aloc_slug": "crk"},
     "crk": {"name": "Christian Religious Studies", "code": "CRS", "aloc_slug": "crk"},
-    "literature-in-english": {"name": "Literature in English", "code": "LIT", "aloc_slug": "literature"},
+    "islamic-religious-studies": {"name": "Islamic Religious Studies", "code": "IRS", "aloc_slug": "irk"},
+    "irk": {"name": "Islamic Religious Studies", "code": "IRS", "aloc_slug": "irk"},
+    "literature-in-english": {"name": "Literature-in-English", "code": "LIT", "aloc_slug": "literature"},
     "geography": {"name": "Geography", "code": "GEO", "aloc_slug": "geography"},
+    "agricultural-science": {"name": "Agricultural Science", "code": "AGR", "aloc_slug": "agric"},
 }
 
 

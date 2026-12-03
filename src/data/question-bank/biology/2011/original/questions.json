@@ -4,7 +4,7 @@
   "subject": "Biology",
   "subject_slug": "biology",
   "year": 2011,
-  "total_questions": 44,
+  "total_questions": 43,
   "questions": [
     {
       "question_number": 1,
@@ -90,7 +90,7 @@
       "subtopic": "UTME Objective",
       "section": null,
       "image_url": null,
-      "question": "In which of the following groups of vertebrates is parental  care mostly exhibited?",
+      "question": "In which of the following groups of vertebrates is parental care mostly exhibited?",
       "options": {
         "A": "Amphibia",
         "B": "Aves",
@@ -141,14 +141,14 @@
       "question": "The adaptive importance of nuptial flight from termite colonies is to",
       "options": {
         "A": "provide abundant food for birds and other animals during the early rains",
-        "B": "ensure cross breeding between members of one colony  and another",
-        "C": "expel  the reproductive so as to provide  enough food for other members",
-        "D": "disperse the reproductive in order to establish  new colonies"
+        "B": "ensure cross breeding between members of one colony and another",
+        "C": "expel the reproductive so as to provide enough food for other members",
+        "D": "disperse the reproductive in order to establish new colonies"
       },
       "answer": "D",
-      "explanation": "Official JAMB 2011 Biology Question 6 (Core Syllabus — UTME Objective). Syllabus objective: Master Core Syllabus (UTME Objective) under JAMB UTME conditions. Verified answer: Option D (disperse the reproductive in order to establish  new colonies).",
-      "explanation_short": "Correct Option: D (disperse the reproductive in order to establish  new colonies) · Topic: Core Syllabus (UTME Objective).",
-      "explanation_pidgin": "For dis JAMB 2011 Biology question under Core Syllabus (UTME Objective), the correct answer na Option D (disperse the reproductive in order to establish  new colonies)."
+      "explanation": "Official JAMB 2011 Biology Question 6 (Core Syllabus — UTME Objective). Syllabus objective: Master Core Syllabus (UTME Objective) under JAMB UTME conditions. Verified answer: Option D (disperse the reproductive in order to establish new colonies).",
+      "explanation_short": "Correct Option: D (disperse the reproductive in order to establish new colonies) · Topic: Core Syllabus (UTME Objective).",
+      "explanation_pidgin": "For dis JAMB 2011 Biology question under Core Syllabus (UTME Objective), the correct answer na Option D (disperse the reproductive in order to establish new colonies)."
     },
     {
       "question_number": 7,
@@ -162,7 +162,7 @@
       "subtopic": "UTME Objective",
       "section": null,
       "image_url": null,
-      "question": "Which of the following can cause shrinkage  of living cells?",
+      "question": "Which of the following can cause shrinkage of living cells?",
       "options": {
         "A": "Isotonic solution",
         "B": "Delonized water",
@@ -234,7 +234,7 @@
       "subtopic": "UTME Objective",
       "section": null,
       "image_url": null,
-      "question": "The ability  of a living organism to detect and respond to changes in the environment is referred to as",
+      "question": "The ability of a living organism to detect and respond to changes in the environment is referred to as",
       "options": {
         "A": "irritability",
         "B": "growth",
@@ -284,7 +284,7 @@
       "image_url": null,
       "question": "An example of an endospermous seed is",
       "options": {
-        "A": "cashew  nut",
+        "A": "cashew nut",
         "B": "cottons seed",
         "C": "bean seed",
         "D": "maize grain"
@@ -306,7 +306,7 @@
       "subtopic": "UTME Objective",
       "section": null,
       "image_url": null,
-      "question": "I. Parasitism _ Sundew    II Autrrophism_Amoeba    III Saprophytism_ Alga  IV. Heterotrophism- Agama. Which of the above modes of nutrition is correctly matched with the organism that  exhibits it?",
+      "question": "I. Parasitism _ Sundew II Autrrophism_Amoeba III Saprophytism_ Alga IV. Heterotrophism- Agama. Which of the above modes of nutrition is correctly matched with the organism that exhibits it?",
       "options": {
         "A": "III",
         "B": "IV",
@@ -330,7 +330,7 @@
       "subtopic": "UTME Objective",
       "section": null,
       "image_url": null,
-      "question": "I. Test tube containing cane sugar and water  II. Test tube containing cane sugar and dilute acid  III Test tube containing cane sugar and its degrading enzyme \nIn which of the test tubes will glucose be detected after complete hydrolysis?",
+      "question": "I. Test tube containing cane sugar and water II. Test tube containing cane sugar and dilute acid III Test tube containing cane sugar and its degrading enzyme\nIn which of the test tubes will glucose be detected after complete hydrolysis?",
       "options": {
         "A": "II and III only",
         "B": "I only",
@@ -354,7 +354,7 @@
       "subtopic": "UTME Objective",
       "section": null,
       "image_url": null,
-      "question": "I. Test tube containing cane sugar and water  II. Test tube containing cane sugar and dilute acid  III Test tube containing cane sugar and its degrading enzyme \nThe enzyme involved in the hydrolysis is",
+      "question": "I. Test tube containing cane sugar and water II. Test tube containing cane sugar and dilute acid III Test tube containing cane sugar and its degrading enzyme\nThe enzyme involved in the hydrolysis is",
       "options": {
         "A": "erepsin",
         "B": "perilymph",
@@ -426,11 +426,11 @@
       "subtopic": "UTME Objective",
       "section": null,
       "image_url": null,
-      "question": "The movement response of a cockroach away  from a light source can be described as",
+      "question": "The movement response of a cockroach away from a light source can be described as",
       "options": {
         "A": "negative phototaxism",
         "B": "negative photropism",
-        "C": "positive  photropism",
+        "C": "positive photropism",
         "D": "positive phototaxism"
       },
       "answer": "A",
@@ -522,7 +522,7 @@
       "subtopic": "UTME Objective",
       "section": null,
       "image_url": null,
-      "question": "The  type of asexual reproduction that is common to both paramecium and protists is",
+      "question": "The type of asexual reproduction that is common to both paramecium and protists is",
       "options": {
         "A": "speculation",
         "B": "fragmentation",
@@ -548,15 +548,15 @@
       "image_url": null,
       "question": "In nature, plants and animals are perpetually engaged in mutulism because",
       "options": {
-        "A": "all animals rely on food produced  by plants",
-        "B": "they  utilize respiratory wastes of each other",
+        "A": "all animals rely on food produced by plants",
+        "B": "they utilize respiratory wastes of each other",
         "C": "they are neighbours",
         "D": "they are rivals"
       },
       "answer": "B",
-      "explanation": "Official JAMB 2011 Biology Question 23 (Core Syllabus — UTME Objective). Syllabus objective: Master Core Syllabus (UTME Objective) under JAMB UTME conditions. Verified answer: Option B (they  utilize respiratory wastes of each other).",
-      "explanation_short": "Correct Option: B (they  utilize respiratory wastes of each other) · Topic: Core Syllabus (UTME Objective).",
-      "explanation_pidgin": "For dis JAMB 2011 Biology question under Core Syllabus (UTME Objective), the correct answer na Option B (they  utilize respiratory wastes of each other)."
+      "explanation": "Official JAMB 2011 Biology Question 23 (Core Syllabus — UTME Objective). Syllabus objective: Master Core Syllabus (UTME Objective) under JAMB UTME conditions. Verified answer: Option B (they utilize respiratory wastes of each other).",
+      "explanation_short": "Correct Option: B (they utilize respiratory wastes of each other) · Topic: Core Syllabus (UTME Objective).",
+      "explanation_pidgin": "For dis JAMB 2011 Biology question under Core Syllabus (UTME Objective), the correct answer na Option B (they utilize respiratory wastes of each other)."
     },
     {
       "question_number": 24,
@@ -570,7 +570,7 @@
       "subtopic": "UTME Objective",
       "section": null,
       "image_url": null,
-      "question": "In an experiment to determine the percentage of humus and water in a soil sample, the following results were obtained. \nWeight of the evaporating basin alone = 80.5g   Weight of basin and soil = 101.5g    Weight after drying the soil in the oven = 99.0g    Weight of basin and roasted soil = 95.5h\nThe percentage of humus in the soil sample is",
+      "question": "In an experiment to determine the percentage of humus and water in a soil sample, the following results were obtained.\nWeight of the evaporating basin alone = 80.5g Weight of basin and soil = 101.5g Weight after drying the soil in the oven = 99.0g Weight of basin and roasted soil = 95.5h\nThe percentage of humus in the soil sample is",
       "options": {
         "A": "17.60%",
         "B": "26.70%",
@@ -618,7 +618,7 @@
       "subtopic": "UTME Objective",
       "section": null,
       "image_url": null,
-      "question": "Which of the  following is a feature of the population Pyramid of a developing country?",
+      "question": "Which of the following is a feature of the population Pyramid of a developing country?",
       "options": {
         "A": "Low birth rate",
         "B": "low death rate",
@@ -690,7 +690,7 @@
       "subtopic": "UTME Objective",
       "section": null,
       "image_url": null,
-      "question": "Which of the following  instruments is used  to measure relative humidity?",
+      "question": "Which of the following instruments is used to measure relative humidity?",
       "options": {
         "A": "Thermometer",
         "B": "Hygrometer",
@@ -714,17 +714,17 @@
       "subtopic": "UTME Objective",
       "section": null,
       "image_url": null,
-      "question": "Exo-erythrocytic phase  of the life cycle  of malaria parasite occurs in the",
+      "question": "Exo-erythrocytic phase of the life cycle of malaria parasite occurs in the",
       "options": {
         "A": "reticuloendothelial cells of humans",
         "B": "maphigian tubules of mosquito",
         "C": "brain of humans",
-        "D": "liver  of humans"
+        "D": "liver of humans"
       },
       "answer": "D",
-      "explanation": "Official JAMB 2011 Biology Question 30 (Core Syllabus — UTME Objective). Syllabus objective: Master Core Syllabus (UTME Objective) under JAMB UTME conditions. Verified answer: Option D (liver  of humans).",
-      "explanation_short": "Correct Option: D (liver  of humans) · Topic: Core Syllabus (UTME Objective).",
-      "explanation_pidgin": "For dis JAMB 2011 Biology question under Core Syllabus (UTME Objective), the correct answer na Option D (liver  of humans)."
+      "explanation": "Official JAMB 2011 Biology Question 30 (Core Syllabus — UTME Objective). Syllabus objective: Master Core Syllabus (UTME Objective) under JAMB UTME conditions. Verified answer: Option D (liver of humans).",
+      "explanation_short": "Correct Option: D (liver of humans) · Topic: Core Syllabus (UTME Objective).",
+      "explanation_pidgin": "For dis JAMB 2011 Biology question under Core Syllabus (UTME Objective), the correct answer na Option D (liver of humans)."
     },
     {
       "question_number": 31,
@@ -741,7 +741,7 @@
       "question": "Habitats are generally classified into",
       "options": {
         "A": "aquatic and terrestrial",
-        "B": "arboreal  and marine biomes",
+        "B": "arboreal and marine biomes",
         "C": "microhabitats and macro habitats",
         "D": "biotic and abiotic"
       },
@@ -762,7 +762,7 @@
       "subtopic": "UTME Objective",
       "section": null,
       "image_url": null,
-      "question": "Drancunculiasis can be contacted  through",
+      "question": "Drancunculiasis can be contacted through",
       "options": {
         "A": "drinking contaminated water",
         "B": "bathing in contaminated water",
@@ -791,36 +791,12 @@
         "A": "Temperature, salinity, predation and disease",
         "B": "Food, predation, disease and accumulation of metabolites",
         "C": "Temperature, food disease and light",
-        "D": "food, salinity, accumulation  of metabolites and light"
+        "D": "food, salinity, accumulation of metabolites and light"
       },
       "answer": "B",
       "explanation": "Official JAMB 2011 Biology Question 33 (Core Syllabus — UTME Objective). Syllabus objective: Master Core Syllabus (UTME Objective) under JAMB UTME conditions. Verified answer: Option B (Food, predation, disease and accumulation of metabolites).",
       "explanation_short": "Correct Option: B (Food, predation, disease and accumulation of metabolites) · Topic: Core Syllabus (UTME Objective).",
       "explanation_pidgin": "For dis JAMB 2011 Biology question under Core Syllabus (UTME Objective), the correct answer na Option B (Food, predation, disease and accumulation of metabolites)."
-    },
-    {
-      "question_number": 34,
-      "question_id": "BIO-2011-ORIG-Q34",
-      "canonical_id": "BIO-2011-Q34",
-      "aloc_id": "f79b36d1-8bb9-4070-9df1-8ff9eb2dff27",
-      "difficulty_id": "original",
-      "subject": "Biology",
-      "year": 2011,
-      "topic": "Core Syllabus",
-      "subtopic": "UTME Objective",
-      "section": null,
-      "image_url": null,
-      "question": "Millet, sorghum, maize and onions are common crops grown in Nigerian in the  (a) Sudan savanna",
-      "options": {
-        "A": "montane forests",
-        "B": "Sahel savanna",
-        "C": "Tropical rainforests",
-        "D": ""
-      },
-      "answer": "A",
-      "explanation": "Official JAMB 2011 Biology Question 34 (Core Syllabus — UTME Objective). Syllabus objective: Master Core Syllabus (UTME Objective) under JAMB UTME conditions. Verified answer: Option A (montane forests).",
-      "explanation_short": "Correct Option: A (montane forests) · Topic: Core Syllabus (UTME Objective).",
-      "explanation_pidgin": "For dis JAMB 2011 Biology question under Core Syllabus (UTME Objective), the correct answer na Option A (montane forests)."
     },
     {
       "question_number": 35,
@@ -858,12 +834,12 @@
       "subtopic": "UTME Objective",
       "section": null,
       "image_url": null,
-      "question": "Lack of space in a population  could lead to an increase in",
+      "question": "Lack of space in a population could lead to an increase in",
       "options": {
         "A": "birth rate",
         "B": "disease rate",
         "C": "drought",
-        "D": "water  scarcity"
+        "D": "water scarcity"
       },
       "answer": "B",
       "explanation": "Official JAMB 2011 Biology Question 36 (Core Syllabus — UTME Objective). Syllabus objective: Master Core Syllabus (UTME Objective) under JAMB UTME conditions. Verified answer: Option B (disease rate).",
@@ -906,7 +882,7 @@
       "subtopic": "UTME Objective",
       "section": null,
       "image_url": null,
-      "question": "If the cross of a red  flowered plant with a white flowered plant produces a pink flowered plant, it is an example of",
+      "question": "If the cross of a red flowered plant with a white flowered plant produces a pink flowered plant, it is an example of",
       "options": {
         "A": "incomplete dominance",
         "B": "mutation",
@@ -978,7 +954,7 @@
       "subtopic": "UTME Objective",
       "section": null,
       "image_url": null,
-      "question": "The number of alleles controlling  blood groups in humans is",
+      "question": "The number of alleles controlling blood groups in humans is",
       "options": {
         "A": "4",
         "B": "5",
@@ -1026,17 +1002,17 @@
       "subtopic": "UTME Objective",
       "section": null,
       "image_url": null,
-      "question": "The fallacy in Lamarck’s evolutionary theory was the  assumption that",
+      "question": "The fallacy in Lamarck’s evolutionary theory was the assumption that",
       "options": {
-        "A": "acquired traits  are heritable",
+        "A": "acquired traits are heritable",
         "B": "acquired traits are seldom formed",
-        "C": "traits  are acquired  through the use of body parts",
-        "D": "traits are acquired through disuse  of body parts."
+        "C": "traits are acquired through the use of body parts",
+        "D": "traits are acquired through disuse of body parts."
       },
       "answer": "C",
-      "explanation": "Official JAMB 2011 Biology Question 43 (Core Syllabus — UTME Objective). Syllabus objective: Master Core Syllabus (UTME Objective) under JAMB UTME conditions. Verified answer: Option C (traits  are acquired  through the use of body parts).",
-      "explanation_short": "Correct Option: C (traits  are acquired  through the use of body parts) · Topic: Core Syllabus (UTME Objective).",
-      "explanation_pidgin": "For dis JAMB 2011 Biology question under Core Syllabus (UTME Objective), the correct answer na Option C (traits  are acquired  through the use of body parts)."
+      "explanation": "Official JAMB 2011 Biology Question 43 (Core Syllabus — UTME Objective). Syllabus objective: Master Core Syllabus (UTME Objective) under JAMB UTME conditions. Verified answer: Option C (traits are acquired through the use of body parts).",
+      "explanation_short": "Correct Option: C (traits are acquired through the use of body parts) · Topic: Core Syllabus (UTME Objective).",
+      "explanation_pidgin": "For dis JAMB 2011 Biology question under Core Syllabus (UTME Objective), the correct answer na Option C (traits are acquired through the use of body parts)."
     },
     {
       "question_number": 44,
@@ -1054,13 +1030,13 @@
       "options": {
         "A": "disruptive colouration",
         "B": "continuous variation",
-        "C": "divergent  Evolution",
-        "D": "convergent  evolution"
+        "C": "divergent Evolution",
+        "D": "convergent evolution"
       },
       "answer": "D",
-      "explanation": "Official JAMB 2011 Biology Question 44 (Core Syllabus — UTME Objective). Syllabus objective: Master Core Syllabus (UTME Objective) under JAMB UTME conditions. Verified answer: Option D (convergent  evolution).",
-      "explanation_short": "Correct Option: D (convergent  evolution) · Topic: Core Syllabus (UTME Objective).",
-      "explanation_pidgin": "For dis JAMB 2011 Biology question under Core Syllabus (UTME Objective), the correct answer na Option D (convergent  evolution)."
+      "explanation": "Official JAMB 2011 Biology Question 44 (Core Syllabus — UTME Objective). Syllabus objective: Master Core Syllabus (UTME Objective) under JAMB UTME conditions. Verified answer: Option D (convergent evolution).",
+      "explanation_short": "Correct Option: D (convergent evolution) · Topic: Core Syllabus (UTME Objective).",
+      "explanation_pidgin": "For dis JAMB 2011 Biology question under Core Syllabus (UTME Objective), the correct answer na Option D (convergent evolution)."
     }
   ]
 }

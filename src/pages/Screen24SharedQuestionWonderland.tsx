@@ -18,10 +18,12 @@ import {
   fetchPublicQuestionFromServer,
   getPlayStoreAppUrl,
   resolvePublicQuestionById,
+  resolvePublicQuestionByIdAsync,
   type PublicAnswerCheckResult,
   type PublicSharedQuestionPayload,
   type SnapshotSourceMode,
 } from '../utils/questionSnapshotStore';
+import type { PracticeFeedQuestion } from '../utils/smartPracticeSession';
 import { sound } from '../utils/soundEffects';
 import {
   QuestionExplanationText,
@@ -88,7 +90,12 @@ export function Screen24SharedQuestionWonderland() {
   const [verdict, setVerdict] = useState<PublicAnswerCheckResult | null>(null);
   const [usePidgin, setUsePidgin] = useState(false);
 
+  const [resolvedFallback, setResolvedFallback] = useState<
+    (PracticeFeedQuestion & { year?: number }) | null
+  >(() => localMatch);
+
   // Load live question from backend (`/api/public/questions/:questionId` -> Supabase question_bank)
+  // with lazy single-subject local chunk fallback when offline or static ID is shared.
   useEffect(() => {
     let active = true;
     setSelectedOption(null);
@@ -97,6 +104,7 @@ export function Screen24SharedQuestionWonderland() {
     setCheckingAnswer(false);
 
     if (localMatch) {
+      setResolvedFallback(localMatch);
       setQuestion({
         id: localMatch.id,
         subjectCanonical: localMatch.subjectCanonical,
@@ -108,14 +116,33 @@ export function Screen24SharedQuestionWonderland() {
       });
       setLoadingQuestion(false);
     } else {
+      setResolvedFallback(null);
       setQuestion(null);
       setLoadingQuestion(true);
     }
 
-    void fetchPublicQuestionFromServer(questionId).then((remote) => {
+    const remotePromise = fetchPublicQuestionFromServer(questionId);
+    const lazyLocalPromise = localMatch
+      ? Promise.resolve(localMatch)
+      : resolvePublicQuestionByIdAsync(questionId);
+
+    void Promise.all([remotePromise, lazyLocalPromise]).then(([remote, lazyLocal]) => {
       if (!active) return;
+      if (lazyLocal) {
+        setResolvedFallback(lazyLocal);
+      }
       if (remote) {
         setQuestion(remote);
+      } else if (lazyLocal) {
+        setQuestion({
+          id: lazyLocal.id,
+          subjectCanonical: lazyLocal.subjectCanonical,
+          subjectLabel: lazyLocal.subjectLabel,
+          topicLabel: lazyLocal.topicLabel,
+          year: lazyLocal.year,
+          question: lazyLocal.question,
+          options: lazyLocal.options,
+        });
       }
       setLoadingQuestion(false);
     });
@@ -147,17 +174,18 @@ export function Screen24SharedQuestionWonderland() {
           return;
         }
 
-        // Offline fallback when question was resolved from local starter bank
-        if (localMatch) {
-          const fallbackCorrect = opt === localMatch.answer;
+        // Offline fallback when question was resolved from local starter or lazy subject bank
+        const fallbackSource = resolvedFallback || localMatch;
+        if (fallbackSource) {
+          const fallbackCorrect = opt === fallbackSource.answer;
           setVerdict({
-            questionId: localMatch.id,
+            questionId: fallbackSource.id,
             selectedOption: opt,
-            correctAnswer: localMatch.answer,
+            correctAnswer: fallbackSource.answer,
             isCorrect: fallbackCorrect,
-            explanationShort: localMatch.explanationShort,
-            explanationFull: localMatch.explanationFull,
-            explanationPidgin: localMatch.explanationPidgin,
+            explanationShort: fallbackSource.explanationShort,
+            explanationFull: fallbackSource.explanationFull,
+            explanationPidgin: fallbackSource.explanationPidgin,
           });
           try {
             if (fallbackCorrect) sound.playSuccess();
@@ -174,7 +202,7 @@ export function Screen24SharedQuestionWonderland() {
         setCheckingAnswer(false);
       }
     },
-    [checkingAnswer, localMatch, question, selectedOption]
+    [checkingAnswer, localMatch, question, resolvedFallback, selectedOption]
   );
 
   // Allow keyboard answering (A–D or 1–4) on desktop Chrome

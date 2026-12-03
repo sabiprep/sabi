@@ -1,7 +1,10 @@
 import { Capacitor } from '@capacitor/core';
 import { Directory, Filesystem } from '@capacitor/filesystem';
 import { Share } from '@capacitor/share';
-import { SEED_QUESTIONS } from '../data/questions';
+import {
+  getClientSeedQuestions,
+  resolveLocalSeedQuestionAsync,
+} from '../data/clientQuestionBank';
 import type { Question, QuestionMediaPayload, QuestionMediaType } from '../types';
 import { stripMathToReadableText } from '../components/MathText';
 import { apiFetch, apiPostJson, getAccessToken, isPreviewProxyHost, resolveApiUrl } from './apiClient';
@@ -144,7 +147,7 @@ export function resolvePublicQuestionById(
   );
   if (curatedMatch) return { ...curatedMatch };
 
-  const seedMatch = SEED_QUESTIONS.find(
+  const seedMatch = getClientSeedQuestions().find(
     (q) =>
       q.id.toLowerCase() === cleanedRaw.toLowerCase() ||
       q.id.toLowerCase() === canonical.toLowerCase()
@@ -152,6 +155,21 @@ export function resolvePublicQuestionById(
   if (seedMatch) return normalizeSeedQuestion(seedMatch);
 
   return null;
+}
+
+/**
+ * Async version of `resolvePublicQuestionById` that lazily loads the single
+ * matching subject chunk if the shared ID belongs to a structured past paper.
+ */
+export async function resolvePublicQuestionByIdAsync(
+  rawId: string
+): Promise<(PracticeFeedQuestion & { year?: number }) | null> {
+  const sync = resolvePublicQuestionById(rawId);
+  if (sync) return sync;
+  const canonical = normalizeCanonicalQuestionId(rawId);
+  if (!canonical) return null;
+  const lazyMatch = await resolveLocalSeedQuestionAsync(canonical);
+  return lazyMatch ? normalizeSeedQuestion(lazyMatch) : null;
 }
 
 /**

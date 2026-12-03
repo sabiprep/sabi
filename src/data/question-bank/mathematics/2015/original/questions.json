@@ -63,12 +63,12 @@
       "topic": "Core Syllabus",
       "subtopic": "UTME Objective",
       "image_url": null,
-      "question": "Factorize x<sup>2</sup> + 9x + 20",
+      "question": "Factorize x^(2) + 9x + 20",
       "options": {
-        "A": "(x − 5)<sup>2</sup>",
+        "A": "(x − 5)^(2)",
         "B": "(x + 5)(x + 4)",
         "C": "(x – 5)(x + 3)",
-        "D": "(x + 3)<sup>2</sup>"
+        "D": "(x + 3)^(2)"
       },
       "answer": "B",
       "explanation": "Official JAMB 2015 Mathematics Question 3 (Core Syllabus — UTME Objective). Syllabus objective: Master Core Syllabus (UTME Objective) under JAMB UTME conditions. Verified answer: Option B ((x + 5)(x + 4)).",
@@ -155,17 +155,17 @@
       "topic": "Core Syllabus",
       "subtopic": "UTME Objective",
       "image_url": null,
-      "question": "Simplify log<sub>10</sub> 1.5 + 3 log<sub>10</sub> 2 − log<sub>10</sub> 0.3",
+      "question": "Simplify log_(10) 1.5 + 3 log_(10) 2 − log_(10) 0.3",
       "options": {
-        "A": "log<sub>10</sub>4",
-        "B": "log<sub>10</sub>40",
-        "C": "log<sub>10</sub>-40",
-        "D": "log<sub>10</sub>4<sup>-</sup>"
+        "A": "log_(10)4",
+        "B": "log_(10)40",
+        "C": "log_(10)-40",
+        "D": "log_(10)4^(-)"
       },
       "answer": "B",
-      "explanation": "Official JAMB 2015 Mathematics Question 7 (Core Syllabus — UTME Objective). Syllabus objective: Master Core Syllabus (UTME Objective) under JAMB UTME conditions. Verified answer: Option B (log<sub>10</sub>40).",
-      "explanation_short": "Correct Option: B (log<sub>10</sub>40) · Topic: Core Syllabus (UTME Objective).",
-      "explanation_pidgin": "For dis JAMB 2015 Mathematics question under Core Syllabus (UTME Objective), the correct answer na Option B (log<sub>10</sub>40)."
+      "explanation": "Official JAMB 2015 Mathematics Question 7 (Core Syllabus — UTME Objective). Syllabus objective: Master Core Syllabus (UTME Objective) under JAMB UTME conditions. Verified answer: Option B (log_(10)40).",
+      "explanation_short": "Correct Option: B (log_(10)40) · Topic: Core Syllabus (UTME Objective).",
+      "explanation_pidgin": "For dis JAMB 2015 Mathematics question under Core Syllabus (UTME Objective), the correct answer na Option B (log_(10)40)."
     },
     {
       "question_number": 8,
@@ -180,15 +180,15 @@
       "image_url": null,
       "question": "Find the total surface area of a cylinder of base radius 5cm and length 7cm ( π = 3.14)",
       "options": {
-        "A": "17.8 cm<sup>2</sup>",
-        "B": "15.8 cm<sup>2</sup>",
-        "C": "75.4 cm<sup>2</sup>",
-        "D": "377.0 cm<sup>2</sup>"
+        "A": "17.8 cm^(2)",
+        "B": "15.8 cm^(2)",
+        "C": "75.4 cm^(2)",
+        "D": "377.0 cm^(2)"
       },
       "answer": "D",
-      "explanation": "Official JAMB 2015 Mathematics Question 8 (Core Syllabus — UTME Objective). Syllabus objective: Master Core Syllabus (UTME Objective) under JAMB UTME conditions. Verified answer: Option D (377.0 cm<sup>2</sup>).",
-      "explanation_short": "Correct Option: D (377.0 cm<sup>2</sup>) · Topic: Core Syllabus (UTME Objective).",
-      "explanation_pidgin": "For dis JAMB 2015 Mathematics question under Core Syllabus (UTME Objective), the correct answer na Option D (377.0 cm<sup>2</sup>)."
+      "explanation": "Official JAMB 2015 Mathematics Question 8 (Core Syllabus — UTME Objective). Syllabus objective: Master Core Syllabus (UTME Objective) under JAMB UTME conditions. Verified answer: Option D (377.0 cm^(2)).",
+      "explanation_short": "Correct Option: D (377.0 cm^(2)) · Topic: Core Syllabus (UTME Objective).",
+      "explanation_pidgin": "For dis JAMB 2015 Mathematics question under Core Syllabus (UTME Objective), the correct answer na Option D (377.0 cm^(2))."
     },
     {
       "question_number": 9,
@@ -201,7 +201,7 @@
       "topic": "Core Syllabus",
       "subtopic": "UTME Objective",
       "image_url": null,
-      "question": "If x + y = 90 simplify (sinx+siny)<sup>2</sup> −2sinxsiny",
+      "question": "If x + y = 90 simplify (sinx+siny)^(2) −2sinxsiny",
       "options": {
         "A": "1",
         "B": "0",
@@ -247,7 +247,7 @@
       "topic": "Core Syllabus",
       "subtopic": "UTME Objective",
       "image_url": null,
-      "question": "Solve the equation 3x<sup>2</sup> − 4x − 5 = 0",
+      "question": "Solve the equation 3x^(2) − 4x − 5 = 0",
       "options": {
         "A": "x = 1.75 or − 0.15",
         "B": "x = 2.12 or − 0.79",
@@ -316,7 +316,7 @@
       "topic": "Core Syllabus",
       "subtopic": "UTME Objective",
       "image_url": null,
-      "question": "The amount A to which a principal P amounts at r% compound interest for n years is given by the formula A = P(1 + (r ÷ 100)<sup>n</sup>\n. Find A, if P = 126, r = 4 and n = 2.",
+      "question": "The amount A to which a principal P amounts at r% compound interest for n years is given by the formula A = P(1 + (r ÷ 100)^(n)\n. Find A, if P = 126, r = 4 and n = 2.",
       "options": {
         "A": "N132.50K",
         "B": "N136.30K",
@@ -362,7 +362,7 @@
       "topic": "Core Syllabus",
       "subtopic": "UTME Objective",
       "image_url": null,
-      "question": "If log<sub>5</sub>20 = x, find x",
+      "question": "If log_(5)20 = x, find x",
       "options": {
         "A": "1.761",
         "B": "1.354",
@@ -454,11 +454,11 @@
       "topic": "Core Syllabus",
       "subtopic": "UTME Objective",
       "image_url": null,
-      "question": "Factorize x<sup>2</sup> −2x−15",
+      "question": "Factorize x^(2) −2x−15",
       "options": {
-        "A": "(x + 3)<sup>2</sup>",
+        "A": "(x + 3)^(2)",
         "B": "(x + 5)(x − 3)",
-        "C": "(x − 5)<sup>2</sup>",
+        "C": "(x − 5)^(2)",
         "D": "(x − 5)(x + 3)"
       },
       "answer": "D",
@@ -523,7 +523,7 @@
       "topic": "Core Syllabus",
       "subtopic": "UTME Objective",
       "image_url": null,
-      "question": "Simplify (0.09)<sup>2</sup> and give your answer correct to 4 significant figures",
+      "question": "Simplify (0.09)^(2) and give your answer correct to 4 significant figures",
       "options": {
         "A": "0.81",
         "B": "0.081",
@@ -546,9 +546,9 @@
       "topic": "Core Syllabus",
       "subtopic": "UTME Objective",
       "image_url": null,
-      "question": "Simplify [1÷(x<sup>2</sup> + 3x + 2)]+[1 ÷ (x<sup>2</sup> + 5x + 6)]",
+      "question": "Simplify [1÷(x^(2) + 3x + 2)]+[1 ÷ (x^(2) + 5x + 6)]",
       "options": {
-        "A": "2/(x+1)<sup>2</sup>",
+        "A": "2/(x+1)^(2)",
         "B": "2/(x+1)(x+2)",
         "C": "2(x+1)(x+2)",
         "D": "2(x+1)(x+3)"
@@ -615,7 +615,7 @@
       "topic": "Core Syllabus",
       "subtopic": "UTME Objective",
       "image_url": null,
-      "question": "Find x if 132<sub>x</sub>  = 70 <sub>eight</sub> .",
+      "question": "Find x if 132_(x) = 70 _(eight) .",
       "options": {
         "A": "5",
         "B": "3",
@@ -661,7 +661,7 @@
       "topic": "Core Syllabus",
       "subtopic": "UTME Objective",
       "image_url": null,
-      "question": "Find the value of x if [1÷64<sup>(x+2)</sup>] = [4<sup>(x−3)</sup> ÷16<sup>x</sup>]",
+      "question": "Find the value of x if [1÷64^((x+2))] = [4^((x−3)) ÷16^(x)]",
       "options": {
         "A": "3/2",
         "B": "2/3",
@@ -684,7 +684,7 @@
       "topic": "Core Syllabus",
       "subtopic": "UTME Objective",
       "image_url": null,
-      "question": "Solve x<sup>2</sup> − 2x − 3 = 0",
+      "question": "Solve x^(2) − 2x − 3 = 0",
       "options": {
         "A": "x = 2 or 1",
         "B": "x = 3 or -1",
@@ -709,15 +709,15 @@
       "image_url": null,
       "question": "The volume of a cylinder whose height is 4cm and whose radius 5cm is equal to (π = 3.14)",
       "options": {
-        "A": "3.13 cm<sup>2</sup>",
-        "B": "145 cm<sup>2</sup>",
-        "C": "314 cm<sup>2</sup>",
-        "D": "214 cm<sup>2</sup>"
+        "A": "3.13 cm^(2)",
+        "B": "145 cm^(2)",
+        "C": "314 cm^(2)",
+        "D": "214 cm^(2)"
       },
       "answer": "C",
-      "explanation": "Official JAMB 2015 Mathematics Question 31 (Core Syllabus — UTME Objective). Syllabus objective: Master Core Syllabus (UTME Objective) under JAMB UTME conditions. Verified answer: Option C (314 cm<sup>2</sup>).",
-      "explanation_short": "Correct Option: C (314 cm<sup>2</sup>) · Topic: Core Syllabus (UTME Objective).",
-      "explanation_pidgin": "For dis JAMB 2015 Mathematics question under Core Syllabus (UTME Objective), the correct answer na Option C (314 cm<sup>2</sup>)."
+      "explanation": "Official JAMB 2015 Mathematics Question 31 (Core Syllabus — UTME Objective). Syllabus objective: Master Core Syllabus (UTME Objective) under JAMB UTME conditions. Verified answer: Option C (314 cm^(2)).",
+      "explanation_short": "Correct Option: C (314 cm^(2)) · Topic: Core Syllabus (UTME Objective).",
+      "explanation_pidgin": "For dis JAMB 2015 Mathematics question under Core Syllabus (UTME Objective), the correct answer na Option C (314 cm^(2))."
     },
     {
       "question_number": 32,
@@ -755,15 +755,15 @@
       "image_url": null,
       "question": "If (159.75)10 = (x)6. Find x",
       "options": {
-        "A": "x<sub>6</sub> = 123.34<sub>6</sub>",
-        "B": "x<sub>6</sub> = 424.5<sub>6</sub>",
-        "C": "x6<sub>6</sub> = 122.43<sub>6</sub>",
-        "D": "x<sub>6</sub> = 124.456<sub>6</sub>"
+        "A": "x_(6) = 123.34_(6)",
+        "B": "x_(6) = 424.5_(6)",
+        "C": "x6_(6) = 122.43_(6)",
+        "D": "x_(6) = 124.456_(6)"
       },
       "answer": "B",
-      "explanation": "Official JAMB 2015 Mathematics Question 33 (Core Syllabus — UTME Objective). Syllabus objective: Master Core Syllabus (UTME Objective) under JAMB UTME conditions. Verified answer: Option B (x<sub>6</sub> = 424.5<sub>6</sub>).",
-      "explanation_short": "Correct Option: B (x<sub>6</sub> = 424.5<sub>6</sub>) · Topic: Core Syllabus (UTME Objective).",
-      "explanation_pidgin": "For dis JAMB 2015 Mathematics question under Core Syllabus (UTME Objective), the correct answer na Option B (x<sub>6</sub> = 424.5<sub>6</sub>)."
+      "explanation": "Official JAMB 2015 Mathematics Question 33 (Core Syllabus — UTME Objective). Syllabus objective: Master Core Syllabus (UTME Objective) under JAMB UTME conditions. Verified answer: Option B (x_(6) = 424.5_(6)).",
+      "explanation_short": "Correct Option: B (x_(6) = 424.5_(6)) · Topic: Core Syllabus (UTME Objective).",
+      "explanation_pidgin": "For dis JAMB 2015 Mathematics question under Core Syllabus (UTME Objective), the correct answer na Option B (x_(6) = 424.5_(6))."
     },
     {
       "question_number": 34,
@@ -868,7 +868,7 @@
       "topic": "Core Syllabus",
       "subtopic": "UTME Objective",
       "image_url": null,
-      "question": "Given that S and T are sets of real numbers such that S = {x : 0 ≤\n x ≤ 5} and T = {x : − 2 < x < 3} Find S ∪ T",
+      "question": "Given that S and T are sets of real numbers such that S = {x : 0 ≤\nx ≤ 5} and T = {x : − 2 < x < 3} Find S ∪ T",
       "options": {
         "A": "−3 < x < ≤3",
         "B": "−2< x < ≤5",
@@ -914,7 +914,7 @@
       "topic": "Core Syllabus",
       "subtopic": "UTME Objective",
       "image_url": null,
-      "question": "Evaluate log<sub>7</sub>17",
+      "question": "Evaluate log_(7)17",
       "options": {
         "A": "1.35",
         "B": "1.353",
@@ -937,17 +937,17 @@
       "topic": "Core Syllabus",
       "subtopic": "UTME Objective",
       "image_url": null,
-      "question": "10011<sub>2</sub>  + *****2 + 11100<sub>2</sub>  + 101<sub>2</sub>  = 1001111<sub>2</sub>",
+      "question": "10011_(2) + *****2 + 11100_(2) + 101_(2) = 1001111_(2)",
       "options": {
-        "A": "1111<sub>2</sub>",
-        "B": "11011<sub>2</sub>",
-        "C": "10111<sub>2</sub>",
-        "D": "11001<sub>2</sub>"
+        "A": "1111_(2)",
+        "B": "11011_(2)",
+        "C": "10111_(2)",
+        "D": "11001_(2)"
       },
       "answer": "B",
-      "explanation": "Official JAMB 2015 Mathematics Question 41 (Core Syllabus — UTME Objective). Syllabus objective: Master Core Syllabus (UTME Objective) under JAMB UTME conditions. Verified answer: Option B (11011<sub>2</sub>).",
-      "explanation_short": "Correct Option: B (11011<sub>2</sub>) · Topic: Core Syllabus (UTME Objective).",
-      "explanation_pidgin": "For dis JAMB 2015 Mathematics question under Core Syllabus (UTME Objective), the correct answer na Option B (11011<sub>2</sub>)."
+      "explanation": "Official JAMB 2015 Mathematics Question 41 (Core Syllabus — UTME Objective). Syllabus objective: Master Core Syllabus (UTME Objective) under JAMB UTME conditions. Verified answer: Option B (11011_(2)).",
+      "explanation_short": "Correct Option: B (11011_(2)) · Topic: Core Syllabus (UTME Objective).",
+      "explanation_pidgin": "For dis JAMB 2015 Mathematics question under Core Syllabus (UTME Objective), the correct answer na Option B (11011_(2))."
     },
     {
       "question_number": 42,
@@ -960,17 +960,17 @@
       "topic": "Core Syllabus",
       "subtopic": "UTME Objective",
       "image_url": null,
-      "question": "Evaluate log5(y<sup>2</sup>x<sup>5</sup>÷125b½)",
+      "question": "Evaluate log5(y^(2)x^(5)÷125b½)",
       "options": {
-        "A": "2 log<sub>5</sub>y + 5log5 y<sup>2</sup> − 3",
-        "B": "log<sub>5</sub> y<sup>2</sup> + 5log<sub>5</sub> x + 3",
-        "C": "25logy <sub>5</sub> + 3",
-        "D": "2log<sub>5</sub>y + 5log<sub>5</sub>x − ½ log<sub>5</sub>b −3"
+        "A": "2 log_(5)y + 5log5 y^(2) − 3",
+        "B": "log_(5) y^(2) + 5log_(5) x + 3",
+        "C": "25logy _(5) + 3",
+        "D": "2log_(5)y + 5log_(5)x − ½ log_(5)b −3"
       },
       "answer": "D",
-      "explanation": "Official JAMB 2015 Mathematics Question 42 (Core Syllabus — UTME Objective). Syllabus objective: Master Core Syllabus (UTME Objective) under JAMB UTME conditions. Verified answer: Option D (2log<sub>5</sub>y + 5log<sub>5</sub>x − ½ log<sub>5</sub>b −3).",
-      "explanation_short": "Correct Option: D (2log<sub>5</sub>y + 5log<sub>5</sub>x − ½ log<sub>5</sub>b −3) · Topic: Core Syllabus (UTME Objective).",
-      "explanation_pidgin": "For dis JAMB 2015 Mathematics question under Core Syllabus (UTME Objective), the correct answer na Option D (2log<sub>5</sub>y + 5log<sub>5</sub>x − ½ log<sub>5</sub>b −3)."
+      "explanation": "Official JAMB 2015 Mathematics Question 42 (Core Syllabus — UTME Objective). Syllabus objective: Master Core Syllabus (UTME Objective) under JAMB UTME conditions. Verified answer: Option D (2log_(5)y + 5log_(5)x − ½ log_(5)b −3).",
+      "explanation_short": "Correct Option: D (2log_(5)y + 5log_(5)x − ½ log_(5)b −3) · Topic: Core Syllabus (UTME Objective).",
+      "explanation_pidgin": "For dis JAMB 2015 Mathematics question under Core Syllabus (UTME Objective), the correct answer na Option D (2log_(5)y + 5log_(5)x − ½ log_(5)b −3)."
     },
     {
       "question_number": 43,
@@ -983,17 +983,17 @@
       "topic": "Core Syllabus",
       "subtopic": "UTME Objective",
       "image_url": null,
-      "question": "Integral ∫(5x<sup>3</sup> + 7x<sup>2</sup> − 2x +5)\ndx",
+      "question": "Integral ∫(5x^(3) + 7x^(2) − 2x +5)\ndx",
       "options": {
-        "A": "5x<sup>4</sup> /4 + 7x<sup>3</sup> /3 + 2x + C",
-        "B": "5x<sup>4</sup> /4 + 7x<sup>3</sup> /3 − x<sup>2</sup>  + 5x + C",
-        "C": "5x<sup>3</sup> /3 + 7x<sup>2</sup> /x − x + C",
-        "D": "2x<sup>2</sup> /3 + x/5  − C"
+        "A": "5x^(4) /4 + 7x^(3) /3 + 2x + C",
+        "B": "5x^(4) /4 + 7x^(3) /3 − x^(2) + 5x + C",
+        "C": "5x^(3) /3 + 7x^(2) /x − x + C",
+        "D": "2x^(2) /3 + x/5 − C"
       },
       "answer": "B",
-      "explanation": "Official JAMB 2015 Mathematics Question 43 (Core Syllabus — UTME Objective). Syllabus objective: Master Core Syllabus (UTME Objective) under JAMB UTME conditions. Verified answer: Option B (5x<sup>4</sup> /4 + 7x<sup>3</sup> /3 − x<sup>2</sup>  + 5x + C).",
-      "explanation_short": "Correct Option: B (5x<sup>4</sup> /4 + 7x<sup>3</sup> /3 − x<sup>2</sup>  + 5x + C) · Topic: Core Syllabus (UTME Objective).",
-      "explanation_pidgin": "For dis JAMB 2015 Mathematics question under Core Syllabus (UTME Objective), the correct answer na Option B (5x<sup>4</sup> /4 + 7x<sup>3</sup> /3 − x<sup>2</sup>  + 5x + C)."
+      "explanation": "Official JAMB 2015 Mathematics Question 43 (Core Syllabus — UTME Objective). Syllabus objective: Master Core Syllabus (UTME Objective) under JAMB UTME conditions. Verified answer: Option B (5x^(4) /4 + 7x^(3) /3 − x^(2) + 5x + C).",
+      "explanation_short": "Correct Option: B (5x^(4) /4 + 7x^(3) /3 − x^(2) + 5x + C) · Topic: Core Syllabus (UTME Objective).",
+      "explanation_pidgin": "For dis JAMB 2015 Mathematics question under Core Syllabus (UTME Objective), the correct answer na Option B (5x^(4) /4 + 7x^(3) /3 − x^(2) + 5x + C)."
     },
     {
       "question_number": 44,
@@ -1008,15 +1008,15 @@
       "image_url": null,
       "question": "Find the area of the curved surface of a cone whose base radius is 3cm and whose height is 4cm (π = 3.14)",
       "options": {
-        "A": "17.1 cm<sup>2</sup>",
-        "B": "27.2 cm<sup>2</sup>",
-        "C": "47.1 cm<sup>2</sup>",
-        "D": "37.3 cm<sup>2</sup>"
+        "A": "17.1 cm^(2)",
+        "B": "27.2 cm^(2)",
+        "C": "47.1 cm^(2)",
+        "D": "37.3 cm^(2)"
       },
       "answer": "C",
-      "explanation": "Official JAMB 2015 Mathematics Question 44 (Core Syllabus — UTME Objective). Syllabus objective: Master Core Syllabus (UTME Objective) under JAMB UTME conditions. Verified answer: Option C (47.1 cm<sup>2</sup>).",
-      "explanation_short": "Correct Option: C (47.1 cm<sup>2</sup>) · Topic: Core Syllabus (UTME Objective).",
-      "explanation_pidgin": "For dis JAMB 2015 Mathematics question under Core Syllabus (UTME Objective), the correct answer na Option C (47.1 cm<sup>2</sup>)."
+      "explanation": "Official JAMB 2015 Mathematics Question 44 (Core Syllabus — UTME Objective). Syllabus objective: Master Core Syllabus (UTME Objective) under JAMB UTME conditions. Verified answer: Option C (47.1 cm^(2)).",
+      "explanation_short": "Correct Option: C (47.1 cm^(2)) · Topic: Core Syllabus (UTME Objective).",
+      "explanation_pidgin": "For dis JAMB 2015 Mathematics question under Core Syllabus (UTME Objective), the correct answer na Option C (47.1 cm^(2))."
     },
     {
       "question_number": 45,
@@ -1054,15 +1054,15 @@
       "image_url": null,
       "question": "The area of a circle of radius 4cm is equal to (Take π = 3.142 )",
       "options": {
-        "A": "10.3 cm<sup>2</sup>",
-        "B": "15.7 cm<sup>2</sup>",
-        "C": "50.3 cm<sup>2</sup>",
-        "D": "17.4 cm<sup>2</sup>"
+        "A": "10.3 cm^(2)",
+        "B": "15.7 cm^(2)",
+        "C": "50.3 cm^(2)",
+        "D": "17.4 cm^(2)"
       },
       "answer": "C",
-      "explanation": "Official JAMB 2015 Mathematics Question 46 (Core Syllabus — UTME Objective). Syllabus objective: Master Core Syllabus (UTME Objective) under JAMB UTME conditions. Verified answer: Option C (50.3 cm<sup>2</sup>).",
-      "explanation_short": "Correct Option: C (50.3 cm<sup>2</sup>) · Topic: Core Syllabus (UTME Objective).",
-      "explanation_pidgin": "For dis JAMB 2015 Mathematics question under Core Syllabus (UTME Objective), the correct answer na Option C (50.3 cm<sup>2</sup>)."
+      "explanation": "Official JAMB 2015 Mathematics Question 46 (Core Syllabus — UTME Objective). Syllabus objective: Master Core Syllabus (UTME Objective) under JAMB UTME conditions. Verified answer: Option C (50.3 cm^(2)).",
+      "explanation_short": "Correct Option: C (50.3 cm^(2)) · Topic: Core Syllabus (UTME Objective).",
+      "explanation_pidgin": "For dis JAMB 2015 Mathematics question under Core Syllabus (UTME Objective), the correct answer na Option C (50.3 cm^(2))."
     },
     {
       "question_number": 47,
@@ -1100,15 +1100,15 @@
       "image_url": null,
       "question": "The volume of a cone (s) of height 6cm and base radius 5cm is",
       "options": {
-        "A": "157 cm<sup>3</sup>",
-        "B": "155 cm<sup>3</sup>",
-        "C": "175 cm<sup>3</sup>",
-        "D": "145 cm<sup>3</sup>"
+        "A": "157 cm^(3)",
+        "B": "155 cm^(3)",
+        "C": "175 cm^(3)",
+        "D": "145 cm^(3)"
       },
       "answer": "A",
-      "explanation": "Official JAMB 2015 Mathematics Question 48 (Core Syllabus — UTME Objective). Syllabus objective: Master Core Syllabus (UTME Objective) under JAMB UTME conditions. Verified answer: Option A (157 cm<sup>3</sup>).",
-      "explanation_short": "Correct Option: A (157 cm<sup>3</sup>) · Topic: Core Syllabus (UTME Objective).",
-      "explanation_pidgin": "For dis JAMB 2015 Mathematics question under Core Syllabus (UTME Objective), the correct answer na Option A (157 cm<sup>3</sup>)."
+      "explanation": "Official JAMB 2015 Mathematics Question 48 (Core Syllabus — UTME Objective). Syllabus objective: Master Core Syllabus (UTME Objective) under JAMB UTME conditions. Verified answer: Option A (157 cm^(3)).",
+      "explanation_short": "Correct Option: A (157 cm^(3)) · Topic: Core Syllabus (UTME Objective).",
+      "explanation_pidgin": "For dis JAMB 2015 Mathematics question under Core Syllabus (UTME Objective), the correct answer na Option A (157 cm^(3))."
     },
     {
       "question_number": 49,

@@ -4,7 +4,7 @@
   "subject": "Mathematics",
   "subject_slug": "mathematics",
   "year": 2014,
-  "total_questions": 48,
+  "total_questions": 47,
   "questions": [
     {
       "question_number": 2,
@@ -17,17 +17,17 @@
       "topic": "Core Syllabus",
       "subtopic": "UTME Objective",
       "image_url": null,
-      "question": "Find the value of 110111<sub>2</sub>  + 10100<sub>2</sub>",
+      "question": "Find the value of 110111_(2) + 10100_(2)",
       "options": {
-        "A": "1101011<sub>2</sub>",
-        "B": "1001001<sub>2</sub>",
-        "C": "1001011<sub>2</sub>",
-        "D": "1001111<sub>2</sub>"
+        "A": "1101011_(2)",
+        "B": "1001001_(2)",
+        "C": "1001011_(2)",
+        "D": "1001111_(2)"
       },
       "answer": "C",
-      "explanation": "Official JAMB 2014 Mathematics Question 2 (Core Syllabus — UTME Objective). Syllabus objective: Master Core Syllabus (UTME Objective) under JAMB UTME conditions. Verified answer: Option C (1001011<sub>2</sub>).",
-      "explanation_short": "Correct Option: C (1001011<sub>2</sub>) · Topic: Core Syllabus (UTME Objective).",
-      "explanation_pidgin": "For dis JAMB 2014 Mathematics question under Core Syllabus (UTME Objective), the correct answer na Option C (1001011<sub>2</sub>)."
+      "explanation": "Official JAMB 2014 Mathematics Question 2 (Core Syllabus — UTME Objective). Syllabus objective: Master Core Syllabus (UTME Objective) under JAMB UTME conditions. Verified answer: Option C (1001011_(2)).",
+      "explanation_short": "Correct Option: C (1001011_(2)) · Topic: Core Syllabus (UTME Objective).",
+      "explanation_pidgin": "For dis JAMB 2014 Mathematics question under Core Syllabus (UTME Objective), the correct answer na Option C (1001011_(2))."
     },
     {
       "question_number": 3,
@@ -65,15 +65,15 @@
       "image_url": null,
       "question": "Express the product of 0.00043 and 2000 in standard form.",
       "options": {
-        "A": "8.6 x 10<sup>-3</sup>",
-        "B": "8.3 x 10<sup>-2</sup>",
-        "C": "8.6 x 10<sup>-1</sup>",
+        "A": "8.6 x 10^(-3)",
+        "B": "8.3 x 10^(-2)",
+        "C": "8.6 x 10^(-1)",
         "D": "8.6 x 10"
       },
       "answer": "C",
-      "explanation": "Official JAMB 2014 Mathematics Question 4 (Core Syllabus — UTME Objective). Syllabus objective: Master Core Syllabus (UTME Objective) under JAMB UTME conditions. Verified answer: Option C (8.6 x 10<sup>-1</sup>).",
-      "explanation_short": "Correct Option: C (8.6 x 10<sup>-1</sup>) · Topic: Core Syllabus (UTME Objective).",
-      "explanation_pidgin": "For dis JAMB 2014 Mathematics question under Core Syllabus (UTME Objective), the correct answer na Option C (8.6 x 10<sup>-1</sup>)."
+      "explanation": "Official JAMB 2014 Mathematics Question 4 (Core Syllabus — UTME Objective). Syllabus objective: Master Core Syllabus (UTME Objective) under JAMB UTME conditions. Verified answer: Option C (8.6 x 10^(-1)).",
+      "explanation_short": "Correct Option: C (8.6 x 10^(-1)) · Topic: Core Syllabus (UTME Objective).",
+      "explanation_pidgin": "For dis JAMB 2014 Mathematics question under Core Syllabus (UTME Objective), the correct answer na Option C (8.6 x 10^(-1))."
     },
     {
       "question_number": 5,
@@ -132,7 +132,7 @@
       "topic": "Core Syllabus",
       "subtopic": "UTME Objective",
       "image_url": null,
-      "question": "Solve for x in 8x<sup>-2</sup> = 2/25",
+      "question": "Solve for x in 8x^(-2) = 2/25",
       "options": {
         "A": "4",
         "B": "6",
@@ -155,7 +155,7 @@
       "topic": "Core Syllabus",
       "subtopic": "UTME Objective",
       "image_url": null,
-      "question": "Simplify  (2√2-√3)/(√2+√3)",
+      "question": "Simplify (2√2-√3)/(√2+√3)",
       "options": {
         "A": "3√6-7",
         "B": "3√6-+7",
@@ -178,7 +178,7 @@
       "topic": "Core Syllabus",
       "subtopic": "UTME Objective",
       "image_url": null,
-      "question": "Evaluate Log<sub>2</sub> 8 + Log<sub>2</sub> 16 - Log<sub>2</sub> 4",
+      "question": "Evaluate Log_(2) 8 + Log_(2) 16 - Log_(2) 4",
       "options": {
         "A": "3",
         "B": "4",
@@ -201,7 +201,7 @@
       "topic": "Core Syllabus",
       "subtopic": "UTME Objective",
       "image_url": null,
-      "question": "If P = {1,2,3,4,5} and P ∪\n Q = {1,2,3,4,5,6,7}, list the elements in Q",
+      "question": "If P = {1,2,3,4,5} and P ∪\nQ = {1,2,3,4,5,6,7}, list the elements in Q",
       "options": {
         "A": "{6}",
         "B": "{7}",
@@ -224,17 +224,17 @@
       "topic": "Core Syllabus",
       "subtopic": "UTME Objective",
       "image_url": null,
-      "question": "If gt<sup>2</sup> - k - w = 0, make g the subject of the formula",
+      "question": "If gt^(2) - k - w = 0, make g the subject of the formula",
       "options": {
-        "A": "k+w/t<sup>2</sup>",
-        "B": "k-w/t<sup>2</sup>",
+        "A": "k+w/t^(2)",
+        "B": "k-w/t^(2)",
         "C": "k+w/t",
         "D": "k-w/t"
       },
       "answer": "A",
-      "explanation": "Official JAMB 2014 Mathematics Question 11 (Core Syllabus — UTME Objective). Syllabus objective: Master Core Syllabus (UTME Objective) under JAMB UTME conditions. Verified answer: Option A (k+w/t<sup>2</sup>).",
-      "explanation_short": "Correct Option: A (k+w/t<sup>2</sup>) · Topic: Core Syllabus (UTME Objective).",
-      "explanation_pidgin": "For dis JAMB 2014 Mathematics question under Core Syllabus (UTME Objective), the correct answer na Option A (k+w/t<sup>2</sup>)."
+      "explanation": "Official JAMB 2014 Mathematics Question 11 (Core Syllabus — UTME Objective). Syllabus objective: Master Core Syllabus (UTME Objective) under JAMB UTME conditions. Verified answer: Option A (k+w/t^(2)).",
+      "explanation_short": "Correct Option: A (k+w/t^(2)) · Topic: Core Syllabus (UTME Objective).",
+      "explanation_pidgin": "For dis JAMB 2014 Mathematics question under Core Syllabus (UTME Objective), the correct answer na Option A (k+w/t^(2))."
     },
     {
       "question_number": 12,
@@ -247,7 +247,7 @@
       "topic": "Core Syllabus",
       "subtopic": "UTME Objective",
       "image_url": null,
-      "question": "Factorize 2y<sup>2</sup> - 15xy + 18x<sup>2</sup>",
+      "question": "Factorize 2y^(2) - 15xy + 18x^(2)",
       "options": {
         "A": "(2y - 3x) (y + 6x)",
         "B": "(2y - 3x) (y - 6x)",
@@ -270,7 +270,7 @@
       "topic": "Core Syllabus",
       "subtopic": "UTME Objective",
       "image_url": null,
-      "question": "Find the value of k if y - 1 is a factor of y<sup>3</sup> + 4y<sup>2</sup> + ky - 6",
+      "question": "Find the value of k if y - 1 is a factor of y^(3) + 4y^(2) + ky - 6",
       "options": {
         "A": "-6",
         "B": "-4",
@@ -293,7 +293,7 @@
       "topic": "Core Syllabus",
       "subtopic": "UTME Objective",
       "image_url": null,
-      "question": "y varies directly as w<sup>2</sup>. When y = 8, w = 2. Find y when w = 3",
+      "question": "y varies directly as w^(2). When y = 8, w = 2. Find y when w = 3",
       "options": {
         "A": "18",
         "B": "12",
@@ -605,29 +605,6 @@
       "explanation_pidgin": "For dis JAMB 2014 Mathematics question under Core Syllabus (UTME Objective), the correct answer na Option A (5)."
     },
     {
-      "question_number": 28,
-      "question_id": "MTH-2014-ORIG-Q28",
-      "canonical_id": "MTH-2014-Q28",
-      "aloc_id": "591cba03-3cea-499e-a6cd-7a1426f30fc3",
-      "difficulty_id": "original",
-      "subject": "Mathematics",
-      "year": 2014,
-      "topic": "Core Syllabus",
-      "subtopic": "UTME Objective",
-      "image_url": "https://res.cloudinary.com/aloc-ng/image/upload/v1725206600/ALOC-Questions/Mathematics/2014/Screenshot_2024-09-01_at_5.03.09_PM_qxstzm.png",
-      "question": "Calculate the mid point of the line segment y - 4x + 3 = 0, which lies between the x-axis and y-axis.",
-      "options": {
-        "A": "",
-        "B": "",
-        "C": "",
-        "D": ""
-      },
-      "answer": "A",
-      "explanation": "Official JAMB 2014 Mathematics Question 28 (Core Syllabus — UTME Objective). Syllabus objective: Master Core Syllabus (UTME Objective) under JAMB UTME conditions. Verified answer: Option A ().",
-      "explanation_short": "Correct Option: A () · Topic: Core Syllabus (UTME Objective).",
-      "explanation_pidgin": "For dis JAMB 2014 Mathematics question under Core Syllabus (UTME Objective), the correct answer na Option A ()."
-    },
-    {
       "question_number": 29,
       "question_id": "MTH-2014-ORIG-Q29",
       "canonical_id": "MTH-2014-Q29",
@@ -661,17 +638,17 @@
       "topic": "Core Syllabus",
       "subtopic": "UTME Objective",
       "image_url": null,
-      "question": "If y = 4x<sup>3</sup> - 2x<sup>2</sup> + x, find δy/δx",
+      "question": "If y = 4x^(3) - 2x^(2) + x, find δy/δx",
       "options": {
-        "A": "8x<sup>2</sup> - 2x + 1",
-        "B": "8x<sup>2</sup> - 4x + 1",
-        "C": "12x<sup>2</sup> - 2x + 1",
-        "D": "12x<sup>2</sup> - 4x + 1"
+        "A": "8x^(2) - 2x + 1",
+        "B": "8x^(2) - 4x + 1",
+        "C": "12x^(2) - 2x + 1",
+        "D": "12x^(2) - 4x + 1"
       },
       "answer": "D",
-      "explanation": "Official JAMB 2014 Mathematics Question 30 (Core Syllabus — UTME Objective). Syllabus objective: Master Core Syllabus (UTME Objective) under JAMB UTME conditions. Verified answer: Option D (12x<sup>2</sup> - 4x + 1).",
-      "explanation_short": "Correct Option: D (12x<sup>2</sup> - 4x + 1) · Topic: Core Syllabus (UTME Objective).",
-      "explanation_pidgin": "For dis JAMB 2014 Mathematics question under Core Syllabus (UTME Objective), the correct answer na Option D (12x<sup>2</sup> - 4x + 1)."
+      "explanation": "Official JAMB 2014 Mathematics Question 30 (Core Syllabus — UTME Objective). Syllabus objective: Master Core Syllabus (UTME Objective) under JAMB UTME conditions. Verified answer: Option D (12x^(2) - 4x + 1).",
+      "explanation_short": "Correct Option: D (12x^(2) - 4x + 1) · Topic: Core Syllabus (UTME Objective).",
+      "explanation_pidgin": "For dis JAMB 2014 Mathematics question under Core Syllabus (UTME Objective), the correct answer na Option D (12x^(2) - 4x + 1)."
     },
     {
       "question_number": 31,
@@ -707,7 +684,7 @@
       "topic": "Core Syllabus",
       "subtopic": "UTME Objective",
       "image_url": null,
-      "question": "Find the minimum value of y = x<sup>2</sup>  - 2x - 3",
+      "question": "Find the minimum value of y = x^(2) - 2x - 3",
       "options": {
         "A": "4",
         "B": "1",
@@ -753,17 +730,17 @@
       "topic": "Core Syllabus",
       "subtopic": "UTME Objective",
       "image_url": null,
-      "question": "Evaluate ∫(2x+3)<sup>(1/2)</sup> δx",
+      "question": "Evaluate ∫(2x+3)^((1/2)) δx",
       "options": {
-        "A": "1/12(2x+3)<sup>6</sup> +k",
-        "B": "1/3(2x+3)<sup>(1/2)</sup> +k",
-        "C": "1/3(2x+3)<sup>3/2</sup> +k",
-        "D": "1/12(2x+3)<sup>3/4</sup> +k"
+        "A": "1/12(2x+3)^(6) +k",
+        "B": "1/3(2x+3)^((1/2)) +k",
+        "C": "1/3(2x+3)^(3/2) +k",
+        "D": "1/12(2x+3)^(3/4) +k"
       },
       "answer": "C",
-      "explanation": "Official JAMB 2014 Mathematics Question 34 (Core Syllabus — UTME Objective). Syllabus objective: Master Core Syllabus (UTME Objective) under JAMB UTME conditions. Verified answer: Option C (1/3(2x+3)<sup>3/2</sup> +k).",
-      "explanation_short": "Correct Option: C (1/3(2x+3)<sup>3/2</sup> +k) · Topic: Core Syllabus (UTME Objective).",
-      "explanation_pidgin": "For dis JAMB 2014 Mathematics question under Core Syllabus (UTME Objective), the correct answer na Option C (1/3(2x+3)<sup>3/2</sup> +k)."
+      "explanation": "Official JAMB 2014 Mathematics Question 34 (Core Syllabus — UTME Objective). Syllabus objective: Master Core Syllabus (UTME Objective) under JAMB UTME conditions. Verified answer: Option C (1/3(2x+3)^(3/2) +k).",
+      "explanation_short": "Correct Option: C (1/3(2x+3)^(3/2) +k) · Topic: Core Syllabus (UTME Objective).",
+      "explanation_pidgin": "For dis JAMB 2014 Mathematics question under Core Syllabus (UTME Objective), the correct answer na Option C (1/3(2x+3)^(3/2) +k)."
     },
     {
       "question_number": 35,

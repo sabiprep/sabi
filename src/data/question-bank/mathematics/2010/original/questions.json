@@ -17,7 +17,7 @@
       "topic": "Algebra",
       "subtopic": "Indices Logarithms",
       "image_url": null,
-      "question": "Evaluate (81/16)<sup>−1/4</sup> × 2<sup>−1</sup>",
+      "question": "Evaluate (81/16)^(−1/4) × 2^(−1)",
       "options": {
         "A": "1/3",
         "B": "3",
@@ -65,15 +65,15 @@
       "image_url": null,
       "question": "Express the product of 0.21 and 0.34 in standard form",
       "options": {
-        "A": "7.14 x 10<sup>-3</sup>",
-        "B": "7.14 x 10<sup>-2</sup>",
-        "C": "7.14 x 10<sup>-1</sup>",
-        "D": "7.14 x 10sup>-4</sup>"
+        "A": "7.14 x 10^(-3)",
+        "B": "7.14 x 10^(-2)",
+        "C": "7.14 x 10^(-1)",
+        "D": "7.14 x 10^(-4)"
       },
       "answer": "B",
-      "explanation": "Official JAMB 2010 Mathematics Question 3 (Number Theory — Fractions Decimals). Syllabus objective: Solve problems involving shares and value added tax. Verified answer: Option B (7.14 x 10<sup>-2</sup>).",
-      "explanation_short": "Correct Option: B (7.14 x 10<sup>-2</sup>) · Topic: Number Theory (Fractions Decimals).",
-      "explanation_pidgin": "For dis JAMB 2010 Mathematics question under Number Theory (Fractions Decimals), the correct answer na Option B (7.14 x 10<sup>-2</sup>)."
+      "explanation": "Official JAMB 2010 Mathematics Question 3 (Number Theory — Fractions Decimals). Syllabus objective: Solve problems involving shares and value added tax. Verified answer: Option B (7.14 x 10^(-2)).",
+      "explanation_short": "Correct Option: B (7.14 x 10^(-2)) · Topic: Number Theory (Fractions Decimals).",
+      "explanation_pidgin": "For dis JAMB 2010 Mathematics question under Number Theory (Fractions Decimals), the correct answer na Option B (7.14 x 10^(-2))."
     },
     {
       "question_number": 4,
@@ -109,7 +109,7 @@
       "topic": "Algebra",
       "subtopic": "Polynomials",
       "image_url": null,
-      "question": "Factorize completely (x<sup>3</sup>+3x<sup>2</sup>-10x)/(2x<sup>2</sup>-8)",
+      "question": "Factorize completely (x^(3)+3x^(2)-10x)/(2x^(2)-8)",
       "options": {
         "A": "x(x-5)/2(x+2)",
         "B": "x(x-5)/2(x-2)",
@@ -155,7 +155,7 @@
       "topic": "Algebra",
       "subtopic": "Binary Operations",
       "image_url": null,
-      "question": "If x * y = x + y<sup>2</sup>, find then value of (2*3)*5",
+      "question": "If x * y = x + y^(2), find then value of (2*3)*5",
       "options": {
         "A": "36",
         "B": "25",
@@ -272,15 +272,15 @@
       "image_url": "https://res.cloudinary.com/aloc-ng/image/upload/v1716128286/ALOC-Questions/Mathematics/2010/MATH_2010_Q12_SOLUTION_sixqeq.jpg",
       "question": "If two smaller sides of a right angled triangle are 4cm and 5cm, find its area",
       "options": {
-        "A": "10 cm<sup>2</sup>",
-        "B": "6 cm<sup>2</sup>",
-        "C": "24 cm<sup>2</sup>",
-        "D": "8 cm<sup>2</sup>"
+        "A": "10 cm^(2)",
+        "B": "6 cm^(2)",
+        "C": "24 cm^(2)",
+        "D": "8 cm^(2)"
       },
       "answer": "A",
-      "explanation": "Official JAMB 2010 Mathematics Question 12 (Geometry — Triangles). Syllabus objective: Find the equation of a straight line using two-point, point-slope, slope-intercept and general forms. Verified answer: Option A (10 cm<sup>2</sup>).",
-      "explanation_short": "Correct Option: A (10 cm<sup>2</sup>) · Topic: Geometry (Triangles).",
-      "explanation_pidgin": "For dis JAMB 2010 Mathematics question under Geometry (Triangles), the correct answer na Option A (10 cm<sup>2</sup>)."
+      "explanation": "Official JAMB 2010 Mathematics Question 12 (Geometry — Triangles). Syllabus objective: Find the equation of a straight line using two-point, point-slope, slope-intercept and general forms. Verified answer: Option A (10 cm^(2)).",
+      "explanation_short": "Correct Option: A (10 cm^(2)) · Topic: Geometry (Triangles).",
+      "explanation_pidgin": "For dis JAMB 2010 Mathematics question under Geometry (Triangles), the correct answer na Option A (10 cm^(2))."
     },
     {
       "question_number": 13,
@@ -364,15 +364,15 @@
       "image_url": null,
       "question": "If y = (2x + 1)3 find dy/dx",
       "options": {
-        "A": "3(2x+1)<sup>2</sup>",
+        "A": "3(2x+1)^(2)",
         "B": "6(2x+1)",
         "C": "3(2x+1)",
-        "D": "6(2x+1)<sup>2</sup>"
+        "D": "6(2x+1)^(2)"
       },
       "answer": "D",
-      "explanation": "Official JAMB 2010 Mathematics Question 16 (Calculus — Differentiation). Syllabus objective: Calculate the area under a curve for simple cases. Verified answer: Option D (6(2x+1)<sup>2</sup>).",
-      "explanation_short": "Correct Option: D (6(2x+1)<sup>2</sup>) · Topic: Calculus (Differentiation).",
-      "explanation_pidgin": "For dis JAMB 2010 Mathematics question under Calculus (Differentiation), the correct answer na Option D (6(2x+1)<sup>2</sup>)."
+      "explanation": "Official JAMB 2010 Mathematics Question 16 (Calculus — Differentiation). Syllabus objective: Calculate the area under a curve for simple cases. Verified answer: Option D (6(2x+1)^(2)).",
+      "explanation_short": "Correct Option: D (6(2x+1)^(2)) · Topic: Calculus (Differentiation).",
+      "explanation_pidgin": "For dis JAMB 2010 Mathematics question under Calculus (Differentiation), the correct answer na Option D (6(2x+1)^(2))."
     },
     {
       "question_number": 17,
@@ -387,9 +387,9 @@
       "image_url": null,
       "question": "Find ∫(sin x + 2)dx",
       "options": {
-        "A": "cos x + x<sup>2</sup> + K",
+        "A": "cos x + x^(2) + K",
         "B": "cos x 2x + K",
-        "C": "-cos x + x<sup>2</sup> + K",
+        "C": "-cos x + x^(2) + K",
         "D": "-cos x + 2x + K"
       },
       "answer": "D",
@@ -477,7 +477,7 @@
       "topic": "Number Theory",
       "subtopic": "Number Bases",
       "image_url": null,
-      "question": "Find r, if 6r7<sub>8</sub> = 511<sub>9</sub>",
+      "question": "Find r, if 6r7_(8) = 511_(9)",
       "options": {
         "A": "3",
         "B": "2",
@@ -500,7 +500,7 @@
       "topic": "Number Theory",
       "subtopic": "Fractions Decimals",
       "image_url": null,
-      "question": "Simplify  (3/4 of 4/9 ÷ 9(1/2) ÷ 1(5/19)",
+      "question": "Simplify (3/4 of 4/9 ÷ 9(1/2) ÷ 1(5/19)",
       "options": {
         "A": "1/2",
         "B": "1/4",
@@ -684,7 +684,7 @@
       "topic": "Algebra",
       "subtopic": "Polynomials",
       "image_url": null,
-      "question": "If 9x<sup>2</sup>  + 6xy + 4y<sup>2</sup>  is a factor of 27x<sup>3</sup>  - 8y<sup>3</sup> , find the other factor.",
+      "question": "If 9x^(2) + 6xy + 4y^(2) is a factor of 27x^(3) - 8y^(3) , find the other factor.",
       "options": {
         "A": "2y + 3x",
         "B": "2y - 3x",
@@ -707,7 +707,7 @@
       "topic": "Algebra",
       "subtopic": "Simultaneous Equations",
       "image_url": null,
-      "question": "Solve for x and y if x - y = 2 and x<sup>2</sup>  - y<sup>2</sup>  = 8",
+      "question": "Solve for x and y if x - y = 2 and x^(2) - y^(2) = 8",
       "options": {
         "A": "(-1, 3)",
         "B": "(3, 1)",
@@ -870,15 +870,15 @@
       "image_url": null,
       "question": "A cylindrical pipe 50m long with radius 7m has one end open. What is the total surface area of the pipe?",
       "options": {
-        "A": "749πm<sup>2</sup>",
-        "B": "700πm<sup>2</sup>",
-        "C": "350πm<sup>2</sup>",
-        "D": "98πm<sup>2</sup>"
+        "A": "749πm^(2)",
+        "B": "700πm^(2)",
+        "C": "350πm^(2)",
+        "D": "98πm^(2)"
       },
       "answer": "A",
-      "explanation": "Official JAMB 2010 Mathematics Question 39 (Geometry — Mensuration). Syllabus objective: Find the equation of a straight line using two-point, point-slope, slope-intercept and general forms. Verified answer: Option A (749πm<sup>2</sup>).",
-      "explanation_short": "Correct Option: A (749πm<sup>2</sup>) · Topic: Geometry (Mensuration).",
-      "explanation_pidgin": "For dis JAMB 2010 Mathematics question under Geometry (Mensuration), the correct answer na Option A (749πm<sup>2</sup>)."
+      "explanation": "Official JAMB 2010 Mathematics Question 39 (Geometry — Mensuration). Syllabus objective: Find the equation of a straight line using two-point, point-slope, slope-intercept and general forms. Verified answer: Option A (749πm^(2)).",
+      "explanation_short": "Correct Option: A (749πm^(2)) · Topic: Geometry (Mensuration).",
+      "explanation_pidgin": "For dis JAMB 2010 Mathematics question under Geometry (Mensuration), the correct answer na Option A (749πm^(2))."
     },
     {
       "question_number": 40,
@@ -983,7 +983,7 @@
       "topic": "Calculus",
       "subtopic": "Integration",
       "image_url": null,
-      "question": "Evaluate ∫<sup>2</sup><sub>0</sub>(x<sup>3</sup>+x<sup>2</sup>)dx.",
+      "question": "Evaluate ∫^(2)_(0)(x^(3)+x^(2))dx.",
       "options": {
         "A": "4(5/6)",
         "B": "6(2/3)",

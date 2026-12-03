@@ -13,24 +13,122 @@ import path from 'node:path';
 
 const SUBJECT_META: Record<
   string,
-  { displayName: string; code: string }
+  { displayName: string; code: string; canonicalSlug: string; alocSlug: string }
 > = {
-  'english-language': { displayName: 'English Language', code: 'ENG' },
-  mathematics: { displayName: 'Mathematics', code: 'MTH' },
-  physics: { displayName: 'Physics', code: 'PHY' },
-  chemistry: { displayName: 'Chemistry', code: 'CHM' },
-  biology: { displayName: 'Biology', code: 'BIO' },
-  economics: { displayName: 'Economics', code: 'ECO' },
-  government: { displayName: 'Government', code: 'GOV' },
-  accounting: { displayName: 'Financial Accounting', code: 'ACC' },
-  commerce: { displayName: 'Commerce', code: 'COM' },
-  'literature-in-english': { displayName: 'Literature-in-English', code: 'LIT' },
-  crk: { displayName: 'Christian Religious Studies', code: 'CRS' },
-  'christian-religious-studies': { displayName: 'Christian Religious Studies', code: 'CRS' },
-  irk: { displayName: 'Islamic Religious Studies', code: 'IRS' },
-  'islamic-religious-studies': { displayName: 'Islamic Religious Studies', code: 'IRS' },
-  geography: { displayName: 'Geography', code: 'GEO' },
-  'agricultural-science': { displayName: 'Agricultural Science', code: 'AGR' },
+  'english-language': {
+    displayName: 'English Language',
+    code: 'ENG',
+    canonicalSlug: 'english-language',
+    alocSlug: 'english',
+  },
+  english: {
+    displayName: 'English Language',
+    code: 'ENG',
+    canonicalSlug: 'english-language',
+    alocSlug: 'english',
+  },
+  mathematics: {
+    displayName: 'Mathematics',
+    code: 'MTH',
+    canonicalSlug: 'mathematics',
+    alocSlug: 'mathematics',
+  },
+  physics: {
+    displayName: 'Physics',
+    code: 'PHY',
+    canonicalSlug: 'physics',
+    alocSlug: 'physics',
+  },
+  chemistry: {
+    displayName: 'Chemistry',
+    code: 'CHM',
+    canonicalSlug: 'chemistry',
+    alocSlug: 'chemistry',
+  },
+  biology: {
+    displayName: 'Biology',
+    code: 'BIO',
+    canonicalSlug: 'biology',
+    alocSlug: 'biology',
+  },
+  economics: {
+    displayName: 'Economics',
+    code: 'ECO',
+    canonicalSlug: 'economics',
+    alocSlug: 'economics',
+  },
+  government: {
+    displayName: 'Government',
+    code: 'GOV',
+    canonicalSlug: 'government',
+    alocSlug: 'government',
+  },
+  accounting: {
+    displayName: 'Financial Accounting',
+    code: 'ACC',
+    canonicalSlug: 'accounting',
+    alocSlug: 'accounting',
+  },
+  commerce: {
+    displayName: 'Commerce',
+    code: 'COM',
+    canonicalSlug: 'commerce',
+    alocSlug: 'commerce',
+  },
+  'literature-in-english': {
+    displayName: 'Literature-in-English',
+    code: 'LIT',
+    canonicalSlug: 'literature-in-english',
+    alocSlug: 'literature',
+  },
+  literature: {
+    displayName: 'Literature-in-English',
+    code: 'LIT',
+    canonicalSlug: 'literature-in-english',
+    alocSlug: 'literature',
+  },
+  crk: {
+    displayName: 'Christian Religious Studies',
+    code: 'CRS',
+    canonicalSlug: 'christian-religious-studies',
+    alocSlug: 'crk',
+  },
+  'christian-religious-studies': {
+    displayName: 'Christian Religious Studies',
+    code: 'CRS',
+    canonicalSlug: 'christian-religious-studies',
+    alocSlug: 'crk',
+  },
+  irk: {
+    displayName: 'Islamic Religious Studies',
+    code: 'IRS',
+    canonicalSlug: 'islamic-religious-studies',
+    alocSlug: 'irk',
+  },
+  'islamic-religious-studies': {
+    displayName: 'Islamic Religious Studies',
+    code: 'IRS',
+    canonicalSlug: 'islamic-religious-studies',
+    alocSlug: 'irk',
+  },
+  geography: {
+    displayName: 'Geography',
+    code: 'GEO',
+    canonicalSlug: 'geography',
+    alocSlug: 'geography',
+  },
+  'agricultural-science': {
+    displayName: 'Agricultural Science',
+    code: 'AGR',
+    canonicalSlug: 'agricultural-science',
+    alocSlug: 'agric',
+  },
+  agric: {
+    displayName: 'Agricultural Science',
+    code: 'AGR',
+    canonicalSlug: 'agricultural-science',
+    alocSlug: 'agric',
+  },
 };
 
 function formatTitleCase(slugOrText: string | null | undefined, fallback: string): string {
@@ -77,7 +175,7 @@ function writeTwinReadyFiles(
 }
 
 async function harvestSingleYear(
-  subjectSlug: string,
+  rawSubjectArg: string,
   year: number,
   apiKey: string,
   baseUrl: string
@@ -88,10 +186,13 @@ async function harvestSingleYear(
   outOfCredits: boolean;
   creditsRemaining: string | number;
 }> {
-  const meta = SUBJECT_META[subjectSlug] || {
-    displayName: formatTitleCase(subjectSlug, 'English Language'),
-    code: subjectSlug.slice(0, 3).toUpperCase(),
+  const meta = SUBJECT_META[rawSubjectArg.toLowerCase()] || {
+    displayName: formatTitleCase(rawSubjectArg, 'English Language'),
+    code: rawSubjectArg.slice(0, 3).toUpperCase(),
+    canonicalSlug: rawSubjectArg.toLowerCase(),
+    alocSlug: rawSubjectArg.toLowerCase(),
   };
+  const subjectSlug = meta.canonicalSlug;
 
   const baseDir = path.resolve(
     process.cwd(),
@@ -136,7 +237,7 @@ async function harvestSingleYear(
   while (page === 1 || cursor) {
     const url = new URL(`${baseUrl}/questions`);
     url.searchParams.set('examType', 'jamb');
-    url.searchParams.set('subject', subjectSlug);
+    url.searchParams.set('subject', meta.alocSlug);
     url.searchParams.set('year', String(year));
     url.searchParams.set('limit', '15');
     if (cursor) {

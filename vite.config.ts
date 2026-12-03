@@ -137,11 +137,10 @@ export default defineConfig(async ({ mode }) => {
             },
     },
     build: {
-      chunkSizeWarningLimit: 3500,
+      chunkSizeWarningLimit: 900,
       rollupOptions: {
         output: {
           manualChunks(id) {
-            if (id.includes('src/data/questions')) return 'seed-question-bank';
             if (id.includes('node_modules/@supabase')) return 'vendor-supabase';
             if (
               id.includes('node_modules/react/') ||

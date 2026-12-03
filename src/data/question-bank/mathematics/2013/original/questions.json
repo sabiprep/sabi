@@ -17,17 +17,17 @@
       "topic": "Core Syllabus",
       "subtopic": "UTME Objective",
       "image_url": null,
-      "question": "Convert 27<sub>10</sub>  to another number in base three",
+      "question": "Convert 27_(10) to another number in base three",
       "options": {
-        "A": "1001<sub>3</sub>",
-        "B": "1010<sub>3</sub>",
-        "C": "1100<sub>3</sub>",
-        "D": "1000<sub>3</sub>"
+        "A": "1001_(3)",
+        "B": "1010_(3)",
+        "C": "1100_(3)",
+        "D": "1000_(3)"
       },
       "answer": "D",
-      "explanation": "Official JAMB 2013 Mathematics Question 1 (Core Syllabus — UTME Objective). Syllabus objective: Master Core Syllabus (UTME Objective) under JAMB UTME conditions. Verified answer: Option D (1000<sub>3</sub>).",
-      "explanation_short": "Correct Option: D (1000<sub>3</sub>) · Topic: Core Syllabus (UTME Objective).",
-      "explanation_pidgin": "For dis JAMB 2013 Mathematics question under Core Syllabus (UTME Objective), the correct answer na Option D (1000<sub>3</sub>)."
+      "explanation": "Official JAMB 2013 Mathematics Question 1 (Core Syllabus — UTME Objective). Syllabus objective: Master Core Syllabus (UTME Objective) under JAMB UTME conditions. Verified answer: Option D (1000_(3)).",
+      "explanation_short": "Correct Option: D (1000_(3)) · Topic: Core Syllabus (UTME Objective).",
+      "explanation_pidgin": "For dis JAMB 2013 Mathematics question under Core Syllabus (UTME Objective), the correct answer na Option D (1000_(3))."
     },
     {
       "question_number": 2,
@@ -109,11 +109,11 @@
       "topic": "Core Syllabus",
       "subtopic": "UTME Objective",
       "image_url": null,
-      "question": "Simplify 3<sup>(-5n)</sup>/9<sup>(1-n)</sup> ×〖27<sup>(n+1)</sup>",
+      "question": "Simplify 3^((-5n))/9^((1-n)) ×〖27^((n+1))",
       "options": {
-        "A": "3<sup>2</sup>",
-        "B": "3<sup>3</sup>",
-        "C": "3<sup>5</sup>",
+        "A": "3^(2)",
+        "B": "3^(3)",
+        "C": "3^(5)",
         "D": "3"
       },
       "answer": "D",
@@ -132,7 +132,7 @@
       "topic": "Core Syllabus",
       "subtopic": "UTME Objective",
       "image_url": null,
-      "question": "If log<sub>10</sub> 4 = 0.6021, evaluate log<sub>10</sub> 4<sup>1/3</sup>",
+      "question": "If log_(10) 4 = 0.6021, evaluate log_(10) 4^(1/3)",
       "options": {
         "A": "0.3011",
         "B": "0.9021",
@@ -201,12 +201,12 @@
       "topic": "Core Syllabus",
       "subtopic": "UTME Objective",
       "image_url": null,
-      "question": "If S = √(t<sup>2</sup>-4t+4), find t in terms of s",
+      "question": "If S = √(t^(2)-4t+4), find t in terms of s",
       "options": {
-        "A": "S<sup>2</sup> - 2",
+        "A": "S^(2) - 2",
         "B": "S + 2",
         "C": "S - 2",
-        "D": "S<sup>2</sup> + 2"
+        "D": "S^(2) + 2"
       },
       "answer": "B",
       "explanation": "Official JAMB 2013 Mathematics Question 9 (Core Syllabus — UTME Objective). Syllabus objective: Master Core Syllabus (UTME Objective) under JAMB UTME conditions. Verified answer: Option B (S + 2).",
@@ -224,7 +224,7 @@
       "topic": "Core Syllabus",
       "subtopic": "UTME Objective",
       "image_url": null,
-      "question": "If x - 4 is a factor of x<sup>2</sup> - x - k, then k is",
+      "question": "If x - 4 is a factor of x^(2) - x - k, then k is",
       "options": {
         "A": "4",
         "B": "12",
@@ -247,7 +247,7 @@
       "topic": "Core Syllabus",
       "subtopic": "UTME Objective",
       "image_url": null,
-      "question": "The remainder when 6p3 - p<sup>2</sup> - 47p + 30 is divided by p - 3 is",
+      "question": "The remainder when 6p3 - p^(2) - 47p + 30 is divided by p - 3 is",
       "options": {
         "A": "21",
         "B": "42",
@@ -295,15 +295,15 @@
       "image_url": null,
       "question": "If r varies inversely as the square root of s and t, how does s vary with r and t?",
       "options": {
-        "A": "s varies inversely as r and t<sup>2</sup>",
-        "B": "s varies inverely as r<sup>2</sup> and t",
-        "C": "s varies directly as r<sup>2</sup> and t<sup>2</sup>",
+        "A": "s varies inversely as r and t^(2)",
+        "B": "s varies inverely as r^(2) and t",
+        "C": "s varies directly as r^(2) and t^(2)",
         "D": "s varies directly as r and t"
       },
       "answer": "B",
-      "explanation": "Official JAMB 2013 Mathematics Question 13 (Core Syllabus — UTME Objective). Syllabus objective: Master Core Syllabus (UTME Objective) under JAMB UTME conditions. Verified answer: Option B (s varies inverely as r<sup>2</sup> and t).",
-      "explanation_short": "Correct Option: B (s varies inverely as r<sup>2</sup> and t) · Topic: Core Syllabus (UTME Objective).",
-      "explanation_pidgin": "For dis JAMB 2013 Mathematics question under Core Syllabus (UTME Objective), the correct answer na Option B (s varies inverely as r<sup>2</sup> and t)."
+      "explanation": "Official JAMB 2013 Mathematics Question 13 (Core Syllabus — UTME Objective). Syllabus objective: Master Core Syllabus (UTME Objective) under JAMB UTME conditions. Verified answer: Option B (s varies inverely as r^(2) and t).",
+      "explanation_short": "Correct Option: B (s varies inverely as r^(2) and t) · Topic: Core Syllabus (UTME Objective).",
+      "explanation_pidgin": "For dis JAMB 2013 Mathematics question under Core Syllabus (UTME Objective), the correct answer na Option B (s varies inverely as r^(2) and t)."
     },
     {
       "question_number": 15,
@@ -339,7 +339,7 @@
       "topic": "Core Syllabus",
       "subtopic": "UTME Objective",
       "image_url": null,
-      "question": "The n<sup>th</sup> term of the progression 4/2, 7/3, 10/4, 13/5 is ...",
+      "question": "The n^(th) term of the progression 4/2, 7/3, 10/4, 13/5 is ...",
       "options": {
         "A": "(1−3n)/(n+1)",
         "B": "(3n + 1)/(n+1)",
@@ -408,17 +408,17 @@
       "topic": "Core Syllabus",
       "subtopic": "UTME Objective",
       "image_url": null,
-      "question": "If y = (2x + 2)<sup>3</sup>, find δy/δx",
+      "question": "If y = (2x + 2)^(3), find δy/δx",
       "options": {
-        "A": "3(2x +2)<sup>2</sup>",
+        "A": "3(2x +2)^(2)",
         "B": "6(2x +2)",
         "C": "3(2x +2)",
-        "D": ". 6(2x +2)<sup>2</sup>"
+        "D": ". 6(2x +2)^(2)"
       },
       "answer": "D",
-      "explanation": "Official JAMB 2013 Mathematics Question 21 (Core Syllabus — UTME Objective). Syllabus objective: Master Core Syllabus (UTME Objective) under JAMB UTME conditions. Verified answer: Option D (. 6(2x +2)<sup>2</sup>).",
-      "explanation_short": "Correct Option: D (. 6(2x +2)<sup>2</sup>) · Topic: Core Syllabus (UTME Objective).",
-      "explanation_pidgin": "For dis JAMB 2013 Mathematics question under Core Syllabus (UTME Objective), the correct answer na Option D (. 6(2x +2)<sup>2</sup>)."
+      "explanation": "Official JAMB 2013 Mathematics Question 21 (Core Syllabus — UTME Objective). Syllabus objective: Master Core Syllabus (UTME Objective) under JAMB UTME conditions. Verified answer: Option D (. 6(2x +2)^(2)).",
+      "explanation_short": "Correct Option: D (. 6(2x +2)^(2)) · Topic: Core Syllabus (UTME Objective).",
+      "explanation_pidgin": "For dis JAMB 2013 Mathematics question under Core Syllabus (UTME Objective), the correct answer na Option D (. 6(2x +2)^(2))."
     },
     {
       "question_number": 22,
@@ -431,17 +431,17 @@
       "topic": "Core Syllabus",
       "subtopic": "UTME Objective",
       "image_url": null,
-      "question": "The radius of a circle is increasing at the rate of 0.02cms<sup>-1</sup>. Find the rate at which the area is increasing when the radius of the circle is 7cm.",
+      "question": "The radius of a circle is increasing at the rate of 0.02cms^(-1). Find the rate at which the area is increasing when the radius of the circle is 7cm.",
       "options": {
-        "A": "0.75cm<sup>2</sup>S<sup>-1</sup>",
-        "B": "0.53cm<sup>2</sup>,S<sup>-1</sup>",
-        "C": "0.35cm<sup>2</sup>S<sup>-1</sup>",
-        "D": "0.88cm<sup>2</sup>S<sup>-1</sup>"
+        "A": "0.75cm^(2)S^(-1)",
+        "B": "0.53cm^(2),S^(-1)",
+        "C": "0.35cm^(2)S^(-1)",
+        "D": "0.88cm^(2)S^(-1)"
       },
       "answer": "D",
-      "explanation": "Official JAMB 2013 Mathematics Question 22 (Core Syllabus — UTME Objective). Syllabus objective: Master Core Syllabus (UTME Objective) under JAMB UTME conditions. Verified answer: Option D (0.88cm<sup>2</sup>S<sup>-1</sup>).",
-      "explanation_short": "Correct Option: D (0.88cm<sup>2</sup>S<sup>-1</sup>) · Topic: Core Syllabus (UTME Objective).",
-      "explanation_pidgin": "For dis JAMB 2013 Mathematics question under Core Syllabus (UTME Objective), the correct answer na Option D (0.88cm<sup>2</sup>S<sup>-1</sup>)."
+      "explanation": "Official JAMB 2013 Mathematics Question 22 (Core Syllabus — UTME Objective). Syllabus objective: Master Core Syllabus (UTME Objective) under JAMB UTME conditions. Verified answer: Option D (0.88cm^(2)S^(-1)).",
+      "explanation_short": "Correct Option: D (0.88cm^(2)S^(-1)) · Topic: Core Syllabus (UTME Objective).",
+      "explanation_pidgin": "For dis JAMB 2013 Mathematics question under Core Syllabus (UTME Objective), the correct answer na Option D (0.88cm^(2)S^(-1))."
     },
     {
       "question_number": 23,
@@ -615,7 +615,7 @@
       "topic": "Core Syllabus",
       "subtopic": "UTME Objective",
       "image_url": null,
-      "question": "What is the probability that an integer x (1≤x≤25)\n chosen at random is divisible by both 2 and 3?",
+      "question": "What is the probability that an integer x (1≤x≤25)\nchosen at random is divisible by both 2 and 3?",
       "options": {
         "A": "1/25",
         "B": "1/5",
@@ -663,15 +663,15 @@
       "image_url": "https://res.cloudinary.com/aloc-ng/image/upload/v1716131324/ALOC-Questions/Mathematics/2013/2013_MATH_JAMB_Q32_kr4at1.jpg",
       "question": "The graph above is correctly represented by",
       "options": {
-        "A": "y = x<sup>2</sup> - x - 2",
-        "B": "y = x<sup>2</sup> - 3x + 2",
-        "C": "y = x<sup>2</sup> - x - 1",
-        "D": "y = x<sup>2</sup> + x - 2"
+        "A": "y = x^(2) - x - 2",
+        "B": "y = x^(2) - 3x + 2",
+        "C": "y = x^(2) - x - 1",
+        "D": "y = x^(2) + x - 2"
       },
       "answer": "A",
-      "explanation": "Official JAMB 2013 Mathematics Question 32 (Core Syllabus — UTME Objective). Syllabus objective: Master Core Syllabus (UTME Objective) under JAMB UTME conditions. Verified answer: Option A (y = x<sup>2</sup> - x - 2).",
-      "explanation_short": "Correct Option: A (y = x<sup>2</sup> - x - 2) · Topic: Core Syllabus (UTME Objective).",
-      "explanation_pidgin": "For dis JAMB 2013 Mathematics question under Core Syllabus (UTME Objective), the correct answer na Option A (y = x<sup>2</sup> - x - 2)."
+      "explanation": "Official JAMB 2013 Mathematics Question 32 (Core Syllabus — UTME Objective). Syllabus objective: Master Core Syllabus (UTME Objective) under JAMB UTME conditions. Verified answer: Option A (y = x^(2) - x - 2).",
+      "explanation_short": "Correct Option: A (y = x^(2) - x - 2) · Topic: Core Syllabus (UTME Objective).",
+      "explanation_pidgin": "For dis JAMB 2013 Mathematics question under Core Syllabus (UTME Objective), the correct answer na Option A (y = x^(2) - x - 2)."
     },
     {
       "question_number": 33,
@@ -847,15 +847,15 @@
       "image_url": null,
       "question": "A chord of a circle subtends an angle of 120° at the centre of a circle of diameter 4√3cm\n. Calculate the area of the major sector.",
       "options": {
-        "A": "32πcm<sup>2</sup>",
-        "B": "4π cm<sup>2</sup>",
-        "C": "8π cm<sup>2</sup>",
-        "D": "16π cm<sup>2</sup>"
+        "A": "32πcm^(2)",
+        "B": "4π cm^(2)",
+        "C": "8π cm^(2)",
+        "D": "16π cm^(2)"
       },
       "answer": "C",
-      "explanation": "Official JAMB 2013 Mathematics Question 40 (Core Syllabus — UTME Objective). Syllabus objective: Master Core Syllabus (UTME Objective) under JAMB UTME conditions. Verified answer: Option C (8π cm<sup>2</sup>).",
-      "explanation_short": "Correct Option: C (8π cm<sup>2</sup>) · Topic: Core Syllabus (UTME Objective).",
-      "explanation_pidgin": "For dis JAMB 2013 Mathematics question under Core Syllabus (UTME Objective), the correct answer na Option C (8π cm<sup>2</sup>)."
+      "explanation": "Official JAMB 2013 Mathematics Question 40 (Core Syllabus — UTME Objective). Syllabus objective: Master Core Syllabus (UTME Objective) under JAMB UTME conditions. Verified answer: Option C (8π cm^(2)).",
+      "explanation_short": "Correct Option: C (8π cm^(2)) · Topic: Core Syllabus (UTME Objective).",
+      "explanation_pidgin": "For dis JAMB 2013 Mathematics question under Core Syllabus (UTME Objective), the correct answer na Option C (8π cm^(2))."
     },
     {
       "question_number": 41,
@@ -983,17 +983,17 @@
       "topic": "Core Syllabus",
       "subtopic": "UTME Objective",
       "image_url": null,
-      "question": "Integrate 1+x/x<sup>3</sup>dx",
+      "question": "Integrate 1+x/x^(3)dx",
       "options": {
-        "A": "2x<sup>2</sup>−(1/x) + k",
-        "B": "−1/2x<sup>2</sup> −1/x + k",
-        "C": "−x<sup>2</sup>/2 − (1/x) + k",
-        "D": "x<sup>2</sup> − (1/x) + k"
+        "A": "2x^(2)−(1/x) + k",
+        "B": "−1/2x^(2) −1/x + k",
+        "C": "−x^(2)/2 − (1/x) + k",
+        "D": "x^(2) − (1/x) + k"
       },
       "answer": "B",
-      "explanation": "Official JAMB 2013 Mathematics Question 46 (Core Syllabus — UTME Objective). Syllabus objective: Master Core Syllabus (UTME Objective) under JAMB UTME conditions. Verified answer: Option B (−1/2x<sup>2</sup> −1/x + k).",
-      "explanation_short": "Correct Option: B (−1/2x<sup>2</sup> −1/x + k) · Topic: Core Syllabus (UTME Objective).",
-      "explanation_pidgin": "For dis JAMB 2013 Mathematics question under Core Syllabus (UTME Objective), the correct answer na Option B (−1/2x<sup>2</sup> −1/x + k)."
+      "explanation": "Official JAMB 2013 Mathematics Question 46 (Core Syllabus — UTME Objective). Syllabus objective: Master Core Syllabus (UTME Objective) under JAMB UTME conditions. Verified answer: Option B (−1/2x^(2) −1/x + k).",
+      "explanation_short": "Correct Option: B (−1/2x^(2) −1/x + k) · Topic: Core Syllabus (UTME Objective).",
+      "explanation_pidgin": "For dis JAMB 2013 Mathematics question under Core Syllabus (UTME Objective), the correct answer na Option B (−1/2x^(2) −1/x + k)."
     },
     {
       "question_number": 47,
@@ -1006,7 +1006,7 @@
       "topic": "Core Syllabus",
       "subtopic": "UTME Objective",
       "image_url": null,
-      "question": "∫<sub>0</sub>  <sup>(π/2)</sup>〖sin⁡xdx〗",
+      "question": "∫_(0) ^((π/2))〖sin⁡xdx〗",
       "options": {
         "A": "-2",
         "B": "2",
@@ -1029,7 +1029,7 @@
       "topic": "Core Syllabus",
       "subtopic": "UTME Objective",
       "image_url": "https://res.cloudinary.com/aloc-ng/image/upload/v1716131538/ALOC-Questions/Mathematics/2013/JAMB_MATH_2013_Q48_ka7ezx.png",
-      "question": "P, Q and R are subsets of the universal set U. The Venn diagram showing the relationship (P∩Q)∪R\n is",
+      "question": "P, Q and R are subsets of the universal set U. The Venn diagram showing the relationship (P∩Q)∪R\nis",
       "options": {
         "A": "1",
         "B": "2",
