@@ -5,6 +5,7 @@ import {
   auditQuestionForMathOrMediaRepair,
   normalizeMathAndLatex,
   repairQuestionMathAndMedia,
+  stripDuplicateSectionPrefix,
   type StudioQuestionInput,
 } from '../server/ai/contentStudio';
 import { getStudioGeminiModel, isGeminiStudioConfigured } from '../server/ai/geminiClient';
@@ -174,8 +175,8 @@ async function run() {
           totalScanned += 1;
 
           if (opts.cleanDeterministic) {
-            const cleanQ = normalizeMathAndLatex(parsed.question);
             const cleanSection = parsed.section ? normalizeMathAndLatex(parsed.section) : null;
+            const cleanQ = stripDuplicateSectionPrefix(parsed.question, cleanSection);
             const cleanOpts = {
               A: normalizeMathAndLatex(parsed.options.A),
               B: normalizeMathAndLatex(parsed.options.B),

@@ -27,7 +27,9 @@
     "questions:twins:generate": "tsx scripts/generate-twins-ai.ts",
     "questions:repair:audit": "tsx scripts/repair-questions-ai.ts",
     "questions:repair:clean": "tsx scripts/repair-questions-ai.ts --clean-deterministic",
-    "questions:repair:apply": "tsx scripts/repair-questions-ai.ts --apply"
+    "questions:repair:apply": "tsx scripts/repair-questions-ai.ts --apply",
+    "questions:import-book": "tsx scripts/import-book-questions.ts",
+    "questions:book-template": "tsx scripts/import-book-questions.ts --template"
   },
   "dependencies": {
     "@capacitor/android": "^8.6.0",

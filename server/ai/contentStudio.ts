@@ -180,6 +180,27 @@ export function normalizeMathAndLatex(raw: string): string {
 }
 
 /**
+ * Removes a redundant leading `[section]` prefix from a question stem when the exact
+ * same instruction or passage is already stored in the question's `section` field.
+ * Never truncates the question if stripping would leave an empty stem.
+ */
+export function stripDuplicateSectionPrefix(
+  question: string,
+  section?: string | null
+): string {
+  const cleanQ = normalizeMathAndLatex(question);
+  const cleanSection = section ? normalizeMathAndLatex(section) : '';
+  if (!cleanQ || !cleanSection) return cleanQ;
+
+  const escapedSection = cleanSection
+    .replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+    .replace(/\s+/g, '\\s+');
+  const duplicatePrefixRegex = new RegExp(`^\\[\\s*${escapedSection}\\s*\\]\\s*`, 'i');
+  const stripped = cleanQ.replace(duplicatePrefixRegex, '').trim();
+  return stripped.length >= 2 ? stripped : cleanQ;
+}
+
+/**
  * Strictly sanitizes AI-generated SVG markup so only clean geometric/scientific
  * vector drawings can be stored or rendered (zero XSS risk).
  */

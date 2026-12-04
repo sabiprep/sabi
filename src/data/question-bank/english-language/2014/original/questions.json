@@ -18,7 +18,7 @@
       "subtopic": "UTME Objective",
       "section": "Select the option that best explains the information conveyed in the sentence.",
       "image_url": null,
-      "question": "[Select the option that best explains the information conveyed in the sentence.] The minister considered the ministry's budget to be a drop in the ocean in view of the number of projects in the pipeline.",
+      "question": "The minister considered the ministry's budget to be a drop in the ocean in view of the number of projects in the pipeline.",
       "options": {
         "A": "The pipeline project across the ocean will be abandoned unless budgetary allocation improves",
         "B": "The amount available may be inadequate for projected expenditure",
@@ -42,7 +42,7 @@
       "subtopic": "UTME Objective",
       "section": "Select the option that best explains the information conveyed in the sentence.",
       "image_url": null,
-      "question": "[Select the option that best explains the information conveyed in the sentence.] The police are looking for the woman who farmed her children out to her neighbours.",
+      "question": "The police are looking for the woman who farmed her children out to her neighbours.",
       "options": {
         "A": "The police wanted the woman for allowing her children to destroy her neighbour's crops.",
         "B": "The woman and her children are in the habit of working in neighbour's farms and the police are not well disposed to this.",
@@ -66,7 +66,7 @@
       "subtopic": "UTME Objective",
       "section": "Select the option that best explains the information conveyed in the sentence.",
       "image_url": null,
-      "question": "[Select the option that best explains the information conveyed in the sentence.] Jummai's father remarked that pigs would fly before she passed.",
+      "question": "Jummai's father remarked that pigs would fly before she passed.",
       "options": {
         "A": "She would have to cheat in order to pass.",
         "B": "It would be possible to pass only if she worked harder.",
@@ -90,7 +90,7 @@
       "subtopic": "UTME Objective",
       "section": "Select the option that best explains the information conveyed in the sentence.",
       "image_url": null,
-      "question": "[Select the option that best explains the information conveyed in the sentence.] The president said that he found himself between a rock and a hard place when the press said that he has resigned.",
+      "question": "The president said that he found himself between a rock and a hard place when the press said that he has resigned.",
       "options": {
         "A": "Hard places are dangerous for the president.",
         "B": "He dreamt that he was abandoned.",
@@ -114,7 +114,7 @@
       "subtopic": "UTME Objective",
       "section": "Select the option that best explains the information conveyed in the sentence.",
       "image_url": null,
-      "question": "[Select the option that best explains the information conveyed in the sentence.] Kunana is like a bear in the sore head.",
+      "question": "Kunana is like a bear in the sore head.",
       "options": {
         "A": "He is a bully.",
         "B": "He is grumpy.",
@@ -138,7 +138,7 @@
       "subtopic": "UTME Objective",
       "section": "Select the option that best explains the information conveyed in the sentence.",
       "image_url": null,
-      "question": "[Select the option that best explains the information conveyed in the sentence.] Olu gave his brother a bumpy ride.",
+      "question": "Olu gave his brother a bumpy ride.",
       "options": {
         "A": "Olu's brother rode on Olu's back to success.",
         "B": "Olu took his brother on a bumpy road.",
@@ -162,7 +162,7 @@
       "subtopic": "UTME Objective",
       "section": "Select the option that best explains the information conveyed in the sentence.",
       "image_url": null,
-      "question": "[Select the option that best explains the information conveyed in the sentence.] Adeola doesn't have to go to the farm today.",
+      "question": "Adeola doesn't have to go to the farm today.",
       "options": {
         "A": "Adeola may go to the farm today if he so wishes.",
         "B": "Adeola ought not to have gone to the farm today.",
@@ -186,7 +186,7 @@
       "subtopic": "UTME Objective",
       "section": "Select the option that best explains the information conveyed in the sentence.",
       "image_url": null,
-      "question": "[Select the option that best explains the information conveyed in the sentence.] My boss asked me to take my eyes off the ball.",
+      "question": "My boss asked me to take my eyes off the ball.",
       "options": {
         "A": "I should stop paying attention to what is most important.",
         "B": "I should be focused when i am about to stay off football.",
@@ -210,7 +210,7 @@
       "subtopic": "UTME Objective",
       "section": "Select the option that best explains the information conveyed in the sentence.",
       "image_url": null,
-      "question": "[Select the option that best explains the information conveyed in the sentence.] The robber was hedged in by the people.",
+      "question": "The robber was hedged in by the people.",
       "options": {
         "A": "The robber was surrounded by the people.",
         "B": "The robber was killed by the people.",
@@ -234,7 +234,7 @@
       "subtopic": "UTME Objective",
       "section": "Select the option that best explains the information conveyed in the sentence.",
       "image_url": null,
-      "question": "[Select the option that best explains the information conveyed in the sentence.] Many workers are not happy because they live a hand-to-mouth life.",
+      "question": "Many workers are not happy because they live a hand-to-mouth life.",
       "options": {
         "A": "They work hard with their hands.",
         "B": "They are voracious and avaricious.",
@@ -258,7 +258,7 @@
       "subtopic": "UTME Objective",
       "section": "Choose the option **opposite** in meaning to the underlined word or phrase.",
       "image_url": null,
-      "question": "[Choose the option **opposite** in meaning to the underlined word or phrase.] Prolonged strike action *debilitated* the industry.",
+      "question": "Prolonged strike action *debilitated* the industry.",
       "options": {
         "A": "Stroyed.",
         "B": "Invigorated.",
@@ -282,7 +282,7 @@
       "subtopic": "UTME Objective",
       "section": "Choose the option **opposite** in meaning to the underlined word or phrase.",
       "image_url": null,
-      "question": "[Choose the option **opposite** in meaning to the underlined word or phrase.] One of the students bought a *plagiarised* copy of the book.",
+      "question": "One of the students bought a *plagiarised* copy of the book.",
       "options": {
         "A": "An annotated.",
         "B": "A used.",
@@ -306,7 +306,7 @@
       "subtopic": "UTME Objective",
       "section": "Choose the option **opposite** in meaning to the underlined word or phrase.",
       "image_url": null,
-      "question": "[Choose the option **opposite** in meaning to the underlined word or phrase.] The young girl was taken *aback* by her father's gift of a car.",
+      "question": "The young girl was taken *aback* by her father's gift of a car.",
       "options": {
         "A": "Nonplussed.",
         "B": "Shocked.",
@@ -330,7 +330,7 @@
       "subtopic": "UTME Objective",
       "section": "Choose the option **opposite** in meaning to the underlined word or phrase.",
       "image_url": null,
-      "question": "[Choose the option **opposite** in meaning to the underlined word or phrase.] Musa is a gifted but *erratic* player.",
+      "question": "Musa is a gifted but *erratic* player.",
       "options": {
         "A": "Unstable.",
         "B": "Strong.",
@@ -354,7 +354,7 @@
       "subtopic": "UTME Objective",
       "section": "Choose the option **opposite** in meaning to the underlined word or phrase.",
       "image_url": null,
-      "question": "[Choose the option **opposite** in meaning to the underlined word or phrase.] The lamp shades were *translucent* .",
+      "question": "The lamp shades were *translucent* .",
       "options": {
         "A": "Transparent.",
         "B": "Opaque.",
@@ -378,7 +378,7 @@
       "subtopic": "UTME Objective",
       "section": "Choose the option **opposite** in meaning to the underlined word or phrase.",
       "image_url": null,
-      "question": "[Choose the option **opposite** in meaning to the underlined word or phrase.] My niece has an *unquenchable* thirst for adventure stories.",
+      "question": "My niece has an *unquenchable* thirst for adventure stories.",
       "options": {
         "A": "An inextinguishable.",
         "B": "A spurious.",
@@ -402,7 +402,7 @@
       "subtopic": "UTME Objective",
       "section": "Choose the option **opposite** in meaning to the underlined word or phrase.",
       "image_url": null,
-      "question": "[Choose the option **opposite** in meaning to the underlined word or phrase.] Some of my neighbours have an *antipathy* to dogs.",
+      "question": "Some of my neighbours have an *antipathy* to dogs.",
       "options": {
         "A": "Alarm for.",
         "B": "Enmity towards.",
@@ -426,7 +426,7 @@
       "subtopic": "UTME Objective",
       "section": "Choose the option **opposite** in meaning to the underlined word or phrase.",
       "image_url": null,
-      "question": "[Choose the option **opposite** in meaning to the underlined word or phrase.] The dressmaker *unpicked* the seam of the shirt.",
+      "question": "The dressmaker *unpicked* the seam of the shirt.",
       "options": {
         "A": "Tore up.",
         "B": "Threaded.",
@@ -450,7 +450,7 @@
       "subtopic": "UTME Objective",
       "section": "Choose the option **opposite** in meaning to the underlined word or phrase.",
       "image_url": null,
-      "question": "[Choose the option **opposite** in meaning to the underlined word or phrase.] The testimony of the witness was *vague* .",
+      "question": "The testimony of the witness was *vague* .",
       "options": {
         "A": "Clear.",
         "B": "Disturbing.",
@@ -474,7 +474,7 @@
       "subtopic": "UTME Objective",
       "section": "Choose the option **opposite** in meaning to the underlined word or phrase.",
       "image_url": null,
-      "question": "[Choose the option **opposite** in meaning to the underlined word or phrase.] As a student, Isa tied *communal* living for a few years.",
+      "question": "As a student, Isa tied *communal* living for a few years.",
       "options": {
         "A": "Private.",
         "B": "Collective.",
@@ -498,7 +498,7 @@
       "subtopic": "UTME Objective",
       "section": "Choose the option **nearest** in meaning to the underlined word or phrase.",
       "image_url": null,
-      "question": "[Choose the option **nearest** in meaning to the underlined word or phrase.] The chairman admires *incessant* meetings.",
+      "question": "The chairman admires *incessant* meetings.",
       "options": {
         "A": "Irregular.",
         "B": "Unusual.",
@@ -522,7 +522,7 @@
       "subtopic": "UTME Objective",
       "section": "Choose the option **nearest** in meaning to the underlined word or phrase.",
       "image_url": null,
-      "question": "[Choose the option **nearest** in meaning to the underlined word or phrase.] Today's weather is *favourable* for a game of tennis.",
+      "question": "Today's weather is *favourable* for a game of tennis.",
       "options": {
         "A": "Disapproving.",
         "B": "Impartial.",
@@ -546,7 +546,7 @@
       "subtopic": "UTME Objective",
       "section": "Choose the option **nearest** in meaning to the underlined word or phrase.",
       "image_url": null,
-      "question": "[Choose the option **nearest** in meaning to the underlined word or phrase.] All the candidates looked *aghast* at the reading of the questions.",
+      "question": "All the candidates looked *aghast* at the reading of the questions.",
       "options": {
         "A": "Relaxed.",
         "B": "Fulfilled.",
@@ -570,7 +570,7 @@
       "subtopic": "UTME Objective",
       "section": "Choose the option **nearest** in meaning to the underlined word or phrase.",
       "image_url": null,
-      "question": "[Choose the option **nearest** in meaning to the underlined word or phrase.] Joke gave Muhammad a *jaunty* smile.",
+      "question": "Joke gave Muhammad a *jaunty* smile.",
       "options": {
         "A": "A cheerful.",
         "B": "A discouraging.",
@@ -594,7 +594,7 @@
       "subtopic": "UTME Objective",
       "section": "Choose the option **nearest** in meaning to the underlined word or phrase.",
       "image_url": null,
-      "question": "[Choose the option **nearest** in meaning to the underlined word or phrase.] The first round of the tournament was a *doddle* .",
+      "question": "The first round of the tournament was a *doddle* .",
       "options": {
         "A": "Exasperating.",
         "B": "Easy.",
@@ -618,7 +618,7 @@
       "subtopic": "UTME Objective",
       "section": "Choose the option **nearest** in meaning to the underlined word or phrase.",
       "image_url": null,
-      "question": "[Choose the option **nearest** in meaning to the underlined word or phrase.] The lazy man cast a *lustful* glance at his neighbour's wife.",
+      "question": "The lazy man cast a *lustful* glance at his neighbour's wife.",
       "options": {
         "A": "Envious.",
         "B": "Hateful.",
@@ -642,7 +642,7 @@
       "subtopic": "UTME Objective",
       "section": "Choose the option **nearest** in meaning to the underlined word or phrase.",
       "image_url": null,
-      "question": "[Choose the option **nearest** in meaning to the underlined word or phrase.] They accused him of *fomenting* political unrest.",
+      "question": "They accused him of *fomenting* political unrest.",
       "options": {
         "A": "Guiding.",
         "B": "Inciting.",
@@ -666,7 +666,7 @@
       "subtopic": "UTME Objective",
       "section": "Choose the option **nearest** in meaning to the underlined word or phrase.",
       "image_url": null,
-      "question": "[Choose the option **nearest** in meaning to the underlined word or phrase.] You can *learn* a great deal just from watching other players.",
+      "question": "You can *learn* a great deal just from watching other players.",
       "options": {
         "A": "Discover.",
         "B": "Invent.",
@@ -690,7 +690,7 @@
       "subtopic": "UTME Objective",
       "section": "Choose the option **nearest** in meaning to the underlined word or phrase.",
       "image_url": null,
-      "question": "[Choose the option **nearest** in meaning to the underlined word or phrase.] All the researchers were asked to *gather* information on the new viral infection.",
+      "question": "All the researchers were asked to *gather* information on the new viral infection.",
       "options": {
         "A": "Give.",
         "B": "Collect.",
@@ -714,7 +714,7 @@
       "subtopic": "UTME Objective",
       "section": "Choose the option **nearest** in meaning to the underlined word or phrase.",
       "image_url": null,
-      "question": "[Choose the option **nearest** in meaning to the underlined word or phrase.] The dispute between the two countries has resulted in the *severing* of diplomatic relations.",
+      "question": "The dispute between the two countries has resulted in the *severing* of diplomatic relations.",
       "options": {
         "A": "Strenghtening.",
         "B": "Breaking.",
@@ -738,7 +738,7 @@
       "subtopic": "UTME Objective",
       "section": "Choose the option that best complete the gap.",
       "image_url": null,
-      "question": "[Choose the option that best complete the gap.] The house and the senate will at noon next Wednesday, _________ to hear a special address by the president.",
+      "question": "The house and the senate will at noon next Wednesday, _________ to hear a special address by the president.",
       "options": {
         "A": "Collude.",
         "B": "Convene.",
@@ -762,7 +762,7 @@
       "subtopic": "UTME Objective",
       "section": "Choose the option that best complete the gap.",
       "image_url": null,
-      "question": "[Choose the option that best complete the gap.] At the _________ of the century, many ways of doing things were introduced.",
+      "question": "At the _________ of the century, many ways of doing things were introduced.",
       "options": {
         "A": "Sight.",
         "B": "Turn.",
@@ -786,7 +786,7 @@
       "subtopic": "UTME Objective",
       "section": "Choose the option that best complete the gap.",
       "image_url": null,
-      "question": "[Choose the option that best complete the gap.] You may have the pencil, but you can't have the ballpoint ________.",
+      "question": "You may have the pencil, but you can't have the ballpoint ________.",
       "options": {
         "A": "As well.",
         "B": "Either.",
@@ -810,7 +810,7 @@
       "subtopic": "UTME Objective",
       "section": "Choose the option that best complete the gap.",
       "image_url": null,
-      "question": "[Choose the option that best complete the gap.] The president said that the country was not out of the _____ yet.",
+      "question": "The president said that the country was not out of the _____ yet.",
       "options": {
         "A": "Wood.",
         "B": "Forest.",
@@ -834,7 +834,7 @@
       "subtopic": "UTME Objective",
       "section": "Choose the option that best complete the gap.",
       "image_url": null,
-      "question": "[Choose the option that best complete the gap.] He went to the restaurant to enjoy the special _____.",
+      "question": "He went to the restaurant to enjoy the special _____.",
       "options": {
         "A": "Chef.",
         "B": "Suite.",
@@ -858,7 +858,7 @@
       "subtopic": "UTME Objective",
       "section": "Choose the option that best complete the gap.",
       "image_url": null,
-      "question": "[Choose the option that best complete the gap.] The invigilator _____ to know how long the examination _____ going on.",
+      "question": "The invigilator _____ to know how long the examination _____ going on.",
       "options": {
         "A": "Wanted/ had been.",
         "B": "Wanted/ has been.",
@@ -882,7 +882,7 @@
       "subtopic": "UTME Objective",
       "section": "Choose the option that best complete the gap.",
       "image_url": null,
-      "question": "[Choose the option that best complete the gap.] The guard spent all the night pacing _____.",
+      "question": "The guard spent all the night pacing _____.",
       "options": {
         "A": "To and fro.",
         "B": "From and to.",
@@ -906,7 +906,7 @@
       "subtopic": "UTME Objective",
       "section": "Choose the option that best complete the gap.",
       "image_url": null,
-      "question": "[Choose the option that best complete the gap.] The woman refused to testify ______ her husband.",
+      "question": "The woman refused to testify ______ her husband.",
       "options": {
         "A": "From.",
         "B": "In.",
@@ -930,7 +930,7 @@
       "subtopic": "UTME Objective",
       "section": "Choose the option that best complete the gap.",
       "image_url": null,
-      "question": "[Choose the option that best complete the gap.] A bike must have found the very interesting movies quite _____.",
+      "question": "A bike must have found the very interesting movies quite _____.",
       "options": {
         "A": "Perverting.",
         "B": "Absolving.",
@@ -954,7 +954,7 @@
       "subtopic": "UTME Objective",
       "section": "Choose the option that best complete the gap.",
       "image_url": null,
-      "question": "[Choose the option that best complete the gap.] The words _____ divided between the end of one line.",
+      "question": "The words _____ divided between the end of one line.",
       "options": {
         "A": "Has being.",
         "B": "Have been.",
@@ -978,7 +978,7 @@
       "subtopic": "UTME Objective",
       "section": "Choose the option that best complete the gap.",
       "image_url": null,
-      "question": "[Choose the option that best complete the gap.] Those _____ are very beautiful.",
+      "question": "Those _____ are very beautiful.",
       "options": {
         "A": "Flowers of ours.",
         "B": "Flowers of her.",
@@ -1002,7 +1002,7 @@
       "subtopic": "UTME Objective",
       "section": "Choose the option that best complete the gap.",
       "image_url": null,
-      "question": "[Choose the option that best complete the gap.] Cooking has never been Jumoke's _____.",
+      "question": "Cooking has never been Jumoke's _____.",
       "options": {
         "A": "Forte.",
         "B": "Recital.",
@@ -1026,7 +1026,7 @@
       "subtopic": "UTME Objective",
       "section": "Choose the option that best complete the gap.",
       "image_url": null,
-      "question": "[Choose the option that best complete the gap.] when the strike is over, there will probably be an increase in wages and a _____ increase in prices.",
+      "question": "when the strike is over, there will probably be an increase in wages and a _____ increase in prices.",
       "options": {
         "A": "Chronic.",
         "B": "Sporadic.",
@@ -1050,7 +1050,7 @@
       "subtopic": "UTME Objective",
       "section": "Choose the option that best complete the gap.",
       "image_url": null,
-      "question": "[Choose the option that best complete the gap.] My mother was _____ annoyed with me for coming late.",
+      "question": "My mother was _____ annoyed with me for coming late.",
       "options": {
         "A": "Just.",
         "B": "Very.",
@@ -1074,7 +1074,7 @@
       "subtopic": "UTME Objective",
       "section": "Choose the option that best complete the gap.",
       "image_url": null,
-      "question": "[Choose the option that best complete the gap.] The chairman is too much _____ an idealist for coming late.",
+      "question": "The chairman is too much _____ an idealist for coming late.",
       "options": {
         "A": "With.",
         "B": "From.",
@@ -1098,7 +1098,7 @@
       "subtopic": "UTME Objective",
       "section": "Choose the option that best complete the gap.",
       "image_url": null,
-      "question": "[Choose the option that best complete the gap.] The clock _____ 12 o'clock two hours ago.",
+      "question": "The clock _____ 12 o'clock two hours ago.",
       "options": {
         "A": "Striking.",
         "B": "Strikes.",
@@ -1122,7 +1122,7 @@
       "subtopic": "UTME Objective",
       "section": "Choose the option that best complete the gap.",
       "image_url": null,
-      "question": "[Choose the option that best complete the gap.] What is the jury's _____ the matter.",
+      "question": "What is the jury's _____ the matter.",
       "options": {
         "A": "Verdict with.",
         "B": "Verdict on.",
@@ -1146,7 +1146,7 @@
       "subtopic": "UTME Objective",
       "section": "Choose the option that best complete the gap.",
       "image_url": null,
-      "question": "[Choose the option that best complete the gap.] The unconscious man was _____ after receiving first aid.",
+      "question": "The unconscious man was _____ after receiving first aid.",
       "options": {
         "A": "Revived.",
         "B": "Reawakened.",
@@ -1170,7 +1170,7 @@
       "subtopic": "UTME Objective",
       "section": "Choose the option that best complete the gap.",
       "image_url": null,
-      "question": "[Choose the option that best complete the gap.] The laughter _____ his face for a moment.",
+      "question": "The laughter _____ his face for a moment.",
       "options": {
         "A": "Remade.",
         "B": "Improved.",
@@ -1194,7 +1194,7 @@
       "subtopic": "UTME Objective",
       "section": "Choose the option that best complete the gap.",
       "image_url": null,
-      "question": "[Choose the option that best complete the gap.] She traced her family history _____ matrilineal.",
+      "question": "She traced her family history _____ matrilineal.",
       "options": {
         "A": "At.",
         "B": "In.",
@@ -1218,7 +1218,7 @@
       "subtopic": "UTME Objective",
       "section": "Choose the option that has the same vowel sound as the one represented by the letter underlined.",
       "image_url": null,
-      "question": "[Choose the option that has the same vowel sound as the one represented by the letter underlined.] C *oo* l.",
+      "question": "C *oo* l.",
       "options": {
         "A": "Should.",
         "B": "Full.",
@@ -1242,7 +1242,7 @@
       "subtopic": "UTME Objective",
       "section": "Choose the option that has the same vowel sound as the one represented by the letter underlined.",
       "image_url": null,
-      "question": "[Choose the option that has the same vowel sound as the one represented by the letter underlined.] Od *our* .",
+      "question": "Od *our* .",
       "options": {
         "A": "Floor.",
         "B": "Flow.",
@@ -1266,7 +1266,7 @@
       "subtopic": "UTME Objective",
       "section": "Choose the option that has the same vowel sound as the one represented by the letter underlined.",
       "image_url": null,
-      "question": "[Choose the option that has the same vowel sound as the one represented by the letter underlined.] P *a* lm.",
+      "question": "P *a* lm.",
       "options": {
         "A": "Plait.",
         "B": "Ranch.",
@@ -1290,7 +1290,7 @@
       "subtopic": "UTME Objective",
       "section": "Choose the option that has the same consonant sound as the one represented by the letter underlined.",
       "image_url": null,
-      "question": "[Choose the option that has the same consonant sound as the one represented by the letter underlined.] Vi *s* ion.",
+      "question": "Vi *s* ion.",
       "options": {
         "A": "Enclosure.",
         "B": "Instruction.",
@@ -1314,7 +1314,7 @@
       "subtopic": "UTME Objective",
       "section": "Choose the option that has the same consonant sound as the one represented by the letter underlined.",
       "image_url": null,
-      "question": "[Choose the option that has the same consonant sound as the one represented by the letter underlined.] *Gn* ash.",
+      "question": "*Gn* ash.",
       "options": {
         "A": "Ring.",
         "B": "Forge.",
@@ -1338,7 +1338,7 @@
       "subtopic": "UTME Objective",
       "section": "Choose the option that has the same consonant sound as the one represented by the letter underlined.",
       "image_url": null,
-      "question": "[Choose the option that has the same consonant sound as the one represented by the letter underlined.] Epita *ph* .",
+      "question": "Epita *ph* .",
       "options": {
         "A": "Pneumonia.",
         "B": "Pseudo.",
@@ -1362,7 +1362,7 @@
       "subtopic": "UTME Objective",
       "section": "Choose the option that rhymes with the given word.",
       "image_url": null,
-      "question": "[Choose the option that rhymes with the given word.] Ever.",
+      "question": "Ever.",
       "options": {
         "A": "Heavier.",
         "B": "Favour.",
@@ -1386,7 +1386,7 @@
       "subtopic": "UTME Objective",
       "section": "Choose the option that rhymes with the given word.",
       "image_url": null,
-      "question": "[Choose the option that rhymes with the given word.] Keep.",
+      "question": "Keep.",
       "options": {
         "A": "Dead.",
         "B": "Reap.",
@@ -1410,7 +1410,7 @@
       "subtopic": "UTME Objective",
       "section": "Choose the option that rhymes with the given word.",
       "image_url": null,
-      "question": "[Choose the option that rhymes with the given word.] Tax.",
+      "question": "Tax.",
       "options": {
         "A": "Ask.",
         "B": "Box.",
@@ -1434,7 +1434,7 @@
       "subtopic": "UTME Objective",
       "section": "choose the most appropriate stress pattern from the options.",
       "image_url": null,
-      "question": "[choose the most appropriate stress pattern from the options.] Valedictory.",
+      "question": "Valedictory.",
       "options": {
         "A": "vaLEdictory.",
         "B": "valeDICtory.",
@@ -1458,7 +1458,7 @@
       "subtopic": "UTME Objective",
       "section": "choose the most appropriate stress pattern from the options.",
       "image_url": null,
-      "question": "[choose the most appropriate stress pattern from the options.] Congratulation.",
+      "question": "Congratulation.",
       "options": {
         "A": "conGRAtulation.",
         "B": "congraTUlation.",
@@ -1482,7 +1482,7 @@
       "subtopic": "UTME Objective",
       "section": "choose the most appropriate stress pattern from the options.",
       "image_url": null,
-      "question": "[choose the most appropriate stress pattern from the options.] Conspiracy.",
+      "question": "Conspiracy.",
       "options": {
         "A": "CONspiracy.",
         "B": "conspiRAcy.",
@@ -1506,7 +1506,7 @@
       "subtopic": "UTME Objective",
       "section": "The word in capital letter has the emphatic stress. choose the option in which the given sentence relates.",
       "image_url": null,
-      "question": "[The word in capital letter has the emphatic stress. choose the option in which the given sentence relates.] My mother bought a BICYCLE yesterday.",
+      "question": "My mother bought a BICYCLE yesterday.",
       "options": {
         "A": "When did my mother buy a bicycle?",
         "B": "What did my mother buy yesterday?",
@@ -1530,7 +1530,7 @@
       "subtopic": "UTME Objective",
       "section": "The word in capital letter has the emphatic stress. choose the option in which the given sentence relates.",
       "image_url": null,
-      "question": "[The word in capital letter has the emphatic stress. choose the option in which the given sentence relates.] AMINA went to Abuja by air.",
+      "question": "AMINA went to Abuja by air.",
       "options": {
         "A": "Did Amina go to Jos by air?",
         "B": "Is Amina going to Abuja by air?",
@@ -1554,7 +1554,7 @@
       "subtopic": "UTME Objective",
       "section": "The word in capital letter has the emphatic stress. choose the option in which the given sentence relates.",
       "image_url": null,
-      "question": "[The word in capital letter has the emphatic stress. choose the option in which the given sentence relates.] Musa is STAYING in Enugu.",
+      "question": "Musa is STAYING in Enugu.",
       "options": {
         "A": "Was Musa staying in Enugu?",
         "B": "Is Musa going through Enugu?",
@@ -1578,7 +1578,7 @@
       "subtopic": "UTME Objective",
       "section": "Political change and social transformation in the form of revolutions have radically altered the course of human civilization and history. Today, the world is witnessing political and social changes arising from the desire of people all over the globe for greater freedom and a voice in the way they are governed and a better standard of living. Pan of these struggles and processes have become more pronounced in the Third World since the end of the East-West cold War in the late 1980's, and in the face of the challenges being posed by the ongoing process of globalization.\n\n\nWhile political and social changes may appear to be distinct phenomena, they are analytically inseparable. Political and social changes refer to alteration or transformations in human behavior, norms and politico-social institutions. Such changes are often a collective response to the need to change, or as a tacit recognition of a shift in the prevalent power relations in the society. Therefore, the coming to power of a new set of rulers, or the establishment of new structure and processes of governance broadly typifies socio-political changes.\n\n\n\nIt is important to note that changes can either be positive or negative. In most cases, political and social changes are caused by certain factors or reasons. This push people to collectively organize themselves to struggle for a change in the existing power relations. Another reason is to capture political power in the hope of making life better for the generality of the people. If politics is defined as who gels what, when and how; It then implies that political change refers to an alteration in the form of power and the identity of the group or class which controls the wields states power.",
       "image_url": null,
-      "question": "[Political change and social transformation in the form of revolutions have radically altered the course of human civilization and history. Today, the world is witnessing political and social changes arising from the desire of people all over the globe for greater freedom and a voice in the way they are governed and a better standard of living. Pan of these struggles and processes have become more pronounced in the Third World since the end of the East-West cold War in the late 1980's, and in the face of the challenges being posed by the ongoing process of globalization.\n\n\nWhile political and social changes may appear to be distinct phenomena, they are analytically inseparable. Political and social changes refer to alteration or transformations in human behavior, norms and politico-social institutions. Such changes are often a collective response to the need to change, or as a tacit recognition of a shift in the prevalent power relations in the society. Therefore, the coming to power of a new set of rulers, or the establishment of new structure and processes of governance broadly typifies socio-political changes.\n\n\n\nIt is important to note that changes can either be positive or negative. In most cases, political and social changes are caused by certain factors or reasons. This push people to collectively organize themselves to struggle for a change in the existing power relations. Another reason is to capture political power in the hope of making life better for the generality of the people. If politics is defined as who gels what, when and how; It then implies that political change refers to an alteration in the form of power and the identity of the group or class which controls the wields states power.] Which of the following is true according to the passage?",
+      "question": "Which of the following is true according to the passage?",
       "options": {
         "A": "Change is inevitable",
         "B": "Change is inimitable",
@@ -1602,7 +1602,7 @@
       "subtopic": "UTME Objective",
       "section": "Political change and social transformation in the form of revolutions have radically altered the course of human civilization and history. Today, the world is witnessing political and social changes arising from the desire of people all over the globe for greater freedom and a voice in the way they are governed and a better standard of living. Pan of these struggles and processes have become more pronounced in the Third World since the end of the East-West cold War in the late 1980's, and in the face of the challenges being posed by the ongoing process of globalization.\n\n\nWhile political and social changes may appear to be distinct phenomena, they are analytically inseparable. Political and social changes refer to alteration or transformations in human behavior, norms and politico-social institutions. Such changes are often a collective response to the need to change, or as a tacit recognition of a shift in the prevalent power relations in the society. Therefore, the coming to power of a new set of rulers, or the establishment of new structure and processes of governance broadly typifies socio-political changes.\n\n\n\nIt is important to note that changes can either be positive or negative. In most cases, political and social changes are caused by certain factors or reasons. This push people to collectively organize themselves to struggle for a change in the existing power relations. Another reason is to capture political power in the hope of making life better for the generality of the people. If politics is defined as who gels what, when and how; It then implies that political change refers to an alteration in the form of power and the identity of the group or class which controls the wields states power.",
       "image_url": null,
-      "question": "[Political change and social transformation in the form of revolutions have radically altered the course of human civilization and history. Today, the world is witnessing political and social changes arising from the desire of people all over the globe for greater freedom and a voice in the way they are governed and a better standard of living. Pan of these struggles and processes have become more pronounced in the Third World since the end of the East-West cold War in the late 1980's, and in the face of the challenges being posed by the ongoing process of globalization.\n\n\nWhile political and social changes may appear to be distinct phenomena, they are analytically inseparable. Political and social changes refer to alteration or transformations in human behavior, norms and politico-social institutions. Such changes are often a collective response to the need to change, or as a tacit recognition of a shift in the prevalent power relations in the society. Therefore, the coming to power of a new set of rulers, or the establishment of new structure and processes of governance broadly typifies socio-political changes.\n\n\n\nIt is important to note that changes can either be positive or negative. In most cases, political and social changes are caused by certain factors or reasons. This push people to collectively organize themselves to struggle for a change in the existing power relations. Another reason is to capture political power in the hope of making life better for the generality of the people. If politics is defined as who gels what, when and how; It then implies that political change refers to an alteration in the form of power and the identity of the group or class which controls the wields states power.] It can be deduced from the passage that political and social changes are",
+      "question": "It can be deduced from the passage that political and social changes are",
       "options": {
         "A": "repulsive",
         "B": "Intertwined",
@@ -1626,7 +1626,7 @@
       "subtopic": "UTME Objective",
       "section": "Political change and social transformation in the form of revolutions have radically altered the course of human civilization and history. Today, the world is witnessing political and social changes arising from the desire of people all over the globe for greater freedom and a voice in the way they are governed and a better standard of living. Pan of these struggles and processes have become more pronounced in the Third World since the end of the East-West cold War in the late 1980's, and in the face of the challenges being posed by the ongoing process of globalization.\n\n\nWhile political and social changes may appear to be distinct phenomena, they are analytically inseparable. Political and social changes refer to alteration or transformations in human behavior, norms and politico-social institutions. Such changes are often a collective response to the need to change, or as a tacit recognition of a shift in the prevalent power relations in the society. Therefore, the coming to power of a new set of rulers, or the establishment of new structure and processes of governance broadly typifies socio-political changes.\n\n\n\nIt is important to note that changes can either be positive or negative. In most cases, political and social changes are caused by certain factors or reasons. This push people to collectively organize themselves to struggle for a change in the existing power relations. Another reason is to capture political power in the hope of making life better for the generality of the people. If politics is defined as who gels what, when and how; It then implies that political change refers to an alteration in the form of power and the identity of the group or class which controls the wields states power.",
       "image_url": null,
-      "question": "[Political change and social transformation in the form of revolutions have radically altered the course of human civilization and history. Today, the world is witnessing political and social changes arising from the desire of people all over the globe for greater freedom and a voice in the way they are governed and a better standard of living. Pan of these struggles and processes have become more pronounced in the Third World since the end of the East-West cold War in the late 1980's, and in the face of the challenges being posed by the ongoing process of globalization.\n\n\nWhile political and social changes may appear to be distinct phenomena, they are analytically inseparable. Political and social changes refer to alteration or transformations in human behavior, norms and politico-social institutions. Such changes are often a collective response to the need to change, or as a tacit recognition of a shift in the prevalent power relations in the society. Therefore, the coming to power of a new set of rulers, or the establishment of new structure and processes of governance broadly typifies socio-political changes.\n\n\n\nIt is important to note that changes can either be positive or negative. In most cases, political and social changes are caused by certain factors or reasons. This push people to collectively organize themselves to struggle for a change in the existing power relations. Another reason is to capture political power in the hope of making life better for the generality of the people. If politics is defined as who gels what, when and how; It then implies that political change refers to an alteration in the form of power and the identity of the group or class which controls the wields states power.] A suitable title for this passage is",
+      "question": "A suitable title for this passage is",
       "options": {
         "A": "Social Change and Political Empowerment",
         "B": "Reasons for Political Change",
@@ -1650,7 +1650,7 @@
       "subtopic": "UTME Objective",
       "section": "Political change and social transformation in the form of revolutions have radically altered the course of human civilization and history. Today, the world is witnessing political and social changes arising from the desire of people all over the globe for greater freedom and a voice in the way they are governed and a better standard of living. Pan of these struggles and processes have become more pronounced in the Third World since the end of the East-West cold War in the late 1980's, and in the face of the challenges being posed by the ongoing process of globalization.\n\n\nWhile political and social changes may appear to be distinct phenomena, they are analytically inseparable. Political and social changes refer to alteration or transformations in human behavior, norms and politico-social institutions. Such changes are often a collective response to the need to change, or as a tacit recognition of a shift in the prevalent power relations in the society. Therefore, the coming to power of a new set of rulers, or the establishment of new structure and processes of governance broadly typifies socio-political changes.\n\n\n\nIt is important to note that changes can either be positive or negative. In most cases, political and social changes are caused by certain factors or reasons. This push people to collectively organize themselves to struggle for a change in the existing power relations. Another reason is to capture political power in the hope of making life better for the generality of the people. If politics is defined as who gels what, when and how; It then implies that political change refers to an alteration in the form of power and the identity of the group or class which controls the wields states power.",
       "image_url": null,
-      "question": "[Political change and social transformation in the form of revolutions have radically altered the course of human civilization and history. Today, the world is witnessing political and social changes arising from the desire of people all over the globe for greater freedom and a voice in the way they are governed and a better standard of living. Pan of these struggles and processes have become more pronounced in the Third World since the end of the East-West cold War in the late 1980's, and in the face of the challenges being posed by the ongoing process of globalization.\n\n\nWhile political and social changes may appear to be distinct phenomena, they are analytically inseparable. Political and social changes refer to alteration or transformations in human behavior, norms and politico-social institutions. Such changes are often a collective response to the need to change, or as a tacit recognition of a shift in the prevalent power relations in the society. Therefore, the coming to power of a new set of rulers, or the establishment of new structure and processes of governance broadly typifies socio-political changes.\n\n\n\nIt is important to note that changes can either be positive or negative. In most cases, political and social changes are caused by certain factors or reasons. This push people to collectively organize themselves to struggle for a change in the existing power relations. Another reason is to capture political power in the hope of making life better for the generality of the people. If politics is defined as who gels what, when and how; It then implies that political change refers to an alteration in the form of power and the identity of the group or class which controls the wields states power.] The word alteration, as used in the passage, means",
+      "question": "The word alteration, as used in the passage, means",
       "options": {
         "A": "Complication",
         "B": "Multiplication",
@@ -1674,7 +1674,7 @@
       "subtopic": "UTME Objective",
       "section": "Like all reptiles, snakes are cold blooded, or more correctly, ectothermic - they cannot produce their own body heat; instead, they rely on the sun to heat their bodies. Because they do not rely on energy from food to generate body heat, snakes can survive on an extremely meager diet. some wait for months between successive meals, and a few survive by eating a large meal just once or twice a year. When they do eat, snakes swallow their prey whole rather than biting off small piece. Many snakes have specialized jaws that enable them to swallow animals that are far larger than their own heads. Although uncommon, some snakes, such as the African rock python, have been observed eating animals as large as an antelope or a small cow.\n\n\nWith over two thousand five hundred species belonging to more than ten families, snakes are a large and successful groups. They owe much of this success to their versatility - snakes occupy habitat ranging from underground burrows to the top of the tree, to ocean depths as great as one hundred and fifty meters. They are found on every continent except Antarctica, and although they are most abundant in tropical areas, many survive in regions marked by extreme cold. The only places without snakes are parts of the polar regions and isolated islands, such as the Republic of Ireland and New-Zealand as opposed to places in Nigeria like Plateau and Gombe States in the Northern part where there is a large population of snakes.",
       "image_url": null,
-      "question": "[Like all reptiles, snakes are cold blooded, or more correctly, ectothermic - they cannot produce their own body heat; instead, they rely on the sun to heat their bodies. Because they do not rely on energy from food to generate body heat, snakes can survive on an extremely meager diet. some wait for months between successive meals, and a few survive by eating a large meal just once or twice a year. When they do eat, snakes swallow their prey whole rather than biting off small piece. Many snakes have specialized jaws that enable them to swallow animals that are far larger than their own heads. Although uncommon, some snakes, such as the African rock python, have been observed eating animals as large as an antelope or a small cow.\n\n\nWith over two thousand five hundred species belonging to more than ten families, snakes are a large and successful groups. They owe much of this success to their versatility - snakes occupy habitat ranging from underground burrows to the top of the tree, to ocean depths as great as one hundred and fifty meters. They are found on every continent except Antarctica, and although they are most abundant in tropical areas, many survive in regions marked by extreme cold. The only places without snakes are parts of the polar regions and isolated islands, such as the Republic of Ireland and New-Zealand as opposed to places in Nigeria like Plateau and Gombe States in the Northern part where there is a large population of snakes.] It can be inferred from the passage that snakes are",
+      "question": "It can be inferred from the passage that snakes are",
       "options": {
         "A": "Homogeneous reptiles",
         "B": "Heterogeneous creatures",
@@ -1698,7 +1698,7 @@
       "subtopic": "UTME Objective",
       "section": "Like all reptiles, snakes are cold blooded, or more correctly, ectothermic - they cannot produce their own body heat; instead, they rely on the sun to heat their bodies. Because they do not rely on energy from food to generate body heat, snakes can survive on an extremely meager diet. some wait for months between successive meals, and a few survive by eating a large meal just once or twice a year. When they do eat, snakes swallow their prey whole rather than biting off small piece. Many snakes have specialized jaws that enable them to swallow animals that are far larger than their own heads. Although uncommon, some snakes, such as the African rock python, have been observed eating animals as large as an antelope or a small cow.\n\n\nWith over two thousand five hundred species belonging to more than ten families, snakes are a large and successful groups. They owe much of this success to their versatility - snakes occupy habitat ranging from underground burrows to the top of the tree, to ocean depths as great as one hundred and fifty meters. They are found on every continent except Antarctica, and although they are most abundant in tropical areas, many survive in regions marked by extreme cold. The only places without snakes are parts of the polar regions and isolated islands, such as the Republic of Ireland and New-Zealand as opposed to places in Nigeria like Plateau and Gombe States in the Northern part where there is a large population of snakes.",
       "image_url": null,
-      "question": "[Like all reptiles, snakes are cold blooded, or more correctly, ectothermic - they cannot produce their own body heat; instead, they rely on the sun to heat their bodies. Because they do not rely on energy from food to generate body heat, snakes can survive on an extremely meager diet. some wait for months between successive meals, and a few survive by eating a large meal just once or twice a year. When they do eat, snakes swallow their prey whole rather than biting off small piece. Many snakes have specialized jaws that enable them to swallow animals that are far larger than their own heads. Although uncommon, some snakes, such as the African rock python, have been observed eating animals as large as an antelope or a small cow.\n\n\nWith over two thousand five hundred species belonging to more than ten families, snakes are a large and successful groups. They owe much of this success to their versatility - snakes occupy habitat ranging from underground burrows to the top of the tree, to ocean depths as great as one hundred and fifty meters. They are found on every continent except Antarctica, and although they are most abundant in tropical areas, many survive in regions marked by extreme cold. The only places without snakes are parts of the polar regions and isolated islands, such as the Republic of Ireland and New-Zealand as opposed to places in Nigeria like Plateau and Gombe States in the Northern part where there is a large population of snakes.] The most notable thing about snakes, according to the passage, is that they",
+      "question": "The most notable thing about snakes, according to the passage, is that they",
       "options": {
         "A": "Exist in families",
         "B": "Abound in Gombe and Plateau States",
@@ -1722,7 +1722,7 @@
       "subtopic": "UTME Objective",
       "section": "Like all reptiles, snakes are cold blooded, or more correctly, ectothermic - they cannot produce their own body heat; instead, they rely on the sun to heat their bodies. Because they do not rely on energy from food to generate body heat, snakes can survive on an extremely meager diet. some wait for months between successive meals, and a few survive by eating a large meal just once or twice a year. When they do eat, snakes swallow their prey whole rather than biting off small piece. Many snakes have specialized jaws that enable them to swallow animals that are far larger than their own heads. Although uncommon, some snakes, such as the African rock python, have been observed eating animals as large as an antelope or a small cow.\n\n\nWith over two thousand five hundred species belonging to more than ten families, snakes are a large and successful groups. They owe much of this success to their versatility - snakes occupy habitat ranging from underground burrows to the top of the tree, to ocean depths as great as one hundred and fifty meters. They are found on every continent except Antarctica, and although they are most abundant in tropical areas, many survive in regions marked by extreme cold. The only places without snakes are parts of the polar regions and isolated islands, such as the Republic of Ireland and New-Zealand as opposed to places in Nigeria like Plateau and Gombe States in the Northern part where there is a large population of snakes.",
       "image_url": null,
-      "question": "[Like all reptiles, snakes are cold blooded, or more correctly, ectothermic - they cannot produce their own body heat; instead, they rely on the sun to heat their bodies. Because they do not rely on energy from food to generate body heat, snakes can survive on an extremely meager diet. some wait for months between successive meals, and a few survive by eating a large meal just once or twice a year. When they do eat, snakes swallow their prey whole rather than biting off small piece. Many snakes have specialized jaws that enable them to swallow animals that are far larger than their own heads. Although uncommon, some snakes, such as the African rock python, have been observed eating animals as large as an antelope or a small cow.\n\n\nWith over two thousand five hundred species belonging to more than ten families, snakes are a large and successful groups. They owe much of this success to their versatility - snakes occupy habitat ranging from underground burrows to the top of the tree, to ocean depths as great as one hundred and fifty meters. They are found on every continent except Antarctica, and although they are most abundant in tropical areas, many survive in regions marked by extreme cold. The only places without snakes are parts of the polar regions and isolated islands, such as the Republic of Ireland and New-Zealand as opposed to places in Nigeria like Plateau and Gombe States in the Northern part where there is a large population of snakes.] It can be deduced from the passage that snakes have",
+      "question": "It can be deduced from the passage that snakes have",
       "options": {
         "A": "Large appetite for antelopes",
         "B": "No external auditory organ",
@@ -1746,7 +1746,7 @@
       "subtopic": "UTME Objective",
       "section": "Setting up a news paper involves a lot of preparations. The __11__ has to employ a lot of people. Other people working with him are cartographers, editors, typesetters, readers, who work in various ways to produce the text of the newspaper, __12__, who go out and collect story and items of news, and __13__, who specialize in one kind of topic. Another important person who works closely with the Editor-in-Chief is the __14__, who has to choose the most important stories__15__ go through stories sent to them and make necessary adjustments.\n\n\nThe Editor-in-Chief could determine for instance, whether a particular journalist should write articles daily or weekly in a particular column. Such a journalist is known as __16__. The editorials of the news paper will be coordinated by __17__. The publisher could decide to establish __18__ which would be on sale weekly, fortnightly, or monthly,__19__ the eyes catching, screaming headlines and captions of newspapers on sale everyday from the __20__.",
       "image_url": null,
-      "question": "[Setting up a news paper involves a lot of preparations. The __11__ has to employ a lot of people. Other people working with him are cartographers, editors, typesetters, readers, who work in various ways to produce the text of the newspaper, __12__, who go out and collect story and items of news, and __13__, who specialize in one kind of topic. Another important person who works closely with the Editor-in-Chief is the __14__, who has to choose the most important stories__15__ go through stories sent to them and make necessary adjustments.\n\n\nThe Editor-in-Chief could determine for instance, whether a particular journalist should write articles daily or weekly in a particular column. Such a journalist is known as __16__. The editorials of the news paper will be coordinated by __17__. The publisher could decide to establish __18__ which would be on sale weekly, fortnightly, or monthly,__19__ the eyes catching, screaming headlines and captions of newspapers on sale everyday from the __20__.] Choose the most appropriate option for the gap labelled 11.",
+      "question": "Choose the most appropriate option for the gap labelled 11.",
       "options": {
         "A": "sub-editor",
         "B": "processor",
@@ -1770,7 +1770,7 @@
       "subtopic": "UTME Objective",
       "section": "Setting up a news paper involves a lot of preparations. The __11__ has to employ a lot of people. Other people working with him are cartographers, editors, typesetters, readers, who work in various ways to produce the text of the newspaper, __12__, who go out and collect story and items of news, and __13__, who specialize in one kind of topic. Another important person who works closely with the Editor-in-Chief is the __14__, who has to choose the most important stories__15__ go through stories sent to them and make necessary adjustments.\n\n\nThe Editor-in-Chief could determine for instance, whether a particular journalist should write articles daily or weekly in a particular column. Such a journalist is known as __16__. The editorials of the news paper will be coordinated by __17__. The publisher could decide to establish __18__ which would be on sale weekly, fortnightly, or monthly,__19__ the eyes catching, screaming headlines and captions of newspapers on sale everyday from the __20__.",
       "image_url": null,
-      "question": "[Setting up a news paper involves a lot of preparations. The __11__ has to employ a lot of people. Other people working with him are cartographers, editors, typesetters, readers, who work in various ways to produce the text of the newspaper, __12__, who go out and collect story and items of news, and __13__, who specialize in one kind of topic. Another important person who works closely with the Editor-in-Chief is the __14__, who has to choose the most important stories__15__ go through stories sent to them and make necessary adjustments.\n\n\nThe Editor-in-Chief could determine for instance, whether a particular journalist should write articles daily or weekly in a particular column. Such a journalist is known as __16__. The editorials of the news paper will be coordinated by __17__. The publisher could decide to establish __18__ which would be on sale weekly, fortnightly, or monthly,__19__ the eyes catching, screaming headlines and captions of newspapers on sale everyday from the __20__.] Choose the most appropriate option for the gap labelled 12.",
+      "question": "Choose the most appropriate option for the gap labelled 12.",
       "options": {
         "A": "vendors",
         "B": "agents",
@@ -1794,7 +1794,7 @@
       "subtopic": "UTME Objective",
       "section": "Setting up a news paper involves a lot of preparations. The __11__ has to employ a lot of people. Other people working with him are cartographers, editors, typesetters, readers, who work in various ways to produce the text of the newspaper, __12__, who go out and collect story and items of news, and __13__, who specialize in one kind of topic. Another important person who works closely with the Editor-in-Chief is the __14__, who has to choose the most important stories__15__ go through stories sent to them and make necessary adjustments.\n\n\nThe Editor-in-Chief could determine for instance, whether a particular journalist should write articles daily or weekly in a particular column. Such a journalist is known as __16__. The editorials of the news paper will be coordinated by __17__. The publisher could decide to establish __18__ which would be on sale weekly, fortnightly, or monthly,__19__ the eyes catching, screaming headlines and captions of newspapers on sale everyday from the __20__.",
       "image_url": null,
-      "question": "[Setting up a news paper involves a lot of preparations. The __11__ has to employ a lot of people. Other people working with him are cartographers, editors, typesetters, readers, who work in various ways to produce the text of the newspaper, __12__, who go out and collect story and items of news, and __13__, who specialize in one kind of topic. Another important person who works closely with the Editor-in-Chief is the __14__, who has to choose the most important stories__15__ go through stories sent to them and make necessary adjustments.\n\n\nThe Editor-in-Chief could determine for instance, whether a particular journalist should write articles daily or weekly in a particular column. Such a journalist is known as __16__. The editorials of the news paper will be coordinated by __17__. The publisher could decide to establish __18__ which would be on sale weekly, fortnightly, or monthly,__19__ the eyes catching, screaming headlines and captions of newspapers on sale everyday from the __20__.] Choose the most appropriate option for the gap labelled 13.",
+      "question": "Choose the most appropriate option for the gap labelled 13.",
       "options": {
         "A": "newscasters",
         "B": "correspondents",
@@ -1818,7 +1818,7 @@
       "subtopic": "UTME Objective",
       "section": "Setting up a news paper involves a lot of preparations. The __11__ has to employ a lot of people. Other people working with him are cartographers, editors, typesetters, readers, who work in various ways to produce the text of the newspaper, __12__, who go out and collect story and items of news, and __13__, who specialize in one kind of topic. Another important person who works closely with the Editor-in-Chief is the __14__, who has to choose the most important stories__15__ go through stories sent to them and make necessary adjustments.\n\n\nThe Editor-in-Chief could determine for instance, whether a particular journalist should write articles daily or weekly in a particular column. Such a journalist is known as __16__. The editorials of the news paper will be coordinated by __17__. The publisher could decide to establish __18__ which would be on sale weekly, fortnightly, or monthly,__19__ the eyes catching, screaming headlines and captions of newspapers on sale everyday from the __20__.",
       "image_url": null,
-      "question": "[Setting up a news paper involves a lot of preparations. The __11__ has to employ a lot of people. Other people working with him are cartographers, editors, typesetters, readers, who work in various ways to produce the text of the newspaper, __12__, who go out and collect story and items of news, and __13__, who specialize in one kind of topic. Another important person who works closely with the Editor-in-Chief is the __14__, who has to choose the most important stories__15__ go through stories sent to them and make necessary adjustments.\n\n\nThe Editor-in-Chief could determine for instance, whether a particular journalist should write articles daily or weekly in a particular column. Such a journalist is known as __16__. The editorials of the news paper will be coordinated by __17__. The publisher could decide to establish __18__ which would be on sale weekly, fortnightly, or monthly,__19__ the eyes catching, screaming headlines and captions of newspapers on sale everyday from the __20__.] Choose the most appropriate option for the gap labelled 14.",
+      "question": "Choose the most appropriate option for the gap labelled 14.",
       "options": {
         "A": "reporter",
         "B": "anouncer",
@@ -1842,7 +1842,7 @@
       "subtopic": "UTME Objective",
       "section": "Setting up a news paper involves a lot of preparations. The __11__ has to employ a lot of people. Other people working with him are cartographers, editors, typesetters, readers, who work in various ways to produce the text of the newspaper, __12__, who go out and collect story and items of news, and __13__, who specialize in one kind of topic. Another important person who works closely with the Editor-in-Chief is the __14__, who has to choose the most important stories__15__ go through stories sent to them and make necessary adjustments.\n\n\nThe Editor-in-Chief could determine for instance, whether a particular journalist should write articles daily or weekly in a particular column. Such a journalist is known as __16__. The editorials of the news paper will be coordinated by __17__. The publisher could decide to establish __18__ which would be on sale weekly, fortnightly, or monthly,__19__ the eyes catching, screaming headlines and captions of newspapers on sale everyday from the __20__.",
       "image_url": null,
-      "question": "[Setting up a news paper involves a lot of preparations. The __11__ has to employ a lot of people. Other people working with him are cartographers, editors, typesetters, readers, who work in various ways to produce the text of the newspaper, __12__, who go out and collect story and items of news, and __13__, who specialize in one kind of topic. Another important person who works closely with the Editor-in-Chief is the __14__, who has to choose the most important stories__15__ go through stories sent to them and make necessary adjustments.\n\n\nThe Editor-in-Chief could determine for instance, whether a particular journalist should write articles daily or weekly in a particular column. Such a journalist is known as __16__. The editorials of the news paper will be coordinated by __17__. The publisher could decide to establish __18__ which would be on sale weekly, fortnightly, or monthly,__19__ the eyes catching, screaming headlines and captions of newspapers on sale everyday from the __20__.] Choose the most appropriate option for the gap labelled 15.",
+      "question": "Choose the most appropriate option for the gap labelled 15.",
       "options": {
         "A": "Producers",
         "B": "Sub-editors",
@@ -1866,7 +1866,7 @@
       "subtopic": "UTME Objective",
       "section": "Setting up a news paper involves a lot of preparations. The __11__ has to employ a lot of people. Other people working with him are cartographers, editors, typesetters, readers, who work in various ways to produce the text of the newspaper, __12__, who go out and collect story and items of news, and __13__, who specialize in one kind of topic. Another important person who works closely with the Editor-in-Chief is the __14__, who has to choose the most important stories__15__ go through stories sent to them and make necessary adjustments.\n\n\nThe Editor-in-Chief could determine for instance, whether a particular journalist should write articles daily or weekly in a particular column. Such a journalist is known as __16__. The editorials of the news paper will be coordinated by __17__. The publisher could decide to establish __18__ which would be on sale weekly, fortnightly, or monthly,__19__ the eyes catching, screaming headlines and captions of newspapers on sale everyday from the __20__.",
       "image_url": null,
-      "question": "[Setting up a news paper involves a lot of preparations. The __11__ has to employ a lot of people. Other people working with him are cartographers, editors, typesetters, readers, who work in various ways to produce the text of the newspaper, __12__, who go out and collect story and items of news, and __13__, who specialize in one kind of topic. Another important person who works closely with the Editor-in-Chief is the __14__, who has to choose the most important stories__15__ go through stories sent to them and make necessary adjustments.\n\n\nThe Editor-in-Chief could determine for instance, whether a particular journalist should write articles daily or weekly in a particular column. Such a journalist is known as __16__. The editorials of the news paper will be coordinated by __17__. The publisher could decide to establish __18__ which would be on sale weekly, fortnightly, or monthly,__19__ the eyes catching, screaming headlines and captions of newspapers on sale everyday from the __20__.] Choose the most appropriate option for the gap labelled 16.",
+      "question": "Choose the most appropriate option for the gap labelled 16.",
       "options": {
         "A": "an essayist",
         "B": "a freelancer",
@@ -1890,7 +1890,7 @@
       "subtopic": "UTME Objective",
       "section": "Setting up a news paper involves a lot of preparations. The __11__ has to employ a lot of people. Other people working with him are cartographers, editors, typesetters, readers, who work in various ways to produce the text of the newspaper, __12__, who go out and collect story and items of news, and __13__, who specialize in one kind of topic. Another important person who works closely with the Editor-in-Chief is the __14__, who has to choose the most important stories__15__ go through stories sent to them and make necessary adjustments.\n\n\nThe Editor-in-Chief could determine for instance, whether a particular journalist should write articles daily or weekly in a particular column. Such a journalist is known as __16__. The editorials of the news paper will be coordinated by __17__. The publisher could decide to establish __18__ which would be on sale weekly, fortnightly, or monthly,__19__ the eyes catching, screaming headlines and captions of newspapers on sale everyday from the __20__.",
       "image_url": null,
-      "question": "[Setting up a news paper involves a lot of preparations. The __11__ has to employ a lot of people. Other people working with him are cartographers, editors, typesetters, readers, who work in various ways to produce the text of the newspaper, __12__, who go out and collect story and items of news, and __13__, who specialize in one kind of topic. Another important person who works closely with the Editor-in-Chief is the __14__, who has to choose the most important stories__15__ go through stories sent to them and make necessary adjustments.\n\n\nThe Editor-in-Chief could determine for instance, whether a particular journalist should write articles daily or weekly in a particular column. Such a journalist is known as __16__. The editorials of the news paper will be coordinated by __17__. The publisher could decide to establish __18__ which would be on sale weekly, fortnightly, or monthly,__19__ the eyes catching, screaming headlines and captions of newspapers on sale everyday from the __20__.] Choose the most appropriate option for the gap labelled 17.",
+      "question": "Choose the most appropriate option for the gap labelled 17.",
       "options": {
         "A": "an agent",
         "B": "a guild of researchers",
@@ -1914,7 +1914,7 @@
       "subtopic": "UTME Objective",
       "section": "Setting up a news paper involves a lot of preparations. The __11__ has to employ a lot of people. Other people working with him are cartographers, editors, typesetters, readers, who work in various ways to produce the text of the newspaper, __12__, who go out and collect story and items of news, and __13__, who specialize in one kind of topic. Another important person who works closely with the Editor-in-Chief is the __14__, who has to choose the most important stories__15__ go through stories sent to them and make necessary adjustments.\n\n\nThe Editor-in-Chief could determine for instance, whether a particular journalist should write articles daily or weekly in a particular column. Such a journalist is known as __16__. The editorials of the news paper will be coordinated by __17__. The publisher could decide to establish __18__ which would be on sale weekly, fortnightly, or monthly,__19__ the eyes catching, screaming headlines and captions of newspapers on sale everyday from the __20__.",
       "image_url": null,
-      "question": "[Setting up a news paper involves a lot of preparations. The __11__ has to employ a lot of people. Other people working with him are cartographers, editors, typesetters, readers, who work in various ways to produce the text of the newspaper, __12__, who go out and collect story and items of news, and __13__, who specialize in one kind of topic. Another important person who works closely with the Editor-in-Chief is the __14__, who has to choose the most important stories__15__ go through stories sent to them and make necessary adjustments.\n\n\nThe Editor-in-Chief could determine for instance, whether a particular journalist should write articles daily or weekly in a particular column. Such a journalist is known as __16__. The editorials of the news paper will be coordinated by __17__. The publisher could decide to establish __18__ which would be on sale weekly, fortnightly, or monthly,__19__ the eyes catching, screaming headlines and captions of newspapers on sale everyday from the __20__.] Choose the most appropriate option for the gap labelled 18.",
+      "question": "Choose the most appropriate option for the gap labelled 18.",
       "options": {
         "A": "a gazetteer",
         "B": "an article",
@@ -1938,7 +1938,7 @@
       "subtopic": "UTME Objective",
       "section": "Setting up a news paper involves a lot of preparations. The __11__ has to employ a lot of people. Other people working with him are cartographers, editors, typesetters, readers, who work in various ways to produce the text of the newspaper, __12__, who go out and collect story and items of news, and __13__, who specialize in one kind of topic. Another important person who works closely with the Editor-in-Chief is the __14__, who has to choose the most important stories__15__ go through stories sent to them and make necessary adjustments.\n\n\nThe Editor-in-Chief could determine for instance, whether a particular journalist should write articles daily or weekly in a particular column. Such a journalist is known as __16__. The editorials of the news paper will be coordinated by __17__. The publisher could decide to establish __18__ which would be on sale weekly, fortnightly, or monthly,__19__ the eyes catching, screaming headlines and captions of newspapers on sale everyday from the __20__.",
       "image_url": null,
-      "question": "[Setting up a news paper involves a lot of preparations. The __11__ has to employ a lot of people. Other people working with him are cartographers, editors, typesetters, readers, who work in various ways to produce the text of the newspaper, __12__, who go out and collect story and items of news, and __13__, who specialize in one kind of topic. Another important person who works closely with the Editor-in-Chief is the __14__, who has to choose the most important stories__15__ go through stories sent to them and make necessary adjustments.\n\n\nThe Editor-in-Chief could determine for instance, whether a particular journalist should write articles daily or weekly in a particular column. Such a journalist is known as __16__. The editorials of the news paper will be coordinated by __17__. The publisher could decide to establish __18__ which would be on sale weekly, fortnightly, or monthly,__19__ the eyes catching, screaming headlines and captions of newspapers on sale everyday from the __20__.] Choose the most appropriate option for the gap labelled 19.",
+      "question": "Choose the most appropriate option for the gap labelled 19.",
       "options": {
         "A": "a contrast in",
         "B": "a contrast from",
@@ -1962,7 +1962,7 @@
       "subtopic": "UTME Objective",
       "section": "Setting up a news paper involves a lot of preparations. The __11__ has to employ a lot of people. Other people working with him are cartographers, editors, typesetters, readers, who work in various ways to produce the text of the newspaper, __12__, who go out and collect story and items of news, and __13__, who specialize in one kind of topic. Another important person who works closely with the Editor-in-Chief is the __14__, who has to choose the most important stories__15__ go through stories sent to them and make necessary adjustments.\n\n\nThe Editor-in-Chief could determine for instance, whether a particular journalist should write articles daily or weekly in a particular column. Such a journalist is known as __16__. The editorials of the news paper will be coordinated by __17__. The publisher could decide to establish __18__ which would be on sale weekly, fortnightly, or monthly,__19__ the eyes catching, screaming headlines and captions of newspapers on sale everyday from the __20__.",
       "image_url": null,
-      "question": "[Setting up a news paper involves a lot of preparations. The __11__ has to employ a lot of people. Other people working with him are cartographers, editors, typesetters, readers, who work in various ways to produce the text of the newspaper, __12__, who go out and collect story and items of news, and __13__, who specialize in one kind of topic. Another important person who works closely with the Editor-in-Chief is the __14__, who has to choose the most important stories__15__ go through stories sent to them and make necessary adjustments.\n\n\nThe Editor-in-Chief could determine for instance, whether a particular journalist should write articles daily or weekly in a particular column. Such a journalist is known as __16__. The editorials of the news paper will be coordinated by __17__. The publisher could decide to establish __18__ which would be on sale weekly, fortnightly, or monthly,__19__ the eyes catching, screaming headlines and captions of newspapers on sale everyday from the __20__.] Choose the most appropriate option for the gap labelled 20.",
+      "question": "Choose the most appropriate option for the gap labelled 20.",
       "options": {
         "A": "salesmen",
         "B": "readers",

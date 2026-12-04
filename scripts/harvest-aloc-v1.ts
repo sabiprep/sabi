@@ -348,16 +348,19 @@ async function harvestSingleYear(
 
     const correctOptionText = options[answer];
 
-    // Preserve section/passage context if provided by ALOC
-    const sectionPrefix =
+    const cleanSection =
       item.section && String(item.section).trim()
-        ? `[${String(item.section).trim()}] `
-        : '';
-    const passagePrefix =
+        ? String(item.section).trim()
+        : null;
+    const cleanPassage =
       item.passage && String(item.passage).trim()
-        ? `${String(item.passage).trim()}\n\n`
-        : '';
-    const fullQuestionText = `${passagePrefix}${sectionPrefix}${String(item.text || '').trim()}`;
+        ? String(item.passage).trim()
+        : null;
+    const combinedSection =
+      cleanPassage && cleanSection && cleanPassage !== cleanSection
+        ? `${cleanSection}\n\n${cleanPassage}`
+        : cleanPassage || cleanSection || null;
+    const fullQuestionText = String(item.text || '').trim();
 
     return {
       question_number: qNum,
@@ -369,7 +372,7 @@ async function harvestSingleYear(
       year,
       topic,
       subtopic,
-      section: item.section || null,
+      section: combinedSection,
       image_url: item.imageUrl || null,
       question: fullQuestionText,
       options,

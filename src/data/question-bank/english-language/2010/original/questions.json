@@ -18,7 +18,7 @@
       "subtopic": "Contextual Meaning",
       "section": "select the option that best explains the Information conveyed In the sentence.",
       "image_url": null,
-      "question": "[select the option that best explains the Information conveyed In the sentence.] Though Mr, Iro is our new chairman, he views other members with jaundiced eye,",
+      "question": "Though Mr, Iro is our new chairman, he views other members with jaundiced eye,",
       "options": {
         "A": "He takes a rather forceful position on dealing with his members.",
         "B": "He takes an unfavourable position concerning his members",
@@ -42,7 +42,7 @@
       "subtopic": "Contextual Meaning",
       "section": "select the option that best explains the Information conveyed In the sentence.",
       "image_url": null,
-      "question": "[select the option that best explains the Information conveyed In the sentence.] People are not interested in who rules",
+      "question": "People are not interested in who rules",
       "options": {
         "A": "People are not ruled by the leaders they want",
         "B": "People are not concerned about who rules them",
@@ -66,7 +66,7 @@
       "subtopic": "Idioms Phrasal Verbs",
       "section": "select the option that best explains the Information conveyed In the sentence.",
       "image_url": null,
-      "question": "[select the option that best explains the Information conveyed In the sentence.] It is always good to steer a middle course in whatever one does.",
+      "question": "It is always good to steer a middle course in whatever one does.",
       "options": {
         "A": "It is always good to get midway in anything one does.",
         "B": "It is always good to act with moderation.",
@@ -90,7 +90,7 @@
       "subtopic": "Idioms Phrasal Verbs",
       "section": "select the option that best explains the Information conveyed In the sentence.",
       "image_url": null,
-      "question": "[select the option that best explains the Information conveyed In the sentence.] The witness said he had no axe to grind with his brothers.",
+      "question": "The witness said he had no axe to grind with his brothers.",
       "options": {
         "A": "He had no hatred for the brothers",
         "B": "He had no axe and therefore stole the matchet",
@@ -114,7 +114,7 @@
       "subtopic": "Idioms Phrasal Verbs",
       "section": "select the option that best explains the Information conveyed In the sentence.",
       "image_url": null,
-      "question": "[select the option that best explains the Information conveyed In the sentence.] The footballers moved with their tails between their legs.",
+      "question": "The footballers moved with their tails between their legs.",
       "options": {
         "A": "They moved happily because they won the match",
         "B": "They were unhappy because they had been despised by their opponents.",
@@ -138,7 +138,7 @@
       "subtopic": "Contextual Meaning",
       "section": "select the option that best explains the Information conveyed In the sentence.",
       "image_url": null,
-      "question": "[select the option that best explains the Information conveyed In the sentence.] The headmaster managed to talk his way out of having to give a speech",
+      "question": "The headmaster managed to talk his way out of having to give a speech",
       "options": {
         "A": "He delivered a speech despite the difficulty",
         "B": "He managed to give a speech out of a difficult situation",
@@ -162,7 +162,7 @@
       "subtopic": "Idioms Phrasal Verbs",
       "section": "select the option that best explains the Information conveyed In the sentence.",
       "image_url": null,
-      "question": "[select the option that best explains the Information conveyed In the sentence.] As regards the matter, we have crossed the rubicon",
+      "question": "As regards the matter, we have crossed the rubicon",
       "options": {
         "A": "We are completely at a toss",
         "B": "We are irrevocably committed",
@@ -186,7 +186,7 @@
       "subtopic": "Contextual Meaning",
       "section": "select the option that best explains the Information conveyed In the sentence.",
       "image_url": null,
-      "question": "[select the option that best explains the Information conveyed In the sentence.] Uche is full of himself",
+      "question": "Uche is full of himself",
       "options": {
         "A": "He is concerted",
         "B": "He is complete",
@@ -210,7 +210,7 @@
       "subtopic": "Reading Comprehension",
       "section": "select the option that best explains the Information conveyed In the sentence.",
       "image_url": null,
-      "question": "[select the option that best explains the Information conveyed In the sentence.] As debutants in that tournament, the Super Eagles were up against their first opponents by three goals to nil",
+      "question": "As debutants in that tournament, the Super Eagles were up against their first opponents by three goals to nil",
       "options": {
         "A": "The Super Eagles were playing in the tournament for the first time, but they won their match by three goals to nothing",
         "B": "Though the Super Eagles were rated as the weakest side in the tournament they won their first match by three goals to nil",
@@ -234,7 +234,7 @@
       "subtopic": "Contextual Meaning",
       "section": "select the option that best explains the Information conveyed In the sentence.",
       "image_url": null,
-      "question": "[select the option that best explains the Information conveyed In the sentence.] The woman was mournful as her husband was found dead drunk",
+      "question": "The woman was mournful as her husband was found dead drunk",
       "options": {
         "A": "She was sad because her husband was absolutely drunk",
         "B": "She was apprehensive that her husband would drink again as soon as he recovered from the drunken stupor.",
@@ -258,7 +258,7 @@
       "subtopic": "Contextual Meaning",
       "section": "choose the option opposite In meaning to the word or phrase In Italics",
       "image_url": null,
-      "question": "[choose the option opposite In meaning to the word or phrase In Italics] I am optimistic about the Interview though It was a *mind- bending* exercise,",
+      "question": "I am optimistic about the Interview though It was a *mind- bending* exercise,",
       "options": {
         "A": "an enervating",
         "B": "a debilitating",
@@ -282,7 +282,7 @@
       "subtopic": "Contextual Meaning",
       "section": "choose the option opposite In meaning to the word or phrase In Italics",
       "image_url": null,
-      "question": "[choose the option opposite In meaning to the word or phrase In Italics] The trader was amused by the *cutthroat* rush for the goods",
+      "question": "The trader was amused by the *cutthroat* rush for the goods",
       "options": {
         "A": "worrisome",
         "B": "strange",
@@ -306,7 +306,7 @@
       "subtopic": "Contextual Meaning",
       "section": "choose the option opposite In meaning to the word or phrase In Italics",
       "image_url": null,
-      "question": "[choose the option opposite In meaning to the word or phrase In Italics] The teacher said that All's essay was full of many *redundant* details",
+      "question": "The teacher said that All's essay was full of many *redundant* details",
       "options": {
         "A": "unexplained",
         "B": "strange",
@@ -330,7 +330,7 @@
       "subtopic": "Contextual Meaning",
       "section": "choose the option opposite In meaning to the word or phrase In Italics",
       "image_url": null,
-      "question": "[choose the option opposite In meaning to the word or phrase In Italics] His father surmounted the *myriad* of obstacles on his way",
+      "question": "His father surmounted the *myriad* of obstacles on his way",
       "options": {
         "A": "most",
         "B": "few",
@@ -354,7 +354,7 @@
       "subtopic": "Contextual Meaning",
       "section": "choose the option opposite In meaning to the word or phrase In Italics",
       "image_url": null,
-      "question": "[choose the option opposite In meaning to the word or phrase In Italics] Her *ingenuous* smile drew our attention",
+      "question": "Her *ingenuous* smile drew our attention",
       "options": {
         "A": "witty",
         "B": "naive",
@@ -378,7 +378,7 @@
       "subtopic": "Synonyms Antonyms",
       "section": "choose the option opposite In meaning to the word or phrase In Italics",
       "image_url": null,
-      "question": "[choose the option opposite In meaning to the word or phrase In Italics] Ndeni gave a *flawless* speech at the party",
+      "question": "Ndeni gave a *flawless* speech at the party",
       "options": {
         "A": "a wonderful",
         "B": "a careless",
@@ -402,7 +402,7 @@
       "subtopic": "Contextual Meaning",
       "section": "choose the option opposite In meaning to the word or phrase In Italics",
       "image_url": null,
-      "question": "[choose the option opposite In meaning to the word or phrase In Italics] Beneath Ado's *guff* exterior, he's really very kind-hearted",
+      "question": "Beneath Ado's *guff* exterior, he's really very kind-hearted",
       "options": {
         "A": "nice",
         "B": "harsh",
@@ -426,7 +426,7 @@
       "subtopic": "Contextual Meaning",
       "section": "choose the option opposite In meaning to the word or phrase In Italics",
       "image_url": null,
-      "question": "[choose the option opposite In meaning to the word or phrase In Italics] The captain says sports is being *debased* by commercial sponsorship",
+      "question": "The captain says sports is being *debased* by commercial sponsorship",
       "options": {
         "A": "localized",
         "B": "perverted",
@@ -450,7 +450,7 @@
       "subtopic": "Contextual Meaning",
       "section": "choose the option opposite In meaning to the word or phrase In Italics",
       "image_url": null,
-      "question": "[choose the option opposite In meaning to the word or phrase In Italics] Governing a country is not always as *straightforward as* people sometimes imagine.",
+      "question": "Governing a country is not always as *straightforward as* people sometimes imagine.",
       "options": {
         "A": "complicated",
         "B": "troublesome",
@@ -474,7 +474,7 @@
       "subtopic": "Contextual Meaning",
       "section": "choose the option opposite In meaning to the word or phrase In Italics",
       "image_url": null,
-      "question": "[choose the option opposite In meaning to the word or phrase In Italics] The crowd was very *receptive * to the speaker's suggestion",
+      "question": "The crowd was very *receptive * to the speaker's suggestion",
       "options": {
         "A": "disobedient",
         "B": "repellent",
@@ -498,7 +498,7 @@
       "subtopic": "Synonyms Antonyms",
       "section": "choose the option opposite In meaning to the word or phrase In Italics",
       "image_url": null,
-      "question": "[choose the option opposite In meaning to the word or phrase In Italics] There was a general *acquiescence* on the new drug law",
+      "question": "There was a general *acquiescence* on the new drug law",
       "options": {
         "A": "resistance",
         "B": "discrepancy",
@@ -522,7 +522,7 @@
       "subtopic": "Contextual Meaning",
       "section": "choose the option opposite In meaning to the word or phrase In Italics",
       "image_url": null,
-      "question": "[choose the option opposite In meaning to the word or phrase In Italics] Aisha seems to feel *ambivalent* about her future",
+      "question": "Aisha seems to feel *ambivalent* about her future",
       "options": {
         "A": "decisive",
         "B": "anxious",
@@ -546,7 +546,7 @@
       "subtopic": "Contextual Meaning",
       "section": "choose the option opposite In meaning to the word or phrase In Italics",
       "image_url": null,
-      "question": "[choose the option opposite In meaning to the word or phrase In Italics] The report of the committee contained a *plethora* of details",
+      "question": "The report of the committee contained a *plethora* of details",
       "options": {
         "A": "shortage",
         "B": "simplicity",
@@ -570,7 +570,7 @@
       "subtopic": "Contextual Meaning",
       "section": "choose the option opposite In meaning to the word or phrase In Italics",
       "image_url": null,
-      "question": "[choose the option opposite In meaning to the word or phrase In Italics] The weather was still very *heavy and sultry *",
+      "question": "The weather was still very *heavy and sultry *",
       "options": {
         "A": "wintry and shadowy",
         "B": "cold and friendly",
@@ -594,7 +594,7 @@
       "subtopic": "Contextual Meaning",
       "section": "choose the option opposite In meaning to the word or phrase In Italics",
       "image_url": null,
-      "question": "[choose the option opposite In meaning to the word or phrase In Italics] Ada gave her husband a look that made words *superfluous*",
+      "question": "Ada gave her husband a look that made words *superfluous*",
       "options": {
         "A": "redundant",
         "B": "spurious",
@@ -618,7 +618,7 @@
       "subtopic": "Contextual Meaning",
       "section": "choose the option nearest in meaning to the word or phrase in Italics.",
       "image_url": null,
-      "question": "[choose the option nearest in meaning to the word or phrase in Italics.] A political *impasse* does not offer the best opportunity for merrymaking",
+      "question": "A political *impasse* does not offer the best opportunity for merrymaking",
       "options": {
         "A": "manifesto",
         "B": "party",
@@ -642,7 +642,7 @@
       "subtopic": "Contextual Meaning",
       "section": "choose the option nearest in meaning to the word or phrase in Italics.",
       "image_url": null,
-      "question": "[choose the option nearest in meaning to the word or phrase in Italics.] We were all *enthusiastic* as we awaited the result of the election",
+      "question": "We were all *enthusiastic* as we awaited the result of the election",
       "options": {
         "A": "bemused",
         "B": "agitated",
@@ -666,7 +666,7 @@
       "subtopic": "Contextual Meaning",
       "section": "choose the option nearest in meaning to the word or phrase in Italics.",
       "image_url": null,
-      "question": "[choose the option nearest in meaning to the word or phrase in Italics.] The uniform makes the guards look *absurd*",
+      "question": "The uniform makes the guards look *absurd*",
       "options": {
         "A": "dirty",
         "B": "smart",
@@ -690,7 +690,7 @@
       "subtopic": "Contextual Meaning",
       "section": "choose the option nearest in meaning to the word or phrase in Italics.",
       "image_url": null,
-      "question": "[choose the option nearest in meaning to the word or phrase in Italics.] The law is often *tardy* in reacting to changing attitude",
+      "question": "The law is often *tardy* in reacting to changing attitude",
       "options": {
         "A": "quick",
         "B": "low",
@@ -714,7 +714,7 @@
       "subtopic": "Contextual Meaning",
       "section": "choose the option nearest in meaning to the word or phrase in Italics.",
       "image_url": null,
-      "question": "[choose the option nearest in meaning to the word or phrase in Italics.] Isa and llu *ate sumptuous* meals on their brother's wedding day",
+      "question": "Isa and llu *ate sumptuous* meals on their brother's wedding day",
       "options": {
         "A": "expensive",
         "B": "foreign",
@@ -738,7 +738,7 @@
       "subtopic": "Contextual Meaning",
       "section": "choose the option nearest in meaning to the word or phrase in Italics.",
       "image_url": null,
-      "question": "[choose the option nearest in meaning to the word or phrase in Italics.] Kaltume *crouched* over the papers on her desk",
+      "question": "Kaltume *crouched* over the papers on her desk",
       "options": {
         "A": "wrote on",
         "B": "stood on",
@@ -762,7 +762,7 @@
       "subtopic": "Contextual Meaning",
       "section": "choose the option nearest in meaning to the word or phrase in Italics.",
       "image_url": null,
-      "question": "[choose the option nearest in meaning to the word or phrase in Italics.] The * panacea* for a country's economic mess lies in systematic planning and hard work",
+      "question": "The * panacea* for a country's economic mess lies in systematic planning and hard work",
       "options": {
         "A": "cure",
         "B": "hope",
@@ -786,7 +786,7 @@
       "subtopic": "Contextual Meaning",
       "section": "choose the option nearest in meaning to the word or phrase in Italics.",
       "image_url": null,
-      "question": "[choose the option nearest in meaning to the word or phrase in Italics.] Thousands of workers have been victims of *retrenchment* since the military came back to power.",
+      "question": "Thousands of workers have been victims of *retrenchment* since the military came back to power.",
       "options": {
         "A": "unemployment",
         "B": "trench mentality",
@@ -810,7 +810,7 @@
       "subtopic": "Contextual Meaning",
       "section": "choose the option nearest in meaning to the word or phrase in Italics.",
       "image_url": null,
-      "question": "[choose the option nearest in meaning to the word or phrase in Italics.] The principal gave his speech *off hand* at the sports meeting",
+      "question": "The principal gave his speech *off hand* at the sports meeting",
       "options": {
         "A": "calmly",
         "B": "Beautifully",
@@ -834,7 +834,7 @@
       "subtopic": "Contextual Meaning",
       "section": "choose the option nearest in meaning to the word or phrase in Italics.",
       "image_url": null,
-      "question": "[choose the option nearest in meaning to the word or phrase in Italics.] Jankoli was dressed in an old *assortment* of clothes",
+      "question": "Jankoli was dressed in an old *assortment* of clothes",
       "options": {
         "A": "avalanche",
         "B": "homogeneity",
@@ -858,7 +858,7 @@
       "subtopic": "Contextual Meaning",
       "section": "choose the option nearest in meaning to the word or phrase in Italics.",
       "image_url": null,
-      "question": "[choose the option nearest in meaning to the word or phrase in Italics.] The girl's father was *astounded* to see her appear from the shrine",
+      "question": "The girl's father was *astounded* to see her appear from the shrine",
       "options": {
         "A": "collected",
         "B": "overwhelmed",
@@ -882,7 +882,7 @@
       "subtopic": "Contextual Meaning",
       "section": "choose the option nearest in meaning to the word or phrase in Italics.",
       "image_url": null,
-      "question": "[choose the option nearest in meaning to the word or phrase in Italics.] The director's remark was extremely *apposite* to the issue being discussed",
+      "question": "The director's remark was extremely *apposite* to the issue being discussed",
       "options": {
         "A": "appropriate",
         "B": "inconsequential",
@@ -906,7 +906,7 @@
       "subtopic": "Contextual Meaning",
       "section": "choose the option nearest in meaning to the word or phrase in Italics.",
       "image_url": null,
-      "question": "[choose the option nearest in meaning to the word or phrase in Italics.] Her reputation is without a *blemish *",
+      "question": "Her reputation is without a *blemish *",
       "options": {
         "A": "struggle",
         "B": "problem",
@@ -930,7 +930,7 @@
       "subtopic": "Contextual Meaning",
       "section": "choose the option nearest in meaning to the word or phrase in Italics.",
       "image_url": null,
-      "question": "[choose the option nearest in meaning to the word or phrase in Italics.] Ugo is *eligible* for the post of secretary",
+      "question": "Ugo is *eligible* for the post of secretary",
       "options": {
         "A": "nominated",
         "B": "invited",
@@ -954,7 +954,7 @@
       "subtopic": "Contextual Meaning",
       "section": "choose the option nearest in meaning to the word or phrase in Italics.",
       "image_url": null,
-      "question": "[choose the option nearest in meaning to the word or phrase in Italics.] This is an *abridged* version of No Longer at Ease",
+      "question": "This is an *abridged* version of No Longer at Ease",
       "options": {
         "A": "an outdated",
         "B": "an enlarged",
@@ -978,7 +978,7 @@
       "subtopic": "Agreement",
       "section": "choose the option that best completes the gap(s)",
       "image_url": null,
-      "question": "[choose the option that best completes the gap(s)] Lemoti ………..",
+      "question": "Lemoti ………..",
       "options": {
         "A": "is gifted only not",
         "B": "is only not gifted",
@@ -1002,7 +1002,7 @@
       "subtopic": "Contextual Meaning",
       "section": "choose the option that best completes the gap(s)",
       "image_url": null,
-      "question": "[choose the option that best completes the gap(s)] He can recall the important dates in the nation's history; it is interesting to listen as he rattles…….",
+      "question": "He can recall the important dates in the nation's history; it is interesting to listen as he rattles…….",
       "options": {
         "A": "off",
         "B": "over",
@@ -1026,7 +1026,7 @@
       "subtopic": "Sentence Structure",
       "section": "choose the option that best completes the gap(s)",
       "image_url": null,
-      "question": "[choose the option that best completes the gap(s)] The boy told his mother",
+      "question": "The boy told his mother",
       "options": {
         "A": "that was the girl he told her about",
         "B": "that was the girl I told you about her",
@@ -1050,7 +1050,7 @@
       "subtopic": "Question Tags",
       "section": "choose the option that best completes the gap(s)",
       "image_url": null,
-      "question": "[choose the option that best completes the gap(s)] Last Monday his father asked me, .......",
+      "question": "Last Monday his father asked me, .......",
       "options": {
         "A": "if' had come some days before",
         "B": "if I had come the day before",
@@ -1074,7 +1074,7 @@
       "subtopic": "Contextual Meaning",
       "section": "choose the option that best completes the gap(s)",
       "image_url": null,
-      "question": "[choose the option that best completes the gap(s)] His wife was badly injured in the fracas, but I think she will pull",
+      "question": "His wife was badly injured in the fracas, but I think she will pull",
       "options": {
         "A": "up",
         "B": "over",
@@ -1098,7 +1098,7 @@
       "subtopic": "Agreement",
       "section": "choose the option that best completes the gap(s)",
       "image_url": null,
-      "question": "[choose the option that best completes the gap(s)] A wide range of options",
+      "question": "A wide range of options",
       "options": {
         "A": "is",
         "B": "were",
@@ -1122,7 +1122,7 @@
       "subtopic": "Agreement",
       "section": "choose the option that best completes the gap(s)",
       "image_url": null,
-      "question": "[choose the option that best completes the gap(s)] One of the women who .... in the premises.... been ordered to quit",
+      "question": "One of the women who .... in the premises.... been ordered to quit",
       "options": {
         "A": "sells/have",
         "B": "sell/has",
@@ -1146,7 +1146,7 @@
       "subtopic": "Sentence Structure",
       "section": "choose the option that best completes the gap(s)",
       "image_url": null,
-      "question": "[choose the option that best completes the gap(s)] The new trade agreement should facilitate….....",
+      "question": "The new trade agreement should facilitate….....",
       "options": {
         "A": "more economic rapid growth",
         "B": "economic more rapid growth",
@@ -1170,7 +1170,7 @@
       "subtopic": "Agreement",
       "section": "choose the option that best completes the gap(s)",
       "image_url": null,
-      "question": "[choose the option that best completes the gap(s)] The principal said that he was pleased......... my effort.",
+      "question": "The principal said that he was pleased......... my effort.",
       "options": {
         "A": "on",
         "B": "of",
@@ -1194,7 +1194,7 @@
       "subtopic": "Contextual Meaning",
       "section": "choose the option that best completes the gap(s)",
       "image_url": null,
-      "question": "[choose the option that best completes the gap(s)] Paper is made…….. wood pulp",
+      "question": "Paper is made…….. wood pulp",
       "options": {
         "A": "on",
         "B": "of",
@@ -1218,7 +1218,7 @@
       "subtopic": "Tenses Aspect",
       "section": "choose the option that best completes the gap(s)",
       "image_url": null,
-      "question": "[choose the option that best completes the gap(s)] Long after everyone…... the hall, Obi still sat inside.",
+      "question": "Long after everyone…... the hall, Obi still sat inside.",
       "options": {
         "A": "left",
         "B": "is leaving",
@@ -1242,7 +1242,7 @@
       "subtopic": "Number",
       "section": "choose the option that best completes the gap(s)",
       "image_url": null,
-      "question": "[choose the option that best completes the gap(s)] They are the.... dresses",
+      "question": "They are the.... dresses",
       "options": {
         "A": "babys'",
         "B": "baby",
@@ -1266,7 +1266,7 @@
       "subtopic": "Prepositions",
       "section": "choose the option that best completes the gap(s)",
       "image_url": null,
-      "question": "[choose the option that best completes the gap(s)] The politician was sent …….. exile",
+      "question": "The politician was sent …….. exile",
       "options": {
         "A": "onto",
         "B": "into",
@@ -1290,7 +1290,7 @@
       "subtopic": "Contextual Meaning",
       "section": "choose the option that best completes the gap(s)",
       "image_url": null,
-      "question": "[choose the option that best completes the gap(s)] When we looked up, we …….... the plane some miles away.",
+      "question": "When we looked up, we …….... the plane some miles away.",
       "options": {
         "A": "site",
         "B": "cited",
@@ -1314,7 +1314,7 @@
       "subtopic": "Parts Of Speech",
       "section": "choose the option that best completes the gap(s)",
       "image_url": null,
-      "question": "[choose the option that best completes the gap(s)] Vital... is still spread ……..... word of mouth in most villages in Africa.",
+      "question": "Vital... is still spread ……..... word of mouth in most villages in Africa.",
       "options": {
         "A": "information/from",
         "B": "information/with",
@@ -1338,7 +1338,7 @@
       "subtopic": "Contextual Meaning",
       "section": "choose the option that best completes the gap(s)",
       "image_url": null,
-      "question": "[choose the option that best completes the gap(s)] Western education is one of the ... of colonial rule",
+      "question": "Western education is one of the ... of colonial rule",
       "options": {
         "A": "legacies",
         "B": "evidence",
@@ -1362,7 +1362,7 @@
       "subtopic": "Contextual Meaning",
       "section": "choose the option that best completes the gap(s)",
       "image_url": null,
-      "question": "[choose the option that best completes the gap(s)] The Federal Government has .... child trafficking",
+      "question": "The Federal Government has .... child trafficking",
       "options": {
         "A": "postulated",
         "B": "projected",
@@ -1386,7 +1386,7 @@
       "subtopic": "Contextual Meaning",
       "section": "choose the option that best completes the gap(s)",
       "image_url": null,
-      "question": "[choose the option that best completes the gap(s)] The man was happy that his son confessed his guilt and so the others were ....",
+      "question": "The man was happy that his son confessed his guilt and so the others were ....",
       "options": {
         "A": "implicated",
         "B": "accused",
@@ -1410,7 +1410,7 @@
       "subtopic": "Parts Of Speech",
       "section": "choose the option that best completes the gap(s)",
       "image_url": null,
-      "question": "[choose the option that best completes the gap(s)] Based on the facts before me, I have no alternative...........to hold you responsible",
+      "question": "Based on the facts before me, I have no alternative...........to hold you responsible",
       "options": {
         "A": "only",
         "B": "as",
@@ -1434,7 +1434,7 @@
       "subtopic": "Contextual Meaning",
       "section": "choose the option that best completes the gap(s)",
       "image_url": null,
-      "question": "[choose the option that best completes the gap(s)] Many people would always find reasons to ... the law",
+      "question": "Many people would always find reasons to ... the law",
       "options": {
         "A": "arrogate",
         "B": "debase",
@@ -1458,7 +1458,7 @@
       "subtopic": "Contextual Meaning",
       "section": "choose the option that has the same vowel sound as the one represented by the letters underlined.",
       "image_url": null,
-      "question": "[choose the option that has the same vowel sound as the one represented by the letters underlined.] c *oup*",
+      "question": "c *oup*",
       "options": {
         "A": "whup",
         "B": "shoot",
@@ -1482,7 +1482,7 @@
       "subtopic": "Contextual Meaning",
       "section": "choose the option that has the same vowel sound as the one represented by the letters underlined.",
       "image_url": null,
-      "question": "[choose the option that has the same vowel sound as the one represented by the letters underlined.] ind *i* ct",
+      "question": "ind *i* ct",
       "options": {
         "A": "bright",
         "B": "fish",
@@ -1506,7 +1506,7 @@
       "subtopic": "Contextual Meaning",
       "section": "choose the option that has the same vowel sound as the one represented by the letters underlined.",
       "image_url": null,
-      "question": "[choose the option that has the same vowel sound as the one represented by the letters underlined.] r *oa* red",
+      "question": "r *oa* red",
       "options": {
         "A": "towered",
         "B": "coast",
@@ -1530,7 +1530,7 @@
       "subtopic": "Vowel Sounds",
       "section": "choose the option that has the same consonant sound as the one represented by the letter(s) underlined",
       "image_url": null,
-      "question": "[choose the option that has the same consonant sound as the one represented by the letter(s) underlined] shea *th *",
+      "question": "shea *th *",
       "options": {
         "A": "bathe",
         "B": "length",
@@ -1554,7 +1554,7 @@
       "subtopic": "Vowel Sounds",
       "section": "choose the option that has the same consonant sound as the one represented by the letter(s) underlined",
       "image_url": null,
-      "question": "[choose the option that has the same consonant sound as the one represented by the letter(s) underlined] *h* igh",
+      "question": "*h* igh",
       "options": {
         "A": "what",
         "B": "honest",
@@ -1578,7 +1578,7 @@
       "subtopic": "Contextual Meaning",
       "section": "choose the option that has the same consonant sound as the one represented by the letter(s) underlined",
       "image_url": null,
-      "question": "[choose the option that has the same consonant sound as the one represented by the letter(s) underlined] o *f * course",
+      "question": "o *f * course",
       "options": {
         "A": "plough",
         "B": "dough",
@@ -1602,7 +1602,7 @@
       "subtopic": "Agreement",
       "section": "choose the option that rhymes with the given word.",
       "image_url": null,
-      "question": "[choose the option that rhymes with the given word.] boys",
+      "question": "boys",
       "options": {
         "A": "stays",
         "B": "moist",
@@ -1626,7 +1626,7 @@
       "subtopic": "Contextual Meaning",
       "section": "choose the option that rhymes with the given word.",
       "image_url": null,
-      "question": "[choose the option that rhymes with the given word.] shine",
+      "question": "shine",
       "options": {
         "A": "clean",
         "B": "fine",
@@ -1650,7 +1650,7 @@
       "subtopic": "Contextual Meaning",
       "section": "choose the option that rhymes with the given word.",
       "image_url": null,
-      "question": "[choose the option that rhymes with the given word.] seer",
+      "question": "seer",
       "options": {
         "A": "snare",
         "B": "spare",
@@ -1674,7 +1674,7 @@
       "subtopic": "Stress Intonation",
       "section": "choose the most appropriate stress pattern from the options. The stressed syllable are written in capital letter(s)",
       "image_url": null,
-      "question": "[choose the most appropriate stress pattern from the options. The stressed syllable are written in capital letter(s)] political",
+      "question": "political",
       "options": {
         "A": "politiCAL",
         "B": "POlitical",
@@ -1698,7 +1698,7 @@
       "subtopic": "Stress Intonation",
       "section": "choose the most appropriate stress pattern from the options. The stressed syllable are written in capital letter(s)",
       "image_url": null,
-      "question": "[choose the most appropriate stress pattern from the options. The stressed syllable are written in capital letter(s)] satisfactory",
+      "question": "satisfactory",
       "options": {
         "A": "satisfacTORY",
         "B": "saTISfactory",
@@ -1722,7 +1722,7 @@
       "subtopic": "Vowel Sounds",
       "section": "choose the most appropriate stress pattern from the options. The stressed syllable are written in capital letter(s)",
       "image_url": null,
-      "question": "[choose the most appropriate stress pattern from the options. The stressed syllable are written in capital letter(s)] captivity",
+      "question": "captivity",
       "options": {
         "A": "captiviTY",
         "B": "captiVIty",
@@ -1746,7 +1746,7 @@
       "subtopic": "Question Tags",
       "section": "the word in capital letters has the *emphatic stress* . Choose the option to which the given sentence relates",
       "image_url": null,
-      "question": "[the word in capital letters has the *emphatic stress* . Choose the option to which the given sentence relates] EMEKA finished his home work yesterday",
+      "question": "EMEKA finished his home work yesterday",
       "options": {
         "A": "Was Emeka helped to do his home work?",
         "B": "Did Emeka do his home work yesterday?",
@@ -1770,7 +1770,7 @@
       "subtopic": "Stress Intonation",
       "section": "the word in capital letters has the *emphatic stress* . Choose the option to which the given sentence relates",
       "image_url": null,
-      "question": "[the word in capital letters has the *emphatic stress* . Choose the option to which the given sentence relates] Taiwo SAILED to London",
+      "question": "Taiwo SAILED to London",
       "options": {
         "A": "Did Taiwo fly to London?",
         "B": "Did Taiwo sail to Brazil",
@@ -1794,7 +1794,7 @@
       "subtopic": "Vowel Sounds",
       "section": "the word in capital letters has the *emphatic stress.* Choose the option to which the given sentence relates",
       "image_url": null,
-      "question": "[the word in capital letters has the *emphatic stress.* Choose the option to which the given sentence relates] My bag is made of LEATHER",
+      "question": "My bag is made of LEATHER",
       "options": {
         "A": "Whose bag is made of leather?",
         "B": "Is my bag made of polythene?",
