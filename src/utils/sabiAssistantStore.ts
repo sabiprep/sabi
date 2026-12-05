@@ -1,8 +1,75 @@
+import { CURATED_STARTER_QUESTIONS, getShortSubjectLabel } from '../data/curatedStarterQuestions';
+import { getClientSeedQuestions } from '../data/clientQuestionBank';
+import { buildPostLoginAdaptiveQueue } from './dailyFailurePlan';
+import { normalizeAlocMathAndMarkup } from './mathNormalization';
 import { getSubjectRatingsSnapshot } from './progressInsightsEngine';
-import { getEconomySnapshot, spendUserDiamonds } from './userProgressStore';
+import { isQuestionMissingRequiredMedia } from './questionFingerprinting';
+import { topicsMatch } from './topicAliasMapper';
+import { getEconomySnapshot, getTodayIsoDate, spendUserDiamonds } from './userProgressStore';
+import { getWonderlandDashboardState } from './wonderlandStudentState';
 
 export type AssistantLanguage = 'english' | 'pidgin';
 export type AssistantExplanationDepth = 'detailed' | 'short';
+export type ExamUrgencyPhase =
+  | 'final_sprint'
+  | 'intensive_acceleration'
+  | 'structured_mastery'
+  | 'foundation_building';
+
+export interface LearnerFailureTopicTelemetry {
+  subjectCanonical: string;
+  subjectLabel: string;
+  topicLabel: string;
+  missedCount: number;
+  accuracyPercent: number | null;
+  evidence: string;
+}
+
+export interface LearnerSubjectTelemetry {
+  subjectCanonical: string;
+  displayLabel: string;
+  shortCode: string;
+  status: string;
+  accuracyPercent: number | null;
+  attempts: number;
+  correct: number;
+  weakTopics: string[];
+}
+
+export interface LearnerCoachTelemetry {
+  firstName: string;
+  todayIso: string;
+  officialJambDateIso: string;
+  daysToJamb: number;
+  examUrgencyPhase: ExamUrgencyPhase;
+  examUrgencyLabel: string;
+  overallAccuracyPercent: number;
+  totalQuestionsSolved: number;
+  graduatedTopicsCount: number;
+  totalSyllabusTopicsCount: number;
+  activeMistakesCount: number;
+  topFailureTopics: LearnerFailureTopicTelemetry[];
+  dueSpacedReviewTopics: Array<{
+    subjectCanonical: string;
+    subjectLabel: string;
+    topicLabel: string;
+    intervalDays: number;
+  }>;
+  practicedToday: boolean;
+  streakDays: number;
+  longestStreak: number;
+  dailyStudyMinutes: number;
+  dailyXpDone: number;
+  dailyXpTarget: number;
+  activeDaysThisWeek: number;
+  consistentWeeks: number;
+  subjectSnapshots: LearnerSubjectTelemetry[];
+  prioritySubjectCanonical: string;
+  prioritySubjectLabel: string;
+  priorityTopicLabel: string;
+  priorityQueueStage: 'failure_recovery' | 'spaced_review' | 'syllabus_advance';
+  priorityReason: string;
+}
 
 export interface AssistantPreparedQuestionItem {
   id: string;
@@ -37,6 +104,8 @@ export interface AssistantChatMessage {
   createdAt: string;
   creditSource?: 'assistance' | 'subscription' | 'free_open_ai';
   preparedDirectory?: AssistantPreparedPracticeDirectory;
+  isAutomatedCoachBriefing?: boolean;
+  coachBriefingDate?: string;
 }
 
 export interface AssistantChatSession {
@@ -48,6 +117,11 @@ export interface AssistantChatSession {
   updatedAt: string;
   messages: AssistantChatMessage[];
   topicMemory?: string;
+  isAutomatedCoach?: boolean;
+  isSaved?: boolean;
+  lastCoachBriefingDate?: string;
+  awaitingUserReply?: boolean;
+  coachDayIndex?: number;
 }
 
 export interface AssistantSettings {
@@ -88,6 +162,8 @@ export const AI_CREDIT_COST_PER_REPLY = 1;
 export const SABI_FREE_OPEN_AI_MODE = true;
 export const MAX_STORED_ASSISTANT_MESSAGES = 40;
 export const MAX_STORED_ASSISTANT_SESSIONS = 25;
+export const AUTOMATED_COACH_SESSION_ID = 'sabi-automated-daily-coach';
+export const AUTOMATED_COACH_SESSION_TITLE = 'SABI AI Daily Coach';
 
 const LEGACY_MESSAGES_KEY = 'sabi_assistant_chat_v1';
 const SESSIONS_STORAGE_KEY = 'sabi_assistant_sessions_v2';
@@ -230,8 +306,23 @@ export function deriveChatTitleFromPrompt(prompt: string, fallback = 'New SABI C
   return cleaned.length > 46 ? `${cleaned.slice(0, 45).trimEnd()}…` : cleaned;
 }
 
+function sortAssistantSessions(sessions: AssistantChatSession[]): AssistantChatSession[] {
+  return [...sessions].sort((a, b) => {
+    const aCoach = Boolean(a.isAutomatedCoach || a.id === AUTOMATED_COACH_SESSION_ID);
+    const bCoach = Boolean(b.isAutomatedCoach || b.id === AUTOMATED_COACH_SESSION_ID);
+    if (aCoach !== bCoach) return aCoach ? -1 : 1;
+
+    const aSaved = Boolean(a.isSaved);
+    const bSaved = Boolean(b.isSaved);
+    if (aSaved !== bSaved) return aSaved ? -1 : 1;
+
+    return new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime();
+  });
+}
+
 function writeSessions(sessions: AssistantChatSession[]): AssistantChatSession[] {
-  const trimmed = sessions
+  const sorted = sortAssistantSessions(sessions);
+  const trimmed = sorted
     .slice(0, MAX_STORED_ASSISTANT_SESSIONS)
     .map((s) => ({
       ...s,
@@ -247,8 +338,352 @@ function writeSessions(sessions: AssistantChatSession[]): AssistantChatSession[]
   return trimmed;
 }
 
+function computeOfficialJambDateAndDays(nowDate = new Date()): {
+  officialJambDateIso: string;
+  daysToJamb: number;
+  examUrgencyPhase: ExamUrgencyPhase;
+  examUrgencyLabel: string;
+} {
+  const year = nowDate.getFullYear();
+  let target = new Date(Date.UTC(year, 3, 20)); // Official April 20 UTME window
+  if (target.getTime() <= nowDate.getTime()) {
+    target = new Date(Date.UTC(year + 1, 3, 20));
+  }
+  const y = target.getUTCFullYear();
+  const m = String(target.getUTCMonth() + 1).padStart(2, '0');
+  const d = String(target.getUTCDate()).padStart(2, '0');
+  const officialJambDateIso = `${y}-${m}-${d}`;
+  const daysToJamb = Math.max(
+    1,
+    Math.ceil((target.getTime() - nowDate.getTime()) / (1000 * 60 * 60 * 24))
+  );
+
+  let examUrgencyPhase: ExamUrgencyPhase = 'foundation_building';
+  let examUrgencyLabel = 'Foundation & Syllabus Coverage Phase';
+  if (daysToJamb <= 30) {
+    examUrgencyPhase = 'final_sprint';
+    examUrgencyLabel = 'Final 30-Day JAMB CBT Sprint';
+  } else if (daysToJamb <= 90) {
+    examUrgencyPhase = 'intensive_acceleration';
+    examUrgencyLabel = 'Intensive Mistake-Recovery & Speed Phase';
+  } else if (daysToJamb <= 180) {
+    examUrgencyPhase = 'structured_mastery';
+    examUrgencyLabel = 'Structured Topic Mastery Phase';
+  }
+
+  return {
+    officialJambDateIso,
+    daysToJamb,
+    examUrgencyPhase,
+    examUrgencyLabel,
+  };
+}
+
 /**
- * Loads all multi-session SABI Assistant chats, sorted most-recent first.
+ * Phase 12: Builds a complete, real-time snapshot of the student's performance,
+ * failures/mistakes, daily study activities, and official JAMB date countdown.
+ */
+export function buildLearnerCoachTelemetry(nowDate = new Date()): LearnerCoachTelemetry {
+  const dashboard = getWonderlandDashboardState();
+  const chosenSubjects = dashboard.subjects.map((s) => s.canonicalName);
+  const adaptiveQueue = buildPostLoginAdaptiveQueue(chosenSubjects, nowDate.toISOString());
+  const ratings = getSubjectRatingsSnapshot();
+  const todayIso = getTodayIsoDate();
+  const jambCountdown = computeOfficialJambDateAndDays(nowDate);
+
+  const subjectSnapshots: LearnerSubjectTelemetry[] = dashboard.subjects.map((subj) => {
+    const ratingMatch = ratings.subjects.find(
+      (r) => r.subject.canonicalName.toLowerCase() === subj.canonicalName.toLowerCase()
+    );
+    return {
+      subjectCanonical: subj.canonicalName,
+      displayLabel: subj.displayLabel,
+      shortCode: subj.shortCode,
+      status: subj.masteryStage,
+      accuracyPercent: subj.hasRealData ? subj.percent : null,
+      attempts: subj.attempts,
+      correct: subj.correct,
+      weakTopics: ratingMatch ? ratingMatch.weakTopics.slice(0, 3).map((w) => w.topicLabel) : [],
+    };
+  });
+
+  const topFailureTopics: LearnerFailureTopicTelemetry[] = adaptiveQueue.failureTopics
+    .slice(0, 4)
+    .map((f) => ({
+      subjectCanonical: f.subjectCanonical,
+      subjectLabel: f.subjectLabel,
+      topicLabel: f.topicLabel,
+      missedCount: f.missedCount ?? 1,
+      accuracyPercent: typeof f.accuracyPercent === 'number' ? f.accuracyPercent : null,
+      evidence: f.evidence,
+    }));
+
+  const dueSpacedReviewTopics = adaptiveQueue.dueGraduatedReviews.slice(0, 3).map((r) => ({
+    subjectCanonical: r.subjectCanonical,
+    subjectLabel: r.subjectLabel,
+    topicLabel: r.topicLabel,
+    intervalDays: r.intervalDays ?? 1,
+  }));
+
+  const prioritySubjectCanonical =
+    topFailureTopics[0]?.subjectCanonical ||
+    dueSpacedReviewTopics[0]?.subjectCanonical ||
+    dashboard.recommendedSubjectCanonical ||
+    chosenSubjects[0] ||
+    'Chemistry';
+  const prioritySubjectLabel = getShortSubjectLabel(prioritySubjectCanonical);
+  const priorityTopicLabel =
+    topFailureTopics[0]?.topicLabel ||
+    dueSpacedReviewTopics[0]?.topicLabel ||
+    dashboard.recommendedTopic ||
+    'Periodic table trends';
+  const priorityQueueStage =
+    topFailureTopics.length > 0
+      ? 'failure_recovery'
+      : dueSpacedReviewTopics.length > 0
+      ? 'spaced_review'
+      : 'syllabus_advance';
+
+  const priorityReason =
+    topFailureTopics.length > 0
+      ? topFailureTopics[0].evidence
+      : dueSpacedReviewTopics.length > 0
+      ? `${prioritySubjectLabel} · Spaced review due (${dueSpacedReviewTopics[0].intervalDays}d retention check)`
+      : dashboard.recommendedEvidence ||
+        `${prioritySubjectLabel} · Next high-yield JAMB syllabus topic`;
+
+  return {
+    firstName: dashboard.firstName,
+    todayIso,
+    officialJambDateIso: jambCountdown.officialJambDateIso,
+    daysToJamb: jambCountdown.daysToJamb,
+    examUrgencyPhase: jambCountdown.examUrgencyPhase,
+    examUrgencyLabel: jambCountdown.examUrgencyLabel,
+    overallAccuracyPercent: dashboard.overallAccuracyPercent,
+    totalQuestionsSolved: dashboard.totalQuestionsSolved,
+    graduatedTopicsCount: adaptiveQueue.graduatedCount,
+    totalSyllabusTopicsCount: adaptiveQueue.totalSyllabusCount,
+    activeMistakesCount: adaptiveQueue.activeMistakesCount,
+    topFailureTopics,
+    dueSpacedReviewTopics,
+    practicedToday: dashboard.practicedToday,
+    streakDays: dashboard.streakDays,
+    longestStreak: dashboard.longestStreak,
+    dailyStudyMinutes: dashboard.dailyStudyMinutes,
+    dailyXpDone: dashboard.dailyGoalDone,
+    dailyXpTarget: dashboard.dailyGoalTarget,
+    activeDaysThisWeek: dashboard.activeDaysThisWeek,
+    consistentWeeks: dashboard.consistentWeeks,
+    subjectSnapshots,
+    prioritySubjectCanonical,
+    prioritySubjectLabel,
+    priorityTopicLabel,
+    priorityQueueStage,
+    priorityReason,
+  };
+}
+
+/**
+ * Phase 12: Synchronously builds a verified Smart Practice Directory deck for the
+ * Automated Daily Coach check-in so the student can test Question 1 inline or open
+ * the full 15-question Smart Practice directory immediately with 1 tap.
+ */
+export function buildAutomatedCoachPreparedDirectory(
+  subjectCanonical: string,
+  topicLabel: string,
+  targetCount: 15 | 20 | 30 = 15
+): AssistantPreparedPracticeDirectory {
+  const effectiveSubject =
+    subjectCanonical && subjectCanonical !== 'All Subjects' ? subjectCanonical : 'Chemistry';
+  const shortLabel = getShortSubjectLabel(effectiveSubject);
+  const targetLower = effectiveSubject.trim().toLowerCase();
+  const isEnglishTarget =
+    targetLower === 'english language' || targetLower === 'use of english';
+  const matchesSubject = (candSubj: string) => {
+    const s = String(candSubj || '').trim().toLowerCase();
+    return isEnglishTarget
+      ? s === 'english language' || s === 'use of english'
+      : s === targetLower;
+  };
+
+  const curated = CURATED_STARTER_QUESTIONS.filter((q) => matchesSubject(q.subjectCanonical)).map(
+    (q) => ({
+      id: q.id,
+      subjectCanonical: q.subjectCanonical,
+      subjectLabel: shortLabel,
+      topicLabel: q.topicLabel || topicLabel,
+      question: q.question,
+      options: { ...q.options },
+      answer: q.answer,
+      explanationShort: q.explanationShort,
+      explanationFull: q.explanationFull,
+      explanationPidgin: q.explanationPidgin,
+      year: q.year,
+      difficulty: q.difficulty,
+    })
+  );
+
+  const seed = getClientSeedQuestions()
+    .filter(
+      (q) =>
+        matchesSubject(q.subject) &&
+        !isQuestionMissingRequiredMedia(q.question, q.image_url, q.media_payload)
+    )
+    .map((q) => ({
+      id: q.id,
+      subjectCanonical: q.subject,
+      subjectLabel: shortLabel,
+      topicLabel: q.subtopic || q.topic || topicLabel,
+      question: normalizeAlocMathAndMarkup(q.question),
+      options: {
+        A: normalizeAlocMathAndMarkup(q.options.A),
+        B: normalizeAlocMathAndMarkup(q.options.B),
+        C: normalizeAlocMathAndMarkup(q.options.C),
+        D: normalizeAlocMathAndMarkup(q.options.D),
+      },
+      answer: q.answer,
+      explanationShort: normalizeAlocMathAndMarkup(
+        q.explanation_short || q.explanation || 'Review the governing JAMB concept.'
+      ),
+      explanationFull: normalizeAlocMathAndMarkup(q.explanation || q.explanation_short || ''),
+      explanationPidgin: normalizeAlocMathAndMarkup(
+        q.explanation_pidgin || q.explanation || q.explanation_short || ''
+      ),
+      year: q.year,
+      difficulty: q.difficulty,
+    }));
+
+  const seenIds = new Set<string>();
+  const combined: AssistantPreparedQuestionItem[] = [];
+  for (const item of [...curated, ...seed]) {
+    if (seenIds.has(item.id)) continue;
+    seenIds.add(item.id);
+    combined.push(item);
+  }
+
+  const topicMatched = combined.filter((q) =>
+    topicsMatch(effectiveSubject, q.topicLabel, topicLabel, q.question)
+  );
+  const rest = combined.filter(
+    (q) => !topicsMatch(effectiveSubject, q.topicLabel, topicLabel, q.question)
+  );
+  const selected = [...topicMatched, ...rest].slice(0, targetCount);
+
+  return {
+    directoryId: `sabi-coach-dir-${effectiveSubject.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`,
+    subjectCanonical: effectiveSubject,
+    subjectLabel: shortLabel,
+    topicLabel,
+    targetCount,
+    questions: selected,
+  };
+}
+
+/**
+ * Phase 12: Builds the proactive SABI AI Automated Daily Coach briefing message grounded in
+ * the learner's real performance, failures/mistakes, daily activity, and days to official JAMB.
+ */
+export function buildAutomatedCoachBriefingMessage(
+  telemetry: LearnerCoachTelemetry,
+  language: AssistantLanguage = 'english',
+  dayNumber = 1
+): {
+  text: string;
+  subject: string;
+  topic: string;
+  preparedDirectory: AssistantPreparedPracticeDirectory;
+} {
+  const isPidgin = language === 'pidgin';
+  const preparedDirectory = buildAutomatedCoachPreparedDirectory(
+    telemetry.prioritySubjectCanonical,
+    telemetry.priorityTopicLabel,
+    15
+  );
+
+  const activityLine = telemetry.practicedToday
+    ? `${telemetry.dailyStudyMinutes}m active today · ${telemetry.streakDays}-day streak (${telemetry.dailyXpDone}/${telemetry.dailyXpTarget} XP)`
+    : `Not practiced yet today · ${telemetry.streakDays}-day streak (${telemetry.dailyXpDone}/${telemetry.dailyXpTarget} XP)`;
+
+  const failureStatusLine =
+    telemetry.activeMistakesCount > 0
+      ? `${telemetry.activeMistakesCount} unrecovered mistake${
+          telemetry.activeMistakesCount === 1 ? '' : 's'
+        } in Mistakes Vault (Top fix: **${telemetry.prioritySubjectLabel} — ${telemetry.priorityTopicLabel}**)`
+      : telemetry.topFailureTopics.length > 0
+      ? `Weak topic focus: **${telemetry.prioritySubjectLabel} — ${telemetry.priorityTopicLabel}** (${telemetry.priorityReason})`
+      : `All recent mistakes cleared · Advancing to **${telemetry.prioritySubjectLabel} — ${telemetry.priorityTopicLabel}**`;
+
+  const subjectRows = telemetry.subjectSnapshots.map((s) => {
+    const accStr =
+      s.accuracyPercent !== null && s.attempts > 0
+        ? `${s.accuracyPercent}% (${s.correct}/${s.attempts})`
+        : 'Needs baseline drill';
+    const focusNote =
+      s.weakTopics.length > 0
+        ? `Fix: ${s.weakTopics[0]}`
+        : s.attempts > 0
+        ? 'On track'
+        : 'Take 15Q starter';
+    return `| **${s.displayLabel}** | ${accStr} | ${focusNote} |`;
+  });
+
+  const text = isPidgin
+    ? [
+        `### SABI AI Daily Coach · Day ${dayNumber} Check-In (${telemetry.daysToJamb} Days to JAMB)`,
+        `How far **${telemetry.firstName}**! I don check your performance, your recent mistakes, your daily activity, and the **${telemetry.daysToJamb} days** wey remain before official JAMB UTME (**${telemetry.officialJambDateIso}**). No need to confuse — I don arrange your exact study plan and Smart Practice questions for today below.`,
+        '',
+        `> **Measure Point:** You are in the **${telemetry.examUrgencyLabel}** with **${telemetry.daysToJamb} days** to JAMB. Your #1 priority today na **${telemetry.prioritySubjectLabel} (${telemetry.priorityTopicLabel})** so we lock those marks fast.`,
+        '',
+        '| Coach Metric | Your Live Status | Today Action |',
+        '| :--- | :--- | :--- |',
+        `| **JAMB Countdown** | **${telemetry.daysToJamb} days left** (${telemetry.officialJambDateIso}) | ${telemetry.examUrgencyLabel} |`,
+        `| **Overall Performance** | **${telemetry.overallAccuracyPercent}% accuracy** (${telemetry.totalQuestionsSolved} solved · ${telemetry.graduatedTopicsCount}/${telemetry.totalSyllabusTopicsCount} topics mastered) | Target 75%+ to graduate topic |`,
+        `| **Mistakes & Failures** | ${failureStatusLine} | Fix top missed concept first |`,
+        `| **Daily Activity** | ${activityLine} | Complete 15Q Smart Practice drill |`,
+        '',
+        '### Your 4-Subject Mastery Snapshot',
+        '| Subject | Verified Accuracy | Priority Focus |',
+        '| :--- | :--- | :--- |',
+        ...subjectRows,
+        '',
+        `### Today's Guided Fix: ${telemetry.prioritySubjectLabel} — ${telemetry.priorityTopicLabel}`,
+        `1. **Step 1 — Test Question 1 Below or Open the 15Q Smart Practice Directory:** I don prepare **${preparedDirectory.questions.length} verified questions** on **${telemetry.priorityTopicLabel}** right inside this card.`,
+        `2. **Step 2 — Ask Me Anything You Confuse About:** Reply to this chat if any formula, passage, or past question confuse you — I go break am down step by step with diagrams, tables, and KaTeX.`,
+      ].join('\n')
+    : [
+        `### SABI AI Daily Coach · Day ${dayNumber} Check-In (${telemetry.daysToJamb} Days to JAMB)`,
+        `Welcome back, **${telemetry.firstName}**! I have analyzed your real performance, recent mistakes, daily study activity, and the **${telemetry.daysToJamb} days** remaining until the official JAMB UTME window (**${telemetry.officialJambDateIso}**). Whenever you feel unsure where to start, I have prepared your step-by-step focus and a ready-to-play Smart Practice deck below.`,
+        '',
+        `> **Measure Point:** You are in the **${telemetry.examUrgencyLabel}** with **${telemetry.daysToJamb} days** to JAMB. Today's highest-impact fix is **${telemetry.prioritySubjectLabel} — ${telemetry.priorityTopicLabel}** (${telemetry.priorityReason}).`,
+        '',
+        '| Coach Metric | Your Live Status | Today’s Target |',
+        '| :--- | :--- | :--- |',
+        `| **Official JAMB Countdown** | **${telemetry.daysToJamb} days left** (${telemetry.officialJambDateIso}) | ${telemetry.examUrgencyLabel} |`,
+        `| **Overall Performance** | **${telemetry.overallAccuracyPercent}% accuracy** (${telemetry.totalQuestionsSolved} solved · ${telemetry.graduatedTopicsCount}/${telemetry.totalSyllabusTopicsCount} topics mastered) | Reach 75%+ accuracy to graduate topic |`,
+        `| **Mistakes & Weak Areas** | ${failureStatusLine} | Clear unrecovered mistakes first |`,
+        `| **Daily Activity & Streak** | ${activityLine} | Complete today's 15Q Smart Practice |`,
+        '',
+        '### Your 4-Subject Mastery Snapshot',
+        '| Subject | Verified Accuracy | Priority Focus |',
+        '| :--- | :--- | :--- |',
+        ...subjectRows,
+        '',
+        `### Today's Guided Fix: ${telemetry.prioritySubjectLabel} — ${telemetry.priorityTopicLabel}`,
+        `1. **Step 1 — Practice Your Prepared Deck Below:** I have set up a **${preparedDirectory.questions.length}-question Smart Practice Directory** on **${telemetry.priorityTopicLabel}** right below. Try Question 1 here or tap **Open Smart Practice Directory**.`,
+        `2. **Step 2 — Reply With Any Confusion:** Tell me what concept or question is troubling you today, and I will walk you through the exact JAMB rules, diagrams, formulas, and shortcuts before our next daily check-in.`,
+      ].join('\n');
+
+  return {
+    text,
+    subject: telemetry.prioritySubjectCanonical,
+    topic: telemetry.priorityTopicLabel,
+    preparedDirectory,
+  };
+}
+
+/**
+ * Loads all multi-session SABI Assistant chats, with the Automated Daily Coach chat pinned first,
+ * followed by user-saved/bookmarked chats, then most-recent chats.
  * Automatically migrates any legacy single-thread history into Session 1.
  */
 export function loadAssistantSessions(): AssistantChatSession[] {
@@ -258,20 +693,25 @@ export function loadAssistantSessions(): AssistantChatSession[] {
     if (raw) {
       const parsed = JSON.parse(raw);
       if (Array.isArray(parsed)) {
-        return parsed
+        const mapped = parsed
           .filter(
             (s): s is AssistantChatSession =>
               Boolean(s) && typeof s.id === 'string' && typeof s.title === 'string'
           )
           .map((s) => ({
             ...s,
+            isAutomatedCoach: Boolean(
+              s.isAutomatedCoach || s.id === AUTOMATED_COACH_SESSION_ID
+            ),
+            isSaved: Boolean(
+              s.isSaved || s.isAutomatedCoach || s.id === AUTOMATED_COACH_SESSION_ID
+            ),
             subject: typeof s.subject === 'string' && s.subject ? s.subject : 'All Subjects',
             messages: sanitizeMessages(s.messages),
             createdAt: typeof s.createdAt === 'string' ? s.createdAt : new Date().toISOString(),
             updatedAt: typeof s.updatedAt === 'string' ? s.updatedAt : new Date().toISOString(),
-          }))
-          .sort((a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime())
-          .slice(0, MAX_STORED_ASSISTANT_SESSIONS);
+          }));
+        return sortAssistantSessions(mapped).slice(0, MAX_STORED_ASSISTANT_SESSIONS);
       }
     }
 
@@ -319,10 +759,210 @@ export function setActiveAssistantSessionId(sessionId: string): void {
   }
 }
 
+/**
+ * Phase 12: Toggles the saved/bookmarked status of any chat thread so users can save
+ * important chats, start new ones, and return to any saved chat with full AI continuity.
+ */
+export function toggleSaveAssistantSession(sessionId: string): AssistantChatSession[] {
+  const sessions = loadAssistantSessions();
+  const next = sessions.map((s) => {
+    if (s.id !== sessionId) return s;
+    if (s.isAutomatedCoach || s.id === AUTOMATED_COACH_SESSION_ID) {
+      return { ...s, isSaved: true };
+    }
+    return {
+      ...s,
+      isSaved: !s.isSaved,
+    };
+  });
+  return writeSessions(next);
+}
+
+/**
+ * Phase 12: Ensures the dedicated top/current Automated SABI AI Daily Coach session exists
+ * and manages its day-over-day check-in lifecycle:
+ * - Never spawns duplicate coach chats when `+ New Chat` is clicked.
+ * - Seeds Day 1's proactive briefing immediately so SABI AI initiates the conversation.
+ * - On subsequent days (`todayIso !== lastCoachBriefingDate`):
+ *   - If the student replied to the previous check-in (`awaitingUserReply === false`),
+ *     appends the new day's proactive coach check-in (`coachDayIndex + 1`).
+ *   - If the student has NOT yet replied (`awaitingUserReply === true`), waits for the
+ *     student's response and refreshes the latest unread briefing message in place with
+ *     today's updated countdown and telemetry instead of spamming unread messages.
+ */
+export function ensureAutomatedDailyCoachSession(options?: {
+  language?: AssistantLanguage;
+  forceRefreshToday?: boolean;
+  nowDate?: Date;
+}): {
+  sessions: AssistantChatSession[];
+  coachSession: AssistantChatSession;
+  wasUpdated: boolean;
+} {
+  const nowDate = options?.nowDate || new Date();
+  const nowIso = nowDate.toISOString();
+  const language = options?.language || loadAssistantSettings().language;
+  const telemetry = buildLearnerCoachTelemetry(nowDate);
+  const todayIso = telemetry.todayIso;
+
+  const existingSessions = loadAssistantSessions();
+  const existingCoach = existingSessions.find(
+    (s) => s.id === AUTOMATED_COACH_SESSION_ID || s.isAutomatedCoach
+  );
+
+  if (!existingCoach || existingCoach.messages.length === 0) {
+    const briefing = buildAutomatedCoachBriefingMessage(telemetry, language, 1);
+    const coachMsg: AssistantChatMessage = {
+      id: `coach-briefing-${todayIso}-1`,
+      role: 'assistant',
+      text: briefing.text,
+      subject: briefing.subject,
+      topic: briefing.topic,
+      createdAt: nowIso,
+      creditSource: 'free_open_ai',
+      preparedDirectory: briefing.preparedDirectory,
+      isAutomatedCoachBriefing: true,
+      coachBriefingDate: todayIso,
+    };
+    const coachSession: AssistantChatSession = {
+      id: AUTOMATED_COACH_SESSION_ID,
+      title: AUTOMATED_COACH_SESSION_TITLE,
+      subject: briefing.subject,
+      topic: briefing.topic,
+      createdAt: existingCoach?.createdAt || nowIso,
+      updatedAt: nowIso,
+      messages: [coachMsg],
+      topicMemory: `Day 1 Coach Check-In (${todayIso}): ${telemetry.daysToJamb} days to JAMB, ${telemetry.overallAccuracyPercent}% accuracy, ${telemetry.activeMistakesCount} active mistakes. Priority: ${briefing.subject} (${briefing.topic}).`,
+      isAutomatedCoach: true,
+      isSaved: true,
+      lastCoachBriefingDate: todayIso,
+      awaitingUserReply: true,
+      coachDayIndex: 1,
+    };
+    const others = existingSessions.filter(
+      (s) => s.id !== AUTOMATED_COACH_SESSION_ID && !s.isAutomatedCoach
+    );
+    const saved = writeSessions([coachSession, ...others]);
+    return {
+      sessions: saved,
+      coachSession: saved.find((s) => s.id === AUTOMATED_COACH_SESSION_ID) || coachSession,
+      wasUpdated: true,
+    };
+  }
+
+  const lastMessage = existingCoach.messages[existingCoach.messages.length - 1];
+  const userHasRepliedSinceBriefing =
+    existingCoach.awaitingUserReply === false ||
+    lastMessage?.role === 'user' ||
+    !lastMessage?.isAutomatedCoachBriefing;
+  const isNewDay = existingCoach.lastCoachBriefingDate !== todayIso;
+
+  // Case A: New calendar day AND user already replied to the previous daily check-in -> post next day's check-in!
+  if ((isNewDay && userHasRepliedSinceBriefing) || options?.forceRefreshToday) {
+    const nextDayIndex = isNewDay
+      ? (existingCoach.coachDayIndex || 1) + 1
+      : existingCoach.coachDayIndex || 1;
+    const briefing = buildAutomatedCoachBriefingMessage(telemetry, language, nextDayIndex);
+    const newCoachMsg: AssistantChatMessage = {
+      id: `coach-briefing-${todayIso}-${nextDayIndex}-${Date.now().toString(36).slice(-4)}`,
+      role: 'assistant',
+      text: briefing.text,
+      subject: briefing.subject,
+      topic: briefing.topic,
+      createdAt: nowIso,
+      creditSource: 'free_open_ai',
+      preparedDirectory: briefing.preparedDirectory,
+      isAutomatedCoachBriefing: true,
+      coachBriefingDate: todayIso,
+    };
+
+    // If forceRefreshToday was requested while the last message was already today's unread briefing, replace it cleanly
+    const shouldReplaceLastBriefing =
+      !userHasRepliedSinceBriefing && Boolean(lastMessage?.isAutomatedCoachBriefing);
+    const nextMessages = shouldReplaceLastBriefing
+      ? [...existingCoach.messages.slice(0, -1), newCoachMsg]
+      : [...existingCoach.messages, newCoachMsg].slice(-MAX_STORED_ASSISTANT_MESSAGES);
+
+    const updatedCoach: AssistantChatSession = {
+      ...existingCoach,
+      id: AUTOMATED_COACH_SESSION_ID,
+      title: AUTOMATED_COACH_SESSION_TITLE,
+      subject: briefing.subject,
+      topic: briefing.topic,
+      updatedAt: nowIso,
+      messages: nextMessages,
+      topicMemory: `Day ${nextDayIndex} Coach Check-In (${todayIso}): ${telemetry.daysToJamb} days to JAMB, ${telemetry.overallAccuracyPercent}% accuracy, ${telemetry.activeMistakesCount} active mistakes. Priority: ${briefing.subject} (${briefing.topic}).`,
+      isAutomatedCoach: true,
+      isSaved: true,
+      lastCoachBriefingDate: todayIso,
+      awaitingUserReply: true,
+      coachDayIndex: nextDayIndex,
+    };
+
+    const others = existingSessions.filter(
+      (s) => s.id !== AUTOMATED_COACH_SESSION_ID && !s.isAutomatedCoach
+    );
+    const saved = writeSessions([updatedCoach, ...others]);
+    return {
+      sessions: saved,
+      coachSession: saved.find((s) => s.id === AUTOMATED_COACH_SESSION_ID) || updatedCoach,
+      wasUpdated: true,
+    };
+  }
+
+  // Case B: New day arrived, or stats changed while awaiting user's first reply -> refresh the waiting briefing in place without duplicating messages
+  if (!userHasRepliedSinceBriefing && lastMessage?.isAutomatedCoachBriefing) {
+    const currentDayIndex = existingCoach.coachDayIndex || 1;
+    const briefing = buildAutomatedCoachBriefingMessage(telemetry, language, currentDayIndex);
+    if (
+      lastMessage.text !== briefing.text ||
+      existingCoach.lastCoachBriefingDate !== todayIso
+    ) {
+      const refreshedMsg: AssistantChatMessage = {
+        ...lastMessage,
+        text: briefing.text,
+        subject: briefing.subject,
+        topic: briefing.topic,
+        preparedDirectory: briefing.preparedDirectory,
+        isAutomatedCoachBriefing: true,
+        coachBriefingDate: todayIso,
+      };
+      const updatedCoach: AssistantChatSession = {
+        ...existingCoach,
+        id: AUTOMATED_COACH_SESSION_ID,
+        title: AUTOMATED_COACH_SESSION_TITLE,
+        subject: briefing.subject,
+        topic: briefing.topic,
+        messages: [...existingCoach.messages.slice(0, -1), refreshedMsg],
+        lastCoachBriefingDate: todayIso,
+        awaitingUserReply: true,
+        isAutomatedCoach: true,
+        isSaved: true,
+      };
+      const others = existingSessions.filter(
+        (s) => s.id !== AUTOMATED_COACH_SESSION_ID && !s.isAutomatedCoach
+      );
+      const saved = writeSessions([updatedCoach, ...others]);
+      return {
+        sessions: saved,
+        coachSession: saved.find((s) => s.id === AUTOMATED_COACH_SESSION_ID) || updatedCoach,
+        wasUpdated: true,
+      };
+    }
+  }
+
+  return {
+    sessions: existingSessions,
+    coachSession: existingCoach,
+    wasUpdated: false,
+  };
+}
+
 export function createAssistantSession(options?: {
   subject?: string;
   topic?: string;
   title?: string;
+  isSaved?: boolean;
 }): AssistantChatSession {
   const now = new Date().toISOString();
   const subject = options?.subject?.trim() || 'All Subjects';
@@ -337,6 +977,7 @@ export function createAssistantSession(options?: {
     createdAt: now,
     updatedAt: now,
     messages: [],
+    isSaved: Boolean(options?.isSaved),
   };
 
   const existing = loadAssistantSessions();
@@ -349,9 +990,12 @@ export function ensureActiveAssistantSession(options?: {
   subject?: string;
   topic?: string;
 }): { sessions: AssistantChatSession[]; activeSession: AssistantChatSession } {
-  const sessions = loadAssistantSessions();
   const activeId = getActiveAssistantSessionId();
-  const existing = sessions.find((s) => s.id === activeId) || sessions[0];
+  const { sessions, coachSession } = ensureAutomatedDailyCoachSession();
+  const existing =
+    (activeId ? sessions.find((s) => s.id === activeId) : undefined) ||
+    coachSession ||
+    sessions[0];
 
   if (existing) {
     setActiveAssistantSessionId(existing.id);
@@ -372,28 +1016,42 @@ export function appendMessageToSession(
   const now = message.createdAt || new Date().toISOString();
 
   if (idx === -1) {
+    const isCoach = sessionId === AUTOMATED_COACH_SESSION_ID;
     const fresh: AssistantChatSession = {
       id: sessionId,
-      title:
-        message.role === 'user'
-          ? deriveChatTitleFromPrompt(message.text)
-          : 'SABI Study Chat',
+      title: isCoach
+        ? AUTOMATED_COACH_SESSION_TITLE
+        : message.role === 'user'
+        ? deriveChatTitleFromPrompt(message.text)
+        : 'SABI Study Chat',
       subject: message.subject || 'All Subjects',
       topic: message.topic,
       createdAt: now,
       updatedAt: now,
       messages: [message],
       topicMemory: topicMemoryUpdate?.trim() || undefined,
+      isAutomatedCoach: isCoach,
+      isSaved: isCoach,
+      awaitingUserReply: isCoach ? message.role !== 'user' : undefined,
     };
     return writeSessions([fresh, ...sessions]);
   }
 
   const target = sessions[idx];
+  const isCoach = Boolean(target.isAutomatedCoach || target.id === AUTOMATED_COACH_SESSION_ID);
   const isFirstUserMessage =
-    message.role === 'user' && !target.messages.some((m) => m.role === 'user');
-  const nextTitle = isFirstUserMessage
+    !isCoach && message.role === 'user' && !target.messages.some((m) => m.role === 'user');
+  const nextTitle = isCoach
+    ? AUTOMATED_COACH_SESSION_TITLE
+    : isFirstUserMessage
     ? deriveChatTitleFromPrompt(message.text, target.title)
     : target.title;
+
+  const nextAwaitingUserReply = isCoach
+    ? message.isAutomatedCoachBriefing
+      ? true
+      : false
+    : target.awaitingUserReply;
 
   const updated: AssistantChatSession = {
     ...target,
@@ -403,6 +1061,7 @@ export function appendMessageToSession(
     updatedAt: now,
     messages: [...target.messages, message].slice(-MAX_STORED_ASSISTANT_MESSAGES),
     topicMemory: topicMemoryUpdate?.trim() || target.topicMemory,
+    awaitingUserReply: nextAwaitingUserReply,
   };
 
   const others = sessions.filter((s) => s.id !== sessionId);
@@ -427,6 +1086,13 @@ export function updateAssistantSessionContext(
 }
 
 export function clearAssistantSessionMessages(sessionId: string): AssistantChatSession[] {
+  if (sessionId === AUTOMATED_COACH_SESSION_ID) {
+    const others = loadAssistantSessions().filter(
+      (s) => s.id !== AUTOMATED_COACH_SESSION_ID && !s.isAutomatedCoach
+    );
+    writeSessions(others);
+    return ensureAutomatedDailyCoachSession({ forceRefreshToday: true }).sessions;
+  }
   const sessions = loadAssistantSessions();
   const next = sessions.map((s) =>
     s.id === sessionId
@@ -444,6 +1110,9 @@ export function clearAssistantSessionMessages(sessionId: string): AssistantChatS
 }
 
 export function deleteAssistantSession(sessionId: string): AssistantChatSession[] {
+  if (sessionId === AUTOMATED_COACH_SESSION_ID) {
+    return clearAssistantSessionMessages(AUTOMATED_COACH_SESSION_ID);
+  }
   const remaining = loadAssistantSessions().filter((s) => s.id !== sessionId);
   const saved = writeSessions(remaining);
   if (getActiveAssistantSessionId() === sessionId) {
@@ -467,6 +1136,8 @@ export function searchAssistantSessions(
       s.title.toLowerCase().includes(q) ||
       s.subject.toLowerCase().includes(q) ||
       (s.topic && s.topic.toLowerCase().includes(q)) ||
+      (q === 'saved' && Boolean(s.isSaved)) ||
+      (q === 'coach' && Boolean(s.isAutomatedCoach)) ||
       s.messages.some((m) => m.text.toLowerCase().includes(q))
   );
 }
