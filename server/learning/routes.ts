@@ -1267,18 +1267,50 @@ router.get('/recommendations', requireAuth, async (req, res) => {
 
     const mastery = data || [];
     const now = Date.now();
+    const isTopicRowGraduated = (item: any) => {
+      const attempted = Number(item.attempted_count || 0);
+      const streak = Number(item.correct_streak || 0);
+      const score = Number(item.mastery_score || 0);
+      return (
+        attempted >= 3 &&
+        streak >= 2 &&
+        score >= 75 &&
+        item.last_result !== 'incorrect'
+      );
+    };
+
+    const graduatedTopics = mastery
+      .filter(isTopicRowGraduated)
+      .map((item) => ({
+        subject: item.subject,
+        topic: item.topic,
+        intervalDays: Number(item.interval_days || 1),
+        nextReviewAt: item.next_review_at || null,
+        masteryScore: Number(item.mastery_score || 0),
+      }));
+
+    const focusTopics = mastery
+      .filter(
+        (item) =>
+          !isTopicRowGraduated(item) &&
+          ((item.attempted_count >= 2 && item.mastery_score < 75) ||
+            item.last_result === 'incorrect')
+      )
+      .sort((a, b) => Number(a.mastery_score) - Number(b.mastery_score))
+      .slice(0, 5);
+
     const dueReviews = mastery
       .filter((item) => item.next_review_at && new Date(item.next_review_at).getTime() <= now)
       .sort((a, b) => {
+        const aUnrecovered = !isTopicRowGraduated(a) ? 0 : 1;
+        const bUnrecovered = !isTopicRowGraduated(b) ? 0 : 1;
+        if (aUnrecovered !== bUnrecovered) return aUnrecovered - bUnrecovered;
         const timeDiff = new Date(a.next_review_at!).getTime() - new Date(b.next_review_at!).getTime();
         if (timeDiff !== 0) return timeDiff;
         return Number(a.mastery_score) - Number(b.mastery_score);
       });
-    const focusTopics = mastery
-      .filter((item) => item.attempted_count >= 2 && item.mastery_score < 75)
-      .sort((a, b) => Number(a.mastery_score) - Number(b.mastery_score))
-      .slice(0, 5);
-    const weakestTopic = focusTopics[0] || mastery[0] || null;
+
+    const weakestTopic = focusTopics[0] || mastery.find((m) => !isTopicRowGraduated(m)) || mastery[0] || null;
     const reviewPlan = dueReviews.slice(0, 10).map((item) => {
       const tier = deriveTargetTwinTierFromScore(Number(item.mastery_score), Number(item.attempted_count || 0));
       return {
@@ -1289,12 +1321,13 @@ router.get('/recommendations', requireAuth, async (req, res) => {
         intervalDays: item.interval_days || 1,
         nextReviewAt: item.next_review_at || null,
         lastResult: item.last_result || null,
+        graduated: isTopicRowGraduated(item),
         targetTier: tier.targetTier,
         targetDifficulty: tier.targetDifficulty,
         tierLabel: tier.label,
         reason: item.last_result === 'incorrect'
           ? 'Your last answer was incorrect; revisit this topic.'
-          : 'This topic is due for spaced review.',
+          : 'This graduated topic is due for spaced review.',
       };
     });
 
@@ -1347,16 +1380,20 @@ router.get('/recommendations', requireAuth, async (req, res) => {
       dueReviewCount: dueReviews.length,
       reviewPlan,
       focusTopics,
+      graduatedTopics,
+      graduatedCount: graduatedTopics.length,
       weakestTopic,
       subjectPostures,
       overallTargetTier: overallTier.targetTier,
       overallTierLabel: overallTier.label,
       generatedAt: new Date(now).toISOString(),
-      nextAction: dueReviews.length
-        ? { type: 'review', subject: dueReviews[0].subject, topic: dueReviews[0].topic }
-        : weakestTopic
-          ? { type: 'practice', subject: weakestTopic.subject, topic: weakestTopic.topic }
-          : { type: 'diagnostic', message: 'Complete a diagnostic session to establish your starting point.' },
+      nextAction: focusTopics.length
+        ? { type: 'practice', subject: focusTopics[0].subject, topic: focusTopics[0].topic }
+        : dueReviews.length
+          ? { type: 'review', subject: dueReviews[0].subject, topic: dueReviews[0].topic }
+          : weakestTopic
+            ? { type: 'practice', subject: weakestTopic.subject, topic: weakestTopic.topic }
+            : { type: 'diagnostic', message: 'Complete a diagnostic session to establish your starting point.' },
     });
   } catch (error) {
     console.error('[SABI] Unexpected recommendation error:', error);

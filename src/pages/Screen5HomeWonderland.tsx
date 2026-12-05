@@ -248,31 +248,40 @@ export function Screen5HomeWonderland() {
   };
 
   const recommendedPace = 'smart';
-  const topDueReview = boost.dueReviews[0] || null;
-  const topFocusTopic = !topDueReview ? boost.focusTopics[0] || null : null;
+  // Strictly order: 1. Failure-First Fix -> 2. Due Graduated Spaced Review -> 3. Syllabus Advancement
+  const hasLocalFailureFix = data.dailyDrillIsFailureDriven;
+  const topFocusTopic = !hasLocalFailureFix ? boost.focusTopics[0] || null : null;
+  const isFailureFixActive = hasLocalFailureFix || Boolean(topFocusTopic);
+  const topDueReview = !isFailureFixActive ? boost.dueReviews[0] || null : null;
+  const isDueReviewActive = !isFailureFixActive && (Boolean(topDueReview) || data.dailyDrillIsSpacedReview);
 
   const focusCanonical =
-    topDueReview?.subject ||
+    (hasLocalFailureFix ? data.recommendedSubjectCanonical : undefined) ||
     topFocusTopic?.subject ||
+    topDueReview?.subject ||
     data.recommendedSubjectCanonical ||
     data.subjects.find(s => s.displayLabel === data.recommendedSubject)?.canonicalName ||
     data.subjects[3]?.canonicalName ||
     'Chemistry';
 
   const activeTopicTitle =
-    topDueReview?.topic || topFocusTopic?.topic || data.recommendedTopic;
-  const activeTopicEvidence = topDueReview
-    ? `${topDueReview.subject} · ${topDueReview.reason}`
+    (hasLocalFailureFix ? data.recommendedTopic : undefined) ||
+    topFocusTopic?.topic ||
+    topDueReview?.topic ||
+    data.recommendedTopic;
+  const activeTopicEvidence = hasLocalFailureFix
+    ? data.recommendedEvidence
     : topFocusTopic
     ? `${topFocusTopic.subject} · Topic mastery ${topFocusTopic.masteryScore}% (${topFocusTopic.attemptedCount} attempts)`
+    : topDueReview
+    ? `${topDueReview.subject} · ${topDueReview.reason}`
     : data.recommendedEvidence;
   const activeTargetTier =
+    (isFailureFixActive && topFocusTopic?.targetTier) ||
     topDueReview?.targetTier ||
-    topFocusTopic?.targetTier ||
     boost.subjectPostures[focusCanonical]?.targetTier ||
     resolveAdaptiveTargetTier({ subjectCanonical: focusCanonical }).targetTier;
   const activeTierLabel = TWIN_TIER_META[activeTargetTier].label;
-  const isDueReviewActive = Boolean(topDueReview);
 
   return (
     <SabiAppChrome
@@ -475,15 +484,17 @@ export function Screen5HomeWonderland() {
                 <div className="flex items-center gap-1.5 text-[12px] font-extrabold min-w-0 truncate">
                   <span
                     className={
-                      isDueReviewActive || data.dailyDrillIsFailureDriven
+                      isFailureFixActive || isDueReviewActive
                         ? 'text-[#C2410C]'
                         : 'text-[#6C19E5]'
                     }
                   >
-                    {isDueReviewActive
-                      ? `Spaced Review (${boost.dueReviewCount})`
-                      : data.dailyDrillIsFailureDriven
-                      ? 'Daily Drill'
+                    {isFailureFixActive
+                      ? 'Daily Drill · Failure Fix'
+                      : isDueReviewActive
+                      ? `Spaced Review (${Math.max(1, boost.dueReviewCount)})`
+                      : data.graduatedTopicsCount > 0
+                      ? `Syllabus Progress · ${data.graduatedTopicsCount} Graduated`
                       : 'Recommended Next'}
                   </span>
                   <span aria-hidden="true" className="text-[#9E8EC0]">·</span>
@@ -511,7 +522,7 @@ export function Screen5HomeWonderland() {
                       pace: recommendedPace,
                       scope: 'single',
                       mode:
-                        data.dailyDrillIsFailureDriven && !isDueReviewActive
+                        isFailureFixActive
                           ? 'daily-failure'
                           : 'standard',
                       focus: focusCanonical,

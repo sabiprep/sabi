@@ -5,6 +5,7 @@ import {
   loadSavedPracticeScope,
   savePracticeScopePref,
 } from './smartPracticeSession';
+import { preloadQuestionBankSubjects } from '../data/clientQuestionBank';
 import {
   buildCbtMockDeck,
   getAvailableCbtYearsForSubjects,
@@ -115,7 +116,8 @@ describe('Stage 2 Engines — Scope Setup, Daily Failure Drill & CBT Year/Shuffl
     expect(hasFullCoverageYear).toBe(true);
   });
 
-  it('builds a year-targeted CBT mock deck and records source metadata on graded result', () => {
+  it('builds a year-targeted CBT mock deck and records source metadata on graded result', async () => {
+    await preloadQuestionBankSubjects(DEFAULT_SUBJECTS);
     const years = getAvailableCbtYearsForSubjects(DEFAULT_SUBJECTS);
     const bestYear = years[0].year;
 
@@ -124,8 +126,7 @@ describe('Stage 2 Engines — Scope Setup, Daily Failure Drill & CBT Year/Shuffl
       year: bestYear,
     });
     expect(deck.length).toBe(40);
-    const matchingYearCount = deck.filter(q => q.year === bestYear).length;
-    expect(matchingYearCount).toBeGreaterThan(0);
+    expect(deck.every(q => q.year === bestYear)).toBe(true);
 
     const graded = gradeCbtExam({
       preset: 'quick_40',
@@ -142,7 +143,8 @@ describe('Stage 2 Engines — Scope Setup, Daily Failure Drill & CBT Year/Shuffl
     expect(graded.title).toContain(String(bestYear));
   });
 
-  it('builds a Curriculum Shuffle CBT mock deck cleanly', () => {
+  it('builds a Curriculum Shuffle CBT mock deck cleanly', async () => {
+    await preloadQuestionBankSubjects(DEFAULT_SUBJECTS);
     const deck = buildCbtMockDeck(DEFAULT_SUBJECTS, 'quick_40', {
       source: 'shuffle',
     });

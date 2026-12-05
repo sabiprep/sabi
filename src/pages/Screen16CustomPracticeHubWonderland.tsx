@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   ArrowRight,
   Check,
@@ -10,10 +10,12 @@ import {
 import { useNavigate } from 'react-router-dom';
 import { SabiAppChrome } from '../components/common/SabiAppChrome';
 import { SabiBrandEmblem } from '../components/common/SabiBrandEmblem';
+import { preloadQuestionBankSubjects } from '../data/clientQuestionBank';
 import { getWonderlandDashboardState } from '../utils/wonderlandStudentState';
 import { getTopicsForSubject } from '../utils/sabiAiPracticeConfig';
 import {
   ALL_JAMB_SUBJECTS,
+  inspectCustomPracticeAvailability,
   loadCustomPracticeConfig,
   loadCustomRunHistory,
   saveCustomPracticeConfig,
@@ -52,6 +54,27 @@ export function Screen16CustomPracticeHubWonderland() {
     loadCustomPracticeConfig(mySubjects)
   );
   const [showAllCatalog, setShowAllCatalog] = useState(false);
+  const [bankReady, setBankReady] = useState(false);
+  const [bankRev, setBankRev] = useState(0);
+  const configSubjectsKey = config.subjects.join('|');
+
+  useEffect(() => {
+    let active = true;
+    const subjectsToLoad = Array.from(new Set([...mySubjects, ...config.subjects]));
+    void preloadQuestionBankSubjects(subjectsToLoad).then(() => {
+      if (!active) return;
+      setBankReady(true);
+      setBankRev(r => r + 1);
+    });
+    return () => {
+      active = false;
+    };
+  }, [configSubjectsKey, mySubjects]);
+
+  const availability = useMemo(
+    () => inspectCustomPracticeAvailability({ ...config, onlyMistakesOrSaved: false }),
+    [config, bankRev]
+  );
 
   const visibleSubjects = showAllCatalog
     ? ALL_JAMB_SUBJECTS
@@ -418,17 +441,47 @@ export function Screen16CustomPracticeHubWonderland() {
                 </div>
               </div>
 
+              {/* Honest Live Availability Count */}
+              <div
+                className={`rounded-[14px] px-3.5 py-2.5 text-[12px] font-bold border ${
+                  bankReady && availability.totalAvailable === 0
+                    ? 'bg-[#FEF2F2] border-[#FECACA] text-[#991B1B]'
+                    : bankReady && availability.totalAvailable < config.questionCount
+                    ? 'bg-[#FFF7ED] border-[#FED7AA] text-[#9A3412]'
+                    : 'bg-[#F8F5FF] border-[#E7DCFA] text-[#4A356E]'
+                }`}
+              >
+                {!bankReady
+                  ? 'Checking unique matching questions across selected filters...'
+                  : availability.totalAvailable === 0
+                  ? '0 unique questions match these strict filters — widen difficulty or clear topics.'
+                  : availability.totalAvailable < config.questionCount
+                  ? `${availability.totalAvailable} unique matching questions available (zero repeats; requested ${config.questionCount}).`
+                  : `${availability.totalAvailable} unique matching questions ready across ${availability.perSubject.length} subject${
+                      availability.perSubject.length === 1 ? '' : 's'
+                    }.`}
+              </div>
+
               {/* Start Button */}
               <button
                 type="button"
+                disabled={bankReady && availability.totalAvailable === 0}
                 onClick={handleStart}
-                className="w-full py-4 px-5 rounded-[20px] bg-[#6C19E5] hover:brightness-105 text-white font-bold text-[17px] uppercase tracking-[0.04em] flex items-center justify-center gap-2 transition-transform active:translate-y-[2px] cursor-pointer"
+                className="w-full py-4 px-5 rounded-[20px] bg-[#6C19E5] hover:brightness-105 disabled:opacity-50 text-white font-bold text-[17px] uppercase tracking-[0.04em] flex items-center justify-center gap-2 transition-transform active:translate-y-[2px] cursor-pointer disabled:cursor-not-allowed"
                 style={{
                   fontFamily: "'Fredoka', 'Plus Jakarta Sans', sans-serif",
                   boxShadow: '0 5px 0 #46099E',
                 }}
               >
-                <span>START CUSTOM ({config.questionCount}Q)</span>
+                <span>
+                  {bankReady && availability.totalAvailable === 0
+                    ? 'NO MATCHING QUESTIONS'
+                    : `START CUSTOM (${
+                        bankReady
+                          ? Math.min(config.questionCount, availability.totalAvailable)
+                          : config.questionCount
+                      }Q)`}
+                </span>
                 <ArrowRight size={19} strokeWidth={2.8} />
               </button>
             </section>

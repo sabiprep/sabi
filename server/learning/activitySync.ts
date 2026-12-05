@@ -120,7 +120,17 @@ export interface ServerActivitySummary {
     string,
     Record<
       string,
-      { solved: number; correct: number; lastPracticedAt: string; lastMissedAt?: string }
+      {
+        solved: number;
+        correct: number;
+        lastPracticedAt: string;
+        lastMissedAt?: string;
+        correctStreak?: number;
+        intervalDays?: number;
+        easeFactor?: number;
+        nextReviewAt?: string | null;
+        graduatedAt?: string | null;
+      }
     >
   >;
   source: 'supabase' | 'profile_fallback';
@@ -493,7 +503,7 @@ async function buildAuthoritativeSummaryForUser(userId: string): Promise<ServerA
       .limit(90),
     supabaseAdmin
       .from('student_topic_mastery')
-      .select('subject, topic, attempted_count, correct_count, last_attempt_at, last_result')
+      .select('subject, topic, attempted_count, correct_count, last_attempt_at, last_result, correct_streak, interval_days, ease_factor, next_review_at')
       .eq('user_id', userId)
       .limit(500),
     supabaseAdmin
@@ -589,11 +599,24 @@ async function buildAuthoritativeSummaryForUser(userId: string): Promise<ServerA
 
     if (!topicStats[subj]) topicStats[subj] = {};
     const lastAttemptAt = String(m.last_attempt_at || new Date().toISOString());
+    const streak = Number(m.correct_streak || 0);
+    const intervalDays = Number(m.interval_days || 1);
+    const easeFactor = Number(m.ease_factor || 2.3);
+    const accuracy = correct / Math.max(1, solved);
+    const graduatedAt =
+      solved >= 3 && streak >= 2 && accuracy >= 0.75 && m.last_result !== 'incorrect'
+        ? lastAttemptAt
+        : null;
     topicStats[subj][topic] = {
       solved,
       correct,
       lastPracticedAt: lastAttemptAt,
       ...(m.last_result === 'incorrect' ? { lastMissedAt: lastAttemptAt } : {}),
+      correctStreak: streak,
+      intervalDays,
+      easeFactor,
+      nextReviewAt: m.next_review_at || null,
+      graduatedAt,
     };
   }
 

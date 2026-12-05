@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   ArrowRight,
   Award,
@@ -15,9 +15,11 @@ import {
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { SabiAppChrome } from '../components/common/SabiAppChrome';
+import { preloadQuestionBankSubjects } from '../data/clientQuestionBank';
 import { getWonderlandDashboardState } from '../utils/wonderlandStudentState';
 import {
   getAvailableCbtYearsForSubjects,
+  getCbtAvailabilityReport,
   loadCbtMockHistory,
   type CbtMockPreset,
   type CbtSourceMode,
@@ -34,9 +36,27 @@ export function Screen13CbtHubWonderland() {
   const data = useMemo(() => getWonderlandDashboardState(), []);
   const history = useMemo(() => loadCbtMockHistory(), []);
   const [preset, setPreset] = useState<CbtMockPreset>('quick_40');
-  const availableYears = useMemo(
-    () => getAvailableCbtYearsForSubjects(data.subjects.map(s => s.canonicalName)),
+  const [bankRev, setBankRev] = useState(0);
+  const subjectNames = useMemo(
+    () => data.subjects.map(s => s.canonicalName),
     [data.subjects]
+  );
+  const subjectNamesKey = subjectNames.join('|');
+
+  useEffect(() => {
+    let active = true;
+    const subjectsToLoad = Array.from(new Set(['English Language', ...subjectNames]));
+    void preloadQuestionBankSubjects(subjectsToLoad).then(() => {
+      if (active) setBankRev(r => r + 1);
+    });
+    return () => {
+      active = false;
+    };
+  }, [subjectNamesKey]);
+
+  const availableYears = useMemo(
+    () => getAvailableCbtYearsForSubjects(subjectNames),
+    [subjectNames, bankRev]
   );
   const [sourceMode, setSourceMode] = useState<CbtSourceMode>('shuffle');
   const [selectedYear, setSelectedYear] = useState<number>(
@@ -45,6 +65,10 @@ export function Screen13CbtHubWonderland() {
 
   const selectedYearMeta =
     availableYears.find(y => y.year === selectedYear) || availableYears[0] || null;
+  const cbtReport = useMemo(
+    () => getCbtAvailabilityReport(subjectNames, preset, sourceMode, selectedYear),
+    [subjectNames, preset, sourceMode, selectedYear, bankRev]
+  );
 
   const bestScore = useMemo(() => {
     if (history.length === 0) return null;
@@ -128,12 +152,11 @@ export function Screen13CbtHubWonderland() {
                       : 'FULL CURRICULUM SHUFFLE'}
                   </div>
                   <h2 className="mt-0.5 text-[17.5px] sm:text-[20px] font-extrabold text-white leading-snug">
-                    {preset === 'full_180'
-                      ? '180 Questions · 120 Minutes'
-                      : '40 Questions · 30 Minutes'}
+                    {cbtReport.totalAvailable} Authentic Questions ·{' '}
+                    {preset === 'full_180' ? '120 Minutes' : '30 Minutes'}
                   </h2>
                   <p className="text-[13px] font-medium text-[#D9C7FA]">
-                    4 subjects · built-in calculator · flag & question navigator
+                    {cbtReport.matchedSubjectsCount}/4 subjects · pure original JAMB bank · zero backfill
                   </p>
                 </div>
               </div>
@@ -373,12 +396,21 @@ export function Screen13CbtHubWonderland() {
 
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
                 {data.subjects.map((subj, idx) => {
-                  const qCount =
-                    preset === 'full_180' ? (idx === 0 ? 60 : 40) : 10;
+                  const subjReport = cbtReport.perSubject.find(
+                    r => r.subjectCanonical === subj.canonicalName
+                  );
+                  const targetCount =
+                    subjReport?.targetCount || (preset === 'full_180' ? (idx === 0 ? 60 : 40) : 10);
+                  const availableCount = subjReport?.availableCount ?? targetCount;
+                  const missingPaper = subjReport && !subjReport.hasDirectPaper;
                   return (
                     <div
                       key={subj.canonicalName}
-                      className="rounded-[16px] bg-[#F8F5FF] border border-[#E7DCFA] px-3 py-3"
+                      className={`rounded-[16px] px-3 py-3 border ${
+                        missingPaper
+                          ? 'bg-[#FFF7ED] border-[#FDBA74]'
+                          : 'bg-[#F8F5FF] border-[#E7DCFA]'
+                      }`}
                     >
                       <div className="flex items-center justify-between gap-1">
                         <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#6C19E5]">
@@ -391,28 +423,48 @@ export function Screen13CbtHubWonderland() {
                       <div className="mt-1 text-[14px] font-extrabold text-[#260559] truncate">
                         {subj.displayLabel}
                       </div>
-                      <div className="mt-0.5 text-[12px] font-bold text-[#5A467A] tabular-nums">
-                        {qCount} questions
+                      <div
+                        className={`mt-0.5 text-[12px] font-bold tabular-nums ${
+                          missingPaper ? 'text-[#C2410C]' : 'text-[#5A467A]'
+                        }`}
+                      >
+                        {missingPaper
+                          ? `No ${selectedYear} paper`
+                          : availableCount < targetCount
+                          ? `${availableCount}/${targetCount} authentic Qs`
+                          : `${availableCount} questions`}
                       </div>
                     </div>
                   );
                 })}
               </div>
+
+              {cbtReport.isPartial && (
+                <p className="mt-3 text-[12px] font-bold text-[#9A3412] bg-[#FFF7ED] border border-[#FED7AA] rounded-[12px] px-3 py-2">
+                  {sourceMode === 'year'
+                    ? `Only authentic ${selectedYear} JAMB questions are loaded (${cbtReport.totalAvailable}/${cbtReport.totalTarget} across ${cbtReport.matchedSubjectsCount}/4 subjects). SABI never mixes in other years.`
+                    : `Showing ${cbtReport.totalAvailable} unique authentic JAMB past questions available across your chosen subjects (zero repeated questions).`}
+                </p>
+              )}
             </section>
 
             {/* Start CTA */}
             <button
               type="button"
+              disabled={cbtReport.totalAvailable === 0}
               onClick={handleStartExam}
-              className="w-full py-4 px-6 rounded-[22px] bg-[#6C19E5] hover:brightness-105 text-white font-bold text-[18px] sm:text-[19px] tracking-[0.04em] uppercase flex items-center justify-center gap-2.5 transition-transform duration-100 active:translate-y-[2px] cursor-pointer"
+              className="w-full py-4 px-6 rounded-[22px] bg-[#6C19E5] hover:brightness-105 disabled:opacity-50 text-white font-bold text-[18px] sm:text-[19px] tracking-[0.04em] uppercase flex items-center justify-center gap-2.5 transition-transform duration-100 active:translate-y-[2px] cursor-pointer disabled:cursor-not-allowed"
               style={{
                 fontFamily: "'Fredoka', 'Plus Jakarta Sans', sans-serif",
                 boxShadow: '0 5px 0 #46099E',
               }}
             >
               <span>
-                {preset === 'full_180' ? 'START 180-Q' : 'START 40-Q'} ·{' '}
-                {sourceMode === 'year' ? `${selectedYear} PAPER` : 'CURRICULUM SHUFFLE'}
+                {cbtReport.totalAvailable === 0
+                  ? `NO ${selectedYear} QUESTIONS AVAILABLE`
+                  : `START ${cbtReport.totalAvailable}-Q · ${
+                      sourceMode === 'year' ? `${selectedYear} PAPER` : 'CURRICULUM SHUFFLE'
+                    }`}
               </span>
               <ArrowRight size={20} strokeWidth={2.8} />
             </button>

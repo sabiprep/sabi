@@ -9,6 +9,7 @@ import {
 import { loadPracticeAiConfig } from './sabiAiPracticeConfig';
 import {
   getDailyFailureDrillPlan,
+  isTopicRecoveredAfterMiss,
   loadDiagnosticBaseline,
 } from './dailyFailurePlan';
 import {
@@ -82,6 +83,10 @@ export interface WonderlandDashboardState {
   recommendedEvidence: string;
   recommendedMinutes: number;
   dailyDrillIsFailureDriven: boolean;
+  dailyDrillIsSpacedReview: boolean;
+  dailyDrillQueueStage: 'failure_recovery' | 'spaced_review' | 'syllabus_advance';
+  graduatedTopicsCount: number;
+  totalSyllabusTopicsCount: number;
   dailyDrillMissedCount: number;
   dailyDrillWeakTopicsCount: number;
   weeklyDays: { label: string; status: 'done' | 'today' | 'upcoming' }[];
@@ -329,20 +334,42 @@ export function getWonderlandDashboardState(): WonderlandDashboardState {
     0
   );
 
-  // Determine daily prepared focus: Real Failure-Driven Drill -> AI Practice Studio blueprint -> Onboarding priority
+  // Determine daily prepared focus:
+  // 1. Failure-First -> 2. Due Graduated Spaced Review -> 3. Blueprint/Onboarding (only if ungraduated) -> 4. Next Syllabus Topic
   const aiConfig = loadPracticeAiConfig(rawSubjects);
   const activeBlueprint = aiConfig.blueprint;
   const failurePlan = getDailyFailureDrillPlan(rawSubjects);
 
+  const blueprintSubject =
+    activeBlueprint?.recommendedSubjectCanonical &&
+    rawSubjects.includes(activeBlueprint.recommendedSubjectCanonical)
+      ? activeBlueprint.recommendedSubjectCanonical
+      : null;
+  const blueprintTopic = activeBlueprint?.recommendedTopic?.trim() || null;
+  const blueprintActive =
+    Boolean(blueprintSubject && blueprintTopic) &&
+    !isTopicRecoveredAfterMiss(blueprintSubject!, blueprintTopic!);
+
+  const onboardingSubject =
+    typeof onboarding?.prioritySubject === 'string' &&
+    rawSubjects.includes(onboarding.prioritySubject)
+      ? onboarding.prioritySubject
+      : null;
+  const onboardingTopic =
+    typeof onboarding?.troubleTopic === 'string' && onboarding.troubleTopic.trim().length >= 3
+      ? onboarding.troubleTopic.trim()
+      : null;
+  const onboardingActive =
+    Boolean(onboardingSubject && onboardingTopic) &&
+    !isTopicRecoveredAfterMiss(onboardingSubject!, onboardingTopic!);
+
   const lowestSubject = [...subjects].sort((a, b) => a.percent - b.percent)[0] || subjects[0];
   const priorityCanonical =
-    (failurePlan.isFailureDriven && failurePlan.subjectCanonical) ||
-    (activeBlueprint?.recommendedSubjectCanonical &&
-      rawSubjects.includes(activeBlueprint.recommendedSubjectCanonical) &&
-      activeBlueprint.recommendedSubjectCanonical) ||
-    (typeof onboarding?.prioritySubject === 'string' &&
-      rawSubjects.includes(onboarding.prioritySubject) &&
-      onboarding.prioritySubject) ||
+    ((failurePlan.isFailureDriven || failurePlan.isSpacedReviewDue || failurePlan.graduatedCount > 0) &&
+      failurePlan.subjectCanonical) ||
+    (blueprintActive && blueprintSubject) ||
+    (onboardingActive && onboardingSubject) ||
+    failurePlan.subjectCanonical ||
     lowestSubject.canonicalName;
 
   const focusMeta = SUBJECT_SHORT_CODES[priorityCanonical] || {
@@ -351,19 +378,20 @@ export function getWonderlandDashboardState(): WonderlandDashboardState {
   };
 
   const recommendedTopic =
-    (failurePlan.isFailureDriven && failurePlan.topicLabel) ||
-    (activeBlueprint?.recommendedTopic && activeBlueprint.recommendedTopic.trim()) ||
-    (typeof onboarding?.troubleTopic === 'string' &&
-      onboarding.troubleTopic.trim().length >= 3 &&
-      onboarding.troubleTopic.trim()) ||
+    ((failurePlan.isFailureDriven || failurePlan.isSpacedReviewDue || failurePlan.graduatedCount > 0) &&
+      failurePlan.topicLabel) ||
+    (blueprintActive && blueprintTopic) ||
+    (onboardingActive && onboardingTopic) ||
+    failurePlan.topicLabel ||
     SUBJECT_TOPIC_DEFAULTS[priorityCanonical] ||
     'Periodic table trends';
 
-  const recommendedEvidence = failurePlan.isFailureDriven
-    ? failurePlan.evidence
-    : activeBlueprint
-    ? `${focusMeta.shortName} · structured by SABI AI`
-    : failurePlan.evidence;
+  const recommendedEvidence =
+    failurePlan.isFailureDriven || failurePlan.isSpacedReviewDue || failurePlan.graduatedCount > 0
+      ? failurePlan.evidence
+      : blueprintActive
+      ? `${focusMeta.shortName} · structured by SABI AI`
+      : failurePlan.evidence;
 
   // Strictly real streak, XP, level, and daily goal — zero fake defaults
   const streakDays = realProgress.streakDays;
@@ -451,10 +479,15 @@ export function getWonderlandDashboardState(): WonderlandDashboardState {
     recommendedSubjectCanonical: priorityCanonical,
     recommendedTopic,
     recommendedEvidence,
-    recommendedMinutes: failurePlan.isFailureDriven
-      ? failurePlan.estimatedMinutes
-      : activeBlueprint?.recommendedMinutes || 8,
+    recommendedMinutes:
+      failurePlan.isFailureDriven || failurePlan.isSpacedReviewDue
+        ? failurePlan.estimatedMinutes
+        : activeBlueprint?.recommendedMinutes || failurePlan.estimatedMinutes || 8,
     dailyDrillIsFailureDriven: failurePlan.isFailureDriven,
+    dailyDrillIsSpacedReview: failurePlan.isSpacedReviewDue,
+    dailyDrillQueueStage: failurePlan.queueStage,
+    graduatedTopicsCount: failurePlan.graduatedCount,
+    totalSyllabusTopicsCount: failurePlan.totalSyllabusCount,
     dailyDrillMissedCount: failurePlan.missedCount,
     dailyDrillWeakTopicsCount: failurePlan.weakTopicsCount,
     weeklyDays,

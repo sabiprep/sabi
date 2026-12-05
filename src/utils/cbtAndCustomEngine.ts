@@ -4,6 +4,7 @@ import {
   getClientSeedQuestionsRevision,
   isStarterPlaceholderQuestionId,
 } from '../data/clientQuestionBank';
+import { CATALOG_SUBJECT_METADATA } from '../data/question-bank/subjectLoaders';
 import type { Question, QuestionMediaPayload, QuestionMediaType } from '../types';
 import { isQuestionMissingRequiredMedia } from '../components/common/QuestionContentRenderer';
 import {
@@ -12,6 +13,8 @@ import {
   toggleSavedQuestionId,
   type PracticeFeedQuestion,
 } from './smartPracticeSession';
+import { toSubjectSlug } from './questionFingerprinting';
+import { topicsMatch } from './topicAliasMapper';
 import { recordSessionDurationBonus, recordStudyActivity } from './userProgressStore';
 import { flushOfflineActivityQueue, loadCachedLiveQuestions } from './activitySyncEngine';
 import {
@@ -277,6 +280,78 @@ export function getAvailableCbtYearsForSubjects(chosenSubjects: string[]): CbtYe
     .sort((a, b) => b.matchedSubjectsCount - a.matchedSubjectsCount || b.year - a.year);
 }
 
+function subjectMatches(a: string, b: string): boolean {
+  return a.toLowerCase() === b.toLowerCase() || toSubjectSlug(a) === toSubjectSlug(b);
+}
+
+function normalizeBaseQuestionId(id: string): string {
+  return id.replace(/-(cbt-\d+|r\d+|y\d+)$/i, '');
+}
+
+function filterUniqueSubjectQuestions(
+  subjectCanonical: string,
+  options?: {
+    topics?: string[];
+    difficulty?: 'mix' | 'easy' | 'medium' | 'hard';
+    year?: number | null;
+    sourcePool?: AdaptivePoolMode;
+  }
+): (PracticeFeedQuestion & { difficulty: 'easy' | 'medium' | 'hard'; year?: number })[] {
+  const sourcePool: AdaptivePoolMode = options?.sourcePool || 'original_past_years';
+  const all = getAllNormalizedQuestions();
+
+  // Strict subject boundary — never silently fall back to other subjects
+  let pool = all.filter((q) => subjectMatches(q.subjectCanonical, subjectCanonical));
+  if (pool.length === 0) {
+    return [];
+  }
+
+  // Strict pool separation: CBT & Original Past Years accept ONLY pure authentic originals
+  if (sourcePool === 'original_past_years') {
+    pool = pool.filter(
+      (q) => isOriginalVariant(q.variant) && !isStarterPlaceholderQuestionId(q.id)
+    );
+  }
+
+  // Strict year filter (zero silent cross-year backfill)
+  if (typeof options?.year === 'number' && options.year > 0) {
+    pool = pool.filter((q) => q.year === options.year);
+  }
+
+  // Strict canonical topic matching (never drop selected topics silently)
+  if (options?.topics && options.topics.length > 0) {
+    pool = pool.filter((q) =>
+      options.topics!.some((targetTopic) =>
+        topicsMatch(subjectCanonical, q.topicLabel, targetTopic, q.question)
+      )
+    );
+  }
+
+  // Strict difficulty matching when explicit tier is requested
+  if (options?.difficulty && options.difficulty !== 'mix') {
+    pool = pool.filter((q) => q.difficulty === options.difficulty);
+  }
+
+  // Deduplicate strictly by canonical base ID and content hash (zero synthetic repeats)
+  const seenIds = new Set<string>();
+  const seenHashes = new Set<string>();
+  const unique: (PracticeFeedQuestion & {
+    difficulty: 'easy' | 'medium' | 'hard';
+    year?: number;
+  })[] = [];
+
+  for (const q of pool) {
+    const baseId = normalizeBaseQuestionId(q.id);
+    if (seenIds.has(baseId)) continue;
+    if (q.contentHash && seenHashes.has(q.contentHash)) continue;
+    seenIds.add(baseId);
+    if (q.contentHash) seenHashes.add(q.contentHash);
+    unique.push(q);
+  }
+
+  return unique;
+}
+
 export function getQuestionsForSubject(
   subjectCanonical: string,
   count: number,
@@ -288,80 +363,9 @@ export function getQuestionsForSubject(
   }
 ): (PracticeFeedQuestion & { difficulty: 'easy' | 'medium' | 'hard'; year?: number })[] {
   const sourcePool: AdaptivePoolMode = options?.sourcePool || 'original_past_years';
-  const all = getAllNormalizedQuestions();
-  const normalizedTarget = subjectCanonical.toLowerCase();
-
-  let pool = all.filter(q => q.subjectCanonical.toLowerCase() === normalizedTarget);
-  if (pool.length === 0) {
-    pool = all;
-  }
-
-  // CBT Simulator and Past-Year Custom CBT strictly pull ONLY authentic original JAMB questions
-  if (sourcePool === 'original_past_years') {
-    const originalsOnly = pool.filter(q => isOriginalVariant(q.variant));
-    if (originalsOnly.length > 0) {
-      const authenticStructuredOriginals = originalsOnly.filter(
-        q => !isStarterPlaceholderQuestionId(q.id)
-      );
-      pool =
-        authenticStructuredOriginals.length >= Math.min(count, 4)
-          ? authenticStructuredOriginals
-          : originalsOnly;
-    }
-  }
-
-  // Optional strict year prioritization with nearest-year fallback if that subject lacks the exact year
-  if (typeof options?.year === 'number' && options.year > 0) {
-    const exactYearMatches = pool.filter(q => q.year === options.year);
-    if (exactYearMatches.length >= count) {
-      pool = exactYearMatches;
-    } else if (exactYearMatches.length > 0) {
-      const remaining = pool
-        .filter(q => q.year !== options.year)
-        .sort(
-          (a, b) =>
-            Math.abs((a.year || 2020) - options.year!) -
-            Math.abs((b.year || 2020) - options.year!)
-        );
-      const exactShuffled = [...exactYearMatches].sort(() => Math.random() - 0.5);
-      const filler = remaining.slice(0, Math.max(0, count - exactShuffled.length));
-      const combined = [...exactShuffled, ...filler];
-      const pickedExact: (PracticeFeedQuestion & {
-        difficulty: 'easy' | 'medium' | 'hard';
-        year?: number;
-      })[] = [];
-      for (let i = 0; i < count; i += 1) {
-        const base = combined[i % combined.length];
-        pickedExact.push(
-          i < combined.length
-            ? base
-            : { ...base, id: `${base.id}-y${Math.floor(i / combined.length)}` }
-        );
-      }
-      return pickedExact;
-    }
-  }
-
-  if (options?.topics && options.topics.length > 0) {
-    const topicLower = options.topics.map(t => t.toLowerCase());
-    const topicMatches = pool.filter(q =>
-      topicLower.some(
-        t =>
-          q.topicLabel.toLowerCase().includes(t) ||
-          t.includes(q.topicLabel.toLowerCase()) ||
-          q.question.toLowerCase().includes(t.split(' ')[0] || '')
-      )
-    );
-    if (topicMatches.length >= Math.min(count, 4)) {
-      pool = topicMatches;
-    }
-  }
-
-  if (options?.difficulty && options.difficulty !== 'mix') {
-    const diffMatches = pool.filter(q => q.difficulty === options.difficulty);
-    if (diffMatches.length >= Math.min(count, 4)) {
-      pool = diffMatches;
-    }
+  const uniquePool = filterUniqueSubjectQuestions(subjectCanonical, options);
+  if (uniquePool.length === 0 || count <= 0) {
+    return [];
   }
 
   const targetTier =
@@ -369,37 +373,121 @@ export function getQuestionsForSubject(
       ? difficultyToTwinTier(options.difficulty)
       : resolveAdaptiveTargetTier({ subjectCanonical }).targetTier;
 
-  const ranked = rankAdaptiveCandidates(pool, {
+  const ranked = rankAdaptiveCandidates(uniquePool, {
     targetTier,
     seen: getSeenQuestionMemory(),
     preferPool: sourcePool,
-    allowOriginalFallback: true,
+    allowOriginalFallback: sourcePool === 'adaptive_twins',
   }).ordered;
 
-  const orderedPool = ranked.length > 0 ? ranked : pool;
-  const picked: (PracticeFeedQuestion & { difficulty: 'easy' | 'medium' | 'hard'; year?: number })[] =
-    [];
+  const orderedPool = ranked.length > 0 ? ranked : uniquePool;
+  return orderedPool.slice(0, Math.min(count, orderedPool.length));
+}
 
-  for (let i = 0; i < count; i += 1) {
-    const base = orderedPool[i % orderedPool.length];
-    picked.push(
-      i < orderedPool.length
-        ? base
-        : {
-            ...base,
-            id: `${base.id}-r${Math.floor(i / orderedPool.length)}`,
-          }
+export interface CbtSubjectAvailability {
+  subjectCanonical: string;
+  subjectLabel: string;
+  targetCount: number;
+  availableCount: number;
+  rawAuthenticCount: number;
+  hasDirectPaper: boolean;
+}
+
+export interface CbtAvailabilityReport {
+  sourceMode: CbtSourceMode;
+  selectedYear: number | null;
+  preset: CbtMockPreset;
+  totalTarget: number;
+  totalAvailable: number;
+  matchedSubjectsCount: number;
+  isPartial: boolean;
+  perSubject: CbtSubjectAvailability[];
+}
+
+function getOrderedCbtSubjects(chosenSubjects: string[]): string[] {
+  const orderedSubjects = Array.from(
+    new Set([
+      'English Language',
+      ...chosenSubjects.filter((s) => s && s !== 'English Language'),
+    ])
+  ).slice(0, 4);
+
+  while (orderedSubjects.length < 4) {
+    const fallback = ['Mathematics', 'Physics', 'Chemistry', 'Biology'].find(
+      (s) => !orderedSubjects.includes(s)
     );
+    if (fallback) orderedSubjects.push(fallback);
+    else break;
   }
 
-  return picked;
+  return orderedSubjects;
+}
+
+/**
+ * Inspects exact authentic `original` question availability across the candidate's
+ * 4 CBT subjects for either Curriculum Shuffle or a specific Past JAMB Year.
+ */
+export function getCbtAvailabilityReport(
+  chosenSubjects: string[],
+  preset: CbtMockPreset,
+  sourceMode: CbtSourceMode,
+  year?: number | null
+): CbtAvailabilityReport {
+  const orderedSubjects = getOrderedCbtSubjects(chosenSubjects);
+  const targetYear = sourceMode === 'year' && typeof year === 'number' && year > 0 ? year : null;
+
+  const perSubject: CbtSubjectAvailability[] = orderedSubjects.map((subject) => {
+    const targetCount = preset === 'full_180' ? (subject === 'English Language' ? 60 : 40) : 10;
+    const hydratedCount = filterUniqueSubjectQuestions(subject, {
+      year: targetYear,
+      sourcePool: 'original_past_years',
+    }).length;
+
+    let rawAuthenticCount = hydratedCount;
+    if (rawAuthenticCount === 0) {
+      const slug = toSubjectSlug(subject);
+      const meta = CATALOG_SUBJECT_METADATA.find((m) => m.subjectSlug === slug);
+      if (meta) {
+        if (targetYear) {
+          rawAuthenticCount = meta.years.find((y) => y.year === targetYear)?.originalQuestions || 0;
+        } else {
+          rawAuthenticCount = meta.years.reduce((sum, y) => sum + (y.originalQuestions || 0), 0);
+        }
+      }
+    }
+
+    const availableCount = Math.min(targetCount, rawAuthenticCount);
+    return {
+      subjectCanonical: subject,
+      subjectLabel: getShortSubjectLabel(subject),
+      targetCount,
+      availableCount,
+      rawAuthenticCount,
+      hasDirectPaper: rawAuthenticCount > 0,
+    };
+  });
+
+  const totalTarget = perSubject.reduce((sum, s) => sum + s.targetCount, 0);
+  const totalAvailable = perSubject.reduce((sum, s) => sum + s.availableCount, 0);
+  const matchedSubjectsCount = perSubject.filter((s) => s.hasDirectPaper).length;
+
+  return {
+    sourceMode,
+    selectedYear: targetYear,
+    preset,
+    totalTarget,
+    totalAvailable,
+    matchedSubjectsCount,
+    isPartial: totalAvailable < totalTarget || matchedSubjectsCount < orderedSubjects.length,
+    perSubject,
+  };
 }
 
 /**
  * Builds an authentic JAMB UTME CBT mock deck strictly from `original` past questions:
- * - `full_180`: 60 English + 40 × 3 remaining chosen subjects = 180 questions (120 mins)
- * - `quick_40`: 10 × 4 chosen subjects = 40 questions (30 mins)
- * Supports `source: 'shuffle'` (Full Curriculum Random Shuffle) or `source: 'year'` (Specific Past Year).
+ * - `full_180`: up to 60 English + 40 × 3 remaining chosen subjects (120 mins)
+ * - `quick_40`: up to 10 × 4 chosen subjects (30 mins)
+ * Zero synthetic starter placeholders, zero duplicate cloning, and zero silent cross-year backfill.
  */
 export function buildCbtMockDeck(
   chosenSubjects: string[],
@@ -409,26 +497,12 @@ export function buildCbtMockDeck(
     year?: number | null;
   }
 ): CbtExamQuestion[] {
-  const orderedSubjects = Array.from(
-    new Set([
-      'English Language',
-      ...chosenSubjects.filter(s => s && s !== 'English Language'),
-    ])
-  ).slice(0, 4);
-
-  while (orderedSubjects.length < 4) {
-    const fallback = ['Mathematics', 'Physics', 'Chemistry', 'Biology'].find(
-      s => !orderedSubjects.includes(s)
-    );
-    if (fallback) orderedSubjects.push(fallback);
-    else break;
-  }
-
+  const orderedSubjects = getOrderedCbtSubjects(chosenSubjects);
   const targetYear = options?.source === 'year' && options?.year ? options.year : null;
   const deck: CbtExamQuestion[] = [];
   let examIndex = 0;
 
-  orderedSubjects.forEach((subject, _subjectIdx) => {
+  orderedSubjects.forEach((subject) => {
     const perSubjectCount =
       preset === 'full_180' ? (subject === 'English Language' ? 60 : 40) : 10;
     const questions = getQuestionsForSubject(subject, perSubjectCount, {
@@ -655,54 +729,172 @@ export function loadCustomPracticeConfig(defaultSubjects: string[]): CustomPract
   }
 }
 
-export function buildCustomPracticeDeck(config: CustomPracticeConfig): PracticeFeedQuestion[] {
-  if (config.onlyMistakesOrSaved) {
-    const mistakes = loadMistakesVault();
-    const savedIds = loadSavedQuestionIds();
-    const all = getAllNormalizedQuestions();
-    const savedQs = all.filter(q => savedIds.includes(q.id));
-    const merged: PracticeFeedQuestion[] = [
-      ...mistakes.map(m => ({
-        id: m.questionId,
-        subjectCanonical: m.subjectCanonical,
-        subjectLabel: m.subjectLabel,
-        topicLabel: m.topicLabel,
-        section: m.section || null,
-        imageUrl: m.imageUrl || null,
-        mediaType: m.mediaType || (m.imageUrl ? 'image' : 'none'),
-        mediaPayload: m.mediaPayload || null,
-        question: m.question,
-        options: m.options,
-        answer: m.answer,
-        explanationShort: m.explanationShort,
-        explanationFull: m.explanationFull,
-        explanationPidgin: m.explanationPidgin,
-      })),
-      ...savedQs,
-    ];
-    if (merged.length > 0) {
-      return merged.slice(0, Math.max(5, config.questionCount));
+export interface CustomPracticeAvailability {
+  totalAvailable: number;
+  requestedTotal: number;
+  perSubject: Array<{
+    subjectCanonical: string;
+    subjectLabel: string;
+    available: number;
+  }>;
+}
+
+function getMatchingMistakesAndSaved(
+  config: CustomPracticeConfig
+): PracticeFeedQuestion[] {
+  const mistakes = loadMistakesVault();
+  const savedIds = loadSavedQuestionIds();
+  const all = getAllNormalizedQuestions();
+  const savedQs = all.filter((q) => savedIds.includes(q.id));
+  const rawMerged: (PracticeFeedQuestion & { difficulty?: 'easy' | 'medium' | 'hard' })[] = [
+    ...mistakes.map((m) => ({
+      id: m.questionId,
+      subjectCanonical: m.subjectCanonical,
+      subjectLabel: m.subjectLabel,
+      topicLabel: m.topicLabel,
+      section: m.section || null,
+      imageUrl: m.imageUrl || null,
+      mediaType: m.mediaType || (m.imageUrl ? 'image' : 'none'),
+      mediaPayload: m.mediaPayload || null,
+      question: m.question,
+      options: m.options,
+      answer: m.answer,
+      explanationShort: m.explanationShort,
+      explanationFull: m.explanationFull,
+      explanationPidgin: m.explanationPidgin,
+    })),
+    ...savedQs,
+  ];
+
+  const seenIds = new Set<string>();
+  const filtered: PracticeFeedQuestion[] = [];
+  for (const item of rawMerged) {
+    const baseId = normalizeBaseQuestionId(item.id);
+    if (seenIds.has(baseId)) continue;
+    if (
+      config.subjects.length > 0 &&
+      !config.subjects.some((s) => subjectMatches(s, item.subjectCanonical))
+    ) {
+      continue;
     }
+    if (
+      config.topics.length > 0 &&
+      !config.topics.some((t) =>
+        topicsMatch(item.subjectCanonical, item.topicLabel, t, item.question)
+      )
+    ) {
+      continue;
+    }
+    if (config.difficulty && config.difficulty !== 'mix' && item.difficulty && item.difficulty !== config.difficulty) {
+      continue;
+    }
+    seenIds.add(baseId);
+    filtered.push(item);
   }
 
-  const subjects = config.subjects.length > 0 ? config.subjects : ['English Language', 'Mathematics'];
-  const basePerSubject = Math.max(1, Math.floor(config.questionCount / subjects.length));
-  const remainder = config.questionCount - basePerSubject * subjects.length;
+  return filtered;
+}
+
+/**
+ * Inspects exact unique matching question counts for a Custom Practice configuration
+ * without cloning or bypassing strict subject/topic/difficulty/sourcePool filters.
+ */
+export function inspectCustomPracticeAvailability(
+  config: CustomPracticeConfig
+): CustomPracticeAvailability {
+  if (config.onlyMistakesOrSaved) {
+    const matched = getMatchingMistakesAndSaved(config);
+    const bySubj = new Map<string, number>();
+    for (const q of matched) {
+      bySubj.set(q.subjectCanonical, (bySubj.get(q.subjectCanonical) || 0) + 1);
+    }
+    return {
+      totalAvailable: matched.length,
+      requestedTotal: config.questionCount,
+      perSubject: Array.from(bySubj.entries()).map(([subjectCanonical, available]) => ({
+        subjectCanonical,
+        subjectLabel: getShortSubjectLabel(subjectCanonical),
+        available,
+      })),
+    };
+  }
+
+  const subjects =
+    config.subjects.length > 0 ? config.subjects : ['English Language', 'Mathematics'];
   const sourcePool: AdaptivePoolMode =
     config.sourcePool === 'original_past_years' ? 'original_past_years' : 'adaptive_twins';
 
-  const deck: PracticeFeedQuestion[] = [];
-  subjects.forEach((subj, idx) => {
-    const take = basePerSubject + (idx < remainder ? 1 : 0);
-    const items = getQuestionsForSubject(subj, take, {
+  const perSubject = subjects.map((subj) => {
+    const available = filterUniqueSubjectQuestions(subj, {
       topics: config.topics,
       difficulty: config.difficulty,
       sourcePool,
-    });
-    deck.push(...items);
+    }).length;
+    return {
+      subjectCanonical: subj,
+      subjectLabel: getShortSubjectLabel(subj),
+      available,
+    };
   });
 
-  return deck.sort(() => Math.random() - 0.5).slice(0, config.questionCount);
+  const totalAvailable = perSubject.reduce((sum, s) => sum + s.available, 0);
+  return {
+    totalAvailable,
+    requestedTotal: config.questionCount,
+    perSubject,
+  };
+}
+
+export function buildCustomPracticeDeck(config: CustomPracticeConfig): PracticeFeedQuestion[] {
+  if (config.onlyMistakesOrSaved) {
+    const matched = getMatchingMistakesAndSaved(config);
+    return matched.slice(0, Math.min(config.questionCount, matched.length));
+  }
+
+  const subjects =
+    config.subjects.length > 0 ? config.subjects : ['English Language', 'Mathematics'];
+  const sourcePool: AdaptivePoolMode =
+    config.sourcePool === 'original_past_years' ? 'original_past_years' : 'adaptive_twins';
+
+  const poolsBySubject = subjects.map((subj) =>
+    getQuestionsForSubject(subj, config.questionCount, {
+      topics: config.topics,
+      difficulty: config.difficulty,
+      sourcePool,
+    })
+  );
+
+  const totalUniqueAvailable = poolsBySubject.reduce((sum, arr) => sum + arr.length, 0);
+  if (totalUniqueAvailable === 0 || config.questionCount <= 0) {
+    return [];
+  }
+
+  const targetTotal = Math.min(config.questionCount, totalUniqueAvailable);
+  const picked: PracticeFeedQuestion[] = [];
+  const pickedIds = new Set<string>();
+  const cursors = new Array(poolsBySubject.length).fill(0);
+
+  // Round-robin across selected subjects so surplus matching questions from one subject
+  // fill remaining slots cleanly without ever repeating or dropping filters
+  while (picked.length < targetTotal) {
+    let progressed = false;
+    for (let sIdx = 0; sIdx < poolsBySubject.length && picked.length < targetTotal; sIdx += 1) {
+      const pool = poolsBySubject[sIdx];
+      while (cursors[sIdx] < pool.length) {
+        const candidate = pool[cursors[sIdx]];
+        cursors[sIdx] += 1;
+        const baseId = normalizeBaseQuestionId(candidate.id);
+        if (pickedIds.has(baseId)) continue;
+        pickedIds.add(baseId);
+        picked.push(candidate);
+        progressed = true;
+        break;
+      }
+    }
+    if (!progressed) break;
+  }
+
+  return picked.sort(() => Math.random() - 0.5);
 }
 
 export interface CustomRunSummary {
@@ -827,7 +1019,7 @@ export function buildDiagnosticDeck(chosenSubjects: string[]): PracticeFeedQuest
 
   const deck: PracticeFeedQuestion[] = [];
   ordered.forEach(subj => {
-    deck.push(...getQuestionsForSubject(subj, 3));
+    deck.push(...getQuestionsForSubject(subj, 3, { sourcePool: 'adaptive_twins' }));
   });
   return deck;
 }

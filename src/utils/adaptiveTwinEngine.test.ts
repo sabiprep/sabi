@@ -12,6 +12,7 @@ import {
   resolveAdaptiveTargetTier,
   type AdaptiveCandidate,
 } from './adaptiveTwinEngine';
+import { preloadQuestionBankSubjects } from '../data/clientQuestionBank';
 import { buildCbtMockDeck } from './cbtAndCustomEngine';
 import { getWonderlandDashboardState } from './wonderlandStudentState';
 import { recordStudyActivity } from './userProgressStore';
@@ -39,7 +40,8 @@ describe('Stage 3 — Adaptive Twin Engine, Pool Separation & Zero-Fake Performa
     clearSeenQuestionMemory();
   });
 
-  it('strictly separates original_past_years from twin variants so twins never leak into CBT Simulator', () => {
+  it('strictly separates original_past_years from twin variants so twins never leak into CBT Simulator', async () => {
+    await preloadQuestionBankSubjects(['English Language', 'Mathematics', 'Physics', 'Chemistry']);
     const mixedCandidates: AdaptiveCandidate[] = [
       { id: 'q-orig-1', subjectCanonical: 'Physics', topicLabel: 'Motion', variant: 'original', difficulty: 'medium' },
       { id: 'q-twin1-1', subjectCanonical: 'Physics', topicLabel: 'Motion', variant: 'twin1', difficulty: 'easy' },

@@ -675,8 +675,31 @@ export function topicsMatch(
   }
 
   // Fallback token match on substantive words from targetTopic against candidate stem
-  if (candidateQuestionText) {
-    const stopWords = new Set(['and', 'the', 'of', 'in', 'laws', 'core', 'syllabus', 'basic']);
+  // Only run when targetTopic isn't already covered by a curated CanonicalTopicDefinition
+  if (!matchedDef && candidateQuestionText) {
+    const stopWords = new Set([
+      'and',
+      'the',
+      'of',
+      'in',
+      'laws',
+      'core',
+      'syllabus',
+      'basic',
+      'concept',
+      'concepts',
+      'structure',
+      'structures',
+      'system',
+      'systems',
+      'analysis',
+      'general',
+      'principles',
+      'reading',
+      'history',
+      'living',
+      'management',
+    ]);
     const targetWords = targetNorm
       .split(' ')
       .filter((w) => w.length >= 4 && !stopWords.has(w));

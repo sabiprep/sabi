@@ -18,6 +18,32 @@ export interface TopicProgressStat {
   correct: number;
   lastPracticedAt: string;
   lastMissedAt?: string;
+  correctStreak?: number;
+  intervalDays?: number;
+  easeFactor?: number;
+  nextReviewAt?: string | null;
+  graduatedAt?: string | null;
+}
+
+/**
+ * Determines whether a topic has proven recovery/mastery and graduated from the
+ * active failure-first queue onto SM-2 spaced repetition review.
+ */
+export function isTopicGraduated(stat?: TopicProgressStat | null): boolean {
+  if (!stat || stat.solved < 3) return false;
+  if (stat.graduatedAt) {
+    if (!stat.lastMissedAt || stat.graduatedAt >= stat.lastMissedAt) {
+      return true;
+    }
+    // Relapsed after graduation — requires a fresh 3-streak recovery
+    return (stat.correctStreak || 0) >= 3;
+  }
+  const accuracy = stat.correct / Math.max(1, stat.solved);
+  const streak = stat.correctStreak || 0;
+  if (stat.lastMissedAt) {
+    return streak >= 3 && (accuracy >= 0.75 || streak >= 4);
+  }
+  return streak >= 2 && accuracy >= 0.75;
 }
 
 export interface DailyActivityEntry {
@@ -399,7 +425,17 @@ export interface ServerProgressReconciliationInput {
     string,
     Record<
       string,
-      { solved: number; correct: number; lastPracticedAt: string; lastMissedAt?: string }
+      {
+        solved: number;
+        correct: number;
+        lastPracticedAt: string;
+        lastMissedAt?: string;
+        correctStreak?: number;
+        intervalDays?: number;
+        easeFactor?: number;
+        nextReviewAt?: string | null;
+        graduatedAt?: string | null;
+      }
     >
   >;
 }
@@ -452,12 +488,21 @@ export function reconcileServerProgressSummary(
     for (const [topicName, tStat] of Object.entries(topics)) {
       const prev = currentSubjTopics[topicName];
       if (!prev || tStat.solved >= prev.solved) {
-        currentSubjTopics[topicName] = {
+        const candidate: TopicProgressStat = {
           solved: tStat.solved,
           correct: tStat.correct,
           lastPracticedAt: tStat.lastPracticedAt,
           ...(tStat.lastMissedAt ? { lastMissedAt: tStat.lastMissedAt } : {}),
+          ...(typeof tStat.correctStreak === 'number' ? { correctStreak: tStat.correctStreak } : {}),
+          ...(typeof tStat.intervalDays === 'number' ? { intervalDays: tStat.intervalDays } : {}),
+          ...(typeof tStat.easeFactor === 'number' ? { easeFactor: tStat.easeFactor } : {}),
+          ...(tStat.nextReviewAt !== undefined ? { nextReviewAt: tStat.nextReviewAt } : {}),
+          ...(tStat.graduatedAt !== undefined ? { graduatedAt: tStat.graduatedAt } : {}),
         };
+        if (candidate.graduatedAt === undefined && isTopicGraduated(candidate)) {
+          candidate.graduatedAt = tStat.lastPracticedAt;
+        }
+        currentSubjTopics[topicName] = candidate;
       }
     }
     mergedTopicStats[subj] = currentSubjTopics;
@@ -619,20 +664,75 @@ export function recordStudyActivity(params: {
     rating: realRating,
   };
 
-  // Topic-level real mastery tracking
+  // Topic-level real mastery + SM-2 graduation tracking
   const topicName = (params.topic || 'Core Syllabus').trim() || 'Core Syllabus';
   const prevSubjectTopics = current.topicStats[subjectKey] || {};
-  const prevTopic = prevSubjectTopics[topicName] || {
+  const nowIso = new Date().toISOString();
+  const prevTopic: TopicProgressStat = prevSubjectTopics[topicName] || {
     solved: 0,
     correct: 0,
-    lastPracticedAt: new Date().toISOString(),
+    lastPracticedAt: nowIso,
+    correctStreak: 0,
+    intervalDays: 1,
+    easeFactor: 2.3,
+    nextReviewAt: null,
+    graduatedAt: null,
   };
-  const nowIso = new Date().toISOString();
+
+  const nextTopicSolved = prevTopic.solved + 1;
+  const nextTopicCorrect = prevTopic.correct + (params.isCorrect ? 1 : 0);
+  const prevEase = typeof prevTopic.easeFactor === 'number' ? prevTopic.easeFactor : 2.3;
+  const prevInterval = typeof prevTopic.intervalDays === 'number' ? prevTopic.intervalDays : 1;
+
+  let nextStreak = 0;
+  let nextEase = prevEase;
+  let nextInterval = 1;
+  let nextGraduatedAt: string | null = prevTopic.graduatedAt ?? null;
+  let nextReviewAt: string | null = null;
+
+  if (params.isCorrect) {
+    nextStreak = (prevTopic.correctStreak || 0) + 1;
+    nextEase = Math.min(2.6, Math.max(1.3, Number((prevEase + 0.08).toFixed(2))));
+    nextInterval =
+      nextStreak <= 1
+        ? 1
+        : nextStreak === 2
+        ? 3
+        : Math.min(30, Math.max(3, Math.round(prevInterval * nextEase)));
+
+    const candidateStat: TopicProgressStat = {
+      solved: nextTopicSolved,
+      correct: nextTopicCorrect,
+      lastPracticedAt: nowIso,
+      lastMissedAt: prevTopic.lastMissedAt,
+      correctStreak: nextStreak,
+      intervalDays: nextInterval,
+      easeFactor: nextEase,
+      graduatedAt: prevTopic.graduatedAt ?? null,
+    };
+    const graduatedNow = isTopicGraduated(candidateStat);
+    nextGraduatedAt = graduatedNow ? prevTopic.graduatedAt || nowIso : null;
+    if (graduatedNow) {
+      nextReviewAt = new Date(Date.now() + nextInterval * 24 * 60 * 60 * 1000).toISOString();
+    }
+  } else {
+    nextStreak = 0;
+    nextEase = Math.max(1.3, Number((prevEase - 0.2).toFixed(2)));
+    nextInterval = 1;
+    nextGraduatedAt = null;
+    nextReviewAt = nowIso;
+  }
+
   const updatedTopic: TopicProgressStat = {
-    solved: prevTopic.solved + 1,
-    correct: prevTopic.correct + (params.isCorrect ? 1 : 0),
+    solved: nextTopicSolved,
+    correct: nextTopicCorrect,
     lastPracticedAt: nowIso,
     lastMissedAt: params.isCorrect ? prevTopic.lastMissedAt : nowIso,
+    correctStreak: nextStreak,
+    intervalDays: nextInterval,
+    easeFactor: nextEase,
+    nextReviewAt,
+    graduatedAt: nextGraduatedAt,
   };
 
   const prevDaily = current.dailyActivityLog[today] || {

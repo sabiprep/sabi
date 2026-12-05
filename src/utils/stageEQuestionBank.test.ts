@@ -152,8 +152,9 @@ describe('Stage E — 14-Subject Question Bank, Markup Integrity & Lazy Bundle S
     expect(yearsBefore.some((y) => y.year === 2023 && y.matchedSubjects.includes('Mathematics'))).toBe(true);
     expect(yearsBefore.some((y) => y.year >= 2024)).toBe(false);
 
-    // Hydrate Agricultural Science, Islamic Religious Studies, and Chemistry on demand
+    // Hydrate English Language, Agricultural Science, Islamic Religious Studies, and Chemistry on demand
     await preloadQuestionBankSubjects([
+      'English Language',
       'Agricultural Science',
       'Islamic Religious Studies',
       'Chemistry',
@@ -164,12 +165,13 @@ describe('Stage E — 14-Subject Question Bank, Markup Integrity & Lazy Bundle S
     expect(afterQuestions.some((q) => q.id === 'IRS-2020-ORIG-Q01')).toBe(true);
     expect(afterQuestions.some((q) => q.subjectCanonical === 'Chemistry' && q.year === 2020)).toBe(true);
 
-    // Build CBT mock using newly hydrated subjects
+    // Build CBT mock using newly hydrated subjects (no duplicate cloning for 5Q Agric/IRS packs)
     const mockDeck = buildCbtMockDeck(
       ['English Language', 'Agricultural Science', 'Islamic Religious Studies', 'Chemistry'],
       'quick_40'
     );
-    expect(mockDeck).toHaveLength(40);
+    expect(mockDeck).toHaveLength(30);
+    expect(new Set(mockDeck.map((q) => q.id.replace(/-cbt-\d+$/, ''))).size).toBe(30);
     expect(mockDeck.some((q) => q.subjectCanonical === 'Agricultural Science')).toBe(true);
     expect(mockDeck.some((q) => q.subjectCanonical === 'Islamic Religious Studies')).toBe(true);
 

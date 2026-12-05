@@ -8,7 +8,8 @@ import {
   type AdaptiveTwinTier,
   type MasteryStage,
 } from './adaptiveTwinEngine';
-import { getEvidenceGateState, getRealUserProgress } from './userProgressStore';
+import { buildPostLoginAdaptiveQueue } from './dailyFailurePlan';
+import { getEvidenceGateState, getRealUserProgress, isTopicGraduated } from './userProgressStore';
 
 export const LEARNING_BOOST_CACHE_KEY = 'sabi_learning_boost_cache_v1';
 
@@ -78,6 +79,9 @@ export interface UnifiedBoostSnapshot {
   dueReviewCount: number;
   dueReviews: BoostDueReviewItem[];
   focusTopics: BoostFocusTopicItem[];
+  graduatedCount: number;
+  graduatedTopics: Array<{ subject: string; topic: string; intervalDays: number }>;
+  nextSyllabusTopic: { subject: string; topic: string; evidence: string } | null;
   subjectPostures: Record<string, BoostSubjectPosture>;
   overallTargetTier: AdaptiveTwinTier;
   overallTierLabel: string;
@@ -136,6 +140,7 @@ export function buildLocalBoostSnapshot(chosenSubjects: string[]): UnifiedBoostS
       ? chosenSubjects
       : ['English Language', 'Mathematics', 'Physics', 'Chemistry'];
 
+  const adaptiveQueue = buildPostLoginAdaptiveQueue(subjects);
   const subjectPostures: Record<string, BoostSubjectPosture> = {};
   const focusCandidates: BoostFocusTopicItem[] = [];
   let totalSolved = 0;
@@ -177,6 +182,7 @@ export function buildLocalBoostSnapshot(chosenSubjects: string[]): UnifiedBoostS
     const topicMap = progress.topicStats[subj] || {};
     for (const [topic, tStat] of Object.entries(topicMap)) {
       if ((tStat.solved || 0) < 2) continue;
+      if (isTopicGraduated(tStat)) continue;
       const tBay = computeBayesianSubjectMastery(
         tStat.correct || 0,
         tStat.solved || 0,
@@ -201,6 +207,25 @@ export function buildLocalBoostSnapshot(chosenSubjects: string[]): UnifiedBoostS
 
   focusCandidates.sort((a, b) => a.masteryScore - b.masteryScore);
 
+  const localDueReviews: BoostDueReviewItem[] = adaptiveQueue.dueGraduatedReviews.map((item) => {
+    const scorePct = item.accuracyPercent ?? 80;
+    const attempts = item.solvedCount ?? 3;
+    const tier = deriveTierFromSmoothedScore(scorePct, attempts);
+    return {
+      subject: item.subjectCanonical,
+      topic: item.topicLabel,
+      masteryScore: scorePct,
+      attemptedCount: attempts,
+      intervalDays: item.intervalDays || 1,
+      nextReviewAt: null,
+      lastResult: 'correct',
+      reason: item.evidence,
+      targetTier: tier.targetTier,
+      targetDifficulty: tier.targetDifficulty,
+      tierLabel: tier.tierLabel,
+    };
+  });
+
   const overallBayesian = computeBayesianSubjectMastery(
     totalCorrect,
     totalSolved,
@@ -218,20 +243,45 @@ export function buildLocalBoostSnapshot(chosenSubjects: string[]): UnifiedBoostS
     : null;
 
   const topFocus = focusCandidates[0] || null;
+  const topDue = localDueReviews[0] || null;
+  const firstSyllabus = adaptiveQueue.syllabusQueue[0]
+    ? {
+        subject: adaptiveQueue.syllabusQueue[0].subjectCanonical,
+        topic: adaptiveQueue.syllabusQueue[0].topicLabel,
+        evidence: adaptiveQueue.syllabusQueue[0].evidence,
+      }
+    : null;
 
   return {
     source: 'local_fallback',
     syncedAt: new Date().toISOString(),
-    dueReviewCount: 0,
-    dueReviews: [],
+    dueReviewCount: localDueReviews.length,
+    dueReviews: localDueReviews,
     focusTopics: focusCandidates.slice(0, 5),
+    graduatedCount: adaptiveQueue.graduatedCount,
+    graduatedTopics: adaptiveQueue.graduatedTopics.map((g) => ({
+      subject: g.subjectCanonical,
+      topic: g.topicLabel,
+      intervalDays: g.intervalDays,
+    })),
+    nextSyllabusTopic: firstSyllabus,
     subjectPostures,
     overallTargetTier: overallTier.targetTier,
     overallTierLabel: overallTier.tierLabel,
-    studyPlanStatus: focusCandidates.length > 0 ? 'ready' : 'diagnostic_required',
-    studyPlanSummary: focusCandidates.length > 0
-      ? `Prioritizing ${focusCandidates.length} weak topic${focusCandidates.length === 1 ? '' : 's'} from your recent answers.`
-      : null,
+    studyPlanStatus:
+      focusCandidates.length > 0 || localDueReviews.length > 0 ? 'ready' : 'diagnostic_required',
+    studyPlanSummary:
+      focusCandidates.length > 0
+        ? `Prioritizing ${focusCandidates.length} unrecovered weak topic${
+            focusCandidates.length === 1 ? '' : 's'
+          } first.`
+        : localDueReviews.length > 0
+        ? `${localDueReviews.length} graduated topic review${
+            localDueReviews.length === 1 ? '' : 's'
+          } due today.`
+        : firstSyllabus
+        ? `Advancing into ${firstSyllabus.subject}: ${firstSyllabus.topic}.`
+        : null,
     studyPlanDays: [],
     scorePrediction: {
       status: enoughForScore ? 'ready' : 'insufficient_data',
@@ -260,6 +310,15 @@ export function buildLocalBoostSnapshot(chosenSubjects: string[]): UnifiedBoostS
     },
     nextAction: topFocus
       ? { type: 'practice', subject: topFocus.subject, topic: topFocus.topic }
+      : topDue
+      ? { type: 'review', subject: topDue.subject, topic: topDue.topic, message: topDue.reason }
+      : firstSyllabus
+      ? {
+          type: 'practice',
+          subject: firstSyllabus.subject,
+          topic: firstSyllabus.topic,
+          message: firstSyllabus.evidence,
+        }
       : { type: 'diagnostic', message: 'Practise across your 4 subjects to unlock your full boost plan.' },
   };
 }
@@ -379,22 +438,28 @@ export async function refreshLearningBoostFromServer(
       })
     : base.dueReviews;
 
+  const progressForMerge = getRealUserProgress();
   const focusTopics: BoostFocusTopicItem[] = Array.isArray(rec?.focusTopics) && rec.focusTopics.length > 0
-    ? rec.focusTopics.map((item: any) => {
-        const scorePct = Math.round(Number(item.mastery_score ?? 50));
-        const attempts = Number(item.attempted_count || 0);
-        const derived = deriveTierFromSmoothedScore(scorePct, attempts);
-        return {
-          subject: normalizeSubjectAlias(item.subject),
-          topic: String(item.topic || 'Core Syllabus'),
-          masteryScore: scorePct,
-          attemptedCount: attempts,
-          correctCount: Number(item.correct_count || 0),
-          lastResult: item.last_result || null,
-          targetTier: derived.targetTier,
-          tierLabel: derived.tierLabel,
-        };
-      })
+    ? rec.focusTopics
+        .map((item: any) => {
+          const scorePct = Math.round(Number(item.mastery_score ?? 50));
+          const attempts = Number(item.attempted_count || 0);
+          const derived = deriveTierFromSmoothedScore(scorePct, attempts);
+          return {
+            subject: normalizeSubjectAlias(item.subject),
+            topic: String(item.topic || 'Core Syllabus'),
+            masteryScore: scorePct,
+            attemptedCount: attempts,
+            correctCount: Number(item.correct_count || 0),
+            lastResult: item.last_result || null,
+            targetTier: derived.targetTier,
+            tierLabel: derived.tierLabel,
+          };
+        })
+        .filter((ft: BoostFocusTopicItem) => {
+          const localStat = progressForMerge.topicStats[ft.subject]?.[ft.topic];
+          return !localStat || !isTopicGraduated(localStat);
+        })
     : base.focusTopics;
 
   let scorePrediction = base.scorePrediction;
@@ -448,12 +513,62 @@ export async function refreshLearningBoostFromServer(
       ? rec.overallTargetTier
       : base.overallTargetTier;
 
+  const serverGraduatedTopics = Array.isArray(rec?.graduatedTopics)
+    ? rec.graduatedTopics.map((g: any) => ({
+        subject: normalizeSubjectAlias(g.subject),
+        topic: String(g.topic || ''),
+        intervalDays: Number(g.intervalDays || 1),
+      }))
+    : [];
+  const mergedGraduatedCount = Math.max(
+    base.graduatedCount,
+    typeof rec?.graduatedCount === 'number' ? rec.graduatedCount : 0,
+    serverGraduatedTopics.length
+  );
+
+  const resolvedNextAction =
+    focusTopics.length > 0
+      ? {
+          type: 'practice' as const,
+          subject: focusTopics[0].subject,
+          topic: focusTopics[0].topic,
+          message: `Unrecovered weak topic (${focusTopics[0].masteryScore}%)`,
+        }
+      : dueReviews.length > 0
+      ? {
+          type: 'review' as const,
+          subject: dueReviews[0].subject,
+          topic: dueReviews[0].topic,
+          message: dueReviews[0].reason,
+        }
+      : base.nextSyllabusTopic
+      ? {
+          type: 'practice' as const,
+          subject: base.nextSyllabusTopic.subject,
+          topic: base.nextSyllabusTopic.topic,
+          message: base.nextSyllabusTopic.evidence,
+        }
+      : rec?.nextAction
+      ? {
+          type: rec.nextAction.type,
+          subject: rec.nextAction.subject ? normalizeSubjectAlias(rec.nextAction.subject) : undefined,
+          topic: rec.nextAction.topic,
+          message: rec.nextAction.message,
+        }
+      : base.nextAction;
+
   const unified: UnifiedBoostSnapshot = {
     source: rec ? 'supabase' : base.source,
     syncedAt: new Date().toISOString(),
     dueReviewCount: typeof rec?.dueReviewCount === 'number' ? rec.dueReviewCount : dueReviews.length,
     dueReviews,
     focusTopics,
+    graduatedCount: mergedGraduatedCount,
+    graduatedTopics:
+      serverGraduatedTopics.length >= base.graduatedTopics.length
+        ? serverGraduatedTopics
+        : base.graduatedTopics,
+    nextSyllabusTopic: base.nextSyllabusTopic,
     subjectPostures: nextPostures,
     overallTargetTier: overallTier,
     overallTierLabel: TWIN_TIER_META[overallTier].label,
@@ -461,14 +576,7 @@ export async function refreshLearningBoostFromServer(
     studyPlanSummary: typeof plan?.summary === 'string' ? plan.summary : base.studyPlanSummary,
     studyPlanDays: Array.isArray(plan?.days) ? plan.days : base.studyPlanDays,
     scorePrediction,
-    nextAction: rec?.nextAction
-      ? {
-          type: rec.nextAction.type,
-          subject: rec.nextAction.subject ? normalizeSubjectAlias(rec.nextAction.subject) : undefined,
-          topic: rec.nextAction.topic,
-          message: rec.nextAction.message,
-        }
-      : base.nextAction,
+    nextAction: resolvedNextAction,
   };
 
   if (unified.source === 'supabase') {

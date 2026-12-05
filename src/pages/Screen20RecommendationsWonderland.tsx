@@ -13,7 +13,7 @@ import {
 import { useNavigate } from 'react-router-dom';
 import { SabiAppChrome } from '../components/common/SabiAppChrome';
 import { getWonderlandDashboardState } from '../utils/wonderlandStudentState';
-import { getTopicsForSubject } from '../utils/sabiAiPracticeConfig';
+import { buildPostLoginAdaptiveQueue } from '../utils/dailyFailurePlan';
 import { loadMistakesVault } from '../utils/cbtAndCustomEngine';
 import {
   getCachedLearningBoostSnapshot,
@@ -112,9 +112,62 @@ export function Screen20RecommendationsWonderland() {
   const studyPlanBlocks = useMemo<StudyQueueBlock[]>(() => {
     const blocks: StudyQueueBlock[] = [];
     const usedTopics = new Set<string>();
+    const adaptiveQueue = buildPostLoginAdaptiveQueue(chosenSubjects);
 
-    // 1. Server SM-2 Spaced Repetition Due Reviews first
+    // 1. Failure-First: Active missed / weak topics (local failures + server focusTopics)
+    for (const failure of adaptiveQueue.failureTopics.slice(0, 2)) {
+      const key = `${failure.subjectCanonical.toLowerCase()}::${failure.topicLabel.toLowerCase()}`;
+      if (usedTopics.has(key)) continue;
+      usedTopics.add(key);
+
+      const postureTier =
+        boost.subjectPostures[failure.subjectCanonical]?.targetTier ||
+        resolveAdaptiveTargetTier({ subjectCanonical: failure.subjectCanonical }).targetTier;
+      const tierLabel = TWIN_TIER_META[postureTier].label;
+
+      blocks.push({
+        id: `fail-${blocks.length + 1}`,
+        tag: `PRIORITY #${blocks.length + 1} · FAILURE FIX`,
+        tierLabel,
+        title: `${failure.subjectLabel}: ${failure.topicLabel}`,
+        evidence: failure.evidence,
+        minutes: 10,
+        path: `/practice/session?pace=smart&scope=single&mode=daily-failure&focus=${encodeURIComponent(
+          failure.subjectCanonical
+        )}&topic=${encodeURIComponent(failure.topicLabel)}&topicLock=1&count=15&tier=${postureTier}&fresh=1`,
+        cta: 'Fix Topic',
+      });
+    }
+
+    for (const focus of boost.focusTopics) {
+      if (blocks.length >= 3) break;
+      const key = `${focus.subject.toLowerCase()}::${focus.topic.toLowerCase()}`;
+      if (usedTopics.has(key)) continue;
+      usedTopics.add(key);
+
+      const subjDisplay =
+        data.subjects.find((s) => s.canonicalName.toLowerCase() === focus.subject.toLowerCase())
+          ?.displayLabel || focus.subject;
+
+      blocks.push({
+        id: `focus-${blocks.length + 1}`,
+        tag: `PRIORITY #${blocks.length + 1} · WEAK TOPIC`,
+        tierLabel: focus.tierLabel,
+        title: `${subjDisplay}: ${focus.topic}`,
+        evidence: `Topic mastery ${focus.masteryScore}% across ${focus.attemptedCount} attempt${
+          focus.attemptedCount === 1 ? '' : 's'
+        } — targeted drill recommended`,
+        minutes: 10,
+        path: `/practice/session?pace=smart&scope=single&mode=daily-failure&focus=${encodeURIComponent(
+          focus.subject
+        )}&topic=${encodeURIComponent(focus.topic)}&topicLock=1&count=15&tier=${focus.targetTier}&fresh=1`,
+        cta: 'Drill Topic',
+      });
+    }
+
+    // 2. Due SM-2 Spaced Reviews (graduated topics scheduled for recall today)
     for (const review of boost.dueReviews.slice(0, 2)) {
+      if (blocks.length >= 3) break;
       const key = `${review.subject.toLowerCase()}::${review.topic.toLowerCase()}`;
       if (usedTopics.has(key)) continue;
       usedTopics.add(key);
@@ -138,69 +191,38 @@ export function Screen20RecommendationsWonderland() {
       });
     }
 
-    // 2. Weak Focus Topics from server / local topic mastery
-    for (const focus of boost.focusTopics) {
+    // 3. Advance smoothly into unattempted general JAMB syllabus topics across the 4 subjects
+    for (const nextItem of adaptiveQueue.syllabusQueue) {
       if (blocks.length >= 3) break;
-      const key = `${focus.subject.toLowerCase()}::${focus.topic.toLowerCase()}`;
+      const key = `${nextItem.subjectCanonical.toLowerCase()}::${nextItem.topicLabel.toLowerCase()}`;
       if (usedTopics.has(key)) continue;
       usedTopics.add(key);
 
-      const subjDisplay =
-        data.subjects.find((s) => s.canonicalName.toLowerCase() === focus.subject.toLowerCase())
-          ?.displayLabel || focus.subject;
+      const subjObj = rankedSubjects.find(
+        (s) => s.canonicalName.toLowerCase() === nextItem.subjectCanonical.toLowerCase()
+      );
+      const targetTier = subjObj?.targetTier || 'twin2';
+      const tierLabel = subjObj?.tierLabel || TWIN_TIER_META.twin2.label;
 
       blocks.push({
-        id: `focus-${blocks.length + 1}`,
-        tag: `PRIORITY #${blocks.length + 1} · WEAK TOPIC`,
-        tierLabel: focus.tierLabel,
-        title: `${subjDisplay}: ${focus.topic}`,
-        evidence: `Topic mastery ${focus.masteryScore}% across ${focus.attemptedCount} attempt${
-          focus.attemptedCount === 1 ? '' : 's'
-        } — targeted drill recommended`,
-        minutes: 10,
-        path: `/practice/session?pace=smart&scope=single&focus=${encodeURIComponent(
-          focus.subject
-        )}&topic=${encodeURIComponent(focus.topic)}&topicLock=1&count=15&tier=${focus.targetTier}&fresh=1`,
-        cta: 'Drill Topic',
-      });
-    }
-
-    // 3. Fill remaining slots up to 3 using ranked subject priority + recommended topic
-    for (const subj of rankedSubjects) {
-      if (blocks.length >= 3) break;
-      const fallbackTopic = getTopicsForSubject(subj.canonicalName)[0] || 'Core Syllabus';
-      const key = `${subj.canonicalName.toLowerCase()}::${fallbackTopic.toLowerCase()}`;
-      if (usedTopics.has(key)) continue;
-      usedTopics.add(key);
-
-      const honestyLabel =
-        subj.masteryStage === 'unassessed'
-          ? 'Unassessed yet — baseline drill starts calibration cleanly'
-          : subj.masteryStage === 'calibrating'
-          ? `Calibrating (~${subj.percent}% · ${subj.attempts}/${subj.calibrationTarget || 15} Qs) — build confidence`
-          : `Mastery ${subj.percent}% — targeted recall locks in speed and accuracy`;
-
-      blocks.push({
-        id: `subj-${blocks.length + 1}`,
+        id: `syllabus-${blocks.length + 1}`,
         tag:
-          blocks.length === 0
-            ? 'PRIORITY #1 · SMART PRACTICE'
-            : blocks.length === 1
-            ? 'PRIORITY #2 · SMART RETENTION'
-            : 'KEEP SHARP · MAINTENANCE',
-        tierLabel: subj.tierLabel,
-        title: `${subj.displayLabel}: ${fallbackTopic}`,
-        evidence: honestyLabel,
-        minutes: blocks.length === 2 ? 5 : 9,
+          adaptiveQueue.graduatedCount > 0
+            ? `SYLLABUS ADVANCE · ${adaptiveQueue.graduatedCount} MASTERED`
+            : `PRIORITY #${blocks.length + 1} · SYLLABUS TOPIC`,
+        tierLabel,
+        title: `${nextItem.subjectLabel}: ${nextItem.topicLabel}`,
+        evidence: nextItem.evidence,
+        minutes: 8,
         path: `/practice/session?pace=smart&scope=single&focus=${encodeURIComponent(
-          subj.canonicalName
-        )}&topic=${encodeURIComponent(fallbackTopic)}&topicLock=1&count=15&tier=${subj.targetTier}&fresh=1`,
-        cta: blocks.length === 2 ? 'Quick Warmup' : 'Start Smart Practice',
+          nextItem.subjectCanonical
+        )}&topic=${encodeURIComponent(nextItem.topicLabel)}&topicLock=1&count=15&tier=${targetTier}&fresh=1`,
+        cta: 'Start Syllabus Drill',
       });
     }
 
     return blocks;
-  }, [boost.dueReviews, boost.focusTopics, data.subjects, rankedSubjects]);
+  }, [boost.dueReviews, boost.focusTopics, boost.subjectPostures, chosenSubjects, data.subjects, rankedSubjects]);
 
   const totalMinutes = studyPlanBlocks.reduce((s, b) => s + b.minutes, 0);
 

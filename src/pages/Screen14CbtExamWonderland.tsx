@@ -206,6 +206,7 @@ export function Screen14CbtExamWonderland() {
   const [deck, setDeck] = useState<CbtExamQuestion[]>(() =>
     buildCbtMockDeck(subjectNames, preset, { source: sourceMode, year: selectedYear })
   );
+  const [bankReady, setBankReady] = useState(false);
 
   // Build ordered subject slices for the 4 top tabs
   const subjectTabs = useMemo(() => {
@@ -248,8 +249,11 @@ export function Screen14CbtExamWonderland() {
     let active = true;
     const subjectsForMock = Array.from(new Set(['English Language', ...subjectNames]));
     void preloadQuestionBankSubjects(subjectsForMock).then(() => {
-      if (!active || answersCountRef.current > 0 || submittedRef.current) return;
-      setDeck(buildCbtMockDeck(subjectNames, preset, { source: sourceMode, year: selectedYear }));
+      if (!active) return;
+      if (answersCountRef.current === 0 && !submittedRef.current) {
+        setDeck(buildCbtMockDeck(subjectNames, preset, { source: sourceMode, year: selectedYear }));
+      }
+      setBankReady(true);
     });
     return () => {
       active = false;
@@ -299,9 +303,9 @@ export function Screen14CbtExamWonderland() {
     timeLimitSeconds,
   ]);
 
-  // Countdown tick + auto-submit at 00:00
+  // Countdown tick + auto-submit at 00:00 (waits cleanly until bank hydrates)
   useEffect(() => {
-    if (submitted) return;
+    if (submitted || !bankReady || deck.length === 0) return;
     if (secondsLeft <= 0) {
       finalizeSubmit();
       return;
@@ -310,7 +314,7 @@ export function Screen14CbtExamWonderland() {
       setSecondsLeft(prev => Math.max(0, prev - 1));
     }, 1000);
     return () => window.clearInterval(timer);
-  }, [finalizeSubmit, secondsLeft, submitted]);
+  }, [bankReady, deck.length, finalizeSubmit, secondsLeft, submitted]);
 
   const handleSelectOption = useCallback(
     (opt: 'A' | 'B' | 'C' | 'D') => {
@@ -354,6 +358,44 @@ export function Screen14CbtExamWonderland() {
   const unansweredCount = deck.length - answeredCount;
   const flaggedCount = Object.values(flagged).filter(Boolean).length;
   const isLowTime = secondsLeft <= 300;
+
+  if (!bankReady || !currentQuestion || !activeSubjectTab) {
+    return (
+      <div
+        className="min-h-[100dvh] w-full flex items-center justify-center bg-[#FFE824] text-[#260559] px-4"
+        style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
+      >
+        <div
+          className="w-full max-w-[440px] rounded-[26px] bg-white p-6 text-center"
+          style={{ boxShadow: '0 5px 0 #E2C700' }}
+        >
+          <h1
+            className="text-[22px] font-bold text-[#260559]"
+            style={{ fontFamily: "'Fredoka', 'Plus Jakarta Sans', sans-serif" }}
+          >
+            {!bankReady
+              ? 'Loading authentic JAMB CBT questions...'
+              : `No ${selectedYear || ''} CBT questions available`}
+          </h1>
+          <p className="mt-2 text-[13.5px] font-semibold text-[#5A467A]">
+            {!bankReady
+              ? 'Preparing your strict exam deck with zero repeated or placeholder questions.'
+              : 'Choose Curriculum Shuffle or another past JAMB year with verified original papers.'}
+          </p>
+          {bankReady && (
+            <button
+              type="button"
+              onClick={() => navigate('/cbt')}
+              className="mt-4 px-5 py-3 rounded-[16px] bg-[#6C19E5] text-white font-extrabold text-[14px] uppercase tracking-wide cursor-pointer"
+              style={{ boxShadow: '0 4px 0 #46099E' }}
+            >
+              Back to CBT Hub
+            </button>
+          )}
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div

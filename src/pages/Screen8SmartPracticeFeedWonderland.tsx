@@ -1737,136 +1737,127 @@ export function Screen8SmartPracticeFeedWonderland() {
           </div>
         </div>
 
-        {/* 4. QUESTION STEM + OPTIONS + RIGHT VERTICAL ACTION RAIL */}
+        {/* 4. QUESTION STEM + OPTIONS CONTAINER */}
         <section className="flex-1 flex flex-col">
-          <div className="flex items-start gap-3 sm:gap-5">
-            {/* Left/Main Column: Question Stem + 4 Options */}
-            <div className="flex-1 min-w-0">
-              <div
-                className="text-[22px] sm:text-[26px] lg:text-[28px] font-bold text-white leading-[1.26] mb-4 sm:mb-5 whitespace-pre-line"
-                style={{ fontFamily: "'Fredoka', 'Plus Jakarta Sans', sans-serif" }}
-              >
-                <QuestionStemView
-                  question={currentQuestion.question}
-                  section={currentQuestion.section}
-                  imageUrl={currentQuestion.imageUrl}
-                  mediaType={currentQuestion.mediaType}
-                  mediaPayload={currentQuestion.mediaPayload}
-                  appearedYears={currentQuestion.appearedYears}
-                  theme="dark"
-                />
-              </div>
-
-              {/* 4 Tactile Answer Option Cards */}
-              <div className="space-y-3">
-                {OPTIONS.map(letter => {
-                  const text = currentQuestion.options[letter];
-                  const isThisCorrect = letter === currentQuestion.answer;
-                  const isThisSelected = selectedOption === letter;
-
-                  let cardBg = 'bg-white text-[#260559] hover:bg-[#FCF9FF]';
-                  let cardShadow = '0 4px 0 #B69CE8';
-                  let badgeClass = 'bg-[#F1E8FF] text-[#6C19E5]';
-
-                  if (isAnswered) {
-                    if (isThisCorrect) {
-                      cardBg = 'bg-[#10B968] text-white';
-                      cardShadow = '0 4px 0 #088247';
-                      badgeClass = 'bg-white text-[#088247]';
-                    } else if (isThisSelected && !isThisCorrect) {
-                      cardBg = 'bg-[#E5484D] text-white';
-                      cardShadow = '0 4px 0 #A82328';
-                      badgeClass = 'bg-white text-[#A82328]';
-                    } else {
-                      cardBg = 'bg-white/45 text-[#260559]/75';
-                      cardShadow = '0 3px 0 rgba(182, 156, 232, 0.35)';
-                      badgeClass = 'bg-[#260559]/12 text-[#260559]/70';
-                    }
-                  }
-
-                  return (
-                    <button
-                      key={letter}
-                      type="button"
-                      disabled={isAnswered}
-                      onClick={() => handleSelectOption(letter)}
-                      className={`w-full rounded-[19px] px-3.5 sm:px-4 py-3.5 sm:py-4 min-h-[58px] flex items-center justify-between gap-3 text-left transition-all duration-150 ${
-                        !isAnswered ? 'active:translate-y-[1.5px] cursor-pointer' : 'cursor-default'
-                      } ${cardBg}`}
-                      style={{ boxShadow: cardShadow }}
-                    >
-                      <div className="flex items-center gap-3 min-w-0">
-                        <span
-                          className={`w-8 h-8 rounded-[10px] flex items-center justify-center font-extrabold text-[14px] shrink-0 ${badgeClass}`}
-                        >
-                          {letter}
-                        </span>
-                        <span className="text-[16px] sm:text-[17px] font-extrabold leading-snug">
-                          <QuestionOptionText text={text} />
-                        </span>
-                      </div>
-
-                      {isAnswered && isThisCorrect && (
-                        <Check size={22} strokeWidth={3} className="text-white shrink-0" />
-                      )}
-                      {isAnswered && isThisSelected && !isThisCorrect && (
-                        <X size={22} strokeWidth={3} className="text-white shrink-0" />
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
+          <div data-testid="question-stem-options-container" className="w-full min-w-0">
+            <div
+              className="text-[22px] sm:text-[26px] lg:text-[28px] font-bold text-white leading-[1.26] mb-4 sm:mb-5 whitespace-pre-line"
+              style={{ fontFamily: "'Fredoka', 'Plus Jakarta Sans', sans-serif" }}
+            >
+              <QuestionStemView
+                question={currentQuestion.question}
+                section={currentQuestion.section}
+                imageUrl={currentQuestion.imageUrl}
+                mediaType={currentQuestion.mediaType}
+                mediaPayload={currentQuestion.mediaPayload}
+                appearedYears={currentQuestion.appearedYears}
+                theme="dark"
+              />
             </div>
 
-            {/* Right Vertical Action Rail (Save / Report / Share — Matches Screens 03 & 04) */}
-            <aside
-              className="flex flex-col items-center gap-4 pt-12 sm:pt-14 shrink-0"
-              aria-label="Question actions"
+            {/* 4 Tactile Answer Option Cards */}
+            <div className="space-y-3">
+              {OPTIONS.map(letter => {
+                const text = currentQuestion.options[letter];
+                const isThisCorrect = letter === currentQuestion.answer;
+                const isThisSelected = selectedOption === letter;
+
+                let cardBg = 'bg-white text-[#260559] hover:bg-[#FCF9FF]';
+                let cardShadow = '0 4px 0 #B69CE8';
+                let badgeClass = 'bg-[#F1E8FF] text-[#6C19E5]';
+
+                if (isAnswered) {
+                  if (isThisCorrect) {
+                    cardBg = 'bg-[#10B968] text-white';
+                    cardShadow = '0 4px 0 #088247';
+                    badgeClass = 'bg-white text-[#088247]';
+                  } else if (isThisSelected && !isThisCorrect) {
+                    cardBg = 'bg-[#E5484D] text-white';
+                    cardShadow = '0 4px 0 #A82328';
+                    badgeClass = 'bg-white text-[#A82328]';
+                  } else {
+                    cardBg = 'bg-white/45 text-[#260559]/75';
+                    cardShadow = '0 3px 0 rgba(182, 156, 232, 0.35)';
+                    badgeClass = 'bg-[#260559]/12 text-[#260559]/70';
+                  }
+                }
+
+                return (
+                  <button
+                    key={letter}
+                    type="button"
+                    disabled={isAnswered}
+                    onClick={() => handleSelectOption(letter)}
+                    className={`w-full rounded-[19px] px-3.5 sm:px-4 py-3.5 sm:py-4 min-h-[58px] flex items-center justify-between gap-3 text-left transition-all duration-150 ${
+                      !isAnswered ? 'active:translate-y-[1.5px] cursor-pointer' : 'cursor-default'
+                    } ${cardBg}`}
+                    style={{ boxShadow: cardShadow }}
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      <span
+                        className={`w-8 h-8 rounded-[10px] flex items-center justify-center font-extrabold text-[14px] shrink-0 ${badgeClass}`}
+                      >
+                        {letter}
+                      </span>
+                      <span className="text-[16px] sm:text-[17px] font-extrabold leading-snug">
+                        <QuestionOptionText text={text} />
+                      </span>
+                    </div>
+
+                    {isAnswered && isThisCorrect && (
+                      <Check size={22} strokeWidth={3} className="text-white shrink-0" />
+                    )}
+                    {isAnswered && isThisSelected && !isThisCorrect && (
+                      <X size={22} strokeWidth={3} className="text-white shrink-0" />
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Separated Question Actions Toolbar (Save / Report / Share) */}
+          <div
+            role="toolbar"
+            aria-label="Question actions"
+            data-testid="question-actions-bar"
+            className="mt-3.5 grid grid-cols-3 gap-2.5"
+          >
+            <button
+              type="button"
+              onClick={handleToggleSave}
+              className={`rounded-[15px] py-2.5 px-3 flex items-center justify-center gap-2 transition-colors cursor-pointer ${
+                isSaved
+                  ? 'bg-[#FFE51E] text-[#260559]'
+                  : 'bg-[#310E67] text-white hover:bg-[#411784]'
+              }`}
+              aria-label={isSaved ? 'Remove saved question' : 'Save question'}
             >
-              <button
-                type="button"
-                onClick={handleToggleSave}
-                className="flex flex-col items-center gap-1 group cursor-pointer"
-                aria-label={isSaved ? 'Remove saved question' : 'Save question'}
-              >
-                <div
-                  className={`w-11 h-11 rounded-full flex items-center justify-center transition-colors ${
-                    isSaved
-                      ? 'bg-[#FFE51E] text-[#260559]'
-                      : 'bg-[#310E67] text-white group-hover:bg-[#411784]'
-                  }`}
-                >
-                  <Bookmark size={19} className={isSaved ? 'fill-[#260559]' : ''} />
-                </div>
-                <span className="text-[11.5px] font-bold text-[#E5D9FA]">
-                  {isSaved ? 'Saved' : 'Save'}
-                </span>
-              </button>
+              <Bookmark size={17} className={isSaved ? 'fill-[#260559]' : ''} />
+              <span className="text-[12.5px] font-extrabold">
+                {isSaved ? 'Saved' : 'Save'}
+              </span>
+            </button>
 
-              <button
-                type="button"
-                onClick={handleReportQuestion}
-                className="flex flex-col items-center gap-1 group cursor-pointer"
-                aria-label="Report question"
-              >
-                <div className="w-11 h-11 rounded-full bg-[#310E67] group-hover:bg-[#411784] text-white flex items-center justify-center transition-colors">
-                  <Flag size={18} />
-                </div>
-                <span className="text-[11.5px] font-bold text-[#E5D9FA]">Report</span>
-              </button>
+            <button
+              type="button"
+              onClick={handleReportQuestion}
+              className="rounded-[15px] py-2.5 px-3 bg-[#310E67] hover:bg-[#411784] text-white flex items-center justify-center gap-2 transition-colors cursor-pointer"
+              aria-label="Report question"
+            >
+              <Flag size={17} />
+              <span className="text-[12.5px] font-extrabold">Report</span>
+            </button>
 
-              <button
-                type="button"
-                onClick={() => void handleShareQuestion()}
-                className="flex flex-col items-center gap-1 group cursor-pointer"
-                aria-label="Share question"
-              >
-                <div className="w-11 h-11 rounded-full bg-[#310E67] group-hover:bg-[#411784] text-white flex items-center justify-center transition-colors">
-                  <Share2 size={18} />
-                </div>
-                <span className="text-[11.5px] font-bold text-[#E5D9FA]">Share</span>
-              </button>
-            </aside>
+            <button
+              type="button"
+              onClick={() => void handleShareQuestion()}
+              className="rounded-[15px] py-2.5 px-3 bg-[#310E67] hover:bg-[#411784] text-white flex items-center justify-center gap-2 transition-colors cursor-pointer"
+              aria-label="Share question"
+            >
+              <Share2 size={17} />
+              <span className="text-[12.5px] font-extrabold">Share</span>
+            </button>
           </div>
 
           {/* 5. PRE-ANSWER SOCRATIC HINT + BOTTOM PROMPT */}

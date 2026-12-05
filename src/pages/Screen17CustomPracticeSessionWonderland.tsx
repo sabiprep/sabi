@@ -77,6 +77,7 @@ export function Screen17CustomPracticeSessionWonderland() {
   }, [location.state, mySubjects]);
 
   const [deck, setDeck] = useState<PracticeFeedQuestion[]>(() => buildCustomPracticeDeck(config));
+  const [bankReady, setBankReady] = useState(false);
 
   const [currentIdx, setCurrentIdx] = useState(0);
   const [answers, setAnswers] = useState<Record<number, 'A' | 'B' | 'C' | 'D'>>({});
@@ -111,8 +112,11 @@ export function Screen17CustomPracticeSessionWonderland() {
     let active = true;
     const subjectsToLoad = config.subjects.length > 0 ? config.subjects : mySubjects;
     void preloadQuestionBankSubjects(subjectsToLoad).then(() => {
-      if (!active || answersCountRef.current > 0 || finishedRef.current) return;
-      setDeck(buildCustomPracticeDeck(config));
+      if (!active) return;
+      if (answersCountRef.current === 0 && !finishedRef.current) {
+        setDeck(buildCustomPracticeDeck(config));
+      }
+      setBankReady(true);
     });
     return () => {
       active = false;
@@ -167,7 +171,7 @@ export function Screen17CustomPracticeSessionWonderland() {
   const currentQuestion = deck[currentIdx] || deck[0];
   const selected = answers[currentIdx] ?? null;
   const showInstantFeedback = config.feedbackTiming === 'instant' && selected !== null;
-  const isCorrectNow = selected !== null && selected === currentQuestion.answer;
+  const isCorrectNow = Boolean(currentQuestion && selected !== null && selected === currentQuestion.answer);
 
   const handleRequestCustomHint = async () => {
     const qid = currentQuestion.id;
@@ -284,7 +288,7 @@ export function Screen17CustomPracticeSessionWonderland() {
   };
 
   useEffect(() => {
-    if (finished || secondsLeft === null) return;
+    if (finished || !bankReady || deck.length === 0 || secondsLeft === null) return;
     if (secondsLeft <= 0) {
       completeSession();
       return;
@@ -293,7 +297,7 @@ export function Screen17CustomPracticeSessionWonderland() {
       setSecondsLeft(prev => (prev === null ? null : Math.max(0, prev - 1)));
     }, 1000);
     return () => window.clearInterval(id);
-  }, [finished, secondsLeft]);
+  }, [bankReady, deck.length, finished, secondsLeft]);
 
   const handlePick = (opt: 'A' | 'B' | 'C' | 'D') => {
     if (config.feedbackTiming === 'instant' && selected !== null) return;
@@ -562,6 +566,47 @@ export function Screen17CustomPracticeSessionWonderland() {
             }}
           />
         )}
+      </div>
+    );
+  }
+
+  // =========================================================================
+  // LOADING OR ZERO-MATCH GUARD
+  // =========================================================================
+  if (!bankReady || !currentQuestion) {
+    return (
+      <div
+        className="min-h-[100dvh] w-full flex items-center justify-center bg-[#FFE824] text-[#260559] px-4"
+        style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
+      >
+        <div
+          className="w-full max-w-[440px] rounded-[26px] bg-white p-6 text-center"
+          style={{ boxShadow: '0 5px 0 #E2C700' }}
+        >
+          <h1
+            className="text-[22px] font-bold text-[#260559]"
+            style={{ fontFamily: "'Fredoka', 'Plus Jakarta Sans', sans-serif" }}
+          >
+            {!bankReady
+              ? 'Loading your custom question deck...'
+              : 'No unique questions match those exact filters'}
+          </h1>
+          <p className="mt-2 text-[13.5px] font-semibold text-[#5A467A]">
+            {!bankReady
+              ? 'Filtering strictly by your chosen subjects, topics, and difficulty.'
+              : 'Try broadening your topic filter or picking Balanced Mix difficulty in Custom Practice.'}
+          </p>
+          {bankReady && (
+            <button
+              type="button"
+              onClick={() => navigate('/practice/custom')}
+              className="mt-4 px-5 py-3 rounded-[16px] bg-[#6C19E5] text-white font-extrabold text-[14px] uppercase tracking-wide cursor-pointer"
+              style={{ boxShadow: '0 4px 0 #46099E' }}
+            >
+              Adjust Custom Filters
+            </button>
+          )}
+        </div>
       </div>
     );
   }
