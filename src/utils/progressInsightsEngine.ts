@@ -94,6 +94,7 @@ export interface SubjectRatingsDashboardSnapshot {
 }
 
 const LAST_LEAGUE_TIER_KEY = 'sabi_league_last_tier_v1';
+export const REMOTE_LEAGUE_CACHE_KEY = 'sabi_remote_league_cache_v1';
 
 export const LEAGUE_TIER_META: Record<PlacedLeagueTier, LeagueTierMeta> = {
   blue: {
@@ -150,11 +151,61 @@ function computeDaysLeftInWeek(): number {
   return jsDay === 0 ? 1 : 8 - jsDay;
 }
 
+export function loadCachedRemoteLeagueTables(): {
+  tables: Partial<Record<PlacedLeagueTier, LeagueRow[]>>;
+  source: 'supabase' | 'local';
+} {
+  if (typeof window === 'undefined') {
+    return { tables: {}, source: 'local' };
+  }
+  try {
+    const raw = localStorage.getItem(REMOTE_LEAGUE_CACHE_KEY);
+    if (!raw) return { tables: {}, source: 'local' };
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object' || !parsed.tables) {
+      return { tables: {}, source: 'local' };
+    }
+    return {
+      tables: parsed.tables as Partial<Record<PlacedLeagueTier, LeagueRow[]>>,
+      source: parsed.source === 'supabase' ? 'supabase' : 'local',
+    };
+  } catch {
+    return { tables: {}, source: 'local' };
+  }
+}
+
+export function saveCachedRemoteLeagueTables(
+  tables: Partial<Record<PlacedLeagueTier, LeagueRow[]>>,
+  source: 'supabase' | 'local' = 'supabase'
+): void {
+  if (typeof window === 'undefined') return;
+  try {
+    const existing = loadCachedRemoteLeagueTables();
+    const merged: Partial<Record<PlacedLeagueTier, LeagueRow[]>> = {
+      ...existing.tables,
+      ...tables,
+    };
+    localStorage.setItem(
+      REMOTE_LEAGUE_CACHE_KEY,
+      JSON.stringify({
+        tables: merged,
+        source,
+        updatedAt: new Date().toISOString(),
+      })
+    );
+  } catch {
+    // ignore storage quota errors
+  }
+}
+
 function buildTierTable(
   tier: PlacedLeagueTier,
   currentUserTier: LeagueTierId,
   firstName: string,
   xpBalance: number,
+  questionsSolved: number,
+  accuracyPercent: number,
+  streakDays: number,
   remoteRows?: LeagueRow[]
 ): LeagueRow[] {
   if (remoteRows && remoteRows.length >= 1) {
@@ -174,6 +225,9 @@ function buildTierTable(
       initial,
       avatarBg: '#711AE3',
       xp: xpBalance,
+      questionsSolved,
+      accuracyPercent,
+      streakDays,
       isCurrentUser: true,
       zone: 'safe',
     },
@@ -207,6 +261,24 @@ export function getMultiTierLeagueSnapshot(options?: {
   syncSource?: 'local' | 'supabase';
 }): MultiTierLeagueSnapshot {
   const dashboard = getWonderlandDashboardState();
+  const realProgress = getRealUserProgress();
+  const cachedRemote = loadCachedRemoteLeagueTables();
+  const effectiveRemoteTables: Partial<Record<PlacedLeagueTier, LeagueRow[]>> = {
+    ...cachedRemote.tables,
+    ...(options?.remoteTables || {}),
+  };
+
+  const totalSolved = Object.values(realProgress.subjectStats).reduce(
+    (sum, s) => sum + (s?.solved || 0),
+    0
+  );
+  const totalCorrect = Object.values(realProgress.subjectStats).reduce(
+    (sum, s) => sum + (s?.correct || 0),
+    0
+  );
+  const accuracyPercent =
+    totalSolved > 0 ? Math.max(0, Math.min(100, Math.round((totalCorrect / totalSolved) * 100))) : 0;
+
   const currentTier = dashboard.leagueTier;
   const previousTier = readPreviousTier();
 
@@ -229,21 +301,30 @@ export function getMultiTierLeagueSnapshot(options?: {
       currentTier,
       dashboard.firstName,
       dashboard.xpBalance,
-      options?.remoteTables?.blue
+      totalSolved,
+      accuracyPercent,
+      dashboard.streakDays,
+      effectiveRemoteTables.blue
     ),
     silver: buildTierTable(
       'silver',
       currentTier,
       dashboard.firstName,
       dashboard.xpBalance,
-      options?.remoteTables?.silver
+      totalSolved,
+      accuracyPercent,
+      dashboard.streakDays,
+      effectiveRemoteTables.silver
     ),
     gold: buildTierTable(
       'gold',
       currentTier,
       dashboard.firstName,
       dashboard.xpBalance,
-      options?.remoteTables?.gold
+      totalSolved,
+      accuracyPercent,
+      dashboard.streakDays,
+      effectiveRemoteTables.gold
     ),
   };
 
@@ -268,6 +349,11 @@ export function getMultiTierLeagueSnapshot(options?: {
     nextTierName = 'Gold League';
   }
 
+  const effectiveSource: 'local' | 'supabase' =
+    options?.syncSource === 'supabase' || cachedRemote.source === 'supabase'
+      ? 'supabase'
+      : 'local';
+
   return {
     currentTier,
     previousTier,
@@ -281,19 +367,65 @@ export function getMultiTierLeagueSnapshot(options?: {
     xpToNextTier,
     nextTierName,
     tables,
-    syncSource: options?.syncSource || 'local',
+    syncSource: effectiveSource,
+  };
+}
+
+interface RemoteStandingRowDto {
+  rank: number;
+  displayName: string;
+  initial: string;
+  avatarColor: string;
+  xp: number;
+  streakDays?: number;
+  questionsSolved?: number;
+  accuracyPercent?: number;
+  isCurrentUser?: boolean;
+  zone?: 'promote' | 'safe' | 'demote';
+}
+
+function mapRemoteStandingRow(row: RemoteStandingRowDto): LeagueRow {
+  return {
+    rank: row.rank,
+    name: row.displayName,
+    initial: row.initial,
+    avatarBg: row.avatarColor,
+    xp: row.xp,
+    questionsSolved: typeof row.questionsSolved === 'number' ? row.questionsSolved : undefined,
+    accuracyPercent: typeof row.accuracyPercent === 'number' ? row.accuracyPercent : undefined,
+    streakDays: typeof row.streakDays === 'number' ? row.streakDays : undefined,
+    isCurrentUser: row.isCurrentUser,
+    zone: row.zone,
   };
 }
 
 /**
- * Syncs the student's current real XP/streak to the Express + Supabase league backend
- * and fetches live standings for the chosen tier. Gracefully falls back when signed out.
+ * Syncs the student's current real XP/streak/accuracy/solved performance to the Express + Supabase
+ * league backend and fetches live cross-user standings for the chosen tier (plus allTiers).
+ * Gracefully falls back when signed out or offline.
  */
 export async function syncAndFetchRemoteLeague(
   tier: PlacedLeagueTier
-): Promise<{ standings: LeagueRow[]; source: 'supabase' | 'local' }> {
+): Promise<{
+  standings: LeagueRow[];
+  allTiers?: Partial<Record<PlacedLeagueTier, LeagueRow[]>>;
+  source: 'supabase' | 'local';
+}> {
   const dashboard = getWonderlandDashboardState();
   const realProgress = getRealUserProgress();
+
+  const totalSolved = Object.values(realProgress.subjectStats).reduce(
+    (sum, s) => sum + (s?.solved || 0),
+    0
+  );
+  const totalCorrect = Object.values(realProgress.subjectStats).reduce(
+    (sum, s) => sum + (s?.correct || 0),
+    0
+  );
+  const accuracyPercent =
+    totalSolved > 0
+      ? Math.max(0, Math.min(100, Math.round((totalCorrect / totalSolved) * 100)))
+      : 0;
 
   try {
     if (dashboard.xpBalance > 0 || dashboard.totalQuestionsSolved > 0) {
@@ -304,6 +436,8 @@ export async function syncAndFetchRemoteLeague(
           weeklyXp: dashboard.xpBalance,
           streakDays: dashboard.streakDays,
           questionsSolved: dashboard.totalQuestionsSolved,
+          correctCount: totalCorrect,
+          accuracyPercent,
           displayName: dashboard.firstName,
         }),
       }).catch(() => {});
@@ -317,33 +451,38 @@ export async function syncAndFetchRemoteLeague(
     }
     const payload = (await res.json()) as {
       source?: string;
-      standings?: Array<{
-        rank: number;
-        displayName: string;
-        initial: string;
-        avatarColor: string;
-        xp: number;
-        isCurrentUser?: boolean;
-        zone?: 'promote' | 'safe' | 'demote';
-      }>;
+      standings?: RemoteStandingRowDto[];
+      allTiers?: Partial<Record<PlacedLeagueTier, RemoteStandingRowDto[]>>;
     };
 
-    if (
-      payload.source === 'supabase' &&
-      Array.isArray(payload.standings) &&
-      payload.standings.length > 0
-    ) {
-      const mapped: LeagueRow[] = payload.standings.map(row => ({
-        rank: row.rank,
-        name: row.displayName,
-        initial: row.initial,
-        avatarBg: row.avatarColor,
-        xp: row.xp,
-        isCurrentUser: row.isCurrentUser,
-        zone: row.zone,
-      }));
-      if (mapped.length >= 1 || realProgress.totalXp > 0) {
-        return { standings: mapped, source: 'supabase' };
+    if (payload.source === 'supabase') {
+      const mappedStandings: LeagueRow[] = Array.isArray(payload.standings)
+        ? payload.standings.map(mapRemoteStandingRow)
+        : [];
+
+      const mappedAllTiers: Partial<Record<PlacedLeagueTier, LeagueRow[]>> = {};
+      if (payload.allTiers && typeof payload.allTiers === 'object') {
+        (['blue', 'silver', 'gold'] as PlacedLeagueTier[]).forEach(t => {
+          const rawList = payload.allTiers?.[t];
+          if (Array.isArray(rawList)) {
+            mappedAllTiers[t] = rawList.map(mapRemoteStandingRow);
+          }
+        });
+      }
+      if (!mappedAllTiers[tier] && mappedStandings.length > 0) {
+        mappedAllTiers[tier] = mappedStandings;
+      }
+
+      if (
+        mappedStandings.length > 0 ||
+        Object.values(mappedAllTiers).some(list => Array.isArray(list) && list.length > 0)
+      ) {
+        saveCachedRemoteLeagueTables(mappedAllTiers, 'supabase');
+        return {
+          standings: mappedStandings,
+          allTiers: mappedAllTiers,
+          source: 'supabase',
+        };
       }
     }
   } catch {

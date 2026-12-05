@@ -42,6 +42,9 @@ export interface LeagueRow {
   initial: string;
   avatarBg: string;
   xp: number;
+  questionsSolved?: number;
+  accuracyPercent?: number;
+  streakDays?: number;
   isCurrentUser?: boolean;
   zone?: 'promote' | 'safe' | 'demote';
 }
@@ -169,6 +172,22 @@ function resolveLeagueTier(xpBalance: number, totalQuestionsSolved: number): Lea
   if (xpBalance >= 1200) return 'gold';
   if (xpBalance >= 450) return 'silver';
   return 'blue';
+}
+
+function readCachedRemoteLeagueRowsForTier(
+  tier: LeagueTierId
+): LeagueRow[] | null {
+  if (typeof window === 'undefined' || tier === 'unranked') return null;
+  try {
+    const raw = localStorage.getItem('sabi_remote_league_cache_v1');
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    const rows = parsed?.tables?.[tier];
+    if (!Array.isArray(rows) || rows.length === 0) return null;
+    return rows as LeagueRow[];
+  } catch {
+    return null;
+  }
 }
 
 function parseIsoDateUtc(isoDate: string): Date {
@@ -371,19 +390,34 @@ export function getWonderlandDashboardState(): WonderlandDashboardState {
     gold: { name: 'Gold League', meta: 'Top tier · defend your spot to stay in Gold' },
   };
 
+  const totalQuestionsCorrect = Object.values(realProgress.subjectStats).reduce(
+    (sum, s) => sum + (s?.correct || 0),
+    0
+  );
+  const overallAccuracyPercent =
+    totalQuestionsSolved > 0
+      ? Math.max(0, Math.min(100, Math.round((totalQuestionsCorrect / totalQuestionsSolved) * 100)))
+      : 0;
+
+  const cachedTierRows = readCachedRemoteLeagueRowsForTier(leagueTier);
   const leagueRows: LeagueRow[] =
     leagueTier !== 'unranked'
-      ? [
-          {
-            rank: 1,
-            name: `${firstName} (You)`,
-            initial: userInitial,
-            avatarBg: '#711AE3',
-            xp: xpBalance,
-            isCurrentUser: true,
-            zone: 'safe',
-          },
-        ]
+      ? cachedTierRows && cachedTierRows.length > 0
+        ? cachedTierRows
+        : [
+            {
+              rank: 1,
+              name: `${firstName} (You)`,
+              initial: userInitial,
+              avatarBg: '#711AE3',
+              xp: xpBalance,
+              questionsSolved: totalQuestionsSolved,
+              accuracyPercent: overallAccuracyPercent,
+              streakDays,
+              isCurrentUser: true,
+              zone: 'safe',
+            },
+          ]
       : [];
 
   return {

@@ -59,20 +59,25 @@ export function Screen7bLeagueWonderland() {
     snapshot.currentTier === 'unranked' ? 'blue' : snapshot.currentTier
   );
 
-  // Sync authenticated student's XP & pull live standings for the viewed tier
+  // Sync authenticated student's performance & pull live standings across all divisions
   useEffect(() => {
     let active = true;
     syncAndFetchRemoteLeague(selectedTier).then(res => {
       if (!active) return;
-      if (res.source === 'supabase' && res.standings.length > 0) {
-        setRemoteTables(prev => ({ ...prev, [selectedTier]: res.standings }));
-        setSyncSource('supabase');
+      if (res.source === 'supabase') {
+        if (res.allTiers && Object.keys(res.allTiers).length > 0) {
+          setRemoteTables(prev => ({ ...prev, ...res.allTiers }));
+          setSyncSource('supabase');
+        } else if (res.standings.length > 0) {
+          setRemoteTables(prev => ({ ...prev, [selectedTier]: res.standings }));
+          setSyncSource('supabase');
+        }
       }
     });
     return () => {
       active = false;
     };
-  }, [selectedTier]);
+  }, [selectedTier, progressRev]);
 
   const tierMeta = LEAGUE_TIER_META[selectedTier];
   const rows = snapshot.tables[selectedTier];
@@ -395,16 +400,30 @@ export function Screen7bLeagueWonderland() {
                             <div className="text-[15px] sm:text-[16px] font-extrabold text-[#260559] truncate">
                               {row.name}
                             </div>
-                            {row.zone === 'promote' && tierMeta.promoteTarget && (
-                              <div className="text-[11px] font-bold text-[#059669]">
-                                Promoting to {tierMeta.promoteTarget}
-                              </div>
-                            )}
-                            {row.zone === 'demote' && tierMeta.demoteTarget && (
-                              <div className="text-[11px] font-bold text-[#DC2626]">
-                                At risk of dropping to {tierMeta.demoteTarget}
-                              </div>
-                            )}
+                            <div className="mt-0.5 flex items-center flex-wrap gap-x-2 gap-y-0.5 text-[11px] font-bold text-[#6E5C91]">
+                              {typeof row.accuracyPercent === 'number' &&
+                                (row.questionsSolved || 0) > 0 && (
+                                  <span className="text-[#4C1D95]">
+                                    {row.accuracyPercent}% accuracy
+                                  </span>
+                                )}
+                              {typeof row.questionsSolved === 'number' && row.questionsSolved > 0 && (
+                                <span>{row.questionsSolved.toLocaleString()} solved</span>
+                              )}
+                              {typeof row.streakDays === 'number' && row.streakDays > 0 && (
+                                <span>{row.streakDays}d streak</span>
+                              )}
+                              {row.zone === 'promote' && tierMeta.promoteTarget && (
+                                <span className="text-[#059669]">
+                                  · Promoting to {tierMeta.promoteTarget}
+                                </span>
+                              )}
+                              {row.zone === 'demote' && tierMeta.demoteTarget && (
+                                <span className="text-[#DC2626]">
+                                  · At risk of dropping to {tierMeta.demoteTarget}
+                                </span>
+                              )}
+                            </div>
                           </div>
                         </div>
 

@@ -8,9 +8,14 @@ import { getXPBalance } from './service';
 import {
   annotateStandingsWithZones,
   getCurrentIsoWeekKey,
+  getLiveUserLeagueRecord,
+  mergeCrossUserLeagueRowsForTier,
+  pickAvatarColorForUser,
   resolveAuthoritativeLeagueTier,
   sanitizeDisplayFirstName,
+  upsertLiveUserLeaguePerformance,
   type PlacedLeagueTier,
+  type RawLeagueStandingRow,
   type ServerLeagueTier,
 } from './leagueService';
 
@@ -27,10 +32,230 @@ const leagueSyncSchema = z.strictObject({
   weeklyXp: z.number().int().min(0).max(100000).optional(),
   streakDays: z.number().int().min(0).max(3650),
   questionsSolved: z.number().int().min(0).max(200000),
+  correctCount: z.number().int().min(0).max(200000).optional(),
+  accuracyPercent: z.number().int().min(0).max(100).optional(),
   displayName: z.string().trim().min(1).max(40).optional(),
 });
 
 const TIER_QUERY_SCHEMA = z.enum(['blue', 'silver', 'gold']);
+
+/**
+ * Loads all real active users from `student_league_standings` and backfills any
+ * real users from `student_daily_usage` + `profiles` who haven't yet had a row
+ * written to `student_league_standings`, ensuring every real SABI user is synced
+ * into the league according to their real performance.
+ */
+async function fetchAllRealUserLeagueRowsFromDb(): Promise<{
+  rows: RawLeagueStandingRow[];
+  byUserMeta: Map<
+    string,
+    {
+      tier: PlacedLeagueTier;
+      previousTier: ServerLeagueTier;
+      movement: 'entered' | 'promoted' | 'demoted' | 'stayed';
+      questionsSolved: number;
+      accuracyPercent: number;
+    }
+  >;
+  hadDbSuccess: boolean;
+}> {
+  const byUser = new Map<string, RawLeagueStandingRow>();
+  const byUserMeta = new Map<
+    string,
+    {
+      tier: PlacedLeagueTier;
+      previousTier: ServerLeagueTier;
+      movement: 'entered' | 'promoted' | 'demoted' | 'stayed';
+      questionsSolved: number;
+      accuracyPercent: number;
+    }
+  >();
+  let hadDbSuccess = false;
+
+  try {
+    const { data: standingRows, error: standingsErr } = await supabaseAdmin
+      .from('student_league_standings')
+      .select(
+        'user_id, display_name, avatar_color, league_tier, previous_tier, movement, total_xp, streak_days, questions_solved'
+      )
+      .order('total_xp', { ascending: false })
+      .limit(150);
+
+    if (!standingsErr && Array.isArray(standingRows)) {
+      hadDbSuccess = true;
+      for (const r of standingRows) {
+        const uid = String(r.user_id || '');
+        if (!uid) continue;
+        const xp = Math.max(0, Number(r.total_xp || 0));
+        const solved = Math.max(0, Number(r.questions_solved || 0));
+        const rawTier = String(r.league_tier || '');
+        const resolved = resolveAuthoritativeLeagueTier({
+          totalXp: xp,
+          questionsSolved: solved,
+          previousTier:
+            rawTier === 'blue' || rawTier === 'silver' || rawTier === 'gold'
+              ? rawTier
+              : 'unranked',
+        });
+        if (resolved.tier === 'unranked') continue;
+
+        const tier: PlacedLeagueTier = resolved.tier;
+        const prevTier: ServerLeagueTier =
+          r.previous_tier === 'blue' || r.previous_tier === 'silver' || r.previous_tier === 'gold'
+            ? r.previous_tier
+            : 'unranked';
+        const movement =
+          r.movement === 'entered' ||
+          r.movement === 'promoted' ||
+          r.movement === 'demoted' ||
+          r.movement === 'stayed'
+            ? r.movement
+            : resolved.movement;
+
+        byUser.set(uid, {
+          userId: uid,
+          displayName: sanitizeDisplayFirstName(r.display_name),
+          avatarColor: String(r.avatar_color || pickAvatarColorForUser(uid)),
+          leagueTier: tier,
+          xp,
+          streakDays: Math.max(0, Number(r.streak_days || 0)),
+          questionsSolved: solved,
+          accuracyPercent: 0,
+        });
+        byUserMeta.set(uid, {
+          tier,
+          previousTier: prevTier,
+          movement,
+          questionsSolved: solved,
+          accuracyPercent: 0,
+        });
+      }
+    }
+  } catch {
+    // Continue to daily usage aggregation and live registry merge
+  }
+
+  // Aggregate real user performance from `student_daily_usage` so accuracyPercent & questionsSolved
+  // and any real users who practiced via `/api/learning/activity/sync` are always included.
+  try {
+    const [usageRes, streakRes, profilesRes] = await Promise.all([
+      Promise.resolve(
+        supabaseAdmin
+          .from('student_daily_usage')
+          .select('user_id, questions_practiced, correct_count, xp_earned')
+          .limit(500)
+      ).catch(() => ({ data: null, error: { message: 'unavailable' } })),
+      Promise.resolve(
+        supabaseAdmin
+          .from('student_streak_state')
+          .select('user_id, current_streak')
+          .limit(200)
+      ).catch(() => ({ data: null, error: null })),
+      Promise.resolve(
+        supabaseAdmin
+          .from('profiles')
+          .select('id, full_name, email')
+          .limit(200)
+      ).catch(() => ({ data: null, error: null })),
+    ]);
+
+    if (!usageRes.error && Array.isArray(usageRes.data) && usageRes.data.length > 0) {
+      hadDbSuccess = true;
+      const streakByUser = new Map<string, number>();
+      if (Array.isArray(streakRes.data)) {
+        for (const s of streakRes.data) {
+          if (s.user_id) streakByUser.set(String(s.user_id), Math.max(0, Number(s.current_streak || 0)));
+        }
+      }
+
+      const nameByUser = new Map<string, string>();
+      if (Array.isArray(profilesRes.data)) {
+        for (const p of profilesRes.data) {
+          const uid = String(p.id || '');
+          if (!uid) continue;
+          const rawName = p.full_name || (typeof p.email === 'string' ? p.email.split('@')[0] : '');
+          if (rawName) {
+            nameByUser.set(uid, sanitizeDisplayFirstName(rawName));
+          }
+        }
+      }
+
+      const usageRollup = new Map<
+        string,
+        { xp: number; solved: number; correct: number }
+      >();
+
+      for (const u of usageRes.data) {
+        const uid = String(u.user_id || '');
+        if (!uid) continue;
+        const curr = usageRollup.get(uid) || { xp: 0, solved: 0, correct: 0 };
+        curr.xp += Math.max(0, Number(u.xp_earned || 0));
+        curr.solved += Math.max(0, Number(u.questions_practiced || 0));
+        curr.correct += Math.max(0, Number(u.correct_count || 0));
+        usageRollup.set(uid, curr);
+      }
+
+      for (const [uid, stats] of usageRollup.entries()) {
+        const existing = byUser.get(uid);
+        const totalXp = Math.max(existing?.xp || 0, stats.xp);
+        const solved = Math.max(existing?.questionsSolved || 0, stats.solved);
+        const accuracyPercent =
+          stats.solved > 0
+            ? Math.max(0, Math.min(100, Math.round((stats.correct / stats.solved) * 100)))
+            : existing?.accuracyPercent || 0;
+
+        const derived = resolveAuthoritativeLeagueTier({
+          totalXp,
+          questionsSolved: solved,
+          previousTier: existing?.leagueTier || 'unranked',
+        });
+        if (derived.tier === 'unranked') continue;
+
+        const displayName =
+          existing && existing.displayName !== 'Scholar'
+            ? existing.displayName
+            : nameByUser.get(uid) || existing?.displayName || 'Scholar';
+
+        byUser.set(uid, {
+          userId: uid,
+          displayName,
+          avatarColor: existing?.avatarColor || pickAvatarColorForUser(uid),
+          leagueTier: derived.tier,
+          xp: totalXp,
+          streakDays: Math.max(existing?.streakDays || 0, streakByUser.get(uid) || 0),
+          questionsSolved: solved,
+          accuracyPercent,
+        });
+
+        if (!byUserMeta.has(uid)) {
+          byUserMeta.set(uid, {
+            tier: derived.tier,
+            previousTier: 'unranked',
+            movement: derived.movement,
+            questionsSolved: solved,
+            accuracyPercent,
+          });
+        } else {
+          const meta = byUserMeta.get(uid)!;
+          byUserMeta.set(uid, {
+            ...meta,
+            tier: derived.tier,
+            questionsSolved: solved,
+            accuracyPercent,
+          });
+        }
+      }
+    }
+  } catch {
+    // Ignore optional rollup errors
+  }
+
+  return {
+    rows: Array.from(byUser.values()),
+    byUserMeta,
+    hadDbSuccess,
+  };
+}
 
 router.get('/me', requireAuth, async (req, res) => {
   const userId = (req as AuthenticatedRequest).user?.id;
@@ -72,6 +297,9 @@ router.post('/leagues/sync', requireAuth, validateBody(leagueSyncSchema), async 
   const safeName = sanitizeDisplayFirstName(input.displayName || user.email?.split('@')[0]);
   const weekKey = getCurrentIsoWeekKey();
 
+  const liveBefore = getLiveUserLeagueRecord(user.id);
+  let previousTier: ServerLeagueTier = liveBefore?.leagueTier || 'unranked';
+
   try {
     const { data: existing, error: lookupError } = await supabaseAdmin
       .from('student_league_standings')
@@ -79,27 +307,15 @@ router.post('/leagues/sync', requireAuth, validateBody(leagueSyncSchema), async 
       .eq('user_id', user.id)
       .maybeSingle();
 
-    if (lookupError) {
-      const derived = resolveAuthoritativeLeagueTier({
-        totalXp: input.totalXp,
-        questionsSolved: input.questionsSolved,
-      });
-      return res.json({
-        status: 'synced_locally',
-        tier: derived.tier,
-        previousTier: 'unranked',
-        movement: derived.movement,
-        totalXp: input.totalXp,
-        weekKey,
-      });
+    if (!lookupError && existing) {
+      if (
+        existing.league_tier === 'blue' ||
+        existing.league_tier === 'silver' ||
+        existing.league_tier === 'gold'
+      ) {
+        previousTier = existing.league_tier;
+      }
     }
-
-    const previousTier: ServerLeagueTier =
-      existing?.league_tier === 'blue' ||
-      existing?.league_tier === 'silver' ||
-      existing?.league_tier === 'gold'
-        ? existing.league_tier
-        : 'unranked';
 
     const derived = resolveAuthoritativeLeagueTier({
       totalXp: input.totalXp,
@@ -107,13 +323,40 @@ router.post('/leagues/sync', requireAuth, validateBody(leagueSyncSchema), async 
       previousTier,
     });
 
-    if (derived.tier === 'unranked') {
+    const liveRecord = upsertLiveUserLeaguePerformance({
+      userId: user.id,
+      displayName: safeName,
+      totalXp: input.totalXp,
+      weeklyXp: input.weeklyXp ?? input.totalXp,
+      streakDays: input.streakDays,
+      questionsSolved: input.questionsSolved,
+      correctCount: input.correctCount,
+      accuracyPercent: input.accuracyPercent,
+      previousTierOverride: previousTier,
+    });
+
+    if (derived.tier === 'unranked' || !liveRecord) {
       return res.json({
         status: 'unranked',
         tier: 'unranked',
         previousTier,
         movement: 'stayed',
         totalXp: 0,
+        questionsSolved: 0,
+        accuracyPercent: 0,
+        weekKey,
+      });
+    }
+
+    if (lookupError) {
+      return res.json({
+        status: 'synced',
+        tier: liveRecord.leagueTier,
+        previousTier: liveRecord.previousTier,
+        movement: liveRecord.movement,
+        totalXp: liveRecord.xp,
+        questionsSolved: liveRecord.questionsSolved,
+        accuracyPercent: liveRecord.accuracyPercent,
         weekKey,
       });
     }
@@ -124,7 +367,7 @@ router.post('/leagues/sync', requireAuth, validateBody(leagueSyncSchema), async 
         {
           user_id: user.id,
           display_name: safeName,
-          avatar_color: '#711AE3',
+          avatar_color: liveRecord.avatarColor,
           league_tier: derived.tier,
           previous_tier: previousTier,
           movement: derived.movement,
@@ -138,43 +381,44 @@ router.post('/leagues/sync', requireAuth, validateBody(leagueSyncSchema), async 
         { onConflict: 'user_id' }
       );
 
-    if (upsertError) {
-      return res.json({
-        status: 'synced_locally',
-        tier: derived.tier,
-        previousTier,
-        movement: derived.movement,
-        totalXp: input.totalXp,
-        weekKey,
-      });
-    }
-
     return res.json({
-      status: 'synced',
+      status: upsertError ? 'synced_memory' : 'synced',
       tier: derived.tier,
       previousTier,
       movement: derived.movement,
       totalXp: input.totalXp,
+      questionsSolved: liveRecord.questionsSolved,
+      accuracyPercent: liveRecord.accuracyPercent,
       weekKey,
     });
   } catch {
-    const derived = resolveAuthoritativeLeagueTier({
+    const liveRecord = upsertLiveUserLeaguePerformance({
+      userId: user.id,
+      displayName: safeName,
       totalXp: input.totalXp,
+      weeklyXp: input.weeklyXp ?? input.totalXp,
+      streakDays: input.streakDays,
       questionsSolved: input.questionsSolved,
+      correctCount: input.correctCount,
+      accuracyPercent: input.accuracyPercent,
+      previousTierOverride: previousTier,
     });
     return res.json({
-      status: 'synced_locally',
-      tier: derived.tier,
-      previousTier: 'unranked',
-      movement: derived.movement,
+      status: 'synced_memory',
+      tier: liveRecord?.leagueTier || 'unranked',
+      previousTier,
+      movement: liveRecord?.movement || 'stayed',
       totalXp: input.totalXp,
+      questionsSolved: liveRecord?.questionsSolved || input.questionsSolved,
+      accuracyPercent: liveRecord?.accuracyPercent || 0,
       weekKey,
     });
   }
 });
 
 /**
- * Fetch cross-device league standings for a requested tier (blue | silver | gold).
+ * Fetch cross-user league standings for a requested tier (blue | silver | gold),
+ * plus all 3 division tables (`allTiers`) ordered by real user performance.
  * Never exposes PII (emails or internal IDs of other students).
  */
 router.get('/leagues', requireAuth, async (req, res) => {
@@ -192,74 +436,71 @@ router.get('/leagues', requireAuth, async (req, res) => {
   }
 
   try {
-    const { data: myStanding, error: myErr } = await supabaseAdmin
-      .from('student_league_standings')
-      .select('user_id, display_name, league_tier, previous_tier, movement, total_xp, streak_days')
-      .eq('user_id', userId)
-      .maybeSingle();
-
-    if (myErr) {
-      return res.json({
-        source: 'local_fallback',
-        currentUserTier: 'unranked',
-        requestedTier: requestedTier || 'blue',
-        standings: [],
-      });
-    }
+    const { rows: dbRows, byUserMeta, hadDbSuccess } = await fetchAllRealUserLeagueRowsFromDb();
+    const liveMe = getLiveUserLeagueRecord(userId);
+    const dbMe = byUserMeta.get(userId);
 
     const userTier: ServerLeagueTier =
-      myStanding?.league_tier === 'blue' ||
-      myStanding?.league_tier === 'silver' ||
-      myStanding?.league_tier === 'gold'
-        ? myStanding.league_tier
-        : 'unranked';
+      liveMe?.leagueTier || dbMe?.tier || 'unranked';
+    const previousTier: ServerLeagueTier =
+      liveMe?.previousTier || dbMe?.previousTier || 'unranked';
+    const movement =
+      liveMe?.movement || dbMe?.movement || 'stayed';
 
     const activeTier: PlacedLeagueTier =
       requestedTier || (userTier === 'unranked' ? 'blue' : userTier);
 
-    const { data: rows, error: rowsErr } = await supabaseAdmin
-      .from('student_league_standings')
-      .select('user_id, display_name, avatar_color, league_tier, total_xp, streak_days')
-      .eq('league_tier', activeTier)
-      .order('total_xp', { ascending: false })
-      .limit(30);
+    const blueRows = mergeCrossUserLeagueRowsForTier('blue', dbRows);
+    const silverRows = mergeCrossUserLeagueRowsForTier('silver', dbRows);
+    const goldRows = mergeCrossUserLeagueRowsForTier('gold', dbRows);
 
-    if (rowsErr) {
-      return res.json({
-        source: 'local_fallback',
-        currentUserTier: userTier,
-        requestedTier: activeTier,
-        standings: [],
-      });
-    }
+    const allTiers = {
+      blue: annotateStandingsWithZones(blueRows, 'blue', userId),
+      silver: annotateStandingsWithZones(silverRows, 'silver', userId),
+      gold: annotateStandingsWithZones(goldRows, 'gold', userId),
+    };
 
-    const normalizedRows = (rows || []).map((r: any) => ({
-      userId: String(r.user_id),
-      displayName: String(r.display_name || 'Scholar'),
-      avatarColor: String(r.avatar_color || '#2563EB'),
-      leagueTier: activeTier,
-      xp: Number(r.total_xp || 0),
-      streakDays: Number(r.streak_days || 0),
-    }));
+    const standings = allTiers[activeTier];
+    const myRow =
+      (userTier !== 'unranked' ? allTiers[userTier].find(r => r.isCurrentUser) : null) ||
+      standings.find(r => r.isCurrentUser) ||
+      null;
 
-    const standings = annotateStandingsWithZones(normalizedRows, activeTier, userId);
-    const myRow = standings.find(r => r.isCurrentUser) || null;
+    const totalSyncedUsers =
+      allTiers.blue.length + allTiers.silver.length + allTiers.gold.length;
 
     return res.json({
-      source: 'supabase',
+      source: hadDbSuccess || totalSyncedUsers > 0 ? 'supabase' : 'local_fallback',
       currentUserTier: userTier,
-      previousTier: myStanding?.previous_tier || 'unranked',
-      movement: myStanding?.movement || 'stayed',
+      previousTier,
+      movement,
       requestedTier: activeTier,
       currentUserRank: myRow?.rank ?? null,
       standings,
+      allTiers,
     });
   } catch {
+    const liveMe = getLiveUserLeagueRecord(userId);
+    const activeTier: PlacedLeagueTier =
+      requestedTier || (liveMe?.leagueTier || 'blue');
+    const allTiers = {
+      blue: annotateStandingsWithZones(mergeCrossUserLeagueRowsForTier('blue', []), 'blue', userId),
+      silver: annotateStandingsWithZones(mergeCrossUserLeagueRowsForTier('silver', []), 'silver', userId),
+      gold: annotateStandingsWithZones(mergeCrossUserLeagueRowsForTier('gold', []), 'gold', userId),
+    };
+    const standings = allTiers[activeTier];
+    const totalSyncedUsers =
+      allTiers.blue.length + allTiers.silver.length + allTiers.gold.length;
+
     return res.json({
-      source: 'local_fallback',
-      currentUserTier: 'unranked',
-      requestedTier: requestedTier || 'blue',
-      standings: [],
+      source: totalSyncedUsers > 0 ? 'supabase' : 'local_fallback',
+      currentUserTier: liveMe?.leagueTier || 'unranked',
+      previousTier: liveMe?.previousTier || 'unranked',
+      movement: liveMe?.movement || 'stayed',
+      requestedTier: activeTier,
+      currentUserRank: standings.find(r => r.isCurrentUser)?.rank ?? null,
+      standings,
+      allTiers,
     });
   }
 });

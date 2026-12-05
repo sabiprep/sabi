@@ -1,6 +1,8 @@
 import { apiGetJson, apiPostJson, getAccessToken } from './apiClient';
+import { syncAndFetchRemoteLeague } from './progressInsightsEngine';
 import type { PracticeFeedQuestion } from './smartPracticeSession';
 import { reconcileServerProgressSummary } from './userProgressStore';
+import { getWonderlandDashboardState } from './wonderlandStudentState';
 
 export type SyncActivityMode = 'blitz' | 'smart' | 'custom' | 'cbt' | 'diagnostic';
 
@@ -195,6 +197,12 @@ export async function flushOfflineActivityQueue(): Promise<{
       if (batch.length < 100) break;
     }
 
+    if (totalSynced > 0) {
+      const dash = getWonderlandDashboardState();
+      const targetTier = dash.leagueTier === 'unranked' ? 'blue' : dash.leagueTier;
+      void syncAndFetchRemoteLeague(targetTier).catch(() => {});
+    }
+
     return { synced: totalSynced, remaining: remaining.length };
   })().finally(() => {
     activeFlushPromise = null;
@@ -226,6 +234,9 @@ export async function hydrateProgressFromServer(): Promise<{
     }
 
     reconcileServerProgressSummary(res.data);
+    const dash = getWonderlandDashboardState();
+    const targetTier = dash.leagueTier === 'unranked' ? 'blue' : dash.leagueTier;
+    void syncAndFetchRemoteLeague(targetTier).catch(() => {});
     return { source: 'supabase', summary: res.data };
   } catch {
     return { source: 'local', summary: null };

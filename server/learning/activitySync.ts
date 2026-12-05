@@ -9,6 +9,11 @@ import { supabaseAdmin } from '../lib/supabaseAdmin';
 import { requireAuth, type AuthenticatedRequest } from '../middleware/requireAuth';
 import { validateBody } from '../middleware/validate';
 import { recordStudyActivity as recordServerStreakRpc } from '../gamification/service';
+import {
+  getCurrentIsoWeekKey,
+  sanitizeDisplayFirstName,
+  upsertLiveUserLeaguePerformance,
+} from '../gamification/leagueService';
 import type {
   QuestionMediaPayload,
   QuestionMediaType,
@@ -601,6 +606,112 @@ async function buildAuthoritativeSummaryForUser(userId: string): Promise<ServerA
     topicStats,
     source: 'supabase',
   };
+}
+
+/**
+ * Automatically synchronizes the user's real performance into both the live cross-user
+ * league registry and Supabase `student_league_standings` whenever activity is synced
+ * or summarized, so real users are always synced for the league by their performance.
+ */
+async function syncUserLeagueStandingFromSummary(params: {
+  userId: string;
+  email?: string | null;
+  summary: ServerActivitySummary;
+  fallbackEvents?: ValidatedActivityEvent[];
+}): Promise<void> {
+  const { userId, email, summary, fallbackEvents = [] } = params;
+
+  let subjectSolved = 0;
+  let subjectCorrect = 0;
+  for (const stat of Object.values(summary.subjectStats || {})) {
+    subjectSolved += Math.max(0, Number(stat?.solved || 0));
+    subjectCorrect += Math.max(0, Number(stat?.correct || 0));
+  }
+
+  let dailySolved = 0;
+  let dailyCorrect = 0;
+  for (const row of Object.values(summary.dailyActivityLog || {})) {
+    dailySolved += Math.max(0, Number(row?.questionsPracticed || 0));
+    dailyCorrect += Math.max(0, Number(row?.correctCount || 0));
+  }
+
+  let eventXp = 0;
+  let eventSolved = 0;
+  let eventCorrect = 0;
+  for (const ev of fallbackEvents) {
+    const { xpAwarded } = computeServerXpForEvent(ev);
+    eventXp += xpAwarded;
+    if (ev.eventType === 'question_attempt') {
+      eventSolved += 1;
+      if (ev.isCorrect) eventCorrect += 1;
+    }
+  }
+
+  const totalXp = Math.max(summary.totalXp || 0, eventXp);
+  const questionsSolved = Math.max(subjectSolved, dailySolved, eventSolved);
+  const correctCount =
+    questionsSolved === subjectSolved && subjectSolved > 0
+      ? subjectCorrect
+      : questionsSolved === dailySolved && dailySolved > 0
+      ? dailyCorrect
+      : eventCorrect;
+  const accuracyPercent =
+    questionsSolved > 0
+      ? Math.max(0, Math.min(100, Math.round((correctCount / questionsSolved) * 100)))
+      : 0;
+
+  if (totalXp <= 0 && questionsSolved <= 0) {
+    return;
+  }
+
+  let displayName = sanitizeDisplayFirstName(email ? email.split('@')[0] : 'Scholar');
+  try {
+    const profileRes = await Promise.resolve(
+      supabaseAdmin.from('profiles').select('full_name').eq('id', userId).maybeSingle()
+    ).catch(() => ({ data: null, error: null }));
+    if (profileRes?.data?.full_name) {
+      displayName = sanitizeDisplayFirstName(profileRes.data.full_name);
+    }
+  } catch {
+    // Keep email-derived first name
+  }
+
+  const liveRecord = upsertLiveUserLeaguePerformance({
+    userId,
+    displayName,
+    totalXp,
+    weeklyXp: totalXp,
+    streakDays: Math.max(0, summary.streakDays || 0),
+    questionsSolved,
+    correctCount,
+    accuracyPercent,
+  });
+
+  if (!liveRecord) return;
+
+  try {
+    await Promise.resolve(
+      supabaseAdmin.from('student_league_standings').upsert(
+        {
+          user_id: userId,
+          display_name: liveRecord.displayName,
+          avatar_color: liveRecord.avatarColor,
+          league_tier: liveRecord.leagueTier,
+          previous_tier: liveRecord.previousTier,
+          movement: liveRecord.movement,
+          weekly_xp: liveRecord.weeklyXp,
+          total_xp: liveRecord.xp,
+          streak_days: liveRecord.streakDays,
+          questions_solved: liveRecord.questionsSolved,
+          week_key: getCurrentIsoWeekKey(),
+          updated_at: new Date().toISOString(),
+        },
+        { onConflict: 'user_id' }
+      )
+    ).catch(() => {});
+  } catch {
+    // Non-blocking: liveCrossUserLeagueRegistry already holds the authoritative update
+  }
 }
 
 /**
@@ -1236,6 +1347,13 @@ export function registerStage3LearningRoutes(router: Router): void {
         }
 
         const summary = await buildAuthoritativeSummaryForUser(userId);
+        const authUser = (req as AuthenticatedRequest).user;
+        await syncUserLeagueStandingFromSummary({
+          userId,
+          email: authUser?.email,
+          summary,
+          fallbackEvents: uniqueEvents,
+        });
         res.set('Cache-Control', 'no-store');
         return res.status(200).json({
           status: 'synced',
@@ -1267,6 +1385,12 @@ export function registerStage3LearningRoutes(router: Router): void {
 
     try {
       const summary = await buildAuthoritativeSummaryForUser(userId);
+      const authUser = (req as AuthenticatedRequest).user;
+      await syncUserLeagueStandingFromSummary({
+        userId,
+        email: authUser?.email,
+        summary,
+      });
       res.set('Cache-Control', 'no-store');
       return res.json(summary);
     } catch {
