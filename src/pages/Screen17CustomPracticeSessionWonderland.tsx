@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowRight,
   Bookmark,
+  BookOpen,
   Check,
   CheckCircle2,
   Clock,
@@ -26,6 +27,7 @@ import {
 } from '../utils/cbtAndCustomEngine';
 import { getShortSubjectLabel } from '../data/curatedStarterQuestions';
 import type { PracticeFeedQuestion } from '../utils/smartPracticeSession';
+import { recordCustomPracticeSolutions } from '../utils/sessionSolutionsStore';
 import { flushOfflineActivityQueue } from '../utils/activitySyncEngine';
 import {
   hydrateSavedSnapshotsFromServer,
@@ -102,6 +104,7 @@ export function Screen17CustomPracticeSessionWonderland() {
   const [hintMap, setHintMap] = useState<
     Record<string, { loading?: boolean; data?: SocraticHintResponse; error?: string }>
   >({});
+  const [solutionSessionId, setSolutionSessionId] = useState<string | null>(null);
   const sessionStartedAtRef = useRef<number>(Date.now());
 
   useEffect(() => {
@@ -252,8 +255,9 @@ export function Screen17CustomPracticeSessionWonderland() {
     }
 
     const accuracy = deck.length > 0 ? Math.round((correctCount / deck.length) * 100) : 0;
+    const customSessionId = `cust-${Date.now()}`;
     recordCustomRunSummary({
-      id: `cust-${Date.now()}`,
+      id: customSessionId,
       completedAt: new Date().toISOString(),
       subjectsLabel: config.onlyMistakesOrSaved
         ? 'Mistakes & Saved Drill'
@@ -262,6 +266,14 @@ export function Screen17CustomPracticeSessionWonderland() {
       totalQuestions: deck.length,
       accuracyPercent: accuracy,
     });
+    const savedSolutions = recordCustomPracticeSolutions({
+      sessionId: customSessionId,
+      config,
+      deck,
+      answers,
+      durationSeconds: totalElapsedSec,
+    });
+    setSolutionSessionId(savedSolutions.sessionId);
     try {
       if (accuracy >= 60) {
         confetti({ particleCount: 50, spread: 60, origin: { y: 0.5 } });
@@ -347,8 +359,29 @@ export function Screen17CustomPracticeSessionWonderland() {
             <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
               <button
                 type="button"
-                onClick={() => navigate('/practice/custom')}
+                onClick={() => {
+                  const params = new URLSearchParams({
+                    mode: 'custom',
+                    from: 'custom',
+                  });
+                  if (solutionSessionId) {
+                    params.set('sessionId', solutionSessionId);
+                  }
+                  navigate(`/solutions?${params.toString()}`);
+                }}
                 className="px-5 py-3 rounded-[16px] bg-[#FFE824] text-[#260559] font-extrabold text-[14px] uppercase tracking-wide inline-flex items-center gap-1.5 cursor-pointer"
+                style={{
+                  fontFamily: "'Fredoka', 'Plus Jakarta Sans', sans-serif",
+                  boxShadow: '0 4px 0 #C7AD00',
+                }}
+              >
+                <BookOpen size={16} />
+                <span>Step-by-Step Solutions (1–{deck.length})</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => navigate('/practice/custom')}
+                className="px-5 py-3 rounded-[16px] bg-white text-[#260559] font-extrabold text-[14px] uppercase tracking-wide inline-flex items-center gap-1.5 cursor-pointer"
                 style={{
                   fontFamily: "'Fredoka', 'Plus Jakarta Sans', sans-serif",
                   boxShadow: '0 4px 0 #C7AD00',
@@ -471,7 +504,25 @@ export function Screen17CustomPracticeSessionWonderland() {
                       text={usePidgin ? q.explanationPidgin : q.explanationFull}
                     />
                   </div>
-                  <div className="mt-2.5">
+                  <div className="mt-2.5 flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const params = new URLSearchParams({
+                          mode: 'custom',
+                          from: 'custom',
+                          q: String(idx + 1),
+                        });
+                        if (solutionSessionId) {
+                          params.set('sessionId', solutionSessionId);
+                        }
+                        navigate(`/solutions?${params.toString()}`);
+                      }}
+                      className="px-3 py-1.5 rounded-[11px] bg-[#6C19E5] text-white text-[12px] font-extrabold inline-flex items-center gap-1.5 cursor-pointer"
+                    >
+                      <BookOpen size={13} />
+                      <span>Step-by-Step Solution (Q{idx + 1})</span>
+                    </button>
                     <button
                       type="button"
                       onClick={() => handleAskSabiCustomQuestion(q, userAns)}

@@ -33,6 +33,7 @@ import {
   type PracticeScope,
   type SmartPracticePace,
 } from '../utils/smartPracticeSession';
+import { recordSmartPracticeSolutions } from '../utils/sessionSolutionsStore';
 import {
   fetchLiveQuestionFeed,
   flushOfflineActivityQueue,
@@ -307,10 +308,19 @@ export function Screen8SmartPracticeFeedWonderland() {
         startedAtMs: sessionStartMs,
       });
       saveSmartPracticeResult(result);
+      const solutionRecord = recordSmartPracticeSolutions({
+        pace,
+        deck,
+        records: finalRecords,
+        durationMinutes: result.durationMinutes,
+        completedAt: result.completedAt,
+      });
       void flushOfflineActivityQueue();
-      navigate('/practice/results', { state: { result } });
+      navigate('/practice/results', {
+        state: { result, solutionSessionId: solutionRecord.sessionId },
+      });
     },
-    [navigate, pace, sessionStartMs, student.firstName]
+    [deck, navigate, pace, sessionStartMs, student.firstName]
   );
 
   const handleSelectOption = useCallback(

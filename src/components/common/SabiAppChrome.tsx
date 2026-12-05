@@ -34,6 +34,7 @@ export type SabiNavTab =
   | 'progress'
   | 'profile'
   | 'assistant'
+  | 'solutions'
   | 'subscriptions'
   | 'practice-settings';
 
@@ -120,6 +121,16 @@ const DRAWER_STUDIO_ITEMS: {
     accentText: 'text-[#FFE824]',
     badge: 'CHAT',
     Icon: MessageSquare,
+  },
+  {
+    id: 'solutions',
+    title: 'Step-by-Step Solutions',
+    subtitle: 'Subject tabs, 1–N question grid & worked breakdowns',
+    path: '/solutions',
+    accentBg: 'bg-[#EFE6FF]',
+    accentText: 'text-[#6C19E5]',
+    badge: 'SOLUTIONS',
+    Icon: BookOpen,
   },
   {
     id: 'practice-settings',
@@ -321,6 +332,21 @@ export function SabiAppChrome({
                 <span className="flex items-center gap-3 min-w-0">
                   <MessageSquare size={19} strokeWidth={2.4} className="shrink-0 text-[#FFE824]" />
                   <span className="truncate">SABI Assistant</span>
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => goTo('/solutions')}
+                className={`w-full flex items-center justify-between gap-2 px-4 py-3 rounded-[16px] text-[14.5px] font-extrabold transition-all duration-150 cursor-pointer whitespace-nowrap ${
+                  activeTab === 'solutions'
+                    ? 'bg-[#6C19E5] text-[#FFE51E] shadow-[0_4px_0_#46099E]'
+                    : 'text-[#D6C7EE] hover:bg-white/10 hover:text-white'
+                }`}
+              >
+                <span className="flex items-center gap-3 min-w-0">
+                  <BookOpen size={19} strokeWidth={2.4} className="shrink-0 text-[#FFE824]" />
+                  <span className="truncate">Worked Solutions</span>
                 </span>
               </button>
 

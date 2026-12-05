@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo } from 'react';
-import { X } from 'lucide-react';
+import { BookOpen, X } from 'lucide-react';
 import { SabiBrandEmblem } from '../components/common/SabiBrandEmblem';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Capacitor } from '@capacitor/core';
@@ -22,11 +22,15 @@ export function Screen9SmartPracticeResultsWonderland() {
   const location = useLocation();
   const student = useMemo(() => getWonderlandDashboardState(), []);
 
+  const navState = location.state as {
+    result?: SmartPracticeSessionResult;
+    solutionSessionId?: string;
+  } | null;
+
   const result: SmartPracticeSessionResult = useMemo(() => {
-    const navState = location.state as { result?: SmartPracticeSessionResult } | null;
     if (navState?.result) return navState.result;
     return loadLastSmartPracticeResult(student.firstName);
-  }, [location.state, student.firstName]);
+  }, [navState?.result, student.firstName]);
 
   useEffect(() => {
     if (typeof window !== 'undefined' && Capacitor.isNativePlatform()) {
@@ -35,6 +39,24 @@ export function Screen9SmartPracticeResultsWonderland() {
       StatusBar.setStyle({ style: Style.Light }).catch(() => {});
     }
   }, []);
+
+  const handleOpenSolutions = (filter: 'all' | 'missed' = 'all') => {
+    try {
+      sound.playTap();
+    } catch {
+      // ignore
+    }
+    const mode = result.pace === 'blitz' ? 'blitz' : 'smart';
+    const params = new URLSearchParams({
+      mode,
+      from: mode,
+      filter,
+    });
+    if (navState?.solutionSessionId) {
+      params.set('sessionId', navState.solutionSessionId);
+    }
+    navigate(`/solutions?${params.toString()}`);
+  };
 
   const handleStartGuidedNext = () => {
     try {
@@ -48,6 +70,8 @@ export function Screen9SmartPracticeResultsWonderland() {
       )}`
     );
   };
+
+  const missedCount = Math.max(0, result.totalQuestions - result.correctCount);
 
   return (
     <div
@@ -64,21 +88,33 @@ export function Screen9SmartPracticeResultsWonderland() {
       />
 
       <main className="relative z-10 w-full max-w-[1140px] mx-auto px-3.5 sm:px-6 lg:px-8 pt-2.5 sm:pt-5 flex-1 flex flex-col">
-        {/* 1. TOP BAR: Close X + Mode Dark Purple Pill */}
-        <header className="flex items-center gap-2.5 sm:gap-3 mb-3.5 sm:mb-5">
+        {/* 1. TOP BAR: Close X + Mode Dark Purple Pill + Quick Solutions Button */}
+        <header className="flex items-center justify-between gap-2.5 sm:gap-3 mb-3.5 sm:mb-5">
+          <div className="flex items-center gap-2.5 sm:gap-3">
+            <button
+              type="button"
+              onClick={() => navigate('/home')}
+              aria-label="Back to Home"
+              className="w-10 h-10 sm:w-11 sm:h-11 rounded-[0.875rem] bg-white text-[#260559] flex items-center justify-center transition-transform active:translate-y-[1.5px] cursor-pointer shrink-0"
+              style={{ boxShadow: '0 3.5px 0 #E2C700' }}
+            >
+              <X size={20} strokeWidth={2.7} />
+            </button>
+
+            <div className="px-4 py-2 rounded-full bg-[#2A085E] text-[#FFE51E] font-extrabold text-[14px] sm:text-[15px] whitespace-nowrap">
+              Practice Hub · {result.pace === 'blitz' ? 'Blitz' : 'Smart Practice'}
+            </div>
+          </div>
+
           <button
             type="button"
-            onClick={() => navigate('/home')}
-            aria-label="Back to Home"
-            className="w-10 h-10 sm:w-11 sm:h-11 rounded-[0.875rem] bg-white text-[#260559] flex items-center justify-center transition-transform active:translate-y-[1.5px] cursor-pointer shrink-0"
-            style={{ boxShadow: '0 3.5px 0 #E2C700' }}
+            onClick={() => handleOpenSolutions('all')}
+            className="px-3.5 py-2 rounded-full bg-white text-[#260559] font-extrabold text-[13px] inline-flex items-center gap-1.5 cursor-pointer"
+            style={{ boxShadow: '0 3px 0 #E2C700' }}
           >
-            <X size={20} strokeWidth={2.7} />
+            <BookOpen size={15} className="text-[#6C19E5]" />
+            <span>Solutions (1–{Math.max(1, result.totalQuestions)})</span>
           </button>
-
-          <div className="px-4 py-2 rounded-full bg-[#2A085E] text-[#FFE51E] font-extrabold text-[14px] sm:text-[15px] whitespace-nowrap">
-            Practice Hub · {result.pace === 'blitz' ? 'Blitz' : 'Smart Practice'}
-          </div>
         </header>
 
         {/* 2. HERO HEADING & SESSION SUMMARY META */}
@@ -138,7 +174,54 @@ export function Screen9SmartPracticeResultsWonderland() {
           </div>
         </section>
 
-        {/* 4. RESPONSIVE LOWER SECTION: 1-Col Mobile, 2-Col Tablet/Desktop */}
+        {/* 4. DEDICATED STEP-BY-STEP SOLUTIONS BANNER */}
+        <section
+          className="bg-white rounded-[24px] p-4 sm:p-5 mb-4 sm:mb-5 border-[2px] border-[#E4D6FA] flex flex-col sm:flex-row sm:items-center justify-between gap-3.5"
+          style={{ boxShadow: '0 4px 18px rgba(38, 5, 89, 0.06)' }}
+        >
+          <div className="flex items-start gap-3.5">
+            <div className="w-11 h-11 rounded-[14px] bg-[#EFE6FF] text-[#6C19E5] flex items-center justify-center shrink-0 mt-0.5">
+              <BookOpen size={21} />
+            </div>
+            <div>
+              <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#6C19E5]">
+                SOLUTIONS EXPLORER · SUBJECT TABS & 1–N GRID
+              </span>
+              <h2 className="text-[17px] sm:text-[19px] font-extrabold text-[#260559] leading-snug">
+                Inspect Step-by-Step Worked Solutions
+              </h2>
+              <p className="text-[13px] font-semibold text-[#5A467A]">
+                Jump across subjects and question numbers (1–{Math.max(1, result.totalQuestions)}) with full English & Naija Pidgin derivations.
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            {missedCount > 0 && (
+              <button
+                type="button"
+                onClick={() => handleOpenSolutions('missed')}
+                className="px-4 py-3 rounded-[16px] bg-[#FFF1F2] hover:bg-[#FFE4E6] text-[#BE123C] font-extrabold text-[13px] cursor-pointer"
+              >
+                Review Missed ({missedCount})
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => handleOpenSolutions('all')}
+              className="px-5 py-3 rounded-[16px] bg-[#2A085E] hover:brightness-110 text-[#FFE51E] font-extrabold text-[13.5px] uppercase tracking-wide inline-flex items-center gap-2 cursor-pointer"
+              style={{
+                fontFamily: "'Fredoka', 'Plus Jakarta Sans', sans-serif",
+                boxShadow: '0 4px 0 #170338',
+              }}
+            >
+              <BookOpen size={16} />
+              <span>View Step-by-Step Solutions</span>
+            </button>
+          </div>
+        </section>
+
+        {/* 5. RESPONSIVE LOWER SECTION: 1-Col Mobile, 2-Col Tablet/Desktop */}
         <div className="grid grid-cols-1 md:grid-cols-12 gap-4 lg:gap-6 items-start">
           {/* LEFT (6/12 on Desktop): TOPICS YOU TOUCHED */}
           <section

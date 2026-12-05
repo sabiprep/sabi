@@ -127,6 +127,11 @@ const Screen24SharedQuestionWonderland = lazy(() =>
     default: m.Screen24SharedQuestionWonderland,
   }))
 );
+const Screen25SolutionsWonderland = lazy(() =>
+  import('./pages/Screen25SolutionsWonderland').then((m) => ({
+    default: m.Screen25SolutionsWonderland,
+  }))
+);
 
 function SabiRouteFallback() {
   return (
@@ -517,6 +522,14 @@ export default function App() {
                 element={
                   <RequireAuthRoute>
                     <Screen23SabiAssistantWonderland />
+                  </RequireAuthRoute>
+                }
+              />
+              <Route
+                path="/solutions"
+                element={
+                  <RequireAuthRoute>
+                    <Screen25SolutionsWonderland />
                   </RequireAuthRoute>
                 }
               />

@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import {
   ArrowRight,
   Bookmark,
+  BookOpen,
   CheckCircle2,
   ChevronDown,
   ChevronLeft,
@@ -42,6 +43,7 @@ import {
   toggleQuestionSnapshot,
   type QuestionSnapshotRecord,
 } from '../utils/questionSnapshotStore';
+import { recordCbtResultSolutions } from '../utils/sessionSolutionsStore';
 
 type ReviewFilter = 'all' | 'missed' | 'correct' | 'flagged';
 
@@ -86,6 +88,30 @@ export function Screen15CbtResultsWonderland() {
       active = false;
     };
   }, []);
+
+  useEffect(() => {
+    if (result && result.reviewItems?.length > 0) {
+      recordCbtResultSolutions(result);
+    }
+  }, [result]);
+
+  const handleOpenDedicatedSolutions = (options?: {
+    filter?: 'all' | 'missed' | 'correct' | 'flagged';
+    subject?: string;
+    questionNumber?: number;
+  }) => {
+    if (!result) return;
+    const sessionId = result.id.startsWith('cbt-') ? result.id : `cbt-${result.id}`;
+    const params = new URLSearchParams({
+      mode: 'cbt',
+      from: 'cbt',
+      sessionId,
+    });
+    if (options?.filter) params.set('filter', options.filter);
+    if (options?.subject) params.set('subject', options.subject);
+    if (options?.questionNumber) params.set('q', String(options.questionNumber));
+    navigate(`/solutions?${params.toString()}`);
+  };
 
   const isQuestionSaved = (questionId: string) => {
     const canonical = normalizeCanonicalQuestionId(questionId);
@@ -303,6 +329,19 @@ export function Screen15CbtResultsWonderland() {
             <div className="flex flex-wrap gap-2.5">
               <button
                 type="button"
+                onClick={() => handleOpenDedicatedSolutions({ filter: 'all' })}
+                className="px-5 py-3 rounded-[16px] bg-[#FFE824] hover:brightness-105 text-[#260559] font-extrabold text-[14px] uppercase tracking-wide inline-flex items-center gap-2 cursor-pointer"
+                style={{
+                  fontFamily: "'Fredoka', 'Plus Jakarta Sans', sans-serif",
+                  boxShadow: '0 4px 0 #C7AD00',
+                }}
+              >
+                <BookOpen size={17} />
+                <span>Step-by-Step Solutions (1–{result.totalQuestions})</span>
+              </button>
+
+              <button
+                type="button"
                 onClick={() =>
                   navigate(
                     `/practice/setup?pace=smart&scope=single&focus=${encodeURIComponent(
@@ -310,7 +349,7 @@ export function Screen15CbtResultsWonderland() {
                     )}`
                   )
                 }
-                className="px-5 py-3 rounded-[16px] bg-[#FFE824] hover:brightness-105 text-[#260559] font-extrabold text-[14px] uppercase tracking-wide inline-flex items-center gap-2 cursor-pointer"
+                className="px-4 py-3 rounded-[16px] bg-white text-[#260559] font-extrabold text-[14px] uppercase tracking-wide inline-flex items-center gap-2 cursor-pointer"
                 style={{
                   fontFamily: "'Fredoka', 'Plus Jakarta Sans', sans-serif",
                   boxShadow: '0 4px 0 #C7AD00',
@@ -464,17 +503,27 @@ export function Screen15CbtResultsWonderland() {
               </p>
             </div>
 
-            <button
-              type="button"
-              onClick={() => setPidginMode(prev => !prev)}
-              className={`self-start sm:self-auto px-3.5 py-1.5 rounded-full text-[12px] font-extrabold cursor-pointer ${
-                pidginMode
-                  ? 'bg-[#6C19E5] text-white'
-                  : 'bg-[#F3EEFD] text-[#6C19E5]'
-              }`}
-            >
-              {pidginMode ? 'Naija Pidgin: ON' : 'Switch to Naija Pidgin'}
-            </button>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => handleOpenDedicatedSolutions({ filter })}
+                className="px-3.5 py-1.5 rounded-full bg-[#2A085E] text-[#FFE51E] text-[12px] font-extrabold inline-flex items-center gap-1.5 cursor-pointer"
+              >
+                <BookOpen size={13} />
+                <span>Open Subject & 1–{result.totalQuestions} Grid</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setPidginMode(prev => !prev)}
+                className={`px-3.5 py-1.5 rounded-full text-[12px] font-extrabold cursor-pointer ${
+                  pidginMode
+                    ? 'bg-[#6C19E5] text-white'
+                    : 'bg-[#F3EEFD] text-[#6C19E5]'
+                }`}
+              >
+                {pidginMode ? 'Naija Pidgin: ON' : 'Switch to Naija Pidgin'}
+              </button>
+            </div>
           </div>
 
           {/* Filter Pills */}

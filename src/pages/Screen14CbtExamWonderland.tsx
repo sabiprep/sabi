@@ -25,6 +25,7 @@ import {
   QuestionOptionText,
   QuestionStemView,
 } from '../components/common/QuestionContentRenderer';
+import { recordCbtResultSolutions } from '../utils/sessionSolutionsStore';
 import { sound } from '../utils/soundEffects';
 
 const OPTION_KEYS: ('A' | 'B' | 'C' | 'D')[] = ['A', 'B', 'C', 'D'];
@@ -280,7 +281,11 @@ export function Screen14CbtExamWonderland() {
       durationUsedSeconds: usedSeconds,
       timeLimitSeconds,
     });
-    navigate('/cbt/results', { replace: true, state: { result } });
+    const solutionRecord = recordCbtResultSolutions(result);
+    navigate('/cbt/results', {
+      replace: true,
+      state: { result, solutionSessionId: solutionRecord.sessionId },
+    });
   }, [
     answers,
     deck,
