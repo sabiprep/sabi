@@ -56,6 +56,10 @@ import {
   resolveQuestionForPublicShare,
   snapshotRouter,
 } from './server/snapshots/routes';
+import {
+  dispatchSignalOutboxBatch,
+  verifySignalWorkerCredentials,
+} from './server/learning/signalWorker';
 
 const app = express();
 const PORT = config.port;
@@ -1169,12 +1173,25 @@ app.post(
   validateBody(onboardingSchema),
   async (req, res) => {
     const user = (req as AuthenticatedRequest).user!;
-    const { onboardingAnswers, registeredSubjects, targetScore } = req.body;
+    const {
+      onboardingAnswers,
+      registeredSubjects,
+      targetScore,
+      submissionKey,
+      questionSetVersion,
+    } = req.body;
     const canonicalSubjects = registeredSubjects;
-    const normalizedAnswers = {
+    const normalizedAnswers: Record<string, any> = {
       ...(onboardingAnswers ?? {}),
       chosenSubjects: canonicalSubjects,
     };
+    const resolvedTargetScore = Number(targetScore ?? normalizedAnswers.targetScore ?? 320);
+    const boundedTargetScore =
+      Number.isFinite(resolvedTargetScore) && resolvedTargetScore >= 0 && resolvedTargetScore <= 400
+        ? Math.round(resolvedTargetScore)
+        : 320;
+    const nowIso = new Date().toISOString();
+    const currentExamYear = new Date().getUTCFullYear();
 
     try {
       const { error } = await supabaseAdmin
@@ -1183,8 +1200,8 @@ app.post(
           onboarding_completed: true,
           onboarding_answers: normalizedAnswers,
           registered_subjects: canonicalSubjects,
-          target_score: targetScore ?? 320,
-          updated_at: new Date().toISOString(),
+          target_score: boundedTargetScore,
+          updated_at: nowIso,
         })
         .eq('id', user.id);
 
@@ -1192,6 +1209,144 @@ app.post(
         return res
           .status(500)
           .json({ error: error.message || 'Failed to save onboarding answers.' });
+      }
+
+      // Structured onboarding projections (best-effort so minimal unit-test mocks
+      // or environments without optional Phase 1.5 tables never fail onboarding).
+      if (typeof (supabaseAdmin as any).rpc === 'function') {
+        try {
+          await supabaseAdmin.rpc('save_student_onboarding_profile', {
+            p_user_id: user.id,
+            p_exam_year: currentExamYear,
+            p_registered_subjects: canonicalSubjects,
+            p_target_score: boundedTargetScore,
+            p_answers: normalizedAnswers,
+          });
+        } catch {
+          // Fall through to explicit table projections
+        }
+      }
+
+      const targetCourse =
+        typeof normalizedAnswers.targetCourse === 'string' && normalizedAnswers.targetCourse.trim()
+          ? normalizedAnswers.targetCourse.trim()
+          : null;
+      const targetUniversity =
+        typeof normalizedAnswers.targetUniversity === 'string' &&
+        normalizedAnswers.targetUniversity.trim()
+          ? normalizedAnswers.targetUniversity.trim()
+          : null;
+
+      try {
+        await supabaseAdmin.from('student_goals').insert({
+          user_id: user.id,
+          exam_year: currentExamYear,
+          target_score: boundedTargetScore,
+          target_course: targetCourse,
+          target_institution: targetUniversity,
+          status: 'active',
+        });
+      } catch {
+        // Optional structured projection table
+      }
+
+      const dailyCommitment = String(normalizedAnswers.dailyStudyHours ?? '');
+      const explanationPref = String(normalizedAnswers.explanationPreference ?? '');
+      const dailyGoalMinutes = /3\+/.test(dailyCommitment)
+        ? 180
+        : /1\s/.test(dailyCommitment)
+        ? 90
+        : /30/.test(dailyCommitment)
+        ? 45
+        : 30;
+      const preferredSessionMinutes = /3\+/.test(dailyCommitment)
+        ? 45
+        : /1\s/.test(dailyCommitment)
+        ? 30
+        : /30/.test(dailyCommitment)
+        ? 25
+        : 20;
+      const explanationStyle = /^concise/i.test(explanationPref)
+        ? 'concise'
+        : /^detailed/i.test(explanationPref)
+        ? 'detailed'
+        : 'step_by_step';
+
+      try {
+        await supabaseAdmin.from('student_learning_preferences').upsert(
+          {
+            user_id: user.id,
+            daily_goal_minutes: dailyGoalMinutes,
+            preferred_session_minutes: preferredSessionMinutes,
+            explanation_style: explanationStyle,
+            updated_at: nowIso,
+          },
+          { onConflict: 'user_id' }
+        );
+      } catch {
+        // Optional structured projection table
+      }
+
+      try {
+        const versionLabel = questionSetVersion || 'v3';
+        const { data: versionRow } = await supabaseAdmin
+          .from('student_onboarding_question_versions')
+          .select('id')
+          .eq('version_label', versionLabel)
+          .maybeSingle();
+
+        await supabaseAdmin.from('student_onboarding_submissions').insert({
+          user_id: user.id,
+          question_version_id: versionRow?.id ?? null,
+          submission_status: 'submitted',
+          capture_source: 'in_app',
+          purpose_consent_snapshot: {
+            personalization: true,
+            learning_analytics: true,
+            ai_tutor: true,
+            policy_version: '2026-11-v1',
+          },
+          submission_key: submissionKey ?? null,
+          submitted_at: nowIso,
+        });
+      } catch {
+        // Optional structured projection table
+      }
+
+      try {
+        const { data: existingConsent } = await supabaseAdmin
+          .from('student_consent_history')
+          .select('consent_type')
+          .eq('user_id', user.id)
+          .limit(5);
+
+        if (!Array.isArray(existingConsent) || existingConsent.length === 0) {
+          await supabaseAdmin.from('student_consent_history').insert([
+            {
+              user_id: user.id,
+              consent_type: 'personalization',
+              granted: true,
+              policy_version: '2026-11-v1',
+              source: 'in_app',
+            },
+            {
+              user_id: user.id,
+              consent_type: 'learning_analytics',
+              granted: true,
+              policy_version: '2026-11-v1',
+              source: 'in_app',
+            },
+            {
+              user_id: user.id,
+              consent_type: 'ai_tutor',
+              granted: true,
+              policy_version: '2026-11-v1',
+              source: 'in_app',
+            },
+          ]);
+        }
+      } catch {
+        // Optional structured projection table
       }
 
       return res.json({ status: 'saved' });
@@ -1696,6 +1851,34 @@ app.post(
     }
   }
 );
+
+// -------------------------------------------------------------
+// Internal Scheduled Job Endpoints (Signal Processing Outbox Worker)
+// -------------------------------------------------------------
+app.post('/api/internal/dispatch-signals', async (req, res) => {
+  const authorized = verifySignalWorkerCredentials({
+    authorization: req.get('authorization'),
+    signalSecretHeader: req.get('x-sabi-signal-secret'),
+  });
+  if (!authorized) {
+    return res.status(401).json({ error: 'Invalid signal worker credentials.' });
+  }
+
+  const rawLimit = req.body && typeof req.body === 'object' ? Number(req.body.limit) : undefined;
+  const limit = Number.isInteger(rawLimit) && rawLimit! >= 1 && rawLimit! <= 100 ? rawLimit! : 50;
+
+  try {
+    const result = await dispatchSignalOutboxBatch(supabaseAdmin, limit);
+    res.set('Cache-Control', 'no-store');
+    return res.json({ ok: true, ...result });
+  } catch (error) {
+    console.error(
+      '[SABI SIGNAL WORKER] Outbox dispatch failed:',
+      error instanceof Error ? error.message : 'unknown_error'
+    );
+    return res.status(503).json({ error: 'Signal outbox dispatch is temporarily unavailable.' });
+  }
+});
 
 // -------------------------------------------------------------
 // Modular Domain Routers (Learning, Admin, AI, Billing, Gamification, Notifications)

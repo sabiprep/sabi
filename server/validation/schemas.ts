@@ -95,9 +95,18 @@ export const onboardingSchema = onboardingBaseSchema.transform((input, ctx) => {
       ctx.addIssue({ code: 'custom', path: ['onboardingAnswers','yearsOutOfSchool'], message: 'Tell us how long you have been out of school.' });
     }
     const confidence = a.subjectConfidence;
-    if (!confidence || typeof confidence !== 'object' || Array.isArray(confidence) ||
-      !parsedSubjects.data.every((subject) => Number.isInteger((confidence as Record<string, unknown>)[subject]) &&
-        Number((confidence as Record<string, unknown>)[subject]) >= 1 && Number((confidence as Record<string, unknown>)[subject]) <= 5)) {
+    if (
+      !confidence ||
+      typeof confidence !== 'object' ||
+      Array.isArray(confidence) ||
+      !parsedSubjects.data.every((subject) => {
+        const record = confidence as Record<string, unknown>;
+        const rating =
+          record[subject] ??
+          (subject === COMPULSORY_JAMB_SUBJECT ? record['Use of English'] : undefined);
+        return Number.isInteger(rating) && Number(rating) >= 1 && Number(rating) <= 5;
+      })
+    ) {
       invalidV3 = true;
       ctx.addIssue({ code: 'custom', path: ['onboardingAnswers','subjectConfidence'], message: 'Provide a confidence rating from 1 to 5 for every selected subject.' });
     }

@@ -1651,25 +1651,9 @@ export function registerStage3LearningRoutes(router: Router): void {
             }
           }
 
-          const { error: insertErr } = await supabaseAdmin
-            .from('student_activity_events')
-            .upsert(eventInsertRows, {
-              onConflict: 'user_id,client_event_id',
-              ignoreDuplicates: true,
-            });
-
-          if (insertErr) {
-            return res.status(503).json({
-              error: 'Could not persist activity events right now. They remain queued on your device.',
-              code: 'ACTIVITY_SYNC_RETRY',
-            });
-          }
-
-          for (const ev of freshEvents) {
-            syncedEventIds.push(ev.clientEventId);
-          }
-
-          // 2. Roll up into `student_daily_usage` grouped by Africa/Lagos activity date
+          // 1. Build Africa/Lagos (`student_daily_usage`) rollups and SM-2 (`student_topic_mastery`) updates
+          // BEFORE committing `student_activity_events` so partial failures never strand `client_event_id`
+          // in the idempotency ledger without its daily usage and topic mastery projections.
           const dailyUpserts = affectedDates.map((dateKey) => {
             const prev = existingByDate.get(dateKey);
             const delta = deltasByDate.get(dateKey)!;
@@ -1692,11 +1676,7 @@ export function registerStage3LearningRoutes(router: Router): void {
             };
           });
 
-          await supabaseAdmin
-            .from('student_daily_usage')
-            .upsert(dailyUpserts, { onConflict: 'user_id,activity_date' });
-
-          // 3. Update `student_topic_mastery` with deterministic SM-2 spaced repetition & Bayesian mastery
+          let masteryUpserts: Array<Record<string, unknown>> = [];
           if (topicDeltas.size > 0) {
             const { data: existingMastery } = await supabaseAdmin
               .from('student_topic_mastery')
@@ -1707,7 +1687,7 @@ export function registerStage3LearningRoutes(router: Router): void {
               (existingMastery || []).map((m: any) => [`${m.subject}::${m.topic}`, m])
             );
 
-            const masteryUpserts = Array.from(topicDeltas.values()).map((delta) => {
+            masteryUpserts = Array.from(topicDeltas.values()).map((delta) => {
               const prev = masteryMap.get(`${delta.subject}::${delta.topic}`);
               const orderedOutcomes = [...delta.outcomes]
                 .sort((a, b) => a.occurredAt.localeCompare(b.occurredAt))
@@ -1738,10 +1718,95 @@ export function registerStage3LearningRoutes(router: Router): void {
                 updated_at: new Date().toISOString(),
               };
             });
+          }
 
-            await supabaseAdmin
-              .from('student_topic_mastery')
-              .upsert(masteryUpserts, { onConflict: 'user_id,subject,topic' });
+          // 2. Attempt single-transaction Postgres RPC (`sync_student_activity_batch`) first;
+          // fall back to projection-first ordered PostgREST writes when running against
+          // unmigrated databases or PostgREST unit-test mocks.
+          let committedViaAtomicRpc = false;
+          if (typeof (supabaseAdmin as any).rpc === 'function') {
+            try {
+              const { data: rpcData, error: rpcErr } = await supabaseAdmin.rpc(
+                'sync_student_activity_batch',
+                {
+                  p_user_id: userId,
+                  p_events: eventInsertRows,
+                  p_daily_upserts: dailyUpserts,
+                  p_mastery_upserts: masteryUpserts,
+                }
+              );
+              if (rpcErr) {
+                const msg = String(rpcErr.message || '');
+                const isMissingRpc =
+                  /could not find the function|function(?:\s+.*)?\s+does not exist|schema cache|PGRST202/i.test(
+                    msg
+                  );
+                if (!isMissingRpc) {
+                  return res.status(503).json({
+                    error:
+                      'Could not atomically persist activity batch right now. Events remain queued on your device.',
+                    code: 'ACTIVITY_SYNC_RETRY',
+                  });
+                }
+              } else if (
+                rpcData &&
+                typeof rpcData === 'object' &&
+                (rpcData as Record<string, unknown>).atomic_sync === true
+              ) {
+                committedViaAtomicRpc = true;
+              }
+            } catch {
+              // Fall back to ordered projection-first PostgREST writes below
+            }
+          }
+
+          if (!committedViaAtomicRpc) {
+            if (dailyUpserts.length > 0) {
+              const { error: dailyErr } = await supabaseAdmin
+                .from('student_daily_usage')
+                .upsert(dailyUpserts, { onConflict: 'user_id,activity_date' });
+
+              if (dailyErr) {
+                return res.status(503).json({
+                  error:
+                    'Could not persist daily study usage right now. Events remain queued on your device.',
+                  code: 'ACTIVITY_SYNC_RETRY',
+                });
+              }
+            }
+
+            if (masteryUpserts.length > 0) {
+              const { error: masteryErr } = await supabaseAdmin
+                .from('student_topic_mastery')
+                .upsert(masteryUpserts, { onConflict: 'user_id,subject,topic' });
+
+              if (masteryErr) {
+                return res.status(503).json({
+                  error:
+                    'Could not persist topic mastery updates right now. Events remain queued on your device.',
+                  code: 'ACTIVITY_SYNC_RETRY',
+                });
+              }
+            }
+
+            const { error: insertErr } = await supabaseAdmin
+              .from('student_activity_events')
+              .upsert(eventInsertRows, {
+                onConflict: 'user_id,client_event_id',
+                ignoreDuplicates: true,
+              });
+
+            if (insertErr) {
+              return res.status(503).json({
+                error:
+                  'Could not persist activity events right now. They remain queued on your device.',
+                code: 'ACTIVITY_SYNC_RETRY',
+              });
+            }
+          }
+
+          for (const ev of freshEvents) {
+            syncedEventIds.push(ev.clientEventId);
           }
 
           // 4. Advance server-side daily streak RPC in Africa/Lagos timezone ONLY on qualifying study days
