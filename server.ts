@@ -41,6 +41,8 @@ import contentStudioRoutes from './server/ai/contentStudioRoutes';
 import tutorRoutes, { requireAuthOrOpenAiGuest } from './server/ai/tutorRoutes';
 import { buildSyllabusFallbackChatReply } from './server/ai/tutorService';
 import {
+  generateMultiProviderText,
+  generateStructuredJson,
   getStudioGeminiClient,
   getStudioGeminiModel,
   isGeminiStudioConfigured,
@@ -1249,7 +1251,7 @@ app.post('/api/explain', aiLimiter, requireAuth, validateBody(explainSchema), as
     return res.status(404).json({ error: 'Question not found' });
   }
 
-  if (!ai) {
+  if (!isGeminiStudioConfigured()) {
     const mockExp = question
       ? language === 'pidgin'
         ? question.explanation_pidgin
@@ -1302,9 +1304,13 @@ app.post('/api/explain', aiLimiter, requireAuth, validateBody(explainSchema), as
       `;
 
     const response = await callAiWithTimeout(
-      ai.models.generateContent({
-        model: 'gemini-4-hydrogen',
-        contents: prompt,
+      generateMultiProviderText({
+        systemInstruction:
+          'You are Sabi AI Tutor, Nigeria premiere JAMB UTME instructor. Format all math, physics, and chemistry expressions in KaTeX $...$ delimiters.',
+        prompt,
+        temperature: 0.3,
+        maxOutputTokens: 900,
+        timeoutMs: 11000,
       }),
       12000
     );
@@ -1315,6 +1321,8 @@ app.post('/api/explain', aiLimiter, requireAuth, validateBody(explainSchema), as
         (question
           ? question.explanation
           : 'Review the core definitions and formulas for this topic.'),
+      provider: response.provider,
+      model: response.model,
     });
   } catch (error: any) {
     console.warn('Fallback: Error generating explanation:', error?.message || error);
@@ -1481,69 +1489,47 @@ app.post(
     `;
 
   try {
-    const liveAi = getStudioGeminiClient();
-    let rawHistory = (messages || [])
+    const conversationHistory = (messages || [])
       .filter((m: any) => m && (m.text || m.content))
       .slice(-8)
-      .map((m: any) => ({
-        role: (m.sender === 'user' || m.role === 'user' ? 'user' : 'model') as 'user' | 'model',
-        parts: [{ text: String(m.text || m.content) }],
-      }));
+      .map((m: any) => {
+        const senderLabel = m.sender === 'user' || m.role === 'user' ? 'Student' : 'Sabi';
+        return `${senderLabel}: ${String(m.text || m.content)}`;
+      })
+      .join('\n');
 
-    while (rawHistory.length > 0 && rawHistory[0].role !== 'user') {
-      rawHistory.shift();
-    }
+    const chatPrompt =
+      conversationHistory ||
+      `Student: ${
+        lastUserMsg ||
+        `Explain the core concepts for ${currentTopic || currentSubject || 'this topic'}.`
+      }`;
 
-    if (rawHistory.length === 0) {
-      rawHistory = [
-        {
-          role: 'user',
-          parts: [
-            {
-              text:
-                lastUserMsg ||
-                `Explain the core concepts for ${currentTopic || currentSubject || 'this topic'}.`,
+    const structuredRes = await callAiWithTimeout(
+      generateStructuredJson<{ reply?: string; topicMemoryUpdate?: string }>({
+        systemInstruction,
+        prompt: chatPrompt,
+        responseSchema: {
+          type: Type.OBJECT,
+          properties: {
+            reply: {
+              type: Type.STRING,
+              description: 'The supportive conversational reply to the student.',
             },
-          ],
-        },
-      ];
-    }
-
-    const response = await callAiWithTimeout(
-      liveAi.models.generateContent({
-        model: getStudioGeminiModel(),
-        contents: rawHistory,
-        config: {
-          systemInstruction: systemInstruction,
-          responseMimeType: 'application/json',
-          responseSchema: {
-            type: Type.OBJECT,
-            properties: {
-              reply: {
-                type: Type.STRING,
-                description: 'The supportive conversational reply to the student.',
-              },
-              topicMemoryUpdate: {
-                type: Type.STRING,
-                description:
-                  'The updated rolling summary of what the student understands or struggles with in this topic, to be stored for subsequent turns.',
-              },
+            topicMemoryUpdate: {
+              type: Type.STRING,
+              description:
+                'The updated rolling summary of what the student understands or struggles with in this topic, to be stored for subsequent turns.',
             },
-            required: ['reply', 'topicMemoryUpdate'],
           },
+          required: ['reply', 'topicMemoryUpdate'],
         },
+        maxRetries: 1,
       }),
       18000
     );
 
-    const rawText = (response.text || '').trim();
-    let parsed: { reply?: string; topicMemoryUpdate?: string } = {};
-    try {
-      parsed = rawText ? JSON.parse(rawText) : {};
-    } catch {
-      parsed = { reply: rawText };
-    }
-
+    const parsed = structuredRes.data || {};
     if (!parsed.reply || !parsed.reply.trim()) {
       return res.status(502).json({
         error: 'SABI Assistant returned an empty response. Please try asking again.',
@@ -1554,6 +1540,8 @@ app.post(
     res.json({
       reply: parsed.reply.trim(),
       topicMemoryUpdate: parsed.topicMemoryUpdate || topicMemory || '',
+      provider: structuredRes.provider,
+      model: structuredRes.model,
     });
   } catch (error: any) {
     const errMsg = String(error?.message || error || 'Unknown AI error');

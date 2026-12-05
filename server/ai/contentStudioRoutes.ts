@@ -14,7 +14,11 @@ import {
   type StudioQuestionInput,
   type TwinTier,
 } from './contentStudio';
-import { getStudioGeminiModel, isGeminiStudioConfigured } from './geminiClient';
+import {
+  getConfiguredStudioProviders,
+  getStudioGeminiModel,
+  isGeminiStudioConfigured,
+} from './geminiClient';
 
 const studioQuestionPayloadSchema = z.strictObject({
   id: z.string().trim().min(1).max(120),
@@ -102,7 +106,7 @@ export function createContentStudioRouter() {
 
   /**
    * GET /api/ai/studio/status
-   * Reports server-side Gemini readiness & Supabase question bank twin/flag counts.
+   * Reports server-side AI provider readiness & Supabase question bank twin/flag counts.
    * Never exposes API keys or secrets.
    */
   router.get('/status', requireAuth, requireStudioAccess, async (_req, res) => {
@@ -146,6 +150,7 @@ export function createContentStudioRouter() {
     res.set('Cache-Control', 'no-store');
     return res.json({
       geminiConfigured: isGeminiStudioConfigured(),
+      configuredProviders: getConfiguredStudioProviders().map((p) => p.provider),
       model: getStudioGeminiModel(),
       bankSummary,
     });
@@ -166,15 +171,18 @@ export function createContentStudioRouter() {
     async (req, res) => {
       if (!isGeminiStudioConfigured()) {
         return res.status(503).json({
-          error: 'GEMINI_API_KEY is not configured on the server.',
+          error: 'No AI provider API key (GEMINI_API_KEY / DEEPSEEK_API_KEY) is configured on the server.',
           code: 'GEMINI_NOT_CONFIGURED',
         });
       }
 
       const body = req.body as z.infer<typeof generateTwinsRequestSchema>;
-      let sourceQuestion: StudioQuestionInput | null = body.question || null;
-      if (!sourceQuestion && body.questionId) {
-        sourceQuestion = await loadQuestionFromSupabase(body.questionId);
+      const targetId = body.questionId || body.question?.id;
+      let sourceQuestion: StudioQuestionInput | null = targetId
+        ? await loadQuestionFromSupabase(targetId)
+        : null;
+      if (!sourceQuestion && body.question) {
+        sourceQuestion = body.question;
       }
       if (!sourceQuestion) {
         return res.status(404).json({
@@ -215,7 +223,7 @@ export function createContentStudioRouter() {
       } catch (err: any) {
         console.error('[SABI Studio] Twin generation error:', err?.message || err);
         return res.status(502).json({
-          error: 'AI twin generation failed. Check server GEMINI_API_KEY and quota.',
+          error: 'AI twin generation failed. Check server AI provider API key and quota.',
         });
       }
     }
@@ -236,16 +244,15 @@ export function createContentStudioRouter() {
     async (req, res) => {
       if (!isGeminiStudioConfigured()) {
         return res.status(503).json({
-          error: 'GEMINI_API_KEY is not configured on the server.',
+          error: 'No AI provider API key (GEMINI_API_KEY / DEEPSEEK_API_KEY) is configured on the server.',
           code: 'GEMINI_NOT_CONFIGURED',
         });
       }
 
       const body = req.body as z.infer<typeof repairQuestionRequestSchema>;
-      let sourceQuestion: StudioQuestionInput | null = body.question || null;
-      if (!sourceQuestion && body.questionId) {
-        sourceQuestion = await loadQuestionFromSupabase(body.questionId);
-      }
+      const targetId = body.questionId || body.question?.id;
+      const storedQuestion = targetId ? await loadQuestionFromSupabase(targetId) : null;
+      const sourceQuestion: StudioQuestionInput | null = storedQuestion || body.question || null;
       if (!sourceQuestion) {
         return res.status(404).json({
           error: 'Provide a valid question payload or an existing questionId in question_bank.',
@@ -275,6 +282,11 @@ export function createContentStudioRouter() {
               flag_count: 0,
               verified_by: 'ai_solver_verified',
               confidence_score: result.solverConfidence,
+              solver_notes: JSON.stringify({
+                changedFields: result.changedFields,
+                previousQuestionHash: sourceQuestion.question.slice(0, 120),
+                repairedAt: new Date().toISOString(),
+              }),
             })
             .eq('id', sourceQuestion.id);
 

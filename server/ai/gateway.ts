@@ -1,6 +1,13 @@
 import { randomUUID } from 'node:crypto';
 import { AI_PROVIDER_NAMES, invokeProvider } from './providers';
-import { assertProviderPrivacyAllowed, calculateAttemptCost, classifyAIData, minimizeExternalPayload, writeAICostAttempt } from './controlPlane';
+import {
+  assertProviderPrivacyAllowed,
+  calculateAttemptCost,
+  classifyAIData,
+  minimizeExternalPayload,
+  validateAIOutput,
+  writeAICostAttempt,
+} from './controlPlane';
 import {
   AIUnavailableError,
   type AIGenerationInput,
@@ -40,9 +47,9 @@ function providerConfig(name: AIProviderName, task: AIGenerationInput['task']): 
     || process.env[`SABI_${upper}_MODEL`]?.trim()
     || null;
   const native = AI_PROVIDER_NAMES.includes(name as any);
-  const baseUrl = native ? null : process.env[`SABI_${upper}_BASE_URL`]?.trim().replace(/\/+$/, '') || null;
+  const baseUrl = process.env[`SABI_${upper}_BASE_URL`]?.trim().replace(/\/+$/, '') || null;
   return {
-    name, apiKey, model, baseUrl,
+    name, apiKey, model, baseUrl: native ? baseUrl : baseUrl,
     inputPricePerMillion: priceFromEnv(name, 'INPUT'),
     outputPricePerMillion: priceFromEnv(name, 'OUTPUT'),
     configured: Boolean(apiKey && model && (native || baseUrl)),
@@ -51,7 +58,7 @@ function providerConfig(name: AIProviderName, task: AIGenerationInput['task']): 
 
 function providerOrder(task: AIGenerationInput['task']): AIProviderName[] {
   const taskSpecific = process.env[`SABI_AI_${task.toUpperCase()}_PROVIDER_ORDER`];
-  const raw = taskSpecific || process.env.SABI_AI_PROVIDER_ORDER || 'gemini,openai,anthropic';
+  const raw = taskSpecific || process.env.SABI_AI_PROVIDER_ORDER || 'gemini,deepseek,openai,anthropic';
   const parsed = raw.split(',').map((item) => item.trim().toLowerCase())
     .filter((item) => /^[a-z0-9][a-z0-9_-]{0,47}$/.test(item));
   return [...new Set(parsed)];
@@ -86,7 +93,7 @@ export function getAIReadiness(task: AIGenerationInput['task'] = 'explanation') 
         ...(provider.name === 'mock' ? ['SABI_AI_MOCK_ENABLED=true'] : []),
         ...(provider.name !== 'mock' && !provider.apiKey ? [`${provider.name.toUpperCase()}_API_KEY`] : []),
         ...(!provider.model ? [`SABI_${provider.name.toUpperCase()}_MODEL (or task-specific model)`] : []),
-        ...(provider.name !== 'mock' && provider.name !== 'gemini' && provider.name !== 'openai' && provider.name !== 'anthropic' && !provider.baseUrl
+        ...(!AI_PROVIDER_NAMES.includes(provider.name as any) && !provider.baseUrl
           ? [`SABI_${provider.name.toUpperCase()}_BASE_URL`] : []),
       ],
     })),
@@ -154,18 +161,40 @@ export async function generateAIText(input: AIGenerationInput & {
         maxOutputTokens: input.maxOutputTokens ?? 900,
         timeoutMs: input.timeoutMs ?? 8000,
       });
+      const quality = validateAIOutput(input.task, result.text);
       const actualUsd = calculateAttemptCost({
         usage: result.usage,
         inputPricePerMillion: config.inputPricePerMillion ?? null,
         outputPricePerMillion: config.outputPricePerMillion ?? null,
       });
       if (actualUsd === null) throw new Error('AI_PROVIDER_USAGE_UNAVAILABLE');
+      if (!quality.valid) {
+        await writeAICostAttempt(control.db, {
+          requestId, attempt, userId: control.userId, task: input.task,
+          provider: config.name, model: config.model!, usage: result.usage,
+          inputPricePerMillion: config.inputPricePerMillion ?? null,
+          outputPricePerMillion: config.outputPricePerMillion ?? null,
+          outcome: 'quality_rejected', durationMs: Date.now() - startedAt,
+          qualityStatus: quality.codes.join(','),
+          promptVersion: process.env.SABI_AI_PROMPT_VERSION || 'v1',
+        });
+        const settlement = await control.db.rpc('settle_ai_budget', {
+          p_reservation_id: reservationRow.reservation_id,
+          p_actual_usd: actualUsd,
+          p_release: false,
+        });
+        if (settlement.error || settlement.data !== true) throw new Error('AI_BUDGET_SETTLEMENT_FAILED');
+        failures.push(config.name);
+        console.warn(`[SABI AI] ${config.name} output rejected by quality gate (${quality.codes.join(', ')})`);
+        continue;
+      }
       await writeAICostAttempt(control.db, {
         requestId, attempt, userId: control.userId, task: input.task,
         provider: config.name, model: config.model!, usage: result.usage,
         inputPricePerMillion: config.inputPricePerMillion ?? null,
         outputPricePerMillion: config.outputPricePerMillion ?? null,
         outcome: 'success', durationMs: Date.now() - startedAt,
+        qualityStatus: 'valid',
         promptVersion: process.env.SABI_AI_PROMPT_VERSION || 'v1',
       });
       const settlement = await control.db.rpc('settle_ai_budget', {

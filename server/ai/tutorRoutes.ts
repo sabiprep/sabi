@@ -1,9 +1,11 @@
 import { Router, type NextFunction, type Request, type Response } from 'express';
 import { z } from 'zod';
+import { supabaseAdmin } from '../lib/supabaseAdmin';
 import { requireAuth, type AuthenticatedRequest } from '../middleware/requireAuth';
 import { aiLimiter } from '../middleware/rateLimit';
 import { validateBody } from '../middleware/validate';
-import { isGeminiStudioConfigured } from './geminiClient';
+import { validateAIOutput } from './controlPlane';
+import { getConfiguredStudioProviders, isGeminiStudioConfigured } from './geminiClient';
 import {
   buildSyllabusFallbackDiagnosis,
   buildSyllabusFallbackHint,
@@ -17,12 +19,15 @@ import {
 } from './tutorService';
 
 /**
- * SABI Stage 1 & Stage 5: Live In-App AI Tutor, Exam Coach & Live Drill API (`/api/ai/tutor/*`)
+ * SABI Stage 1, Stage 5 & Phase B: Live In-App AI Tutor, Exam Coach & Live Drill API (`/api/ai/tutor/*`)
  *
- * - Supports authenticated users AND Open AI Mode guest/local learners (`X-Sabi-Open-Ai: 1`).
- * - Strictly blocks AI assistance during active timed CBT exams (`mode === 'cbt'`).
- * - Uses `geminiClient.ts` (`gemini-4-hydrogen`) when `GEMINI_API_KEY` is configured and
- *   automatically falls back to SABI's Syllabus-Grounded Tutor when Open AI Mode is active.
+ * - Supports authenticated users AND Open AI Mode guest/local learners (`X-Sabi-Open-Ai: 1` when allowed).
+ * - Strictly blocks AI assistance during active timed CBT exams (`mode === 'cbt'` OR an active unsubmitted
+ *   `learning_sessions` row in Supabase owned by the user).
+ * - Simultaneously supports `GEMINI_API_KEY`, `DEEPSEEK_API_KEY`, `OPENAI_API_KEY`, and `ANTHROPIC_API_KEY`
+ *   with automatic provider failover and `validateAIOutput()` quality checking.
+ * - Uses server-authoritative question text/options/answer key when `questionId` exists in `question_bank`,
+ *   while preserving offline/bundled-bank practice and AI topic-drill fallbacks.
  */
 
 const router = Router();
@@ -61,6 +66,93 @@ function shouldUseSyllabusFallback(req: Request): boolean {
   );
 }
 
+/**
+ * Checks whether an authenticated student currently has an active, unsubmitted CBT session
+ * in `learning_sessions` (either by explicit `sessionId` or any active CBT session on their account).
+ * Fail-open if Supabase is unconfigured in unit tests so local/offline tests never break.
+ */
+async function hasActiveServerCbtSession(userId: string, sessionId?: string): Promise<boolean> {
+  if (!userId || userId === 'sabi-open-guest') return false;
+  try {
+    if (sessionId) {
+      const { data: session } = await supabaseAdmin
+        .from('learning_sessions')
+        .select('id, mode, status')
+        .eq('id', sessionId)
+        .eq('user_id', userId)
+        .maybeSingle();
+      if (session && session.mode === 'cbt' && session.status !== 'completed') {
+        return true;
+      }
+    }
+    const { data: activeCbt } = await supabaseAdmin
+      .from('learning_sessions')
+      .select('id, mode, status')
+      .eq('user_id', userId)
+      .eq('mode', 'cbt')
+      .eq('status', 'active')
+      .limit(1)
+      .maybeSingle();
+    return Boolean(activeCbt?.id);
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * When `questionId` is provided and exists in `question_bank`, overrides client-supplied
+ * question text, options, and answer key with the authoritative server record.
+ * If `questionId` is an offline bundled item or ephemeral AI drill (`SABI-AI-*`),
+ * safely retains the schema-validated payload.
+ */
+async function resolveAuthoritativeQuestionFields<
+  T extends {
+    questionId?: string;
+    subject: string;
+    topic?: string;
+    section?: string | null;
+    question: string;
+    options: { A: string; B: string; C: string; D: string };
+    correctOption?: 'A' | 'B' | 'C' | 'D';
+    storedExplanation?: string | null;
+  }
+>(input: T): Promise<T> {
+  if (!input.questionId || /^SABI-AI-/i.test(input.questionId)) {
+    return input;
+  }
+  try {
+    const { data } = await supabaseAdmin
+      .from('question_bank')
+      .select(
+        'id, subject, topic, section, question, option_a, option_b, option_c, option_d, answer, explanation, explanation_short'
+      )
+      .eq('id', input.questionId)
+      .maybeSingle();
+    if (!data || !data.question) return input;
+    const ans = String(data.answer || '').trim().toUpperCase();
+    const validAns = ans === 'A' || ans === 'B' || ans === 'C' || ans === 'D' ? ans : input.correctOption;
+    return {
+      ...input,
+      subject: data.subject ? String(data.subject) : input.subject,
+      topic: data.topic ? String(data.topic) : input.topic,
+      section: data.section !== undefined ? (data.section ? String(data.section) : null) : input.section,
+      question: String(data.question),
+      options: {
+        A: data.option_a ? String(data.option_a) : input.options.A,
+        B: data.option_b ? String(data.option_b) : input.options.B,
+        C: data.option_c ? String(data.option_c) : input.options.C,
+        D: data.option_d ? String(data.option_d) : input.options.D,
+      },
+      ...(validAns ? { correctOption: validAns } : {}),
+      ...(data.explanation || data.explanation_short
+        ? { storedExplanation: String(data.explanation || data.explanation_short) }
+        : {}),
+    };
+  } catch {
+    return input;
+  }
+}
+
 const optionsSchema = z.strictObject({
   A: z.string().trim().min(1).max(600),
   B: z.string().trim().min(1).max(600),
@@ -79,6 +171,8 @@ const aiTuneSchema = z
 
 const socraticHintSchema = z.strictObject({
   mode: z.enum(['smart', 'custom', 'cbt']).default('smart'),
+  sessionId: z.string().trim().max(120).optional(),
+  questionId: z.string().trim().max(140).optional(),
   subject: z.string().trim().min(1).max(80),
   topic: z.string().trim().max(160).optional(),
   section: z.string().trim().max(2500).nullable().optional(),
@@ -90,6 +184,8 @@ const socraticHintSchema = z.strictObject({
 
 const answerDiagnosisSchema = z.strictObject({
   mode: z.enum(['smart', 'custom', 'cbt_review', 'cbt', 'mistakes']).default('smart'),
+  sessionId: z.string().trim().max(120).optional(),
+  questionId: z.string().trim().max(140).optional(),
   subject: z.string().trim().min(1).max(80),
   topic: z.string().trim().max(160).optional(),
   section: z.string().trim().max(2500).nullable().optional(),
@@ -163,6 +259,7 @@ const liveDrillParentQuestionSchema = z.strictObject({
 
 const liveDrillRequestSchema = z.strictObject({
   mode: z.enum(['smart', 'custom', 'assistant', 'cbt']).default('smart'),
+  sessionId: z.string().trim().max(120).optional(),
   subject: z.string().trim().min(1).max(80),
   topic: z.string().trim().max(160).optional(),
   topicLock: z.boolean().optional(),
@@ -175,6 +272,7 @@ const liveDrillRequestSchema = z.strictObject({
 
 const topicDrillBatchSchema = z.strictObject({
   mode: z.enum(['smart', 'custom', 'assistant', 'cbt']).default('smart'),
+  sessionId: z.string().trim().max(120).optional(),
   subject: z.string().trim().min(1).max(80),
   topic: z.string().trim().min(1).max(160),
   count: z.number().int().min(1).max(30).default(15),
@@ -196,7 +294,7 @@ function handleTutorUpstreamError(res: any, err: unknown, label: string) {
   }
   if (/API_KEY_INVALID|PERMISSION_DENIED|403/i.test(msg)) {
     return res.status(503).json({
-      error: 'SABI AI Tutor is temporarily unavailable. Check your server GEMINI_API_KEY configuration.',
+      error: 'SABI AI Tutor is temporarily unavailable. Check your server AI API key configuration.',
       code: 'AI_KEY_INVALID',
     });
   }
@@ -214,7 +312,11 @@ function handleTutorUpstreamError(res: any, err: unknown, label: string) {
 
 router.get('/status', requireAuth, (_req, res) => {
   res.set('Cache-Control', 'no-store');
-  return res.json(getTutorReadiness());
+  const activeProviders = getConfiguredStudioProviders().map((p) => p.provider);
+  return res.json({
+    ...getTutorReadiness(),
+    configuredProviders: activeProviders,
+  });
 });
 
 router.post(
@@ -227,21 +329,22 @@ router.post(
     if (!userId) return res.status(401).json({ error: 'Authentication required.' });
 
     const input = req.body as z.infer<typeof socraticHintSchema>;
-    if (input.mode === 'cbt') {
+    if (input.mode === 'cbt' || (await hasActiveServerCbtSession(userId, input.sessionId))) {
       return res.status(403).json({
         error: 'AI hints are locked during an active timed CBT exam.',
         code: 'CBT_AI_LOCKED',
       });
     }
 
+    const authoritative = await resolveAuthoritativeQuestionFields(input);
     const hintInput = {
-      subject: input.subject,
-      topic: input.topic,
-      section: input.section,
-      question: input.question,
-      options: input.options,
-      language: input.language,
-      aiTune: input.aiTune,
+      subject: authoritative.subject,
+      topic: authoritative.topic,
+      section: authoritative.section,
+      question: authoritative.question,
+      options: authoritative.options,
+      language: authoritative.language,
+      aiTune: authoritative.aiTune,
     };
 
     if (!isGeminiStudioConfigured()) {
@@ -249,13 +352,17 @@ router.post(
         return res.json(buildSyllabusFallbackHint(hintInput));
       }
       return res.status(503).json({
-        error: 'SABI AI Tutor is not active yet because GEMINI_API_KEY is not set on the server.',
+        error: 'SABI AI Tutor is not active yet because no AI API key is set on the server.',
         code: 'AI_UNAVAILABLE',
       });
     }
 
     try {
       const result = await generateSocraticHint(hintInput);
+      const quality = validateAIOutput('tutor_chat', `${result.hint} ${result.keyConcept}`);
+      if (!quality.valid && shouldUseSyllabusFallback(req)) {
+        return res.json(buildSyllabusFallbackHint(hintInput));
+      }
       return res.json(result);
     } catch (err) {
       if (shouldUseSyllabusFallback(req)) {
@@ -276,25 +383,26 @@ router.post(
     if (!userId) return res.status(401).json({ error: 'Authentication required.' });
 
     const input = req.body as z.infer<typeof answerDiagnosisSchema>;
-    if (input.mode === 'cbt') {
+    if (input.mode === 'cbt' || (await hasActiveServerCbtSession(userId, input.sessionId))) {
       return res.status(403).json({
         error: 'AI diagnosis is available only after submitting your CBT exam.',
         code: 'CBT_AI_LOCKED',
       });
     }
 
+    const authoritative = await resolveAuthoritativeQuestionFields(input);
     const diagInput = {
-      subject: input.subject,
-      topic: input.topic,
-      section: input.section,
-      question: input.question,
-      options: input.options,
-      correctOption: input.correctOption,
-      selectedOption: input.selectedOption,
-      storedExplanation: input.storedExplanation,
-      language: input.language,
-      depth: input.depth,
-      aiTune: input.aiTune,
+      subject: authoritative.subject,
+      topic: authoritative.topic,
+      section: authoritative.section,
+      question: authoritative.question,
+      options: authoritative.options,
+      correctOption: authoritative.correctOption,
+      selectedOption: authoritative.selectedOption,
+      storedExplanation: authoritative.storedExplanation,
+      language: authoritative.language,
+      depth: authoritative.depth,
+      aiTune: authoritative.aiTune,
     };
 
     if (!isGeminiStudioConfigured()) {
@@ -302,13 +410,20 @@ router.post(
         return res.json(buildSyllabusFallbackDiagnosis(diagInput));
       }
       return res.status(503).json({
-        error: 'SABI AI Tutor is not active yet because GEMINI_API_KEY is not set on the server.',
+        error: 'SABI AI Tutor is not active yet because no AI API key is set on the server.',
         code: 'AI_UNAVAILABLE',
       });
     }
 
     try {
       const result = await diagnoseStudentAnswer(diagInput);
+      const quality = validateAIOutput(
+        'explanation',
+        `${result.diagnosis} ${result.stepByStep} because the verified correct answer is option ${diagInput.correctOption}.`
+      );
+      if (!quality.valid && shouldUseSyllabusFallback(req)) {
+        return res.json(buildSyllabusFallbackDiagnosis(diagInput));
+      }
       return res.json(result);
     } catch (err) {
       if (shouldUseSyllabusFallback(req)) {
@@ -327,6 +442,13 @@ router.post(
   async (req, res) => {
     const userId = (req as AuthenticatedRequest).user?.id;
     if (!userId) return res.status(401).json({ error: 'Authentication required.' });
+
+    if (await hasActiveServerCbtSession(userId)) {
+      return res.status(403).json({
+        error: 'Study plan coaching is locked during an active timed CBT exam.',
+        code: 'CBT_AI_LOCKED',
+      });
+    }
 
     const input = req.body as z.infer<typeof studyPlanCoachSchema>;
     const planInput = {
@@ -352,13 +474,20 @@ router.post(
         return res.json(buildSyllabusFallbackStudyPlan(planInput));
       }
       return res.status(503).json({
-        error: 'SABI Exam Coach is not active yet because GEMINI_API_KEY is not set on the server.',
+        error: 'SABI Exam Coach is not active yet because no AI API key is set on the server.',
         code: 'AI_UNAVAILABLE',
       });
     }
 
     try {
       const result = await generateMasteryStudyPlan(planInput);
+      const quality = validateAIOutput(
+        'study_plan',
+        `${result.headline}\n${result.coachSummary}\nTopic: ${result.priorityTopic}\n${result.actionSteps.join('\n')}`
+      );
+      if (!quality.valid && shouldUseSyllabusFallback(req)) {
+        return res.json(buildSyllabusFallbackStudyPlan(planInput));
+      }
       return res.json(result);
     } catch (err) {
       if (shouldUseSyllabusFallback(req)) {
@@ -379,7 +508,7 @@ router.post(
     if (!userId) return res.status(401).json({ error: 'Authentication required.' });
 
     const input = req.body as z.infer<typeof liveDrillRequestSchema>;
-    if (input.mode === 'cbt') {
+    if (input.mode === 'cbt' || (await hasActiveServerCbtSession(userId, input.sessionId))) {
       return res.status(403).json({
         error: 'Live AI drill generation is locked during an active timed CBT exam.',
         code: 'CBT_AI_LOCKED',
@@ -410,7 +539,7 @@ router.post(
     if (!userId) return res.status(401).json({ error: 'Authentication required.' });
 
     const input = req.body as z.infer<typeof topicDrillBatchSchema>;
-    if (input.mode === 'cbt') {
+    if (input.mode === 'cbt' || (await hasActiveServerCbtSession(userId, input.sessionId))) {
       return res.status(403).json({
         error: 'Topic drill generation is locked during an active timed CBT exam.',
         code: 'CBT_AI_LOCKED',

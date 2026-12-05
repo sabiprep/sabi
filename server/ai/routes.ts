@@ -11,8 +11,12 @@ import { AIUnavailableError } from './types';
 import { recordAIUsage, refundAIRequestCredits, reserveAIRequestCredits } from './usage';
 import { formatApprovedKnowledgeContext, searchApprovedKnowledge } from './retrieval';
 import { getAICreditBalance } from '../billing/entitlements';
-import { simulateAICost } from './controlPlane';
-import { getStudioGeminiClient, getStudioGeminiModel, isGeminiStudioConfigured } from './geminiClient';
+import { simulateAICost, validateAIOutput } from './controlPlane';
+import {
+  generateMultiProviderText,
+  getConfiguredStudioProviders,
+  isGeminiStudioConfigured,
+} from './geminiClient';
 import { requireAuthOrOpenAiGuest } from './tutorRoutes';
 import { buildSyllabusFallbackChatReply } from './tutorService';
 
@@ -338,32 +342,33 @@ router.post(
         }));
         if (isGeminiStudioConfigured()) {
           try {
-            const client = getStudioGeminiClient();
-            const model = getStudioGeminiModel();
-            const response = await client.models.generateContent({
-              model,
-              contents: messages.map((m) => ({
-                role: m.role === 'user' ? ('user' as const) : ('model' as const),
-                parts: [{ text: m.content }],
-              })),
-              config: {
-                systemInstruction:
-                  'You are Sabi, a patient and accurate Nigerian JAMB UTME tutor. Format all math, physics, and chemistry expressions in KaTeX $...$ delimiters.',
-                temperature: 0.35,
-              },
+            const conversationText = messages
+              .map((m) => `${m.role === 'user' ? 'Student' : 'Sabi'}: ${m.content}`)
+              .join('\n');
+            const multiResult = await generateMultiProviderText({
+              systemInstruction:
+                'You are Sabi, a patient and accurate Nigerian JAMB UTME tutor. Format all math, physics, and chemistry expressions in KaTeX $...$ delimiters.',
+              prompt: [
+                subject ? `Subject: ${subject}` : '',
+                topic ? `Topic: ${topic}` : '',
+                conversationText,
+              ]
+                .filter(Boolean)
+                .join('\n'),
+              temperature: 0.35,
             });
-            const text = (response.text || '').trim();
-            if (text) {
+            const quality = validateAIOutput('tutor_chat', multiResult.text);
+            if (multiResult.text && quality.valid) {
               return res.json({
                 aiAvailable: true,
-                reply: text,
-                provider: 'gemini',
-                model,
+                reply: multiResult.text,
+                provider: multiResult.provider,
+                model: multiResult.model,
                 simulated: false,
               });
             }
           } catch (err) {
-            console.warn('[SABI AI] Direct Gemini chat fell back to syllabus tutor:', err);
+            console.warn('[SABI AI] Multi-provider chat fell back to syllabus tutor:', err);
           }
         }
         const fallback = buildSyllabusFallbackChatReply({

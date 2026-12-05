@@ -1,16 +1,25 @@
 import { GoogleGenAI, type Schema } from '@google/genai';
+import { minimizeExternalPayload } from './controlPlane';
+import { invokeProvider } from './providers';
+import type { AIProviderConfig } from './types';
 
 /**
- * Shared Server-Side Gemini Client (`@google/genai`)
+ * Shared Server-Side Multi-Provider AI Client (Gemini + DeepSeek + OpenAI + Anthropic)
  *
  * - Strictly server-side / CLI only (never imported in browser bundles).
- * - Uses `process.env.GEMINI_API_KEY` (never hardcoded).
- * - Defaults to `gemini-4-hydrogen` (active Gemini 4 Flash model, fast & reliable
- *   for structured JSON generation and independent STEM verification).
- * - Honors `process.env.SABI_GEMINI_MODEL` when explicitly set to an active model.
+ * - Simultaneously supports `GEMINI_API_KEY`, `DEEPSEEK_API_KEY`, `OPENAI_API_KEY`, and `ANTHROPIC_API_KEY`.
+ * - Automatically fails over across all configured providers in `SABI_AI_PROVIDER_ORDER`
+ *   (default: `gemini,deepseek,openai,anthropic`).
+ * - Provides both `generateStructuredJson<T>` (for Tutor Hints, Diagnosis, Study Plans,
+ *   Live Drills, and Content Studio) and `generateMultiProviderText` (for Sabi Assistant Chat & Explanations).
  */
 
 export const DEFAULT_STUDIO_GEMINI_MODEL = 'gemini-4-hydrogen';
+export const DEFAULT_DEEPSEEK_MODEL = 'deepseek-chat';
+export const DEFAULT_OPENAI_MODEL = 'gpt-4o-mini';
+export const DEFAULT_ANTHROPIC_MODEL = 'claude-3-5-haiku-latest';
+
+export type StudioProviderName = 'gemini' | 'deepseek' | 'openai' | 'anthropic';
 
 let cachedClient: GoogleGenAI | null = null;
 let cachedKeyFingerprint = '';
@@ -20,18 +29,88 @@ export function getStudioGeminiModel(): string {
   if (configured && !/^gemini-(1\.5|2\.0|pro)/i.test(configured)) {
     return configured;
   }
+  if (process.env.GEMINI_API_KEY?.trim()) {
+    return DEFAULT_STUDIO_GEMINI_MODEL;
+  }
+  const activeProviders = getConfiguredStudioProviders();
+  if (activeProviders.length > 0) {
+    return activeProviders[0].model;
+  }
   return DEFAULT_STUDIO_GEMINI_MODEL;
 }
 
+export function getConfiguredStudioProviders(): Array<{
+  provider: StudioProviderName;
+  apiKey: string;
+  model: string;
+  baseUrl: string | null;
+}> {
+  const rawOrder = process.env.SABI_AI_PROVIDER_ORDER || 'gemini,deepseek,openai,anthropic';
+  const order = rawOrder
+    .split(',')
+    .map((p) => p.trim().toLowerCase())
+    .filter((p): p is StudioProviderName =>
+      p === 'gemini' || p === 'deepseek' || p === 'openai' || p === 'anthropic'
+    );
+  const uniqueOrder: StudioProviderName[] = Array.from(
+    new Set([...order, 'gemini', 'deepseek', 'openai', 'anthropic'])
+  );
+
+  const list: Array<{
+    provider: StudioProviderName;
+    apiKey: string;
+    model: string;
+    baseUrl: string | null;
+  }> = [];
+
+  for (const name of uniqueOrder) {
+    if (name === 'gemini') {
+      const apiKey = process.env.GEMINI_API_KEY?.trim();
+      if (apiKey) {
+        const configured = process.env.SABI_GEMINI_MODEL?.trim();
+        const model =
+          configured && !/^gemini-(1\.5|2\.0|pro)/i.test(configured)
+            ? configured
+            : DEFAULT_STUDIO_GEMINI_MODEL;
+        list.push({ provider: 'gemini', apiKey, model, baseUrl: null });
+      }
+    } else if (name === 'deepseek') {
+      const apiKey = process.env.DEEPSEEK_API_KEY?.trim();
+      if (apiKey) {
+        const model = process.env.SABI_DEEPSEEK_MODEL?.trim() || DEFAULT_DEEPSEEK_MODEL;
+        const baseUrl =
+          process.env.SABI_DEEPSEEK_BASE_URL?.trim().replace(/\/+$/, '') ||
+          'https://api.deepseek.com';
+        list.push({ provider: 'deepseek', apiKey, model, baseUrl });
+      }
+    } else if (name === 'openai') {
+      const apiKey = process.env.OPENAI_API_KEY?.trim();
+      if (apiKey) {
+        const model = process.env.SABI_OPENAI_MODEL?.trim() || DEFAULT_OPENAI_MODEL;
+        const baseUrl = process.env.SABI_OPENAI_BASE_URL?.trim().replace(/\/+$/, '') || null;
+        list.push({ provider: 'openai', apiKey, model, baseUrl });
+      }
+    } else if (name === 'anthropic') {
+      const apiKey = process.env.ANTHROPIC_API_KEY?.trim();
+      if (apiKey) {
+        const model = process.env.SABI_ANTHROPIC_MODEL?.trim() || DEFAULT_ANTHROPIC_MODEL;
+        list.push({ provider: 'anthropic', apiKey, model, baseUrl: null });
+      }
+    }
+  }
+
+  return list;
+}
+
 export function isGeminiStudioConfigured(): boolean {
-  return Boolean(process.env.GEMINI_API_KEY?.trim());
+  return getConfiguredStudioProviders().length > 0;
 }
 
 export function getStudioGeminiClient(): GoogleGenAI {
   const apiKey = process.env.GEMINI_API_KEY?.trim();
   if (!apiKey) {
     throw new Error(
-      'GEMINI_API_KEY is not configured. Set GEMINI_API_KEY in your server environment (.env locally, Vercel Environment Variables in production, or Settings > Secrets).'
+      'GEMINI_API_KEY is not configured. Set GEMINI_API_KEY (or DEEPSEEK_API_KEY / OPENAI_API_KEY) in your server environment.'
     );
   }
   const fingerprint = `${apiKey.length}:${apiKey.slice(0, 4)}:${apiKey.slice(-4)}`;
@@ -68,55 +147,192 @@ export interface StructuredGeminiRequest {
   maxRetries?: number;
 }
 
+function extractCleanedJsonString(rawText: string): string {
+  const cleaned = rawText
+    .replace(/^```(?:json)?\s*/i, '')
+    .replace(/\s*```$/i, '')
+    .trim();
+  const firstBrace = cleaned.indexOf('{');
+  const lastBrace = cleaned.lastIndexOf('}');
+  if (firstBrace !== -1 && lastBrace > firstBrace) {
+    return cleaned.slice(firstBrace, lastBrace + 1);
+  }
+  return cleaned;
+}
+
+function buildSchemaPromptAppendix(schema: Schema): string {
+  const props = (schema as any)?.properties || {};
+  const required: string[] = Array.isArray((schema as any)?.required)
+    ? (schema as any).required
+    : Object.keys(props);
+  const fieldLines = Object.entries(props).map(([key, spec]: [string, any]) => {
+    const typeName = String(spec?.type || 'STRING').toLowerCase();
+    const desc = spec?.description ? ` (${spec.description})` : '';
+    return `  "${key}": <${typeName}>${desc}`;
+  });
+  return [
+    '',
+    'CRITICAL OUTPUT FORMAT REQUIREMENT:',
+    'Respond ONLY with a single valid JSON object (no markdown fences, no commentary outside JSON) containing these fields:',
+    '{',
+    ...fieldLines,
+    '}',
+    `Required keys: ${required.join(', ')}`,
+  ].join('\n');
+}
+
 /**
- * Calls `ai.models.generateContent` with strict JSON `responseSchema`,
- * exponential backoff retry on transient upstream errors, and safe JSON parsing.
+ * Calls the configured AI providers in priority order (`gemini`, `deepseek`, `openai`, `anthropic`)
+ * to produce a schema-validated JSON object, automatically failing over to the next configured
+ * provider if one hits rate limits or upstream errors.
  */
 export async function generateStructuredJson<T>(
   request: StructuredGeminiRequest
-): Promise<{ data: T; model: string }> {
-  const ai = getStudioGeminiClient();
-  const model = request.model || getStudioGeminiModel();
-  const maxRetries = Math.max(0, Math.min(4, request.maxRetries ?? 2));
+): Promise<{ data: T; model: string; provider?: StudioProviderName }> {
+  const providers = getConfiguredStudioProviders();
+  if (providers.length === 0) {
+    throw new Error(
+      'No AI provider API key is configured. Set GEMINI_API_KEY or DEEPSEEK_API_KEY in your server environment.'
+    );
+  }
 
+  const maxRetries = Math.max(0, Math.min(3, request.maxRetries ?? 1));
+  const safeSystemInstruction = minimizeExternalPayload(request.systemInstruction);
+  const safePrompt = minimizeExternalPayload(request.prompt);
   let lastError: unknown = null;
 
-  for (let attempt = 0; attempt <= maxRetries; attempt += 1) {
-    try {
-      const response = await ai.models.generateContent({
-        model,
-        contents: request.prompt,
-        config: {
-          systemInstruction: request.systemInstruction,
-          responseMimeType: 'application/json',
-          responseSchema: request.responseSchema,
-        },
-      });
+  for (const active of providers) {
+    if (active.provider === 'gemini') {
+      const ai = getStudioGeminiClient();
+      const model = request.model || active.model;
 
-      const rawText = (response.text ?? '').trim();
-      if (!rawText) {
-        throw new Error('Gemini returned an empty structured response.');
+      for (let attempt = 0; attempt <= maxRetries; attempt += 1) {
+        try {
+          const response = await ai.models.generateContent({
+            model,
+            contents: safePrompt,
+            config: {
+              systemInstruction: safeSystemInstruction,
+              responseMimeType: 'application/json',
+              responseSchema: request.responseSchema,
+            },
+          });
+
+          const rawText = (response.text ?? '').trim();
+          if (!rawText) {
+            throw new Error('Gemini returned an empty structured response.');
+          }
+
+          const parsed = JSON.parse(extractCleanedJsonString(rawText)) as T;
+          return { data: parsed, model, provider: 'gemini' };
+        } catch (err) {
+          lastError = err;
+          if (attempt < maxRetries && isTransientError(err)) {
+            const delayMs = 600 * Math.pow(2, attempt) + Math.floor(Math.random() * 200);
+            await sleep(delayMs);
+            continue;
+          }
+          break;
+        }
       }
+      continue;
+    }
 
-      const cleaned = rawText
-        .replace(/^```(?:json)?\s*/i, '')
-        .replace(/\s*```$/i, '')
-        .trim();
+    // DeepSeek / OpenAI / Anthropic structured JSON path via central provider adapter
+    const providerCfg: AIProviderConfig = {
+      name: active.provider,
+      apiKey: active.apiKey,
+      model: active.model,
+      baseUrl: active.baseUrl,
+      configured: true,
+    };
+    const jsonSystemInstruction = `${safeSystemInstruction}\nAlways output valid JSON only.`;
+    const jsonPrompt = `${safePrompt}\n${buildSchemaPromptAppendix(request.responseSchema)}`;
 
-      const parsed = JSON.parse(cleaned) as T;
-      return { data: parsed, model };
-    } catch (err) {
-      lastError = err;
-      if (attempt < maxRetries && isTransientError(err)) {
-        const delayMs = 700 * Math.pow(2, attempt) + Math.floor(Math.random() * 250);
-        await sleep(delayMs);
-        continue;
+    for (let attempt = 0; attempt <= maxRetries; attempt += 1) {
+      try {
+        const res = await invokeProvider(active.provider, providerCfg, {
+          systemInstruction: jsonSystemInstruction,
+          prompt: jsonPrompt,
+          temperature: 0.25,
+          maxOutputTokens: 1400,
+          timeoutMs: 12000,
+        });
+        const parsed = JSON.parse(extractCleanedJsonString(res.text)) as T;
+        return { data: parsed, model: active.model, provider: active.provider };
+      } catch (err) {
+        lastError = err;
+        if (attempt < maxRetries && isTransientError(err)) {
+          const delayMs = 600 * Math.pow(2, attempt) + Math.floor(Math.random() * 200);
+          await sleep(delayMs);
+          continue;
+        }
+        break;
       }
-      break;
     }
   }
 
   throw lastError instanceof Error
     ? lastError
-    : new Error('Structured Gemini generation failed.');
+    : new Error('Structured multi-provider AI generation failed.');
 }
+
+/**
+ * Generates plain or markdown/KaTeX text across all configured AI providers
+ * (`gemini`, `deepseek`, `openai`, `anthropic`) with automatic failover.
+ */
+export async function generateMultiProviderText(input: {
+  systemInstruction: string;
+  prompt: string;
+  temperature?: number;
+  maxOutputTokens?: number;
+  timeoutMs?: number;
+}): Promise<{ text: string; provider: StudioProviderName; model: string }> {
+  const providers = getConfiguredStudioProviders();
+  if (providers.length === 0) {
+    throw new Error(
+      'No AI provider API key is configured. Set GEMINI_API_KEY or DEEPSEEK_API_KEY in your server environment.'
+    );
+  }
+
+  const safeSystemInstruction = minimizeExternalPayload(input.systemInstruction);
+  const safePrompt = minimizeExternalPayload(input.prompt);
+  let lastError: unknown = null;
+
+  for (const active of providers) {
+    try {
+      const res = await invokeProvider(
+        active.provider,
+        {
+          name: active.provider,
+          apiKey: active.apiKey,
+          model: active.model,
+          baseUrl: active.baseUrl,
+          configured: true,
+        },
+        {
+          systemInstruction: safeSystemInstruction,
+          prompt: safePrompt,
+          temperature: input.temperature ?? 0.35,
+          maxOutputTokens: input.maxOutputTokens ?? 1000,
+          timeoutMs: input.timeoutMs ?? 10000,
+        }
+      );
+      if (res.text.trim()) {
+        return {
+          text: res.text.trim(),
+          provider: active.provider,
+          model: active.model,
+        };
+      }
+    } catch (err) {
+      lastError = err;
+      continue;
+    }
+  }
+
+  throw lastError instanceof Error
+    ? lastError
+    : new Error('All configured AI providers failed to generate a response.');
+}
+

@@ -109,6 +109,9 @@ export async function invokeProvider(
       contents: input.prompt,
       config: {
         systemInstruction: input.systemInstruction,
+        temperature: input.temperature,
+        maxOutputTokens: input.maxOutputTokens,
+        abortSignal: AbortSignal.timeout(input.timeoutMs),
       },
     });
     const text = (response.text ?? '').trim();
@@ -120,6 +123,22 @@ export async function invokeProvider(
         outputTokens: numberOrNull(response.usageMetadata?.candidatesTokenCount),
       },
     };
+  }
+
+  if (provider === 'deepseek') {
+    const endpoint = openAICompatibleUrl(config.baseUrl || 'https://api.deepseek.com');
+    const data = await postJson(endpoint, {
+      Authorization: `Bearer ${config.apiKey}`,
+    }, {
+      model: config.model,
+      messages: [
+        { role: 'system', content: input.systemInstruction },
+        { role: 'user', content: input.prompt },
+      ],
+      temperature: input.temperature,
+      max_tokens: input.maxOutputTokens,
+    }, input.timeoutMs);
+    return normalizeChatCompletion(data);
   }
 
   if (provider === 'openai') {
@@ -171,4 +190,4 @@ export async function invokeProvider(
   return normalizeChatCompletion(data);
 }
 
-export const AI_PROVIDER_NAMES: AIProviderName[] = ['gemini', 'openai', 'anthropic', 'mock'];
+export const AI_PROVIDER_NAMES: AIProviderName[] = ['gemini', 'deepseek', 'openai', 'anthropic', 'mock'];
