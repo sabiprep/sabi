@@ -329,7 +329,7 @@ export interface SabiCandidateProfile {
   sabi_unique_id: string;
   full_name: string;
   phone: string;
-  state_of_origin: string;
+  state_of_origin: string | null;
   auth_providers: string[];
   onboarding_completed: boolean;
   onboarding_answers?: Record<string, any>;

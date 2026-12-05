@@ -1,0 +1,778 @@
+SABI
+Technical Implementation
+Specification
+Backend • Database • Learning Intelligence • AI • RAG • Reliability
+Developer implementation specification and coding-agent execution contract
+Version 1.0  |  3 December 2026
+Repository baseline: sabiprep/sabi · main · cdc03bf5ce91f33da44d71ca1e290651065d35ac
+Database baseline: Supabase · PostgreSQL 17.11 · eu-west-1
+
+Prepared from the consolidated Sabi engineering audits. Current-state verification is mandatory before implementation.
+
+
+Backend, Database, Learning Intelligence, AI, RAG and Reliability
+Document type: Developer implementation specification and coding-agent execution contract Version: 1.0 Specification date: 3 December 2026 Repository baseline reviewed: sabiprep/sabi, branch main, commit cdc03bf5ce91f33da44d71ca1e290651065d35ac Database baseline reviewed: Supabase project sabi, PostgreSQL 17.11, region eu-west-1 Status: Derived from the Sabi engineering audit. Re-inspection of the current repository and environment is mandatory before implementation.
+Document purpose
+This document converts the Sabi engineering audits into an actionable implementation specification for the developer or coding agent responsible for remediation. It defines the intended architecture, implementation sequence, technical requirements, safety constraints, acceptance tests, documentation outputs and completion evidence.
+This is not a claim that the work has already been implemented. The findings describe the repository and production snapshot reviewed on 3 December 2026. The codebase, schema and deployment may have changed since that review. The implementing agent must verify the current state before changing anything.
+Reader outcome
+After following this specification, the developer should be able to:
+1. identify the precise engineering problem and the existing Sabi components involved;
+2. understand the required behaviour and architectural boundary;
+3. implement the change without duplicating existing systems or weakening security;
+4. test normal, failure, retry, abuse and recovery cases; and
+5. provide evidence that each requirement is complete.
+Evidence labels
+Observed in reviewed source: the earlier repository inspection identified the code or pattern. Re-check it at the current HEAD before editing.
+Observed in reviewed production snapshot: read-only production inspection found the condition on 3 December 2026. Re-check the live environment before taking action.
+Not demonstrated: the audit could not prove that the capability is implemented or operational. Verify before concluding it is absent.
+Required target: the behaviour Sabi must implement, regardless of whether a partial implementation already exists.
+Do not convert “not demonstrated” into “definitely absent”. Do not convert a historical measurement into a current production fact.
+1. Product and engineering context
+Sabi is an adaptive Nigerian JAMB UTME preparation platform. It combines a question bank, learner practice and CBT workflows, progress and mastery tracking, personalized tutoring, educational knowledge retrieval, and AI-assisted learning support.
+The present architecture should remain a modular monolith unless measured operational constraints prove otherwise. The reviewed system uses a TypeScript/Node backend, REST-style routes, Supabase/PostgreSQL persistence, Supabase Auth and a Vercel deployment pattern. The frontend uses React/Vite. The AI layer has provider adapters and a central gateway, while some feature routes have historically executed provider calls directly.
+1.1 Engineering priorities
+Implement in this order:
+1. Trustworthy evidence: the server owns identity, exam status, answer keys, learner attempts, consent and source approval.
+2. One learning-data pipeline: capture each learner action once; derive mastery, analytics and signals through replayable projections.
+3. Safe AI execution: every learner-facing AI call passes through one policy-enforcing gateway.
+4. Verified content: only approved, correctly sourced and syllabus-mapped questions reach learner feeds.
+5. Consistent personalization: all tutor features use one authenticated learner-context service.
+6. Measured retrieval and AI quality: evaluate before adding complexity or claiming accuracy.
+7. Recoverability and operability: backups, restore, migration controls, monitoring and runbooks must be proven.
+1.2 Existing strengths to preserve
+Do not replace these foundations without a measured and documented reason:
+Modular server architecture rather than premature microservices.
+Supabase token verification and fail-closed role resolution.
+Zod request validation and centralized error handling.
+Provider adapters, central AI gateway, budget reservations and cost ledger.
+Global, authentication and AI rate limiters.
+Normalized JAMB subjects/topics/syllabus structures.
+Typed learner profile, subject selection, goals and preferences tables.
+Consent history and purpose metadata structures.
+Canonical learning_events design, event idempotency/version metadata and transactional outbox primitives.
+Versioned learner signal definitions and history, engine-run traceability and mastery history.
+RLS ownership patterns and the shared Supabase JS/PostgREST client.
+pg_stat_statements instrumentation.
+1.3 Explicit non-goals
+Unless a benchmark or a separate approved requirement justifies them, do not:
+split the modular monolith into microservices;
+create a second educational document store or duplicate knowledge_documents / knowledge_chunks;
+embed the entire learner profile as a substitute for structured, user-scoped database queries;
+introduce LangGraph, agent loops or multi-agent orchestration as a default framework;
+add a cross-encoder, contextual compression or fine-tuned embeddings before establishing a retrieval baseline;
+partition event tables while current data volume does not justify it;
+add indexes based only on unused-index warnings or theoretical query shapes;
+train an outcome-prediction model from target scores, predicted scores or unverified self-reports;
+expose raw learner histories or direct database access to business partners;
+make production database changes directly from an unreviewed coding-agent session.
+2. Mandatory execution rules for the developer / coding agent
+Treat this section as the operating contract for the implementation.
+2.1 Inspect before modifying
+1. Confirm repository, branch, HEAD commit, working tree status and uncommitted changes.
+2. Read the current project instructions, package scripts, environment-variable documentation, migration README and CI workflows.
+3. Re-run a code inventory for AI provider SDK calls, learning-event writes, mastery updates, question publication, tutor routes, database RPCs and background workers.
+4. Compare the current migration files, remote migration ledger and actual production schema. Do not assume the historical snapshot is still accurate.
+5. Identify the exact test commands and required local services before editing.
+6. Produce a short implementation plan showing dependencies and the files/schema objects to be touched.
+Do not overwrite unrelated user changes. Do not reset, rebase, force-push, delete branches or discard local work to make the repository appear clean.
+2.2 Database and deployment safety
+Do not apply migrations to production as part of routine coding work. Author migrations, validate them locally against PostgreSQL 17, test on staging, prepare a deployment/rollback plan and obtain explicit release approval.
+Do not fabricate migration-history rows, manually edit the migration ledger, or blindly replay old SQL to make the ledger look aligned.
+Do not run destructive operations such as DROP, broad DELETE, TRUNCATE, project reset or data replacement without an explicit approved migration plan and verified backup/restore path.
+Do not modify production learner data while testing. Use fixtures, synthetic accounts and isolated environments.
+Never print secrets, access tokens, service-role keys, database URLs or raw learner personal data in logs or reports.
+Do not weaken RLS, authorization, consent or service-role boundaries to make tests pass.
+2.3 Implementation discipline
+For every work package:
+1. inspect the current implementation;
+2. state the exact gap that remains after inspection;
+3. reuse or extend existing services and tables where appropriate;
+4. define the contract before changing callers;
+5. implement the smallest coherent change;
+6. add unit, integration and regression tests;
+7. run the relevant test suite and type/lint/build checks;
+8. update the relevant documentation;
+9. report changed files, migration IDs, test output and unresolved risks.
+Do not mark a work package complete because code was written. It is complete only when its acceptance criteria pass and evidence is retained.
+2.4 Unknowns and blockers
+If a required behaviour depends on a live setting, undocumented business rule, legal interpretation or schema state that cannot be established safely, record the unknown, inspect available evidence and stop the affected deployment step. Do not invent defaults. Continue with independent work that does not depend on the blocker.
+3. Target architecture
+3.1 High-level system flow
+Request → Authentication/validation → Policy gate → Feature service → Learner + knowledge retrieval → Evidence/context assembly → Central AI gateway → Provider → Output validation → Response → Learning event/outbox → Idempotent projections
+3.2 Data-flow boundaries
+Boundary	Authority	Must not trust
+Identity	Verified server-side Supabase session	Client-supplied user ID or role
+Exam/CBT state	Owned server-side exam session and submission record	Request mode or client claim that an exam ended
+Correct answer	Approved immutable question revision	Client correctOption, client question text or model guess
+Learner performance	Verified attempts and canonical learning events	Client mastery snapshots, accuracy totals or score summaries
+Content eligibility	Review history, verified source permission and syllabus mapping	status=published alone
+Consent	Versioned purpose-specific server-side consent state	UI toggle state without persisted consent evidence
+AI execution	Central gateway and policy checks	Direct feature-to-provider SDK calls
+RAG knowledge	Approved, current educational documents/chunks	Draft, archived, unlicensed or unapproved sources
+Business API	Tenant-scoped API boundary and permitted outputs	Direct partner access to operational tables
+
+3.3 Shared learner intelligence and educational retrieval are separate channels
+Sabi must combine two kinds of context without confusing them:
+Learner intelligence channel: structured, authenticated and user-scoped retrieval from profile, subject selection, goals, preferences, verified attempts, mastery history, learning events and versioned learner signals.
+Educational knowledge channel: retrieval from approved knowledge documents and chunks, filtered by subject, topic, syllabus version, document status, source permissions and other relevant metadata.
+The context orchestrator combines the evidence for a task. Do not vector-search private learner profile records as a shortcut for relational queries. Do not allow a model to turn a single mistake into a permanent misconception label.
+4. Priority model and dependency order
+P0 — Integrity / security / release blocker: resolve before relying on the affected production workflow or onboarding more learners at scale.
+P1 — Core quality / scale readiness: resolve before claiming the corresponding capability is production-ready.
+P2 — Improvement / measured enhancement: implement after the baseline and dependencies are stable.
+4.1 Required execution sequence
+Phase	Work packages	Dependency / exit condition
+0. Discovery and safety	WP-00	Current branch, schema, migrations, provider call map and test baseline are known.
+1. Database foundation	WP-01, WP-14 initial recovery checks	Migration/schema reconciliation report exists; backup and restore path are understood before schema changes.
+2. Evidence integrity	WP-02, WP-03, WP-04, WP-10	Canonical learning events, retry-safe projections, question provenance and consent/profile truth are enforced.
+3. AI trust boundary	WP-05, WP-06, WP-07	CBT, answer keys, learner facts, gateway policy and output validation are server-controlled.
+4. Personalization and retrieval	WP-08, WP-09, WP-12	Shared learner context and measured educational retrieval are integrated.
+5. ML/API readiness	WP-13	Verified labels, consent, immutable versions and reproducible datasets exist before training or partner inference.
+6. Operations and developer experience	WP-11, WP-14 completion, WP-15	Security, reliability, monitoring, API contracts and documentation pass release gates.
+
+Blocking rule: WP-01 schema reconciliation must precede any production database migration. WP-02 is a dependency for reliable mastery, signals and model data. WP-10 is a dependency for learner-level training exports. WP-05 and WP-06 are dependencies for all learner-facing AI features. WP-08 and WP-09 are dependencies for reliable personalized RAG.
+5. Work packages and implementation requirements
+WP-00 — Current-state discovery and baseline
+Priority: P0 prerequisite Purpose: Ensure implementation starts from the actual current state rather than a stale audit snapshot.
+Inspect
+Repository sabiprep/sabi, current branch and current HEAD.
+server/ai/ routes, gateway, provider adapters and validation helpers.
+server/learning/ routes, activity sync, event ingestion, mastery and signal worker.
+supabase/migrations/, migration README, generated database types and CI migration workflows.
+Current production/staging migration ledger and schema metadata using read-only access.
+Scheduled GitHub Actions and worker configuration presence without revealing secret values.
+Existing automated tests, local setup, scripts and environment variable documentation.
+Produce
+1. Current code and route inventory.
+2. Current direct-provider-call inventory.
+3. Event-write and mastery-projection data-flow diagram.
+4. Production-versus-repository schema reconciliation matrix.
+5. Test/build baseline with failures classified as pre-existing or introduced.
+6. Implementation plan with dependencies and deployment blockers.
+Acceptance criteria
+The report records the exact inspected commit and working-tree state.
+No production data or configuration is changed during discovery.
+Every later work package points to verified current files and actual schema objects.
+Existing test failures are recorded before code changes.
+WP-01 — Reconcile production schema and migration history
+Priority: P0 / database release blocker Audit reference: DB-01; DB-07 dependency; DBRE-04.
+Problem to resolve
+The reviewed production migration ledger, repository migration files and physical schema did not describe the same database. The audit observed objects present outside the remote ledger and repository migrations whose effects were not present in production. It also found migration filename/version discrepancies and a stale migration README. The historical snapshot further showed PostgreSQL 17 production while CI validation was not aligned to that version.
+Required implementation
+1. Compare every relevant object in the actual database with the canonical repository migration chain:
+- tables, columns, types, nullability and defaults; - primary/foreign/unique/check constraints; - indexes and extensions; - views, functions, RPCs, triggers and sequences; - RLS enablement, policies, grants and function ACLs; - storage buckets/policies where managed as code.
+2. Classify each difference as: migration applied and ledger missing; ledger present but object missing; manual/out-of-band object; intentional platform object; obsolete object; or unresolved.
+3. Trace each out-of-band object to a reviewed source or operator action where possible. Do not infer history from object names alone.
+4. Establish one canonical migration sequence and update migration documentation to match verified history.
+5. Build a clean disposable PostgreSQL 17 database and replay the canonical migration chain from empty state.
+6. Validate the same migration path in staging. Prepare production reconciliation as a reviewed, explicit plan with preconditions, expected changes, post-checks and rollback/forward-fix path.
+7. Add CI schema/migration checks so new migrations are tested against the supported PostgreSQL major version.
+8. Use expand-contract for breaking changes; bound lock time and statement duration; keep backfills separate, observable and resumable.
+Do not
+fabricate supabase_migrations.schema_migrations history;
+blindly run db push against a drifted production database;
+delete objects merely because they are absent from a migration file;
+rewrite old migrations that have already been applied elsewhere without an approved reconciliation strategy.
+Files / surfaces to inspect
+supabase/migrations/, supabase/migrations/README.md, supabase/config.toml, migration CI workflows, generated database types and every migration touched by the current application code. Inspect the live catalog with read-only queries before authoring any corrective migration.
+Acceptance criteria
+A clean PostgreSQL 17 database can be built from the canonical migration chain.
+A schema diff report shows the expected production state and every remaining intentional difference.
+No fabricated ledger entries exist.
+Staging migration and post-migration smoke tests pass.
+A production change plan identifies exact SQL/migration IDs, risk, lock budget, rollback/forward-fix and validation steps.
+WP-02 — Establish one canonical learning-event pipeline
+Priority: P0 Audit references: B1, B2, B3; DB-02.
+Problem to resolve
+The reviewed system had learning_events alongside activity-sync structures such as student_activity_events and student_topic_mastery. The pathways did not use one consistent event and mastery definition. The audit found a failure mode where event insertion could succeed while later aggregates failed; a retry then treated the event as already stored and did not repair the failed projection. Concurrent submissions could also both contribute to read-modify-write aggregates.
+Required target
+learning_events (or the formally selected canonical event ledger after current-state verification) is the single authoritative record of meaningful learner actions. Mastery, daily usage, XP, review schedules, signals and analytics are derived projections—not competing sources of truth.
+Required implementation
+1. Define a versioned event contract for answer submission, practice, review, session start/finish, CBT submission and other meaningful supported learning actions.
+2. Derive user_id from the authenticated server session. Validate ownership of sessions and question revisions server-side.
+3. Include a stable per-learner idempotency key such as (user_id, client_event_id), event schema version, server receipt timestamp, client occurrence timestamp, source/session/question references and bounded payload.
+4. Do not accept client-provided correctness, mastery totals or answer keys as authoritative event facts. Recompute correctness from the approved question revision and stored attempt.
+5. Persist the canonical event and outbox work atomically in one database transaction (for example, a transaction-safe database function/RPC or an equivalent transactional service boundary).
+6. Give each projection an independent idempotency key based on the source event ID. Track processing state per projection rather than using one ambiguous processed flag.
+7. Ensure only newly accepted events increment projections. Use insert results/returned IDs to distinguish new events from duplicate replays.
+8. Make mastery a deterministic reducer over ordered canonical evidence. Store calculation version and last processed event cursor. Define late-event, correction and reversal handling.
+9. Add reconciliation jobs comparing accepted event counts to question attempts, daily usage, mastery and signals.
+10. Retain legacy activity tables only as a temporary compatibility projection during migration; document a deprecation/removal plan after reconciliation.
+Failure and concurrency requirements
+If event insert fails, no outbox job is committed.
+If event insert succeeds but a projection fails, the outbox remains retryable.
+Replaying a duplicate event has no additional effect.
+Two concurrent requests with the same idempotency key produce one accepted event.
+Projections can be rebuilt from canonical events and produce the same result.
+A worker crash after completing a projection but before acknowledging the job does not double-apply the projection.
+Acceptance tests
+duplicate replay;
+concurrent duplicate submissions;
+injected failure after event acceptance and before each projection;
+worker crash/retry;
+out-of-order/delayed events;
+projection rebuild from the full event log;
+cross-mode consistency for practice, review and CBT completion;
+comparison of final mastery and next_review_at after repeated batch replay.
+WP-03 — Make signal processing and background workers operational
+Priority: P0 Audit reference: DB-03 and DBRE-08.
+Problem to resolve
+The audit found signal-construction helpers and schema primitives, but did not demonstrate the production event-to-signal pipeline. A GitHub Actions signal-worker workflow could skip work when required secrets were absent. The mapping from learning_event_received to signal_observed also required explicit verification.
+Required implementation
+1. Trace the actual dispatch path from accepted learning event to outbox claim, worker endpoint, signal observation, current/history projection and engine input.
+2. Verify that every supported event kind has a defined processor or an explicit no-op/dead-letter policy.
+3. Confirm the worker schedule, endpoint, authentication secret and deployed target. Missing worker configuration must produce an actionable alert; it must not silently look healthy.
+4. Implement bounded retries with exponential backoff/jitter, maximum attempts, dead-letter storage and an operator replay procedure.
+5. Record processing attempts, last error category, next retry time, processing latency and correlation/event ID.
+6. Add an end-to-end synthetic test that does not require real learner data.
+Acceptance criteria
+A synthetic answer produces exactly one canonical event, outbox item, question attempt, mastery update, signal observation, current/history projection and engine input. Replay creates no duplicates. A deliberate worker failure retries and dead-letters correctly. Missing worker secrets or an unreachable endpoint trigger a deployment/operations alert.
+WP-04 — Enforce question provenance, approval and immutable content versions
+Priority: P0 for publication integrity; P1 for Question Bank v2 features Audit references: B5; DB-06; DB-07; DB-11.
+Problem to resolve
+The historical production snapshot had published question records whose review status and source verification/usage rights were not cleared. The current review route applied stronger checks than the feed route, which relied too heavily on status=published. The audit also found Question Bank v2 migration objects missing from production at the time of review, causing v1 fallbacks and an unavailable reporting RPC.
+Required content lifecycle
+imported → normalized → validated → reviewed/approved → eligible → published
+Every transition must be auditable. A question is feed-eligible only when all required provenance, review, syllabus and validation conditions are satisfied.
+Required implementation
+1. Define required question provenance: source identity, source verification, permitted use/licence, exam/year, subject/topic/syllabus version, source reference, import timestamp and validation history.
+2. Define reviewer workflow and audit record: reviewer ID, timestamp, decision, reason, content revision and policy version.
+3. Enforce publication invariants at a server/database boundary. published alone must never bypass review state, source permission or syllabus validation.
+4. Make feed queries enforce the same eligibility predicate as the publication workflow. A restricted or revoked source must invalidate dependent questions for future feed selection.
+5. Reconcile existing published questions against source permission, answer correctness and taxonomy. Unreviewed legacy records must fail closed until reviewed.
+6. Introduce immutable question revisions. Each question presentation, attempt and explanation must reference the exact revision and answer/options/taxonomy shown to the learner.
+7. If implementing twins/variants, preserve parent-child and passage-group lineage and validate that the parent revision exists.
+8. If implementing media payloads, validate type, size, URL/object ownership and allowed media schema server-side.
+9. Resolve WP-01 schema drift before applying any Question Bank v2 migration. Verify actual production columns/tables/RPCs rather than relying on catch-and-fallback behaviour.
+10. Implement learner question reporting as an authenticated, idempotent action. Apply report thresholds/quarantine atomically and prevent quarantined questions from reappearing in feeds or cached recommendations.
+Acceptance criteria
+A published question has approved review evidence, a verified source with allowed usage, and verified syllabus mapping.
+A restricted source removes linked content from future feeds.
+Old unverified records fail closed until approved.
+Attempts point to immutable question revisions.
+Twins have valid lineage; media data passes schema validation.
+A learner can report a question once; the report and quarantine transition are atomic.
+Quarantined content cannot reappear through direct feed, due review, twin selection or cached recommendation paths.
+WP-05 — Make identity, authorization and CBT state server-authoritative
+Priority: P0 Audit references: A2, A3; CR-01, CR-02.
+Known surfaces from the audit
+server/ai/tutorRoutes.ts — /hint, /diagnose, study-plan and related tutor flows.
+server/ai/routes.ts — chat/explanation workflows and learner context assembly.
+server/learning/routes.ts — exam/question/session ownership and question workflow surfaces; verify current route map.
+Required implementation
+1. Resolve authenticated user identity from the verified Supabase access token. Never accept a request-body user ID as the authority.
+2. For every tutoring request, load the relevant exam/session server-side and verify owner, status, submission state and feature permission.
+3. Deny hints, diagnosis and AI assistance while an exam session is active. The client mode field is not proof of exam state.
+4. Permit post-exam review only when the server verifies the session has been submitted and is owned by the requester.
+5. Replace client-supplied correctOption with a question revision ID and learner attempt/session reference. Load the authoritative answer key and selected response server-side.
+6. Replace client mastery snapshots, accuracy totals and CBT score summaries with server-side reads from verified attempts/projections.
+7. Validate ownership at every join boundary, not only at the initial request lookup.
+8. Ensure hints, diagnosis, study plans, chat and future AI features all call the same exam-state policy service.
+Acceptance tests
+Changing request mode cannot bypass an active CBT lock.
+Forged session IDs cannot access another learner's exam.
+A pre-submission session cannot invoke post-exam review.
+Altering correctOption, score, accuracy or mastery in the request has no effect on authoritative results.
+Missing/unknown session state fails closed for exam-restricted operations.
+WP-06 — Consolidate AI execution behind the central gateway
+Priority: P0 Audit references: A1, A6, A7; CR-03, CR-04.
+Problem to resolve
+The central AI gateway already provides useful governance, but the audit identified feature paths and provider calls outside it. Direct provider calls can bypass consent, privacy, budget reservation, cost accounting, rate limiting, output validation and global feature controls.
+Required implementation
+1. Search the entire repository for provider SDK imports/calls, including route handlers, scheduled jobs, workers, Content Studio and legacy endpoints.
+2. Define one typed gateway request/response contract for feature, model capability, prompt version, privacy classification, user/tenant scope, budget reservation, timeout and output schema.
+3. Make the gateway the only approved server-side model execution boundary. Provider SDK calls belong only inside approved provider adapters.
+4. Order policy checks safely: authenticate/authorize; verify exam-state restrictions; validate consent and purpose; classify/minimize data; verify global AI availability and rate/budget policy; reserve budget; invoke provider; validate output; settle usage.
+5. Ensure all post-reservation failures settle, release or expire reservations correctly. The audit noted privacy rejection could occur after budget reservation in server/ai/gateway.ts; perform privacy authorization before reservation and guarantee cleanup for later failures.
+6. Add a bounded timeout/cancellation policy across adapters. Apply supported temperature, output-token limits and structured-output settings consistently.
+7. Normalize provider errors into stable categories: transient network, timeout, quota/rate limit, permanent auth/configuration, invalid request, malformed output and unavailable model.
+8. Retry only transient failures, with bounded attempts and jitter. Fallback must obey the same privacy, capability, budget and output constraints.
+9. Readiness must include credentials, model, capability, pricing, timeout and current budget policy. A provider must not appear ready if it cannot actually be selected for a request.
+10. Document every environment variable and its effect without exposing its value.
+Known surfaces
+server/ai/gateway.ts, server/ai/providers.ts, provider configuration/pricing modules, server/ai/routes.ts, server/ai/tutorRoutes.ts, server/ai/contentStudioRoutes.ts and any background worker invoking models. Re-check exact current functions and imports.
+Acceptance tests
+Repository search leaves no feature route or worker calling provider SDKs directly outside approved adapters.
+Global AI disable, missing consent, restricted data, active CBT, rate limit and exhausted budget block all affected features.
+A privacy-blocked request creates no stranded reservation.
+Provider timeout and cancellation work.
+Gemini and other adapters honour supported generation parameters.
+Readiness and generation eligibility agree.
+Fallback/retry works only for allowed error categories and never bypasses policy.
+Usage ledger reconciles reserved, consumed, released and failed calls.
+WP-07 — Validate AI outputs and govern generated educational content
+Priority: P1 Audit references: A4, A5, A8.
+Required implementation
+1. Locate the existing validateAIOutput helper and enforce it in the central gateway before any output is returned or persisted.
+2. Define Zod or equivalent schemas per feature: tutor explanation, hint, diagnosis, study plan, generated question, worked solution and content repair.
+3. Validate source IDs against retrieved/approved sources. Reject fabricated or inaccessible citation IDs.
+4. Validate multiple-choice answer structure, option cardinality, answer-key membership, explanation completeness, math/LaTeX constraints and question taxonomy.
+5. Separate content generation from approval. AI-generated items remain drafts until deterministic validation and the required human-review policy pass.
+6. Do not treat two calls to the same model/runner as independent verification. Use deterministic checks first, independent verification where it adds value, and human review for uncertain/high-impact cases.
+7. For Content Studio repair, load the authoritative stored question by ID, verify the current revision/version, apply repair to that record, store before/after audit history and check affected-row count. Do not overwrite a record using a different client-supplied payload under an existing ID.
+8. Preserve an explanation's relationship to the exact question revision and retrieved evidence.
+Acceptance tests
+Malformed JSON, missing fields, fabricated source IDs and invalid answer options are rejected.
+AI-generated questions cannot enter learner feeds before approval.
+A Content Studio request with mismatched question content cannot overwrite a stored question.
+Repair history records actor, prior version, new version and validation results.
+High-impact/uncertain generation is routed to review, not auto-published.
+WP-08 — Build one shared Personal Learner Context service
+Priority: P0/P1 (P0 for trust and consistent personalization; P1 feature integration) Audit references: RAG-01, RAG-02, RAG-08, RAG-09.
+Problem to resolve
+Sabi has learner data foundations, and the reviewed /api/ai/chat path already assembled some learner-specific context. However, the review did not establish a single reusable learner-context service shared by all tutor features. Some tutor routes accepted client-provided performance summaries. Historical failure/misconception retrieval was incomplete.
+Required implementation
+Create one server-side context builder. It must derive the learner identity from the authenticated request and retrieve only that learner's authorized evidence.
+Suggested conceptual contract:
+type LearnerContextRequest = {
+  subjectId?: string;
+  topicId?: string;
+  questionRevisionId?: string;
+  sessionId?: string;
+  purpose: "chat" | "diagnosis" | "hint" | "study_plan";
+};
+
+// userId is derived from the authenticated server context, not accepted
+// as an untrusted request-body field.
+buildLearnerContext(
+  auth: AuthenticatedRequestContext,
+  request: LearnerContextRequest
+): Promise<LearnerContext>;
+
+type EvidenceItem = {
+  value: unknown;
+  sourceId: string;
+  sourceType: string;
+  observedAt: string;
+  schemaVersion?: string;
+  confidence?: number;
+  evidenceCount?: number;
+  expiresAt?: string;
+};
+
+type LearnerContext = {
+  profile: EvidenceItem[];
+  preferences: EvidenceItem[];
+  goals: EvidenceItem[];
+  mastery: EvidenceItem[];
+  recentAttempts: EvidenceItem[];
+  recurringMisconceptions: EvidenceItem[];
+  reviewNeeds: EvidenceItem[];
+  generatedAt: string;
+  contextVersion: string;
+};
+Context rules
+1. Use structured relational retrieval for profiles, subject selections, goals and preferences.
+2. Use canonical verified learning events and mastery projections for performance evidence.
+3. Use signal history/current state only with evidence source, observation time, schema version, confidence and freshness.
+4. Distinguish confirmed facts, repeated patterns, uncertain inferences and missing data.
+5. One wrong answer must not create a durable weakness label. Require repeated, verified evidence or a defined evidence threshold before recording a recurring misconception.
+6. Expire, decay or revalidate stale observations according to the signal definition.
+7. Do not include sensitive free-text reflections or unnecessary personal data in model context.
+8. Apply purpose/consent checks before retrieving fields that are not needed for the requested feature.
+9. Enforce a context/token budget and deterministic ordering of evidence.
+10. Reuse the same service across chat, hint, diagnosis, study plan and other tutoring tasks.
+Acceptance tests
+A student cannot retrieve another student's context.
+All learner-facing tutor features use the shared builder.
+Two simulated learners with different verified histories receive appropriately different personalization for the same educational question.
+A single wrong response is not labelled a recurring misconception.
+Stale/low-confidence signals are identified as uncertain or excluded.
+Context output contains traceable source references and timestamps.
+WP-09 — Upgrade educational knowledge retrieval into measured RAG
+Priority: P1 baseline; P2 embeddings/hybrid retrieval after benchmark Audit references: RAG-03 through RAG-10.
+Existing foundation from the audit
+The repository contains knowledge_documents, knowledge_chunks, an approval lifecycle, PostgreSQL full-text search, and an existing retrieval/context-formatting service. Known files include:
+server/ai/knowledgeRoutes.ts — ingestion, current paragraph/character-based chunking and persistence.
+server/ai/retrieval.ts — approved knowledge retrieval and context formatting.
+server/ai/routes.ts — authenticated AI chat/explanation path with some learner and question context.
+The audit found an embedding JSONB/model metadata field but did not verify operational dense retrieval, a pgvector index, dense/sparse fusion, calibrated re-ranking, or a golden retrieval benchmark.
+Stage 1 — Establish a trustworthy corpus and sparse baseline
+1. Keep the existing knowledge document and chunk tables. Do not add a parallel document_chunks store.
+2. Enforce approval/current status at retrieval time, not only at ingestion time.
+3. Extract structure from source documents. Preserve heading ancestry, page/section references, subject, topic, syllabus/exam version, language, source identity, source revision and content hash.
+4. Replace fixed character-only chunking with token-aware chunking within semantic/structural sections. Preserve definitions, worked examples and explanations as intact units where possible. Use bounded overlap where evaluation shows it helps.
+5. Use document-type-aware extraction for PDFs, textbook chapters, syllabus documents, question explanations and general prose. Recursive character splitting is a fallback, not semantic understanding.
+6. Keep PostgreSQL full-text retrieval as the sparse baseline. Correct the ranking/limit logic: candidate rows must be ordered by rank before LIMIT; filters apply to every candidate path; bind tuning parameters; reuse existing indexed search_vector where appropriate.
+7. Do not label PostgreSQL ts_rank as BM25. It is PostgreSQL full-text ranking. Add a true BM25 implementation only if a benchmark justifies it.
+Stage 2 — Create a labelled evaluation set
+Start with 50–100 representative Sabi/JAMB queries, labelled with relevant source chunks. Cover:
+exact syllabus and terminology lookups;
+conceptual explanations and paraphrases;
+formula/definition questions;
+worked examples and multi-step reasoning;
+common misconceptions;
+spelling errors and noisy student language;
+Nigerian/JAMB terminology and subject-specific language.
+Measure Recall@5, Recall@10, Precision@5, MRR and nDCG. Separately evaluate answer faithfulness and relevance. Do not tune and report on the same examples without a held-out split.
+Stage 3 — Benchmark embeddings and add dense retrieval only if justified
+1. Benchmark at least two suitable embedding models on Sabi's real corpus and labelled queries.
+2. Compare relevance, latency, embedding cost, query cost, language/terminology coverage and operational constraints.
+3. Select vector dimension and model version from measured results, not from a hard-coded assumption such as 1536 dimensions.
+4. Only after selecting the model, add a typed pgvector column/index to the existing chunk store and a safe re-embedding strategy.
+5. Store embedding model/version, preprocessing version, source revision and content hash. Re-embedding must be resumable and auditable.
+6. Apply identical approval, subject/topic and syllabus filters to dense and sparse candidate retrieval.
+7. Fuse candidates using a measured baseline such as Reciprocal Rank Fusion. Tune candidate depth/weights on the golden set.
+Stage 4 — Context assembly and later ranking
+Deduplicate overlap and near-duplicate passages.
+Prefer current, approved and relevant source revisions.
+Preserve source ID, section/page, retrieval score and source metadata.
+Apply a token budget based on task type.
+Label evidence separately from learner inference.
+Require the model to distinguish supported facts from uncertainty and to abstain when evidence is insufficient.
+Trial a cross-encoder re-ranker only if retrieval metrics identify a ranking problem and measured gain justifies p95 latency and cost. Do not use an arbitrary universal score threshold such as -5.0.
+Do not retry merely because fewer than three chunks were found. Retry/decompose only when evidence coverage/confidence is inadequate for the task, with strict attempt and cost limits.
+Start with deterministic TypeScript orchestration. Add LangGraph/query decomposition only if a benchmark demonstrates a multi-hop requirement that simpler orchestration cannot satisfy.
+Acceptance criteria
+Chunk QA confirms size bounds, heading/page provenance, no empty or accidental duplicate chunks and preservation of worked-example structure.
+Approved/current-source filtering is tested for every retrieval method.
+Keyword baseline metrics are recorded before vector retrieval.
+Dense-only, sparse-only and hybrid retrieval are compared on the same held-out set.
+Every answer can be traced to the retrieved source chunks used for generation.
+Retrieval latency and cost are instrumented separately from generation.
+No model/dimension/index decision is treated as final without a benchmark report.
+WP-10 — Make onboarding, consent and Nigerian learner profile data reliable
+Priority: P0 Audit references: DB-04, DB-05; privacy and training readiness.
+Problem to resolve
+The audit found onboarding submissions but did not demonstrate a complete raw-response-to-normalized-profile projection or populated purpose-specific consent history in the reviewed production snapshot. It also observed arbitrary profile defaults, including state_of_origin='Lagos', which could make missing values look like self-reported facts.
+Required implementation
+1. Make onboarding submission, purpose-specific consent snapshot and structured profile projection one reliable, idempotent workflow.
+2. Preserve raw answer/version data separately from normalized profile fields. Use stable question/option IDs and explicit mapping tables, not UI label string matching.
+3. Record consent by purpose, policy version, timestamp, source, grant/revocation and learner/guardian authority where applicable.
+4. Separate core service/personalization consent from research/model-training consent and third-party sharing consent.
+5. A revoked purpose must exclude the learner from future exports and trigger the approved deletion/retention workflow for existing derived datasets where required.
+6. Remove arbitrary defaults that convert unanswered demographic or academic fields into factual values. Represent unknown as NULL or an explicit unknown state.
+7. Store state_of_origin separately from current_state_of_residence; use a controlled Nigerian states/FCT reference and normalized code.
+8. Track value source (self_reported, verified_document, school, system_import), captured timestamp and verification state.
+9. Store target_score as a learner goal only. Never treat it or a model prediction as a verified exam outcome.
+10. Implement age-aware consent and guardian workflows where legally required. Keep sensitive free-text reflections and inferred sensitive traits out of model training by default.
+11. Support data access, correction, consent withdrawal and deletion/irreversible de-identification according to the approved retention policy.
+12. Use pseudonymous identifiers in analytics/training exports and restrict the re-identification mapping to operational access.
+13. Complete a documented cross-border data-transfer and privacy assessment before large-scale onboarding or sharing learner data with external model/business providers. The reviewed Supabase project region was eu-west-1; region selection alone is not a compliance conclusion.
+Acceptance criteria
+An onboarding submission projects once into structured profile, subjects, goals and preferences.
+Unmapped answers are retained and flagged, not silently discarded.
+Skipped state-of-origin remains unknown; origin and residence are not conflated.
+Consent grants and withdrawals are purpose-specific and auditable.
+A withdrawn learner is excluded from new model-training exports.
+Unverified self-report and defaults are not presented as verified demographic/outcome labels.
+WP-11 — Harden database security, API security and browser security
+Priority: P0/P1 Audit references: DB-08; CR-06.
+Required implementation
+1. Inventory every public table's RLS state, policies and grants. Explicitly document tables intended to be service-role-only. RLS enabled with no policies may be intentional deny-by-default behaviour; verify grants before changing it.
+2. Review every SECURITY DEFINER function. Revoke direct EXECUTE from PUBLIC, anon and authenticated when a function is intended only for internal trigger/service use, while confirming its trigger still operates.
+3. Verify owner/role, fixed search_path and least-privilege semantics for privileged functions.
+4. Merge duplicate permissive policies only after verifying effective access is unchanged.
+5. Use (select auth.uid()) in policy predicates where appropriate and supported. Ensure UPDATE policies contain both correct USING and WITH CHECK ownership predicates.
+6. Test cross-user isolation for profiles, attempts, sessions, signals, events, reports, shared questions and any new learner-context data.
+7. Verify and enable Supabase leaked-password protection through Auth settings, with safe user-facing error handling.
+8. Replace disabled Content Security Policy configuration in server.ts with a tested policy compatible with required scripts, fonts and assets. Avoid broad unsafe directives as a shortcut. Test in report-only mode first if needed, then enforce.
+9. Keep service-role credentials server-only. Never expose them through frontend environment variables or logs.
+10. Apply input size limits, request validation, rate limits, correlation IDs and controlled error envelopes to every external API route.
+Acceptance criteria
+Anonymous users cannot directly execute internal privileged functions.
+Trigger-only functions continue operating after direct ACL hardening.
+Every public table has an explicit, tested access posture.
+Cross-user read/write tests fail safely.
+Compromised-password protection is confirmed active in the configured Auth environment.
+The application operates with CSP enabled and unapproved script execution is blocked.
+WP-12 — Consolidate and explain the adaptive question selector
+Priority: P1 Audit reference: B4; A10.
+Required implementation
+1. Identify all question candidate-selection paths and choose one server-owned selector policy for learner feeds.
+2. Apply subject and topic constraints, syllabus coverage, difficulty tier, learner calibration/mastery, due reviews, recent misses and seen-question exclusions before pagination.
+3. Apply question provenance/publication eligibility from WP-04 before selection.
+4. Use stable deterministic tie-breaking so a repeated request with the same state can be explained and paginated consistently.
+5. Avoid one subject dominating a mixed-subject plan unless requested or justified by the learner's goals.
+6. Record a compact selection reason and selector version for each recommendation/session item.
+7. Keep the selector deterministic and explainable as the baseline. Do not claim it is a trained ML model.
+8. Collect outcome signals and evaluate offline before considering a learned ranker. Any future model must beat the deterministic baseline on learning outcomes, fairness, reliability and unit cost, with a safe fallback.
+Acceptance criteria
+Learner tier/calibration maps to the expected difficulty policy.
+Due reviews and recent weak objectives are considered according to explicit rules.
+Subject distribution is controlled and testable.
+Pagination is stable and does not introduce avoidable duplicates.
+Every item has a selector version and explainable reason.
+The baseline can be replayed in tests from the same state/evidence snapshot.
+WP-13 — Establish trustworthy ML training data and a safe partner API foundation
+Priority: P0 for data readiness; P2 for model/business API launch Audit reference: DB-11 and data architecture recommendations.
+Required implementation before model training
+1. Establish verified outcome capture for actual UTME/exam results. Store exam type/year/attempt, aggregate and per-subject score, source/provenance, verification status/time and exam configuration.
+2. Keep self-reported outcomes separate from verified results.
+3. Never use student_goals.target_score or score_prediction_snapshots as a ground-truth label.
+4. Link all question attempts to immutable question revisions and the exact syllabus/objective mapping shown at attempt time.
+5. Define versioned feature snapshots with calculation definition/version, window, observation time, source event IDs and missingness reason.
+6. Create a dataset registry recording cohort criteria, purpose/consent eligibility, feature schema, label version, extraction window, source row references, code commit, checksum, learner/time split strategy and evaluation outputs.
+7. Store training exports in a pseudonymized data lake/object-storage layer, not by scanning the production OLTP database for every training run.
+8. Split data by learner and time to prevent the same learner's records leaking across train/test splits.
+9. Track fairness and representativeness across relevant learner cohorts and subject groups. Do not infer protected traits from proxies.
+10. Retain the deterministic adaptive baseline until a trained model demonstrates a measurable, repeatable benefit.
+Partner/business API safeguards
+Expose versioned service APIs, never direct database access.
+Use tenant-scoped API credentials, explicit scopes, quotas, rate limits and audit logs.
+Minimize each request and pin the model/feature version.
+Enforce purpose-specific consent and contractual permissions.
+Do not expose raw learner histories or individual student records by default.
+Prefer permitted predictions or properly aggregated benchmarks, with re-identification risk controls.
+Acceptance criteria
+Predictions and goals are never used as verified labels.
+Unverified self-reported outcomes are excluded from gold-label datasets.
+A training run is reproducible from a dataset ID, checksum, schema versions, code commit and evaluation report.
+Train/test split is grouped by learner and time.
+Consent withdrawal excludes future exports and follows the approved deletion policy for existing artefacts.
+No partner can access another tenant's data or raw learner history without explicit legal/purpose authorization.
+WP-14 — Prove database backup, restore and disaster recovery
+Priority: P0 for recovery claims; P1 for operational maturity Audit references: DBRE-01 through DBRE-08.
+Problem to resolve
+The reviewed database was healthy and WAL archiving was active, but the audit could not prove the project's plan/PITR settings, retention, available restore points, completed restore test, measured recovery time or regional failover behaviour. The historical audit explicitly cautioned against claiming one-minute RPO or 30-minute RTO without a real test.
+Required implementation
+1. Obtain owner-approved Recovery Point Objective (RPO) and Recovery Time Objective (RTO). Record business impact and required retention.
+2. Verify Supabase plan, scheduled-backup availability, PITR setting, retention, earliest/latest restorable point and recovery-point freshness in the Dashboard/Management API.
+3. Do not infer PITR availability or retention from SQL archive_mode / WAL counters alone.
+4. Correct any public one-minute RPO / 30-minute RTO claim unless the complete target has been demonstrated.
+5. Keep an independent encrypted off-project backup of schema, critical database data, migration state and recovery manifests.
+6. Back up Supabase Storage object bodies separately; database backups do not themselves prove that all object bytes are recoverable.
+7. Decide warm cross-region replica versus tested cold restore based on actual plan capabilities, cost, RPO and operator readiness. Treat read replicas as asynchronous; document lag and possible write loss.
+8. Restore to an isolated target. Validate schema, migrations, constraints, functions, triggers, RLS, grants, authentication and core learner workflows.
+9. Verify Storage objects and references using manifests/checksums.
+10. Include learning events, attempts, exact question revisions, syllabus versions, consent history, verified outcomes, feature/dataset manifests and model artefacts in recovery inventory.
+11. Measure actual RPO/RTO from restore point through application smoke tests and controlled cutover readiness.
+12. Define failback and operator communication steps.
+13. Add scheduled monitoring for backup age, PITR freshness, archive failures, replication lag if used, connections, locks, disk, migration drift, worker/outbox lag and restore recency.
+14. Set migration-local lock_timeout and statement_timeout, bounded backfills and concurrent-index procedures where appropriate. Test on PostgreSQL 17.
+Minimum operating cadence
+Cadence	Action	Evidence
+Daily	Check backup/PITR freshness, archive failures, disk and connection headroom	Automated check and alert history
+Weekly	Restore smoke test to disposable target or critical-subset restore	Restore report and checksum summary
+Monthly	Full database plus Storage restore and RTO measurement	Signed restore record
+Quarterly	Regional failure/failover exercise and failback rehearsal	Drill timeline, data-loss measurement and corrective actions
+Every migration	PostgreSQL 17 replay, lock simulation, timeout check, backfill replay and post-check	CI logs and migration/recovery plan
+
+Acceptance criteria
+Approved RPO/RTO exists and matches demonstrated platform capability.
+A fresh isolated restore succeeds and validates both database and object storage.
+Actual recovery point and elapsed recovery time are recorded.
+Backup inventory is independent of the primary project.
+Alert tests reach a named responsible operator.
+A failover/cold-restore runbook is executable by someone other than its author.
+WP-15 — Standardize API contracts, observability, performance and developer documentation
+Priority: P1/P2 Audit references: B6, A9, DB-08/09/10, Technical Writer documentation standard.
+A. API contract requirements
+1. Inventory stable client-facing and partner-facing routes.
+2. Publish versioned OpenAPI 3.1 contracts for stable APIs. Do not fabricate schemas; derive them from actual request/response validators and route behaviour.
+3. Standardize error envelopes with stable error codes, safe messages, field-level validation details where appropriate and correlation IDs.
+4. Document authentication, authorization, ownership, consent requirements, CBT restrictions, rate limits, pagination, idempotency, versioning and deprecation behaviour.
+5. Include request/response examples that are generated from or tested against real schemas.
+6. Add contract tests ensuring the published OpenAPI matches route validators and actual responses.
+B. Observability requirements
+Emit structured, privacy-conscious telemetry for:
+learning-event acceptance, duplicate rate and validation failures;
+outbox age, retry count, dead-letter count and projection lag;
+event-to-attempt/mastery/signal reconciliation drift;
+question feed selection reason/version and rejected-ineligible content count;
+AI feature, provider, model, prompt version, token usage, cost, latency, retry count and validation outcome;
+retrieval candidate IDs/scores, source versions, Recall/quality evaluation version, retrieval latency and context size;
+database query latency (p50/p95/p99), calls, rows, buffer reads and plan drift;
+connection pool/saturation, lock waits, long transactions, disk, backups, restore and archive health.
+Do not log raw prompts, answers, reflections, personal data, secrets or full learner contexts by default. Use correlation IDs and approved pseudonymous identifiers.
+C. Performance and indexing requirements
+1. Preserve the shared supabase-js/PostgREST pattern for normal application traffic. Do not change its connection string/pooler mode blindly.
+2. If a separate direct PostgreSQL worker is introduced, use the appropriate Supabase pooler mode, bounded concurrency, transaction semantics and timeout configuration.
+3. Add the reviewed supporting foreign-key index on shared_question_links(shared_by_user_id) only after checking current index state and migration history.
+4. Do not remove indexes based solely on idx_scan=0; historical traffic was too small to support that conclusion.
+5. Evaluate a composite activity-history index such as (user_id, event_type, occurred_at DESC) with included question_id only when representative load/EXPLAIN confirms it is beneficial.
+6. Capture real query baselines before additional tuning. Avoid partitioning event tables until volume/retention/query shape justify it.
+D. Developer documentation deliverables
+Use the Divio documentation structure. Keep the four document types separate:
+Tutorials: help a new developer get from a clean checkout to a working local environment.
+How-to guides: explain specific tasks such as adding a question source, introducing an AI feature, replaying an outbox item or validating a migration.
+Reference: API/OpenAPI, environment variables, event types, error codes, database objects, worker contracts and provider capability tables.
+Explanation: architecture, trust boundaries, canonical event design, learner context, RAG decisions, privacy model and disaster recovery.
+Required documentation updates:
+1. Update the root README with a clear one-sentence product description, why Sabi exists, prerequisites, quick start, environment setup, test commands, deployment overview, links to architecture/API docs and contribution instructions.
+2. Add/maintain CONTRIBUTING.md with branch, coding, testing, migration, review and documentation rules.
+3. Add environment-variable reference listing name, purpose, required/optional status, example placeholder, environment scope and rotation guidance. Never include real secret values.
+4. Publish OpenAPI documentation for stable endpoints.
+5. Document canonical learning event schema, idempotency, outbox processing, projection rebuilding and dead-letter replay.
+6. Document question provenance lifecycle and review/publication workflow.
+7. Document AI gateway policy, provider configuration/readiness, model fallback and cost accounting.
+8. Document learner context fields and evidence semantics; explain that inferred/stale values are not confirmed facts.
+9. Document RAG ingestion, approval, chunk metadata, retrieval evaluation and re-embedding process.
+10. Document backup/restore and incident runbooks, including measured RPO/RTO and last test date.
+11. Document breaking changes with migration guides before release. Deprecate old contracts explicitly; do not silently remove them.
+12. Keep documentation changes in the same pull request as the feature or API change.
+E. Documentation CI and quality gates
+Run markdown linting and a consistent style/language check (for example markdownlint and Vale) if compatible with the existing repo.
+Validate OpenAPI syntax and contract tests in CI.
+Build the docs site only if a docs-site framework is selected for a clear need. Do not introduce Docusaurus/MkDocs/VitePress solely because the template mentions it.
+Test every code example in a clean environment or a dedicated documentation smoke-test suite. If a snippet is illustrative and not executable, label it clearly.
+Keep docs versioned with the software release and show the version/last-reviewed date on operationally sensitive pages.
+Acceptance criteria
+Every stable public API has an OpenAPI entry, example and error documentation.
+OpenAPI agrees with the implementation.
+Root README passes the five-second test: what Sabi is, why it matters and how to start.
+A developer unfamiliar with the repo can reach a working local environment using the tutorial.
+Code examples are tested or explicitly labelled illustrative.
+Every feature PR includes required documentation updates.
+Operators can trace a failed learner action, AI request or outbox projection using a correlation ID without exposing personal data.
+6. Cross-cutting data and API contracts
+6.1 Canonical learning event — minimum logical fields
+The actual database naming must follow the verified schema; this is a logical contract, not a demand to duplicate all fields if equivalent columns already exist.
+Field	Requirement
+event_id	Server-generated stable identifier
+user_id	Derived from authenticated identity
+client_event_id	Stable idempotency key scoped to learner/client as designed
+event_type	Controlled event type; documented and versioned
+schema_version	Version of the event contract
+occurred_at	Client occurrence timestamp, treated as untrusted until validated
+received_at	Server receipt timestamp; authoritative for ingestion ordering/audit
+session_id	Optional, validated owned session reference
+question_revision_id	Optional exact immutable content revision
+payload	Bounded, schema-validated non-sensitive event attributes
+source	Application surface or trusted ingestion origin
+
+6.2 Projection contract
+Each derived projection must retain:
+source event_id;
+projection name and version;
+idempotency key/unique source reference;
+processing status and timestamps;
+retry count and last safe error category;
+last successful cursor/version where relevant.
+Projection code must be deterministic or explicitly document the non-deterministic input and how it is versioned. Rebuilds must not double-count events.
+6.3 API error envelope
+Use one documented, stable response shape. The exact property names must align with the existing API conventions after inspection. At minimum, provide:
+machine-readable code;
+safe user-facing message;
+optional field validation details;
+requestId/correlation ID;
+retryability guidance or Retry-After where applicable.
+Do not return stack traces, provider raw errors, SQL details, secrets or privileged identifiers to clients.
+7. Required test strategy
+A passing unit-test suite alone is insufficient. Add tests at the layer where the invariant can actually be broken.
+7.1 Unit tests
+event schemas and version handling;
+deterministic mastery reducer and spaced-repetition rules;
+question eligibility predicate;
+learner-context classification/freshness/confidence;
+RAG chunk construction and metadata preservation;
+context deduplication/token budgeting;
+gateway policy ordering and provider error normalization;
+AI output schemas and feature-specific validators;
+provider readiness calculation;
+API error mapping.
+7.2 Integration tests
+event insert + outbox transaction;
+duplicate and concurrent idempotency;
+projection retries and dead-letter replay;
+question publication/feed/RLS/provenance;
+CBT exam-state enforcement;
+server-side answer-key and mastery retrieval;
+AI gateway consent/budget/timeout/provider behaviour;
+learner-context user isolation;
+RAG approval filtering and source attribution;
+onboarding and purpose-consent projection;
+report/quarantine atomicity;
+backup inventory and restore-validation scripts where automatable.
+7.3 End-to-end tests
+At minimum, exercise these complete journeys:
+1. New learner completes onboarding and consent; normalized profile and preferences are created once.
+2. Learner submits a practice answer; canonical event is accepted; attempt, mastery and signals are projected exactly once.
+3. Duplicate/replayed answer submission does not double-count progress.
+4. Learner starts a CBT; all AI help is blocked while active even when request fields are tampered with.
+5. Learner submits CBT; post-exam review becomes available only to the owner and uses the authoritative question revision/answer key.
+6. Tutor chat retrieves verified learner context and approved educational sources, invokes the gateway and validates its output.
+7. A question with revoked/unverified source or unapproved review state never appears in a learner feed.
+8. A learner reports a bad question; the report is idempotent and quarantine propagates to all selection surfaces.
+9. A worker outage produces retry/dead-letter/alert behaviour and later replay repairs the projections.
+10. A restored database and Storage copy can serve authentication and core learner workflows in an isolated environment.
+7.4 Security and abuse tests
+user ID spoofing;
+cross-user session and attempt access;
+client-supplied answer-key/mastery/score tampering;
+CBT mode tampering;
+RLS and function ACL checks;
+consent withdrawal and export exclusion;
+prompt injection in retrieved documents and user content;
+malicious source IDs/citation IDs;
+oversized payloads and rate-limit bypass attempts;
+tenant/API-key isolation for any partner endpoint.
+7.5 Quality and retrieval evaluation
+For RAG and AI output, retain versioned test datasets and regression reports. Separate retrieval metrics from answer metrics. Report correctness, faithfulness, answer relevance, refusal/policy behaviour, latency and cost by feature, subject and query category. Use human-reviewed references for high-impact educational correctness.
+8. Release gates
+A release is blocked until all applicable gates pass.
+Gate A — Data and schema integrity
+[ ] Current schema/migration reconciliation is approved.
+[ ] PostgreSQL 17 migration replay passes from a clean database.
+[ ] No fabricated migration history or unreviewed production DDL exists.
+[ ] Canonical event ingestion is idempotent and projections are replay-safe.
+[ ] Event-to-attempt/mastery/signal reconciliation is within an approved tolerance (ideally exact for countable facts).
+Gate B — Security and exam integrity
+[ ] Server owns identity, session state, answer keys and mastery evidence.
+[ ] Active CBT sessions block all prohibited AI assistance.
+[ ] Consent and purpose checks run before model/provider invocation and data export.
+[ ] RLS, grants, function ACLs and cross-user isolation tests pass.
+[ ] Question publication and feed selection fail closed on invalid provenance.
+Gate C — AI and RAG quality
+[ ] All learner-facing model calls use the central gateway.
+[ ] Provider timeout, pricing/readiness, budget reservation and settlement work.
+[ ] Output validation runs before delivery/persistence.
+[ ] Shared learner context is used consistently and contains evidence metadata.
+[ ] Retrieval evaluation baseline is recorded; new retrieval path demonstrates measured benefit.
+[ ] Generated questions require the configured validation and approval lifecycle.
+Gate D — Reliability and operations
+[ ] RPO/RTO are documented and not overstated.
+[ ] An isolated restore test validates database and Storage data.
+[ ] Worker/outbox lag, failures and dead-letter states are observable.
+[ ] Dashboards, alerts and runbooks have named owners.
+[ ] Migration lock budgets, timeout and rollback/forward-fix plans are reviewed.
+Gate E — Documentation and developer experience
+[ ] README, setup, environment reference and contribution guide are current.
+[ ] API/OpenAPI documentation matches runtime contracts.
+[ ] New/changed features have how-to/reference/explanation updates as appropriate.
+[ ] Breaking changes have migration guidance.
+[ ] Code examples are tested or clearly labelled illustrative.
+9. Required developer handover package
+At the end of implementation, provide one handover report containing:
+1. Execution summary: work packages completed, partially completed and blocked.
+2. Baseline: starting and ending commit SHA, branch and clean/dirty working-tree status.
+3. Changed-file map: each changed file and the requirement it implements.
+4. Database change list: migration IDs, schema objects touched, local/staging validation, preconditions and production deployment status. Never claim a migration is live unless verified.
+5. Tests: exact commands run, pass/fail counts and links/log locations for failures.
+6. Security evidence: CBT tamper tests, user isolation, RLS/function ACL, consent and provider gateway coverage.
+7. Data integrity evidence: duplicate/replay/concurrency/failure-injection results and reconciliation metrics.
+8. AI/RAG evidence: provider inventory, gateway coverage, golden-set metrics, cost/latency and output-validation results.
+9. Reliability evidence: backup/PITR configuration verified, restore timestamp, actual RPO/RTO and unresolved DR gaps.
+10. Documentation: pages added/updated and documentation CI results.
+11. Risks and deferred work: reason, impact, owner and trigger for revisit.
+12. Release recommendation: ship / do not ship, with evidence-based rationale.
+Do not report “complete” without attaching or identifying the evidence above.
+10. Final implementation directive for the coding agent
+You are implementing Sabi's engineering remediation plan. Your job is to inspect the current system, preserve working architecture, fix the verified defects, close the specified gaps and prove the result with tests and operational evidence.
+Follow the work-package dependencies in this document. Do not skip the discovery gate. Do not apply production migrations or change production settings without explicit release approval. Do not trust client-supplied identity, exam mode, answer keys, learner mastery, scores, consent state or source approval. Do not duplicate existing tables or create a second RAG store. Do not introduce advanced AI infrastructure without a benchmark. Do not silently fall back to weaker security or schema behaviour.
+For each issue, show the existing implementation, the exact change, the tests and the evidence. When the current code already satisfies a requirement, verify it and record the proof instead of rewriting it. When the implementation differs from this specification for a defensible reason, document the deviation and its trade-offs before treating it as complete.
+Definition of success: Sabi records trustworthy learner evidence once, derives progress consistently, serves only eligible educational content, protects exam integrity, personalizes AI from verified learner context, grounds educational responses in approved sources, accounts for all model usage, and can demonstrate that its data and services are recoverable.
+Appendix A — Known repository locations from the reviewed audit
+The following are known inspection starting points, not an exhaustive or guaranteed-current file manifest. Reconfirm exact paths and current responsibilities at the branch being modified.
+Area	Known path / object	Intended use
+AI gateway	server/ai/gateway.ts	Central provider execution, budgets and policy boundary
+Provider adapters	server/ai/providers.ts	Provider-specific request and response handling
+AI chat/explanations	server/ai/routes.ts	Learner-facing AI routes and some existing context assembly
+Tutor operations	server/ai/tutorRoutes.ts	Hints, diagnosis and study-plan operations
+Content Studio	server/ai/contentStudioRoutes.ts	AI-assisted content repair/generation; authoritative write validation
+Knowledge ingestion	server/ai/knowledgeRoutes.ts	Document ingestion, chunking and persistence
+Knowledge retrieval	server/ai/retrieval.ts	Approved knowledge search and context formatting
+Learning routes	server/learning/routes.ts	Question/session/content workflow; verify exact current handlers
+Signal worker	server/learning/signalWorker.ts	Signal-construction/processing helpers
+Server security	server.ts	Helmet/CSP and global middleware
+Learner intelligence migration	supabase/migrations/20261108111318_phase1_5_intelligence_data_layer.sql	Profile, goals, subject selection, preferences and learning data foundations
+Universal signal migration	supabase/migrations/20261108111356_phase1_6_universal_signal_layer.sql	Versioned signal/observation/outbox foundations
+QBank v2 migration	supabase/migrations/20261202120000_question_bank_v2_twins_media_and_reports.sql	Reviewed snapshot's intended question v2/reporting schema; verify current ledger/schema before use
+Migration documentation	supabase/migrations/README.md	Must reflect verified canonical migration history
+Signal worker workflow	.github/workflows/signal-worker.yml	Scheduled worker dispatch; verify secret/endpoint readiness
+
+Appendix B — Evidence and reference basis
+This specification is based on the Sabi Backend Architecture & AI Engineering Audit, including the Backend Architect, AI Engineer, Code Reviewer, Database Optimizer, Database Reliability Engineering and RAG & Personal Learner Intelligence sections. The underlying repository snapshot identified sabiprep/sabi at commit cdc03bf5ce91f33da44d71ca1e290651065d35ac.
+Repository source snapshot: https://github.com/sabiprep/sabi/tree/main at commit cdc03bf5ce91f33da44d71ca1e290651065d35ac. Specific inspected paths: server/ai/knowledgeRoutes.ts, server/ai/retrieval.ts, server/ai/routes.ts, server/ai/tutorRoutes.ts, supabase/migrations/20261108111318_phase1_5_intelligence_data_layer.sql and supabase/migrations/20261108111356_phase1_6_universal_signal_layer.sql.
+Official/legal and Supabase platform references consulted on 3 December 2026: Nigeria Data Protection Act 2023 — https://ndpc.gov.ng/wp-content/uploads/2024/03/Nigeria_Data_Protection_Act_2023.pdf; NDPC General Application and Implementation Directive 2025 — https://ndpc.gov.ng/wp-content/uploads/2025/03/NDP-ACT-GAID-2025-MARCH-20TH.pdf; Supabase regions — https://supabase.com/docs/guides/platform/regions; data residency and transfers — https://supabase.com/legal/privacy-resources/data-residency-and-transfers-faq; database backups — https://supabase.com/docs/guides/platform/backups; read replicas — https://supabase.com/docs/guides/platform/read-replicas; connection pooling — https://supabase.com/docs/guides/database/connecting-to-postgres/connection-pooling. These references are starting points. The developer must check current documentation and applicable law at implementation time. Privacy and cross-border transfer notes are engineering risk controls, not legal advice.

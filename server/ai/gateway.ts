@@ -125,6 +125,11 @@ export async function generateAIText(input: AIGenerationInput & {
   let attempt = 0;
   for (const config of configured) {
     attempt += 1;
+    // Enforce privacy policy BEFORE reserving budget so a policy block never strands a reservation
+    if (config.name !== 'mock') {
+      assertProviderPrivacyAllowed(dataClass, privacyPolicy, control.consentGranted);
+    }
+
     const reservedUsd = estimateCost(config, { ...input, systemInstruction: safeSystemInstruction, prompt: safePrompt });
     const reservation = await control.db.rpc('reserve_ai_budget', {
       p_request_id: requestId,
@@ -141,7 +146,6 @@ export async function generateAIText(input: AIGenerationInput & {
 
     const startedAt = Date.now();
     try {
-      if (config.name !== 'mock') assertProviderPrivacyAllowed(dataClass, privacyPolicy, control.consentGranted);
       const result = await invokeProvider(config.name, config, {
         task: input.task,
         systemInstruction: safeSystemInstruction,
@@ -173,10 +177,23 @@ export async function generateAIText(input: AIGenerationInput & {
       return { ...result, provider: config.name, model: config.model!, simulated: config.name === 'mock' };
     } catch (error) {
       // If the provider call itself failed, retain the full estimate as a
-      // conservative charge. For post-response accounting failures, fail closed.
+      // conservative charge. For non-provider failures, release the reservation first.
       const providerFailure = error instanceof Error
         && /provider_|provider_http_|provider_empty_response|AbortError|TimeoutError/.test(error.message + error.name);
-      if (!providerFailure) throw error;
+      if (!providerFailure) {
+        if (!(error instanceof Error && error.message === 'AI_BUDGET_SETTLEMENT_FAILED')) {
+          try {
+            await control.db.rpc('settle_ai_budget', {
+              p_reservation_id: reservationRow.reservation_id,
+              p_actual_usd: 0,
+              p_release: true,
+            });
+          } catch {
+            // Preserve original non-provider error
+          }
+        }
+        throw error;
+      }
       await writeAICostAttempt(control.db, {
         requestId, attempt, userId: control.userId, task: input.task,
         provider: config.name, model: config.model!,

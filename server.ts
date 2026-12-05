@@ -67,12 +67,30 @@ app.disable('x-powered-by');
 
 app.use(
   helmet({
-    // The SPA relies on inline styles, Google Fonts and remote mascot SVGs, so a
-    // strict Content-Security-Policy would break the app. A full CSP lands in the
-    // web-hardening phase; the remaining helmet defaults are safe today.
-    // crossOriginResourcePolicy is set to 'cross-origin' so the Capacitor Android APK
-    // (origin https://localhost) can read /api/* responses from https://sabi-tan.vercel.app.
-    contentSecurityPolicy: false,
+    // Configure a production-safe Content-Security-Policy that permits Supabase,
+    // Google Fonts, KaTeX math styles/fonts, inline styles, and Capacitor mobile origins.
+    contentSecurityPolicy: {
+      useDefaults: true,
+      directives: {
+        defaultSrc: ["'self'"],
+        scriptSrc: ["'self'", "'unsafe-inline'", "'unsafe-eval'"],
+        styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com', 'https://cdn.jsdelivr.net'],
+        fontSrc: ["'self'", 'data:', 'https://fonts.gstatic.com', 'https://cdn.jsdelivr.net'],
+        imgSrc: ["'self'", 'data:', 'blob:', 'https:'],
+        mediaSrc: ["'self'", 'data:', 'blob:', 'https:'],
+        connectSrc: [
+          "'self'",
+          'https://*.supabase.co',
+          'wss://*.supabase.co',
+          'https://*.vercel.app',
+          'https://*.run.app',
+          'http://localhost:*',
+          'https://localhost',
+          'capacitor://localhost',
+        ],
+        frameAncestors: ["'self'", 'https://*.google.com', 'https://*.run.app'],
+      },
+    },
     crossOriginEmbedderPolicy: false,
     crossOriginResourcePolicy: { policy: 'cross-origin' },
   })
@@ -307,7 +325,7 @@ app.post('/api/auth/register', authLimiter, validateBody(registerSchema), async 
       const mergedProviders = Array.from(new Set([...existingProviders, 'email', provider]));
       const resolvedName = fullName || existingProfile.full_name || 'Candidate';
       const resolvedPhone = phone || existingProfile.phone || '';
-      const resolvedState = stateOfOrigin || existingProfile.state_of_origin || 'Lagos';
+      const resolvedState = stateOfOrigin || existingProfile.state_of_origin || null;
 
       const { error: linkErr } = await supabaseAdmin.auth.admin.updateUserById(
         existingProfile.id,
@@ -373,7 +391,7 @@ app.post('/api/auth/register', authLimiter, validateBody(registerSchema), async 
       user_metadata: {
         full_name: fullName || '',
         phone: phone || '',
-        state_of_origin: stateOfOrigin || 'Lagos',
+        state_of_origin: stateOfOrigin || null,
         sabi_unique_id: uniqueId,
         email_verified: config.instantVerify,
         issuer: 'SABI',
@@ -415,7 +433,7 @@ app.post('/api/auth/register', authLimiter, validateBody(registerSchema), async 
           sabi_unique_id: uniqueId,
           full_name: fullName || '',
           phone: phone || '',
-          state_of_origin: stateOfOrigin || 'Lagos',
+          state_of_origin: stateOfOrigin || null,
           auth_providers: updatedProviders,
           onboarding_completed: false,
           updated_at: new Date().toISOString(),
@@ -544,7 +562,7 @@ app.post(
               sabi_unique_id: resolvedUniqueId,
               full_name: googleOrMetaName || 'Candidate',
               phone: metadata.phone || user.phone || '',
-              state_of_origin: metadata.state_of_origin || 'Lagos',
+              state_of_origin: metadata.state_of_origin || null,
               auth_providers: user.providers.length ? user.providers : ['email'],
               onboarding_completed: false,
               updated_at: new Date().toISOString(),
@@ -731,7 +749,7 @@ app.post('/api/auth/login', authLimiter, validateBody(loginSchema), async (req, 
             state_of_origin:
               finalProfile?.state_of_origin ||
               signInData.user.user_metadata?.state_of_origin ||
-              'Lagos',
+              null,
             auth_providers: finalProfile?.auth_providers || ['email'],
             updated_at: new Date().toISOString(),
           },
@@ -915,7 +933,7 @@ app.get('/api/profile/me', requireAuth, async (req, res) => {
       const fallbackState =
         typeof metadata.state_of_origin === 'string' && metadata.state_of_origin.trim()
           ? metadata.state_of_origin.trim()
-          : 'Lagos';
+          : null;
 
       const { data: createdProfile, error: createErr } = await supabaseAdmin
         .from('profiles')

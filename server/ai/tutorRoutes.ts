@@ -27,10 +27,24 @@ import {
 
 const router = Router();
 
+export function isOpenAiGuestAllowed(): boolean {
+  const isProd = process.env.NODE_ENV?.trim().toLowerCase() === 'production';
+  const explicitGuestFlag = process.env.SABI_ALLOW_GUEST_AI?.trim().toLowerCase();
+  if (explicitGuestFlag === 'true' || explicitGuestFlag === '1') return true;
+  if (explicitGuestFlag === 'false' || explicitGuestFlag === '0') return false;
+  return !isProd;
+}
+
 export function requireAuthOrOpenAiGuest(req: Request, res: Response, next: NextFunction) {
   const authHeader = String(req.headers.authorization || '').trim();
   const openAiHeader = String(req.headers['x-sabi-open-ai'] || '').trim();
   if (!authHeader && openAiHeader === '1') {
+    if (!isOpenAiGuestAllowed()) {
+      return res.status(401).json({
+        error: 'Authentication is required for AI tutor access in production.',
+        code: 'AUTH_REQUIRED',
+      });
+    }
     (req as AuthenticatedRequest).user = {
       id: 'sabi-open-guest',
       email: 'guest@sabi.local',

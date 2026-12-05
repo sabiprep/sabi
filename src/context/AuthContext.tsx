@@ -319,9 +319,9 @@ export function buildFallbackProfileFromUser(user: User): SabiCandidateProfile {
       'Candidate',
     phone: typeof meta.phone === 'string' ? meta.phone : '',
     state_of_origin:
-      typeof meta.state_of_origin === 'string' && meta.state_of_origin.trim()
-        ? meta.state_of_origin
-        : 'Lagos',
+      (typeof meta.state_of_origin === 'string' && meta.state_of_origin.trim()) ||
+      (isSameCachedUser && localStorage.getItem('sabi_user_state')) ||
+      null,
     auth_providers: extractUserProviders(user),
     onboarding_completed: cachedOnboardingCompleted,
     ...(cachedSnapshot.registeredSubjects
