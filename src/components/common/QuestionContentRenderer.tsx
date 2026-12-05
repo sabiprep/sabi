@@ -316,23 +316,108 @@ export function QuestionChartView({
           )}
         </svg>
       ) : (
-        <div className="flex flex-wrap items-center justify-center gap-3 text-[12.5px] font-bold">
-          {points.map((pt, idx) => (
-            <div
-              key={`pie-item-${idx}`}
-              className="px-3 py-1.5 rounded-full bg-white border border-[#DFCFFA] flex items-center gap-1.5"
-            >
-              <span
-                className="w-2.5 h-2.5 rounded-full shrink-0"
-                style={{
-                  backgroundColor: pt.color || defaultPalette[idx % defaultPalette.length],
-                }}
-              />
-              <span>
-                {pt.label}: <strong>{pt.value}</strong>
-              </span>
-            </div>
-          ))}
+        <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+          <svg
+            viewBox="0 0 180 180"
+            className="w-[155px] h-[155px] shrink-0 overflow-visible"
+            role="img"
+            aria-label={chart.title || 'Pie chart'}
+            data-testid="sabi-pie-chart-svg"
+          >
+            {(() => {
+              const total = Math.max(
+                points.reduce((sum, p) => sum + Math.max(0, Number(p.value) || 0), 0),
+                1
+              );
+              let cumulativeAngle = -Math.PI / 2;
+              const cx = 90;
+              const cy = 90;
+              const r = 74;
+
+              return points.map((pt, idx) => {
+                const val = Math.max(0, Number(pt.value) || 0);
+                const sliceAngle = (val / total) * Math.PI * 2;
+                const startAngle = cumulativeAngle;
+                const endAngle = cumulativeAngle + sliceAngle;
+                cumulativeAngle = endAngle;
+                const fill = pt.color || defaultPalette[idx % defaultPalette.length];
+
+                if (sliceAngle >= Math.PI * 2 - 0.001) {
+                  return (
+                    <circle
+                      key={`pie-full-${idx}`}
+                      cx={cx}
+                      cy={cy}
+                      r={r}
+                      fill={fill}
+                      stroke="#FFFFFF"
+                      strokeWidth="2"
+                    />
+                  );
+                }
+
+                const x1 = cx + r * Math.cos(startAngle);
+                const y1 = cy + r * Math.sin(startAngle);
+                const x2 = cx + r * Math.cos(endAngle);
+                const y2 = cy + r * Math.sin(endAngle);
+                const largeArcFlag = sliceAngle > Math.PI ? 1 : 0;
+                const pathData = `M ${cx} ${cy} L ${x1} ${y1} A ${r} ${r} 0 ${largeArcFlag} 1 ${x2} ${y2} Z`;
+
+                const midAngle = startAngle + sliceAngle / 2;
+                const labelR = r * 0.62;
+                const lx = cx + labelR * Math.cos(midAngle);
+                const ly = cy + labelR * Math.sin(midAngle);
+                const pct = Math.round((val / total) * 100);
+
+                return (
+                  <g key={`pie-slice-${idx}`}>
+                    <path d={pathData} fill={fill} stroke="#FFFFFF" strokeWidth="2" />
+                    {pct >= 9 && (
+                      <text
+                        x={lx}
+                        y={ly + 4}
+                        textAnchor="middle"
+                        fontSize="11"
+                        fontWeight="800"
+                        fill="#FFFFFF"
+                      >
+                        {pct}%
+                      </text>
+                    )}
+                  </g>
+                );
+              });
+            })()}
+          </svg>
+
+          <div className="flex flex-wrap sm:flex-col justify-center gap-2 text-[13.5px] font-bold">
+            {(() => {
+              const total = Math.max(
+                points.reduce((sum, p) => sum + Math.max(0, Number(p.value) || 0), 0),
+                1
+              );
+              return points.map((pt, idx) => {
+                const val = Math.max(0, Number(pt.value) || 0);
+                const pct = Math.round((val / total) * 100);
+                return (
+                  <div
+                    key={`pie-item-${idx}`}
+                    className="px-3 py-1.5 rounded-full bg-white border border-[#DFCFFA] flex items-center gap-2"
+                  >
+                    <span
+                      className="w-3 h-3 rounded-full shrink-0"
+                      style={{
+                        backgroundColor: pt.color || defaultPalette[idx % defaultPalette.length],
+                      }}
+                    />
+                    <span>
+                      <MathText text={pt.label} />: <strong>{pt.value}</strong> ({pct}%)
+                    </span>
+                  </div>
+                );
+              });
+            })()}
+          </div>
         </div>
       )}
     </div>

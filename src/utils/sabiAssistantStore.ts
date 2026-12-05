@@ -4,6 +4,30 @@ import { getEconomySnapshot, spendUserDiamonds } from './userProgressStore';
 export type AssistantLanguage = 'english' | 'pidgin';
 export type AssistantExplanationDepth = 'detailed' | 'short';
 
+export interface AssistantPreparedQuestionItem {
+  id: string;
+  subjectCanonical: string;
+  subjectLabel: string;
+  topicLabel: string;
+  question: string;
+  options: Record<'A' | 'B' | 'C' | 'D', string>;
+  answer: 'A' | 'B' | 'C' | 'D';
+  explanationShort: string;
+  explanationFull: string;
+  explanationPidgin: string;
+  year?: number;
+  difficulty?: 'easy' | 'medium' | 'hard';
+}
+
+export interface AssistantPreparedPracticeDirectory {
+  directoryId: string;
+  subjectCanonical: string;
+  subjectLabel: string;
+  topicLabel: string;
+  targetCount: 15 | 20 | 30;
+  questions: AssistantPreparedQuestionItem[];
+}
+
 export interface AssistantChatMessage {
   id: string;
   role: 'user' | 'assistant';
@@ -12,6 +36,7 @@ export interface AssistantChatMessage {
   topic?: string;
   createdAt: string;
   creditSource?: 'assistance' | 'subscription' | 'free_open_ai';
+  preparedDirectory?: AssistantPreparedPracticeDirectory;
 }
 
 export interface AssistantChatSession {

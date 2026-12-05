@@ -295,28 +295,38 @@ export function buildClientSyllabusChatReply(input: {
 
   const reply = isPidgin
     ? [
-        `### ${subject} — ${topic} Guide`,
-        `Oya ${input.firstName || 'Scholar'}, make we break down your question: *"${input.question.slice(0, 140)}"*`,
+        `### ${subject} — ${topic} Step-by-Step Breakdown`,
+        `Oya ${input.firstName || 'Scholar'}, make we solve and break down your request: **${input.question.slice(0, 140)}**`,
         '',
-        '**1. Key JAMB Principle:**',
-        `Check the governing definition or formula for **${topic}** in **${subject}** first before testing the options.`,
+        '> **Measure Point:** Always identify the governing JAMB syllabus formula, unit, or context keyword before comparing Options A–D.',
         '',
-        '**2. Step-by-Step Exam Method:**',
-        '- **Step 1:** Write out the known quantities or context keywords from the stem.',
-        '- **Step 2:** Apply the core syllabus rule and watch out for unit conversions or sign flips.',
-        '- **Step 3:** Eliminate two impossible distractors first, then compare the final two options.',
+        '1. **Step 1 — Extract Given Quantities & Rules:** Write out all known values, signs, and standard SI units (e.g., $n = \\frac{V}{22.4\\text{ dm}^3}$ at STP or $v^2 = u^2 + 2as$).',
+        '2. **Step 2 — Apply Core Syllabus Principle:** Substitute values carefully and simplify step by step without skipping intermediate signs.',
+        '3. **Step 3 — Eliminate JAMB Option Traps:** Rule out the two distractors that use un-converted units or inverted signs, then confirm the verified answer.',
+        '',
+        '| Exam Check | What JAMB Tests | Common Trap to Avoid |',
+        '| :--- | :--- | :--- |',
+        `| **${topic} Rule** | Exact syllabus definition & formula | Mixing up units or sign conventions |`,
+        '| **Speed Verification** | Dimensional & magnitude check | Picking a partial intermediate step |',
       ].join('\n')
     : [
-        `### ${subject} — ${topic} Guide`,
-        `Here is a structured JAMB UTME breakdown for your question: *"${input.question.slice(0, 140)}"*`,
+        `### ${subject} — ${topic} Step-by-Step Breakdown`,
+        `Here is a complete, step-by-step JAMB UTME guide for your request: **${input.question.slice(0, 140)}**`,
         '',
-        '**1. Core Syllabus Principle:**',
-        `Identify the governing rule or formula tested under **${topic}** in **${subject}**.`,
+        '> **Measure Point:** Identify the governing JAMB syllabus principle, unit convention, and boundary conditions before evaluating Options A–D.',
         '',
-        '**2. Step-by-Step Approach:**',
-        '- **Step 1:** Extract the given values, units, or grammatical clues from the question stem.',
-        '- **Step 2:** Apply the standard JAMB formula or rule carefully.',
-        '- **Step 3:** Cross-check signs and units against Options A–D to avoid partial-calculation traps.',
+        '1. **Step 1 — Identify the Governing Principle:** Extract the exact quantities, chemical species, or grammatical markers tested under **' +
+          topic +
+          '** in **' +
+          subject +
+          '** (for example, $n = \\frac{m}{M}$ or $y = ax^2 + bx + c$).',
+        '2. **Step 2 — Work Through the Calculation / Rule:** Apply the verified JAMB formula or syllabus rule systematically, keeping track of exponents and units.',
+        '3. **Step 3 — Verify Against Distractor Traps:** Cross-check signs, units, and edge cases against Options A–D so you never fall for a partial-step distractor.',
+        '',
+        '| Syllabus Check | Key Measure | JAMB Exam Trap |',
+        '| :--- | :--- | :--- |',
+        `| **${topic} Foundation** | Core definition & governing equation | Sign reversal or wrong SI unit |`,
+        '| **Final Option Match** | Exact simplified value or rule | Stopping at an intermediate value |',
       ].join('\n');
 
   return {
@@ -647,4 +657,146 @@ export function buildAskSabiPromptFromHandoff(
   }
   return `Help me understand this ${handoff.subject} (${handoff.topic}) JAMB question step by step:\n"${handoff.question}"\nOptions: ${optionsLine}\n${choiceNote} Please explain specifically why my choice was right/wrong and how to solve similar questions fast.`;
 }
+
+/**
+ * Phase 9: Detects when a student asks SABI AI to create questions, quiz them,
+ * generate a practice drill, or set up a Smart Practice directory.
+ */
+export function detectPracticeDirectoryIntent(rawPrompt: string): {
+  wantsPracticeDirectory: boolean;
+  requestedCount: 15 | 20 | 30;
+} {
+  const lower = String(rawPrompt || '').toLowerCase();
+  const countMatch = lower.match(/\b(15|20|30)\s*(?:q|questions?|drills?)?\b/);
+  const requestedCount: 15 | 20 | 30 =
+    countMatch && Number(countMatch[1]) === 30
+      ? 30
+      : countMatch && Number(countMatch[1]) === 20
+      ? 20
+      : 15;
+
+  const wantsPracticeDirectory =
+    /\b(?:create|generate|prepare|make|set\s*up|setup|build|give\s+me|test\s+me|quiz\s+me|practice|drill|smart\s+practice|directory)\b[\s\S]{0,65}\b(?:questions?|quiz|drill|practice|test|directory|cbt)\b/i.test(
+      lower
+    ) ||
+    /\b(?:quiz\s+me|test\s+me\s+on|set\s*up\s+smart\s+practice|prepare\s+smart\s+practice|create\s+questions)\b/i.test(
+      lower
+    );
+
+  return {
+    wantsPracticeDirectory,
+    requestedCount,
+  };
+}
+
+/**
+ * Phase 9: Builds a verified Smart Practice Directory deck directly from SABI AI chat
+ * (combining live AI topic-drill questions with verified syllabus bank items so the student
+ * always gets a complete, ready-to-launch Smart Practice directory).
+ */
+export async function prepareAssistantPracticeDirectory(params: {
+  prompt: string;
+  subject: string;
+  topic?: string;
+  language?: TutorLanguage;
+  count?: 15 | 20 | 30;
+  chosenSubjects?: string[];
+  aiTune?: AiTuneDirectivePayload;
+}): Promise<{
+  directoryId: string;
+  subjectCanonical: string;
+  subjectLabel: string;
+  topicLabel: string;
+  targetCount: 15 | 20 | 30;
+  questions: Array<{
+    id: string;
+    subjectCanonical: string;
+    subjectLabel: string;
+    topicLabel: string;
+    question: string;
+    options: Record<AnswerLetter, string>;
+    answer: AnswerLetter;
+    explanationShort: string;
+    explanationFull: string;
+    explanationPidgin: string;
+    year?: number;
+    difficulty?: 'easy' | 'medium' | 'hard';
+  }>;
+}> {
+  const targetCount: 15 | 20 | 30 = params.count === 30 ? 30 : params.count === 20 ? 20 : 15;
+  const fallbackSubj =
+    params.chosenSubjects && params.chosenSubjects.length > 0
+      ? params.chosenSubjects[0]
+      : 'Chemistry';
+  const effectiveSubject =
+    params.subject && params.subject !== 'All Subjects' ? params.subject : fallbackSubj;
+  const inferredTopic =
+    params.topic?.trim() ||
+    resolveCanonicalTopic(effectiveSubject, undefined, params.prompt) ||
+    'Core Syllabus';
+
+  const batchRes = await requestTopicDrillBatch({
+    mode: 'assistant',
+    subject: effectiveSubject,
+    topic: inferredTopic,
+    count: targetCount,
+    language: params.language || 'english',
+    aiTune: params.aiTune,
+  });
+
+  const batchItems = (batchRes.data?.questions || []).map((q) => ({
+    id: q.id,
+    subjectCanonical: q.subject || effectiveSubject,
+    subjectLabel: q.subject || effectiveSubject,
+    topicLabel: q.topic || inferredTopic,
+    question: q.question,
+    options: { ...q.options },
+    answer: q.answer,
+    explanationShort: q.explanationShort || q.explanation,
+    explanationFull: q.explanationFull || q.explanation,
+    explanationPidgin: q.explanationPidgin || q.explanationFull || q.explanation,
+    year: q.year,
+    difficulty: q.difficulty,
+  }));
+
+  const seenIds = new Set(batchItems.map((q) => q.id));
+  const localPool = getAllNormalizedClientBankForSubject(effectiveSubject);
+  const topicMatched = localPool.filter(
+    (q) =>
+      !seenIds.has(q.id) &&
+      topicsMatch(effectiveSubject, q.topicLabel, inferredTopic, q.question)
+  );
+  const generalMatched = localPool.filter((q) => !seenIds.has(q.id));
+
+  for (const item of [...topicMatched, ...generalMatched]) {
+    if (batchItems.length >= targetCount) break;
+    if (seenIds.has(item.id)) continue;
+    seenIds.add(item.id);
+    batchItems.push({
+      id: item.id,
+      subjectCanonical: item.subjectCanonical || effectiveSubject,
+      subjectLabel: item.subjectCanonical || effectiveSubject,
+      topicLabel: item.topicLabel || inferredTopic,
+      question: item.question,
+      options: { ...item.options },
+      answer: item.answer,
+      explanationShort: item.explanationShort,
+      explanationFull: item.explanationFull,
+      explanationPidgin: item.explanationPidgin,
+      year: item.year,
+      difficulty: item.difficulty,
+    });
+  }
+
+  return {
+    directoryId: `sabi-dir-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+    subjectCanonical: effectiveSubject,
+    subjectLabel:
+      effectiveSubject === 'English Language' ? 'English' : effectiveSubject,
+    topicLabel: inferredTopic,
+    targetCount,
+    questions: batchItems.slice(0, targetCount),
+  };
+}
+
 

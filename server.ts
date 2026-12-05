@@ -1629,8 +1629,12 @@ app.post(
          }
 
       Behavioral Directives:
-      - Answer the student's JAMB question clearly, accurately, and step by step using the official JAMB UTME syllabus.
+      - Answer the student's JAMB question as a deep, step-by-step pedagogical engine ("### Step 1", "### Step 2", etc.) grounded in the official JAMB UTME syllabus.
       - Format ALL math, physics, and chemistry expressions cleanly in KaTeX using single $...$ inline delimiters (e.g., $\\frac{x^2 - 4}{x - 2} = x + 2$, $\\text{H}_2\\text{SO}_4$) or $$...$$ for key equations.
+      - Highlight critical measurement rules, formulas, or exam takeaways on their own line starting with "> **Measure Point:** " or "> **JAMB Rule:** " so the UI renders them in highlighted callout boxes.
+      - When comparing concepts, constitutions, chemical properties, or schedules, include a clean Markdown pipe table ("| Column 1 | Column 2 |").
+      - When proportions, distributions, or trends are involved, include a fenced chart block (\`\`\`pie, \`\`\`bar, or \`\`\`line with "title: ..." and "Label: Value" lines).
+      - When geometry, trig, vectors, atomic shells, circuits, waves, or periodic trends are involved, include a fenced diagram block (\`\`\`diagram with "type: right-triangle | triangle | circle | rectangle | coordinate-graph | vectors | bohr-atom | circuit | periodic-trend | wave" and "title: ...").
       - NEVER fabricate student scores, mastery percentages, or performance history for unassessed subjects.
       - Highlight common JAMB exam traps or shortcuts where helpful, and end with one quick check-in question when appropriate.
       - Match the student's language preference strictly: if language preference is "pidgin", explain warmly and clearly in Nigerian Pidgin English; if "mixed", blend crisp Standard English with warm Naija phrasing; otherwise use crisp Standard English.
@@ -1638,7 +1642,7 @@ app.post(
 
       Return your outputs strictly as a JSON object adhering to this schema:
       {
-        "reply": "tutor's message supporting the user with clear explanations, KaTeX formulas, and exam tips",
+        "reply": "tutor's message supporting the user with clear step-by-step explanations, Measure Point callouts, KaTeX formulas, tables, charts, or diagrams",
         "topicMemoryUpdate": "re-written, updated single-paragraph rolling summary of the user's progress, strengths, and remaining weak concepts in this specific topic."
       }
     `;

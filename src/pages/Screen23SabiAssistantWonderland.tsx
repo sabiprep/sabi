@@ -31,6 +31,8 @@ import MathText from '../components/MathText';
 import {
   buildAskSabiPromptFromHandoff,
   buildClientSyllabusChatReply,
+  detectPracticeDirectoryIntent,
+  prepareAssistantPracticeDirectory,
   requestLiveAiDrill,
   type AnswerLetter,
   type AssistantQuestionHandoff,
@@ -57,6 +59,7 @@ import {
   type AssistantChatSession,
   type AssistantExplanationDepth,
   type AssistantLanguage,
+  type AssistantPreparedPracticeDirectory,
 } from '../utils/sabiAssistantStore';
 import { getWonderlandDashboardState } from '../utils/wonderlandStudentState';
 import {
@@ -64,7 +67,10 @@ import {
   getTopicsForSubject,
   loadPracticeAiConfig,
 } from '../utils/sabiAiPracticeConfig';
-import type { TopicDrillQuestionCount } from '../utils/smartPracticeSession';
+import {
+  queueAiPreparedSmartPracticeDirectory,
+  type TopicDrillQuestionCount,
+} from '../utils/smartPracticeSession';
 import { sound } from '../utils/soundEffects';
 
 interface ChatErrorBanner {
@@ -394,6 +400,9 @@ export function Screen23SabiAssistantWonderland() {
   const [liveDrillSelectedOption, setLiveDrillSelectedOption] = useState<AnswerLetter | null>(null);
   const [liveDrillSaved, setLiveDrillSaved] = useState(false);
   const [chatDrillCount, setChatDrillCount] = useState<TopicDrillQuestionCount>(15);
+  const [inlineDirectoryAnswers, setInlineDirectoryAnswers] = useState<
+    Record<string, AnswerLetter>
+  >({});
 
   const aiPracticeConfig = useMemo(
     () => loadPracticeAiConfig(dashboard.subjects.map((s) => s.canonicalName)),
@@ -422,6 +431,48 @@ export function Screen23SabiAssistantWonderland() {
     subjectOptions.find(
       (s) => s.canonicalName.toLowerCase() === practiceLaunchSubject.toLowerCase()
     )?.displayLabel || practiceLaunchSubject;
+
+  const handleOpenPreparedDirectoryInSmartPractice = (
+    directory: AssistantPreparedPracticeDirectory,
+    countOverride?: TopicDrillQuestionCount
+  ) => {
+    playTapSafe();
+    setDrawerOpen(false);
+    const targetCount = countOverride || directory.targetCount || chatDrillCount;
+    queueAiPreparedSmartPracticeDirectory({
+      subjectCanonical: directory.subjectCanonical,
+      subjectLabel: directory.subjectLabel,
+      topicLabel: directory.topicLabel,
+      targetCount,
+      questions: directory.questions.map((q) => ({
+        id: q.id,
+        subjectCanonical: q.subjectCanonical,
+        subjectLabel: q.subjectLabel,
+        topicLabel: q.topicLabel,
+        year: q.year,
+        difficulty: q.difficulty,
+        question: q.question,
+        options: { ...q.options },
+        answer: q.answer,
+        explanationShort: q.explanationShort,
+        explanationFull: q.explanationFull,
+        explanationPidgin: q.explanationPidgin,
+      })),
+    });
+
+    const params = new URLSearchParams({
+      pace: 'smart',
+      scope: 'single',
+      focus: directory.subjectCanonical,
+      count: String(targetCount),
+      fresh: '1',
+    });
+    if (directory.topicLabel) {
+      params.set('topic', directory.topicLabel);
+      params.set('topicLock', '1');
+    }
+    navigate(`/practice/session?${params.toString()}`);
+  };
 
   const handleLaunchSmartPracticeTopicDrill = (
     countOverride?: TopicDrillQuestionCount,
@@ -593,27 +644,43 @@ export function Screen23SabiAssistantWonderland() {
       text: m.text,
     }));
 
-    const result = await apiPostJson('/api/chat', {
-      messages: payloadMessages,
-      ...(effectiveSubject !== 'All Subjects' ? { currentSubject: effectiveSubject } : {}),
-      ...(effectiveTopic ? { currentTopic: effectiveTopic } : {}),
-      studentProfile: {
-        name: dashboard.firstName,
-        chosenSubjects: dashboard.subjects.map((s) => s.canonicalName),
-        languagePreference: settings.language,
-        explanationPreference: settings.explanationDepth,
-        aiStudioTune: buildAiTuneDirective(
-          loadPracticeAiConfig(dashboard.subjects.map((s) => s.canonicalName))
-        ),
-        masterySummary: dashboard.subjects.map((s) => ({
-          subject: s.canonicalName,
-          status: s.masteryStage,
-          attemptedCount: s.attempts,
-          accuracyPercent: s.hasRealData ? s.percent : null,
-        })),
-      },
-      ...(rollingMemory ? { topicMemory: rollingMemory } : {}),
-    });
+    const directoryIntent = detectPracticeDirectoryIntent(trimmed);
+    const currentAiTune = buildAiTuneDirective(
+      loadPracticeAiConfig(dashboard.subjects.map((s) => s.canonicalName))
+    );
+
+    const [result, preparedDirectory] = await Promise.all([
+      apiPostJson('/api/chat', {
+        messages: payloadMessages,
+        ...(effectiveSubject !== 'All Subjects' ? { currentSubject: effectiveSubject } : {}),
+        ...(effectiveTopic ? { currentTopic: effectiveTopic } : {}),
+        studentProfile: {
+          name: dashboard.firstName,
+          chosenSubjects: dashboard.subjects.map((s) => s.canonicalName),
+          languagePreference: settings.language,
+          explanationPreference: settings.explanationDepth,
+          aiStudioTune: currentAiTune,
+          masterySummary: dashboard.subjects.map((s) => ({
+            subject: s.canonicalName,
+            status: s.masteryStage,
+            attemptedCount: s.attempts,
+            accuracyPercent: s.hasRealData ? s.percent : null,
+          })),
+        },
+        ...(rollingMemory ? { topicMemory: rollingMemory } : {}),
+      }),
+      directoryIntent.wantsPracticeDirectory
+        ? prepareAssistantPracticeDirectory({
+            prompt: trimmed,
+            subject: effectiveSubject,
+            topic: effectiveTopic || undefined,
+            language: settings.language,
+            count: directoryIntent.requestedCount,
+            chosenSubjects: dashboard.subjects.map((s) => s.canonicalName),
+            aiTune: currentAiTune,
+          })
+        : Promise.resolve(undefined),
+    ]);
 
     setIsSending(false);
 
@@ -655,6 +722,9 @@ export function Screen23SabiAssistantWonderland() {
       topic: effectiveTopic || undefined,
       createdAt: new Date().toISOString(),
       creditSource: deduction.source || undefined,
+      ...(preparedDirectory && preparedDirectory.questions.length > 0
+        ? { preparedDirectory }
+        : {}),
     };
 
     const sessionsAfterAi = appendMessageToSession(sessionId, assistantMsg, memoryUpdate);
@@ -1476,10 +1546,10 @@ export function Screen23SabiAssistantWonderland() {
                       <div key={msg.id} className="flex justify-end">
                         <article
                           data-testid="assistant-user-bubble"
-                          className="max-w-[86%] sm:max-w-[74%] rounded-[20px] rounded-br-[6px] bg-[#6C19E5] text-white px-4 py-3"
+                          className="max-w-[86%] sm:max-w-[74%] rounded-[20px] rounded-br-[6px] bg-[#6C19E5] text-white px-4 py-3.5"
                           style={{ boxShadow: '0 3.5px 0 #46099E' }}
                         >
-                          <p className="text-[15.5px] sm:text-[16.5px] font-semibold leading-relaxed whitespace-pre-line break-words">
+                          <p className="text-[16.5px] sm:text-[18px] font-semibold leading-relaxed whitespace-pre-line break-words">
                             {msg.text}
                           </p>
                           <div className="mt-1 flex justify-end text-[10.5px] font-bold text-[#E6D5FF]/80">
@@ -1490,10 +1560,17 @@ export function Screen23SabiAssistantWonderland() {
                     );
                   }
 
-                  // SABI AI RESPONSE BUBBLE — CLEAN LEFT-ANCHORED CARD (NO NOISY TOP BAR)
+                  // SABI AI RESPONSE BUBBLE — CLEAN LEFT-ANCHORED CARD WITH RICH VISUALS & SMART PRACTICE DIRECTORY
+                  const prepDir = msg.preparedDirectory;
+                  const previewQuestion = prepDir?.questions?.[0];
+                  const previewAnswerKey = previewQuestion ? `${msg.id}::${previewQuestion.id}` : '';
+                  const pickedInlineOption = previewAnswerKey
+                    ? inlineDirectoryAnswers[previewAnswerKey] || null
+                    : null;
+
                   return (
                     <div key={msg.id} className="flex justify-start">
-                      <div className="flex items-start gap-2.5 max-w-[96%] sm:max-w-[85%]">
+                      <div className="flex items-start gap-2.5 max-w-[96%] sm:max-w-[86%]">
                         <div
                           className="w-8 h-8 rounded-[11px] bg-[#2A085E] text-[#FFE824] flex items-center justify-center shrink-0 mt-1"
                           style={{ boxShadow: '0 2.5px 0 #170338' }}
@@ -1503,31 +1580,154 @@ export function Screen23SabiAssistantWonderland() {
 
                         <article
                           data-testid="assistant-ai-bubble"
-                          className="rounded-[22px] rounded-bl-[6px] bg-white border border-[#EDE3FC] px-4 py-3.5 min-w-0 flex-1"
+                          className="rounded-[22px] rounded-bl-[6px] bg-white border border-[#EDE3FC] px-4 py-4 min-w-0 flex-1"
                           style={{ boxShadow: '0 4px 0 #E2C700' }}
                         >
                           <SafeAssistantMessageBody text={msg.text} />
 
-                          <div className="mt-2.5 pt-2 border-t border-[#F3EEFD] flex items-center justify-between gap-2 text-[11px] font-bold text-[#7B689E]">
-                            <span>{formatMessageTime(msg.createdAt)}</span>
-                            <button
-                              type="button"
-                              onClick={() => void handleCopyMessage(msg)}
-                              aria-label="Copy SABI answer"
-                              className="px-2 py-1 rounded-lg text-[#6E5C91] hover:bg-[#F5F0FF] hover:text-[#6C19E5] inline-flex items-center gap-1 cursor-pointer"
+                          {/* PHASE 9: SABI AI PREPARED QUESTIONS & SMART PRACTICE DIRECTORY CARD */}
+                          {prepDir && prepDir.questions.length > 0 && (
+                            <div
+                              data-testid="assistant-prepared-practice-directory"
+                              className="mt-4 rounded-[18px] bg-[#F6F0FF] border-2 border-[#6C19E5] p-3.5 sm:p-4 space-y-3"
                             >
-                              {copiedMsgId === msg.id ? (
-                                <>
-                                  <Check size={13} className="text-[#059669]" />
-                                  <span className="text-[#059669]">Copied</span>
-                                </>
-                              ) : (
-                                <>
-                                  <Copy size={13} />
-                                  <span>Copy</span>
-                                </>
+                              <div className="flex items-center justify-between gap-2 flex-wrap">
+                                <span className="px-2.5 py-1 rounded-full bg-[#2A085E] text-[#FFE824] text-[11.5px] font-extrabold uppercase tracking-wide inline-flex items-center gap-1.5">
+                                  <Zap size={12} />
+                                  <span>
+                                    Smart Practice Directory Ready · {prepDir.questions.length}Q
+                                  </span>
+                                </span>
+                                <span className="px-2.5 py-0.5 rounded-full bg-white text-[#6C19E5] text-[12px] font-extrabold">
+                                  {prepDir.subjectLabel} · {prepDir.topicLabel}
+                                </span>
+                              </div>
+
+                              {previewQuestion && (
+                                <div className="rounded-[15px] bg-white border border-[#E2D4FA] p-3.5 space-y-2.5">
+                                  <div className="text-[11.5px] font-extrabold uppercase tracking-wider text-[#6C19E5]">
+                                    Question 1 Preview (Test Yourself Here or Open Full Directory)
+                                  </div>
+                                  <div className="text-[16.5px] sm:text-[17.5px] font-bold text-[#260559] leading-snug">
+                                    <MathText text={previewQuestion.question} />
+                                  </div>
+
+                                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                    {(['A', 'B', 'C', 'D'] as const).map((letter) => {
+                                      const isPicked = pickedInlineOption === letter;
+                                      const isRight = previewQuestion.answer === letter;
+                                      const showVerdict = Boolean(pickedInlineOption);
+                                      return (
+                                        <button
+                                          key={letter}
+                                          type="button"
+                                          onClick={() => {
+                                            if (!pickedInlineOption && previewAnswerKey) {
+                                              playTapSafe();
+                                              setInlineDirectoryAnswers((prev) => ({
+                                                ...prev,
+                                                [previewAnswerKey]: letter,
+                                              }));
+                                            }
+                                          }}
+                                          className={`p-2.5 rounded-[13px] border-2 text-left text-[15px] font-bold flex items-start gap-2 cursor-pointer transition-colors ${
+                                            !showVerdict
+                                              ? 'bg-[#FAF7FF] border-[#E7DAFB] hover:border-[#6C19E5] text-[#260559]'
+                                              : isRight
+                                              ? 'bg-[#ECFDF5] border-[#059669] text-[#065F46]'
+                                              : isPicked
+                                              ? 'bg-[#FEF2F2] border-[#DC2626] text-[#991B1B]'
+                                              : 'bg-white border-[#EEE7FA] text-[#6E5C91]'
+                                          }`}
+                                        >
+                                          <span className="w-6 h-6 rounded-lg bg-[#6C19E5] text-white text-[12px] font-extrabold flex items-center justify-center shrink-0">
+                                            {letter}
+                                          </span>
+                                          <span className="flex-1 leading-snug">
+                                            <MathText text={previewQuestion.options[letter]} />
+                                          </span>
+                                        </button>
+                                      );
+                                    })}
+                                  </div>
+
+                                  {pickedInlineOption && (
+                                    <div className="rounded-[12px] bg-[#FAF7FF] border border-[#E2D4FA] p-3 text-[15px] font-semibold text-[#260559] leading-relaxed">
+                                      <strong className="font-extrabold text-[#6C19E5]">
+                                        {pickedInlineOption === previewQuestion.answer
+                                          ? `Correct (${previewQuestion.answer})! `
+                                          : `Verified Answer is ${previewQuestion.answer}: `}
+                                      </strong>
+                                      <MathText
+                                        text={
+                                          settings.language === 'pidgin'
+                                            ? previewQuestion.explanationPidgin ||
+                                              previewQuestion.explanationFull
+                                            : previewQuestion.explanationFull ||
+                                              previewQuestion.explanationShort
+                                        }
+                                      />
+                                    </div>
+                                  )}
+                                </div>
                               )}
-                            </button>
+
+                              <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+                                <button
+                                  type="button"
+                                  data-testid="launch-prepared-smart-practice-btn"
+                                  onClick={() => handleOpenPreparedDirectoryInSmartPractice(prepDir)}
+                                  className="flex-1 py-3 px-4 rounded-[14px] bg-[#6C19E5] hover:brightness-105 text-white text-[14px] font-extrabold inline-flex items-center justify-center gap-2 cursor-pointer active:translate-y-[1px]"
+                                  style={{ boxShadow: '0 3.5px 0 #46099E' }}
+                                >
+                                  <Zap size={16} />
+                                  <span>
+                                    Open Smart Practice Directory ({prepDir.questions.length}Q)
+                                  </span>
+                                  <ArrowRight size={16} />
+                                </button>
+                              </div>
+                            </div>
+                          )}
+
+                          <div className="mt-3 pt-2 border-t border-[#F3EEFD] flex items-center justify-between gap-2 flex-wrap text-[11.5px] font-bold text-[#7B689E]">
+                            <span>{formatMessageTime(msg.createdAt)}</span>
+                            <div className="flex items-center gap-1.5">
+                              {!prepDir && (
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    handleLaunchSmartPracticeTopicDrill(
+                                      chatDrillCount,
+                                      msg.topic || activeTopic || undefined,
+                                      msg.subject !== 'All Subjects' ? msg.subject : undefined
+                                    )
+                                  }
+                                  className="px-2.5 py-1 rounded-lg bg-[#F5F0FF] text-[#6C19E5] hover:bg-[#EAE0FE] font-extrabold inline-flex items-center gap-1 cursor-pointer"
+                                >
+                                  <Zap size={12} />
+                                  <span>Smart Practice</span>
+                                </button>
+                              )}
+                              <button
+                                type="button"
+                                onClick={() => void handleCopyMessage(msg)}
+                                aria-label="Copy SABI answer"
+                                className="px-2 py-1 rounded-lg text-[#6E5C91] hover:bg-[#F5F0FF] hover:text-[#6C19E5] inline-flex items-center gap-1 cursor-pointer"
+                              >
+                                {copiedMsgId === msg.id ? (
+                                  <>
+                                    <Check size={13} className="text-[#059669]" />
+                                    <span className="text-[#059669]">Copied</span>
+                                  </>
+                                ) : (
+                                  <>
+                                    <Copy size={13} />
+                                    <span>Copy</span>
+                                  </>
+                                )}
+                              </button>
+                            </div>
                           </div>
                         </article>
                       </div>

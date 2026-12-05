@@ -481,6 +481,19 @@ export function buildSmartPracticeDeck(
     return true;
   };
 
+  // Phase 9: If SABI AI prepared a custom Smart Practice Directory deck for this subject/topic,
+  // place those verified AI-prepared questions right at the front of the session deck.
+  const aiPreparedQuestions = consumeAiPreparedSmartPracticeDirectory(
+    effectiveFocusCanonical,
+    preferredTopicRaw || undefined
+  );
+  if (aiPreparedQuestions && aiPreparedQuestions.length > 0) {
+    for (const q of aiPreparedQuestions) {
+      if (deck.length >= maxDeckSize) break;
+      pushUnique(q);
+    }
+  }
+
   const matchesAiFocusTopic = (q: PracticeFeedQuestion) =>
     studioFocusTopics.some((t) =>
       topicsMatch(q.subjectCanonical, q.topicLabel, t, q.question)
@@ -1326,4 +1339,112 @@ export function buildSmartPracticeBatchSlots(params: {
     };
   });
 }
+
+// =============================================================================
+// PHASE 9: SABI AI PREPARED SMART PRACTICE DIRECTORY QUEUE
+// =============================================================================
+
+export interface AiPreparedSmartPracticeDirectory {
+  directoryId: string;
+  subjectCanonical: string;
+  subjectLabel: string;
+  topicLabel: string;
+  targetCount: TopicDrillQuestionCount;
+  questions: PracticeFeedQuestion[];
+  createdAt: number;
+}
+
+const AI_PREPARED_DIRECTORY_KEY = 'sabi_ai_prepared_practice_directory_v1';
+const AI_PREPARED_DIRECTORY_TTL_MS = 2 * 60 * 60 * 1000;
+let memoryAiPreparedDirectory: AiPreparedSmartPracticeDirectory | null = null;
+
+export function queueAiPreparedSmartPracticeDirectory(params: {
+  subjectCanonical: string;
+  subjectLabel?: string;
+  topicLabel: string;
+  targetCount?: TopicDrillQuestionCount;
+  questions: PracticeFeedQuestion[];
+}): AiPreparedSmartPracticeDirectory {
+  const payload: AiPreparedSmartPracticeDirectory = {
+    directoryId: `dir-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+    subjectCanonical: params.subjectCanonical,
+    subjectLabel: params.subjectLabel || getShortSubjectLabel(params.subjectCanonical),
+    topicLabel: params.topicLabel || 'Core Syllabus',
+    targetCount: params.targetCount || 15,
+    questions: params.questions,
+    createdAt: Date.now(),
+  };
+  memoryAiPreparedDirectory = payload;
+  const storage = getLocalStorageSafe();
+  if (storage) {
+    try {
+      storage.setItem(AI_PREPARED_DIRECTORY_KEY, JSON.stringify(payload));
+    } catch {
+      // ignore storage errors
+    }
+  }
+  return payload;
+}
+
+export function consumeAiPreparedSmartPracticeDirectory(
+  subjectCanonical: string,
+  topicLabel?: string
+): PracticeFeedQuestion[] | null {
+  let candidate: AiPreparedSmartPracticeDirectory | null = memoryAiPreparedDirectory;
+  const storage = getLocalStorageSafe();
+  if (!candidate && storage) {
+    try {
+      const raw = storage.getItem(AI_PREPARED_DIRECTORY_KEY);
+      if (raw) {
+        candidate = JSON.parse(raw) as AiPreparedSmartPracticeDirectory;
+      }
+    } catch {
+      candidate = null;
+    }
+  }
+
+  if (!candidate || !Array.isArray(candidate.questions) || candidate.questions.length === 0) {
+    return null;
+  }
+
+  if (Date.now() - (candidate.createdAt || 0) > AI_PREPARED_DIRECTORY_TTL_MS) {
+    memoryAiPreparedDirectory = null;
+    if (storage) {
+      try {
+        storage.removeItem(AI_PREPARED_DIRECTORY_KEY);
+      } catch {
+        // ignore
+      }
+    }
+    return null;
+  }
+
+  const a = candidate.subjectCanonical.trim().toLowerCase();
+  const b = subjectCanonical.trim().toLowerCase();
+  const isEngMatch =
+    (a === 'english language' || a === 'use of english') &&
+    (b === 'english language' || b === 'use of english');
+  if (a !== b && !isEngMatch) {
+    return null;
+  }
+
+  if (
+    topicLabel &&
+    candidate.topicLabel &&
+    !topicsMatch(subjectCanonical, candidate.topicLabel, topicLabel)
+  ) {
+    return null;
+  }
+
+  memoryAiPreparedDirectory = null;
+  if (storage) {
+    try {
+      storage.removeItem(AI_PREPARED_DIRECTORY_KEY);
+    } catch {
+      // ignore
+    }
+  }
+  return candidate.questions;
+}
+
 
