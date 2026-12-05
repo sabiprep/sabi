@@ -101,7 +101,7 @@ export function QuestionSnapshotCard({
       {/* Question Stem + Optional Passage/Diagram/Table/Chart */}
       <div
         className={`font-bold text-white leading-[1.35] whitespace-pre-line mb-3.5 ${
-          compact ? 'text-[16px] sm:text-[17.5px]' : 'text-[18px] sm:text-[20px]'
+          compact ? 'text-[17.5px] sm:text-[19px]' : 'text-[20px] sm:text-[22px]'
         }`}
         style={{ fontFamily: "'Fredoka', 'Plus Jakarta Sans', sans-serif" }}
       >
@@ -117,7 +117,7 @@ export function QuestionSnapshotCard({
       </div>
 
       {/* Options A–D */}
-      <div className="space-y-2">
+      <div className="space-y-2.5">
         {OPTIONS.map((letter) => {
           const isThisCorrect = letter === answer;
           const isThisSelected = selectedOption === letter;
@@ -149,27 +149,27 @@ export function QuestionSnapshotCard({
               type="button"
               disabled={!isInteractive}
               onClick={() => isInteractive && onAttemptOption?.(letter)}
-              className={`w-full rounded-[14px] px-3 py-2.5 flex items-center justify-between gap-2.5 text-left transition-transform ${
+              className={`w-full rounded-[15px] px-3.5 py-3 flex items-center justify-between gap-2.5 text-left transition-transform ${
                 isInteractive ? 'cursor-pointer active:translate-y-[1px] hover:bg-[#FCF9FF]' : 'cursor-default'
               } ${cardBg}`}
               style={{ boxShadow: cardShadow }}
             >
               <div className="flex items-center gap-2.5 min-w-0">
                 <span
-                  className={`w-7 h-7 rounded-[9px] flex items-center justify-center font-extrabold text-[12.5px] shrink-0 ${badgeClass}`}
+                  className={`w-7.5 h-7.5 rounded-[9px] flex items-center justify-center font-extrabold text-[13.5px] shrink-0 ${badgeClass}`}
                 >
                   {letter}
                 </span>
-                <span className="text-[13.5px] sm:text-[14.5px] font-extrabold leading-snug">
+                <span className="text-[16px] sm:text-[17.5px] font-extrabold leading-snug">
                   <QuestionOptionText text={options[letter]} />
                 </span>
               </div>
 
               {showAnswerState && isThisCorrect && (
-                <Check size={17} strokeWidth={3} className="text-white shrink-0" />
+                <Check size={18} strokeWidth={3} className="text-white shrink-0" />
               )}
               {showAnswerState && isThisSelected && !isThisCorrect && (
-                <X size={17} strokeWidth={3} className="text-white shrink-0" />
+                <X size={18} strokeWidth={3} className="text-white shrink-0" />
               )}
             </button>
           );
@@ -184,7 +184,7 @@ export function QuestionSnapshotCard({
           }`}
         >
           <div className="flex items-center justify-between gap-2 mb-1">
-            <span className="text-[12.5px] font-extrabold">
+            <span className="text-[14px] sm:text-[15px] font-extrabold">
               {selectedOption === null
                 ? `Correct Answer: Option ${answer}`
                 : answeredRight
@@ -192,7 +192,7 @@ export function QuestionSnapshotCard({
                 : `You picked ${selectedOption} · Correct is ${answer}`}
             </span>
           </div>
-          <div className="text-[12.5px] sm:text-[13px] font-semibold leading-snug text-[#240B52]">
+          <div className="text-[15px] sm:text-[16px] font-semibold leading-relaxed text-[#240B52]">
             <QuestionExplanationText
               text={
                 usePidgin

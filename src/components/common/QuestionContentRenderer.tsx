@@ -95,7 +95,7 @@ export function QuestionTableView({
     >
       {table.caption && (
         <div
-          className={`px-3.5 py-2 text-[12px] font-extrabold uppercase tracking-wider border-b ${
+          className={`px-3.5 py-2 text-[13.5px] sm:text-[14.5px] font-extrabold uppercase tracking-wider border-b ${
             isDark
               ? 'bg-[#340E70] border-white/10 text-[#FFE51E]'
               : 'bg-[#EFE6FF] border-[#E2D4FA] text-[#6C19E5]'
@@ -105,7 +105,7 @@ export function QuestionTableView({
         </div>
       )}
       <div className="overflow-x-auto">
-        <table className="w-full text-left border-collapse text-[13px] sm:text-[14px]">
+        <table className="w-full text-left border-collapse text-[15.5px] sm:text-[16.5px] leading-relaxed [&_.katex]:text-[1.06em]">
           {table.headers.length > 0 && (
             <thead>
               <tr
@@ -187,7 +187,7 @@ export function QuestionChartView({
       }`}
     >
       {chart.title && (
-        <div className="text-[13px] font-extrabold text-[#260559] mb-2 text-center">
+        <div className="text-[15px] sm:text-[16px] font-extrabold text-[#260559] mb-2.5 text-center">
           <MathText text={chart.title} />
         </div>
       )}
@@ -390,7 +390,7 @@ export function QuestionChartView({
             })()}
           </svg>
 
-          <div className="flex flex-wrap sm:flex-col justify-center gap-2 text-[13.5px] font-bold">
+          <div className="flex flex-wrap sm:flex-col justify-center gap-2 text-[15px] sm:text-[16px] font-bold">
             {(() => {
               const total = Math.max(
                 points.reduce((sum, p) => sum + Math.max(0, Number(p.value) || 0), 0),
@@ -482,7 +482,7 @@ export function QuestionMediaView({
                 compact ? 'max-h-[165px]' : 'max-h-[230px] sm:max-h-[270px]'
               }`}
             />
-            <span className="mt-1.5 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#F3ECFF] text-[#6C19E5] text-[11px] font-extrabold">
+            <span className="mt-1.5 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#F3ECFF] text-[#6C19E5] text-[12px] font-extrabold">
               <Maximize2 size={11} />
               <span>Tap diagram to zoom</span>
             </span>
@@ -533,7 +533,7 @@ export function QuestionMediaView({
             }}
           />
           {mediaPayload?.caption && (
-            <div className="mt-1.5 text-[11.5px] font-bold text-[#5A467A] text-center">
+            <div className="mt-1.5 text-[14px] sm:text-[15px] font-bold text-[#5A467A] text-center">
               <MathText text={mediaPayload.caption} />
             </div>
           )}
@@ -593,7 +593,7 @@ export function QuestionStemView({
       {highYieldLabel && (
         <div className="mb-2.5">
           <span
-            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[10px] text-[11px] font-extrabold tracking-wide ${
+            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[10px] text-[12px] font-extrabold tracking-wide ${
               isDark
                 ? 'bg-[#FFE51E]/18 text-[#FFE51E] border border-[#FFE51E]/35'
                 : 'bg-[#FFF5CC] text-[#9A3412] border border-[#FCD34D]'
@@ -608,7 +608,7 @@ export function QuestionStemView({
       {/* Comprehension Passage or Section Instruction Card */}
       {trimmedSection && (
         <div
-          className={`mb-3.5 rounded-[16px] px-3.5 py-2.5 border ${
+          className={`mb-3.5 rounded-[16px] px-3.5 sm:px-4 py-3 border ${
             isDark
               ? 'bg-[#2C0A5E]/90 border-white/15 text-[#EDE3FF]'
               : 'bg-[#F5EFFF] border-[#DFCFFA] text-[#2E1359]'
@@ -616,11 +616,11 @@ export function QuestionStemView({
         >
           <div className="flex items-center justify-between gap-2">
             <span
-              className={`text-[11px] font-extrabold uppercase tracking-[0.07em] inline-flex items-center gap-1.5 ${
+              className={`text-[12.5px] sm:text-[13.5px] font-extrabold uppercase tracking-[0.07em] inline-flex items-center gap-1.5 ${
                 isDark ? 'text-[#FFE51E]' : 'text-[#6C19E5]'
               }`}
             >
-              <BookOpen size={13} />
+              <BookOpen size={14} />
               <span>{isLongPassage ? 'Reading Passage / Context' : 'Instruction'}</span>
             </span>
 
@@ -628,20 +628,21 @@ export function QuestionStemView({
               <button
                 type="button"
                 onClick={() => setPassageExpanded(prev => !prev)}
-                className={`text-[11.5px] font-extrabold inline-flex items-center gap-1 cursor-pointer ${
+                className={`text-[12.5px] sm:text-[13.5px] font-extrabold inline-flex items-center gap-1 cursor-pointer ${
                   isDark ? 'text-[#FFE51E]' : 'text-[#6C19E5]'
                 }`}
               >
                 <span>{passageExpanded ? 'Hide Passage' : 'Read Passage'}</span>
-                {passageExpanded ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+                {passageExpanded ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
               </button>
             )}
           </div>
 
           {(!isLongPassage || passageExpanded) && (
             <div
-              className={`mt-1.5 text-[13px] sm:text-[14px] font-semibold leading-relaxed ${
-                isLongPassage ? 'max-h-[210px] overflow-y-auto pr-1' : ''
+              data-testid="sabi-question-passage-body"
+              className={`mt-2 text-[16px] sm:text-[17px] font-semibold leading-[1.6] [&_.katex]:text-[1.06em] ${
+                isLongPassage ? 'max-h-[240px] overflow-y-auto pr-1' : ''
               }`}
             >
               <MathText text={trimmedSection} />
@@ -651,7 +652,10 @@ export function QuestionStemView({
       )}
 
       {/* Question Stem with Full KaTeX & Emphasis Rendering */}
-      <div className={className}>
+      <div
+        data-testid="sabi-question-stem-body"
+        className={`[&_.katex]:text-[1.08em] ${className}`.trim()}
+      >
         <MathText text={cleanedText} />
       </div>
 
@@ -677,7 +681,12 @@ export function QuestionOptionText({
   text: string;
   className?: string;
 }) {
-  return <MathText text={text} className={className} />;
+  return (
+    <MathText
+      text={text}
+      className={`[&_.katex]:text-[1.06em] ${className}`.trim()}
+    />
+  );
 }
 
 /**
@@ -690,5 +699,10 @@ export function QuestionExplanationText({
   text: string;
   className?: string;
 }) {
-  return <MathText text={text} className={className} />;
+  return (
+    <MathText
+      text={text}
+      className={`[&_.katex]:text-[1.06em] ${className}`.trim()}
+    />
+  );
 }

@@ -334,7 +334,7 @@ export function Screen24SharedQuestionWonderland() {
 
         {/* Question Stem */}
         <div
-          className="text-[23px] sm:text-[28px] lg:text-[30px] font-bold text-white leading-[1.26] mb-5 sm:mb-6 whitespace-pre-line"
+          className="text-[23px] sm:text-[28px] lg:text-[30px] font-bold text-white leading-[1.32] mb-5 sm:mb-6 whitespace-pre-line"
           style={{ fontFamily: "'Fredoka', 'Plus Jakarta Sans', sans-serif" }}
         >
           <QuestionStemView
@@ -393,11 +393,11 @@ export function Screen24SharedQuestionWonderland() {
               >
                 <div className="flex items-center gap-3 min-w-0">
                   <span
-                    className={`w-8 h-8 rounded-[10px] flex items-center justify-center font-extrabold text-[14px] shrink-0 ${badgeClass}`}
+                    className={`w-8.5 h-8.5 rounded-[11px] flex items-center justify-center font-extrabold text-[15px] shrink-0 ${badgeClass}`}
                   >
                     {letter}
                   </span>
-                  <span className="text-[16px] sm:text-[17.5px] font-extrabold leading-snug">
+                  <span className="text-[17px] sm:text-[18.5px] font-extrabold leading-[1.4]">
                     <QuestionOptionText text={text} />
                   </span>
                 </div>
@@ -419,7 +419,7 @@ export function Screen24SharedQuestionWonderland() {
         {/* Before answering helper cue */}
         {!isAnswered && (
           <div className="mt-auto pt-8 text-center">
-            <p className="text-[13.5px] font-bold text-[#B9A1DE]">
+            <p className="text-[14px] font-bold text-[#B9A1DE]">
               {checkingAnswer
                 ? 'Checking your answer against the official JAMB syllabus...'
                 : 'Tap an option above to see if you got this JAMB question right!'}
@@ -457,7 +457,7 @@ export function Screen24SharedQuestionWonderland() {
                   {usePidgin ? 'Standard English' : 'Naija Pidgin'}
                 </button>
               </div>
-              <div className="text-[14.5px] sm:text-[15.5px] font-semibold text-[#240B52] leading-relaxed">
+              <div className="text-[16.5px] sm:text-[17.5px] font-semibold text-[#240B52] leading-[1.55]">
                 <QuestionExplanationText
                   text={usePidgin ? verdict.explanationPidgin : verdict.explanationFull}
                 />

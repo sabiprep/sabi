@@ -604,7 +604,7 @@ export function Screen15CbtResultsWonderland() {
                             </span>
                           )}
                         </div>
-                        <div className="text-[14.5px] sm:text-[15.5px] font-extrabold text-[#260559] leading-snug">
+                        <div className="text-[17px] sm:text-[18.5px] font-extrabold text-[#260559] leading-[1.45]">
                           <QuestionStemView
                             question={item.question.question}
                             section={item.question.section}
@@ -616,7 +616,7 @@ export function Screen15CbtResultsWonderland() {
                             compact
                           />
                         </div>
-                        <div className="mt-1.5 flex flex-wrap gap-3 text-[12.5px] font-bold">
+                        <div className="mt-2 flex flex-wrap gap-3 text-[14.5px] sm:text-[15.5px] font-bold">
                           <span className={item.isCorrect ? 'text-[#059669]' : 'text-[#DC2626]'}>
                             Your answer: {item.selectedOption || 'Skipped'}
                           </span>
@@ -635,7 +635,7 @@ export function Screen15CbtResultsWonderland() {
                     </button>
 
                     {isOpen && (
-                      <div className="mt-3 pt-3 border-t border-black/10 space-y-3 text-[13.5px] font-semibold text-[#2E1359] leading-relaxed">
+                      <div className="mt-3 pt-3 border-t border-black/10 space-y-3 text-[16px] sm:text-[17px] font-semibold text-[#2E1359] leading-relaxed">
                         <div>
                           <QuestionExplanationText
                             text={

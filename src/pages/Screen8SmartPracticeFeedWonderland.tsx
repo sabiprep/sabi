@@ -1722,7 +1722,7 @@ export function Screen8SmartPracticeFeedWonderland() {
         <section className="flex-1 flex flex-col">
           {/* Question Stem takes 100% full width regardless of question size or diagram */}
           <div
-            className="w-full text-[22px] sm:text-[26px] lg:text-[28px] font-bold text-white leading-[1.26] mb-4 sm:mb-5 whitespace-pre-line"
+            className="w-full text-[22px] sm:text-[26px] lg:text-[28px] font-bold text-white leading-[1.35] mb-4 sm:mb-5 whitespace-pre-line"
             style={{ fontFamily: "'Fredoka', 'Plus Jakarta Sans', sans-serif" }}
           >
             <QuestionStemView
@@ -1773,18 +1773,18 @@ export function Screen8SmartPracticeFeedWonderland() {
                     type="button"
                     disabled={isAnswered}
                     onClick={() => handleSelectOption(letter)}
-                    className={`w-full rounded-[19px] px-3.5 sm:px-4 py-3.5 sm:py-4 min-h-[58px] flex items-center justify-between gap-3 text-left transition-all duration-150 ${
+                    className={`w-full rounded-[19px] px-3.5 sm:px-4 py-3.5 sm:py-4 min-h-[60px] flex items-center justify-between gap-3 text-left transition-all duration-150 ${
                       !isAnswered ? 'active:translate-y-[1.5px] cursor-pointer' : 'cursor-default'
                     } ${cardBg}`}
                     style={{ boxShadow: cardShadow }}
                   >
                     <div className="flex items-center gap-3 min-w-0">
                       <span
-                        className={`w-8 h-8 rounded-[10px] flex items-center justify-center font-extrabold text-[14px] shrink-0 ${badgeClass}`}
+                        className={`w-8.5 h-8.5 rounded-[11px] flex items-center justify-center font-extrabold text-[15px] shrink-0 ${badgeClass}`}
                       >
                         {letter}
                       </span>
-                      <span className="text-[16px] sm:text-[17px] font-extrabold leading-snug">
+                      <span className="text-[17px] sm:text-[18.5px] font-extrabold leading-[1.4]">
                         <QuestionOptionText text={text} />
                       </span>
                     </div>
@@ -1857,7 +1857,7 @@ export function Screen8SmartPracticeFeedWonderland() {
                     type="button"
                     disabled={hintLoading}
                     onClick={() => void handleRequestHint()}
-                    className="px-4 py-2 rounded-full bg-[#36126D] hover:bg-[#461A8C] border border-[#FFE51E]/40 text-[#FFE51E] text-[12.5px] font-extrabold inline-flex items-center gap-1.5 transition-colors disabled:opacity-60 cursor-pointer"
+                    className="px-4 py-2 rounded-full bg-[#36126D] hover:bg-[#461A8C] border border-[#FFE51E]/40 text-[#FFE51E] text-[13.5px] font-extrabold inline-flex items-center gap-1.5 transition-colors disabled:opacity-60 cursor-pointer"
                   >
                     <Lightbulb size={15} />
                     <span>{hintLoading ? 'Getting Socratic hint...' : 'Need a Hint? (No spoilers)'}</span>
@@ -1866,7 +1866,7 @@ export function Screen8SmartPracticeFeedWonderland() {
               </div>
 
               {hintError && (
-                <div className="rounded-[16px] bg-[#36126D]/90 border border-white/15 px-3.5 py-2.5 text-[12.5px] font-semibold text-[#F5D0FE] text-center">
+                <div className="rounded-[16px] bg-[#36126D]/90 border border-white/15 px-3.5 py-2.5 text-[13.5px] font-semibold text-[#F5D0FE] text-center">
                   {hintError}
                 </div>
               )}
@@ -1874,22 +1874,22 @@ export function Screen8SmartPracticeFeedWonderland() {
               {activeHint && (
                 <div className="rounded-[18px] bg-[#2D0C60] border border-[#FFE51E]/45 px-4 py-3 text-left space-y-1.5">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-[#FFE51E]">
-                      <Lightbulb size={13} />
+                    <span className="inline-flex items-center gap-1.5 text-[12px] font-extrabold uppercase tracking-wider text-[#FFE51E]">
+                      <Lightbulb size={14} />
                       <span>SABI Hint · {activeHint.keyConcept}</span>
                     </span>
                   </div>
                   <AiRichText
                     text={activeHint.hint}
-                    className="space-y-1 text-[13.5px] font-semibold text-white leading-relaxed"
+                    className="space-y-1 text-[16px] sm:text-[17px] font-semibold text-white leading-relaxed"
                     bulletClassName="bg-[#FFE51E]"
-                    headingClassName="text-[13.5px] font-extrabold text-[#FFE51E]"
+                    headingClassName="text-[16.5px] font-extrabold text-[#FFE51E]"
                   />
                   {activeHint.formulaOrRule && (
-                    <div className="pt-1 text-[12.5px] font-bold text-[#E9D5FF]">
+                    <div className="pt-1 text-[15px] sm:text-[16px] font-bold text-[#E9D5FF]">
                       <AiRichText
                         text={`Rule / Formula: ${activeHint.formulaOrRule}`}
-                        className="text-[12.5px] font-bold text-[#E9D5FF]"
+                        className="text-[15px] sm:text-[16px] font-bold text-[#E9D5FF]"
                         bulletClassName="bg-[#FFE51E]"
                       />
                     </div>
@@ -1897,7 +1897,7 @@ export function Screen8SmartPracticeFeedWonderland() {
                 </div>
               )}
 
-              <p className="pt-1 text-center text-[13px] font-bold text-[#B39AD9] tracking-wide">
+              <p className="pt-1 text-center text-[14px] font-bold text-[#B39AD9] tracking-wide">
                 Tap an option to lock your answer and unlock the full solution
               </p>
             </div>
@@ -1948,13 +1948,13 @@ export function Screen8SmartPracticeFeedWonderland() {
 
             {/* Combo Sub-Line */}
             {isCorrect && (
-              <div className="text-[13px] sm:text-[13.5px] font-extrabold text-[#1D0547] mb-1.5">
+              <div className="text-[13.5px] sm:text-[14px] font-extrabold text-[#1D0547] mb-1.5">
                 x{combo.multiplier} combo · {combo.xpPerCorrect} XP per correct answer
               </div>
             )}
 
             {/* Concise or Full Explanation (with Pidgin & AI Studio Tune brief respect) */}
-            <div className="text-[14px] sm:text-[15px] font-semibold text-[#240B52] leading-[1.45]">
+            <div className="text-[16.5px] sm:text-[17.5px] font-semibold text-[#240B52] leading-[1.55]">
               <QuestionExplanationText
                 text={
                   usePidgin

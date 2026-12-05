@@ -243,7 +243,7 @@ export function Screen21MistakesVaultWonderland() {
                             {item.subjectLabel} · {item.topicLabel}
                           </span>
                         </div>
-                        <div className="text-[15.5px] font-extrabold text-[#260559] leading-snug">
+                        <div className="text-[17.5px] sm:text-[19px] font-extrabold text-[#260559] leading-[1.45]">
                           <QuestionStemView
                             question={item.question}
                             section={item.section}
@@ -276,7 +276,7 @@ export function Screen21MistakesVaultWonderland() {
                     </div>
 
                     {isOpen && (
-                      <div className="mt-3 pt-3 border-t border-[#F0E9FA] space-y-2 text-[13.5px]">
+                      <div className="mt-3 pt-3 border-t border-[#F0E9FA] space-y-2.5 text-[16px] sm:text-[17px]">
                         <div className="font-extrabold text-[#059669]">
                           Correct Option {item.answer}:{' '}
                           <QuestionOptionText text={item.options[item.answer]} />
@@ -378,7 +378,7 @@ export function Screen21MistakesVaultWonderland() {
                         </span>
                       </div>
 
-                      <div className="text-[15.5px] font-extrabold text-[#260559] leading-snug">
+                      <div className="text-[17.5px] sm:text-[19px] font-extrabold text-[#260559] leading-[1.45]">
                         <QuestionStemView
                           question={snap.question}
                           section={snap.section}

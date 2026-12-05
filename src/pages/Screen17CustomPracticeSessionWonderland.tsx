@@ -514,7 +514,7 @@ export function Screen17CustomPracticeSessionWonderland() {
                       </button>
                     </div>
                   </div>
-                  <div className="text-[14.5px] font-extrabold text-[#260559] mb-1.5">
+                  <div className="text-[17px] sm:text-[18.5px] font-extrabold text-[#260559] leading-[1.45] mb-2">
                     <QuestionStemView
                       question={q.question}
                       section={q.section}
@@ -526,7 +526,7 @@ export function Screen17CustomPracticeSessionWonderland() {
                       compact
                     />
                   </div>
-                  <div className="text-[12.5px] font-bold flex flex-wrap gap-3 mb-2">
+                  <div className="text-[14.5px] sm:text-[15.5px] font-bold flex flex-wrap gap-3 mb-2">
                     <span className={ok ? 'text-[#059669]' : 'text-[#DC2626]'}>
                       You picked: {userAns || 'Skipped'}
                     </span>
@@ -534,7 +534,7 @@ export function Screen17CustomPracticeSessionWonderland() {
                       Correct: {q.answer} (<QuestionOptionText text={q.options[q.answer]} />)
                     </span>
                   </div>
-                  <div className="text-[13px] font-semibold text-[#3B2264] leading-relaxed">
+                  <div className="text-[16px] sm:text-[17px] font-semibold text-[#3B2264] leading-relaxed">
                     <QuestionExplanationText
                       text={usePidgin ? q.explanationPidgin : q.explanationFull}
                     />
@@ -754,7 +754,7 @@ export function Screen17CustomPracticeSessionWonderland() {
             </span>
           </div>
 
-          <div className="text-[18.5px] sm:text-[21px] font-extrabold text-[#260559] leading-[1.4] mb-5 whitespace-pre-line">
+          <div className="text-[20px] sm:text-[22.5px] lg:text-[24px] font-extrabold text-[#260559] leading-[1.45] mb-5 whitespace-pre-line">
             <QuestionStemView
               question={currentQuestion.question}
               section={currentQuestion.section}
@@ -795,15 +795,15 @@ export function Screen17CustomPracticeSessionWonderland() {
                   key={letter}
                   type="button"
                   onClick={() => handlePick(letter)}
-                  className={`w-full rounded-[18px] px-4 py-3.5 min-h-[56px] flex items-center justify-between gap-3 text-left transition-all cursor-pointer ${styleClass}`}
+                  className={`w-full rounded-[18px] px-4 py-3.5 min-h-[58px] flex items-center justify-between gap-3 text-left transition-all cursor-pointer ${styleClass}`}
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <span
-                      className={`w-8 h-8 rounded-[10px] flex items-center justify-center font-extrabold text-[14px] shrink-0 ${badgeClass}`}
+                      className={`w-8.5 h-8.5 rounded-[11px] flex items-center justify-center font-extrabold text-[15px] shrink-0 ${badgeClass}`}
                     >
                       {letter}
                     </span>
-                    <span className="text-[15.5px] font-bold leading-snug">
+                    <span className="text-[16.5px] sm:text-[18px] font-bold leading-[1.4]">
                       <QuestionOptionText text={currentQuestion.options[letter]} />
                     </span>
                   </div>
@@ -824,7 +824,7 @@ export function Screen17CustomPracticeSessionWonderland() {
                   type="button"
                   disabled={hintMap[currentQuestion.id]?.loading}
                   onClick={() => void handleRequestCustomHint()}
-                  className="px-3.5 py-2 rounded-full bg-[#F5F0FF] hover:bg-[#EAE0FC] text-[#6C19E5] text-[12.5px] font-extrabold inline-flex items-center gap-1.5 disabled:opacity-60 cursor-pointer"
+                  className="px-3.5 py-2 rounded-full bg-[#F5F0FF] hover:bg-[#EAE0FC] text-[#6C19E5] text-[13.5px] font-extrabold inline-flex items-center gap-1.5 disabled:opacity-60 cursor-pointer"
                 >
                   <Lightbulb size={14} />
                   <span>
@@ -835,24 +835,24 @@ export function Screen17CustomPracticeSessionWonderland() {
                 </button>
               )}
               {hintMap[currentQuestion.id]?.error && (
-                <div className="rounded-[14px] bg-[#FAF7FF] border border-[#E6D9FC] px-3 py-2 text-[12.5px] font-semibold text-[#5A467A]">
+                <div className="rounded-[14px] bg-[#FAF7FF] border border-[#E6D9FC] px-3 py-2 text-[13.5px] font-semibold text-[#5A467A]">
                   {hintMap[currentQuestion.id]?.error}
                 </div>
               )}
               {hintMap[currentQuestion.id]?.data && (
-                <div className="rounded-[16px] bg-[#F8F4FF] border border-[#D9C6FA] p-3 space-y-1">
-                  <div className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-[#6C19E5]">
-                    <Lightbulb size={13} />
+                <div className="rounded-[16px] bg-[#F8F4FF] border border-[#D9C6FA] p-3.5 space-y-1.5">
+                  <div className="inline-flex items-center gap-1.5 text-[12px] font-extrabold uppercase tracking-wider text-[#6C19E5]">
+                    <Lightbulb size={14} />
                     <span>SABI Hint · {hintMap[currentQuestion.id]!.data!.keyConcept}</span>
                   </div>
                   <AiRichText
                     text={hintMap[currentQuestion.id]!.data!.hint}
-                    className="text-[13px] font-semibold text-[#260559] leading-relaxed"
+                    className="text-[16px] sm:text-[17px] font-semibold text-[#260559] leading-relaxed"
                   />
                   {hintMap[currentQuestion.id]!.data!.formulaOrRule && (
                     <AiRichText
                       text={`**Rule / Formula:** ${hintMap[currentQuestion.id]!.data!.formulaOrRule}`}
-                      className="text-[12.5px] font-bold text-[#5B14C9]"
+                      className="text-[15px] sm:text-[16px] font-bold text-[#5B14C9]"
                     />
                   )}
                 </div>
@@ -867,19 +867,19 @@ export function Screen17CustomPracticeSessionWonderland() {
                 isCorrectNow ? 'bg-[#D8F8E8] text-[#11422C]' : 'bg-[#FEE2E2] text-[#991B1B]'
               }`}
             >
-              <div className="flex items-center justify-between gap-2 mb-1">
-                <span className="text-[15px] font-extrabold">
+              <div className="flex items-center justify-between gap-2 mb-1.5">
+                <span className="text-[16.5px] sm:text-[17.5px] font-extrabold">
                   {isCorrectNow ? 'Correct! You sabi am!' : `Correct answer: Option ${currentQuestion.answer}`}
                 </span>
                 <button
                   type="button"
                   onClick={() => setUsePidgin(prev => !prev)}
-                  className="text-[11.5px] font-extrabold underline cursor-pointer"
+                  className="text-[12.5px] font-extrabold underline cursor-pointer"
                 >
                   {usePidgin ? 'Standard English' : 'Naija Pidgin'}
                 </button>
               </div>
-              <div className="text-[13.5px] font-semibold leading-relaxed">
+              <div className="text-[16px] sm:text-[17px] font-semibold leading-relaxed">
                 <QuestionExplanationText
                   text={usePidgin ? currentQuestion.explanationPidgin : currentQuestion.explanationFull}
                 />

@@ -567,7 +567,7 @@ export function Screen14CbtExamWonderland() {
             </div>
 
             {/* Question Stem */}
-            <div className="text-[17.5px] sm:text-[20px] font-extrabold text-[#260559] leading-[1.45] mb-5 whitespace-pre-line">
+            <div className="text-[20px] sm:text-[22.5px] lg:text-[24px] font-extrabold text-[#260559] leading-[1.45] mb-5 whitespace-pre-line">
               <QuestionStemView
                 question={currentQuestion.question}
                 section={currentQuestion.section}
@@ -587,7 +587,7 @@ export function Screen14CbtExamWonderland() {
                     key={letter}
                     type="button"
                     onClick={() => handleSelectOption(letter)}
-                    className={`w-full rounded-[18px] px-3.5 sm:px-4 py-3.5 min-h-[56px] flex items-center gap-3 text-left transition-all cursor-pointer ${
+                    className={`w-full rounded-[18px] px-3.5 sm:px-4 py-3.5 min-h-[58px] flex items-center gap-3 text-left transition-all cursor-pointer ${
                       isSelected
                         ? 'bg-[#6C19E5] text-white'
                         : 'bg-[#F9F6FF] hover:bg-[#F0E7FF] text-[#260559] border border-[#E6D9FA]'
@@ -595,7 +595,7 @@ export function Screen14CbtExamWonderland() {
                     style={isSelected ? { boxShadow: '0 4px 0 #46099E' } : undefined}
                   >
                     <span
-                      className={`w-8 h-8 rounded-[10px] flex items-center justify-center font-extrabold text-[14px] shrink-0 ${
+                      className={`w-8.5 h-8.5 rounded-[11px] flex items-center justify-center font-extrabold text-[15px] shrink-0 ${
                         isSelected
                           ? 'bg-[#FFE824] text-[#260559]'
                           : 'bg-white text-[#6C19E5] border border-[#DFCFFA]'
@@ -603,7 +603,7 @@ export function Screen14CbtExamWonderland() {
                     >
                       {letter}
                     </span>
-                    <span className="text-[15px] sm:text-[16px] font-bold leading-snug">
+                    <span className="text-[16.5px] sm:text-[18px] font-bold leading-[1.4]">
                       <QuestionOptionText text={currentQuestion.options[letter]} />
                     </span>
                   </button>

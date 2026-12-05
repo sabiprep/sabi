@@ -801,7 +801,7 @@ export function Screen25SolutionsWonderland() {
                   </div>
 
                   {/* Question Stem & Passage / Diagram */}
-                  <div className="text-[17.5px] sm:text-[20px] font-extrabold text-[#260559] leading-[1.45] mb-5 whitespace-pre-line">
+                  <div className="text-[20px] sm:text-[22.5px] lg:text-[24px] font-extrabold text-[#260559] leading-[1.45] mb-5 whitespace-pre-line">
                     <QuestionStemView
                       question={currentItem.question}
                       section={currentItem.section}
@@ -841,11 +841,11 @@ export function Screen25SolutionsWonderland() {
                         >
                           <div className="flex items-start sm:items-center gap-3 min-w-0">
                             <span
-                              className={`w-8 h-8 rounded-[10px] flex items-center justify-center font-extrabold text-[14px] shrink-0 ${letterBadgeClass}`}
+                              className={`w-8.5 h-8.5 rounded-[11px] flex items-center justify-center font-extrabold text-[15px] shrink-0 ${letterBadgeClass}`}
                             >
                               {letter}
                             </span>
-                            <div className="text-[15px] sm:text-[16px] font-bold leading-snug">
+                            <div className="text-[16.5px] sm:text-[18px] font-bold leading-[1.4]">
                               <QuestionOptionText text={currentItem.options[letter]} />
                             </div>
                           </div>
@@ -883,10 +883,10 @@ export function Screen25SolutionsWonderland() {
                         <BookOpen size={18} />
                       </div>
                       <div>
-                        <h2 className="text-[17px] sm:text-[19px] font-extrabold text-[#260559]">
+                        <h2 className="text-[18.5px] sm:text-[21px] font-extrabold text-[#260559]">
                           Step-by-Step Worked Solution
                         </h2>
-                        <p className="text-[12px] font-semibold text-[#5A467A]">
+                        <p className="text-[13px] font-semibold text-[#5A467A]">
                           {pidginMode
                             ? 'Naija Pidgin Breakdown · Easy to grab fast'
                             : 'Standard JAMB Syllabus Derivation & Distractor Breakdown'}
@@ -897,7 +897,7 @@ export function Screen25SolutionsWonderland() {
                     <button
                       type="button"
                       onClick={() => setPidginMode((prev) => !prev)}
-                      className={`px-3.5 py-1.5 rounded-full text-[12px] font-extrabold cursor-pointer transition-colors ${
+                      className={`px-3.5 py-1.5 rounded-full text-[12.5px] font-extrabold cursor-pointer transition-colors ${
                         pidginMode
                           ? 'bg-[#6C19E5] text-white'
                           : 'bg-[#F3EEFD] text-[#6C19E5] hover:bg-[#E6DAFC]'
@@ -909,15 +909,15 @@ export function Screen25SolutionsWonderland() {
 
                   {/* 1. Core Concept / Governing Rule */}
                   <div className="rounded-[18px] bg-[#F8F4FF] border border-[#E4D6FA] p-3.5 sm:p-4">
-                    <div className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-[#6C19E5] mb-1">
-                      <Lightbulb size={13} />
+                    <div className="inline-flex items-center gap-1.5 text-[12px] font-extrabold uppercase tracking-wider text-[#6C19E5] mb-1.5">
+                      <Lightbulb size={14} />
                       <span>
                         {pidginMode
                           ? '1. Main JAMB Rule & Concept'
                           : '1. Core JAMB Principle'}
                       </span>
                     </div>
-                    <div className="text-[14px] sm:text-[15px] font-bold text-[#260559] leading-relaxed">
+                    <div className="text-[16px] sm:text-[17.5px] font-bold text-[#260559] leading-[1.6]">
                       <QuestionExplanationText
                         text={
                           pidginMode
@@ -933,15 +933,15 @@ export function Screen25SolutionsWonderland() {
                     ? currentItem.stepByStepBreakdown.pidginWhySelectedFailed
                     : currentItem.stepByStepBreakdown.whySelectedFailed) && (
                     <div className="rounded-[18px] bg-[#FEF2F2] border border-[#FECACA] p-3.5 sm:p-4">
-                      <div className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-[#B91C1C] mb-1">
-                        <Target size={13} />
+                      <div className="inline-flex items-center gap-1.5 text-[12px] font-extrabold uppercase tracking-wider text-[#B91C1C] mb-1.5">
+                        <Target size={14} />
                         <span>
                           {currentItem.selectedOption
                             ? `Why Option ${currentItem.selectedOption} Missed (JAMB Trap Analysis)`
                             : 'Unanswered Question Note'}
                         </span>
                       </div>
-                      <div className="text-[13.5px] sm:text-[14.5px] font-bold text-[#7F1D1D] leading-relaxed">
+                      <div className="text-[16px] sm:text-[17px] font-bold text-[#7F1D1D] leading-[1.6]">
                         <QuestionExplanationText
                           text={
                             (pidginMode
@@ -955,7 +955,7 @@ export function Screen25SolutionsWonderland() {
 
                   {/* 3. Numbered Step-by-Step Working */}
                   <div className="space-y-2.5">
-                    <div className="text-[12px] font-extrabold uppercase tracking-wider text-[#5A467A]">
+                    <div className="text-[13px] font-extrabold uppercase tracking-wider text-[#5A467A]">
                       {pidginMode
                         ? '2. Step-by-Step Working (How to Solve Am)'
                         : '2. Step-by-Step Working & Derivation'}
@@ -966,12 +966,12 @@ export function Screen25SolutionsWonderland() {
                     ).map((stepText, idx) => (
                       <div
                         key={idx}
-                        className="rounded-[16px] bg-[#FAF8FF] border border-[#EDE5FA] p-3.5 flex items-start gap-3"
+                        className="rounded-[16px] bg-[#FAF8FF] border border-[#EDE5FA] p-3.5 sm:p-4 flex items-start gap-3"
                       >
-                        <span className="w-6 h-6 rounded-full bg-[#6C19E5] text-white text-[12px] font-extrabold flex items-center justify-center shrink-0 mt-0.5 tabular-nums">
+                        <span className="w-6.5 h-6.5 rounded-full bg-[#6C19E5] text-white text-[13px] font-extrabold flex items-center justify-center shrink-0 mt-0.5 tabular-nums">
                           {idx + 1}
                         </span>
-                        <div className="text-[14px] sm:text-[15px] font-semibold text-[#2E1359] leading-relaxed min-w-0 flex-1">
+                        <div className="text-[16px] sm:text-[17.5px] font-semibold text-[#2E1359] leading-[1.6] min-w-0 flex-1">
                           <QuestionExplanationText text={stepText} />
                         </div>
                       </div>
@@ -980,15 +980,15 @@ export function Screen25SolutionsWonderland() {
 
                   {/* Full Authoritative Explanation Summary */}
                   <div className="rounded-[18px] bg-[#ECFDF5] border border-[#A7F3D0] p-3.5 sm:p-4">
-                    <div className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-[#047857] mb-1">
-                      <CheckCircle2 size={13} />
+                    <div className="inline-flex items-center gap-1.5 text-[12px] font-extrabold uppercase tracking-wider text-[#047857] mb-1.5">
+                      <CheckCircle2 size={14} />
                       <span>
                         {pidginMode
                           ? `Complete Worked Explanation (Answer: ${currentItem.correctOption})`
                           : `Complete Worked Solution (Verified Key: Option ${currentItem.correctOption})`}
                       </span>
                     </div>
-                    <div className="text-[14px] sm:text-[15px] font-semibold text-[#064E3B] leading-relaxed">
+                    <div className="text-[16px] sm:text-[17.5px] font-semibold text-[#064E3B] leading-[1.6]">
                       <QuestionExplanationText
                         text={
                           pidginMode
@@ -1001,11 +1001,11 @@ export function Screen25SolutionsWonderland() {
 
                   {/* 4. Fast JAMB Exam Takeaway */}
                   <div className="rounded-[18px] bg-[#FFFBEB] border border-[#FDE68A] p-3.5 sm:p-4">
-                    <div className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-[#B45309] mb-1">
-                      <Sparkles size={13} />
+                    <div className="inline-flex items-center gap-1.5 text-[12px] font-extrabold uppercase tracking-wider text-[#B45309] mb-1.5">
+                      <Sparkles size={14} />
                       <span>JAMB Exam Speed Takeaway</span>
                     </div>
-                    <div className="text-[13.5px] sm:text-[14px] font-bold text-[#78350F] leading-relaxed">
+                    <div className="text-[16px] sm:text-[17px] font-bold text-[#78350F] leading-[1.6]">
                       <QuestionExplanationText
                         text={
                           pidginMode
@@ -1018,32 +1018,32 @@ export function Screen25SolutionsWonderland() {
 
                   {/* Optional Live SABI AI Deep Diagnosis Box */}
                   {activeDiagnosisEntry?.error && (
-                    <div className="rounded-[14px] bg-[#FAF7FF] border border-[#E6D9FC] px-3.5 py-2.5 text-[13px] font-bold text-[#5A467A]">
+                    <div className="rounded-[14px] bg-[#FAF7FF] border border-[#E6D9FC] px-3.5 py-2.5 text-[14px] font-bold text-[#5A467A]">
                       {activeDiagnosisEntry.error}
                     </div>
                   )}
 
                   {activeDiagnosisEntry?.data && (
                     <div className="rounded-[18px] bg-[#F5F0FF] border-[1.5px] border-[#6C19E5]/30 p-4 space-y-2.5">
-                      <div className="inline-flex items-center gap-1.5 text-[11.5px] font-extrabold uppercase tracking-wider text-[#6C19E5]">
+                      <div className="inline-flex items-center gap-1.5 text-[12.5px] font-extrabold uppercase tracking-wider text-[#6C19E5]">
                         <Sparkles size={14} />
                         <span>Live SABI AI Tutor Deep Breakdown</span>
                       </div>
                       <AiRichText
                         text={activeDiagnosisEntry.data.diagnosis}
-                        className="text-[14px] font-extrabold text-[#260559]"
+                        className="text-[16.5px] sm:text-[18px] font-extrabold text-[#260559]"
                       />
                       {activeDiagnosisEntry.data.whySelectedFailed && (
-                        <div className="rounded-[12px] bg-[#FEF2F2] px-3 py-2 text-[13px] font-semibold text-[#991B1B]">
+                        <div className="rounded-[12px] bg-[#FEF2F2] px-3.5 py-2.5 text-[16px] sm:text-[17px] font-semibold text-[#991B1B]">
                           <AiRichText
                             text={`**Distractor Analysis:** ${activeDiagnosisEntry.data.whySelectedFailed}`}
-                            className="text-[13px] font-semibold text-[#991B1B]"
+                            className="text-[16px] sm:text-[17px] font-semibold text-[#991B1B]"
                           />
                         </div>
                       )}
                       <AiRichText
                         text={activeDiagnosisEntry.data.stepByStep}
-                        className="space-y-1 text-[13.5px] font-semibold text-[#2E1359]"
+                        className="space-y-1.5 text-[16.5px] sm:text-[18px] font-semibold text-[#2E1359]"
                       />
                     </div>
                   )}

@@ -210,7 +210,7 @@ export function Screen18DiagnosticWonderland() {
               <span className="text-[12.5px] font-bold text-[#5A467A]">{q.topicLabel}</span>
             </div>
 
-            <div className="text-[18.5px] sm:text-[21px] font-extrabold text-[#260559] leading-[1.4] mb-5">
+            <div className="text-[20px] sm:text-[22.5px] lg:text-[24px] font-extrabold text-[#260559] leading-[1.45] mb-5">
               <QuestionStemView
                 question={q.question}
                 section={q.section}
@@ -229,20 +229,20 @@ export function Screen18DiagnosticWonderland() {
                     key={letter}
                     type="button"
                     onClick={() => handleSelect(letter)}
-                    className={`w-full rounded-[18px] px-4 py-3.5 min-h-[56px] flex items-center gap-3 text-left transition-all cursor-pointer ${
+                    className={`w-full rounded-[18px] px-4 py-3.5 min-h-[58px] flex items-center gap-3 text-left transition-all cursor-pointer ${
                       picked
                         ? 'bg-[#6C19E5] text-white'
                         : 'bg-[#F8F5FF] hover:bg-[#EFE6FF] text-[#260559] border border-[#E7DCFA]'
                     }`}
                   >
                     <span
-                      className={`w-8 h-8 rounded-[10px] flex items-center justify-center font-extrabold text-[14px] shrink-0 ${
+                      className={`w-8.5 h-8.5 rounded-[11px] flex items-center justify-center font-extrabold text-[15px] shrink-0 ${
                         picked ? 'bg-[#FFE824] text-[#260559]' : 'bg-white text-[#6C19E5]'
                       }`}
                     >
                       {letter}
                     </span>
-                    <span className="text-[15.5px] font-bold leading-snug">
+                    <span className="text-[16.5px] sm:text-[18px] font-bold leading-[1.4]">
                       <QuestionOptionText text={q.options[letter]} />
                     </span>
                   </button>
