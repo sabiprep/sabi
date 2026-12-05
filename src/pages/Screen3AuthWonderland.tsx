@@ -1094,7 +1094,7 @@ export function Screen3AuthWonderland({ mode: initialMode = 'sign-up' }: { mode?
                 <div
                   className={`mb-4 p-3 rounded-2xl text-xs font-bold border ${
                     authFeedback.type === 'error'
-                      ? 'bg-rose-600/15 border-rose-600/35 text-rose-950'
+                      ? 'bg-[#DC2626]/15 border-[#DC2626]/35 text-[#7F1D1D]'
                       : authFeedback.type === 'success'
                       ? 'bg-emerald-600/15 border-emerald-600/35 text-emerald-950'
                       : 'bg-purple-600/15 border-purple-600/35 text-[#2B055C]'
@@ -1430,7 +1430,7 @@ export function Screen3AuthWonderland({ mode: initialMode = 'sign-up' }: { mode?
                       className={`p-3 rounded-2xl text-xs font-bold border ${
                         recoveryFeedback.type === 'success'
                           ? 'bg-emerald-600/15 border-emerald-600/35 text-emerald-950'
-                          : 'bg-rose-600/15 border-rose-600/35 text-rose-950'
+                          : 'bg-[#DC2626]/15 border-[#DC2626]/35 text-[#7F1D1D]'
                       }`}
                     >
                       {recoveryFeedback.message}
@@ -1476,7 +1476,7 @@ export function Screen3AuthWonderland({ mode: initialMode = 'sign-up' }: { mode?
                       className={`p-3 rounded-2xl text-xs font-bold border ${
                         recoveryFeedback.type === 'success'
                           ? 'bg-emerald-600/15 border-emerald-600/35 text-emerald-950'
-                          : 'bg-rose-600/15 border-rose-600/35 text-rose-950'
+                          : 'bg-[#DC2626]/15 border-[#DC2626]/35 text-[#7F1D1D]'
                       }`}
                     >
                       {recoveryFeedback.message}

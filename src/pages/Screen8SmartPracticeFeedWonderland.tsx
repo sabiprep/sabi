@@ -1401,7 +1401,7 @@ export function Screen8SmartPracticeFeedWonderland() {
                   ? 'bg-[#6C19E5]/45 text-[#E9D5FF] border-[#A855F7]/40'
                   : badge.tier === 'twin1'
                   ? 'bg-[#059669]/25 text-[#A7F3D0] border-[#10B981]/35'
-                  : 'bg-[#2563EB]/25 text-[#BFDBFE] border-[#60A5FA]/35';
+                  : 'bg-[#FFE824]/18 text-[#FFE824] border-[#FFE824]/35';
               return (
                 <span
                   className={`px-2.5 py-0.5 rounded-full border text-[11px] font-extrabold tracking-tight whitespace-nowrap ${toneClass}`}
@@ -1764,11 +1764,11 @@ export function Screen8SmartPracticeFeedWonderland() {
                   className="text-[13.5px] font-extrabold text-[#260559] leading-snug"
                 />
                 {activeDiagnosis.whySelectedFailed && (
-                  <div className="rounded-[12px] bg-[#FFF1F2] border border-[#FECDD3] px-3 py-2 text-[13px] font-semibold text-[#9F1239]">
+                  <div className="rounded-[12px] bg-[#FEF2F2] border border-[#FECACA] px-3 py-2 text-[13px] font-semibold text-[#991B1B]">
                     <AiRichText
                       text={`**Why Option ${selectedOption} missed:** ${activeDiagnosis.whySelectedFailed}`}
-                      className="text-[13px] font-semibold text-[#9F1239] leading-relaxed"
-                      bulletClassName="bg-[#BE123C]"
+                      className="text-[13px] font-semibold text-[#991B1B] leading-relaxed"
+                      bulletClassName="bg-[#DC2626]"
                     />
                   </div>
                 )}

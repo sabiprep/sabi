@@ -254,17 +254,14 @@ export function Screen6bPracticeScopeSetupWonderland() {
 
         {/* 2. HERO TITLE */}
         <section className="mb-4 sm:mb-5">
-          <div className="text-[12px] font-extrabold uppercase tracking-[0.06em] text-[#4E1B9E] mb-1">
-            PRACTICE HUB · SESSION SETUP
-          </div>
           <h1
             className="text-[28px] sm:text-[34px] font-bold text-[#260559] leading-[1.12] tracking-[-0.01em]"
             style={{ fontFamily: "'Fredoka', 'Plus Jakarta Sans', sans-serif" }}
           >
-            Choose your subjects for Smart Practice
+            Choose your subjects
           </h1>
-          <p className="mt-1.5 text-[14.5px] sm:text-[16px] font-semibold text-[#2E1359] leading-snug">
-            Select 1, 2, 3, or all 4 subjects below — every subject you select will be highlighted and included in your session.
+          <p className="mt-1 text-[14.5px] sm:text-[15.5px] font-semibold text-[#2E1359] leading-snug">
+            Pick 1–4 subjects to include in Smart Practice.
           </p>
         </section>
 
@@ -294,7 +291,7 @@ export function Screen6bPracticeScopeSetupWonderland() {
                 Combine 2, 3, or 4 subjects
               </div>
               <p className="mt-1 text-[13.5px] font-semibold text-[#4F3B73] leading-snug">
-                Rotates across the exact subjects you highlight below ({selectedSubjectLabels.join(', ')}) in one seamless run.
+                Mix {selectedSubjectLabels.join(', ')} in one run.
               </p>
             </div>
 
@@ -330,7 +327,7 @@ export function Screen6bPracticeScopeSetupWonderland() {
                 1 subject at a time
               </div>
               <p className="mt-1 text-[13.5px] font-semibold text-[#4F3B73] leading-snug">
-                100% pure focus on a single highlighted subject — zero subject switching until you finish.
+                Focus on a single subject from start to finish.
               </p>
             </div>
 

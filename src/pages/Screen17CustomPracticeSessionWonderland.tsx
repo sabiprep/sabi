@@ -473,7 +473,7 @@ export function Screen17CustomPracticeSessionWonderland() {
                             subjectLabel: q.subjectLabel,
                           })
                         }
-                        className="w-8 h-8 rounded-[10px] bg-[#FFF1F2] text-[#BE123C] flex items-center justify-center cursor-pointer"
+                        className="w-8 h-8 rounded-[10px] bg-[#FEF2F2] text-[#B91C1C] flex items-center justify-center cursor-pointer"
                       >
                         <Flag size={14} />
                       </button>
@@ -782,7 +782,7 @@ export function Screen17CustomPracticeSessionWonderland() {
           {showInstantFeedback && (
             <div
               className={`mt-4 rounded-[18px] p-4 ${
-                isCorrectNow ? 'bg-[#D8F8E8] text-[#11422C]' : 'bg-[#FFE2E5] text-[#5C1219]'
+                isCorrectNow ? 'bg-[#D8F8E8] text-[#11422C]' : 'bg-[#FEE2E2] text-[#991B1B]'
               }`}
             >
               <div className="flex items-center justify-between gap-2 mb-1">

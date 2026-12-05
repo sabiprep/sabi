@@ -191,7 +191,7 @@ export function Screen12SubscriptionsWonderland() {
                 Subscriptions & Credits
               </h1>
               <p className="text-[13px] sm:text-[14.5px] font-semibold text-[#3C2263]">
-                Unlock full CBT mocks, SABI AI Study Studio, and extra AI Coach credits.
+                Plans, CBT access, and AI credit packs.
               </p>
             </div>
           </div>
@@ -343,9 +343,9 @@ export function Screen12SubscriptionsWonderland() {
         </section>
 
         {/* 4. AI CREDITS TOP-UPS + SCHOOL LICENCES */}
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-4 lg:gap-6 items-stretch">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6 items-stretch">
           <section
-            className="md:col-span-7 bg-white rounded-[24px] p-5 sm:p-6"
+            className="lg:col-span-7 bg-white rounded-[24px] p-5 sm:p-6"
             style={{ boxShadow: '0 4px 0 #E2C700' }}
           >
             <div className="flex items-center gap-2.5 mb-3.5">
@@ -354,10 +354,10 @@ export function Screen12SubscriptionsWonderland() {
               </div>
               <div>
                 <h2 className="text-[17.5px] font-extrabold text-[#260559] leading-tight">
-                  SABI AI Credit Top-Ups
+                  AI Credit Packs
                 </h2>
                 <p className="text-[12.5px] font-semibold text-[#5A467A]">
-                  Extra credits for deep SABI AI tutoring, custom study plans & explanations.
+                  Optional top-ups for extra study sessions.
                 </p>
               </div>
             </div>
@@ -396,7 +396,7 @@ export function Screen12SubscriptionsWonderland() {
 
           {/* SCHOOL / TUTORIAL CENTRE LICENCE */}
           <section
-            className="md:col-span-5 bg-white rounded-[24px] p-5 sm:p-6 flex flex-col justify-between"
+            className="lg:col-span-5 bg-white rounded-[24px] p-5 sm:p-6 flex flex-col justify-between"
             style={{ boxShadow: '0 4px 0 #E2C700' }}
           >
             <div>
@@ -409,8 +409,7 @@ export function Screen12SubscriptionsWonderland() {
                 </h2>
               </div>
               <p className="text-[13.5px] font-semibold text-[#4F3B73] leading-relaxed">
-                Preparing SS3 or JAMB classes together? Bulk school licences unlock cohort mastery
-                analytics and CBT mock packs for every candidate.
+                Bulk licences for SS3 & JAMB tutorial classes with cohort analytics and mock packs.
               </p>
             </div>
 

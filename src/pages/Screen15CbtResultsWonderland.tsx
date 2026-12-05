@@ -663,10 +663,10 @@ export function Screen15CbtResultsWonderland() {
                               className="text-[13px] font-extrabold text-[#260559]"
                             />
                             {itemDiagnosisMap[item.question.id]!.data!.whySelectedFailed && (
-                              <div className="rounded-[10px] bg-[#FFF1F2] px-2.5 py-1.5 text-[12.5px] font-semibold text-[#9F1239]">
+                              <div className="rounded-[10px] bg-[#FEF2F2] px-2.5 py-1.5 text-[12.5px] font-semibold text-[#991B1B]">
                                 <AiRichText
                                   text={`**Why ${item.selectedOption} missed:** ${itemDiagnosisMap[item.question.id]!.data!.whySelectedFailed}`}
-                                  className="text-[12.5px] font-semibold text-[#9F1239]"
+                                  className="text-[12.5px] font-semibold text-[#991B1B]"
                                 />
                               </div>
                             )}
@@ -746,7 +746,7 @@ export function Screen15CbtResultsWonderland() {
                                 subjectLabel: item.question.subjectLabel,
                               })
                             }
-                            className="px-3 py-1.5 rounded-[11px] bg-[#FFF1F2] text-[#BE123C] text-[12px] font-extrabold inline-flex items-center gap-1.5 cursor-pointer"
+                            className="px-3 py-1.5 rounded-[11px] bg-[#FEF2F2] text-[#B91C1C] text-[12px] font-extrabold inline-flex items-center gap-1.5 cursor-pointer"
                           >
                             <Flag size={13} />
                             <span>Report Issue</span>

@@ -176,7 +176,7 @@ export function QuestionChartView({
   if (points.length === 0) return null;
 
   const maxVal = Math.max(...points.map(p => Number(p.value) || 0), 1);
-  const defaultPalette = ['#6C19E5', '#FF7A00', '#059669', '#2563EB', '#DC2626', '#D97706'];
+  const defaultPalette = ['#6C19E5', '#FF7A00', '#059669', '#260559', '#DC2626', '#D97706'];
 
   return (
     <div

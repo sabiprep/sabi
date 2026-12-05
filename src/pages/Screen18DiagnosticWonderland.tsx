@@ -269,7 +269,7 @@ export function Screen18DiagnosticWonderland() {
                 JAMB Diagnostic
               </h1>
               <p className="text-[0.8125rem] font-semibold text-[#3C2263]">
-                Quick 12-question baseline across all 4 subjects — no 180-question stress.
+                12-question baseline across your 4 subjects.
               </p>
             </div>
           </div>
@@ -372,11 +372,10 @@ export function Screen18DiagnosticWonderland() {
               className="text-[24px] sm:text-[28px] font-bold text-[#260559] leading-tight"
               style={{ fontFamily: "'Fredoka', 'Plus Jakarta Sans', sans-serif" }}
             >
-              Find your exact starting point in ~6 minutes
+              Find your baseline in 6 minutes
             </h2>
             <p className="mt-2 text-[14.5px] font-semibold text-[#4F3B73] leading-relaxed">
-              Answer 3 quick questions from each of your 4 JAMB subjects ({data.subjects.map(s => s.displayLabel).join(', ')}).
-              SABI uses your baseline to pinpoint weak topics immediately.
+              3 questions per subject across {data.subjects.map(s => s.displayLabel).join(', ')} to pinpoint weak topics fast.
             </p>
 
             <div className="mt-5 flex flex-wrap gap-3">

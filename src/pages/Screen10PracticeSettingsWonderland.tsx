@@ -242,7 +242,7 @@ export function Screen10PracticeSettingsWonderland() {
                 SABI AI Practice Studio
               </h1>
               <p className="text-[0.8125rem] sm:text-[0.90625rem] font-semibold text-[#3C2263] leading-snug">
-                Tell SABI where to concentrate — hit Finish and AI structures your whole app.
+                Set your focus topics and study pace for SABI AI.
               </p>
             </div>
           </div>
@@ -336,7 +336,7 @@ export function Screen10PracticeSettingsWonderland() {
                     1. Primary Subject & Topics
                   </h2>
                   <p className="text-[12.5px] font-semibold text-[#5A467A]">
-                    Pick the subject and exact topics SABI should concentrate on first.
+                    Pick what SABI should prioritize first.
                   </p>
                 </div>
               </div>
@@ -427,10 +427,10 @@ export function Screen10PracticeSettingsWonderland() {
                 </div>
                 <div>
                   <h2 className="text-[17px] sm:text-[18.5px] font-extrabold text-[#260559] leading-tight">
-                    2. Concentration Level by Subject
+                    2. Subject Priority
                   </h2>
                   <p className="text-[12.5px] font-semibold text-[#5A467A]">
-                    Control how heavily SABI weights each of your 4 JAMB subjects.
+                    Weight each JAMB subject.
                   </p>
                 </div>
               </div>
@@ -504,7 +504,7 @@ export function Screen10PracticeSettingsWonderland() {
                     3. Mode & Coaching Style
                   </h2>
                   <p className="text-[12.5px] font-semibold text-[#5A467A]">
-                    Choose how SABI should guide and explain answers to you.
+                    Choose your practice pace and explanation style.
                   </p>
                 </div>
               </div>
@@ -654,11 +654,10 @@ export function Screen10PracticeSettingsWonderland() {
                 htmlFor="sabi-ai-instructions"
                 className="block text-[16.5px] font-extrabold text-[#260559] mb-1"
               >
-                4. Tell SABI AI how to help you
+                4. Notes for SABI AI
               </label>
               <p className="text-[12.5px] font-semibold text-[#5A467A] mb-3">
-                Share any specific trouble area, exam target, or teaching style you want SABI AI to
-                apply across your practice feeds.
+                Add any weak topic, exam goal, or coaching preference.
               </p>
 
               <textarea
@@ -691,7 +690,7 @@ export function Screen10PracticeSettingsWonderland() {
               </button>
 
               <p className="mt-2.5 text-center text-[12px] font-semibold text-[#5A467A]">
-                Automatically updates your Home focus, Daily Goal, and Practice Hub feeds.
+                Syncs across Home, Daily Goal, and Smart Practice.
               </p>
             </section>
           </div>

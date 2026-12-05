@@ -109,7 +109,7 @@ export function ReportQuestionModal({
       >
         <div className="flex items-start justify-between gap-3 mb-4">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-10 h-10 rounded-[14px] bg-[#FFF1F2] text-[#E11D48] flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-[14px] bg-[#FEE2E2] text-[#DC2626] flex items-center justify-center shrink-0">
               <Flag size={18} strokeWidth={2.5} />
             </div>
             <div className="min-w-0">
@@ -199,8 +199,8 @@ export function ReportQuestionModal({
               <button
                 type="submit"
                 disabled={submitting}
-                className="px-5 py-2.5 rounded-[14px] bg-[#E11D48] hover:brightness-105 text-white text-[13.5px] font-extrabold inline-flex items-center gap-2 cursor-pointer disabled:opacity-60"
-                style={{ boxShadow: '0 3.5px 0 #9F1239' }}
+                className="px-5 py-2.5 rounded-[14px] bg-[#DC2626] hover:brightness-105 text-white text-[13.5px] font-extrabold inline-flex items-center gap-2 cursor-pointer disabled:opacity-60"
+                style={{ boxShadow: '0 3.5px 0 #991B1B' }}
               >
                 {submitting ? (
                   <>

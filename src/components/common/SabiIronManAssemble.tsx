@@ -41,9 +41,9 @@ export function SabiIronManAssemble({ onComplete, autoCompleteDelay = 4200 }: Sa
 
   return (
     <div className="relative w-full max-w-xl flex flex-col items-center justify-center select-none py-6">
-      {/* Dynamic Thruster & Arc Glow in background */}
+      {/* Dynamic Brand Glow in background */}
       <div 
-        className={`absolute w-80 h-80 rounded-full bg-blue-600/25 blur-3xl transition-all duration-1000 pointer-events-none ${
+        className={`absolute w-80 h-80 rounded-full bg-[#6C19E5]/30 blur-3xl transition-all duration-1000 pointer-events-none ${
           stage === 'locked' || stage === 'reactor_pulse' ? 'scale-125 opacity-90' : 'scale-50 opacity-20'
         }`} 
       />
@@ -51,12 +51,12 @@ export function SabiIronManAssemble({ onComplete, autoCompleteDelay = 4200 }: Sa
       {/* Reactor Gold Shockwave ring when the sun dot impacts */}
       {shockwave && (
         <div 
-          className="absolute w-28 h-28 rounded-full border-2 border-amber-400 animate-ping pointer-events-none" 
+          className="absolute w-28 h-28 rounded-full border-2 border-[#FFE824] animate-ping pointer-events-none" 
           style={{ right: '15%', top: '25%' }}
         />
       )}
 
-      {/* The Iron Man Assembling Sabi SVG — Perfectly Centered viewBox */}
+      {/* Assembling SABI Brand Mark */}
       <div className="w-full flex items-center justify-center perspective-[1200px]">
         <svg 
           viewBox="205 15 650 345" 
@@ -64,62 +64,61 @@ export function SabiIronManAssemble({ onComplete, autoCompleteDelay = 4200 }: Sa
           xmlns="http://www.w3.org/2000/svg"
         >
           <defs>
-            {/* Ribbon Top Outer Curve Gradient (High Saturation Cyan to Electric Blue) */}
+            {/* Ribbon Top Outer Curve Gradient (SABI Primary Purple to Bright Lavender) */}
             <linearGradient id="ironRibbonTop" x1="0%" y1="100%" x2="100%" y2="0%">
-              <stop offset="0%" stopColor="#0055FF"/>
-              <stop offset="45%" stopColor="#0099FF"/>
-              <stop offset="100%" stopColor="#00E5FF"/>
+              <stop offset="0%" stopColor="#6C19E5"/>
+              <stop offset="50%" stopColor="#8F38F8"/>
+              <stop offset="100%" stopColor="#FFE824"/>
             </linearGradient>
 
-            {/* Origami 3D Shadow Fold (Deep High-Tech Indigo Navy) */}
+            {/* Origami 3D Shadow Fold (Deep SABI Ink Purple) */}
             <linearGradient id="ironRibbonShadow" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#021E68"/>
-              <stop offset="50%" stopColor="#05339E"/>
-              <stop offset="100%" stopColor="#0A1E52"/>
+              <stop offset="0%" stopColor="#260559"/>
+              <stop offset="50%" stopColor="#3B0D91"/>
+              <stop offset="100%" stopColor="#1B0340"/>
             </linearGradient>
 
-            {/* Mid Swoop Gradient (Vivid Royal Blue) */}
+            {/* Mid Swoop Gradient (Rich Royal Purple) */}
             <linearGradient id="ironRibbonMid" x1="0%" y1="0%" x2="100%" y2="80%">
-              <stop offset="0%" stopColor="#0077FF"/>
-              <stop offset="60%" stopColor="#0044DD"/>
-              <stop offset="100%" stopColor="#0028A8"/>
+              <stop offset="0%" stopColor="#8F38F8"/>
+              <stop offset="60%" stopColor="#6C19E5"/>
+              <stop offset="100%" stopColor="#3B0D91"/>
             </linearGradient>
 
             {/* Book Pages Base Gradient */}
             <linearGradient id="ironBookBottom" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#0066FF"/>
-              <stop offset="100%" stopColor="#002DB3"/>
+              <stop offset="0%" stopColor="#711AE3"/>
+              <stop offset="100%" stopColor="#3B0D91"/>
             </linearGradient>
 
-            {/* High-Contrast Titanium Armor Gradient for 'abi' (Crisp, High-Tech, Brilliant) */}
+            {/* Crisp White/Warm Ivory Gradient for 'abi' */}
             <linearGradient id="ironSilverArmour" x1="0%" y1="0%" x2="0%" y2="100%">
               <stop offset="0%" stopColor="#FFFFFF"/>
-              <stop offset="35%" stopColor="#F1F5F9"/>
-              <stop offset="75%" stopColor="#E2E8F0"/>
-              <stop offset="100%" stopColor="#CBD5E1"/>
+              <stop offset="50%" stopColor="#FAF7FF"/>
+              <stop offset="100%" stopColor="#EFE6FF"/>
             </linearGradient>
 
-            {/* Golden Arc Reactor Sun Dot Gradient */}
+            {/* Golden Sun Dot Gradient */}
             <linearGradient id="ironSunDot" x1="20%" y1="0%" x2="80%" y2="100%">
               <stop offset="0%" stopColor="#FFFBEB"/>
-              <stop offset="30%" stopColor="#FFD000"/>
-              <stop offset="80%" stopColor="#FF9900"/>
+              <stop offset="35%" stopColor="#FFE824"/>
+              <stop offset="85%" stopColor="#FF9900"/>
               <stop offset="100%" stopColor="#EA580C"/>
             </linearGradient>
 
-            {/* Thruster Glow Filter */}
+            {/* Purple/Gold Glow Filter */}
             <filter id="ironThrusterGlow" x="-30%" y="-30%" width="160%" height="160%">
-              <feDropShadow dx="0" dy="0" stdDeviation="12" floodColor="#00C8FF" floodOpacity="0.8"/>
+              <feDropShadow dx="0" dy="0" stdDeviation="12" floodColor="#8F38F8" floodOpacity="0.8"/>
             </filter>
 
             {/* Reactor Solar Flare Filter */}
             <filter id="ironReactorFlare" x="-60%" y="-60%" width="220%" height="220%">
-              <feDropShadow dx="0" dy="0" stdDeviation="16" floodColor="#FFB800" floodOpacity="0.95"/>
+              <feDropShadow dx="0" dy="0" stdDeviation="16" floodColor="#FFE824" floodOpacity="0.9"/>
             </filter>
 
-            {/* Metallic Drop Shadow for the entire mark */}
+            {/* Drop Shadow for the entire mark */}
             <filter id="ironMarkShadow" x="-10%" y="-10%" width="120%" height="120%">
-              <feDropShadow dx="0" dy="8" stdDeviation="10" floodColor="#001F5C" floodOpacity="0.5"/>
+              <feDropShadow dx="0" dy="8" stdDeviation="10" floodColor="#13022E" floodOpacity="0.55"/>
             </filter>
           </defs>
 
@@ -247,9 +246,9 @@ export function SabiIronManAssemble({ onComplete, autoCompleteDelay = 4200 }: Sa
               <path
                 d="M472 165 C430 165, 396 195, 396 242 C396 290, 430 325, 475 325 C496 325, 514 314, 526 298 L526 320 L566 320 L566 172 L526 172 L526 193 C514 176, 495 165, 472 165 Z M484 204 C508 204, 526 222, 526 245 C526 268, 508 286, 484 286 C460 286, 442 268, 442 245 C442 222, 460 204, 442 204 C454 204, 472 204, 484 204 Z"
                 fill="url(#ironSilverArmour)"
-                stroke="#00C4FF"
+                stroke="#FFE824"
                 strokeWidth="1.5"
-                strokeOpacity="0.4"
+                strokeOpacity="0.45"
                 fillRule="evenodd"
               />
             </g>
@@ -270,9 +269,9 @@ export function SabiIronManAssemble({ onComplete, autoCompleteDelay = 4200 }: Sa
               <path
                 d="M592 108 L592 320 L632 320 L632 298 C644 314, 664 325, 686 325 C732 325, 768 290, 768 244 C768 198, 732 165, 686 165 C664 165, 644 176, 632 192 L632 108 Z M678 204 C704 204, 724 222, 724 245 C724 268, 704 286, 678 286 C652 286, 632 268, 632 245 C632 222, 652 204, 678 204 Z"
                 fill="url(#ironSilverArmour)"
-                stroke="#00C4FF"
+                stroke="#FFE824"
                 strokeWidth="1.5"
-                strokeOpacity="0.4"
+                strokeOpacity="0.45"
                 fillRule="evenodd"
               />
             </g>
@@ -297,9 +296,9 @@ export function SabiIronManAssemble({ onComplete, autoCompleteDelay = 4200 }: Sa
                 height="148" 
                 rx="8" 
                 fill="url(#ironSilverArmour)"
-                stroke="#00C4FF"
+                stroke="#FFE824"
                 strokeWidth="1.5"
-                strokeOpacity="0.4"
+                strokeOpacity="0.45"
               />
             </g>
 
@@ -328,16 +327,13 @@ export function SabiIronManAssemble({ onComplete, autoCompleteDelay = 4200 }: Sa
         </svg>
       </div>
 
-      {/* High-Tech Assembly Status Tagline (Centered & Clean) */}
-      <div 
-        className={`mt-6 flex items-center justify-center gap-2 text-xs font-mono tracking-widest uppercase transition-opacity duration-500 ${
-          stage === 'locked' || stage === 'reactor_pulse' ? 'opacity-90' : 'opacity-40'
+      {/* Clean SABI Brand Tagline */}
+      <div
+        className={`mt-6 flex items-center justify-center text-[13px] font-bold tracking-wide transition-opacity duration-500 ${
+          stage === 'locked' || stage === 'reactor_pulse' ? 'opacity-95' : 'opacity-50'
         }`}
       >
-        <span className="w-2 h-2 rounded-full bg-amber-400 animate-ping inline-block" />
-        <span className="text-slate-300 font-bold tracking-widest">
-          {stage === 'locked' || stage === 'reactor_pulse' ? 'SABI ONLINE' : 'ASSEMBLING SABI'}
-        </span>
+        <span className="text-[#FFE824]">JAMB UTME Prep</span>
       </div>
     </div>
   );

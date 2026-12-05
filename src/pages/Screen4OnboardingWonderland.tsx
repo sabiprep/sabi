@@ -1106,7 +1106,7 @@ export function Screen4OnboardingWonderland() {
 
             {/* Optional Error Alert */}
             {submitError && (
-              <div className="mt-4 p-3.5 rounded-2xl bg-rose-600/15 border border-rose-600/35 text-xs font-extrabold text-rose-950">
+              <div className="mt-4 p-3.5 rounded-2xl bg-[#DC2626]/15 border border-[#DC2626]/35 text-xs font-extrabold text-[#7F1D1D]">
                 {submitError}
               </div>
             )}

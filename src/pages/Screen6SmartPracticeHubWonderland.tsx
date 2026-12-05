@@ -227,8 +227,8 @@ export function Screen6SmartPracticeHubWonderland() {
           >
             Practice Hub
           </h1>
-          <p className="mt-1.5 text-[15px] sm:text-[16px] font-semibold text-[#2E1359] leading-[1.4]">
-            Adaptive JAMB sets tailored to your mastery — choose your subjects and launch.
+          <p className="mt-1 text-[14.5px] sm:text-[15.5px] font-semibold text-[#2E1359] leading-[1.4]">
+            Adaptive JAMB sets tailored to your mastery.
           </p>
         </section>
 
@@ -247,9 +247,11 @@ export function Screen6SmartPracticeHubWonderland() {
           </div>
           <div className="flex-1 min-w-0">
             <div className="flex items-center justify-between gap-2">
-              <div className="text-[11.5px] font-extrabold uppercase tracking-[0.06em] text-[#FFE51E]">
-                {aiConfig.blueprint ? 'SABI AI FOCUS RIGHT NOW' : 'FOCUS RIGHT NOW'}
-              </div>
+              <h2 className="text-[17.5px] sm:text-[19px] font-extrabold text-white leading-snug truncate">
+                {selectedSubjects.length === 1
+                  ? `${activeFocusSubject.displayLabel} · ${focusTopicLabel}`
+                  : `${selectedSubjectLabels.join(' · ')}`}
+              </h2>
               <button
                 type="button"
                 onClick={() => navigate('/settings/practice')}
@@ -259,15 +261,10 @@ export function Screen6SmartPracticeHubWonderland() {
                 <span>Tune AI</span>
               </button>
             </div>
-            <h2 className="mt-0.5 text-[17.5px] sm:text-[19px] font-extrabold text-white leading-snug">
+            <p className="mt-0.5 text-[13px] font-medium text-[#D9C7FA] leading-snug">
               {selectedSubjects.length === 1
-                ? `${activeFocusSubject.displayLabel} · ${focusTopicLabel}`
-                : `${selectedSubjectLabels.join(' · ')}`}
-            </h2>
-            <p className="mt-0.5 text-[13.5px] sm:text-[14px] font-medium text-[#D9C7FA] leading-snug">
-              {selectedSubjects.length === 1
-                ? `1 subject selected · 100% focused on ${activeFocusSubject.displayLabel}`
-                : `${selectedSubjects.length} subjects selected · interleaved adaptive session`}
+                ? `${activeFocusSubject.displayLabel} focused`
+                : `${selectedSubjects.length} subjects mixed`}
             </p>
           </div>
         </section>
@@ -344,9 +341,8 @@ export function Screen6SmartPracticeHubWonderland() {
                 <div className="text-[18.5px] sm:text-[20px] font-extrabold text-[#260559] leading-tight">
                   Smart Practice
                 </div>
-                <p className="mt-1.5 text-[13.5px] sm:text-[14.5px] font-medium text-[#4F3B73] leading-[1.45]">
-                  A focused set that adapts as you answer, with full step-by-step explanations.
-                  Ends when you’ve made progress.
+                <p className="mt-1 text-[13.5px] font-medium text-[#4F3B73] leading-[1.4]">
+                  Adaptive questions with step-by-step explanations.
                 </p>
               </div>
 
@@ -378,17 +374,11 @@ export function Screen6SmartPracticeHubWonderland() {
               </div>
 
               <div className="flex-1 min-w-0 pr-1">
-                <div className="flex items-center gap-2">
-                  <span className="text-[18.5px] sm:text-[20px] font-extrabold text-[#260559] leading-tight">
-                    Blitz
-                  </span>
-                  <span className="px-2 py-0.5 rounded-full bg-[#F3EEFD] text-[#6C19E5] text-[10.5px] font-extrabold uppercase">
-                    Redesigning
-                  </span>
+                <div className="text-[18.5px] sm:text-[20px] font-extrabold text-[#260559] leading-tight">
+                  Blitz
                 </div>
-                <p className="mt-1.5 text-[13.5px] sm:text-[14.5px] font-medium text-[#4F3B73] leading-[1.45]">
-                  Being upgraded with a brand-new logic and high-speed experience far distinct from
-                  Smart Practice.
+                <p className="mt-1 text-[13.5px] font-medium text-[#4F3B73] leading-[1.4]">
+                  High-speed timed sprint mode launching soon.
                 </p>
               </div>
             </button>

@@ -37,11 +37,11 @@ export function Screen1AssembleSplash() {
   return (
     <main
       onClick={handleTriggerProceed}
-      className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#060B18] text-white px-4 overflow-hidden select-none cursor-pointer"
-      title="Click or tap anywhere to continue"
+      className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#1B0340] text-white px-4 overflow-hidden select-none cursor-pointer"
+      title="Tap anywhere to continue"
     >
-      <div className="absolute w-[600px] h-[600px] rounded-full bg-blue-600/15 blur-3xl pointer-events-none animate-pulse" />
-      <div className="absolute w-[300px] h-[300px] rounded-full bg-amber-500/10 blur-2xl pointer-events-none" />
+      <div className="absolute w-[600px] h-[600px] rounded-full bg-[#6C19E5]/25 blur-3xl pointer-events-none" />
+      <div className="absolute w-[300px] h-[300px] rounded-full bg-[#FFE824]/15 blur-2xl pointer-events-none" />
 
       <div className="relative z-10 w-full flex flex-col items-center justify-center animate-fade-in">
         <SabiIronManAssemble onComplete={handleTriggerProceed} autoCompleteDelay={4000} />
@@ -53,11 +53,9 @@ export function Screen1AssembleSplash() {
           e.stopPropagation();
           handleTriggerProceed();
         }}
-        className="absolute bottom-6 text-[11px] font-mono tracking-wider text-slate-400 hover:text-white transition-colors uppercase py-1.5 px-4 rounded-full cursor-pointer"
+        className="absolute bottom-6 text-[12px] font-bold tracking-wide text-[#D6C7EE] hover:text-[#FFE824] transition-colors py-1.5 px-4 rounded-full cursor-pointer"
       >
-        {readyToProceed && status === 'loading'
-          ? 'SYNCING YOUR SABI ACCOUNT...'
-          : 'TAP TO CONTINUE →'}
+        {readyToProceed && status === 'loading' ? 'Loading your account...' : 'Tap to continue →'}
       </button>
     </main>
   );

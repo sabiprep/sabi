@@ -348,20 +348,14 @@ export function Screen5HomeWonderland() {
               style={{ boxShadow: '0 4px 0 #E2C700' }}
             >
               <div className="flex items-center justify-between gap-2 mb-3.5 sm:mb-4">
-                <div className="flex items-center gap-2 flex-wrap">
+                <div className="flex items-center gap-2.5 flex-wrap">
                   <h2 className="text-[16.5px] sm:text-[18px] font-extrabold text-[#260559]">
                     Mastery estimate
                   </h2>
-                  <span
-                    className={`px-2.5 py-0.5 rounded-full text-[11px] font-extrabold uppercase tracking-wide ${
-                      data.isEvidenceUnlocked
-                        ? 'bg-[#D8F8E8] text-[#065F46]'
-                        : 'bg-[#FFF3CD] text-[#92400E]'
-                    }`}
-                  >
+                  <span className="text-[12px] font-bold text-[#6E5C91] tabular-nums">
                     {data.isEvidenceUnlocked
-                      ? `5-Day Evidence Unlocked`
-                      : `Evidence Day ${data.activePracticeDays}/${data.requiredPracticeDays}`}
+                      ? '5-day baseline ready'
+                      : `Day ${data.activePracticeDays}/${data.requiredPracticeDays}`}
                   </span>
                 </div>
                 <button
@@ -374,32 +368,19 @@ export function Screen5HomeWonderland() {
               </div>
 
               {!data.isEvidenceUnlocked && (
-                <div className="mb-3.5 rounded-[16px] bg-[#FAF7FF] border border-[#E4D6FA] px-3.5 py-2.5">
-                  <div className="flex items-center justify-between gap-2 mb-1.5">
-                    <span className="text-[11.5px] font-extrabold uppercase tracking-wider text-[#6C19E5]">
-                      5-Day Performance Evidence Gate
-                    </span>
-                    <span className="text-[11.5px] font-extrabold text-[#260559] tabular-nums">
-                      {data.activePracticeDays} of {data.requiredPracticeDays} active days
-                    </span>
-                  </div>
-                  <div className="grid grid-cols-5 gap-1.5 mb-1.5">
-                    {Array.from({ length: data.requiredPracticeDays }, (_, idx) => {
-                      const dayNum = idx + 1;
-                      const isDone = dayNum <= data.activePracticeDays;
-                      return (
-                        <div
-                          key={dayNum}
-                          className={`h-2 rounded-full transition-colors ${
-                            isDone ? 'bg-[#6C19E5]' : 'bg-[#E5DCF5]'
-                          }`}
-                        />
-                      );
-                    })}
-                  </div>
-                  <p className="text-[11.5px] font-semibold text-[#5A467A] leading-snug">
-                    {data.evidencePromptMessage}
-                  </p>
+                <div className="mb-3.5 grid grid-cols-5 gap-1.5" aria-label={`Baseline progress: Day ${data.activePracticeDays} of ${data.requiredPracticeDays}`}>
+                  {Array.from({ length: data.requiredPracticeDays }, (_, idx) => {
+                    const dayNum = idx + 1;
+                    const isDone = dayNum <= data.activePracticeDays;
+                    return (
+                      <div
+                        key={dayNum}
+                        className={`h-2 rounded-full transition-colors ${
+                          isDone ? 'bg-[#6C19E5]' : 'bg-[#EDE6FA]'
+                        }`}
+                      />
+                    );
+                  })}
                 </div>
               )}
 
@@ -431,13 +412,13 @@ export function Screen5HomeWonderland() {
               <div className="mt-3 pt-3 border-t border-[#F0EAF9] flex items-center justify-between gap-2 text-[12px]">
                 <span className="font-bold text-[#5A467A] truncate">
                   {!data.isEvidenceUnlocked
-                    ? `Score estimate unlocks after ${data.evidenceDaysRemaining} more active practice day${
+                    ? `Unlocks score projection after ${data.evidenceDaysRemaining} more active day${
                         data.evidenceDaysRemaining === 1 ? '' : 's'
-                      } (Day ${data.activePracticeDays}/${data.requiredPracticeDays})`
+                      }`
                     : boost.scorePrediction.status === 'ready' &&
                       boost.scorePrediction.predictedScore !== null
                     ? `Projected UTME: ~${boost.scorePrediction.predictedScore}/400 (${boost.scorePrediction.lowerBound}–${boost.scorePrediction.upperBound})`
-                    : `${boost.scorePrediction.readySubjectsCount}/4 subjects ready for 0–400 projection`}
+                    : `${boost.scorePrediction.readySubjectsCount}/4 subjects calibrated`}
                 </span>
                 <button
                   type="button"
@@ -517,26 +498,25 @@ export function Screen5HomeWonderland() {
               className="bg-white rounded-[22px] px-4 py-4 sm:px-6 sm:py-5 border-[2.5px] border-[#6C19E5]"
               style={{ boxShadow: '0 4px 0 #E2C700' }}
             >
-              <div className="flex items-center justify-between gap-2 mb-2.5">
-                <div className="flex flex-wrap items-center gap-1.5 min-w-0">
+              <div className="flex items-center justify-between gap-2 mb-2">
+                <div className="flex items-center gap-1.5 text-[12px] font-extrabold min-w-0 truncate">
                   <span
-                    className={`inline-block px-3 py-1 rounded-full text-[11px] font-extrabold tracking-[0.04em] uppercase whitespace-nowrap ${
+                    className={
                       isDueReviewActive || data.dailyDrillIsFailureDriven
-                        ? 'bg-[#FFF0E0] text-[#C2410C]'
-                        : 'bg-[#EFE6FF] text-[#6C19E5]'
-                    }`}
+                        ? 'text-[#C2410C]'
+                        : 'text-[#6C19E5]'
+                    }
                   >
                     {isDueReviewActive
-                      ? `SPACED REVIEW DUE (${boost.dueReviewCount})`
+                      ? `Spaced Review (${boost.dueReviewCount})`
                       : data.dailyDrillIsFailureDriven
-                      ? "TODAY'S FAILURE DRILL"
-                      : 'SABI PICKED THIS FOR YOU'}
+                      ? 'Daily Drill'
+                      : 'Recommended Next'}
                   </span>
-                  <span className="inline-block px-2.5 py-1 rounded-full bg-[#F3EEFF] text-[#260559] text-[10.5px] font-extrabold uppercase tracking-wide whitespace-nowrap">
-                    {activeTierLabel}
-                  </span>
+                  <span aria-hidden="true" className="text-[#9E8EC0]">·</span>
+                  <span className="text-[#5A467A]">{activeTierLabel}</span>
                 </div>
-                <span className="text-[13px] font-bold text-[#5A467A] whitespace-nowrap tabular-nums">
+                <span className="text-[12.5px] font-bold text-[#5A467A] whitespace-nowrap tabular-nums">
                   ~{data.recommendedMinutes} min
                 </span>
               </div>
@@ -595,9 +575,6 @@ export function Screen5HomeWonderland() {
                 >
                   Practice Hub
                 </h2>
-                <span className="text-[12px] sm:text-[13px] font-bold text-[#E6D5FF] whitespace-nowrap">
-                  SABI picks · you set the pace
-                </span>
               </div>
 
               <div className="relative z-10 grid grid-cols-2 gap-3">
@@ -614,7 +591,7 @@ export function Screen5HomeWonderland() {
                       Smart Practice
                     </div>
                     <div className="text-[12px] sm:text-[12.5px] font-semibold text-[#5A467A] leading-tight mt-0.5 truncate">
-                      All 4 or 1 subject
+                      1–4 subjects
                     </div>
                   </div>
                 </button>
@@ -627,16 +604,13 @@ export function Screen5HomeWonderland() {
                   className="relative rounded-[18px] bg-[#FFEB2B]/85 px-3.5 sm:px-4 py-3.5 sm:py-4 text-left flex items-center gap-2.5 sm:gap-3 transition-transform duration-100 active:translate-y-[1px] cursor-pointer min-h-[74px]"
                   style={{ boxShadow: '0 4px 0 #D6B500' }}
                 >
-                  <span className="absolute -top-2.5 right-2.5 px-2 py-0.5 rounded-full bg-[#2A085E] text-[#FFE824] text-[9.5px] font-extrabold uppercase tracking-wider shadow-xs">
-                    COMING SOON
-                  </span>
                   <Zap size={24} className="text-[#6C19E5] fill-[#6C19E5] shrink-0 opacity-75" />
                   <div className="min-w-0">
                     <div className="text-[16px] sm:text-[17px] font-extrabold text-[#260559] leading-tight truncate">
                       Blitz
                     </div>
                     <div className="text-[11.5px] sm:text-[12px] font-bold text-[#4B3612] leading-tight mt-0.5 truncate">
-                      Feature coming soon
+                      Coming soon
                     </div>
                   </div>
                 </button>
@@ -722,14 +696,11 @@ export function Screen5HomeWonderland() {
                     <CheckCircle2 size={20} strokeWidth={2.5} />
                   </div>
                   <div className="min-w-0">
-                    <div className="text-[11px] font-extrabold uppercase tracking-[0.06em] text-[#047857]">
-                      STREAK PROTECTED TODAY
-                    </div>
                     <div className="text-[14.5px] sm:text-[15.5px] font-extrabold text-[#163C30] leading-tight truncate">
-                      {data.streakDays}-day streak · {data.dailyStudyMinutes}m active
+                      Streak active · {data.streakDays}d
                     </div>
                     <p className="text-[12px] font-semibold text-[#2B5D4C] leading-snug truncate">
-                      +{data.dailyGoalDone} XP logged today.
+                      {data.dailyStudyMinutes}m · +{data.dailyGoalDone} XP today
                     </p>
                   </div>
                 </div>
@@ -754,16 +725,13 @@ export function Screen5HomeWonderland() {
                     <Flame size={21} className="fill-[#FFE824] text-[#FFE824]" />
                   </div>
                   <div className="min-w-0">
-                    <div className="text-[11px] font-extrabold uppercase tracking-[0.06em] text-[#FFF1B8]">
-                      DAILY STREAK REMINDER
-                    </div>
                     <div className="text-[14.5px] sm:text-[16px] font-extrabold text-white leading-tight truncate">
                       {data.streakDays > 0
                         ? `Protect your ${data.streakDays}-day streak`
                         : 'Start your Day 1 streak'}
                     </div>
                     <p className="text-[12px] font-semibold text-[#FFF4E5] leading-snug truncate">
-                      Complete a quick drill to keep climbing.
+                      Complete a quick drill today.
                     </p>
                   </div>
                 </div>
@@ -797,7 +765,7 @@ export function Screen5HomeWonderland() {
                     SABI Assistant
                   </div>
                   <div className="text-[12px] sm:text-[12.5px] font-semibold text-[#5A467A] leading-tight mt-0.5 truncate">
-                    Ask any JAMB question · {data.diamondsBalance} AI credits
+                    Ask any JAMB question
                   </div>
                 </div>
               </div>

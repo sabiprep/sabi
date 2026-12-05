@@ -106,9 +106,6 @@ export function Screen7bLeagueWonderland() {
               <ChevronLeft size={21} strokeWidth={2.8} />
             </button>
             <div className="min-w-0">
-              <div className="text-[11px] font-extrabold uppercase tracking-[0.06em] text-[#5B21B6]">
-                PROGRESS · MY LEAGUE AWARDS
-              </div>
               <h1
                 className="text-[1.45rem] sm:text-[2rem] font-bold text-[#260559] leading-tight truncate"
                 style={{ fontFamily: "'Fredoka', 'Plus Jakarta Sans', sans-serif" }}
@@ -382,7 +379,7 @@ export function Screen7bLeagueWonderland() {
                               row.rank === 1
                                 ? 'text-[#D97706]'
                                 : row.rank === 2
-                                ? 'text-[#475569]'
+                                ? 'text-[#6C19E5]'
                                 : row.rank === 3
                                 ? 'text-[#B45309]'
                                 : 'text-[#5E4A80]'
@@ -460,27 +457,24 @@ export function Screen7bLeagueWonderland() {
               </div>
 
               <div className="space-y-3 text-[13px] font-semibold text-[#4A356E]">
-                <div className="rounded-[15px] bg-[#EFF6FF] border border-[#BFDBFE] p-3">
-                  <div className="font-extrabold text-[#1D4ED8]">1. Blue League (Entry)</div>
+                <div className="rounded-[15px] bg-[#FAF7FF] border border-[#E4D6FA] p-3">
+                  <div className="font-extrabold text-[#6C19E5]">1. Blue League (Entry)</div>
                   <p className="mt-0.5 leading-snug">
-                    Unlocks immediately after your first practice activity. Reach Top 5 or 450+ XP
-                    to earn promotion to Silver.
+                    Unlocks after your first session. Top 5 or 450+ XP promotes to Silver.
                   </p>
                 </div>
 
-                <div className="rounded-[15px] bg-[#F1F5F9] border border-[#CBD5E1] p-3">
-                  <div className="font-extrabold text-[#334155]">2. Silver League</div>
+                <div className="rounded-[15px] bg-[#F4EFFC] border border-[#D8C5FA] p-3">
+                  <div className="font-extrabold text-[#260559]">2. Silver League</div>
                   <p className="mt-0.5 leading-snug">
-                    Top 5 or 1,200+ XP promotes you to Gold League. Finishing in the bottom zone
-                    drops you back to Blue.
+                    Top 5 or 1,200+ XP promotes to Gold. Bottom zone drops back to Blue.
                   </p>
                 </div>
 
                 <div className="rounded-[15px] bg-[#FFFBEB] border border-[#FDE68A] p-3">
                   <div className="font-extrabold text-[#92400E]">3. Gold League (Top Tier)</div>
                   <p className="mt-0.5 leading-snug">
-                    SABI’s top JAMB competitors. Keep practising daily to defend your Gold award —
-                    slipping into the bottom zone demotes back to Silver.
+                    Top JAMB competitors. Keep practising daily to hold your Gold spot.
                   </p>
                 </div>
               </div>

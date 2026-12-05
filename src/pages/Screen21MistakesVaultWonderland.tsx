@@ -135,7 +135,7 @@ export function Screen21MistakesVaultWonderland() {
                 Mistakes & Saved Vault
               </h1>
               <p className="text-[13.5px] font-semibold text-[#3C2263]">
-                Review full question snapshots and turn past mistakes into JAMB marks.
+                Review saved snapshots and missed questions.
               </p>
             </div>
           </div>
@@ -206,8 +206,7 @@ export function Screen21MistakesVaultWonderland() {
                 Your Mistakes Vault is clean!
               </h2>
               <p className="mt-1 text-[14px] font-semibold text-[#5A467A] max-w-[440px] mx-auto">
-                Any question you miss during Blitz, Smart Practice, Custom Practice, or CBT Mock is
-                saved here automatically for quick revision.
+                Questions you miss across practice or CBT mocks appear here for quick review.
               </p>
               <button
                 type="button"
@@ -238,7 +237,7 @@ export function Screen21MistakesVaultWonderland() {
                         className="flex-1 text-left cursor-pointer"
                       >
                         <div className="flex items-center flex-wrap gap-2 mb-1">
-                          <span className="px-2.5 py-0.5 rounded-full bg-[#FFE2E5] text-[#B91C1C] text-[11px] font-extrabold">
+                          <span className="px-2.5 py-0.5 rounded-full bg-[#FEE2E2] text-[#B91C1C] text-[11px] font-extrabold">
                             Missed {item.missedCount}×
                           </span>
                           <span className="text-[12px] font-extrabold text-[#6C19E5]">
@@ -270,7 +269,7 @@ export function Screen21MistakesVaultWonderland() {
                           type="button"
                           aria-label="Remove from mistakes vault"
                           onClick={() => setMistakes(removeMistakeFromVault(item.questionId))}
-                          className="w-9 h-9 rounded-[11px] bg-[#FFF1F2] text-[#DC2626] flex items-center justify-center cursor-pointer"
+                          className="w-9 h-9 rounded-[11px] bg-[#FEF2F2] text-[#DC2626] flex items-center justify-center cursor-pointer"
                         >
                           <Trash2 size={16} />
                         </button>
@@ -331,8 +330,7 @@ export function Screen21MistakesVaultWonderland() {
               No saved question snapshots yet
             </h2>
             <p className="mt-1 text-[14px] font-semibold text-[#5A467A] max-w-[460px] mx-auto">
-              Tap <strong>Save</strong> during any Blitz or Smart Practice question to capture a
-              full snapshot—either answered (with solution) or unanswered so you can try it later.
+              Tap <strong>Save</strong> during any session to bookmark a question here.
             </p>
           </section>
         ) : (
@@ -357,7 +355,7 @@ export function Screen21MistakesVaultWonderland() {
                             className={`px-2.5 py-0.5 rounded-full text-[11px] font-extrabold inline-flex items-center gap-1 ${
                               snap.isCorrect
                                 ? 'bg-[#ECFDF5] text-[#047857]'
-                                : 'bg-[#FFF1F2] text-[#BE123C]'
+                                : 'bg-[#FEF2F2] text-[#B91C1C]'
                             }`}
                           >
                             {snap.isCorrect ? (
@@ -408,7 +406,7 @@ export function Screen21MistakesVaultWonderland() {
                         type="button"
                         aria-label="Remove saved snapshot"
                         onClick={() => setSavedSnapshots(removeQuestionSnapshot(snap.snapshotId))}
-                        className="w-9 h-9 rounded-[11px] bg-[#FFF1F2] text-[#DC2626] flex items-center justify-center cursor-pointer"
+                        className="w-9 h-9 rounded-[11px] bg-[#FEF2F2] text-[#DC2626] flex items-center justify-center cursor-pointer"
                       >
                         <Trash2 size={16} />
                       </button>

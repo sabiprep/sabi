@@ -116,10 +116,10 @@ const SUBJECT_SHORT_CODES: Record<string, { code: string; shortName: string }> =
 };
 
 const SUBJECT_RING_PALETTE = [
-  { ringColor: '#711AE3', textColor: '#6C19E5' }, // Purple (ENG)
-  { ringColor: '#2563EB', textColor: '#1D4ED8' }, // Blue (MATH)
-  { ringColor: '#059669', textColor: '#047857' }, // Emerald (PHY)
-  { ringColor: '#EA580C', textColor: '#C2410C' }, // Orange (CHM)
+  { ringColor: '#711AE3', textColor: '#6C19E5' }, // Primary Purple
+  { ringColor: '#260559', textColor: '#260559' }, // Deep Ink Purple
+  { ringColor: '#059669', textColor: '#047857' }, // Emerald
+  { ringColor: '#EA580C', textColor: '#C2410C' }, // Orange
 ];
 
 const SUBJECT_TOPIC_DEFAULTS: Record<string, string> = {

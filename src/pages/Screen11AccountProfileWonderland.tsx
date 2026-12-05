@@ -339,7 +339,7 @@ export function Screen11AccountProfileWonderland() {
               <div className="flex items-center justify-between gap-3">
                 <span
                   className={`text-[12.5px] font-bold ${
-                    saveError ? 'text-rose-700' : 'text-[#059669]'
+                    saveError ? 'text-[#B91C1C]' : 'text-[#059669]'
                   }`}
                 >
                   {saveError || savedNotice}
@@ -550,7 +550,7 @@ export function Screen11AccountProfileWonderland() {
                 <button
                   type="button"
                   onClick={handleSignOut}
-                  className="w-full py-3 rounded-[15px] bg-[#FFF1F2] hover:bg-[#FFE4E6] text-[#BE123C] font-extrabold text-[14px] flex items-center justify-center gap-2 cursor-pointer"
+                  className="w-full py-3 rounded-[15px] bg-[#FEF2F2] hover:bg-[#FEE2E2] text-[#B91C1C] font-extrabold text-[14px] flex items-center justify-center gap-2 cursor-pointer"
                 >
                   <LogOut size={17} />
                   <span>Sign Out</span>
@@ -563,7 +563,7 @@ export function Screen11AccountProfileWonderland() {
                     setDeleteAccountError('');
                     setShowDeleteModal(true);
                   }}
-                  className="w-full py-2.5 rounded-[14px] border border-[#FECDD3] bg-white hover:bg-[#FFF1F2] text-[#9F1239] font-extrabold text-[13px] flex items-center justify-center gap-2 cursor-pointer"
+                  className="w-full py-2.5 rounded-[14px] border border-[#FECACA] bg-white hover:bg-[#FEF2F2] text-[#991B1B] font-extrabold text-[13px] flex items-center justify-center gap-2 cursor-pointer"
                 >
                   <Trash2 size={15} />
                   <span>Delete Account &amp; Data</span>
@@ -590,11 +590,11 @@ export function Screen11AccountProfileWonderland() {
           >
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-center gap-3">
-                <div className="w-11 h-11 rounded-[14px] bg-[#FFE4E6] text-[#BE123C] flex items-center justify-center shrink-0">
+                <div className="w-11 h-11 rounded-[14px] bg-[#FEE2E2] text-[#B91C1C] flex items-center justify-center shrink-0">
                   <Trash2 size={21} />
                 </div>
                 <div>
-                  <div className="text-[11px] font-extrabold uppercase tracking-wider text-[#BE123C]">
+                  <div className="text-[11px] font-extrabold uppercase tracking-wider text-[#B91C1C]">
                     PERMANENT ACTION
                   </div>
                   <h3
@@ -626,7 +626,7 @@ export function Screen11AccountProfileWonderland() {
                 htmlFor="profile-delete-confirm"
                 className="block text-[12.5px] font-extrabold text-[#260559] mb-1.5"
               >
-                Type <span className="font-mono text-[#BE123C]">DELETE</span> to confirm
+                Type <span className="font-mono text-[#B91C1C]">DELETE</span> to confirm
               </label>
               <input
                 id="profile-delete-confirm"
@@ -637,12 +637,12 @@ export function Screen11AccountProfileWonderland() {
                   if (deleteAccountError) setDeleteAccountError('');
                 }}
                 placeholder="DELETE"
-                className="w-full px-4 py-3 rounded-[14px] bg-[#FAF8FF] border border-[#E5DAF9] text-[14.5px] font-extrabold text-[#260559] focus:outline-none focus:ring-2 focus:ring-[#BE123C]"
+                className="w-full px-4 py-3 rounded-[14px] bg-[#FAF8FF] border border-[#E5DAF9] text-[14.5px] font-extrabold text-[#260559] focus:outline-none focus:ring-2 focus:ring-[#DC2626]"
               />
             </div>
 
             {deleteAccountError && (
-              <div className="rounded-[13px] bg-[#FFE4E6] px-3.5 py-2 text-[12.5px] font-bold text-[#9F1239]">
+              <div className="rounded-[13px] bg-[#FEE2E2] px-3.5 py-2 text-[12.5px] font-bold text-[#991B1B]">
                 {deleteAccountError}
               </div>
             )}
@@ -652,10 +652,10 @@ export function Screen11AccountProfileWonderland() {
                 type="button"
                 disabled={deletingAccount}
                 onClick={() => void handleConfirmDeleteAccount()}
-                className="flex-1 py-3.5 rounded-[16px] bg-[#BE123C] hover:bg-[#9F1239] disabled:opacity-60 text-white font-bold text-[14.5px] uppercase tracking-wide cursor-pointer"
+                className="flex-1 py-3.5 rounded-[16px] bg-[#DC2626] hover:bg-[#B91C1C] disabled:opacity-60 text-white font-bold text-[14.5px] uppercase tracking-wide cursor-pointer"
                 style={{
                   fontFamily: "'Fredoka', 'Plus Jakarta Sans', sans-serif",
-                  boxShadow: '0 4px 0 #881337',
+                  boxShadow: '0 4px 0 #991B1B',
                 }}
               >
                 {deletingAccount ? 'Deleting...' : 'Delete Permanently'}

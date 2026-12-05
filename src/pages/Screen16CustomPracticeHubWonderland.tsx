@@ -139,7 +139,7 @@ export function Screen16CustomPracticeHubWonderland() {
                 Custom Practice
               </h1>
               <p className="text-[13.5px] sm:text-[14.5px] font-semibold text-[#3C2263] truncate">
-                You choose exact subjects, topics, length, and feedback style.
+                Choose subjects, topics, length, and timer.
               </p>
             </div>
           </div>
@@ -216,7 +216,7 @@ export function Screen16CustomPracticeHubWonderland() {
                     2. Narrow by Topics (Optional)
                   </h2>
                   <p className="text-[12.5px] font-semibold text-[#5A467A]">
-                    Leave unselected to cover all syllabus topics evenly.
+                    Leave empty to cover all topics evenly.
                   </p>
                 </div>
                 {config.topics.length > 0 && (
@@ -458,7 +458,7 @@ export function Screen16CustomPracticeHubWonderland() {
 
               {history.length === 0 ? (
                 <p className="text-[13px] font-semibold text-[#5A467A]">
-                  Your completed custom practice runs will appear here for quick replay.
+                  No custom sets completed yet.
                 </p>
               ) : (
                 <div className="space-y-2">

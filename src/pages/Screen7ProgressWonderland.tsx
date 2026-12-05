@@ -72,7 +72,7 @@ export function Screen7ProgressWonderland() {
               Your progress
             </h1>
             <p className="text-[13.5px] sm:text-[15px] font-semibold text-[#3C2263] leading-snug">
-              Real streak, league standings, and subject-by-subject mastery insights.
+              Streak, league rank, and subject mastery.
             </p>
           </div>
           <SabiMenuTriggerButton />
@@ -125,7 +125,7 @@ export function Screen7ProgressWonderland() {
             style={{ boxShadow: '0 4px 0 #E2C700' }}
           >
             <div className="flex items-center gap-1.5 text-[11.5px] font-extrabold uppercase tracking-wider text-[#6E5C91]">
-              <CheckCircle2 size={14} className="text-[#2563EB]" />
+              <CheckCircle2 size={14} className="text-[#6C19E5]" />
               <span>Solved</span>
             </div>
             <div
@@ -170,9 +170,6 @@ export function Screen7ProgressWonderland() {
                     <Flame size={34} className="text-white fill-white" strokeWidth={1.7} />
                   </div>
                   <div className="min-w-0">
-                    <div className="text-[11px] font-extrabold uppercase tracking-[0.07em] text-[#FFF1B8]">
-                      MY STREAK
-                    </div>
                     <h2
                       className="text-[26px] sm:text-[30px] font-bold text-white leading-tight tabular-nums"
                       style={{ fontFamily: "'Fredoka', 'Plus Jakarta Sans', sans-serif" }}
@@ -236,9 +233,6 @@ export function Screen7ProgressWonderland() {
                     <Trophy size={29} strokeWidth={2.3} />
                   </div>
                   <div className="min-w-0">
-                    <div className="text-[11px] font-extrabold uppercase tracking-[0.07em] text-[#FFE51E]">
-                      MY LEAGUE AWARDS
-                    </div>
                     <h2
                       className="text-[24px] sm:text-[28px] font-bold text-white leading-tight truncate"
                       style={{ fontFamily: "'Fredoka', 'Plus Jakarta Sans', sans-serif" }}
@@ -247,8 +241,8 @@ export function Screen7ProgressWonderland() {
                     </h2>
                     <p className="mt-0.5 text-[13px] font-semibold text-[#D9C7FA] leading-snug">
                       {league.isPlaced
-                        ? `Rank #${league.currentRank ?? '—'} · ${league.daysLeftInWeek}d left this week · Blue → Silver → Gold`
-                        : 'Complete any practice activity to enter Blue League and climb to Silver & Gold.'}
+                        ? `Rank #${league.currentRank ?? '—'} · ${league.daysLeftInWeek}d left`
+                        : 'Complete a session to enter Blue League.'}
                     </p>
                   </div>
                 </div>
@@ -343,18 +337,13 @@ export function Screen7ProgressWonderland() {
               </div>
 
               {!subjectRatings.isEvidenceUnlocked ? (
-                <div className="mb-4 rounded-[16px] bg-[#FFFBEB] border border-[#FDE68A] px-3.5 py-3">
-                  <div className="text-[12px] font-extrabold text-[#92400E] mb-1">
-                    {subjectRatings.evidenceStatusLabel}
-                  </div>
-                  <p className="text-[12.5px] font-semibold text-[#78350F] leading-snug">
-                    {subjectRatings.evidencePromptMessage}
-                  </p>
+                <div className="mb-4 rounded-[16px] bg-[#FFFBEB] border border-[#FDE68A] px-3.5 py-2.5 flex items-center justify-between gap-2 text-[12px] font-extrabold text-[#92400E]">
+                  <span>{subjectRatings.evidenceStatusLabel}</span>
+                  <span>{subjectRatings.daysRemainingForEvidence}d left</span>
                 </div>
               ) : (
                 <p className="text-[13px] font-semibold text-[#5A467A] mb-4">
-                  Tap any subject below to inspect topic-by-topic accuracy and see where SABI AI
-                  spotted issues.
+                  Tap any subject for topic accuracy.
                 </p>
               )}
 

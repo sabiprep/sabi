@@ -108,9 +108,9 @@ export function Screen26LegalWonderland({
                 type="button"
                 onClick={() => navigate(tab.path)}
                 className={`py-2.5 px-3 rounded-[15px] text-[12.5px] sm:text-[13.5px] font-extrabold transition-colors cursor-pointer ${
-                  active
+                    active
                     ? tab.id === 'delete-account'
-                      ? 'bg-[#BE123C] text-white'
+                      ? 'bg-[#DC2626] text-white'
                       : 'bg-[#6C19E5] text-white'
                     : 'text-[#260559] hover:bg-[#F5F0FF]'
                 }`}
@@ -286,11 +286,11 @@ export function Screen26LegalWonderland({
           {section === 'delete-account' && (
             <div className="space-y-5">
               <div className="flex items-start gap-3.5 pb-4 border-b border-[#F2ECFC]">
-                <div className="w-12 h-12 rounded-[16px] bg-[#FFE4E6] text-[#BE123C] flex items-center justify-center shrink-0">
+                <div className="w-12 h-12 rounded-[16px] bg-[#FEE2E2] text-[#B91C1C] flex items-center justify-center shrink-0">
                   <Trash2 size={24} strokeWidth={2.4} />
                 </div>
                 <div>
-                  <div className="text-[11.5px] font-extrabold uppercase tracking-[0.07em] text-[#BE123C]">
+                  <div className="text-[11.5px] font-extrabold uppercase tracking-[0.07em] text-[#B91C1C]">
                     SELF-SERVICE DATA DELETION
                   </div>
                   <h1
@@ -318,7 +318,7 @@ export function Screen26LegalWonderland({
                 </div>
               ) : isAuthenticated ? (
                 <div className="space-y-4">
-                  <div className="rounded-[18px] bg-[#FFF1F2] border border-[#FECDD3] p-4 text-[13.5px] font-semibold text-[#881337] leading-relaxed">
+                  <div className="rounded-[18px] bg-[#FEF2F2] border border-[#FECACA] p-4 text-[13.5px] font-semibold text-[#7F1D1D] leading-relaxed">
                     You are currently signed in as{' '}
                     <span className="font-extrabold">{profile?.email || user?.email}</span>.
                     Deleting your account permanently erases your profile, XP, streak history,
@@ -331,7 +331,7 @@ export function Screen26LegalWonderland({
                       htmlFor="legal-delete-confirm"
                       className="block text-[13px] font-extrabold text-[#260559] mb-1.5"
                     >
-                      Type <span className="font-mono text-[#BE123C]">DELETE</span> to confirm
+                      Type <span className="font-mono text-[#B91C1C]">DELETE</span> to confirm
                     </label>
                     <input
                       id="legal-delete-confirm"
@@ -342,12 +342,12 @@ export function Screen26LegalWonderland({
                         if (deleteError) setDeleteError(null);
                       }}
                       placeholder="DELETE"
-                      className="w-full px-4 py-3 rounded-[14px] bg-[#FAF8FF] border border-[#E5DAF9] text-[14.5px] font-extrabold text-[#260559] focus:outline-none focus:ring-2 focus:ring-[#BE123C]"
+                      className="w-full px-4 py-3 rounded-[14px] bg-[#FAF8FF] border border-[#E5DAF9] text-[14.5px] font-extrabold text-[#260559] focus:outline-none focus:ring-2 focus:ring-[#DC2626]"
                     />
                   </div>
 
                   {deleteError && (
-                    <div className="rounded-[14px] bg-[#FFE4E6] px-4 py-2.5 text-[13px] font-bold text-[#9F1239]">
+                    <div className="rounded-[14px] bg-[#FEE2E2] px-4 py-2.5 text-[13px] font-bold text-[#991B1B]">
                       {deleteError}
                     </div>
                   )}
@@ -357,10 +357,10 @@ export function Screen26LegalWonderland({
                       type="button"
                       disabled={deleting}
                       onClick={() => void handlePermanentDelete()}
-                      className="flex-1 py-3.5 px-5 rounded-[16px] bg-[#BE123C] hover:bg-[#9F1239] disabled:opacity-60 text-white font-bold text-[15px] uppercase tracking-wide flex items-center justify-center gap-2 cursor-pointer"
+                      className="flex-1 py-3.5 px-5 rounded-[16px] bg-[#DC2626] hover:bg-[#B91C1C] disabled:opacity-60 text-white font-bold text-[15px] uppercase tracking-wide flex items-center justify-center gap-2 cursor-pointer"
                       style={{
                         fontFamily: "'Fredoka', 'Plus Jakarta Sans', sans-serif",
-                        boxShadow: '0 4px 0 #881337',
+                        boxShadow: '0 4px 0 #991B1B',
                       }}
                     >
                       <Trash2 size={17} />

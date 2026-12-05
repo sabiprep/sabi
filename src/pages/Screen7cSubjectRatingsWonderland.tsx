@@ -98,9 +98,6 @@ export function Screen7cSubjectRatingsWonderland() {
               <ChevronLeft size={21} strokeWidth={2.8} />
             </button>
             <div className="min-w-0">
-              <div className="text-[11px] font-extrabold uppercase tracking-[0.06em] text-[#5B21B6]">
-                PROGRESS · REAL MASTERY RATINGS
-              </div>
               <h1
                 className="text-[1.45rem] sm:text-[1.9375rem] font-bold text-[#260559] leading-tight truncate"
                 style={{ fontFamily: "'Fredoka', 'Plus Jakarta Sans', sans-serif" }}
@@ -121,28 +118,30 @@ export function Screen7cSubjectRatingsWonderland() {
             <div>
               <div className="text-[11px] font-extrabold uppercase tracking-[0.07em] text-[#FFE51E]">
                 {snapshot.isEvidenceUnlocked
-                  ? '5-DAY EVIDENCE UNLOCKED · VERIFIED SUBJECT GRADINGS'
-                  : `5-DAY PERFORMANCE EVIDENCE GATE · DAY ${snapshot.activePracticeDays} OF ${snapshot.requiredPracticeDays}`}
+                  ? '5-Day Baseline Verified'
+                  : `Baseline Gate · Day ${snapshot.activePracticeDays}/${snapshot.requiredPracticeDays}`}
               </div>
               <h2
                 className="mt-0.5 text-[22px] sm:text-[26px] font-bold text-white leading-tight"
                 style={{ fontFamily: "'Fredoka', 'Plus Jakarta Sans', sans-serif" }}
               >
                 {!snapshot.isEvidenceUnlocked
-                  ? `Gathering 5-Day Evidence (${snapshot.daysRemainingForEvidence} more active day${
+                  ? `${snapshot.daysRemainingForEvidence} active day${
                       snapshot.daysRemainingForEvidence === 1 ? '' : 's'
-                    } to unlock gradings & score estimate)`
+                    } left to unlock gradings`
                   : snapshot.subjects.some(s => s.subject.hasRealData)
                   ? snapshot.subjects.some(
                       s => s.subject.hasRealData && s.subject.masteryStage === 'assessed'
                     )
-                    ? `${snapshot.averageMastery}% estimated mastery · ${snapshot.totalSolved} questions solved`
-                    : `Calibrating · ~${snapshot.averageMastery}% provisional estimate (${snapshot.totalSolved} questions solved)`
-                  : 'Unassessed · Solve 15 questions to calibrate your true JAMB level'}
+                    ? `${snapshot.averageMastery}% estimated mastery · ${snapshot.totalSolved} solved`
+                    : `Calibrating · ~${snapshot.averageMastery}% (${snapshot.totalSolved} solved)`
+                  : 'Solve 15 questions to calibrate'}
               </h2>
-              <p className="text-[13px] font-semibold text-[#D9C7FA]">
-                {snapshot.evidencePromptMessage}
-              </p>
+              {snapshot.isEvidenceUnlocked && (
+                <p className="text-[13px] font-semibold text-[#D9C7FA]">
+                  {snapshot.evidencePromptMessage}
+                </p>
+              )}
             </div>
 
             {snapshot.totalSolved === 0 && (

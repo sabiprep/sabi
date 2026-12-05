@@ -113,7 +113,7 @@ export function Screen22NotificationsWonderland() {
                 item.category === 'streak'
                   ? 'bg-[#FFEBD6] text-[#EA580C]'
                   : item.category === 'cbt'
-                  ? 'bg-[#E0F2FE] text-[#0369A1]'
+                  ? 'bg-[#FFE824] text-[#260559]'
                   : 'bg-[#EFE6FF] text-[#6C19E5]';
 
               return (
@@ -177,7 +177,7 @@ export function Screen22NotificationsWonderland() {
                   Daily Streak Reminders
                 </div>
                 <div className="text-[12px] font-semibold text-[#5A467A]">
-                  Gentle evening nudge before streak resets
+                  Evening reminder before streak resets
                 </div>
               </div>
               <button
@@ -209,7 +209,7 @@ export function Screen22NotificationsWonderland() {
                     Quiet Hours (10 PM – 6 AM)
                   </div>
                   <div className="text-[12px] font-semibold text-[#5A467A]">
-                    No overnight notifications while resting
+                    Mute alerts overnight
                   </div>
                 </div>
               </div>

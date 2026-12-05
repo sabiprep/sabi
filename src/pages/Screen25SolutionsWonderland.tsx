@@ -786,7 +786,7 @@ export function Screen25SolutionsWonderland() {
                           <span>Correct ({currentItem.selectedOption})</span>
                         </span>
                       ) : currentItem.selectedOption ? (
-                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFE2E5] text-[#9F1239] text-[12px] font-extrabold">
+                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FEE2E2] text-[#991B1B] text-[12px] font-extrabold">
                           <XCircle size={14} className="text-[#DC2626]" />
                           <span>
                             Missed · Picked {currentItem.selectedOption} (Ans:{' '}
@@ -832,8 +832,8 @@ export function Screen25SolutionsWonderland() {
                         letterBadgeClass = 'bg-[#10B968] text-white';
                       } else if (isSelectedOpt && !isCorrectOpt) {
                         rowClass =
-                          'bg-[#FFF1F2] border-[#E5484D] text-[#7F1D1D] ring-1 ring-[#E5484D]';
-                        letterBadgeClass = 'bg-[#E5484D] text-white';
+                          'bg-[#FEF2F2] border-[#DC2626] text-[#7F1D1D] ring-1 ring-[#DC2626]';
+                        letterBadgeClass = 'bg-[#DC2626] text-white';
                       }
 
                       return (
@@ -934,8 +934,8 @@ export function Screen25SolutionsWonderland() {
                   {(pidginMode
                     ? currentItem.stepByStepBreakdown.pidginWhySelectedFailed
                     : currentItem.stepByStepBreakdown.whySelectedFailed) && (
-                    <div className="rounded-[18px] bg-[#FFF1F2] border border-[#FECDD3] p-3.5 sm:p-4">
-                      <div className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-[#BE123C] mb-1">
+                    <div className="rounded-[18px] bg-[#FEF2F2] border border-[#FECACA] p-3.5 sm:p-4">
+                      <div className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-[#B91C1C] mb-1">
                         <Target size={13} />
                         <span>
                           {currentItem.selectedOption
@@ -943,7 +943,7 @@ export function Screen25SolutionsWonderland() {
                             : 'Unanswered Question Note'}
                         </span>
                       </div>
-                      <div className="text-[13.5px] sm:text-[14.5px] font-bold text-[#881337] leading-relaxed">
+                      <div className="text-[13.5px] sm:text-[14.5px] font-bold text-[#7F1D1D] leading-relaxed">
                         <QuestionExplanationText
                           text={
                             (pidginMode
@@ -1036,10 +1036,10 @@ export function Screen25SolutionsWonderland() {
                         className="text-[14px] font-extrabold text-[#260559]"
                       />
                       {activeDiagnosisEntry.data.whySelectedFailed && (
-                        <div className="rounded-[12px] bg-[#FFF1F2] px-3 py-2 text-[13px] font-semibold text-[#9F1239]">
+                        <div className="rounded-[12px] bg-[#FEF2F2] px-3 py-2 text-[13px] font-semibold text-[#991B1B]">
                           <AiRichText
                             text={`**Distractor Analysis:** ${activeDiagnosisEntry.data.whySelectedFailed}`}
-                            className="text-[13px] font-semibold text-[#9F1239]"
+                            className="text-[13px] font-semibold text-[#991B1B]"
                           />
                         </div>
                       )}
@@ -1126,7 +1126,7 @@ export function Screen25SolutionsWonderland() {
                           subjectLabel: currentItem.subjectLabel,
                         })
                       }
-                      className="px-3.5 py-2 rounded-[12px] bg-[#FFF1F2] text-[#BE123C] text-[12.5px] font-extrabold inline-flex items-center gap-1.5 cursor-pointer"
+                      className="px-3.5 py-2 rounded-[12px] bg-[#FEF2F2] text-[#B91C1C] text-[12.5px] font-extrabold inline-flex items-center gap-1.5 cursor-pointer"
                     >
                       <Flag size={14} />
                       <span>Report</span>

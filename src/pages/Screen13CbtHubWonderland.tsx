@@ -103,7 +103,7 @@ export function Screen13CbtHubWonderland() {
               CBT Simulator
             </h1>
             <p className="text-[0.8125rem] sm:text-[0.9375rem] font-semibold text-[#3C2263] leading-snug">
-              Real JAMB UTME exam hall conditions. Strict timer, zero hints.
+              Timed JAMB UTME simulation. Zero hints.
             </p>
           </div>
           <SabiMenuTriggerButton />
@@ -156,9 +156,6 @@ export function Screen13CbtHubWonderland() {
 
             {/* Choose Exam Format */}
             <section className="space-y-3">
-              <div className="text-[12.5px] font-extrabold uppercase tracking-[0.06em] text-[#351766]">
-                SELECT MOCK FORMAT
-              </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 {/* Quick Mock 40Q */}
@@ -195,8 +192,7 @@ export function Screen13CbtHubWonderland() {
                     40 Questions · 30 mins
                   </div>
                   <p className="mt-1.5 text-[13px] font-semibold text-[#5A467A] leading-snug">
-                    10 questions per subject across all 4 JAMB subjects. Great for weekday exam
-                    stamina.
+                    10 questions per subject across all 4 subjects.
                   </p>
                 </button>
 
@@ -234,7 +230,7 @@ export function Screen13CbtHubWonderland() {
                     180 Questions · 2 hours
                   </div>
                   <p className="mt-1.5 text-[13px] font-semibold text-[#5A467A] leading-snug">
-                    60 Use of English + 40 each for your 3 subjects. Complete official UTME layout.
+                    60 Use of English + 40 per subject. Full UTME layout.
                   </p>
                 </button>
               </div>
@@ -251,7 +247,7 @@ export function Screen13CbtHubWonderland() {
                     Question Source
                   </h2>
                   <p className="text-[12.5px] font-semibold text-[#5A467A]">
-                    Pick a specific JAMB past year or shuffle randomly across the full syllabus.
+                    Pick a past year or shuffle the full syllabus.
                   </p>
                 </div>
               </div>
@@ -276,7 +272,7 @@ export function Screen13CbtHubWonderland() {
                       Full Curriculum Shuffle
                     </div>
                     <p className="mt-0.5 text-[12px] font-semibold text-[#5A467A] leading-snug">
-                      Fresh random questions drawn across all past UTME years.
+                      Mixed across all past UTME years.
                     </p>
                   </div>
                 </button>
@@ -300,7 +296,7 @@ export function Screen13CbtHubWonderland() {
                       Pick Past JAMB Year
                     </div>
                     <p className="mt-0.5 text-[12px] font-semibold text-[#5A467A] leading-snug">
-                      Sit an exam year paper with smart nearest-year fill if needed.
+                      Sit an authentic year paper.
                     </p>
                   </div>
                 </button>

@@ -203,7 +203,7 @@ export function Screen9SmartPracticeResultsWonderland() {
               <button
                 type="button"
                 onClick={() => handleOpenSolutions('missed')}
-                className="px-4 py-3 rounded-[16px] bg-[#FFF1F2] hover:bg-[#FFE4E6] text-[#BE123C] font-extrabold text-[13px] cursor-pointer"
+                className="px-4 py-3 rounded-[16px] bg-[#FEF2F2] hover:bg-[#FEE2E2] text-[#B91C1C] font-extrabold text-[13px] cursor-pointer"
               >
                 Review Missed ({missedCount})
               </button>

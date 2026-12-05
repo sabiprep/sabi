@@ -230,7 +230,7 @@ export function Screen20RecommendationsWonderland() {
                 Weak Areas & Study Plan
               </h1>
               <p className="text-[0.8125rem] font-semibold text-[#3C2263]">
-                Adaptive levels & SM-2 spaced reviews recalculate after every answer.
+                Priority topics & spaced review queue.
               </p>
             </div>
           </div>
@@ -505,7 +505,7 @@ export function Screen20RecommendationsWonderland() {
                   {mistakes.length} missed question{mistakes.length === 1 ? '' : 's'} logged
                 </div>
                 <p className="text-[12.5px] font-semibold text-[#5A467A]">
-                  Review and re-drill questions you missed earlier.
+                  Re-drill questions you missed.
                 </p>
               </div>
               <button
