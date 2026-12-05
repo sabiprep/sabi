@@ -257,7 +257,41 @@ function extractUserProviders(user: User): string[] {
   return merged.length > 0 ? merged : ['email'];
 }
 
-function buildFallbackProfileFromUser(user: User): SabiCandidateProfile {
+export function canBootWithOptimisticProfile(userId?: string | null): boolean {
+  if (typeof window === 'undefined' || !userId) return false;
+  try {
+    return (
+      localStorage.getItem('sabi_active_user_id') === userId &&
+      localStorage.getItem('sabi_user_signed_in') === 'true'
+    );
+  } catch {
+    return false;
+  }
+}
+
+function readCachedOnboardingSnapshot(isSameCachedUser: boolean): {
+  registeredSubjects?: string[];
+  onboardingAnswers?: Record<string, any>;
+} {
+  if (!isSameCachedUser || typeof window === 'undefined') return {};
+  try {
+    const raw = localStorage.getItem('sabi_onboarding_v3_answers');
+    if (!raw) return {};
+    const parsed = JSON.parse(raw) as Record<string, any>;
+    const registeredSubjects = Array.isArray(parsed?.chosenSubjects)
+      ? parsed.chosenSubjects.filter((s): s is string => typeof s === 'string' && s.length > 0)
+      : undefined;
+    return {
+      onboardingAnswers: parsed && typeof parsed === 'object' ? parsed : undefined,
+      registeredSubjects:
+        registeredSubjects && registeredSubjects.length > 0 ? registeredSubjects : undefined,
+    };
+  } catch {
+    return {};
+  }
+}
+
+export function buildFallbackProfileFromUser(user: User): SabiCandidateProfile {
   const meta = (user.user_metadata || {}) as Record<string, any>;
   const email = (user.email || '').trim().toLowerCase();
   const isSameCachedUser =
@@ -266,6 +300,7 @@ function buildFallbackProfileFromUser(user: User): SabiCandidateProfile {
     localStorage.getItem('sabi_active_user_id') === user.id;
   const cachedOnboardingCompleted =
     isSameCachedUser && localStorage.getItem('sabi_onboarding_completed') === 'true';
+  const cachedSnapshot = readCachedOnboardingSnapshot(isSameCachedUser);
   const metaName =
     (typeof meta.full_name === 'string' && meta.full_name.trim()) ||
     (typeof meta.name === 'string' && meta.name.trim()) ||
@@ -289,6 +324,12 @@ function buildFallbackProfileFromUser(user: User): SabiCandidateProfile {
         : 'Lagos',
     auth_providers: extractUserProviders(user),
     onboarding_completed: cachedOnboardingCompleted,
+    ...(cachedSnapshot.registeredSubjects
+      ? { registered_subjects: cachedSnapshot.registeredSubjects }
+      : {}),
+    ...(cachedSnapshot.onboardingAnswers
+      ? { onboarding_answers: cachedSnapshot.onboardingAnswers }
+      : {}),
   };
 }
 
@@ -303,10 +344,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const hydrateProfileForUser = useCallback(async (activeUser: User): Promise<SabiCandidateProfile | null> => {
     const normalizedEmail = (activeUser.email || '').trim().toLowerCase();
     try {
-      const apiRes = await apiGetJson<{
-        status?: string;
-        profile?: SabiCandidateProfile;
-      }>('/api/profile/me');
+      // Bound network startup wait so slow/offline Android launches never freeze on splash
+      const apiRes = await Promise.race([
+        apiGetJson<{
+          status?: string;
+          profile?: SabiCandidateProfile;
+        }>('/api/profile/me'),
+        new Promise<{ ok: false; data?: undefined }>((resolve) =>
+          setTimeout(() => resolve({ ok: false }), 4500)
+        ),
+      ]);
 
       if (apiRes.ok && apiRes.data?.profile) {
         applyProfileToDeviceCache(apiRes.data.profile, activeUser.email);
@@ -491,6 +538,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
           setSession(nextSession);
           setUser(nextSession.user);
+          if (canBootWithOptimisticProfile(nextSession.user.id)) {
+            setProfile((prev) => prev || buildFallbackProfileFromUser(nextSession.user));
+            setStatus('authenticated');
+            void hydrateProfileForUser(nextSession.user);
+            return;
+          }
           void (async () => {
             await hydrateProfileForUser(nextSession.user);
             if (!cancelled) {
@@ -506,8 +559,24 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         if (activeSession?.user) {
           setSession(activeSession);
           setUser(activeSession.user);
-          await hydrateProfileForUser(activeSession.user);
-          if (!cancelled) setStatus('authenticated');
+          if (canBootWithOptimisticProfile(activeSession.user.id)) {
+            setProfile(buildFallbackProfileFromUser(activeSession.user));
+            setStatus('authenticated');
+            void hydrateProfileForUser(activeSession.user);
+          } else {
+            await Promise.race([
+              hydrateProfileForUser(activeSession.user),
+              new Promise<void>((resolve) =>
+                setTimeout(() => {
+                  if (!cancelled) {
+                    setProfile((prev) => prev || buildFallbackProfileFromUser(activeSession.user));
+                  }
+                  resolve();
+                }, 5000)
+              ),
+            ]);
+            if (!cancelled) setStatus('authenticated');
+          }
         } else {
           setSession(null);
           setUser(null);

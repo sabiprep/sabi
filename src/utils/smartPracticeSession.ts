@@ -941,14 +941,17 @@ export function loadActiveSmartPracticeSession(
 ): SmartPracticeActiveSessionState | null {
   let candidate: SmartPracticeActiveSessionState | null = memoryActiveSmartPracticeSession;
   const storage = getLocalStorageSafe();
-  if (storage) {
+  if (storage && (!candidate || pendingActiveSessionTimer === null)) {
     try {
       const raw = storage.getItem(ACTIVE_SESSION_STORAGE_KEY);
       if (raw) {
-        candidate = JSON.parse(raw) as SmartPracticeActiveSessionState;
+        const parsed = JSON.parse(raw) as SmartPracticeActiveSessionState;
+        if (!candidate || (parsed?.updatedAt || 0) > (candidate.updatedAt || 0)) {
+          candidate = parsed;
+        }
       }
     } catch {
-      candidate = null;
+      candidate = memoryActiveSmartPracticeSession;
     }
   }
 
@@ -989,24 +992,74 @@ export function loadActiveSmartPracticeSession(
   };
 }
 
-export function saveActiveSmartPracticeSession(state: SmartPracticeActiveSessionState): void {
+let pendingActiveSessionTimer: ReturnType<typeof setTimeout> | null = null;
+let flushListenersRegistered = false;
+
+export function flushActiveSmartPracticeSession(): void {
+  if (pendingActiveSessionTimer !== null) {
+    clearTimeout(pendingActiveSessionTimer);
+    pendingActiveSessionTimer = null;
+  }
+  if (!memoryActiveSmartPracticeSession) return;
+  const storage = getLocalStorageSafe();
+  if (!storage) return;
+  try {
+    storage.setItem(
+      ACTIVE_SESSION_STORAGE_KEY,
+      JSON.stringify(memoryActiveSmartPracticeSession)
+    );
+  } catch {
+    // Ignore storage quota errors cleanly
+  }
+}
+
+function ensureSessionFlushListeners(): void {
+  if (flushListenersRegistered || typeof window === 'undefined') return;
+  flushListenersRegistered = true;
+  if (typeof window.addEventListener === 'function') {
+    window.addEventListener('pagehide', flushActiveSmartPracticeSession);
+    window.addEventListener('beforeunload', flushActiveSmartPracticeSession);
+  }
+  if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') {
+        flushActiveSmartPracticeSession();
+      }
+    });
+  }
+}
+
+export function saveActiveSmartPracticeSession(
+  state: SmartPracticeActiveSessionState,
+  options?: { immediate?: boolean }
+): void {
   const normalized: SmartPracticeActiveSessionState = {
     ...state,
     version: 1,
     updatedAt: Date.now(),
   };
   memoryActiveSmartPracticeSession = normalized;
-  const storage = getLocalStorageSafe();
-  if (storage) {
-    try {
-      storage.setItem(ACTIVE_SESSION_STORAGE_KEY, JSON.stringify(normalized));
-    } catch {
-      // Ignore storage quota errors cleanly
-    }
+  ensureSessionFlushListeners();
+
+  if (options?.immediate) {
+    flushActiveSmartPracticeSession();
+    return;
   }
+
+  if (pendingActiveSessionTimer !== null) {
+    clearTimeout(pendingActiveSessionTimer);
+  }
+  pendingActiveSessionTimer = setTimeout(() => {
+    pendingActiveSessionTimer = null;
+    flushActiveSmartPracticeSession();
+  }, 350);
 }
 
 export function clearActiveSmartPracticeSession(): void {
+  if (pendingActiveSessionTimer !== null) {
+    clearTimeout(pendingActiveSessionTimer);
+    pendingActiveSessionTimer = null;
+  }
   memoryActiveSmartPracticeSession = null;
   const storage = getLocalStorageSafe();
   if (storage) {

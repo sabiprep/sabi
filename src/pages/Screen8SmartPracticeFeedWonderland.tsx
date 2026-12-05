@@ -28,6 +28,7 @@ import {
   buildSmartPracticeResult,
   buildSmartPracticeSessionSignature,
   clearActiveSmartPracticeSession,
+  flushActiveSmartPracticeSession,
   getComboState,
   loadActiveSmartPracticeSession,
   mergeLiveQuestionsIntoDeck,
@@ -457,6 +458,14 @@ export function Screen8SmartPracticeFeedWonderland() {
     sessionXp,
     usePidgin,
   ]);
+
+  useEffect(() => {
+    return () => {
+      if (!sessionCompletedRef.current) {
+        flushActiveSmartPracticeSession();
+      }
+    };
+  }, []);
 
   useEffect(() => {
     let active = true;

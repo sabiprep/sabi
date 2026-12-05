@@ -1,10 +1,10 @@
 {
   "database": "SABI JAMB UTME Structured Question Bank",
   "total_subjects": 14,
-  "total_subject_years": 48,
-  "total_json_files": 192,
-  "total_original_questions": 2532,
-  "total_diagrams": 143,
+  "total_subject_years": 45,
+  "total_json_files": 180,
+  "total_original_questions": 2412,
+  "total_diagrams": 131,
   "subjects": [
     {
       "order": 1,
@@ -192,14 +192,11 @@
         2020,
         2021,
         2022,
-        2023,
-        2024,
-        2025,
-        2026
+        2023
       ],
-      "total_years": 17,
-      "total_original_questions": 779,
-      "total_diagrams": 130,
+      "total_years": 14,
+      "total_original_questions": 659,
+      "total_diagrams": 118,
       "years": [
         {
           "year": 2010,
@@ -353,39 +350,6 @@
             "twin1_simple": "src/data/question-bank/mathematics/2023/twin/twin1/questions.json",
             "twin2_medium": "src/data/question-bank/mathematics/2023/twin/twin2/questions.json",
             "twin3_hard": "src/data/question-bank/mathematics/2023/twin/twin3/questions.json"
-          }
-        },
-        {
-          "year": 2024,
-          "original_questions": 40,
-          "diagrams": 3,
-          "paths": {
-            "original": "src/data/question-bank/mathematics/2024/original/questions.json",
-            "twin1_simple": "src/data/question-bank/mathematics/2024/twin/twin1/questions.json",
-            "twin2_medium": "src/data/question-bank/mathematics/2024/twin/twin2/questions.json",
-            "twin3_hard": "src/data/question-bank/mathematics/2024/twin/twin3/questions.json"
-          }
-        },
-        {
-          "year": 2025,
-          "original_questions": 40,
-          "diagrams": 3,
-          "paths": {
-            "original": "src/data/question-bank/mathematics/2025/original/questions.json",
-            "twin1_simple": "src/data/question-bank/mathematics/2025/twin/twin1/questions.json",
-            "twin2_medium": "src/data/question-bank/mathematics/2025/twin/twin2/questions.json",
-            "twin3_hard": "src/data/question-bank/mathematics/2025/twin/twin3/questions.json"
-          }
-        },
-        {
-          "year": 2026,
-          "original_questions": 40,
-          "diagrams": 6,
-          "paths": {
-            "original": "src/data/question-bank/mathematics/2026/original/questions.json",
-            "twin1_simple": "src/data/question-bank/mathematics/2026/twin/twin1/questions.json",
-            "twin2_medium": "src/data/question-bank/mathematics/2026/twin/twin2/questions.json",
-            "twin3_hard": "src/data/question-bank/mathematics/2026/twin/twin3/questions.json"
           }
         }
       ]

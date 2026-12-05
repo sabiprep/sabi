@@ -79,7 +79,7 @@ describe('Stage F — Duplicate Section Stem Cleanup, Book Importer & Flagged Qu
     mockUserRole.current = 'ADMIN';
   });
 
-  it('strips duplicate [section] prefixes cleanly while keeping all 2,532 original questions intact', () => {
+  it('strips duplicate [section] prefixes cleanly while keeping all 2,412 authentic original questions intact', () => {
     const section = 'Questions below are based on Bolaji Abdullahi\'s "Sweet Sixteen"';
     const rawQuestion =
       '[ Questions below are based on Bolaji Abdullahi\'s "Sweet Sixteen" ] The significance of Mr Bello\'s advice to Aliya on Bobo\'s gift is that';
@@ -89,7 +89,7 @@ describe('Stage F — Duplicate Section Stem Cleanup, Book Importer & Flagged Qu
     );
 
     const scan = buildSupabaseRowsFromFolders();
-    expect(scan.rows.length).toBe(2532);
+    expect(scan.rows.length).toBe(2412);
     expect(scan.stats.skippedMalformedCount).toBe(0);
 
     // Confirm zero questions in the bank start with a duplicate [section] prefix

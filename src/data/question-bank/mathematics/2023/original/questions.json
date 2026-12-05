@@ -40,7 +40,7 @@
       "topic": "Core Syllabus",
       "subtopic": "UTME Objective",
       "image_url": null,
-      "question": "Evaluate: 16^((0.16))\n× 16^((0.04))(0.04) × 2^((0.2))",
+      "question": "Evaluate: 16^(0.16) × 16^(0.04) × 2^(0.2)",
       "options": {
         "A": "2",
         "B": "0",
@@ -155,7 +155,7 @@
       "topic": "Core Syllabus",
       "subtopic": "UTME Objective",
       "image_url": null,
-      "question": "The area A of a circle is increasing at a constant rate of 1.5 cm ^(2)s^(−1)\n. Find, to 3 significant figures, the rate at which the radius r of the circle is increasing when the area of the circle is 2 cm^(2)\n.",
+      "question": "The area A of a circle is increasing at a constant rate of 1.5 cm ^(2)s^(−1) . Find, to 3 significant figures, the rate at which the radius r of the circle is increasing when the area of the circle is 2 cm^(2) .",
       "options": {
         "A": "0.200 cms^(−1)",
         "B": "0.798 cms^(−1)",
@@ -224,7 +224,7 @@
       "topic": "Core Syllabus",
       "subtopic": "UTME Objective",
       "image_url": "https://res.cloudinary.com/aloc-ng/image/upload/v1724007804/ALOC-Questions/Mathematics/2023/Screenshot_2024-08-18_at_8.03.15_PM_e3llyp.png",
-      "question": "The diagram above is a circle with centre C. P, Q and S are points on the circumference. PS and SR are tangents to the circle. ∠PSR = 36^(o)\n. Find ∠PQR",
+      "question": "The diagram above is a circle with centre C. P, Q and S are points on the circumference. PS and SR are tangents to the circle. ∠PSR = 36^(o) . Find ∠PQR",
       "options": {
         "A": "72^(o)",
         "B": "36^(o)",
@@ -362,7 +362,7 @@
       "topic": "Core Syllabus",
       "subtopic": "UTME Objective",
       "image_url": null,
-      "question": "Evaluate the following limit: lim _((x→2)) (x^(2) + 4x − 12)/(x^(2) − 2x)",
+      "question": "Evaluate the following limit: lim _(x→2) (x^(2) + 4x − 12)/(x^(2) − 2x)",
       "options": {
         "A": "4",
         "B": "8",
@@ -569,7 +569,7 @@
       "topic": "Core Syllabus",
       "subtopic": "UTME Objective",
       "image_url": null,
-      "question": "Determine the area of the region bounded by y = 2x^(2) + 10 and Y = 4x + 16\n.",
+      "question": "Determine the area of the region bounded by y = 2x^(2) + 10 and Y = 4x + 16 .",
       "options": {
         "A": "18",
         "B": "−10/3",

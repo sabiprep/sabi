@@ -343,8 +343,7 @@ export function Screen21MistakesVaultWonderland() {
                   style={{ boxShadow: '0 4px 0 #E2C700' }}
                 >
                   <div className="flex items-start justify-between gap-3">
-                    <button
-                      type="button"
+                    <div
                       onClick={() => setExpandedId(isOpen ? null : snap.snapshotId)}
                       className="flex-1 min-w-0 text-left cursor-pointer"
                     >
@@ -380,9 +379,16 @@ export function Screen21MistakesVaultWonderland() {
                       </div>
 
                       <div className="text-[15.5px] font-extrabold text-[#260559] leading-snug">
-                        <QuestionOptionText text={snap.question} />
+                        <QuestionStemView
+                          question={snap.question}
+                          section={snap.section}
+                          imageUrl={snap.imageUrl}
+                          mediaType={snap.mediaType}
+                          mediaPayload={snap.mediaPayload}
+                          compact
+                        />
                       </div>
-                    </button>
+                    </div>
 
                     <div className="flex items-center gap-1.5 shrink-0">
                       <button

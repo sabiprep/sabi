@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { SabiAppChrome } from '../components/common/SabiAppChrome';
+import MathText from '../components/MathText';
 import { getWonderlandDashboardState } from '../utils/wonderlandStudentState';
 import {
   getSubjectRatingsSnapshot,
@@ -497,7 +498,7 @@ export function Screen7cSubjectRatingsWonderland() {
                           {m.topicLabel} · Missed {m.missedCount}×
                         </div>
                         <p className="mt-0.5 text-[13.5px] font-bold text-[#260559] line-clamp-2">
-                          {m.question}
+                          <MathText text={m.question} />
                         </p>
                       </div>
                     ))}

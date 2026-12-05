@@ -14,6 +14,7 @@ import {
   SabiGraduationBooksIllustration,
   SabiOnboardingMascot,
 } from '../components/common/SabiWonderlandShell';
+import MathText from '../components/MathText';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
 import { apiPostJson } from '../utils/apiClient';
@@ -601,7 +602,7 @@ export function Screen4OnboardingWonderland() {
                 }}
               >
                 <h1 className="text-[1.0625rem] sm:text-[1.375rem] font-extrabold text-[#260559] leading-[1.22] tracking-[-0.01em]">
-                  {question.question}
+                  <MathText text={question.question} />
                 </h1>
                 <p className="mt-1 text-[0.8125rem] sm:text-[0.90625rem] font-medium text-[#463266] leading-[1.38]">
                   {question.subtext}

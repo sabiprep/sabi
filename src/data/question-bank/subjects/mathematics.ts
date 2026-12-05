@@ -60,18 +60,6 @@ import mathematics_2023_Orig from '../mathematics/2023/original/questions.json';
 import mathematics_2023_Twin1 from '../mathematics/2023/twin/twin1/questions.json';
 import mathematics_2023_Twin2 from '../mathematics/2023/twin/twin2/questions.json';
 import mathematics_2023_Twin3 from '../mathematics/2023/twin/twin3/questions.json';
-import mathematics_2024_Orig from '../mathematics/2024/original/questions.json';
-import mathematics_2024_Twin1 from '../mathematics/2024/twin/twin1/questions.json';
-import mathematics_2024_Twin2 from '../mathematics/2024/twin/twin2/questions.json';
-import mathematics_2024_Twin3 from '../mathematics/2024/twin/twin3/questions.json';
-import mathematics_2025_Orig from '../mathematics/2025/original/questions.json';
-import mathematics_2025_Twin1 from '../mathematics/2025/twin/twin1/questions.json';
-import mathematics_2025_Twin2 from '../mathematics/2025/twin/twin2/questions.json';
-import mathematics_2025_Twin3 from '../mathematics/2025/twin/twin3/questions.json';
-import mathematics_2026_Orig from '../mathematics/2026/original/questions.json';
-import mathematics_2026_Twin1 from '../mathematics/2026/twin/twin1/questions.json';
-import mathematics_2026_Twin2 from '../mathematics/2026/twin/twin2/questions.json';
-import mathematics_2026_Twin3 from '../mathematics/2026/twin/twin3/questions.json';
 
 const ORIGINAL_ENVELOPES: YearQuestionFileEnvelope[] = [
   mathematics_2010_Orig as YearQuestionFileEnvelope,
@@ -88,9 +76,6 @@ const ORIGINAL_ENVELOPES: YearQuestionFileEnvelope[] = [
   mathematics_2021_Orig as YearQuestionFileEnvelope,
   mathematics_2022_Orig as YearQuestionFileEnvelope,
   mathematics_2023_Orig as YearQuestionFileEnvelope,
-  mathematics_2024_Orig as YearQuestionFileEnvelope,
-  mathematics_2025_Orig as YearQuestionFileEnvelope,
-  mathematics_2026_Orig as YearQuestionFileEnvelope,
 ];
 
 const TWIN_ENVELOPES: YearQuestionFileEnvelope[] = [
@@ -136,15 +121,6 @@ const TWIN_ENVELOPES: YearQuestionFileEnvelope[] = [
   mathematics_2023_Twin1 as YearQuestionFileEnvelope,
   mathematics_2023_Twin2 as YearQuestionFileEnvelope,
   mathematics_2023_Twin3 as YearQuestionFileEnvelope,
-  mathematics_2024_Twin1 as YearQuestionFileEnvelope,
-  mathematics_2024_Twin2 as YearQuestionFileEnvelope,
-  mathematics_2024_Twin3 as YearQuestionFileEnvelope,
-  mathematics_2025_Twin1 as YearQuestionFileEnvelope,
-  mathematics_2025_Twin2 as YearQuestionFileEnvelope,
-  mathematics_2025_Twin3 as YearQuestionFileEnvelope,
-  mathematics_2026_Twin1 as YearQuestionFileEnvelope,
-  mathematics_2026_Twin2 as YearQuestionFileEnvelope,
-  mathematics_2026_Twin3 as YearQuestionFileEnvelope,
 ];
 
 export function loadSubjectQuestions(): Question[] {

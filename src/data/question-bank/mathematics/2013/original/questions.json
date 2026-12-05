@@ -109,7 +109,7 @@
       "topic": "Core Syllabus",
       "subtopic": "UTME Objective",
       "image_url": null,
-      "question": "Simplify 3^((-5n))/9^((1-n)) ×〖27^((n+1))",
+      "question": "Simplify 3^(-5n)/9^(1-n) ×27^(n+1)",
       "options": {
         "A": "3^(2)",
         "B": "3^(3)",
@@ -845,7 +845,7 @@
       "topic": "Core Syllabus",
       "subtopic": "UTME Objective",
       "image_url": null,
-      "question": "A chord of a circle subtends an angle of 120° at the centre of a circle of diameter 4√3cm\n. Calculate the area of the major sector.",
+      "question": "A chord of a circle subtends an angle of 120° at the centre of a circle of diameter 4√3cm . Calculate the area of the major sector.",
       "options": {
         "A": "32πcm^(2)",
         "B": "4π cm^(2)",
@@ -960,7 +960,7 @@
       "topic": "Core Syllabus",
       "subtopic": "UTME Objective",
       "image_url": null,
-      "question": "If tanθ=3/4, find the value of sinθ + cosθ\n.",
+      "question": "If tanθ=3/4, find the value of sinθ + cosθ .",
       "options": {
         "A": "1(1/3)",
         "B": "1(2/3)",
@@ -1006,7 +1006,7 @@
       "topic": "Core Syllabus",
       "subtopic": "UTME Objective",
       "image_url": null,
-      "question": "∫_(0) ^((π/2))〖sin⁡xdx〗",
+      "question": "∫_(0) ^(π/2)sin x dx",
       "options": {
         "A": "-2",
         "B": "2",

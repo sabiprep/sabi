@@ -47,7 +47,7 @@ function convertCuratedToRuntimeQuestion(
     image_url: q.imageUrl || null,
     media_type: q.mediaType || 'none',
     media_payload: q.mediaPayload || null,
-    variant: q.variant || 'original',
+    variant: q.variant || 'twin2',
     parent_question_id: q.parentQuestionId || null,
     content_hash:
       q.contentHash ||
@@ -61,7 +61,7 @@ function convertCuratedToRuntimeQuestion(
     explanation_pidgin: q.explanationPidgin,
     difficulty: q.difficulty || 'medium',
     concepts: [q.topicLabel.toLowerCase()],
-    source: `JAMB ${q.year || 2020} Curated`,
+    source: q.year ? `JAMB ${q.year} Curated` : 'SABI Curated Practice',
     status: 'verified',
     confidence_score: 1.0,
     created_at: '2026-11-19T00:00:00Z',
@@ -72,6 +72,12 @@ const LIGHTWEIGHT_STARTER_QUESTIONS: Question[] = [
   ...BASE_SEED_QUESTIONS,
   ...CURATED_STARTER_QUESTIONS.map(convertCuratedToRuntimeQuestion),
 ];
+
+const STARTER_PLACEHOLDER_IDS = new Set(LIGHTWEIGHT_STARTER_QUESTIONS.map((q) => q.id));
+
+export function isStarterPlaceholderQuestionId(id: string): boolean {
+  return STARTER_PLACEHOLDER_IDS.has(id);
+}
 
 const hydratedById = new Map<string, Question>();
 const loadedSlugs = new Set<string>();

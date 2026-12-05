@@ -17,6 +17,25 @@ const DEFAULT_NATIVE_API_BASE = !isPlaceholderOrInvalidApiBase(RAW_NATIVE_API_BA
 
 let bridgeInitialized = false;
 
+/**
+ * Navigates inside the React Router SPA without forcing a full Android WebView page reload.
+ */
+export function navigateSpaRoute(route: string): boolean {
+  if (typeof window === 'undefined' || !route) return false;
+  const target = route.startsWith('/') ? route : `/${route}`;
+  const current = `${window.location.pathname}${window.location.search}`;
+  if (current === target) return false;
+  if (typeof window.history?.pushState === 'function') {
+    window.history.pushState({}, '', target);
+    if (typeof PopStateEvent === 'function' && typeof window.dispatchEvent === 'function') {
+      window.dispatchEvent(new PopStateEvent('popstate'));
+    }
+    return true;
+  }
+  window.location.assign(target);
+  return true;
+}
+
 const SAFE_DEEP_LINK_QUERY_KEYS = new Set(['mode', 'src', 'ref']);
 
 /**
@@ -161,8 +180,14 @@ export function initCapacitorAndroidBridge(): void {
 
   if (!isNative) return;
 
-  // 2. Hide native splash screen smoothly once DOM is interactive
-  SplashScreen.hide().catch(() => {});
+  // 2. Hide native splash screen smoothly once WebView finishes first paint frame
+  if (typeof window.requestAnimationFrame === 'function') {
+    window.requestAnimationFrame(() => {
+      SplashScreen.hide().catch(() => {});
+    });
+  } else {
+    SplashScreen.hide().catch(() => {});
+  }
 
   // 3. Configure initial status bar aligned with Capacitor 8 SystemBars CSS inset handling
   StatusBar.setOverlaysWebView({ overlay: true }).catch(() => {});
@@ -188,7 +213,7 @@ export function initCapacitorAndroidBridge(): void {
 
       const resolvedRoute = resolveDeepLinkRoute(url);
       if (resolvedRoute) {
-        window.location.href = resolvedRoute;
+        navigateSpaRoute(resolvedRoute);
       }
     } catch {
       // Ignore malformed deep link URLs
@@ -204,7 +229,7 @@ export function initCapacitorAndroidBridge(): void {
     if (!isRootScreen && (canGoBack || window.history.length > 1)) {
       window.history.back();
     } else if (path.startsWith('/q/')) {
-      window.location.href = '/welcome';
+      navigateSpaRoute('/welcome');
     } else {
       CapApp.exitApp();
     }

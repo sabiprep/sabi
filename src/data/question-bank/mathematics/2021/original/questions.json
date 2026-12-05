@@ -730,7 +730,7 @@
       "topic": "Core Syllabus",
       "subtopic": "UTME Objective",
       "image_url": null,
-      "question": "The angles of a quadrilateral are 5x-30, 4x+60, 60-x and 3x+61.find the smallest of these angles​",
+      "question": "The angles of a quadrilateral are 5x-30, 4x+60, 60-x and 3x+61.find the smallest of these angles",
       "options": {
         "A": "5x - 30",
         "B": "4x + 60",
@@ -756,7 +756,7 @@
       "question": "What is the n-th term of the sequence 2, 6, 12, 20...?",
       "options": {
         "A": "4n - 2",
-        "B": "2(3^((n - 1)))",
+        "B": "2(3^(n - 1))",
         "C": "n^(2) + n",
         "D": "n^(2) + 3n + 2"
       },

@@ -129,18 +129,6 @@ export const CATALOG_SUBJECT_METADATA: CatalogSubjectMeta[] = [
       {
         "year": 2023,
         "originalQuestions": 49
-      },
-      {
-        "year": 2024,
-        "originalQuestions": 40
-      },
-      {
-        "year": 2025,
-        "originalQuestions": 40
-      },
-      {
-        "year": 2026,
-        "originalQuestions": 40
       }
     ]
   },

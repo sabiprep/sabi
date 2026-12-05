@@ -109,7 +109,7 @@
       "topic": "Algebra",
       "subtopic": "Indices Logarithms",
       "image_url": null,
-      "question": "Simplify (16/81 )^((1/4))÷(9/16 )^((-1/2))",
+      "question": "Simplify (16/81 )^(1/4)÷(9/16 )^(-1/2)",
       "options": {
         "A": "2/3",
         "B": "1/2",
@@ -454,7 +454,7 @@
       "topic": "Algebra",
       "subtopic": "Polynomials",
       "image_url": null,
-      "question": "A binary operation ⊕ on real numbers is defined by x ⊕ y = xy + x + y for two real numbers x and y. Find the value of 3 ⊕ -2/3\n.",
+      "question": "A binary operation ⊕ on real numbers is defined by x ⊕ y = xy + x + y for two real numbers x and y. Find the value of 3 ⊕ -2/3 .",
       "options": {
         "A": "- 1/2",
         "B": "1/3",

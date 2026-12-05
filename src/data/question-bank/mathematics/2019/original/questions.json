@@ -500,17 +500,17 @@
       "topic": "Core Syllabus",
       "subtopic": "UTME Objective",
       "image_url": null,
-      "question": "If y=6x^(3) +2x^((-2)) - x^((-3)), find dy/dx\n.",
+      "question": "If y=6x^(3) +2x^(-2) - x^(-3), find dy/dx .",
       "options": {
-        "A": "dy/dx=15x^(2) -4x^((-2)) - 3x^((-2))",
-        "B": "dy/dx = 6x + 4x^((-1)) - 3x^((-4))",
-        "C": "dy/dx=18x^(2)-4x^((-3)) + 3x^((-4))",
-        "D": "dy/dx=12x^(2) + 4x^((-1))-3x^((-2))"
+        "A": "dy/dx=15x^(2) -4x^(-2) - 3x^(-2)",
+        "B": "dy/dx = 6x + 4x^(-1) - 3x^(-4)",
+        "C": "dy/dx=18x^(2)-4x^(-3) + 3x^(-4)",
+        "D": "dy/dx=12x^(2) + 4x^(-1)-3x^(-2)"
       },
       "answer": "C",
-      "explanation": "Official JAMB 2019 Mathematics Question 24 (Core Syllabus — UTME Objective). Syllabus objective: Master Core Syllabus (UTME Objective) under JAMB UTME conditions. Verified answer: Option C (dy/dx=18x^(2)-4x^((-3)) + 3x^((-4))).",
-      "explanation_short": "Correct Option: C (dy/dx=18x^(2)-4x^((-3)) + 3x^((-4))) · Topic: Core Syllabus (UTME Objective).",
-      "explanation_pidgin": "For dis JAMB 2019 Mathematics question under Core Syllabus (UTME Objective), the correct answer na Option C (dy/dx=18x^(2)-4x^((-3)) + 3x^((-4)))."
+      "explanation": "Official JAMB 2019 Mathematics Question 24 (Core Syllabus — UTME Objective). Syllabus objective: Master Core Syllabus (UTME Objective) under JAMB UTME conditions. Verified answer: Option C (dy/dx=18x^(2)-4x^(-3) + 3x^(-4)).",
+      "explanation_short": "Correct Option: C (dy/dx=18x^(2)-4x^(-3) + 3x^(-4)) · Topic: Core Syllabus (UTME Objective).",
+      "explanation_pidgin": "For dis JAMB 2019 Mathematics question under Core Syllabus (UTME Objective), the correct answer na Option C (dy/dx=18x^(2)-4x^(-3) + 3x^(-4))."
     },
     {
       "question_number": 25,
@@ -523,7 +523,7 @@
       "topic": "Core Syllabus",
       "subtopic": "UTME Objective",
       "image_url": null,
-      "question": "d/dx [log⁡(4x^(3) - 2x) ] is equal to",
+      "question": "d/dx [log(4x^(3) - 2x) ] is equal to",
       "options": {
         "A": "(12x−2)/4x^(2)",
         "B": "(43x^(2)−2x)/7x",
@@ -615,7 +615,7 @@
       "topic": "Core Syllabus",
       "subtopic": "UTME Objective",
       "image_url": null,
-      "question": "The nth term of a sequence is given by 2^((2n−1)). Find the sum of the first four terms.",
+      "question": "The nth term of a sequence is given by 2^(2n−1). Find the sum of the first four terms.",
       "options": {
         "A": "74",
         "B": "32",
@@ -638,7 +638,7 @@
       "topic": "Core Syllabus",
       "subtopic": "UTME Objective",
       "image_url": null,
-      "question": "Integrate ∫_((-1))^(2)(2x^(2) + x)dx",
+      "question": "Integrate ∫_(-1)^(2)(2x^(2) + x)dx",
       "options": {
         "A": "4(1/2)",
         "B": "3(1/2)",
@@ -730,7 +730,7 @@
       "topic": "Core Syllabus",
       "subtopic": "UTME Objective",
       "image_url": null,
-      "question": "Simplify 81^((−3/4)) x 25^((1/2))\nx 243^(2/5)",
+      "question": "Simplify 81^(−3/4) x 25^(1/2)\nx 243^(2/5)",
       "options": {
         "A": "2/5",
         "B": "3/5",
@@ -845,7 +845,7 @@
       "topic": "Core Syllabus",
       "subtopic": "UTME Objective",
       "image_url": null,
-      "question": "Evaluate (6/0.32÷2/0.084 )^((-1)) correct to 1 decimal place.",
+      "question": "Evaluate (6/0.32÷2/0.084 )^(-1) correct to 1 decimal place.",
       "options": {
         "A": "1.3",
         "B": "2.5",
@@ -868,7 +868,7 @@
       "topic": "Core Syllabus",
       "subtopic": "UTME Objective",
       "image_url": null,
-      "question": "If 2^((x+y))\n= 16 and 4^((x-y))=1/32\n, find the values of x and y.",
+      "question": "If 2^(x+y)\n= 16 and 4^(x-y)=1/32\n, find the values of x and y.",
       "options": {
         "A": "x = 3/4, y = 11/4",
         "B": "x = 3/4, y = 13/4",
@@ -960,7 +960,7 @@
       "topic": "Core Syllabus",
       "subtopic": "UTME Objective",
       "image_url": null,
-      "question": "IfP=((Q(R-T))/15 )^((1/3)), make T the subject of the formula.",
+      "question": "If P =((Q(R-T))/15 )^(1/3), make T the subject of the formula.",
       "options": {
         "A": "T=(15R-Q)/P^(3)",
         "B": "T=R-(15P^(3))/Q",
@@ -1052,7 +1052,7 @@
       "topic": "Core Syllabus",
       "subtopic": "UTME Objective",
       "image_url": null,
-      "question": "If the volume of a frustrum is given as V=πh/3(R^(2) + Rr + r^(2)), find dV/dR\n.",
+      "question": "If the volume of a frustrum is given as V=πh/3(R^(2) + Rr + r^(2)), find dV/dR .",
       "options": {
         "A": "πh/3(2R + r)",
         "B": "2R + r + πh/3",

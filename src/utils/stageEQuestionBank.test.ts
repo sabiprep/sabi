@@ -83,7 +83,8 @@ describe('Stage E — 14-Subject Question Bank, Markup Integrity & Lazy Bundle S
     const scan = buildSupabaseRowsFromFolders();
     expect(scan.stats.skippedMalformedCount).toBe(0);
     expect(scan.stats.needsMediaCount).toBe(0);
-    expect(scan.rows.length).toBeGreaterThanOrEqual(2530);
+    expect(scan.rows.length).toBeGreaterThanOrEqual(2400);
+    expect(scan.rows.some((r) => r.subject === 'Mathematics' && r.year >= 2024)).toBe(false);
 
     for (const row of scan.rows) {
       const audit = auditQuestionForMathOrMediaRepair({
@@ -148,7 +149,8 @@ describe('Stage E — 14-Subject Question Bank, Markup Integrity & Lazy Bundle S
       'Biology',
     ]);
     expect(yearsBefore.some((y) => y.year === 2020 && y.matchedSubjects.includes('Agricultural Science'))).toBe(true);
-    expect(yearsBefore.some((y) => y.year === 2026)).toBe(true);
+    expect(yearsBefore.some((y) => y.year === 2023 && y.matchedSubjects.includes('Mathematics'))).toBe(true);
+    expect(yearsBefore.some((y) => y.year >= 2024)).toBe(false);
 
     // Hydrate Agricultural Science, Islamic Religious Studies, and Chemistry on demand
     await preloadQuestionBankSubjects([

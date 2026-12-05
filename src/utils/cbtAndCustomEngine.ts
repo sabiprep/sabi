@@ -2,6 +2,7 @@ import {
   getCatalogAvailableCbtYears,
   getClientSeedQuestions,
   getClientSeedQuestionsRevision,
+  isStarterPlaceholderQuestionId,
 } from '../data/clientQuestionBank';
 import type { Question, QuestionMediaPayload, QuestionMediaType } from '../types';
 import { isQuestionMissingRequiredMedia } from '../components/common/QuestionContentRenderer';
@@ -299,7 +300,13 @@ export function getQuestionsForSubject(
   if (sourcePool === 'original_past_years') {
     const originalsOnly = pool.filter(q => isOriginalVariant(q.variant));
     if (originalsOnly.length > 0) {
-      pool = originalsOnly;
+      const authenticStructuredOriginals = originalsOnly.filter(
+        q => !isStarterPlaceholderQuestionId(q.id)
+      );
+      pool =
+        authenticStructuredOriginals.length >= Math.min(count, 4)
+          ? authenticStructuredOriginals
+          : originalsOnly;
     }
   }
 
