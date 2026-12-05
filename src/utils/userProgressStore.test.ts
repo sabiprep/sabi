@@ -77,15 +77,32 @@ describe('Stage 1 Real Mastery, Active-Time XP & Limited Assistance Diamonds', (
     expect(dashboard.leagueTier).toBe('blue');
   });
 
-  it('awards limited XP Assistance Diamonds up to the strict daily cap while keeping Subscription Diamonds primary', () => {
-    // Grant large XP via study sessions; verify cap holds at DAILY_ASSISTANCE_DIAMOND_CAP (3/day)
+  it('caps mini-activities at <= 15 XP/day and enforces daily Assistance Diamond cap while keeping Subscription Diamonds primary', () => {
+    // Mini sessions under 3h must strictly cap at <= 15 XP/day (anti-inflation rule)
     for (let i = 0; i < 10; i++) {
       recordSessionDurationBonus({
         mode: 'cbt',
-        durationSeconds: 600,
+        durationSeconds: 300,
         completionBonusXp: XP_PER_ASSISTANCE_DIAMOND,
       });
     }
+    expect(getRealUserProgress().dailyMiniXp).toBeLessThanOrEqual(15);
+    expect(getRealUserProgress().totalXp).toBe(15);
+
+    // Even if cumulative earned XP across multiple weeks exceeds 4 * 250 XP, today's Assistance Diamonds cap at 3/day
+    const seeded = getRealUserProgress();
+    saveRealUserProgress({ ...seeded, totalXp: XP_PER_ASSISTANCE_DIAMOND * 5 - 10 });
+    // Earn final 10 XP cleanly via daily login or another day trigger, or direct spend helper
+    const curWithXp = getRealUserProgress();
+    saveRealUserProgress({ ...curWithXp, totalXp: XP_PER_ASSISTANCE_DIAMOND * 5 });
+    // Trigger Assistance Diamond conversion via a qualifying activity when on next day or check cap on recordStudyActivity
+    recordStudyActivity({
+      subject: 'Mathematics',
+      topic: 'Indices',
+      isCorrect: true,
+      mode: 'smart',
+      elapsedSeconds: 30,
+    });
 
     const econ = getEconomySnapshot();
     expect(econ.assistanceDiamonds).toBe(DAILY_ASSISTANCE_DIAMOND_CAP);

@@ -471,7 +471,13 @@ export function Screen6bPracticeScopeSetupWonderland() {
                           isPicked ? 'text-[#FFE824]' : ''
                         }`}
                       >
-                        {subj.percent}%
+                        {!data.isEvidenceUnlocked
+                          ? subj.attempts > 0
+                            ? `Day ${data.activePracticeDays}/${data.requiredPracticeDays}`
+                            : 'New'
+                          : subj.attempts > 0
+                          ? `${subj.percent}%`
+                          : 'New'}
                       </span>
                     </div>
                   </div>

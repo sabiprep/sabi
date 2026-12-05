@@ -1,10 +1,12 @@
 import {
   DAILY_ASSISTANCE_DIAMOND_CAP,
   XP_PER_ASSISTANCE_DIAMOND,
+  computeWeeklyConsistencyFromLog,
   getEconomySnapshot,
   getEvidenceGateState,
   getRealUserProgress,
   getTodayIsoDate,
+  isQualifyingStudyDayEntry,
 } from './userProgressStore';
 import { loadPracticeAiConfig } from './sabiAiPracticeConfig';
 import {
@@ -46,6 +48,7 @@ export interface LeagueRow {
   questionsSolved?: number;
   accuracyPercent?: number;
   streakDays?: number;
+  consistentWeeks?: number;
   isCurrentUser?: boolean;
   zone?: 'promote' | 'safe' | 'demote';
 }
@@ -101,6 +104,10 @@ export interface WonderlandDashboardState {
   leagueName: string;
   leagueMeta: string;
   leagueRows: LeagueRow[];
+  consistentWeeks: number;
+  activeDaysThisWeek: number;
+  daysSinceLastActive: number;
+  overallAccuracyPercent: number;
 }
 
 const SUBJECT_SHORT_CODES: Record<string, { code: string; shortName: string }> = {
@@ -172,10 +179,63 @@ function computeDaysToNextJamb(): number {
   return Math.max(1, Math.ceil(diffMs / (1000 * 60 * 60 * 24)));
 }
 
-function resolveLeagueTier(xpBalance: number, totalQuestionsSolved: number): LeagueTierId {
+function readStoredPreviousLeagueTier(): LeagueTierId | undefined {
+  if (typeof window === 'undefined') return undefined;
+  try {
+    const raw = localStorage.getItem('sabi_league_last_tier_v1');
+    if (raw === 'unranked' || raw === 'blue' || raw === 'silver' || raw === 'gold') {
+      return raw;
+    }
+    return undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+function resolveLeagueTier(params: {
+  xpBalance: number;
+  totalQuestionsSolved: number;
+  accuracyPercent: number;
+  consistentWeeks: number;
+  daysSinceLastActive: number;
+  previousTier?: LeagueTierId;
+}): LeagueTierId {
+  const {
+    xpBalance,
+    totalQuestionsSolved,
+    accuracyPercent,
+    consistentWeeks,
+    daysSinceLastActive,
+    previousTier,
+  } = params;
+
   if (xpBalance <= 0 && totalQuestionsSolved <= 0) return 'unranked';
-  if (xpBalance >= 1200) return 'gold';
-  if (xpBalance >= 450) return 'silver';
+
+  const isInactive = daysSinceLastActive >= 14;
+  const hasAccuracySample = totalQuestionsSolved >= 10;
+  const poorGoldAccuracy = hasAccuracySample && accuracyPercent < 55;
+  const poorSilverAccuracy = hasAccuracySample && accuracyPercent < 45;
+
+  if (isInactive) {
+    if (previousTier === 'gold') {
+      return xpBalance >= 380 && !poorSilverAccuracy ? 'silver' : 'blue';
+    }
+    return 'blue';
+  }
+
+  const qualifiesGold = xpBalance >= 1200 && consistentWeeks >= 3 && accuracyPercent >= 70;
+  const holdsGold =
+    previousTier === 'gold' && xpBalance >= 1050 && consistentWeeks >= 2 && !poorGoldAccuracy;
+
+  if (qualifiesGold || holdsGold) return 'gold';
+
+  const qualifiesSilver = xpBalance >= 450 && consistentWeeks >= 2 && accuracyPercent >= 55;
+  const holdsSilver =
+    (previousTier === 'silver' || previousTier === 'gold') &&
+    xpBalance >= 380 &&
+    !poorSilverAccuracy;
+
+  if (qualifiesSilver || holdsSilver) return 'silver';
   return 'blue';
 }
 
@@ -208,7 +268,10 @@ function formatUtcIsoDate(dt: Date): string {
 }
 
 function buildCurrentWeekDays(
-  dailyActivityLog: Record<string, { questionsPracticed?: number; xpEarned?: number }>,
+  dailyActivityLog: Record<
+    string,
+    { questionsPracticed?: number; xpEarned?: number; studySeconds?: number; levelsAttempted?: number }
+  >,
   todayIso: string
 ): { label: string; status: 'done' | 'today' | 'upcoming' }[] {
   const labels = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
@@ -221,7 +284,7 @@ function buildCurrentWeekDays(
     d.setUTCDate(anchor.getUTCDate() + mondayOffset + idx);
     const iso = formatUtcIsoDate(d);
     const entry = dailyActivityLog[iso];
-    const hasActivity = Boolean(entry && ((entry.questionsPracticed || 0) > 0 || (entry.xpEarned || 0) > 0));
+    const hasActivity = Boolean(entry && isQualifyingStudyDayEntry(entry as any));
 
     if (hasActivity) return { label, status: 'done' as const };
     if (iso === todayIso) return { label, status: 'today' as const };
@@ -230,7 +293,10 @@ function buildCurrentWeekDays(
 }
 
 function buildCurrentMonthCalendar(
-  dailyActivityLog: Record<string, { questionsPracticed?: number; xpEarned?: number }>,
+  dailyActivityLog: Record<
+    string,
+    { questionsPracticed?: number; xpEarned?: number; studySeconds?: number; levelsAttempted?: number }
+  >,
   dailyGoalDone: number,
   todayIso: string
 ): {
@@ -250,7 +316,7 @@ function buildCurrentMonthCalendar(
     const iso = `${year}-${String(monthIdx + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
     const entry = dailyActivityLog[iso];
     const xp = entry?.xpEarned || 0;
-    const practised = Boolean(entry && ((entry.questionsPracticed || 0) > 0 || xp > 0));
+    const practised = Boolean(entry && isQualifyingStudyDayEntry(entry as any));
 
     if (day === todayDay) {
       return { day, status: 'today' as const, xpEarned: dailyGoalDone };
@@ -400,7 +466,10 @@ export function getWonderlandDashboardState(): WonderlandDashboardState {
   const level = Math.max(1, Math.floor(xpBalance / 250) + 1);
   const dailyGoalTarget = activeBlueprint?.dailyXpGoal || 40;
   const dailyGoalDone = Math.min(dailyGoalTarget, economy.dailyXp);
-  const practicedToday = realProgress.lastActiveDate === todayIso && economy.dailyXp > 0;
+  const practicedToday = Boolean(
+    realProgress.dailyActivityLog[todayIso] &&
+      isQualifyingStudyDayEntry(realProgress.dailyActivityLog[todayIso])
+  );
 
   const weeklyDays = buildCurrentWeekDays(realProgress.dailyActivityLog, todayIso);
   const monthCal = buildCurrentMonthCalendar(
@@ -408,15 +477,6 @@ export function getWonderlandDashboardState(): WonderlandDashboardState {
     dailyGoalDone,
     todayIso
   );
-  const leagueTier = resolveLeagueTier(xpBalance, totalQuestionsSolved);
-  const userInitial = firstName.charAt(0).toUpperCase() || 'S';
-
-  const leagueTitles: Record<LeagueTierId, { name: string; meta: string }> = {
-    unranked: { name: 'No League Yet', meta: 'Complete 1 practice session to enter Blue League' },
-    blue: { name: 'Blue League', meta: 'Top 5 promote to Silver League' },
-    silver: { name: 'Silver League', meta: 'Top 5 promote to Gold · bottom 3 drop to Blue' },
-    gold: { name: 'Gold League', meta: 'Top tier · defend your spot to stay in Gold' },
-  };
 
   const totalQuestionsCorrect = Object.values(realProgress.subjectStats).reduce(
     (sum, s) => sum + (s?.correct || 0),
@@ -426,6 +486,34 @@ export function getWonderlandDashboardState(): WonderlandDashboardState {
     totalQuestionsSolved > 0
       ? Math.max(0, Math.min(100, Math.round((totalQuestionsCorrect / totalQuestionsSolved) * 100)))
       : 0;
+
+  const consistency = computeWeeklyConsistencyFromLog(realProgress.dailyActivityLog, todayIso);
+  const previousStoredTier = readStoredPreviousLeagueTier();
+  const leagueTier = resolveLeagueTier({
+    xpBalance,
+    totalQuestionsSolved,
+    accuracyPercent: overallAccuracyPercent,
+    consistentWeeks: consistency.consistentWeeks,
+    daysSinceLastActive: consistency.daysSinceLastActive,
+    previousTier: previousStoredTier,
+  });
+  const userInitial = firstName.charAt(0).toUpperCase() || 'S';
+
+  const leagueTitles: Record<LeagueTierId, { name: string; meta: string }> = {
+    unranked: { name: 'No League Yet', meta: 'Complete 1 practice session to enter Blue League' },
+    blue: {
+      name: 'Blue League',
+      meta: '450+ XP · 2+ consistent weeks · >= 55% accuracy promotes to Silver',
+    },
+    silver: {
+      name: 'Silver League',
+      meta: '1,200+ XP · 3+ consistent weeks · >= 70% accuracy promotes to Gold',
+    },
+    gold: {
+      name: 'Gold League',
+      meta: 'Elite tier — hold >= 55% accuracy & stay active (< 14d gap) to keep Gold',
+    },
+  };
 
   const cachedTierRows = readCachedRemoteLeagueRowsForTier(leagueTier);
   const leagueRows: LeagueRow[] =
@@ -442,6 +530,7 @@ export function getWonderlandDashboardState(): WonderlandDashboardState {
               questionsSolved: totalQuestionsSolved,
               accuracyPercent: overallAccuracyPercent,
               streakDays,
+              consistentWeeks: consistency.consistentWeeks,
               isCurrentUser: true,
               zone: 'safe',
             },
@@ -498,5 +587,9 @@ export function getWonderlandDashboardState(): WonderlandDashboardState {
     leagueName: leagueTitles[leagueTier].name,
     leagueMeta: leagueTitles[leagueTier].meta,
     leagueRows,
+    consistentWeeks: consistency.consistentWeeks,
+    activeDaysThisWeek: consistency.activeDaysThisWeek,
+    daysSinceLastActive: consistency.daysSinceLastActive,
+    overallAccuracyPercent,
   };
 }

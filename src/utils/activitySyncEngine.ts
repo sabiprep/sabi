@@ -9,7 +9,7 @@ export type SyncActivityMode = 'blitz' | 'smart' | 'custom' | 'cbt' | 'diagnosti
 
 export interface QueuedActivityEvent {
   clientEventId: string;
-  eventType: 'question_attempt' | 'session_completed';
+  eventType: 'question_attempt' | 'session_completed' | 'daily_login' | 'study_heartbeat';
   mode: SyncActivityMode;
   questionId?: string | null;
   subject: string;
@@ -18,6 +18,7 @@ export interface QueuedActivityEvent {
   isCorrect?: boolean | null;
   elapsedSeconds: number;
   comboMultiplier?: number;
+  skipStudySeconds?: boolean;
   occurredAt: string;
 }
 

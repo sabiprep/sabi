@@ -76,6 +76,9 @@ function SubjectMasteryRing({
   masteryStage,
   attempts,
   calibrationTarget = 15,
+  isEvidenceUnlocked = false,
+  activePracticeDays = 0,
+  requiredPracticeDays = 5,
   ringColor,
   textColor,
 }: {
@@ -84,6 +87,9 @@ function SubjectMasteryRing({
   masteryStage: 'unassessed' | 'calibrating' | 'assessed';
   attempts: number;
   calibrationTarget?: number;
+  isEvidenceUnlocked?: boolean;
+  activePracticeDays?: number;
+  requiredPracticeDays?: number;
   ringColor: string;
   textColor: string;
 }) {
@@ -91,7 +97,12 @@ function SubjectMasteryRing({
   const strokeWidth = 7;
   const radius = (size - strokeWidth) / 2;
   const circumference = 2 * Math.PI * radius;
-  const clamped = masteryStage === 'unassessed' ? 0 : Math.max(0, Math.min(100, percent));
+  const clamped =
+    masteryStage === 'unassessed'
+      ? 0
+      : !isEvidenceUnlocked
+      ? Math.round((Math.min(requiredPracticeDays, activePracticeDays) / requiredPracticeDays) * 100)
+      : Math.max(0, Math.min(100, percent));
   const strokeDashoffset = circumference - (clamped / 100) * circumference;
 
   return (
@@ -132,6 +143,15 @@ function SubjectMasteryRing({
         <span className="mt-1.5 text-[12px] sm:text-[13px] font-extrabold text-[#7E6B9E]">
           — · New
         </span>
+      ) : !isEvidenceUnlocked ? (
+        <div className="mt-1.5 flex flex-col items-center leading-tight">
+          <span className="text-[12.5px] sm:text-[13px] font-extrabold text-[#6C19E5] tabular-nums">
+            Day {activePracticeDays}/{requiredPracticeDays}
+          </span>
+          <span className="text-[10px] font-bold text-[#7E6B9E] tabular-nums">
+            {attempts} solved
+          </span>
+        </div>
       ) : masteryStage === 'calibrating' ? (
         <div className="mt-1.5 flex flex-col items-center leading-tight">
           <span
@@ -384,6 +404,9 @@ export function Screen5HomeWonderland() {
                       masteryStage={subj.masteryStage}
                       attempts={subj.attempts}
                       calibrationTarget={subj.calibrationTarget}
+                      isEvidenceUnlocked={data.isEvidenceUnlocked}
+                      activePracticeDays={data.activePracticeDays}
+                      requiredPracticeDays={data.requiredPracticeDays}
                       ringColor={subj.ringColor}
                       textColor={subj.textColor}
                     />

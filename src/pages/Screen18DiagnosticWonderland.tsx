@@ -124,6 +124,7 @@ export function Screen18DiagnosticWonderland() {
         mode: 'diagnostic',
         durationSeconds: totalElapsedSec,
         completionBonusXp: 25,
+        skipStudySeconds: true,
       });
       void flushOfflineActivityQueue();
 

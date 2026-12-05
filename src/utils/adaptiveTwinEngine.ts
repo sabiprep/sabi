@@ -10,8 +10,8 @@ export type AdaptivePoolMode = 'adaptive_twins' | 'original_past_years';
 
 export const CALIBRATION_MIN_SOLVED = 15;
 export const ADAPTIVE_TIER_MIN_SAMPLE = 5;
-export const BAYESIAN_PRIOR_CORRECT = 5;
-export const BAYESIAN_PRIOR_ATTEMPTS = 10;
+export const BAYESIAN_PRIOR_CORRECT = 0;
+export const BAYESIAN_PRIOR_ATTEMPTS = 0;
 export const SEEN_QUESTIONS_STORAGE_KEY = 'sabi_seen_questions_v1';
 const MAX_SEEN_IDS = 2500;
 const MAX_SEEN_HASHES = 2500;
@@ -138,9 +138,9 @@ export function classifyMasteryStage(
 }
 
 /**
- * Computes Bayesian-smoothed subject mastery matching backend `/api/learning/score-prediction`
- * (`(correct + 5) / (solved + 10)`) plus confidence bounds so tiny samples (1–14 Qs) or
- * fewer than 5 active practice days never spike to premature final subject gradings.
+ * Computes empirical subject mastery (`correct / solved`) plus sample-size confidence bounds.
+ * Prior-free (zero (+5)/(+10) padding); tiny samples (1–14 Qs) or fewer than 5 active
+ * practice days stay tagged `calibrating` so SABI never shows inflated gradings prematurely.
  */
 export function computeBayesianSubjectMastery(
   correct: number,
@@ -184,7 +184,9 @@ export function computeBayesianSubjectMastery(
     Math.min(
       100,
       Math.round(
-        ((safeCorrect + BAYESIAN_PRIOR_CORRECT) / (safeSolved + BAYESIAN_PRIOR_ATTEMPTS)) * 100
+        ((safeCorrect + BAYESIAN_PRIOR_CORRECT) /
+          Math.max(1, safeSolved + BAYESIAN_PRIOR_ATTEMPTS)) *
+          100
       )
     )
   );

@@ -102,9 +102,39 @@ describe('Stage 3 / Stage B Progress Hub — Real Leagues & Honest Bayesian Cali
     expect(remoteSnap.tables.blue).toHaveLength(2);
     expect(remoteSnap.currentRank).toBe(2);
 
-    // Boost real XP to promote into Silver
+    // Boost real XP + 3 consistent weeks (>= 5 study days/wk) + >= 75% accuracy to promote Blue -> Silver -> Gold
     const cur = getRealUserProgress();
-    saveRealUserProgress({ ...cur, totalXp: 600 });
+    const todayIso = new Date().toISOString().slice(0, 10);
+    const consistentLog: Record<string, any> = { ...cur.dailyActivityLog };
+    // Add 3 recent ISO weeks ending around today, 5 qualifying days per week (most recent = today)
+    const [ty, tm, td] = todayIso.split('-').map(Number);
+    const todayUtc = new Date(Date.UTC(ty, tm - 1, td));
+    for (let wk = 0; wk < 3; wk += 1) {
+      for (let dOffset = 0; dOffset < 5; dOffset += 1) {
+        const dt = new Date(todayUtc.getTime());
+        dt.setUTCDate(todayUtc.getUTCDate() - (wk * 7 + dOffset));
+        const iso = `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(
+          2,
+          '0'
+        )}-${String(dt.getUTCDate()).padStart(2, '0')}`;
+        consistentLog[iso] = {
+          date: iso,
+          questionsPracticed: 10,
+          correctCount: 8,
+          levelsAttempted: 1,
+          flawlessLevelsCleared: 0,
+          subjectsPracticed: ['Chemistry'],
+          xpEarned: 15,
+          studySeconds: 600,
+        };
+      }
+    }
+    saveRealUserProgress({
+      ...cur,
+      totalXp: 600,
+      subjectStats: { Chemistry: { solved: 50, correct: 40, rating: 80 } },
+      dailyActivityLog: consistentLog,
+    });
     const silverSnap = getMultiTierLeagueSnapshot();
     expect(silverSnap.currentTier).toBe('silver');
     expect(silverSnap.movement).toBe('promoted');
@@ -115,14 +145,14 @@ describe('Stage 3 / Stage B Progress Hub — Real Leagues & Honest Bayesian Cali
     expect(goldSnap.currentTier).toBe('gold');
     expect(goldSnap.movement).toBe('promoted');
 
-    // Simulate drop back down to Silver
+    // Simulate XP drop below Gold floor (1,050) -> demoted back down to Silver
     saveRealUserProgress({ ...getRealUserProgress(), totalXp: 700 });
     const demotedSnap = getMultiTierLeagueSnapshot();
     expect(demotedSnap.currentTier).toBe('silver');
     expect(demotedSnap.movement).toBe('demoted');
   });
 
-  it('calibrates subject performance with Bayesian smoothing (1-14 Qs) before locking final JAMB readiness (15+ Qs)', () => {
+  it('calibrates subject performance with empirical accuracy (no inflation) before unlocking after 15+ Qs and 5 qualifying days', () => {
     // Chemistry: 1 right on Atomic Structure, 2 wrong on Electrolysis (3 Qs total -> Calibrating)
     recordStudyActivity({
       subject: 'Chemistry',
@@ -165,8 +195,8 @@ describe('Stage 3 / Stage B Progress Hub — Real Leagues & Honest Bayesian Cali
     const calibChem = calibRatings.subjects.find(s => s.subject.canonicalName === 'Chemistry');
     expect(calibChem).toBeDefined();
     expect(calibChem!.subject.masteryStage).toBe('calibrating');
-    // Bayesian smoothing: (1 + 5) / (3 + 10) = 46% instead of raw 33%
-    expect(calibChem!.subject.percent).toBe(46);
+    // Empirical accuracy: 1 / 3 = 33% (zero (+5)/(+10) Bayesian inflation)
+    expect(calibChem!.subject.percent).toBe(33);
     expect(calibChem!.readinessLabel).toBe('Calibrating');
     expect(calibChem!.primaryWeakTopic).toBe('Electrolysis');
     expect(calibChem!.topics[0].topicLabel).toBe('Electrolysis');
@@ -174,7 +204,7 @@ describe('Stage 3 / Stage B Progress Hub — Real Leagues & Honest Bayesian Cali
     expect(calibChem!.mistakes.length).toBe(1);
     expect(calibChem!.aiSummary).toContain('Electrolysis');
 
-    // Solve 12 more missed Electrolysis questions across 5 active practice days (total 15 Qs + 5 days -> Assessed)
+    // Solve 12 more missed Electrolysis questions across 5 qualifying practice days (15 Qs + 5 days -> Assessed)
     for (let i = 0; i < 12; i += 1) {
       recordStudyActivity({
         subject: 'Chemistry',
@@ -185,13 +215,29 @@ describe('Stage 3 / Stage B Progress Hub — Real Leagues & Honest Bayesian Cali
       });
     }
     const after15 = getRealUserProgress();
-    saveRealUserProgress({ ...after15, streakDays: 5, longestStreak: 5 }, { skipRemoteSync: true });
+    const fiveDayLog: Record<string, any> = { ...after15.dailyActivityLog };
+    for (let i = 1; i <= 4; i += 1) {
+      fiveDayLog[`2026-10-0${i}`] = {
+        date: `2026-10-0${i}`,
+        questionsPracticed: 3,
+        correctCount: 0,
+        levelsAttempted: 1,
+        flawlessLevelsCleared: 0,
+        subjectsPracticed: ['Chemistry'],
+        xpEarned: 10,
+        studySeconds: 180,
+      };
+    }
+    saveRealUserProgress(
+      { ...after15, streakDays: 5, longestStreak: 5, dailyActivityLog: fiveDayLog },
+      { skipRemoteSync: true }
+    );
 
     const assessedRatings = getSubjectRatingsSnapshot();
     const assessedChem = assessedRatings.subjects.find(s => s.subject.canonicalName === 'Chemistry');
     expect(assessedChem!.subject.masteryStage).toBe('assessed');
-    // (1 + 5) / (15 + 10) = 24%
-    expect(assessedChem!.subject.percent).toBe(24);
+    // Empirical: 1 / 15 = 7%
+    expect(assessedChem!.subject.percent).toBe(7);
     expect(assessedChem!.readinessLabel).toBe('Needs Urgent Focus');
   });
 });

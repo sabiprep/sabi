@@ -3,6 +3,8 @@ import {
   ArrowDownRight,
   ArrowRight,
   ArrowUpRight,
+  BookOpen,
+  CheckCircle2,
   ChevronLeft,
   Crown,
   Medal,
@@ -10,6 +12,7 @@ import {
   TrendingDown,
   TrendingUp,
   Trophy,
+  X,
   Zap,
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
@@ -58,6 +61,18 @@ export function Screen7bLeagueWonderland() {
   const [selectedTier, setSelectedTier] = useState<PlacedLeagueTier>(() =>
     snapshot.currentTier === 'unranked' ? 'blue' : snapshot.currentTier
   );
+  const [showGuideDrawer, setShowGuideDrawer] = useState(false);
+
+  useEffect(() => {
+    if (!showGuideDrawer) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setShowGuideDrawer(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [showGuideDrawer]);
 
   // Sync authenticated student's performance & pull live standings across all divisions
   useEffect(() => {
@@ -114,6 +129,25 @@ export function Screen7bLeagueWonderland() {
               </h1>
             </div>
           </div>
+
+          <button
+            type="button"
+            onClick={() => {
+              try {
+                sound.playTap();
+              } catch {
+                // ignore
+              }
+              setShowGuideDrawer(true);
+            }}
+            aria-haspopup="dialog"
+            aria-expanded={showGuideDrawer}
+            className="px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-[14px] bg-white hover:bg-[#FAF7FF] text-[#260559] font-extrabold text-[12.5px] sm:text-[13.5px] inline-flex items-center gap-1.5 transition-transform active:translate-y-[1px] cursor-pointer shrink-0"
+            style={{ boxShadow: '0 3.5px 0 #E2C700' }}
+          >
+            <BookOpen size={16} className="text-[#6C19E5]" strokeWidth={2.5} />
+            <span>League Guide</span>
+          </button>
         </header>
 
         {/* PROMOTION / DEMOTION MOVEMENT BANNER */}
@@ -252,8 +286,8 @@ export function Screen7bLeagueWonderland() {
                       {tierId === 'blue'
                         ? 'Starter'
                         : tierId === 'silver'
-                        ? '450+ XP'
-                        : '1,200+ XP'}
+                        ? '450+ XP · 2w · 55%'
+                        : '1,200+ XP · 3w · 70%'}
                     </div>
                   </div>
                 </div>
@@ -262,36 +296,46 @@ export function Screen7bLeagueWonderland() {
           })}
         </section>
 
-        {/* MAIN STANDINGS TABLE + LEAGUE RULES */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6 items-start">
-          {/* LEFT (8/12): ACTIVE TIER STANDINGS TABLE */}
-          <section
-            className="lg:col-span-8 bg-white rounded-[24px] overflow-hidden"
-            style={{ boxShadow: '0 4px 0 #E2C700' }}
+        {/* FULL-WIDTH STANDINGS TABLE (League Guide moved into toggleable Drawer) */}
+        <section
+          className="bg-white rounded-[24px] overflow-hidden"
+          style={{ boxShadow: '0 4px 0 #E2C700' }}
+        >
+          {/* Tier Banner Header */}
+          <div
+            className="px-5 py-4 sm:px-6 sm:py-5 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+            style={{ backgroundColor: tierMeta.bannerBg }}
           >
-            {/* Tier Banner Header */}
-            <div
-              className="px-5 py-4 sm:px-6 sm:py-5 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-2"
-              style={{ backgroundColor: tierMeta.bannerBg }}
-            >
-              <div className="min-w-0">
-                <div className="text-[11px] font-extrabold uppercase tracking-[0.07em] text-white/85">
-                  {isViewingOwnTier ? 'YOUR ACTIVE DIVISION' : 'DIVISION STANDINGS'} ·{' '}
-                  {snapshot.daysLeftInWeek} DAYS LEFT
-                </div>
-                <h2
-                  className="text-[22px] sm:text-[26px] font-bold text-white leading-tight"
-                  style={{ fontFamily: "'Fredoka', 'Plus Jakarta Sans', sans-serif" }}
-                >
-                  {tierMeta.name}
-                </h2>
-                <p className="text-[12.5px] sm:text-[13.5px] font-semibold text-white/90">
-                  {tierMeta.tagline}
-                </p>
+            <div className="min-w-0">
+              <div className="text-[11px] font-extrabold uppercase tracking-[0.07em] text-white/85">
+                {isViewingOwnTier ? 'YOUR ACTIVE DIVISION' : 'DIVISION STANDINGS'} ·{' '}
+                {snapshot.daysLeftInWeek} DAYS LEFT
               </div>
+              <h2
+                className="text-[22px] sm:text-[26px] font-bold text-white leading-tight"
+                style={{ fontFamily: "'Fredoka', 'Plus Jakarta Sans', sans-serif" }}
+              >
+                {tierMeta.name}
+              </h2>
+              <p className="text-[12.5px] sm:text-[13.5px] font-semibold text-white/90">
+                {tierMeta.tagline}
+              </p>
+            </div>
+
+            <div className="flex items-center gap-2.5 self-start sm:self-center shrink-0">
+              {snapshot.isPlaced && (
+                <div className="px-3 py-2 rounded-[14px] bg-black/20 text-left">
+                  <div className="text-[10px] font-extrabold uppercase tracking-wider text-white/80">
+                    Consistency · Accuracy
+                  </div>
+                  <div className="text-[13.5px] font-extrabold text-white tabular-nums">
+                    {snapshot.consistentWeeks}w · {snapshot.accuracyPercent}%
+                  </div>
+                </div>
+              )}
 
               {isViewingOwnTier && snapshot.currentRank && (
-                <div className="self-start sm:self-center px-3.5 py-2 rounded-[14px] bg-black/20 text-right shrink-0">
+                <div className="px-3.5 py-2 rounded-[14px] bg-black/20 text-right shrink-0">
                   <div className="text-[10.5px] font-extrabold uppercase tracking-wider text-white/80">
                     Your Rank
                   </div>
@@ -304,31 +348,50 @@ export function Screen7bLeagueWonderland() {
                 </div>
               )}
             </div>
+          </div>
 
-            {/* Honest transparency strip when viewing offline/unauthenticated division state */}
-            {syncSource === 'local' && (
-              <div className="px-4 py-2.5 bg-[#FAF5FF] border-b border-[#EDE4FD] text-[12px] font-bold text-[#5A467A] flex items-center justify-between gap-2 flex-wrap">
-                <span>
-                  Showing your real offline XP · Sign in online to view live SABI scholar standings in{' '}
-                  {tierMeta.name}.
-                </span>
-              </div>
-            )}
+          {/* Promotion block hint if XP met but consistency or accuracy pending */}
+          {isViewingOwnTier && snapshot.promotionBlockReason && snapshot.xpToNextTier === 0 && (
+            <div className="px-4 py-2.5 bg-[#FFFBEB] border-b border-[#FDE68A] text-[12px] font-extrabold text-[#92400E] flex items-center justify-between gap-2 flex-wrap">
+              <span>
+                Next tier ({snapshot.nextTierName}): {snapshot.promotionBlockReason}.
+              </span>
+              <button
+                type="button"
+                onClick={() => setShowGuideDrawer(true)}
+                className="underline font-extrabold text-[#6C19E5] cursor-pointer"
+              >
+                View League Guide
+              </button>
+            </div>
+          )}
 
-            {/* Standings Rows (Real cohort peers or honest solo/empty state) */}
-            <div className="p-3.5 sm:p-5 space-y-2">
-              {rows.length === 0 ? (
-                <div className="rounded-[18px] bg-[#FAF8FF] border border-dashed border-[#D8C5FA] px-4 py-6 text-center">
-                  <div className="text-[15.5px] font-extrabold text-[#260559]">
-                    No synced peers in {tierMeta.name} yet
-                  </div>
-                  <p className="mt-1 text-[13px] font-semibold text-[#5A467A] max-w-[420px] mx-auto leading-snug">
-                    {selectedTier === 'blue'
-                      ? 'Practise any JAMB question while signed in to place yourself in Blue League and compete with real scholars.'
-                      : `Reach ${selectedTier === 'silver' ? '450' : '1,200'}+ XP while signed in to enter ${tierMeta.name} and match with real scholars.`}
-                  </p>
+          {/* Honest transparency strip when viewing offline/unauthenticated division state */}
+          {syncSource === 'local' && (
+            <div className="px-4 py-2.5 bg-[#FAF5FF] border-b border-[#EDE4FD] text-[12px] font-bold text-[#5A467A] flex items-center justify-between gap-2 flex-wrap">
+              <span>
+                Showing your real offline XP · Sign in online to view live SABI scholar standings in{' '}
+                {tierMeta.name}.
+              </span>
+            </div>
+          )}
+
+          {/* Standings Rows (Real cohort peers or honest solo/empty state) */}
+          <div className="p-3.5 sm:p-5 space-y-2">
+            {rows.length === 0 ? (
+              <div className="rounded-[18px] bg-[#FAF8FF] border border-dashed border-[#D8C5FA] px-4 py-6 text-center">
+                <div className="text-[15.5px] font-extrabold text-[#260559]">
+                  No synced peers in {tierMeta.name} yet
                 </div>
-              ) : (
+                <p className="mt-1 text-[13px] font-semibold text-[#5A467A] max-w-[460px] mx-auto leading-snug">
+                  {selectedTier === 'blue'
+                    ? 'Practise any JAMB question while signed in to place yourself in Blue League and compete with real scholars.'
+                    : selectedTier === 'silver'
+                    ? 'Reach 450+ XP, 2 consistent weeks (5+ study days/wk), and >= 55% accuracy while signed in to enter Silver League.'
+                    : 'Reach 1,200+ XP, 3 consistent weeks (5+ study days/wk), and >= 70% accuracy while signed in to enter Gold League.'}
+                </p>
+              </div>
+            ) : (
                 rows.map((row, idx) => {
                   const showPromotionLine =
                     tierMeta.promoteTarget !== null &&
@@ -409,6 +472,9 @@ export function Screen7bLeagueWonderland() {
                               {typeof row.streakDays === 'number' && row.streakDays > 0 && (
                                 <span>{row.streakDays}d streak</span>
                               )}
+                              {typeof row.consistentWeeks === 'number' && row.consistentWeeks > 0 && (
+                                <span>{row.consistentWeeks}w consistent</span>
+                              )}
                               {row.zone === 'promote' && tierMeta.promoteTarget && (
                                 <span className="text-[#059669]">
                                   · Promoting to {tierMeta.promoteTarget}
@@ -440,57 +506,157 @@ export function Screen7bLeagueWonderland() {
                 </div>
               )}
             </div>
-          </section>
+        </section>
+      </main>
 
-          {/* RIGHT (4/12): HOW PROMOTION & DEMOTION WORKS */}
-          <aside className="lg:col-span-4 space-y-4">
-            <section
-              className="bg-white rounded-[24px] p-4 sm:p-5"
-              style={{ boxShadow: '0 4px 0 #E2C700' }}
-            >
-              <div className="flex items-center gap-2 mb-3">
-                <Shield size={19} className="text-[#6C19E5]" />
-                <h2 className="text-[17px] font-extrabold text-[#260559]">
-                  How League Awards Work
+      {/* TOGGLEABLE LEAGUE GUIDE DRAWER */}
+      {showGuideDrawer && (
+        <div
+          className="fixed inset-0 z-50 flex justify-end bg-[#18033B]/55 backdrop-blur-[2px]"
+          onClick={() => setShowGuideDrawer(false)}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="league-guide-title"
+            className="w-full max-w-[420px] h-full bg-white text-[#260559] shadow-2xl flex flex-col overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="px-5 py-4 bg-[#2A085E] text-white flex items-center justify-between gap-3 shrink-0">
+              <div className="flex items-center gap-2 min-w-0">
+                <Shield size={20} className="text-[#FFE824] shrink-0" />
+                <h2
+                  id="league-guide-title"
+                  className="text-[18px] font-extrabold leading-tight truncate"
+                  style={{ fontFamily: "'Fredoka', 'Plus Jakarta Sans', sans-serif" }}
+                >
+                  League Awards &amp; Rules Guide
                 </h2>
               </div>
+              <button
+                type="button"
+                onClick={() => setShowGuideDrawer(false)}
+                aria-label="Close League Guide"
+                className="w-9 h-9 rounded-[12px] bg-white/15 hover:bg-white/25 text-white flex items-center justify-center cursor-pointer shrink-0"
+              >
+                <X size={18} strokeWidth={2.6} />
+              </button>
+            </div>
 
-              <div className="space-y-3 text-[13px] font-semibold text-[#4A356E]">
+            <div className="p-5 overflow-y-auto space-y-4 text-[13px] font-semibold text-[#4A356E] flex-1">
+              {/* Live Eligibility Checklist */}
+              <section className="rounded-[18px] bg-[#FAF7FF] border border-[#E4D6FA] p-4 space-y-2.5">
+                <div className="text-[11px] font-extrabold uppercase tracking-wider text-[#6C19E5]">
+                  YOUR LIVE ELIGIBILITY
+                </div>
+                <div className="grid grid-cols-2 gap-2.5 text-[12.5px]">
+                  <div className="rounded-[12px] bg-white px-3 py-2 border border-[#EDE4FD]">
+                    <div className="text-[11px] text-[#6E5C91] font-bold">Total XP</div>
+                    <div className="text-[15px] font-extrabold text-[#260559] tabular-nums">
+                      {snapshot.xpBalance.toLocaleString()} XP
+                    </div>
+                  </div>
+                  <div className="rounded-[12px] bg-white px-3 py-2 border border-[#EDE4FD]">
+                    <div className="text-[11px] text-[#6E5C91] font-bold">Consistent Weeks</div>
+                    <div className="text-[15px] font-extrabold text-[#260559] tabular-nums">
+                      {snapshot.consistentWeeks} wk ({snapshot.activeDaysThisWeek}/5 this wk)
+                    </div>
+                  </div>
+                  <div className="rounded-[12px] bg-white px-3 py-2 border border-[#EDE4FD]">
+                    <div className="text-[11px] text-[#6E5C91] font-bold">Overall Accuracy</div>
+                    <div className="text-[15px] font-extrabold text-[#260559] tabular-nums">
+                      {snapshot.accuracyPercent}%
+                    </div>
+                  </div>
+                  <div className="rounded-[12px] bg-white px-3 py-2 border border-[#EDE4FD]">
+                    <div className="text-[11px] text-[#6E5C91] font-bold">Inactivity Gap</div>
+                    <div
+                      className={`text-[15px] font-extrabold tabular-nums ${
+                        snapshot.daysSinceLastActive >= 14 ? 'text-[#DC2626]' : 'text-[#059669]'
+                      }`}
+                    >
+                      {snapshot.daysSinceLastActive}d {snapshot.daysSinceLastActive >= 14 ? '(Risk)' : '(Active)'}
+                    </div>
+                  </div>
+                </div>
+                {snapshot.promotionBlockReason && (
+                  <p className="text-[12px] font-bold text-[#92400E] bg-[#FFFBEB] border border-[#FDE68A] rounded-[10px] px-3 py-2">
+                    {snapshot.promotionBlockReason}
+                  </p>
+                )}
+              </section>
+
+              {/* Promotion Rules */}
+              <section className="space-y-2.5">
+                <div className="text-[11px] font-extrabold uppercase tracking-wider text-[#059669]">
+                  PROMOTION PATH
+                </div>
                 <div className="rounded-[15px] bg-[#FAF7FF] border border-[#E4D6FA] p-3">
-                  <div className="font-extrabold text-[#6C19E5]">1. Blue League (Entry)</div>
-                  <p className="mt-0.5 leading-snug">
-                    Unlocks after your first session. Top 5 or 450+ XP promotes to Silver.
+                  <div className="font-extrabold text-[#6C19E5] flex items-center gap-1.5">
+                    <CheckCircle2 size={15} />
+                    <span>1. Blue League (Entry)</span>
+                  </div>
+                  <p className="mt-1 leading-snug">
+                    Unlocks on your first completed practice session. Login-only days (+10 XP) do not count as active study days.
                   </p>
                 </div>
 
                 <div className="rounded-[15px] bg-[#F4EFFC] border border-[#D8C5FA] p-3">
-                  <div className="font-extrabold text-[#260559]">2. Silver League</div>
-                  <p className="mt-0.5 leading-snug">
-                    Top 5 or 1,200+ XP promotes to Gold. Bottom zone drops back to Blue.
+                  <div className="font-extrabold text-[#260559] flex items-center gap-1.5">
+                    <ArrowUpRight size={15} className="text-[#6C19E5]" />
+                    <span>2. Blue → Silver Promotion</span>
+                  </div>
+                  <p className="mt-1 leading-snug">
+                    Requires <strong>450+ XP</strong>, <strong>2+ consistent weeks</strong> (5+ study days/week), and <strong>&ge; 55% overall accuracy</strong>.
                   </p>
                 </div>
 
                 <div className="rounded-[15px] bg-[#FFFBEB] border border-[#FDE68A] p-3">
-                  <div className="font-extrabold text-[#92400E]">3. Gold League (Top Tier)</div>
-                  <p className="mt-0.5 leading-snug">
-                    Top JAMB competitors. Keep practising daily to hold your Gold spot.
+                  <div className="font-extrabold text-[#92400E] flex items-center gap-1.5">
+                    <Crown size={15} className="text-[#D97706]" />
+                    <span>3. Silver → Gold Promotion</span>
+                  </div>
+                  <p className="mt-1 leading-snug">
+                    Requires <strong>1,200+ XP</strong>, <strong>3+ consistent weeks</strong> (5+ study days/week), and <strong>&ge; 70% overall accuracy</strong>.
                   </p>
                 </div>
-              </div>
+              </section>
+
+              {/* Demotion Rules */}
+              <section className="rounded-[15px] bg-[#FFF5F5] border border-[#FECACA] p-3.5 space-y-1.5">
+                <div className="font-extrabold text-[#DC2626] flex items-center gap-1.5">
+                  <ArrowDownRight size={15} />
+                  <span>Demotion &amp; Inactivity Rules</span>
+                </div>
+                <ul className="list-disc pl-4 space-y-1 text-[12.5px] text-[#7F1D1D]">
+                  <li>
+                    <strong>14+ days inactive</strong> automatically drops you one division.
+                  </li>
+                  <li>
+                    <strong>Silver → Blue</strong> if accuracy falls below 45% (min 10 Qs) or XP drops below 380.
+                  </li>
+                  <li>
+                    <strong>Gold → Silver</strong> if accuracy falls below 55% (min 10 Qs) or XP drops below 1,050.
+                  </li>
+                </ul>
+              </section>
 
               {snapshot.nextTierName && (
-                <div className="mt-4 rounded-[16px] bg-[#2A085E] p-3.5 text-white">
+                <div className="rounded-[16px] bg-[#2A085E] p-3.5 text-white">
                   <div className="text-[11px] font-extrabold uppercase tracking-wider text-[#FFE51E]">
                     NEXT PROMOTION TARGET
                   </div>
                   <div className="mt-0.5 text-[15px] font-extrabold">
                     {snapshot.xpToNextTier > 0
                       ? `${snapshot.xpToNextTier.toLocaleString()} XP to ${snapshot.nextTierName}`
-                      : `Eligible for ${snapshot.nextTierName}`}
+                      : snapshot.promotionBlockReason || `Eligible for ${snapshot.nextTierName}`}
                   </div>
                   <button
                     type="button"
-                    onClick={() => navigate('/practice/setup?pace=smart')}
+                    onClick={() => {
+                      setShowGuideDrawer(false);
+                      navigate('/practice/setup?pace=smart');
+                    }}
                     className="mt-2.5 w-full py-2.5 rounded-[12px] bg-[#FFE824] hover:brightness-105 text-[#260559] font-extrabold text-[13px] inline-flex items-center justify-center gap-1.5 cursor-pointer"
                   >
                     <span>Earn XP Now</span>
@@ -498,10 +664,10 @@ export function Screen7bLeagueWonderland() {
                   </button>
                 </div>
               )}
-            </section>
-          </aside>
+            </div>
+          </div>
         </div>
-      </main>
+      )}
     </SabiAppChrome>
   );
 }

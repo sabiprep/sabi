@@ -10,7 +10,9 @@ import { requireAuth, type AuthenticatedRequest } from '../middleware/requireAut
 import { validateBody } from '../middleware/validate';
 import { recordStudyActivity as recordServerStreakRpc } from '../gamification/service';
 import {
+  computeLeagueMetricsFromUsageRows,
   getCurrentIsoWeekKey,
+  getIsoWeekKeyForIsoDate,
   sanitizeDisplayFirstName,
   upsertLiveUserLeaguePerformance,
 } from '../gamification/leagueService';
@@ -37,6 +39,22 @@ export const LAGOS_TIMEZONE = 'Africa/Lagos';
 const XP_PER_ACTIVE_MINUTE = 6;
 const MAX_EVENTS_PER_SYNC = 100;
 
+export const SCHOOL_XP_RULES = {
+  dailyLoginXp: 10,
+  miniActivityDailyXpCap: 15,
+  threeHourStudySeconds: 10800,
+  threeHourPoorXpCap: 30,
+  threeHourMinXp: 50,
+  threeHourMaxXp: 100,
+  weeklyConsistencyXp: 50,
+  weeklyConsistencyMinDays: 5,
+} as const;
+
+const DAILY_LOGIN_TOPIC_MARKER = '__daily_login__';
+const STUDY_HEARTBEAT_TOPIC_MARKER = '__study_heartbeat__';
+const THREE_HOUR_BONUS_TOPIC_MARKER = '__three_hour_bonus__';
+const WEEKLY_CONSISTENCY_TOPIC_MARKER = '__weekly_consistency__';
+
 export const questionReportSchema = z.strictObject({
   reason: z.enum([
     'wrong_answer',
@@ -51,15 +69,16 @@ export const questionReportSchema = z.strictObject({
 
 export const activityEventSchema = z.strictObject({
   clientEventId: z.string().trim().min(4).max(120),
-  eventType: z.enum(['question_attempt', 'session_completed']),
-  mode: z.enum(['blitz', 'smart', 'custom', 'cbt', 'diagnostic']),
+  eventType: z.enum(['question_attempt', 'session_completed', 'daily_login', 'study_heartbeat']),
+  mode: z.enum(['blitz', 'smart', 'custom', 'cbt', 'diagnostic']).default('smart'),
   questionId: z.string().trim().max(120).optional().nullable(),
-  subject: z.string().trim().min(1).max(100),
+  subject: z.string().trim().min(1).max(100).default('JAMB UTME'),
   topic: z.string().trim().min(1).max(180).default('Core Syllabus'),
   selectedOption: z.enum(['A', 'B', 'C', 'D']).optional().nullable(),
   isCorrect: z.boolean().optional().nullable(),
   elapsedSeconds: z.number().int().min(0).max(7200).default(12),
   comboMultiplier: z.number().int().min(1).max(3).optional(),
+  skipStudySeconds: z.boolean().optional(),
   occurredAt: z.string().trim().max(64).optional(),
 });
 
@@ -186,34 +205,68 @@ export function shiftIsoDate(isoDate: string, deltaDays: number): string {
 }
 
 /**
- * Computes strictly bounded, anti-cheat server-side XP for an activity event.
- * Clamps elapsed time and combo multipliers so tampered client payloads cannot farm XP.
+ * Computes bounded School-System XP for an individual activity event prior to applying
+ * the daily <= 15 XP mini-activity cap and 3-hour study tier evaluation.
  */
 export function computeServerXpForEvent(event: ValidatedActivityEvent): {
   clampedSeconds: number;
   xpAwarded: number;
 } {
+  if (event.eventType === 'daily_login') {
+    return {
+      clampedSeconds: 0,
+      xpAwarded: SCHOOL_XP_RULES.dailyLoginXp,
+    };
+  }
+
+  if (event.eventType === 'study_heartbeat') {
+    const clampedSeconds = Math.max(0, Math.min(300, Math.round(event.elapsedSeconds || 0)));
+    return {
+      clampedSeconds,
+      xpAwarded: 0,
+    };
+  }
+
   if (event.eventType === 'session_completed') {
     const clampedSeconds = Math.max(10, Math.min(7200, Math.round(event.elapsedSeconds || 60)));
     const timeBonusXp = Math.min(
-      60,
-      Math.max(4, Math.round((clampedSeconds / 60) * XP_PER_ACTIVE_MINUTE))
+      10,
+      Math.max(2, Math.round((clampedSeconds / 60) * XP_PER_ACTIVE_MINUTE))
     );
-    const completionBase = event.mode === 'cbt' ? 25 : 10;
+    const completionBase = event.mode === 'cbt' ? 8 : 4;
     return {
       clampedSeconds,
-      xpAwarded: Math.min(120, timeBonusXp + completionBase),
+      xpAwarded: Math.min(SCHOOL_XP_RULES.miniActivityDailyXpCap, timeBonusXp + completionBase),
     };
   }
 
   const clampedSeconds = Math.max(2, Math.min(180, Math.round(event.elapsedSeconds || 12)));
   const timeXp = Math.max(1, Math.round((clampedSeconds / 60) * XP_PER_ACTIVE_MINUTE));
   const multiplier = Math.max(1, Math.min(3, Math.round(event.comboMultiplier || 1)));
-  const baseAccuracyXp = event.isCorrect ? 10 * multiplier : 2;
+  const baseAccuracyXp = event.isCorrect ? 6 * multiplier : 2;
   return {
     clampedSeconds,
-    xpAwarded: Math.min(45, baseAccuracyXp + Math.floor(timeXp / 2)),
+    xpAwarded: Math.min(SCHOOL_XP_RULES.miniActivityDailyXpCap, baseAccuracyXp + Math.floor(timeXp / 2)),
   };
+}
+
+export function computeServerThreeHourPerformanceXp(
+  studySeconds: number,
+  questionsPracticed: number,
+  correctCount: number
+): number {
+  if (studySeconds < SCHOOL_XP_RULES.threeHourStudySeconds) return 0;
+  const accuracy =
+    questionsPracticed > 0
+      ? Math.max(0, Math.min(1, correctCount / questionsPracticed))
+      : 0.7;
+  if (questionsPracticed > 0 && accuracy < 0.5) {
+    return SCHOOL_XP_RULES.threeHourPoorXpCap;
+  }
+  return Math.max(
+    SCHOOL_XP_RULES.threeHourMinXp,
+    Math.min(SCHOOL_XP_RULES.threeHourMaxXp, Math.round(50 + accuracy * 50))
+  );
 }
 
 /**
@@ -562,7 +615,8 @@ async function buildAuthoritativeSummaryForUser(userId: string): Promise<ServerA
       subjectsPracticed,
     };
 
-    if (questionsPracticed > 0 || xpEarned > 0 || sessionsCompleted > 0) {
+    // Login-only days (only +10 XP without questions/sessions/active study) never qualify for streaks
+    if (questionsPracticed > 0 || studySeconds >= 60 || sessionsCompleted > 0) {
       activeDates.push(dateKey);
     }
 
@@ -705,6 +759,17 @@ async function syncUserLeagueStandingFromSummary(params: {
     // Keep email-derived first name
   }
 
+  const leagueMetrics = computeLeagueMetricsFromUsageRows(
+    Object.values(summary.dailyActivityLog || {}).map((row) => ({
+      activityDate: row.date,
+      questionsPracticed: row.questionsPracticed,
+      correctCount: row.correctCount,
+      studySeconds: row.studySeconds,
+      sessionsCompleted: row.sessionsCompleted,
+    })),
+    summary.todayWat || getLagosIsoDate()
+  );
+
   const liveRecord = upsertLiveUserLeaguePerformance({
     userId,
     displayName,
@@ -714,6 +779,8 @@ async function syncUserLeagueStandingFromSummary(params: {
     questionsSolved,
     correctCount,
     accuracyPercent,
+    consistentWeeks: leagueMetrics.consistentWeeks,
+    daysSinceLastActive: leagueMetrics.daysSinceLastActive,
   });
 
   if (!liveRecord) return;
@@ -1000,8 +1067,8 @@ export function registerStage3LearningRoutes(router: Router): void {
                 : 'twin2';
             adaptiveReason = 'explicit_difficulty_filter';
           } else if (focusAttempted > 0) {
-            const bayesianPct = Math.round(((focusCorrect + 5) / (focusAttempted + 10)) * 100);
-            const derived = deriveTargetTwinTierFromScore(bayesianPct, focusAttempted);
+            const empiricalPct = Math.round((focusCorrect / Math.max(1, focusAttempted)) * 100);
+            const derived = deriveTargetTwinTierFromScore(empiricalPct, focusAttempted);
             inferredTargetTier = derived.targetTier;
             adaptiveReason = `server_mastery_${derived.label.toLowerCase()}`;
           } else if (focusScoreCount > 0) {
@@ -1256,30 +1323,319 @@ export function registerStage3LearningRoutes(router: Router): void {
         const freshEvents = uniqueEvents.filter((e) => !alreadyStored.has(e.clientEventId));
 
         if (freshEvents.length > 0) {
-          const eventInsertRows = freshEvents.map((ev) => {
-            const { clampedSeconds, xpAwarded } = computeServerXpForEvent(ev);
+          const batchDateSet = new Set<string>();
+          const normalizedBatch = freshEvents.map((ev) => {
             const occurredIso =
               ev.occurredAt && !Number.isNaN(new Date(ev.occurredAt).getTime())
                 ? new Date(ev.occurredAt).toISOString()
                 : new Date().toISOString();
             const activityDateWat = getLagosIsoDate(occurredIso);
+            batchDateSet.add(activityDateWat);
+            return { ev, occurredIso, activityDateWat };
+          });
+          const affectedDates = Array.from(batchDateSet);
 
-            return {
+          const [existingDailyRes, priorEventsRes, recentUsageRes] = await Promise.all([
+            Promise.resolve(
+              supabaseAdmin
+                .from('student_daily_usage')
+                .select(
+                  'activity_date, questions_practiced, correct_count, xp_earned, study_seconds, sessions_completed, subjects_practiced'
+                )
+                .eq('user_id', userId)
+                .in('activity_date', affectedDates)
+            ).catch(() => ({ data: null, error: null })),
+            Promise.resolve(
+              supabaseAdmin
+                .from('student_activity_events')
+                .select('activity_date_wat, event_type, topic, xp_awarded, client_event_id')
+                .eq('user_id', userId)
+                .in('activity_date_wat', affectedDates)
+            ).catch(() => ({ data: null, error: null })),
+            Promise.resolve(
+              supabaseAdmin
+                .from('student_daily_usage')
+                .select('activity_date, questions_practiced, study_seconds, sessions_completed')
+                .eq('user_id', userId)
+                .order('activity_date', { ascending: false })
+                .limit(45)
+            ).catch(() => ({ data: null, error: null })),
+          ]);
+
+          const existingByDate = new Map<string, any>(
+            ((existingDailyRes.data || []) as any[]).map((r: any) => [
+              String(r.activity_date).slice(0, 10),
+              r,
+            ])
+          );
+
+          const loginClaimedDates = new Set<string>();
+          const miniXpUsedByDate = new Map<string, number>();
+          const threeHourClaimedByDate = new Map<string, number>();
+          const weeklyClaimedWeeks = new Set<string>();
+
+          for (const pe of priorEventsRes.data || []) {
+            const dKey = String(pe.activity_date_wat || '').slice(0, 10);
+            const topic = String(pe.topic || '');
+            const ceid = String(pe.client_event_id || '');
+            const xp = Math.max(0, Number(pe.xp_awarded || 0));
+            if (topic === DAILY_LOGIN_TOPIC_MARKER || ceid.startsWith('daily_login-')) {
+              loginClaimedDates.add(dKey);
+            } else if (topic === THREE_HOUR_BONUS_TOPIC_MARKER || ceid.startsWith('3h_tier-')) {
+              threeHourClaimedByDate.set(dKey, (threeHourClaimedByDate.get(dKey) || 0) + xp);
+            } else if (
+              topic === WEEKLY_CONSISTENCY_TOPIC_MARKER ||
+              ceid.startsWith('weekly_consistency-')
+            ) {
+              if (dKey) weeklyClaimedWeeks.add(getIsoWeekKeyForIsoDate(dKey));
+            } else if (topic !== STUDY_HEARTBEAT_TOPIC_MARKER) {
+              miniXpUsedByDate.set(dKey, (miniXpUsedByDate.get(dKey) || 0) + xp);
+            }
+          }
+
+          // Fallback baseline if historical events table wasn't returned by a mock/read
+          for (const dateKey of affectedDates) {
+            if (!miniXpUsedByDate.has(dateKey)) {
+              const prevRow = existingByDate.get(dateKey);
+              if (prevRow) {
+                const prevXp = Math.max(0, Number(prevRow.xp_earned || 0));
+                const prevStudy = Math.max(0, Number(prevRow.study_seconds || 0));
+                if (prevStudy >= SCHOOL_XP_RULES.threeHourStudySeconds && !threeHourClaimedByDate.has(dateKey)) {
+                  const inferred3h = computeServerThreeHourPerformanceXp(
+                    prevStudy,
+                    Number(prevRow.questions_practiced || 0),
+                    Number(prevRow.correct_count || 0)
+                  );
+                  threeHourClaimedByDate.set(dateKey, inferred3h);
+                }
+                if (prevXp > 0 && (Number(prevRow.questions_practiced || 0) > 0 || Number(prevRow.sessions_completed || 0) > 0)) {
+                  miniXpUsedByDate.set(
+                    dateKey,
+                    Math.min(SCHOOL_XP_RULES.miniActivityDailyXpCap, prevXp)
+                  );
+                }
+              }
+            }
+          }
+
+          const deltasByDate = new Map<
+            string,
+            {
+              questionsPracticed: number;
+              correctCount: number;
+              xpEarned: number;
+              studySeconds: number;
+              sessionsCompleted: number;
+              subjects: Set<string>;
+              hasQualifyingWork: boolean;
+            }
+          >();
+
+          const topicDeltas = new Map<
+            string,
+            {
+              subject: string;
+              topic: string;
+              outcomes: Array<{ isCorrect: boolean; occurredAt: string }>;
+              lastAttemptAt: string;
+            }
+          >();
+
+          const eventInsertRows: Array<{
+            user_id: string;
+            client_event_id: string;
+            event_type: 'question_attempt' | 'session_completed';
+            mode: ValidatedActivityEvent['mode'];
+            question_id: string | null;
+            subject: string;
+            topic: string;
+            selected_option: 'A' | 'B' | 'C' | 'D' | null;
+            is_correct: boolean | null;
+            elapsed_seconds: number;
+            xp_awarded: number;
+            activity_date_wat: string;
+            occurred_at: string;
+          }> = [];
+
+          for (const { ev, occurredIso, activityDateWat } of normalizedBatch) {
+            const { clampedSeconds, xpAwarded: rawXp } = computeServerXpForEvent(ev);
+            const bucket = deltasByDate.get(activityDateWat) || {
+              questionsPracticed: 0,
+              correctCount: 0,
+              xpEarned: 0,
+              studySeconds: 0,
+              sessionsCompleted: 0,
+              subjects: new Set<string>(),
+              hasQualifyingWork: false,
+            };
+
+            let grantedXp = 0;
+            let addedStudySeconds = ev.skipStudySeconds ? 0 : clampedSeconds;
+            let dbEventType: 'question_attempt' | 'session_completed' = 'session_completed';
+            let dbTopic = ev.topic || 'Core Syllabus';
+            const normalizedSubj = normalizeSubjectNameForQuery(ev.subject || 'JAMB UTME');
+
+            if (ev.eventType === 'daily_login') {
+              addedStudySeconds = 0;
+              dbTopic = DAILY_LOGIN_TOPIC_MARKER;
+              if (!loginClaimedDates.has(activityDateWat)) {
+                grantedXp = SCHOOL_XP_RULES.dailyLoginXp;
+                loginClaimedDates.add(activityDateWat);
+              }
+            } else if (ev.eventType === 'study_heartbeat') {
+              dbTopic = STUDY_HEARTBEAT_TOPIC_MARKER;
+              grantedXp = 0;
+              addedStudySeconds = clampedSeconds;
+              const prevStudy = Number(existingByDate.get(activityDateWat)?.study_seconds || 0);
+              if (prevStudy + bucket.studySeconds + addedStudySeconds >= 60) {
+                bucket.hasQualifyingWork = true;
+              }
+            } else if (ev.eventType === 'question_attempt') {
+              dbEventType = 'question_attempt';
+              const usedMini = miniXpUsedByDate.get(activityDateWat) || 0;
+              const remaining = Math.max(0, SCHOOL_XP_RULES.miniActivityDailyXpCap - usedMini);
+              grantedXp = Math.min(remaining, rawXp);
+              miniXpUsedByDate.set(activityDateWat, usedMini + grantedXp);
+              bucket.questionsPracticed += 1;
+              if (ev.isCorrect) bucket.correctCount += 1;
+              if (ev.subject) bucket.subjects.add(normalizedSubj);
+              bucket.hasQualifyingWork = true;
+
+              const tKey = `${normalizedSubj}::${dbTopic}`;
+              const tBucket = topicDeltas.get(tKey) || {
+                subject: normalizedSubj,
+                topic: dbTopic,
+                outcomes: [],
+                lastAttemptAt: occurredIso,
+              };
+              tBucket.outcomes.push({
+                isCorrect: Boolean(ev.isCorrect),
+                occurredAt: occurredIso,
+              });
+              if (occurredIso > tBucket.lastAttemptAt) {
+                tBucket.lastAttemptAt = occurredIso;
+              }
+              topicDeltas.set(tKey, tBucket);
+            } else {
+              // Regular session_completed
+              const usedMini = miniXpUsedByDate.get(activityDateWat) || 0;
+              const remaining = Math.max(0, SCHOOL_XP_RULES.miniActivityDailyXpCap - usedMini);
+              grantedXp = Math.min(remaining, rawXp);
+              miniXpUsedByDate.set(activityDateWat, usedMini + grantedXp);
+              bucket.sessionsCompleted += 1;
+              if (ev.subject) bucket.subjects.add(normalizedSubj);
+              bucket.hasQualifyingWork = true;
+            }
+
+            bucket.xpEarned += grantedXp;
+            bucket.studySeconds += addedStudySeconds;
+            deltasByDate.set(activityDateWat, bucket);
+
+            eventInsertRows.push({
               user_id: userId,
               client_event_id: ev.clientEventId,
-              event_type: ev.eventType,
+              event_type: dbEventType,
               mode: ev.mode,
               question_id: ev.questionId || null,
-              subject: normalizeSubjectNameForQuery(ev.subject),
-              topic: ev.topic || 'Core Syllabus',
+              subject: normalizedSubj,
+              topic: dbTopic,
               selected_option: ev.selectedOption || null,
               is_correct: typeof ev.isCorrect === 'boolean' ? ev.isCorrect : null,
-              elapsed_seconds: clampedSeconds,
-              xp_awarded: xpAwarded,
+              elapsed_seconds: addedStudySeconds,
+              xp_awarded: grantedXp,
               activity_date_wat: activityDateWat,
               occurred_at: occurredIso,
-            };
-          });
+            });
+          }
+
+          // Evaluate 3-Hour Performance Tier XP top-ups per affected WAT day
+          for (const dateKey of affectedDates) {
+            const prev = existingByDate.get(dateKey);
+            const delta = deltasByDate.get(dateKey)!;
+            const totalStudy = Number(prev?.study_seconds || 0) + delta.studySeconds;
+            const totalQ = Number(prev?.questions_practiced || 0) + delta.questionsPracticed;
+            const totalC = Number(prev?.correct_count || 0) + delta.correctCount;
+
+            if (totalStudy >= 60 || totalQ > 0 || Number(prev?.sessions_completed || 0) + delta.sessionsCompleted > 0) {
+              delta.hasQualifyingWork = true;
+            }
+
+            const target3h = computeServerThreeHourPerformanceXp(totalStudy, totalQ, totalC);
+            const prev3h = threeHourClaimedByDate.get(dateKey) || 0;
+            const bonus3h = Math.max(0, target3h - prev3h);
+            if (bonus3h > 0) {
+              delta.xpEarned += bonus3h;
+              threeHourClaimedByDate.set(dateKey, prev3h + bonus3h);
+              eventInsertRows.push({
+                user_id: userId,
+                client_event_id: `3h_tier-${dateKey}-${prev3h + bonus3h}`,
+                event_type: 'session_completed',
+                mode: 'smart',
+                question_id: null,
+                subject: 'JAMB UTME',
+                topic: THREE_HOUR_BONUS_TOPIC_MARKER,
+                selected_option: null,
+                is_correct: null,
+                elapsed_seconds: 0,
+                xp_awarded: bonus3h,
+                activity_date_wat: dateKey,
+                occurred_at: new Date().toISOString(),
+              });
+            }
+          }
+
+          // Evaluate Weekly Consistency Bonus (+50 XP once per ISO week at >= 5 qualifying study days)
+          const qualifyingDatesByWeek = new Map<string, Set<string>>();
+          for (const r of recentUsageRes.data || []) {
+            const dKey = String(r.activity_date || '').slice(0, 10);
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(dKey)) continue;
+            if (
+              Number(r.questions_practiced || 0) > 0 ||
+              Number(r.study_seconds || 0) >= 60 ||
+              Number(r.sessions_completed || 0) > 0
+            ) {
+              const wk = getIsoWeekKeyForIsoDate(dKey);
+              const set = qualifyingDatesByWeek.get(wk) || new Set<string>();
+              set.add(dKey);
+              qualifyingDatesByWeek.set(wk, set);
+            }
+          }
+          for (const dateKey of affectedDates) {
+            const prev = existingByDate.get(dateKey);
+            const delta = deltasByDate.get(dateKey)!;
+            const totalQ = Number(prev?.questions_practiced || 0) + delta.questionsPracticed;
+            const totalS = Number(prev?.study_seconds || 0) + delta.studySeconds;
+            const totalSess = Number(prev?.sessions_completed || 0) + delta.sessionsCompleted;
+            if (totalQ > 0 || totalS >= 60 || totalSess > 0) {
+              const wk = getIsoWeekKeyForIsoDate(dateKey);
+              const set = qualifyingDatesByWeek.get(wk) || new Set<string>();
+              set.add(dateKey);
+              qualifyingDatesByWeek.set(wk, set);
+
+              if (
+                set.size >= SCHOOL_XP_RULES.weeklyConsistencyMinDays &&
+                !weeklyClaimedWeeks.has(wk)
+              ) {
+                weeklyClaimedWeeks.add(wk);
+                delta.xpEarned += SCHOOL_XP_RULES.weeklyConsistencyXp;
+                eventInsertRows.push({
+                  user_id: userId,
+                  client_event_id: `weekly_consistency-${wk}`,
+                  event_type: 'session_completed',
+                  mode: 'smart',
+                  question_id: null,
+                  subject: 'JAMB UTME',
+                  topic: WEEKLY_CONSISTENCY_TOPIC_MARKER,
+                  selected_option: null,
+                  is_correct: null,
+                  elapsed_seconds: 0,
+                  xp_awarded: SCHOOL_XP_RULES.weeklyConsistencyXp,
+                  activity_date_wat: dateKey,
+                  occurred_at: new Date().toISOString(),
+                });
+              }
+            }
+          }
 
           const { error: insertErr } = await supabaseAdmin
             .from('student_activity_events')
@@ -1295,83 +1651,11 @@ export function registerStage3LearningRoutes(router: Router): void {
             });
           }
 
-          for (const row of eventInsertRows) {
-            syncedEventIds.push(row.client_event_id);
+          for (const ev of freshEvents) {
+            syncedEventIds.push(ev.clientEventId);
           }
 
           // 2. Roll up into `student_daily_usage` grouped by Africa/Lagos activity date
-          const deltasByDate = new Map<
-            string,
-            {
-              questionsPracticed: number;
-              correctCount: number;
-              xpEarned: number;
-              studySeconds: number;
-              sessionsCompleted: number;
-              subjects: Set<string>;
-            }
-          >();
-
-          const topicDeltas = new Map<
-            string,
-            {
-              subject: string;
-              topic: string;
-              outcomes: Array<{ isCorrect: boolean; occurredAt: string }>;
-              lastAttemptAt: string;
-            }
-          >();
-
-          for (const row of eventInsertRows) {
-            const bucket = deltasByDate.get(row.activity_date_wat) || {
-              questionsPracticed: 0,
-              correctCount: 0,
-              xpEarned: 0,
-              studySeconds: 0,
-              sessionsCompleted: 0,
-              subjects: new Set<string>(),
-            };
-            if (row.event_type === 'question_attempt') {
-              bucket.questionsPracticed += 1;
-              if (row.is_correct) bucket.correctCount += 1;
-
-              const tKey = `${row.subject}::${row.topic}`;
-              const tBucket = topicDeltas.get(tKey) || {
-                subject: row.subject,
-                topic: row.topic,
-                outcomes: [],
-                lastAttemptAt: row.occurred_at,
-              };
-              tBucket.outcomes.push({
-                isCorrect: Boolean(row.is_correct),
-                occurredAt: row.occurred_at,
-              });
-              if (row.occurred_at > tBucket.lastAttemptAt) {
-                tBucket.lastAttemptAt = row.occurred_at;
-              }
-              topicDeltas.set(tKey, tBucket);
-            } else {
-              bucket.sessionsCompleted += 1;
-            }
-            bucket.xpEarned += row.xp_awarded;
-            bucket.studySeconds += row.elapsed_seconds;
-            if (row.subject) bucket.subjects.add(row.subject);
-            deltasByDate.set(row.activity_date_wat, bucket);
-          }
-
-          const affectedDates = Array.from(deltasByDate.keys());
-          const { data: existingDaily } = await supabaseAdmin
-            .from('student_daily_usage')
-            .select(
-              'activity_date, questions_practiced, correct_count, xp_earned, study_seconds, sessions_completed, subjects_practiced'
-            )
-            .eq('user_id', userId)
-            .in('activity_date', affectedDates);
-
-          const existingByDate = new Map(
-            (existingDaily || []).map((r: any) => [String(r.activity_date).slice(0, 10), r])
-          );
-
           const dailyUpserts = affectedDates.map((dateKey) => {
             const prev = existingByDate.get(dateKey);
             const delta = deltasByDate.get(dateKey)!;
@@ -1446,11 +1730,16 @@ export function registerStage3LearningRoutes(router: Router): void {
               .upsert(masteryUpserts, { onConflict: 'user_id,subject,topic' });
           }
 
-          // 4. Advance server-side daily streak RPC in Africa/Lagos timezone
-          try {
-            await recordServerStreakRpc(supabaseAdmin, userId, LAGOS_TIMEZONE);
-          } catch {
-            // Summary also derives streak deterministically from student_daily_usage
+          // 4. Advance server-side daily streak RPC in Africa/Lagos timezone ONLY on qualifying study days
+          const anyQualifyingStudy = Array.from(deltasByDate.values()).some(
+            (d) => d.hasQualifyingWork
+          );
+          if (anyQualifyingStudy) {
+            try {
+              await recordServerStreakRpc(supabaseAdmin, userId, LAGOS_TIMEZONE);
+            } catch {
+              // Summary also derives streak deterministically from student_daily_usage
+            }
           }
         }
 

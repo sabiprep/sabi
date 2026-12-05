@@ -55,6 +55,7 @@ import {
   recordSessionDurationBonus,
   recordStudyActivity,
 } from '../utils/userProgressStore';
+import { useActiveStudyTimer } from '../utils/studyTimeTracker';
 import { sound } from '../utils/soundEffects';
 
 const OPTION_KEYS: ('A' | 'B' | 'C' | 'D')[] = ['A', 'B', 'C', 'D'];
@@ -169,6 +170,7 @@ export function Screen17CustomPracticeSessionWonderland() {
   };
 
   const currentQuestion = deck[currentIdx] || deck[0];
+  useActiveStudyTimer('custom', bankReady && !finished && Boolean(currentQuestion));
   const selected = answers[currentIdx] ?? null;
   const showInstantFeedback = config.feedbackTiming === 'instant' && selected !== null;
   const isCorrectNow = Boolean(currentQuestion && selected !== null && selected === currentQuestion.answer);
@@ -246,6 +248,7 @@ export function Screen17CustomPracticeSessionWonderland() {
         isCorrect: isRight,
         mode: 'custom',
         elapsedSeconds: perQuestionSec,
+        skipStudySeconds: true,
       });
     });
 
@@ -254,6 +257,7 @@ export function Screen17CustomPracticeSessionWonderland() {
         mode: 'custom',
         durationSeconds: totalElapsedSec,
         completionBonusXp: Math.max(8, correctCount * 2),
+        skipStudySeconds: true,
       });
       void flushOfflineActivityQueue();
     }

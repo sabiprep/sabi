@@ -55,6 +55,7 @@ export interface DailyActivityEntry {
   subjectsPracticed: string[];
   xpEarned?: number;
   studySeconds?: number;
+  loginXpAwarded?: boolean;
 }
 
 export interface DiamondSectionBreakdown {
@@ -86,14 +87,21 @@ export interface UserRealProgress {
   longestStreak: number;
   lastActiveDate: string | null;
   /**
-   * Real cumulative XP calculated strictly from active study usage, duration, and answers.
-   * Starts at 0 until the student actually practices.
+   * Real cumulative XP calculated strictly from School-System XP ledger rules.
+   * Starts at 0 until the student earns login or study XP.
    */
   totalXp: number;
   dailyXp: number;
   dailyXpDate: string | null;
   totalStudySeconds: number;
   dailyStudySeconds: number;
+  /** School-System XP Ledger tracking */
+  lastLoginXpDate?: string | null;
+  dailyMiniXp?: number;
+  dailyMiniXpDate?: string | null;
+  daily3hRewardClaimedXp?: number;
+  daily3hRewardDate?: string | null;
+  weeklyConsistencyClaimedWeeks?: string[];
   /** Tracks how much XP has already been converted into limited Assistance Diamonds */
   xpConvertedToDiamonds: number;
   dailyAssistanceDiamondsEarned: number;
@@ -113,13 +121,26 @@ export interface UserRealProgress {
 }
 
 /**
- * Economy Constants (Subscription is primary; XP Assistance Diamonds are intentionally limited).
- * - Every 250 real XP grants +1 Assistance Diamond, capped at 3 Assistance Diamonds per day.
- * - Active study duration awards 6 XP per active minute (capped per question/session to prevent idle farming).
+ * School-System Economy & XP Ledger Constants:
+ * - Daily Login: +10 XP once per WAT day (does NOT advance study streak by itself).
+ * - Mini-Activities (< 3 hours active study): capped at <= 15 XP per WAT day.
+ * - 3-Hour Deep Study Tier (>= 10,800s active foreground study):
+ *     - Poor accuracy (< 50%): capped at <= 30 XP.
+ *     - Solid performance (>= 50% accuracy): 50–100 XP scaled by accuracy.
+ * - Weekly Consistency Bonus: +50 XP once per ISO week for >= 5 qualifying study days.
+ * - Limited Assistance Diamonds: 1 diamond per 250 real XP, capped at 3/day.
  */
 export const XP_PER_ASSISTANCE_DIAMOND = 250;
 export const DAILY_ASSISTANCE_DIAMOND_CAP = 3;
 export const XP_PER_ACTIVE_MINUTE = 6;
+export const DAILY_LOGIN_XP = 10;
+export const MINI_ACTIVITY_DAILY_XP_CAP = 15;
+export const THREE_HOUR_STUDY_SECONDS = 10_800; // 3 hours = 180 mins
+export const THREE_HOUR_POOR_XP_CAP = 30;
+export const THREE_HOUR_MIN_XP = 50;
+export const THREE_HOUR_MAX_XP = 100;
+export const WEEKLY_CONSISTENCY_XP = 50;
+export const WEEKLY_CONSISTENCY_MIN_DAYS = 5;
 
 const STORAGE_KEY = 'sabi_real_user_progress_v1';
 
@@ -144,6 +165,12 @@ const DEFAULT_PROGRESS: UserRealProgress = {
   dailyXpDate: null,
   totalStudySeconds: 0,
   dailyStudySeconds: 0,
+  lastLoginXpDate: null,
+  dailyMiniXp: 0,
+  dailyMiniXpDate: null,
+  daily3hRewardClaimedXp: 0,
+  daily3hRewardDate: null,
+  weeklyConsistencyClaimedWeeks: [],
   xpConvertedToDiamonds: 0,
   dailyAssistanceDiamondsEarned: 0,
   dailyAssistanceDiamondsDate: null,
@@ -196,8 +223,104 @@ export function getYesterdayIsoDate(): string {
   return formatLagosDate(d);
 }
 
+/**
+ * Computes deterministic ISO week key (`YYYY-Www`) from any `YYYY-MM-DD` WAT date string.
+ */
+export function getIsoWeekKeyForDate(isoDate: string): string {
+  const [y, m, d] = isoDate.split('-').map(Number);
+  const dt = new Date(Date.UTC(y || 2026, (m || 1) - 1, d || 1));
+  const dayNum = dt.getUTCDay() || 7;
+  dt.setUTCDate(dt.getUTCDate() + 4 - dayNum);
+  const yearStart = new Date(Date.UTC(dt.getUTCFullYear(), 0, 1));
+  const weekNo = Math.ceil(((dt.getTime() - yearStart.getTime()) / 86400000 + 1) / 7);
+  return `${dt.getUTCFullYear()}-W${String(weekNo).padStart(2, '0')}`;
+}
+
+export function isQualifyingStudyDayEntry(entry?: DailyActivityEntry | null): boolean {
+  if (!entry) return false;
+  return (
+    (entry.questionsPracticed || 0) > 0 ||
+    (entry.studySeconds || 0) >= 60 ||
+    (entry.levelsAttempted || 0) > 0
+  );
+}
+
+/**
+ * Computes consistent active weeks (`>= 5` real study days per ISO week), active days in current week,
+ * and days since last real study activity for league promotion/demotion & weekly consistency bonus.
+ */
+export function computeWeeklyConsistencyFromLog(
+  dailyActivityLog: Record<string, DailyActivityEntry>,
+  todayIso: string = getTodayIsoDate()
+): {
+  currentWeekKey: string;
+  activeDaysThisWeek: number;
+  consistentWeeks: number;
+  daysSinceLastActive: number;
+} {
+  const currentWeekKey = getIsoWeekKeyForDate(todayIso);
+  const daysPerWeek = new Map<string, number>();
+  let latestActiveIso: string | null = null;
+
+  for (const [dateKey, entry] of Object.entries(dailyActivityLog || {})) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(dateKey)) continue;
+    if (!isQualifyingStudyDayEntry(entry)) continue;
+    const wk = getIsoWeekKeyForDate(dateKey);
+    daysPerWeek.set(wk, (daysPerWeek.get(wk) || 0) + 1);
+    if (!latestActiveIso || dateKey > latestActiveIso) {
+      latestActiveIso = dateKey;
+    }
+  }
+
+  const activeDaysThisWeek = daysPerWeek.get(currentWeekKey) || 0;
+  let consistentWeeks = 0;
+  for (const count of daysPerWeek.values()) {
+    if (count >= WEEKLY_CONSISTENCY_MIN_DAYS) consistentWeeks += 1;
+  }
+
+  let daysSinceLastActive = 0;
+  if (latestActiveIso) {
+    const [ty, tm, td] = todayIso.split('-').map(Number);
+    const [ly, lm, ld] = latestActiveIso.split('-').map(Number);
+    const todayUtc = Date.UTC(ty || 2026, (tm || 1) - 1, td || 1);
+    const lastUtc = Date.UTC(ly || 2026, (lm || 1) - 1, ld || 1);
+    daysSinceLastActive = Math.max(0, Math.round((todayUtc - lastUtc) / 86400000));
+  }
+
+  return {
+    currentWeekKey,
+    activeDaysThisWeek,
+    consistentWeeks,
+    daysSinceLastActive,
+  };
+}
+
+/**
+ * Computes the School-System 3-Hour Deep Study performance XP tier (monotonically):
+ * - Under 3 hours (< 10,800s): 0 XP
+ * - 3+ hours with poor accuracy (< 50%): capped strictly at <= 30 XP
+ * - 3+ hours with solid performance (>= 50% accuracy): 50–100 XP scaled by accuracy
+ */
+export function computeThreeHourPerformanceXp(
+  studySeconds: number,
+  questionsPracticed: number,
+  correctCount: number
+): number {
+  if (studySeconds < THREE_HOUR_STUDY_SECONDS) return 0;
+  if (questionsPracticed <= 0) return THREE_HOUR_MIN_XP;
+  const accuracyPct = Math.round((correctCount / Math.max(1, questionsPracticed)) * 100);
+  if (accuracyPct < 50) {
+    return Math.min(
+      THREE_HOUR_POOR_XP_CAP,
+      Math.max(15, Math.round((accuracyPct / 50) * THREE_HOUR_POOR_XP_CAP))
+    );
+  }
+  return Math.min(THREE_HOUR_MAX_XP, Math.max(THREE_HOUR_MIN_XP, accuracyPct));
+}
+
 function appendOfflineActivityOutbox(event: {
-  eventType: 'question_attempt' | 'session_completed';
+  clientEventId?: string;
+  eventType: 'question_attempt' | 'session_completed' | 'daily_login' | 'study_heartbeat';
   mode: 'blitz' | 'smart' | 'custom' | 'cbt' | 'diagnostic';
   questionId?: string | null;
   subject: string;
@@ -206,6 +329,7 @@ function appendOfflineActivityOutbox(event: {
   isCorrect?: boolean | null;
   elapsedSeconds: number;
   comboMultiplier?: number;
+  skipStudySeconds?: boolean;
 }): void {
   if (typeof window === 'undefined') return;
   try {
@@ -213,9 +337,11 @@ function appendOfflineActivityOutbox(event: {
     const parsed = raw ? JSON.parse(raw) : [];
     const queue = Array.isArray(parsed) ? parsed : [];
     const rand = Math.random().toString(36).slice(2, 10);
+    const id = event.clientEventId || `${event.eventType}-${Date.now()}-${rand}`;
+    if (queue.some((q: any) => q?.clientEventId === id)) return;
     queue.push({
       ...event,
-      clientEventId: `${event.eventType}-${Date.now()}-${rand}`,
+      clientEventId: id,
       occurredAt: new Date().toISOString(),
     });
     localStorage.setItem(OFFLINE_QUEUE_KEY, JSON.stringify(queue.slice(-MAX_OFFLINE_QUEUE)));
@@ -310,6 +436,17 @@ export function getRealUserProgress(): UserRealProgress {
       parsed.dailyXpDate === today && typeof parsed.dailyStudySeconds === 'number'
         ? parsed.dailyStudySeconds
         : 0;
+    const dailyMiniXp =
+      parsed.dailyMiniXpDate === today && typeof parsed.dailyMiniXp === 'number'
+        ? Math.max(0, Math.min(MINI_ACTIVITY_DAILY_XP_CAP, parsed.dailyMiniXp))
+        : 0;
+    const daily3hRewardClaimedXp =
+      parsed.daily3hRewardDate === today && typeof parsed.daily3hRewardClaimedXp === 'number'
+        ? Math.max(0, Math.min(THREE_HOUR_MAX_XP, parsed.daily3hRewardClaimedXp))
+        : 0;
+    const weeklyConsistencyClaimedWeeks = Array.isArray(parsed.weeklyConsistencyClaimedWeeks)
+      ? parsed.weeklyConsistencyClaimedWeeks.filter((w): w is string => typeof w === 'string')
+      : [];
     const dailyAssistanceDiamondsEarned =
       parsed.dailyAssistanceDiamondsDate === today &&
       typeof parsed.dailyAssistanceDiamondsEarned === 'number'
@@ -332,6 +469,12 @@ export function getRealUserProgress(): UserRealProgress {
           ? parsed.totalStudySeconds
           : 0,
       dailyStudySeconds,
+      lastLoginXpDate: typeof parsed.lastLoginXpDate === 'string' ? parsed.lastLoginXpDate : null,
+      dailyMiniXp,
+      dailyMiniXpDate: parsed.dailyMiniXpDate === today ? today : null,
+      daily3hRewardClaimedXp,
+      daily3hRewardDate: parsed.daily3hRewardDate === today ? today : null,
+      weeklyConsistencyClaimedWeeks,
       xpConvertedToDiamonds:
         typeof parsed.xpConvertedToDiamonds === 'number' && parsed.xpConvertedToDiamonds >= 0
           ? parsed.xpConvertedToDiamonds
@@ -464,6 +607,7 @@ export function reconcileServerProgressSummary(
       ),
       xpEarned: Math.max(prev?.xpEarned || 0, row.xpEarned || 0),
       studySeconds: Math.max(prev?.studySeconds || 0, row.studySeconds || 0),
+      ...(prev?.loginXpAwarded ? { loginXpAwarded: true } : {}),
     };
   }
 
@@ -615,9 +759,269 @@ export function spendUserDiamonds(amount: number): {
   };
 }
 
+function applyMiniActivityXpCap(
+  progress: UserRealProgress,
+  rawXpGain: number,
+  today: string
+): { grantedXp: number; nextDailyMiniXp: number } {
+  const existingMini =
+    progress.dailyMiniXpDate === today ? Math.max(0, progress.dailyMiniXp || 0) : 0;
+  const remaining = Math.max(0, MINI_ACTIVITY_DAILY_XP_CAP - existingMini);
+  const grantedXp = Math.max(0, Math.min(remaining, Math.round(rawXpGain)));
+  return {
+    grantedXp,
+    nextDailyMiniXp: existingMini + grantedXp,
+  };
+}
+
+function evaluateThreeHourAndWeeklyXp(
+  draft: UserRealProgress,
+  today: string
+): UserRealProgress {
+  const todayEntry = draft.dailyActivityLog[today] || {
+    date: today,
+    questionsPracticed: 0,
+    correctCount: 0,
+    levelsAttempted: 0,
+    flawlessLevelsCleared: 0,
+    subjectsPracticed: [],
+    xpEarned: 0,
+    studySeconds: 0,
+  };
+
+  const todayStudySeconds = Math.max(
+    draft.dailyXpDate === today ? draft.dailyStudySeconds || 0 : 0,
+    todayEntry.studySeconds || 0
+  );
+  const target3hXp = computeThreeHourPerformanceXp(
+    todayStudySeconds,
+    todayEntry.questionsPracticed || 0,
+    todayEntry.correctCount || 0
+  );
+  const claimed3h =
+    draft.daily3hRewardDate === today ? Math.max(0, draft.daily3hRewardClaimedXp || 0) : 0;
+  const delta3h = Math.max(0, target3hXp - claimed3h);
+
+  const consistency = computeWeeklyConsistencyFromLog(draft.dailyActivityLog, today);
+  const claimedWeeks = Array.isArray(draft.weeklyConsistencyClaimedWeeks)
+    ? draft.weeklyConsistencyClaimedWeeks
+    : [];
+  const shouldAwardWeekly =
+    consistency.activeDaysThisWeek >= WEEKLY_CONSISTENCY_MIN_DAYS &&
+    !claimedWeeks.includes(consistency.currentWeekKey);
+  const deltaWeekly = shouldAwardWeekly ? WEEKLY_CONSISTENCY_XP : 0;
+
+  const extraXp = delta3h + deltaWeekly;
+  if (extraXp === 0 && draft.daily3hRewardDate === today) {
+    return draft;
+  }
+
+  const nextClaimed3h = delta3h > 0 ? claimed3h + delta3h : claimed3h;
+  const nextClaimedWeeks = shouldAwardWeekly
+    ? [...claimedWeeks, consistency.currentWeekKey]
+    : claimedWeeks;
+
+  const nextDailyXp = (draft.dailyXpDate === today ? draft.dailyXp : 0) + extraXp;
+
+  return {
+    ...draft,
+    totalXp: draft.totalXp + extraXp,
+    dailyXp: nextDailyXp,
+    dailyXpDate: today,
+    daily3hRewardClaimedXp: nextClaimed3h,
+    daily3hRewardDate: todayStudySeconds >= THREE_HOUR_STUDY_SECONDS ? today : draft.daily3hRewardDate ?? null,
+    weeklyConsistencyClaimedWeeks: nextClaimedWeeks,
+    dailyActivityLog: {
+      ...draft.dailyActivityLog,
+      [today]: {
+        ...todayEntry,
+        xpEarned: (todayEntry.xpEarned || 0) + extraXp,
+      },
+    },
+  };
+}
+
+/**
+ * Awards the School-System +10 XP daily login reward once per Africa/Lagos day.
+ * Idempotent per WAT date and NEVER advances study streaks or 5-day evidence days alone.
+ */
+export function claimDailyLoginXp(): {
+  awarded: boolean;
+  xpAwarded: number;
+  progress: UserRealProgress;
+} {
+  const current = getRealUserProgress();
+  const today = getTodayIsoDate();
+  const prevDaily = current.dailyActivityLog[today];
+
+  if (current.lastLoginXpDate === today || prevDaily?.loginXpAwarded) {
+    return { awarded: false, xpAwarded: 0, progress: current };
+  }
+
+  const todayEntry: DailyActivityEntry = prevDaily || {
+    date: today,
+    questionsPracticed: 0,
+    correctCount: 0,
+    levelsAttempted: 0,
+    flawlessLevelsCleared: 0,
+    subjectsPracticed: [],
+    xpEarned: 0,
+    studySeconds: 0,
+  };
+
+  const draft: UserRealProgress = {
+    ...current,
+    totalXp: current.totalXp + DAILY_LOGIN_XP,
+    dailyXp: (current.dailyXpDate === today ? current.dailyXp : 0) + DAILY_LOGIN_XP,
+    dailyXpDate: today,
+    lastLoginXpDate: today,
+    dailyActivityLog: {
+      ...current.dailyActivityLog,
+      [today]: {
+        ...todayEntry,
+        xpEarned: (todayEntry.xpEarned || 0) + DAILY_LOGIN_XP,
+        loginXpAwarded: true,
+      },
+    },
+  };
+
+  const withDiamonds = applyXpToLimitedDiamonds(draft, today);
+  appendOfflineActivityOutbox({
+    clientEventId: `daily_login-${today}`,
+    eventType: 'daily_login',
+    mode: 'smart',
+    subject: 'Daily Login',
+    topic: 'Daily Check-In',
+    elapsedSeconds: 0,
+  });
+
+  const saved = saveRealUserProgress(withDiamonds);
+  return { awarded: true, xpAwarded: DAILY_LOGIN_XP, progress: saved };
+}
+
+/**
+ * Credits foreground active study seconds (from Smart Practice, Custom Practice, or CBT Exam)
+ * without double-counting per-question timestamps, and unlocks 3-Hour Performance Tier XP
+ * + Weekly Consistency Bonus automatically.
+ */
+export function recordActiveStudySeconds(
+  deltaSeconds: number,
+  mode: 'smart' | 'custom' | 'cbt' = 'smart'
+): UserRealProgress {
+  const clamped = Math.max(0, Math.min(300, Math.round(deltaSeconds || 0)));
+  const current = getRealUserProgress();
+  if (clamped <= 0) return current;
+
+  const today = getTodayIsoDate();
+  const prevDaily = current.dailyActivityLog[today] || {
+    date: today,
+    questionsPracticed: 0,
+    correctCount: 0,
+    levelsAttempted: 0,
+    flawlessLevelsCleared: 0,
+    subjectsPracticed: [],
+    xpEarned: 0,
+    studySeconds: 0,
+  };
+
+  const nextDailySeconds =
+    (current.dailyXpDate === today ? current.dailyStudySeconds : 0) + clamped;
+  const nextEntrySeconds = (prevDaily.studySeconds || 0) + clamped;
+  const qualifiesStreak = nextEntrySeconds >= 60 || (prevDaily.questionsPracticed || 0) > 0;
+  const streakOutcome = qualifiesStreak
+    ? computeNextStreak(current, today)
+    : { streakDays: current.streakDays, longestStreak: current.longestStreak };
+
+  const draft: UserRealProgress = {
+    ...current,
+    streakDays: streakOutcome.streakDays,
+    longestStreak: streakOutcome.longestStreak,
+    lastActiveDate: qualifiesStreak ? today : current.lastActiveDate,
+    dailyXpDate: today,
+    totalStudySeconds: current.totalStudySeconds + clamped,
+    dailyStudySeconds: nextDailySeconds,
+    dailyActivityLog: {
+      ...current.dailyActivityLog,
+      [today]: {
+        ...prevDaily,
+        studySeconds: nextEntrySeconds,
+      },
+    },
+  };
+
+  const withTierAndWeekly = evaluateThreeHourAndWeeklyXp(draft, today);
+  const withLimitedDiamonds = applyXpToLimitedDiamonds(withTierAndWeekly, today);
+
+  appendOfflineActivityOutbox({
+    eventType: 'study_heartbeat',
+    mode,
+    subject: 'Active Study',
+    topic: `${mode.toUpperCase()} Study Time`,
+    elapsedSeconds: clamped,
+  });
+
+  return saveRealUserProgress(withLimitedDiamonds);
+}
+
+export interface SchoolXpLedgerSnapshot {
+  todayWat: string;
+  loginXpEarnedToday: number;
+  miniActivityXpToday: number;
+  miniActivityXpCap: number;
+  dailyStudySeconds: number;
+  dailyStudyMinutes: number;
+  threeHourTargetSeconds: number;
+  threeHourUnlocked: boolean;
+  threeHourXpAwardedToday: number;
+  activeDaysThisWeek: number;
+  weeklyConsistencyMinDays: number;
+  weeklyConsistencyClaimedThisWeek: boolean;
+  consistentWeeks: number;
+  daysSinceLastActive: number;
+  dailyXpTotal: number;
+  totalXp: number;
+}
+
+export function getSchoolXpLedgerSnapshot(
+  progress?: UserRealProgress
+): SchoolXpLedgerSnapshot {
+  const cur = progress || getRealUserProgress();
+  const today = getTodayIsoDate();
+  const todayEntry = cur.dailyActivityLog[today];
+  const loginXpEarnedToday =
+    cur.lastLoginXpDate === today || todayEntry?.loginXpAwarded ? DAILY_LOGIN_XP : 0;
+  const miniActivityXpToday =
+    cur.dailyMiniXpDate === today ? Math.max(0, cur.dailyMiniXp || 0) : 0;
+  const dailyStudySeconds =
+    cur.dailyXpDate === today ? Math.max(0, cur.dailyStudySeconds || 0) : 0;
+  const threeHourXpAwardedToday =
+    cur.daily3hRewardDate === today ? Math.max(0, cur.daily3hRewardClaimedXp || 0) : 0;
+  const consistency = computeWeeklyConsistencyFromLog(cur.dailyActivityLog, today);
+  const claimedWeeks = cur.weeklyConsistencyClaimedWeeks || [];
+
+  return {
+    todayWat: today,
+    loginXpEarnedToday,
+    miniActivityXpToday,
+    miniActivityXpCap: MINI_ACTIVITY_DAILY_XP_CAP,
+    dailyStudySeconds,
+    dailyStudyMinutes: Math.floor(dailyStudySeconds / 60),
+    threeHourTargetSeconds: THREE_HOUR_STUDY_SECONDS,
+    threeHourUnlocked: dailyStudySeconds >= THREE_HOUR_STUDY_SECONDS,
+    threeHourXpAwardedToday,
+    activeDaysThisWeek: consistency.activeDaysThisWeek,
+    weeklyConsistencyMinDays: WEEKLY_CONSISTENCY_MIN_DAYS,
+    weeklyConsistencyClaimedThisWeek: claimedWeeks.includes(consistency.currentWeekKey),
+    consistentWeeks: consistency.consistentWeeks,
+    daysSinceLastActive: consistency.daysSinceLastActive,
+    dailyXpTotal: cur.dailyXpDate === today ? cur.dailyXp : 0,
+    totalXp: cur.totalXp,
+  };
+}
+
 /**
  * Records a single real question attempt across Smart Practice, Blitz, Custom, Diagnostic, or CBT.
- * Computes real Subject Mastery %, Topic-level breakdown, usage-time XP, daily streak,
+ * Computes empirical Subject Mastery %, Topic-level breakdown, School-System capped XP, daily streak,
  * and limited XP -> Assistance Diamond conversion.
  */
 export function recordStudyActivity(params: {
@@ -630,19 +1034,28 @@ export function recordStudyActivity(params: {
   questionId?: string;
   selectedOption?: 'A' | 'B' | 'C' | 'D';
   comboMultiplier?: number;
+  skipStudySeconds?: boolean;
 }): UserRealProgress {
   const current = getRealUserProgress();
   const today = getTodayIsoDate();
   const { streakDays, longestStreak } = computeNextStreak(current, today);
 
-  const clampedSeconds = Math.max(2, Math.min(180, Math.round(params.elapsedSeconds || 12)));
-  // Real XP: usage time + answer effort + accuracy bonus
-  const timeXp = Math.max(1, Math.round((clampedSeconds / 60) * XP_PER_ACTIVE_MINUTE));
+  const clampedSeconds = params.skipStudySeconds
+    ? 0
+    : Math.max(2, Math.min(180, Math.round(params.elapsedSeconds || 12)));
+  const xpSecondsBase = Math.max(2, Math.min(180, Math.round(params.elapsedSeconds || 12)));
+  const timeXp = Math.max(1, Math.round((xpSecondsBase / 60) * XP_PER_ACTIVE_MINUTE));
   const accuracyXp = params.isCorrect ? 8 : 2;
-  const xpGain =
+  const rawMiniXp =
     typeof params.xpOverride === 'number'
       ? Math.max(2, Math.round(params.xpOverride + Math.floor(timeXp / 2)))
       : timeXp + accuracyXp;
+
+  const { grantedXp: xpGain, nextDailyMiniXp } = applyMiniActivityXpCap(
+    current,
+    rawMiniXp,
+    today
+  );
 
   const subjectKey = String(params.subject);
   const prevSub = current.subjectStats[subjectKey] || {
@@ -654,8 +1067,8 @@ export function recordStudyActivity(params: {
   };
   const nextSolved = prevSub.solved + 1;
   const nextCorrect = prevSub.correct + (params.isCorrect ? 1 : 0);
-  const realRating =
-    nextSolved > 0 ? Math.round(((nextCorrect + 5) / (nextSolved + 10)) * 100) : 0;
+  // Honest empirical accuracy — zero artificial (+5)/(+10) Bayesian padding
+  const realRating = nextSolved > 0 ? Math.round((nextCorrect / nextSolved) * 100) : 0;
 
   const updatedSub: SubjectProgressStat = {
     ...prevSub,
@@ -762,6 +1175,8 @@ export function recordStudyActivity(params: {
     totalXp: current.totalXp + xpGain,
     dailyXp: nextDailyXp,
     dailyXpDate: today,
+    dailyMiniXp: nextDailyMiniXp,
+    dailyMiniXpDate: today,
     totalStudySeconds: current.totalStudySeconds + clampedSeconds,
     dailyStudySeconds: nextDailySeconds,
     dailyBlitzSolved:
@@ -790,7 +1205,8 @@ export function recordStudyActivity(params: {
     },
   };
 
-  const withLimitedDiamonds = applyXpToLimitedDiamonds(draft, today);
+  const withTierAndWeekly = evaluateThreeHourAndWeeklyXp(draft, today);
+  const withLimitedDiamonds = applyXpToLimitedDiamonds(withTierAndWeekly, today);
   appendOfflineActivityOutbox({
     eventType: 'question_attempt',
     mode: params.mode,
@@ -799,31 +1215,39 @@ export function recordStudyActivity(params: {
     topic: topicName,
     selectedOption: params.selectedOption || null,
     isCorrect: params.isCorrect,
-    elapsedSeconds: clampedSeconds,
+    elapsedSeconds: xpSecondsBase,
     comboMultiplier: params.comboMultiplier,
+    skipStudySeconds: params.skipStudySeconds,
   });
   return saveRealUserProgress(withLimitedDiamonds);
 }
 
 /**
- * Credits session completion duration bonus (e.g. finishing a CBT mock, Custom set, or Diagnostic)
- * without double-counting per-question mastery.
+ * Credits session completion without double-counting active timer study seconds and
+ * enforcing the School-System <= 15 XP daily mini-activity cap under 3h.
  */
 export function recordSessionDurationBonus(params: {
   mode: 'blitz' | 'smart' | 'custom' | 'cbt' | 'diagnostic';
   durationSeconds: number;
   completionBonusXp?: number;
+  skipStudySeconds?: boolean;
 }): UserRealProgress {
   const current = getRealUserProgress();
   const today = getTodayIsoDate();
   const { streakDays, longestStreak } = computeNextStreak(current, today);
 
   const clampedDuration = Math.max(10, Math.min(7200, Math.round(params.durationSeconds || 60)));
+  const addedDuration = params.skipStudySeconds ? 0 : clampedDuration;
   const timeBonusXp = Math.min(
     60,
     Math.max(4, Math.round((clampedDuration / 60) * XP_PER_ACTIVE_MINUTE))
   );
-  const xpGain = timeBonusXp + Math.max(0, Math.round(params.completionBonusXp || 0));
+  const rawXpGain = timeBonusXp + Math.max(0, Math.round(params.completionBonusXp || 0));
+  const { grantedXp: xpGain, nextDailyMiniXp } = applyMiniActivityXpCap(
+    current,
+    rawXpGain,
+    today
+  );
 
   const prevDaily = current.dailyActivityLog[today] || {
     date: today,
@@ -844,9 +1268,11 @@ export function recordSessionDurationBonus(params: {
     totalXp: current.totalXp + xpGain,
     dailyXp: (current.dailyXpDate === today ? current.dailyXp : 0) + xpGain,
     dailyXpDate: today,
-    totalStudySeconds: current.totalStudySeconds + clampedDuration,
+    dailyMiniXp: nextDailyMiniXp,
+    dailyMiniXpDate: today,
+    totalStudySeconds: current.totalStudySeconds + addedDuration,
     dailyStudySeconds:
-      (current.dailyXpDate === today ? current.dailyStudySeconds : 0) + clampedDuration,
+      (current.dailyXpDate === today ? current.dailyStudySeconds : 0) + addedDuration,
     dailyDiagnosticsCompleted:
       params.mode === 'diagnostic'
         ? current.dailyDiagnosticsCompleted + 1
@@ -857,18 +1283,20 @@ export function recordSessionDurationBonus(params: {
         ...prevDaily,
         levelsAttempted: prevDaily.levelsAttempted + 1,
         xpEarned: (prevDaily.xpEarned || 0) + xpGain,
-        studySeconds: (prevDaily.studySeconds || 0) + clampedDuration,
+        studySeconds: (prevDaily.studySeconds || 0) + addedDuration,
       },
     },
   };
 
-  const withLimitedDiamonds = applyXpToLimitedDiamonds(draft, today);
+  const withTierAndWeekly = evaluateThreeHourAndWeeklyXp(draft, today);
+  const withLimitedDiamonds = applyXpToLimitedDiamonds(withTierAndWeekly, today);
   appendOfflineActivityOutbox({
     eventType: 'session_completed',
     mode: params.mode,
     subject: 'JAMB UTME',
     topic: `${params.mode.toUpperCase()} Session`,
     elapsedSeconds: clampedDuration,
+    skipStudySeconds: params.skipStudySeconds,
   });
   return saveRealUserProgress(withLimitedDiamonds);
 }
@@ -893,7 +1321,7 @@ export function recordQuestionAttempt(
 }
 
 /**
- * Legacy-compatible level completion recorder (updated to respect limited Assistance Diamond cap).
+ * Legacy-compatible level completion recorder (updated to enforce School-System XP cap & empirical rating).
  */
 export function recordLevelCompletion(
   mode: 'blitz' | 'smart',
@@ -927,8 +1355,7 @@ export function recordLevelCompletion(
     };
     const nextSolved = prevSub.solved + (levelResult.totalQuestions || 0);
     const nextCorrect = prevSub.correct + (levelResult.correctCount || 0);
-    const realRating =
-      nextSolved > 0 ? Math.round(((nextCorrect + 5) / (nextSolved + 10)) * 100) : 0;
+    const realRating = nextSolved > 0 ? Math.round((nextCorrect / nextSolved) * 100) : 0;
 
     updatedSubjectStats[subj] = {
       ...prevSub,
@@ -940,7 +1367,12 @@ export function recordLevelCompletion(
     };
   }
 
-  const completionXp = isFlawless ? 30 : 15;
+  const rawCompletionXp = isFlawless ? 15 : 10;
+  const { grantedXp: completionXp, nextDailyMiniXp } = applyMiniActivityXpCap(
+    current,
+    rawCompletionXp,
+    today
+  );
   const prevDaily = current.dailyActivityLog[today] || {
     date: today,
     questionsPracticed: 0,
@@ -962,17 +1394,22 @@ export function recordLevelCompletion(
     },
   };
 
-  const baseDraft: UserRealProgress = {
-    ...current,
-    streakDays,
-    longestStreak,
-    lastActiveDate: today,
-    totalXp: current.totalXp + completionXp,
-    dailyXp: (current.dailyXpDate === today ? current.dailyXp : 0) + completionXp,
-    dailyXpDate: today,
-    subjectStats: updatedSubjectStats,
-    dailyActivityLog: updatedDailyLog,
-  };
+  const baseDraft = evaluateThreeHourAndWeeklyXp(
+    {
+      ...current,
+      streakDays,
+      longestStreak,
+      lastActiveDate: today,
+      totalXp: current.totalXp + completionXp,
+      dailyXp: (current.dailyXpDate === today ? current.dailyXp : 0) + completionXp,
+      dailyXpDate: today,
+      dailyMiniXp: nextDailyMiniXp,
+      dailyMiniXpDate: today,
+      subjectStats: updatedSubjectStats,
+      dailyActivityLog: updatedDailyLog,
+    },
+    today
+  );
 
   if (mode === 'blitz') {
     const prevStars = current.blitzStarsByLevel[levelId] || 0;
@@ -1046,13 +1483,7 @@ export function getActivePracticeDaysCount(progress?: UserRealProgress): number 
   const distinctActiveDates = new Set<string>();
 
   for (const [dateIso, entry] of logEntries) {
-    if (
-      entry &&
-      ((entry.questionsPracticed || 0) > 0 ||
-        (entry.xpEarned || 0) > 0 ||
-        (entry.studySeconds || 0) > 0 ||
-        (entry.levelsAttempted || 0) > 0)
-    ) {
+    if (isQualifyingStudyDayEntry(entry)) {
       distinctActiveDates.add(dateIso);
     }
   }

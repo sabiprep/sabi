@@ -26,6 +26,7 @@ import {
   QuestionStemView,
 } from '../components/common/QuestionContentRenderer';
 import { recordCbtResultSolutions } from '../utils/sessionSolutionsStore';
+import { useActiveStudyTimer } from '../utils/studyTimeTracker';
 import { sound } from '../utils/soundEffects';
 
 const OPTION_KEYS: ('A' | 'B' | 'C' | 'D')[] = ['A', 'B', 'C', 'D'];
@@ -261,6 +262,8 @@ export function Screen14CbtExamWonderland() {
   }, [preset, selectedYear, sourceMode, subjectNamesKey]);
 
   const currentQuestion = deck[currentIdx] || deck[0];
+
+  useActiveStudyTimer('cbt', bankReady && !submitted && deck.length > 0);
 
   // Sync native status bar to deep purple header
   useEffect(() => {

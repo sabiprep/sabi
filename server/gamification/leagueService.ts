@@ -12,6 +12,8 @@ export interface LeagueStandingEntry {
   streakDays: number;
   questionsSolved: number;
   accuracyPercent: number;
+  consistentWeeks: number;
+  daysSinceLastActive: number;
   rank: number;
   zone: 'promote' | 'safe' | 'demote';
   isCurrentUser: boolean;
@@ -26,6 +28,8 @@ export interface RawLeagueStandingRow {
   streakDays: number;
   questionsSolved?: number;
   accuracyPercent?: number;
+  consistentWeeks?: number;
+  daysSinceLastActive?: number;
 }
 
 export interface LiveUserLeagueRecord {
@@ -41,16 +45,26 @@ export interface LiveUserLeagueRecord {
   questionsSolved: number;
   correctCount: number;
   accuracyPercent: number;
+  consistentWeeks: number;
+  daysSinceLastActive: number;
   weekKey: string;
   updatedAt: string;
 }
 
 export const LEAGUE_THRESHOLDS = {
   silverMinXp: 450,
+  silverMinConsistentWeeks: 2,
+  silverMinAccuracy: 55,
   goldMinXp: 1200,
-  /** Hysteresis buffer so minor fluctuations don't flicker tiers unfairly */
+  goldMinConsistentWeeks: 3,
+  goldMinAccuracy: 70,
+  /** Hysteresis, accuracy, and inactivity demotion thresholds */
   silverDemoteBelowXp: 380,
+  silverDemoteBelowAccuracy: 45,
   goldDemoteBelowXp: 1050,
+  goldDemoteBelowAccuracy: 55,
+  inactivityDemoteDays: 14,
+  minSampleForAccuracyDemotion: 10,
 } as const;
 
 const TIER_RANK_ORDER: Record<ServerLeagueTier, number> = {
@@ -84,6 +98,16 @@ export function pickAvatarColorForUser(userId: string): string {
   return PEER_AVATAR_PALETTE[hash % PEER_AVATAR_PALETTE.length];
 }
 
+export function getIsoWeekKeyForIsoDate(isoDate: string): string {
+  const [y, m, d] = isoDate.split('-').map(Number);
+  const date = new Date(Date.UTC(y || 2026, (m || 1) - 1, d || 1));
+  const dayNum = date.getUTCDay() || 7;
+  date.setUTCDate(date.getUTCDate() + 4 - dayNum);
+  const yearStart = new Date(Date.UTC(date.getUTCFullYear(), 0, 1));
+  const weekNo = Math.ceil(((date.getTime() - yearStart.getTime()) / 86400000 + 1) / 7);
+  return `${date.getUTCFullYear()}-W${String(weekNo).padStart(2, '0')}`;
+}
+
 export function getCurrentIsoWeekKey(now = new Date()): string {
   const date = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
   const dayNum = date.getUTCDay() || 7;
@@ -93,35 +117,151 @@ export function getCurrentIsoWeekKey(now = new Date()): string {
   return `${date.getUTCFullYear()}-W${String(weekNo).padStart(2, '0')}`;
 }
 
+export function computeLeagueMetricsFromUsageRows(
+  rows: Array<{
+    activityDate: string;
+    questionsPracticed?: number;
+    correctCount?: number;
+    studySeconds?: number;
+    sessionsCompleted?: number;
+  }>,
+  todayWat: string
+): {
+  consistentWeeks: number;
+  activeDaysThisWeek: number;
+  daysSinceLastActive: number;
+  totalSolved: number;
+  totalCorrect: number;
+  accuracyPercent: number;
+} {
+  const weekDates = new Map<string, Set<string>>();
+  let latestActiveDate: string | null = null;
+  let totalSolved = 0;
+  let totalCorrect = 0;
+
+  for (const row of rows) {
+    const dateKey = String(row.activityDate || '').slice(0, 10);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(dateKey)) continue;
+    const solved = Math.max(0, Number(row.questionsPracticed || 0));
+    const correct = Math.max(0, Math.min(solved, Number(row.correctCount || 0)));
+    const studySecs = Math.max(0, Number(row.studySeconds || 0));
+    const sessions = Math.max(0, Number(row.sessionsCompleted || 0));
+    totalSolved += solved;
+    totalCorrect += correct;
+
+    // Login-only days (0 questions, < 60s study, 0 sessions) never count toward consistency
+    if (solved > 0 || studySecs >= 60 || sessions > 0) {
+      const wk = getIsoWeekKeyForIsoDate(dateKey);
+      const set = weekDates.get(wk) || new Set<string>();
+      set.add(dateKey);
+      weekDates.set(wk, set);
+      if (!latestActiveDate || dateKey > latestActiveDate) {
+        latestActiveDate = dateKey;
+      }
+    }
+  }
+
+  let consistentWeeks = 0;
+  for (const dates of weekDates.values()) {
+    if (dates.size >= 5) consistentWeeks += 1;
+  }
+
+  const currentWk = getIsoWeekKeyForIsoDate(todayWat);
+  const activeDaysThisWeek = weekDates.get(currentWk)?.size || 0;
+
+  let daysSinceLastActive = 0;
+  if (latestActiveDate && /^\d{4}-\d{2}-\d{2}$/.test(todayWat)) {
+    const [ty, tm, td] = todayWat.split('-').map(Number);
+    const [ly, lm, ld] = latestActiveDate.split('-').map(Number);
+    const todayMs = Date.UTC(ty, (tm || 1) - 1, td || 1);
+    const lastMs = Date.UTC(ly, (lm || 1) - 1, ld || 1);
+    daysSinceLastActive = Math.max(0, Math.floor((todayMs - lastMs) / 86400000));
+  }
+
+  const accuracyPercent =
+    totalSolved > 0 ? Math.max(0, Math.min(100, Math.round((totalCorrect / totalSolved) * 100))) : 0;
+
+  return {
+    consistentWeeks,
+    activeDaysThisWeek,
+    daysSinceLastActive,
+    totalSolved,
+    totalCorrect,
+    accuracyPercent,
+  };
+}
+
 /**
- * Derives a candidate's authoritative league tier strictly from verified activity & XP.
+ * Derives a candidate's authoritative league tier strictly from verified activity, XP,
+ * multi-week study consistency, accuracy %, and recency.
  * Supports Unranked -> Blue -> Silver -> Gold promotion AND Gold -> Silver -> Blue demotion
- * if performance drops below tier maintenance thresholds.
+ * when a candidate becomes inactive (>= 14 days) or drops below accuracy/XP thresholds.
  */
 export function resolveAuthoritativeLeagueTier(params: {
   totalXp: number;
   questionsSolved: number;
   previousTier?: ServerLeagueTier | null;
+  consistentWeeks?: number;
+  accuracyPercent?: number;
+  daysSinceLastActive?: number;
 }): { tier: ServerLeagueTier; movement: LeagueMovement } {
   const xp = Math.max(0, Math.round(params.totalXp || 0));
   const solved = Math.max(0, Math.round(params.questionsSolved || 0));
   const prev: ServerLeagueTier = params.previousTier || 'unranked';
+  const consistentWeeks = Math.max(0, Math.floor(params.consistentWeeks ?? 0));
+  const hasAccuracy =
+    typeof params.accuracyPercent === 'number' && Number.isFinite(params.accuracyPercent);
+  const accuracy = hasAccuracy
+    ? Math.max(0, Math.min(100, Math.round(params.accuracyPercent!)))
+    : 0;
+  const daysSinceLastActive = Math.max(0, Math.floor(params.daysSinceLastActive ?? 0));
 
   if (xp <= 0 && solved <= 0) {
     return { tier: 'unranked', movement: 'stayed' };
   }
 
+  const isInactive = daysSinceLastActive >= LEAGUE_THRESHOLDS.inactivityDemoteDays;
+  const hasAccuracySample = solved >= LEAGUE_THRESHOLDS.minSampleForAccuracyDemotion;
+  const poorGoldAccuracy =
+    hasAccuracy && hasAccuracySample && accuracy < LEAGUE_THRESHOLDS.goldDemoteBelowAccuracy;
+  const poorSilverAccuracy =
+    hasAccuracy && hasAccuracySample && accuracy < LEAGUE_THRESHOLDS.silverDemoteBelowAccuracy;
+
   let nextTier: PlacedLeagueTier = 'blue';
-  if (xp >= LEAGUE_THRESHOLDS.goldMinXp) {
-    nextTier = 'gold';
-  } else if (prev === 'gold' && xp >= LEAGUE_THRESHOLDS.goldDemoteBelowXp) {
-    nextTier = 'gold';
-  } else if (xp >= LEAGUE_THRESHOLDS.silverMinXp) {
-    nextTier = 'silver';
-  } else if (prev === 'silver' && xp >= LEAGUE_THRESHOLDS.silverDemoteBelowXp) {
-    nextTier = 'silver';
+
+  if (isInactive) {
+    if (prev === 'gold') {
+      nextTier = xp >= LEAGUE_THRESHOLDS.silverDemoteBelowXp && !poorSilverAccuracy ? 'silver' : 'blue';
+    } else {
+      nextTier = 'blue';
+    }
   } else {
-    nextTier = 'blue';
+    const qualifiesGoldPromotion =
+      xp >= LEAGUE_THRESHOLDS.goldMinXp &&
+      consistentWeeks >= LEAGUE_THRESHOLDS.goldMinConsistentWeeks &&
+      accuracy >= LEAGUE_THRESHOLDS.goldMinAccuracy;
+    const keepsGold =
+      prev === 'gold' &&
+      xp >= LEAGUE_THRESHOLDS.goldDemoteBelowXp &&
+      !poorGoldAccuracy &&
+      consistentWeeks >= 2;
+
+    const qualifiesSilverPromotion =
+      xp >= LEAGUE_THRESHOLDS.silverMinXp &&
+      consistentWeeks >= LEAGUE_THRESHOLDS.silverMinConsistentWeeks &&
+      accuracy >= LEAGUE_THRESHOLDS.silverMinAccuracy;
+    const keepsSilver =
+      (prev === 'silver' || prev === 'gold') &&
+      xp >= LEAGUE_THRESHOLDS.silverDemoteBelowXp &&
+      !poorSilverAccuracy;
+
+    if (qualifiesGoldPromotion || keepsGold) {
+      nextTier = 'gold';
+    } else if (qualifiesSilverPromotion || keepsSilver) {
+      nextTier = 'silver';
+    } else {
+      nextTier = 'blue';
+    }
   }
 
   if (prev === 'unranked') {
@@ -159,6 +299,8 @@ export function upsertLiveUserLeaguePerformance(params: {
   questionsSolved: number;
   correctCount?: number;
   accuracyPercent?: number;
+  consistentWeeks?: number;
+  daysSinceLastActive?: number;
   previousTierOverride?: ServerLeagueTier | null;
 }): LiveUserLeagueRecord | null {
   const existing = liveCrossUserLeagueRegistry.get(params.userId);
@@ -166,17 +308,6 @@ export function upsertLiveUserLeaguePerformance(params: {
     params.previousTierOverride || existing?.leagueTier || 'unranked';
   const totalXp = Math.max(0, Math.round(params.totalXp || 0));
   const questionsSolved = Math.max(0, Math.round(params.questionsSolved || 0));
-
-  const derived = resolveAuthoritativeLeagueTier({
-    totalXp,
-    questionsSolved,
-    previousTier,
-  });
-
-  if (derived.tier === 'unranked') {
-    liveCrossUserLeagueRegistry.delete(params.userId);
-    return null;
-  }
 
   const correctCount =
     typeof params.correctCount === 'number'
@@ -189,6 +320,30 @@ export function upsertLiveUserLeaguePerformance(params: {
       : questionsSolved > 0
       ? Math.max(0, Math.min(100, Math.round((correctCount / questionsSolved) * 100)))
       : existing?.accuracyPercent || 0;
+
+  const consistentWeeks =
+    typeof params.consistentWeeks === 'number' && Number.isFinite(params.consistentWeeks)
+      ? Math.max(0, Math.floor(params.consistentWeeks))
+      : existing?.consistentWeeks || 0;
+
+  const daysSinceLastActive =
+    typeof params.daysSinceLastActive === 'number' && Number.isFinite(params.daysSinceLastActive)
+      ? Math.max(0, Math.floor(params.daysSinceLastActive))
+      : existing?.daysSinceLastActive || 0;
+
+  const derived = resolveAuthoritativeLeagueTier({
+    totalXp,
+    questionsSolved,
+    previousTier,
+    consistentWeeks,
+    accuracyPercent,
+    daysSinceLastActive,
+  });
+
+  if (derived.tier === 'unranked') {
+    liveCrossUserLeagueRegistry.delete(params.userId);
+    return null;
+  }
 
   const safeName = sanitizeDisplayFirstName(
     params.displayName || existing?.displayName || 'Scholar'
@@ -207,6 +362,8 @@ export function upsertLiveUserLeaguePerformance(params: {
     questionsSolved,
     correctCount,
     accuracyPercent,
+    consistentWeeks,
+    daysSinceLastActive,
     weekKey: getCurrentIsoWeekKey(),
     updatedAt: new Date().toISOString(),
   };
@@ -248,12 +405,13 @@ export function mergeCrossUserLeagueRowsForTier(
       streakDays: Math.max(0, Math.round(row.streakDays || 0)),
       questionsSolved: Math.max(0, Math.round(row.questionsSolved || 0)),
       accuracyPercent: Math.max(0, Math.min(100, Math.round(row.accuracyPercent || 0))),
+      consistentWeeks: Math.max(0, Math.floor(row.consistentWeeks || 0)),
+      daysSinceLastActive: Math.max(0, Math.floor(row.daysSinceLastActive || 0)),
     });
   }
 
   for (const live of liveCrossUserLeagueRegistry.values()) {
     if (live.leagueTier !== tier) {
-      // If a user promoted or demoted out of this tier in the live registry, remove stale DB row from old tier
       if (byUser.has(live.userId)) {
         byUser.delete(live.userId);
       }
@@ -273,6 +431,11 @@ export function mergeCrossUserLeagueRowsForTier(
       questionsSolved: Math.max(prev?.questionsSolved || 0, live.questionsSolved),
       accuracyPercent:
         live.accuracyPercent > 0 ? live.accuracyPercent : prev?.accuracyPercent || 0,
+      consistentWeeks: Math.max(prev?.consistentWeeks || 0, live.consistentWeeks),
+      daysSinceLastActive: Math.min(
+        prev?.daysSinceLastActive ?? live.daysSinceLastActive,
+        live.daysSinceLastActive
+      ),
     });
   }
 
@@ -317,6 +480,8 @@ export function annotateStandingsWithZones(
       streakDays: Math.max(0, Math.round(row.streakDays || 0)),
       questionsSolved: Math.max(0, Math.round(row.questionsSolved || 0)),
       accuracyPercent: Math.max(0, Math.min(100, Math.round(row.accuracyPercent || 0))),
+      consistentWeeks: Math.max(0, Math.floor(row.consistentWeeks || 0)),
+      daysSinceLastActive: Math.max(0, Math.floor(row.daysSinceLastActive || 0)),
       rank,
       zone,
       isCurrentUser,

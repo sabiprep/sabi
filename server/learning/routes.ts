@@ -1349,7 +1349,7 @@ router.get('/recommendations', requireAuth, async (req, res) => {
 
     const subjectPostures = Array.from(subjectTotals.entries()).map(([subject, stat]) => {
       const smoothedPercent = stat.attempted > 0
-        ? Math.round(((stat.correct + 5) / (stat.attempted + 10)) * 100)
+        ? Math.round((stat.correct / stat.attempted) * 100)
         : 0;
       const tier = deriveTargetTwinTierFromScore(smoothedPercent, stat.attempted);
       const masteryStage = stat.attempted === 0
@@ -1370,8 +1370,8 @@ router.get('/recommendations', requireAuth, async (req, res) => {
     });
 
     const overallSmoothed = totalAttempted > 0
-      ? Math.round(((totalCorrect + 5) / (totalAttempted + 10)) * 100)
-      : 50;
+      ? Math.round((totalCorrect / totalAttempted) * 100)
+      : 0;
     const overallTier = deriveTargetTwinTierFromScore(overallSmoothed, totalAttempted);
 
     res.set('Cache-Control', 'no-store');
@@ -1499,8 +1499,7 @@ router.get('/score-prediction', requireAuth, async (req, res) => {
       const correct = useMastery ? masteryStat.correct : sessionCorrect;
       combinedTotalAttempts += attempted;
 
-      // A 50% prior across ten virtual questions reduces volatility in early practice.
-      const estimatedAccuracy = attempted ? (correct + 5) / (attempted + 10) : null;
+      const estimatedAccuracy = attempted ? correct / attempted : null;
       const projectedSubjectScore = estimatedAccuracy === null ? null : Math.round(estimatedAccuracy * 100);
       return {
         subject: subject.name,

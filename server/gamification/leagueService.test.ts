@@ -16,7 +16,7 @@ describe('Server League Service — Authoritative Tier, Promotion/Demotion & Pri
     expect(res.movement).toBe('stayed');
   });
 
-  it('promotes Unranked -> Blue -> Silver -> Gold and demotes when XP drops below maintenance floor', () => {
+  it('promotes Unranked -> Blue -> Silver -> Gold with consistency + accuracy and demotes on inactivity or poor results', () => {
     const enterBlue = resolveAuthoritativeLeagueTier({
       totalXp: 40,
       questionsSolved: 5,
@@ -24,9 +24,21 @@ describe('Server League Service — Authoritative Tier, Promotion/Demotion & Pri
     });
     expect(enterBlue).toEqual({ tier: 'blue', movement: 'entered' });
 
+    // High XP alone without 2 consistent weeks cannot jump to Silver
+    const blockedSilver = resolveAuthoritativeLeagueTier({
+      totalXp: 600,
+      questionsSolved: 40,
+      accuracyPercent: 75,
+      consistentWeeks: 1,
+      previousTier: 'blue',
+    });
+    expect(blockedSilver).toEqual({ tier: 'blue', movement: 'stayed' });
+
     const promoteSilver = resolveAuthoritativeLeagueTier({
       totalXp: 500,
       questionsSolved: 50,
+      accuracyPercent: 60,
+      consistentWeeks: 2,
       previousTier: 'blue',
     });
     expect(promoteSilver).toEqual({ tier: 'silver', movement: 'promoted' });
@@ -34,30 +46,51 @@ describe('Server League Service — Authoritative Tier, Promotion/Demotion & Pri
     const promoteGold = resolveAuthoritativeLeagueTier({
       totalXp: 1250,
       questionsSolved: 120,
+      accuracyPercent: 74,
+      consistentWeeks: 3,
       previousTier: 'silver',
     });
     expect(promoteGold).toEqual({ tier: 'gold', movement: 'promoted' });
 
-    // Hysteresis keeps Gold at 1100 XP (>= 1050 floor)
+    // Hysteresis keeps Gold at 1100 XP (>= 1050 floor) with good accuracy & activity
     const holdGold = resolveAuthoritativeLeagueTier({
       totalXp: 1100,
       questionsSolved: 120,
+      accuracyPercent: 65,
+      consistentWeeks: 3,
+      daysSinceLastActive: 2,
       previousTier: 'gold',
     });
     expect(holdGold).toEqual({ tier: 'gold', movement: 'stayed' });
 
-    // Dropping below 1050 demotes Gold -> Silver
-    const demoteSilver = resolveAuthoritativeLeagueTier({
-      totalXp: 900,
+    // 14+ days inactive demotes Gold -> Silver
+    const inactiveDemote = resolveAuthoritativeLeagueTier({
+      totalXp: 1400,
       questionsSolved: 120,
+      accuracyPercent: 80,
+      consistentWeeks: 3,
+      daysSinceLastActive: 14,
       previousTier: 'gold',
     });
-    expect(demoteSilver).toEqual({ tier: 'silver', movement: 'demoted' });
+    expect(inactiveDemote).toEqual({ tier: 'silver', movement: 'demoted' });
 
-    // Dropping below 380 demotes Silver -> Blue
+    // Poor Gold accuracy (< 55% with >= 10 solved) demotes Gold -> Silver
+    const poorAccuracyGoldDemote = resolveAuthoritativeLeagueTier({
+      totalXp: 1400,
+      questionsSolved: 30,
+      accuracyPercent: 50,
+      consistentWeeks: 3,
+      daysSinceLastActive: 0,
+      previousTier: 'gold',
+    });
+    expect(poorAccuracyGoldDemote).toEqual({ tier: 'silver', movement: 'demoted' });
+
+    // Dropping below 380 XP or < 45% accuracy demotes Silver -> Blue
     const demoteBlue = resolveAuthoritativeLeagueTier({
       totalXp: 200,
       questionsSolved: 40,
+      accuracyPercent: 60,
+      consistentWeeks: 2,
       previousTier: 'silver',
     });
     expect(demoteBlue).toEqual({ tier: 'blue', movement: 'demoted' });

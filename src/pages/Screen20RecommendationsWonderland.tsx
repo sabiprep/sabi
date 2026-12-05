@@ -281,8 +281,10 @@ export function Screen20RecommendationsWonderland() {
                   </div>
                   <div className="text-[12px] font-bold text-[#D9C7FF] truncate">
                     Adaptive Posture: {boost.overallTierLabel}
-                    {boost.scorePrediction.status === 'ready' &&
-                    boost.scorePrediction.predictedScore !== null
+                    {!data.isEvidenceUnlocked
+                      ? ` · Evidence Day ${data.activePracticeDays}/${data.requiredPracticeDays}`
+                      : boost.scorePrediction.status === 'ready' &&
+                        boost.scorePrediction.predictedScore !== null
                       ? ` · UTME Est. ~${boost.scorePrediction.predictedScore}/400`
                       : ` · ${boost.scorePrediction.readySubjectsCount}/4 subjects calibrated`}
                   </div>
@@ -478,6 +480,8 @@ export function Screen20RecommendationsWonderland() {
                   const pctDisplay =
                     subj.masteryStage === 'unassessed'
                       ? '— · New'
+                      : !data.isEvidenceUnlocked
+                      ? `Day ${data.activePracticeDays}/${data.requiredPracticeDays} · ${subj.attempts} solved`
                       : subj.masteryStage === 'calibrating'
                       ? `~${subj.percent}% · Calib. ${subj.attempts}/${subj.calibrationTarget || 15}`
                       : `${subj.percent}%`;
@@ -502,7 +506,15 @@ export function Screen20RecommendationsWonderland() {
                         <div
                           className="h-full rounded-full transition-all"
                           style={{
-                            width: `${subj.masteryStage === 'unassessed' ? 0 : subj.percent}%`,
+                            width: `${
+                              subj.masteryStage === 'unassessed'
+                                ? 0
+                                : data.isEvidenceUnlocked
+                                ? subj.percent
+                                : Math.round(
+                                    (data.activePracticeDays / data.requiredPracticeDays) * 100
+                                  )
+                            }%`,
                             backgroundColor: subj.ringColor,
                           }}
                         />

@@ -7,8 +7,10 @@ import { validateBody } from '../middleware/validate';
 import { getXPBalance } from './service';
 import {
   annotateStandingsWithZones,
+  computeLeagueMetricsFromUsageRows,
   getCurrentIsoWeekKey,
   getLiveUserLeagueRecord,
+  LEAGUE_THRESHOLDS,
   mergeCrossUserLeagueRowsForTier,
   pickAvatarColorForUser,
   resolveAuthoritativeLeagueTier,
@@ -18,6 +20,7 @@ import {
   type RawLeagueStandingRow,
   type ServerLeagueTier,
 } from './leagueService';
+import { getLagosIsoDate } from '../learning/activitySync';
 
 const router = Router();
 const ruleSchema = z.strictObject({
@@ -34,6 +37,8 @@ const leagueSyncSchema = z.strictObject({
   questionsSolved: z.number().int().min(0).max(200000),
   correctCount: z.number().int().min(0).max(200000).optional(),
   accuracyPercent: z.number().int().min(0).max(100).optional(),
+  consistentWeeks: z.number().int().min(0).max(104).optional(),
+  daysSinceLastActive: z.number().int().min(0).max(3650).optional(),
   displayName: z.string().trim().min(1).max(40).optional(),
 });
 
@@ -121,6 +126,8 @@ async function fetchAllRealUserLeagueRowsFromDb(): Promise<{
           streakDays: Math.max(0, Number(r.streak_days || 0)),
           questionsSolved: solved,
           accuracyPercent: 0,
+          consistentWeeks: 0,
+          daysSinceLastActive: 0,
         });
         byUserMeta.set(uid, {
           tier,
@@ -135,15 +142,17 @@ async function fetchAllRealUserLeagueRowsFromDb(): Promise<{
     // Continue to daily usage aggregation and live registry merge
   }
 
-  // Aggregate real user performance from `student_daily_usage` so accuracyPercent & questionsSolved
-  // and any real users who practiced via `/api/learning/activity/sync` are always included.
+  // Aggregate real user performance from `student_daily_usage` so accuracyPercent,
+  // consistentWeeks, inactivity days, and questionsSolved are computed authoritatively.
   try {
     const [usageRes, streakRes, profilesRes] = await Promise.all([
       Promise.resolve(
         supabaseAdmin
           .from('student_daily_usage')
-          .select('user_id, questions_practiced, correct_count, xp_earned')
-          .limit(500)
+          .select(
+            'user_id, activity_date, questions_practiced, correct_count, xp_earned, study_seconds, sessions_completed'
+          )
+          .limit(1000)
       ).catch(() => ({ data: null, error: { message: 'unavailable' } })),
       Promise.resolve(
         supabaseAdmin
@@ -161,6 +170,7 @@ async function fetchAllRealUserLeagueRowsFromDb(): Promise<{
 
     if (!usageRes.error && Array.isArray(usageRes.data) && usageRes.data.length > 0) {
       hadDbSuccess = true;
+      const todayWat = getLagosIsoDate();
       const streakByUser = new Map<string, number>();
       if (Array.isArray(streakRes.data)) {
         for (const s of streakRes.data) {
@@ -182,32 +192,48 @@ async function fetchAllRealUserLeagueRowsFromDb(): Promise<{
 
       const usageRollup = new Map<
         string,
-        { xp: number; solved: number; correct: number }
+        {
+          xp: number;
+          rows: Array<{
+            activityDate: string;
+            questionsPracticed: number;
+            correctCount: number;
+            studySeconds: number;
+            sessionsCompleted: number;
+          }>;
+        }
       >();
 
       for (const u of usageRes.data) {
         const uid = String(u.user_id || '');
         if (!uid) continue;
-        const curr = usageRollup.get(uid) || { xp: 0, solved: 0, correct: 0 };
+        const curr = usageRollup.get(uid) || { xp: 0, rows: [] };
         curr.xp += Math.max(0, Number(u.xp_earned || 0));
-        curr.solved += Math.max(0, Number(u.questions_practiced || 0));
-        curr.correct += Math.max(0, Number(u.correct_count || 0));
+        curr.rows.push({
+          activityDate: String(u.activity_date || ''),
+          questionsPracticed: Math.max(0, Number(u.questions_practiced || 0)),
+          correctCount: Math.max(0, Number(u.correct_count || 0)),
+          studySeconds: Math.max(0, Number(u.study_seconds || 0)),
+          sessionsCompleted: Math.max(0, Number(u.sessions_completed || 0)),
+        });
         usageRollup.set(uid, curr);
       }
 
       for (const [uid, stats] of usageRollup.entries()) {
         const existing = byUser.get(uid);
+        const metrics = computeLeagueMetricsFromUsageRows(stats.rows, todayWat);
         const totalXp = Math.max(existing?.xp || 0, stats.xp);
-        const solved = Math.max(existing?.questionsSolved || 0, stats.solved);
+        const solved = Math.max(existing?.questionsSolved || 0, metrics.totalSolved);
         const accuracyPercent =
-          stats.solved > 0
-            ? Math.max(0, Math.min(100, Math.round((stats.correct / stats.solved) * 100)))
-            : existing?.accuracyPercent || 0;
+          metrics.totalSolved > 0 ? metrics.accuracyPercent : existing?.accuracyPercent || 0;
 
         const derived = resolveAuthoritativeLeagueTier({
           totalXp,
           questionsSolved: solved,
           previousTier: existing?.leagueTier || 'unranked',
+          consistentWeeks: metrics.consistentWeeks,
+          accuracyPercent,
+          daysSinceLastActive: metrics.daysSinceLastActive,
         });
         if (derived.tier === 'unranked') continue;
 
@@ -225,12 +251,14 @@ async function fetchAllRealUserLeagueRowsFromDb(): Promise<{
           streakDays: Math.max(existing?.streakDays || 0, streakByUser.get(uid) || 0),
           questionsSolved: solved,
           accuracyPercent,
+          consistentWeeks: metrics.consistentWeeks,
+          daysSinceLastActive: metrics.daysSinceLastActive,
         });
 
         if (!byUserMeta.has(uid)) {
           byUserMeta.set(uid, {
             tier: derived.tier,
-            previousTier: 'unranked',
+            previousTier: existing?.leagueTier || 'unranked',
             movement: derived.movement,
             questionsSolved: solved,
             accuracyPercent,
@@ -240,6 +268,7 @@ async function fetchAllRealUserLeagueRowsFromDb(): Promise<{
           byUserMeta.set(uid, {
             ...meta,
             tier: derived.tier,
+            movement: derived.movement,
             questionsSolved: solved,
             accuracyPercent,
           });
@@ -321,6 +350,9 @@ router.post('/leagues/sync', requireAuth, validateBody(leagueSyncSchema), async 
       totalXp: input.totalXp,
       questionsSolved: input.questionsSolved,
       previousTier,
+      consistentWeeks: input.consistentWeeks,
+      accuracyPercent: input.accuracyPercent,
+      daysSinceLastActive: input.daysSinceLastActive,
     });
 
     const liveRecord = upsertLiveUserLeaguePerformance({
@@ -332,6 +364,8 @@ router.post('/leagues/sync', requireAuth, validateBody(leagueSyncSchema), async 
       questionsSolved: input.questionsSolved,
       correctCount: input.correctCount,
       accuracyPercent: input.accuracyPercent,
+      consistentWeeks: input.consistentWeeks,
+      daysSinceLastActive: input.daysSinceLastActive,
       previousTierOverride: previousTier,
     });
 
@@ -344,6 +378,8 @@ router.post('/leagues/sync', requireAuth, validateBody(leagueSyncSchema), async 
         totalXp: 0,
         questionsSolved: 0,
         accuracyPercent: 0,
+        consistentWeeks: 0,
+        daysSinceLastActive: 0,
         weekKey,
       });
     }
@@ -357,6 +393,8 @@ router.post('/leagues/sync', requireAuth, validateBody(leagueSyncSchema), async 
         totalXp: liveRecord.xp,
         questionsSolved: liveRecord.questionsSolved,
         accuracyPercent: liveRecord.accuracyPercent,
+        consistentWeeks: liveRecord.consistentWeeks,
+        daysSinceLastActive: liveRecord.daysSinceLastActive,
         weekKey,
       });
     }
@@ -389,6 +427,8 @@ router.post('/leagues/sync', requireAuth, validateBody(leagueSyncSchema), async 
       totalXp: input.totalXp,
       questionsSolved: liveRecord.questionsSolved,
       accuracyPercent: liveRecord.accuracyPercent,
+      consistentWeeks: liveRecord.consistentWeeks,
+      daysSinceLastActive: liveRecord.daysSinceLastActive,
       weekKey,
     });
   } catch {
@@ -401,6 +441,8 @@ router.post('/leagues/sync', requireAuth, validateBody(leagueSyncSchema), async 
       questionsSolved: input.questionsSolved,
       correctCount: input.correctCount,
       accuracyPercent: input.accuracyPercent,
+      consistentWeeks: input.consistentWeeks,
+      daysSinceLastActive: input.daysSinceLastActive,
       previousTierOverride: previousTier,
     });
     return res.json({
@@ -411,6 +453,8 @@ router.post('/leagues/sync', requireAuth, validateBody(leagueSyncSchema), async 
       totalXp: input.totalXp,
       questionsSolved: liveRecord?.questionsSolved || input.questionsSolved,
       accuracyPercent: liveRecord?.accuracyPercent || 0,
+      consistentWeeks: liveRecord?.consistentWeeks || 0,
+      daysSinceLastActive: liveRecord?.daysSinceLastActive || 0,
       weekKey,
     });
   }
@@ -476,6 +520,7 @@ router.get('/leagues', requireAuth, async (req, res) => {
       movement,
       requestedTier: activeTier,
       currentUserRank: myRow?.rank ?? null,
+      leagueRules: LEAGUE_THRESHOLDS,
       standings,
       allTiers,
     });
@@ -499,6 +544,7 @@ router.get('/leagues', requireAuth, async (req, res) => {
       movement: liveMe?.movement || 'stayed',
       requestedTier: activeTier,
       currentUserRank: standings.find(r => r.isCurrentUser)?.rank ?? null,
+      leagueRules: LEAGUE_THRESHOLDS,
       standings,
       allTiers,
     });

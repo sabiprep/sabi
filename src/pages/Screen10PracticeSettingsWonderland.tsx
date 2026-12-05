@@ -458,7 +458,12 @@ export function Screen10PracticeSettingsWonderland() {
                           {subj.displayLabel}
                         </span>
                         <span className="text-[12px] font-extrabold text-[#6C19E5] tabular-nums">
-                          Mastery {subj.percent}% · {currentLevel.toUpperCase()}
+                          {dashboard.isEvidenceUnlocked
+                            ? `Mastery ${subj.percent}%`
+                            : subj.hasRealData
+                            ? `Day ${dashboard.activePracticeDays}/${dashboard.requiredPracticeDays}`
+                            : 'New'}{' '}
+                          · {currentLevel.toUpperCase()}
                         </span>
                       </div>
 

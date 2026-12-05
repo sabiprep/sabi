@@ -88,6 +88,7 @@ import {
 } from '../utils/adaptiveTwinEngine';
 import { recordMistakeInVault } from '../utils/cbtAndCustomEngine';
 import { recordStudyActivity } from '../utils/userProgressStore';
+import { useActiveStudyTimer } from '../utils/studyTimeTracker';
 import { sound } from '../utils/soundEffects';
 
 const OPTIONS: ('A' | 'B' | 'C' | 'D')[] = ['A', 'B', 'C', 'D'];
@@ -679,6 +680,11 @@ export function Screen8SmartPracticeFeedWonderland() {
   );
   const combo = getComboState(currentStreak);
 
+  useActiveStudyTimer(
+    'smart',
+    Boolean(currentQuestion) && !showCheckpoint && !showExitConfirm && !sessionCompletedRef.current
+  );
+
   // Sync native Android StatusBar color: Midnight Purple on feed, SABI Yellow on Checkpoint
   useEffect(() => {
     if (typeof window !== 'undefined' && Capacitor.isNativePlatform()) {
@@ -783,6 +789,7 @@ export function Screen8SmartPracticeFeedWonderland() {
         elapsedSeconds,
         comboMultiplier: nextCombo.multiplier,
         xpOverride: earnedXp,
+        skipStudySeconds: true,
       });
       if (!answeredCorrectly) {
         recordMistakeInVault(currentQuestion, opt);

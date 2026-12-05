@@ -91,7 +91,7 @@ describe('Stage 3: Pure WAT Date, Anti-Cheat XP, and Authoritative Streak Logic'
     expect(shiftIsoDate('2026-11-27', 1)).toBe('2026-11-28');
   });
 
-  it('enforces server-side anti-cheat caps on XP and elapsed study seconds', () => {
+  it('enforces server-side School-System anti-cheat caps on XP and elapsed study seconds', () => {
     const attempt = computeServerXpForEvent({
       clientEventId: 'evt-1',
       eventType: 'question_attempt',
@@ -103,8 +103,8 @@ describe('Stage 3: Pure WAT Date, Anti-Cheat XP, and Authoritative Streak Logic'
       comboMultiplier: 3,
     });
     expect(attempt.clampedSeconds).toBe(180);
-    expect(attempt.xpAwarded).toBeLessThanOrEqual(45);
-    expect(attempt.xpAwarded).toBeGreaterThanOrEqual(30);
+    expect(attempt.xpAwarded).toBeLessThanOrEqual(15);
+    expect(attempt.xpAwarded).toBeGreaterThanOrEqual(10);
 
     const wrongAttempt = computeServerXpForEvent({
       clientEventId: 'evt-2',
@@ -116,7 +116,7 @@ describe('Stage 3: Pure WAT Date, Anti-Cheat XP, and Authoritative Streak Logic'
       elapsedSeconds: 15,
       comboMultiplier: 3,
     });
-    expect(wrongAttempt.xpAwarded).toBeLessThanOrEqual(10);
+    expect(wrongAttempt.xpAwarded).toBeLessThanOrEqual(5);
 
     const session = computeServerXpForEvent({
       clientEventId: 'evt-3',
@@ -127,7 +127,29 @@ describe('Stage 3: Pure WAT Date, Anti-Cheat XP, and Authoritative Streak Logic'
       elapsedSeconds: 7200,
     });
     expect(session.clampedSeconds).toBe(7200);
-    expect(session.xpAwarded).toBeLessThanOrEqual(120);
+    expect(session.xpAwarded).toBeLessThanOrEqual(15);
+
+    const login = computeServerXpForEvent({
+      clientEventId: 'evt-4',
+      eventType: 'daily_login',
+      mode: 'smart',
+      subject: 'Daily Attendance',
+      topic: '__daily_login__',
+      elapsedSeconds: 0,
+    });
+    expect(login.clampedSeconds).toBe(0);
+    expect(login.xpAwarded).toBe(10);
+
+    const heartbeat = computeServerXpForEvent({
+      clientEventId: 'evt-5',
+      eventType: 'study_heartbeat',
+      mode: 'smart',
+      subject: 'Chemistry',
+      topic: 'Active Study Timer',
+      elapsedSeconds: 120,
+    });
+    expect(heartbeat.clampedSeconds).toBe(120);
+    expect(heartbeat.xpAwarded).toBe(0);
   });
 
   it('computes authoritative streak when active today, active yesterday, or broken', () => {
@@ -467,5 +489,55 @@ describe('Stage 3: Live Question Feed & Activity Sync API Routes', () => {
       rating: 80,
     });
     expect(res.json.dailyActivityLog[todayWat].questionsPracticed).toBe(10);
+  });
+
+  it('awards +10 XP once per WAT day for daily_login without incrementing study streak', async () => {
+    const upsertedDaily: any[] = [];
+
+    mockFrom.mockImplementation((table: string) => {
+      if (table === 'student_activity_events') {
+        const chain = createChain({ data: [], error: null });
+        chain.upsert = vi.fn((rows: any[]) => Promise.resolve({ data: rows, error: null }));
+        return chain;
+      }
+      if (table === 'student_daily_usage') {
+        const chain = createChain({ data: [], error: null });
+        chain.upsert = vi.fn((rows: any[]) => {
+          upsertedDaily.push(...rows);
+          return Promise.resolve({ data: rows, error: null });
+        });
+        return chain;
+      }
+      return createChain({ data: [], error: null });
+    });
+
+    const todayWat = getLagosIsoDate();
+    const res = await requestApp(app, 'POST', '/api/learning/activity/sync', {
+      events: [
+        {
+          clientEventId: `daily-login-${todayWat}-a`,
+          eventType: 'daily_login',
+          mode: 'smart',
+          subject: 'Daily Attendance',
+          topic: 'Login',
+          elapsedSeconds: 0,
+        },
+        {
+          clientEventId: `daily-login-${todayWat}-b`,
+          eventType: 'daily_login',
+          mode: 'smart',
+          subject: 'Daily Attendance',
+          topic: 'Login',
+          elapsedSeconds: 0,
+        },
+      ],
+    });
+
+    expect(res.status).toBe(200);
+    expect(upsertedDaily).toHaveLength(1);
+    expect(upsertedDaily[0].xp_earned).toBe(10);
+    expect(upsertedDaily[0].questions_practiced).toBe(0);
+    // Login-only event must NOT call streak RPC!
+    expect(mockRecordServerStreakRpc).not.toHaveBeenCalled();
   });
 });

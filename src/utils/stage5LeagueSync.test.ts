@@ -117,7 +117,7 @@ describe('Stage 5 — Real Cross-User Performance League Sync', () => {
     expect(standings[2].rank).toBe(3);
     expect(standings[2].accuracyPercent).toBe(70);
 
-    // When Seyi earns 520 XP, Seyi promotes to Silver League and leaves Blue League
+    // When Seyi earns 520 XP across 2 consistent weeks at ~91% accuracy, Seyi promotes to Silver League and leaves Blue League
     const promoted = upsertLiveUserLeaguePerformance({
       userId: 'user-seyi',
       displayName: 'Seyi',
@@ -125,6 +125,7 @@ describe('Stage 5 — Real Cross-User Performance League Sync', () => {
       streakDays: 3,
       questionsSolved: 55,
       correctCount: 50,
+      consistentWeeks: 2,
     });
     expect(promoted?.leagueTier).toBe('silver');
     expect(promoted?.movement).toBe('promoted');

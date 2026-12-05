@@ -581,6 +581,7 @@ export function gradeCbtExam(params: {
           8,
           Math.round(durationUsedSeconds / Math.max(1, deck.length))
         ),
+        skipStudySeconds: true,
       });
       if (!isCorrect) {
         recordMistakeInVault(q, selectedOption);
@@ -653,11 +654,12 @@ export function saveCbtMockResult(result: CbtMockResult): void {
     };
     localStorage.setItem(CBT_HISTORY_KEY, JSON.stringify([compact, ...existing].slice(0, 12)));
 
-    // Credit CBT completion duration XP into the unified real progress store
+    // Credit CBT completion bonus XP without double-counting active foreground study seconds
     recordSessionDurationBonus({
       mode: 'cbt',
       durationSeconds: result.durationUsedSeconds,
       completionBonusXp: Math.max(20, Math.round(result.correctCount * 2)),
+      skipStudySeconds: true,
     });
   } catch {
     // ignore storage quota errors

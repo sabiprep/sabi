@@ -273,7 +273,15 @@ export function Screen7cSubjectRatingsWonderland() {
                     <div
                       className="h-full rounded-full transition-all duration-300"
                       style={{
-                        width: `${Math.max(item.subject.hasRealData ? 6 : 0, item.subject.percent)}%`,
+                        width: `${
+                          snapshot.isEvidenceUnlocked
+                            ? Math.max(item.subject.hasRealData ? 6 : 0, item.subject.percent)
+                            : item.subject.hasRealData
+                            ? Math.round(
+                                (snapshot.activePracticeDays / snapshot.requiredPracticeDays) * 100
+                              )
+                            : 0
+                        }%`,
                         backgroundColor: item.subject.ringColor,
                       }}
                     />

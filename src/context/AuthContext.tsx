@@ -16,7 +16,7 @@ import {
   hydrateProgressFromServer,
   scheduleBackgroundActivityFlush,
 } from '../utils/activitySyncEngine';
-import { saveRealUserProgress } from '../utils/userProgressStore';
+import { claimDailyLoginXp, saveRealUserProgress } from '../utils/userProgressStore';
 import {
   buildPracticeAiConfigFromOnboarding,
   savePracticeAiConfig,
@@ -636,9 +636,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     };
   }, [hydrateProfileForUser, refreshProfile]);
 
-  // Stage 3: Automatically flush offline study activity events when queued, back online, or app resumes
+  // Stage 3 & 4: Claim +10 XP daily login reward once per WAT day and flush offline activity events
   useEffect(() => {
     if (status !== 'authenticated' || typeof window === 'undefined') return;
+    if (user?.id) {
+      claimDailyLoginXp();
+    }
 
     const handleQueued = () => {
       scheduleBackgroundActivityFlush();

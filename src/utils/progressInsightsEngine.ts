@@ -21,6 +21,9 @@ export interface LeagueTierMeta {
   name: string;
   shortLabel: string;
   minXp: number;
+  minConsistentWeeks: number;
+  minAccuracyPercent: number;
+  demoteBelowAccuracy: number | null;
   promoteTarget: string | null;
   demoteTarget: string | null;
   tagline: string;
@@ -37,6 +40,11 @@ export interface MultiTierLeagueSnapshot {
   isPlaced: boolean;
   xpBalance: number;
   streakDays: number;
+  consistentWeeks: number;
+  activeDaysThisWeek: number;
+  accuracyPercent: number;
+  daysSinceLastActive: number;
+  promotionBlockReason: string | null;
   currentRank: number | null;
   currentZone: 'promote' | 'safe' | 'demote' | null;
   daysLeftInWeek: number;
@@ -102,9 +110,12 @@ export const LEAGUE_TIER_META: Record<PlacedLeagueTier, LeagueTierMeta> = {
     name: 'Blue League',
     shortLabel: 'Blue',
     minXp: 1,
+    minConsistentWeeks: 0,
+    minAccuracyPercent: 0,
+    demoteBelowAccuracy: null,
     promoteTarget: 'Silver League',
     demoteTarget: null,
-    tagline: 'Entry division — top 5 promote to Silver League.',
+    tagline: 'Entry division — 450+ XP, 2 consistent weeks & >= 55% accuracy promotes to Silver.',
     bannerBg: '#3B0D91',
     bannerShadow: '#23055B',
     badgeBg: '#EFE6FF',
@@ -115,9 +126,12 @@ export const LEAGUE_TIER_META: Record<PlacedLeagueTier, LeagueTierMeta> = {
     name: 'Silver League',
     shortLabel: 'Silver',
     minXp: 450,
+    minConsistentWeeks: 2,
+    minAccuracyPercent: 55,
+    demoteBelowAccuracy: 45,
     promoteTarget: 'Gold League',
     demoteTarget: 'Blue League',
-    tagline: 'Top 5 promote to Gold · bottom 3 drop back to Blue.',
+    tagline: '1,200+ XP, 3 consistent weeks & >= 70% accuracy promotes to Gold; < 45% or 14d inactive drops to Blue.',
     bannerBg: '#260559',
     bannerShadow: '#170338',
     badgeBg: '#F4EFFC',
@@ -128,9 +142,12 @@ export const LEAGUE_TIER_META: Record<PlacedLeagueTier, LeagueTierMeta> = {
     name: 'Gold League',
     shortLabel: 'Gold',
     minXp: 1200,
+    minConsistentWeeks: 3,
+    minAccuracyPercent: 70,
+    demoteBelowAccuracy: 55,
     promoteTarget: null,
     demoteTarget: 'Silver League',
-    tagline: 'Elite JAMB division — stay sharp or risk demotion to Silver.',
+    tagline: 'Elite JAMB division — hold >= 55% accuracy & stay active (< 14d gap) or risk demotion to Silver.',
     bannerBg: '#C2410C',
     bannerShadow: '#9A3412',
     badgeBg: '#FEF3C7',
@@ -206,6 +223,7 @@ function buildTierTable(
   questionsSolved: number,
   accuracyPercent: number,
   streakDays: number,
+  consistentWeeks: number,
   remoteRows?: LeagueRow[]
 ): LeagueRow[] {
   if (remoteRows && remoteRows.length >= 1) {
@@ -228,6 +246,7 @@ function buildTierTable(
       questionsSolved,
       accuracyPercent,
       streakDays,
+      consistentWeeks,
       isCurrentUser: true,
       zone: 'safe',
     },
@@ -304,6 +323,7 @@ export function getMultiTierLeagueSnapshot(options?: {
       totalSolved,
       accuracyPercent,
       dashboard.streakDays,
+      dashboard.consistentWeeks,
       effectiveRemoteTables.blue
     ),
     silver: buildTierTable(
@@ -314,6 +334,7 @@ export function getMultiTierLeagueSnapshot(options?: {
       totalSolved,
       accuracyPercent,
       dashboard.streakDays,
+      dashboard.consistentWeeks,
       effectiveRemoteTables.silver
     ),
     gold: buildTierTable(
@@ -324,6 +345,7 @@ export function getMultiTierLeagueSnapshot(options?: {
       totalSolved,
       accuracyPercent,
       dashboard.streakDays,
+      dashboard.consistentWeeks,
       effectiveRemoteTables.gold
     ),
   };
@@ -338,15 +360,30 @@ export function getMultiTierLeagueSnapshot(options?: {
 
   let xpToNextTier = 0;
   let nextTierName: string | null = null;
+  let promotionBlockReason: string | null = null;
   if (currentTier === 'unranked') {
     xpToNextTier = 1;
     nextTierName = 'Blue League';
   } else if (currentTier === 'blue') {
     xpToNextTier = Math.max(0, LEAGUE_TIER_META.silver.minXp - dashboard.xpBalance);
     nextTierName = 'Silver League';
+    if (dashboard.daysSinceLastActive >= 14) {
+      promotionBlockReason = 'Inactive for 14+ days — complete a session today to reactivate promotion';
+    } else if (dashboard.consistentWeeks < LEAGUE_TIER_META.silver.minConsistentWeeks) {
+      promotionBlockReason = `Needs ${LEAGUE_TIER_META.silver.minConsistentWeeks - dashboard.consistentWeeks} more consistent week(s) (5+ study days/week)`;
+    } else if (accuracyPercent < LEAGUE_TIER_META.silver.minAccuracyPercent) {
+      promotionBlockReason = `Needs ${LEAGUE_TIER_META.silver.minAccuracyPercent}%+ overall accuracy (currently ${accuracyPercent}%)`;
+    }
   } else if (currentTier === 'silver') {
     xpToNextTier = Math.max(0, LEAGUE_TIER_META.gold.minXp - dashboard.xpBalance);
     nextTierName = 'Gold League';
+    if (dashboard.daysSinceLastActive >= 14) {
+      promotionBlockReason = 'Inactive for 14+ days — study today to unlock Gold promotion';
+    } else if (dashboard.consistentWeeks < LEAGUE_TIER_META.gold.minConsistentWeeks) {
+      promotionBlockReason = `Needs ${LEAGUE_TIER_META.gold.minConsistentWeeks - dashboard.consistentWeeks} more consistent week(s) (5+ study days/week)`;
+    } else if (accuracyPercent < LEAGUE_TIER_META.gold.minAccuracyPercent) {
+      promotionBlockReason = `Needs ${LEAGUE_TIER_META.gold.minAccuracyPercent}%+ overall accuracy (currently ${accuracyPercent}%)`;
+    }
   }
 
   const effectiveSource: 'local' | 'supabase' =
@@ -361,6 +398,11 @@ export function getMultiTierLeagueSnapshot(options?: {
     isPlaced: currentTier !== 'unranked',
     xpBalance: dashboard.xpBalance,
     streakDays: dashboard.streakDays,
+    consistentWeeks: dashboard.consistentWeeks,
+    activeDaysThisWeek: dashboard.activeDaysThisWeek,
+    accuracyPercent,
+    daysSinceLastActive: dashboard.daysSinceLastActive,
+    promotionBlockReason,
     currentRank,
     currentZone,
     daysLeftInWeek: computeDaysLeftInWeek(),
@@ -380,6 +422,7 @@ interface RemoteStandingRowDto {
   streakDays?: number;
   questionsSolved?: number;
   accuracyPercent?: number;
+  consistentWeeks?: number;
   isCurrentUser?: boolean;
   zone?: 'promote' | 'safe' | 'demote';
 }
@@ -394,13 +437,14 @@ function mapRemoteStandingRow(row: RemoteStandingRowDto): LeagueRow {
     questionsSolved: typeof row.questionsSolved === 'number' ? row.questionsSolved : undefined,
     accuracyPercent: typeof row.accuracyPercent === 'number' ? row.accuracyPercent : undefined,
     streakDays: typeof row.streakDays === 'number' ? row.streakDays : undefined,
+    consistentWeeks: typeof row.consistentWeeks === 'number' ? row.consistentWeeks : undefined,
     isCurrentUser: row.isCurrentUser,
     zone: row.zone,
   };
 }
 
 /**
- * Syncs the student's current real XP/streak/accuracy/solved performance to the Express + Supabase
+ * Syncs the student's current real XP/streak/accuracy/consistency/solved performance to the Express + Supabase
  * league backend and fetches live cross-user standings for the chosen tier (plus allTiers).
  * Gracefully falls back when signed out or offline.
  */
@@ -438,6 +482,8 @@ export async function syncAndFetchRemoteLeague(
           questionsSolved: dashboard.totalQuestionsSolved,
           correctCount: totalCorrect,
           accuracyPercent,
+          consistentWeeks: dashboard.consistentWeeks,
+          daysSinceLastActive: dashboard.daysSinceLastActive,
           displayName: dashboard.firstName,
         }),
       }).catch(() => {});
