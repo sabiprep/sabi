@@ -6,16 +6,19 @@ import {
   ChevronRight,
   Copy,
   CreditCard,
+  FileText,
   Lock,
   LogOut,
   ShieldCheck,
+  Trash2,
   Volume2,
+  X,
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { SabiAppChrome, SabiMenuTriggerButton } from '../components/common/SabiAppChrome';
 import { SabiBrandEmblem } from '../components/common/SabiBrandEmblem';
 import { useAuth } from '../context/AuthContext';
-import { apiPatchJson, describeApiFailure } from '../utils/apiClient';
+import { apiDeleteJson, apiPatchJson, describeApiFailure } from '../utils/apiClient';
 import { getWonderlandDashboardState } from '../utils/wonderlandStudentState';
 import { loadPracticeAiConfig } from '../utils/sabiAiPracticeConfig';
 import { sound } from '../utils/soundEffects';
@@ -101,6 +104,10 @@ export function Screen11AccountProfileWonderland() {
   const [savingProfile, setSavingProfile] = useState(false);
   const [savedNotice, setSavedNotice] = useState('');
   const [saveError, setSaveError] = useState('');
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [deleteConfirmText, setDeleteConfirmText] = useState('');
+  const [deletingAccount, setDeletingAccount] = useState(false);
+  const [deleteAccountError, setDeleteAccountError] = useState('');
 
   useEffect(() => {
     if (profile?.full_name) setFullName(profile.full_name);
@@ -192,6 +199,31 @@ export function Screen11AccountProfileWonderland() {
 
   const handleSignOut = async () => {
     await signOut();
+    navigate('/welcome', { replace: true });
+  };
+
+  const handleConfirmDeleteAccount = async () => {
+    if (deletingAccount) return;
+    if (deleteConfirmText.trim().toUpperCase() !== 'DELETE') {
+      setDeleteAccountError('Type DELETE to permanently delete your SABI account and data.');
+      return;
+    }
+
+    setDeletingAccount(true);
+    setDeleteAccountError('');
+
+    const res = await apiDeleteJson('/api/profile/me');
+    if (!res.ok) {
+      setDeletingAccount(false);
+      setDeleteAccountError(
+        describeApiFailure(res, 'Could not delete your SABI account right now.')
+      );
+      return;
+    }
+
+    await signOut();
+    setDeletingAccount(false);
+    setShowDeleteModal(false);
     navigate('/welcome', { replace: true });
   };
 
@@ -495,7 +527,26 @@ export function Screen11AccountProfileWonderland() {
                 );
               })}
 
-              <div className="pt-2 border-t border-[#F2ECFC]">
+              <div className="pt-2 border-t border-[#F2ECFC] space-y-2.5">
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => navigate('/privacy')}
+                    className="py-2.5 px-3 rounded-[13px] bg-[#FAF8FF] hover:bg-[#F3ECFF] text-[#4F3B73] font-extrabold text-[12.5px] flex items-center justify-center gap-1.5 cursor-pointer"
+                  >
+                    <ShieldCheck size={15} className="text-[#6C19E5]" />
+                    <span>Privacy Policy</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => navigate('/terms')}
+                    className="py-2.5 px-3 rounded-[13px] bg-[#FAF8FF] hover:bg-[#F3ECFF] text-[#4F3B73] font-extrabold text-[12.5px] flex items-center justify-center gap-1.5 cursor-pointer"
+                  >
+                    <FileText size={15} className="text-[#6C19E5]" />
+                    <span>Terms of Service</span>
+                  </button>
+                </div>
+
                 <button
                   type="button"
                   onClick={handleSignOut}
@@ -504,11 +555,123 @@ export function Screen11AccountProfileWonderland() {
                   <LogOut size={17} />
                   <span>Sign Out</span>
                 </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDeleteConfirmText('');
+                    setDeleteAccountError('');
+                    setShowDeleteModal(true);
+                  }}
+                  className="w-full py-2.5 rounded-[14px] border border-[#FECDD3] bg-white hover:bg-[#FFF1F2] text-[#9F1239] font-extrabold text-[13px] flex items-center justify-center gap-2 cursor-pointer"
+                >
+                  <Trash2 size={15} />
+                  <span>Delete Account &amp; Data</span>
+                </button>
               </div>
             </section>
           </div>
         </div>
       </main>
+
+      {/* PERMANENT ACCOUNT DELETION CONFIRMATION MODAL */}
+      {showDeleteModal && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Confirm permanent account deletion"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#170338]/70 backdrop-blur-xs px-4"
+          onClick={() => !deletingAccount && setShowDeleteModal(false)}
+        >
+          <div
+            className="w-full max-w-[420px] rounded-[26px] bg-white p-5 sm:p-6 text-[#260559] space-y-4"
+            style={{ boxShadow: '0 6px 0 #E2C700' }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <div className="w-11 h-11 rounded-[14px] bg-[#FFE4E6] text-[#BE123C] flex items-center justify-center shrink-0">
+                  <Trash2 size={21} />
+                </div>
+                <div>
+                  <div className="text-[11px] font-extrabold uppercase tracking-wider text-[#BE123C]">
+                    PERMANENT ACTION
+                  </div>
+                  <h3
+                    className="text-[20px] font-bold text-[#260559] leading-tight"
+                    style={{ fontFamily: "'Fredoka', 'Plus Jakarta Sans', sans-serif" }}
+                  >
+                    Delete SABI Account?
+                  </h3>
+                </div>
+              </div>
+              <button
+                type="button"
+                disabled={deletingAccount}
+                onClick={() => setShowDeleteModal(false)}
+                aria-label="Close delete confirmation"
+                className="w-9 h-9 rounded-full bg-[#F3EEFD] text-[#260559] flex items-center justify-center cursor-pointer"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            <p className="text-[13.5px] font-semibold text-[#4F3B73] leading-relaxed">
+              This permanently removes your SABI profile, XP, streaks, league rank, topic mastery,
+              and saved questions from our servers and signs you out on this device.
+            </p>
+
+            <div>
+              <label
+                htmlFor="profile-delete-confirm"
+                className="block text-[12.5px] font-extrabold text-[#260559] mb-1.5"
+              >
+                Type <span className="font-mono text-[#BE123C]">DELETE</span> to confirm
+              </label>
+              <input
+                id="profile-delete-confirm"
+                type="text"
+                value={deleteConfirmText}
+                onChange={(e) => {
+                  setDeleteConfirmText(e.target.value);
+                  if (deleteAccountError) setDeleteAccountError('');
+                }}
+                placeholder="DELETE"
+                className="w-full px-4 py-3 rounded-[14px] bg-[#FAF8FF] border border-[#E5DAF9] text-[14.5px] font-extrabold text-[#260559] focus:outline-none focus:ring-2 focus:ring-[#BE123C]"
+              />
+            </div>
+
+            {deleteAccountError && (
+              <div className="rounded-[13px] bg-[#FFE4E6] px-3.5 py-2 text-[12.5px] font-bold text-[#9F1239]">
+                {deleteAccountError}
+              </div>
+            )}
+
+            <div className="flex gap-2.5">
+              <button
+                type="button"
+                disabled={deletingAccount}
+                onClick={() => void handleConfirmDeleteAccount()}
+                className="flex-1 py-3.5 rounded-[16px] bg-[#BE123C] hover:bg-[#9F1239] disabled:opacity-60 text-white font-bold text-[14.5px] uppercase tracking-wide cursor-pointer"
+                style={{
+                  fontFamily: "'Fredoka', 'Plus Jakarta Sans', sans-serif",
+                  boxShadow: '0 4px 0 #881337',
+                }}
+              >
+                {deletingAccount ? 'Deleting...' : 'Delete Permanently'}
+              </button>
+              <button
+                type="button"
+                disabled={deletingAccount}
+                onClick={() => setShowDeleteModal(false)}
+                className="px-4 py-3.5 rounded-[16px] bg-[#F3EEFD] text-[#260559] font-extrabold text-[14px] cursor-pointer"
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </SabiAppChrome>
   );
 }

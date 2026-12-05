@@ -32,15 +32,43 @@ function ensureAndroidPlatform() {
     fs.writeFileSync(appBuildGradle, gradle, 'utf8');
   }
 
-  // 1. Patch AndroidManifest.xml for cleartext traffic, network state, and sabi:// deep links
+  // 1. Patch AndroidManifest.xml for strict HTTPS, no ADB backup, network state, and sabi:// deep links
   const manifestPath = path.join(androidDir, 'app', 'src', 'main', 'AndroidManifest.xml');
   if (fs.existsSync(manifestPath)) {
     let manifest = fs.readFileSync(manifestPath, 'utf8');
 
-    if (!manifest.includes('android:usesCleartextTraffic="true"')) {
+    manifest = manifest
+      .replace(/android:usesCleartextTraffic="true"/g, 'android:usesCleartextTraffic="false"')
+      .replace(/android:allowBackup="true"/g, 'android:allowBackup="false"');
+
+    if (!manifest.includes('android:usesCleartextTraffic=')) {
       manifest = manifest.replace(
         '<application',
-        '<application\n        android:usesCleartextTraffic="true"'
+        '<application\n        android:usesCleartextTraffic="false"'
+      );
+    }
+    if (!manifest.includes('android:allowBackup=')) {
+      manifest = manifest.replace(
+        '<application',
+        '<application\n        android:allowBackup="false"'
+      );
+    }
+    if (!manifest.includes('android:fullBackupContent=')) {
+      manifest = manifest.replace(
+        '<application',
+        '<application\n        android:fullBackupContent="false"'
+      );
+    }
+    if (!manifest.includes('android:dataExtractionRules=')) {
+      manifest = manifest.replace(
+        '<application',
+        '<application\n        android:dataExtractionRules="@xml/data_extraction_rules"'
+      );
+    }
+    if (!manifest.includes('android:networkSecurityConfig=')) {
+      manifest = manifest.replace(
+        '<application',
+        '<application\n        android:networkSecurityConfig="@xml/network_security_config"'
       );
     }
 
@@ -147,8 +175,11 @@ function ensureAndroidPlatform() {
     fs.writeFileSync(stylesPath, cleanStyles, 'utf8');
   }
 
-  // 2b. Patch file_paths.xml so @capacitor/share FileProvider resolves cache & files URIs on all Android OEMs
-  const filePathsXmlPath = path.join(androidDir, 'app', 'src', 'main', 'res', 'xml', 'file_paths.xml');
+  // 2b. Patch file_paths.xml, network_security_config.xml, and data_extraction_rules.xml
+  const xmlDir = path.join(androidDir, 'app', 'src', 'main', 'res', 'xml');
+  fs.mkdirSync(xmlDir, { recursive: true });
+
+  const filePathsXmlPath = path.join(xmlDir, 'file_paths.xml');
   if (fs.existsSync(filePathsXmlPath)) {
     const filePathsXml = `<?xml version="1.0" encoding="utf-8"?>
 <paths xmlns:android="http://schemas.android.com/apk/res/android">
@@ -161,6 +192,41 @@ function ensureAndroidPlatform() {
 `;
     fs.writeFileSync(filePathsXmlPath, filePathsXml, 'utf8');
   }
+
+  fs.writeFileSync(
+    path.join(xmlDir, 'network_security_config.xml'),
+    `<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>
+`,
+    'utf8'
+  );
+
+  fs.writeFileSync(
+    path.join(xmlDir, 'data_extraction_rules.xml'),
+    `<?xml version="1.0" encoding="utf-8"?>
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="root" />
+        <exclude domain="database" />
+        <exclude domain="sharedpref" />
+        <exclude domain="external" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="root" />
+        <exclude domain="database" />
+        <exclude domain="sharedpref" />
+        <exclude domain="external" />
+    </device-transfer>
+</data-extraction-rules>
+`,
+    'utf8'
+  );
 
   // 3. Remove any stale synced web assets so cap sync always writes a 100% fresh bundle
   const androidPublicDir = path.join(androidDir, 'app', 'src', 'main', 'assets', 'public');

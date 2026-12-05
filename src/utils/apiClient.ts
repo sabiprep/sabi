@@ -243,6 +243,13 @@ export function apiPatchJson<T = any>(input: string, payload: unknown): Promise<
 }
 
 /**
+ * Sends an authenticated DELETE JSON request and returns a structured result.
+ */
+export function apiDeleteJson<T = any>(input: string): Promise<ApiResult<T>> {
+  return apiRequestJson<T>(input, 'DELETE');
+}
+
+/**
  * Turns an `ApiResult` into a message a candidate (or a developer on support)
  * can act on. Never returns the old "check your internet connection" line
  * without the underlying reason attached.

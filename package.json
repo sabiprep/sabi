@@ -19,6 +19,8 @@
     "android:open": "cap open android",
     "android:apk:debug": "rm -rf dist android/app/src/main/assets/public && vite build && node scripts/ensure-android.mjs && cap sync android && cd android && chmod +x ./gradlew && ./gradlew assembleDebug",
     "android:apk:release": "rm -rf dist android/app/src/main/assets/public && vite build && node scripts/ensure-android.mjs && cap sync android && cd android && chmod +x ./gradlew && ./gradlew assembleRelease",
+    "android:aab:release": "rm -rf dist android/app/src/main/assets/public && vite build && node scripts/ensure-android.mjs && cap sync android && cd android && chmod +x ./gradlew && ./gradlew bundleRelease",
+    "android:play:check": "node scripts/verify-play-release.mjs",
     "apk:debug": "npm run android:apk:debug",
     "questions:index": "tsx scripts/update-question-bank-index.ts",
     "questions:audit": "tsx scripts/sync-question-bank-supabase.ts --dry-run",

@@ -183,7 +183,7 @@ app.get('/api/health', (_req, res) => {
   res.json({
     status: 'ok',
     phase: 'phase0',
-    stage: 'stage3-sync-and-question-bank',
+    stage: 'stage6-play-store-hardening',
     runtime: process.env.VERCEL ? 'vercel-function' : 'node-server',
     timestamp: new Date().toISOString(),
     supabase_url_configured: Boolean(SUPABASE_URL),
@@ -203,6 +203,26 @@ app.get('/api/health', (_req, res) => {
     ),
     extra_cors_origins: config.allowedOrigins.length,
   });
+});
+
+// 0.05 Digital Asset Links verification for Google Play App Links (ng.sabi.jambcbt)
+app.get('/.well-known/assetlinks.json', (_req, res) => {
+  const fingerprints = String(process.env.ANDROID_SHA256_FINGERPRINT || '')
+    .split(',')
+    .map((fp) => fp.trim().toUpperCase())
+    .filter((fp) => /^([0-9A-F]{2}:){31}[0-9A-F]{2}$/.test(fp));
+
+  res.set('Cache-Control', 'public, max-age=300');
+  res.json([
+    {
+      relation: ['delegate_permission/common.handle_all_urls'],
+      target: {
+        namespace: 'android_app',
+        package_name: 'ng.sabi.jambcbt',
+        sha256_cert_fingerprints: fingerprints,
+      },
+    },
+  ]);
 });
 
 // 0.1 Public Client Configuration endpoint for Capacitor Android APK bootstrap.
@@ -1059,6 +1079,68 @@ app.patch(
     }
   }
 );
+
+// 0c-2. Self-service account & data deletion (Google Play Data Safety requirement).
+//       Deletes authenticated student's records across user-owned tables and removes
+//       the Supabase Auth user. Never accepts an arbitrary target userId from the client.
+app.delete('/api/profile/me', authLimiter, requireAuth, async (req, res) => {
+  const user = (req as AuthenticatedRequest).user;
+  if (!user?.id) {
+    return res.status(401).json({ error: 'Authentication required.' });
+  }
+
+  const userOwnedTables = [
+    'student_league_standings',
+    'student_activity_events',
+    'student_daily_usage',
+    'student_topic_mastery',
+    'student_streak_state',
+    'student_xp_ledger',
+    'learning_events',
+    'student_signal_current',
+    'score_prediction_snapshots',
+    'recommendations',
+    'adaptive_decisions',
+    'question_reports',
+  ];
+
+  try {
+    await Promise.all(
+      userOwnedTables.map((table) =>
+        Promise.resolve(supabaseAdmin.from(table).delete().eq('user_id', user.id)).catch(() => {})
+      )
+    );
+
+    const { error: profileDeleteErr } = await supabaseAdmin
+      .from('profiles')
+      .delete()
+      .eq('id', user.id);
+
+    if (profileDeleteErr && !/does not exist|schema cache/i.test(profileDeleteErr.message || '')) {
+      return res.status(503).json({
+        error: 'Could not delete your SABI profile right now. Please retry.',
+      });
+    }
+
+    const { error: authDeleteErr } = await supabaseAdmin.auth.admin.deleteUser(user.id);
+    if (authDeleteErr && !/not found/i.test(authDeleteErr.message || '')) {
+      return res.status(503).json({
+        error: 'Your profile data was cleared, but auth account removal requires a retry.',
+      });
+    }
+
+    res.set('Cache-Control', 'no-store');
+    return res.json({
+      status: 'deleted',
+      deletedUserId: user.id,
+      message: 'Your SABI account and study records have been permanently deleted.',
+    });
+  } catch (err: any) {
+    return res.status(500).json({
+      error: err?.message || 'Account deletion failed. Please try again.',
+    });
+  }
+});
 
 // 0c. Save the onboarding diagnostic for the authenticated candidate.
 app.post(

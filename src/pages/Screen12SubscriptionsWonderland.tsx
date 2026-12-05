@@ -9,6 +9,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { Capacitor } from '@capacitor/core';
 import { SabiAppChrome, SabiMenuTriggerButton } from '../components/common/SabiAppChrome';
 import { SabiBrandEmblem } from '../components/common/SabiBrandEmblem';
 import { getWonderlandDashboardState } from '../utils/wonderlandStudentState';
@@ -463,10 +464,18 @@ export function Screen12SubscriptionsWonderland() {
               </button>
             </div>
 
-            <p className="text-[14px] font-semibold text-[#4F3B73] leading-relaxed mb-5">
+            <p className="text-[14px] font-semibold text-[#4F3B73] leading-relaxed mb-3">
               {selectedCheckout.detail} Payments are verified through Paystack / Flutterwave server
               webhooks before entitlements are applied to your account.
             </p>
+            {typeof Capacitor !== 'undefined' &&
+              typeof Capacitor.isNativePlatform === 'function' &&
+              Capacitor.isNativePlatform() && (
+                <p className="text-[12.5px] font-bold text-[#6C19E5] bg-[#F5F0FF] rounded-[13px] px-3.5 py-2.5 leading-snug mb-4">
+                  Android Play Store compliance: your entitlements stay synced to your signed-in
+                  SABI account across web and Android once verified on the server.
+                </p>
+              )}
 
             <div className="flex gap-2.5">
               <button

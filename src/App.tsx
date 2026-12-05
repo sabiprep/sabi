@@ -132,6 +132,11 @@ const Screen25SolutionsWonderland = lazy(() =>
     default: m.Screen25SolutionsWonderland,
   }))
 );
+const Screen26LegalWonderland = lazy(() =>
+  import('./pages/Screen26LegalWonderland').then((m) => ({
+    default: m.Screen26LegalWonderland,
+  }))
+);
 
 function SabiRouteFallback() {
   return (
@@ -536,6 +541,14 @@ export default function App() {
 
               {/* Screen 24: Public Standalone Shared Question Landing View (No login wall before attempting) */}
               <Route path="/q/:questionId" element={<Screen24SharedQuestionWonderland />} />
+
+              {/* Screen 26: Public Google Play Store Compliance Routes (Privacy Policy, Terms & Account Deletion) */}
+              <Route path="/privacy" element={<Screen26LegalWonderland section="privacy" />} />
+              <Route path="/terms" element={<Screen26LegalWonderland section="terms" />} />
+              <Route
+                path="/delete-account"
+                element={<Screen26LegalWonderland section="delete-account" />}
+              />
 
               {/* Redirect any unknown path cleanly to Screen 2 (/welcome) */}
               <Route path="*" element={<Navigate to="/welcome" replace />} />

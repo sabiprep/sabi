@@ -1568,6 +1568,25 @@ export function Screen3AuthWonderland({ mode: initialMode = 'sign-up' }: { mode?
               </>
             )}
           </div>
+
+          {/* 5. Google Play Legal Links */}
+          <div className="mt-3 flex items-center justify-center gap-3 text-[12px] font-bold text-[#462678]">
+            <button
+              type="button"
+              onClick={() => navigate('/privacy')}
+              className="hover:text-[#22064B] underline underline-offset-2 cursor-pointer"
+            >
+              Privacy Policy
+            </button>
+            <span aria-hidden="true">·</span>
+            <button
+              type="button"
+              onClick={() => navigate('/terms')}
+              className="hover:text-[#22064B] underline underline-offset-2 cursor-pointer"
+            >
+              Terms of Service
+            </button>
+          </div>
         </div>
       </main>
     </SabiWonderlandShell>
