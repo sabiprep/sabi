@@ -8,7 +8,7 @@ import {
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import confetti from 'canvas-confetti';
-import { SabiAppChrome, SabiMenuTriggerButton } from '../components/common/SabiAppChrome';
+import { SabiAppChrome } from '../components/common/SabiAppChrome';
 import { SabiBrandEmblem } from '../components/common/SabiBrandEmblem';
 import { preloadQuestionBankSubjects } from '../data/clientQuestionBank';
 import { getWonderlandDashboardState } from '../utils/wonderlandStudentState';
@@ -273,7 +273,6 @@ export function Screen18DiagnosticWonderland() {
               </p>
             </div>
           </div>
-          <SabiMenuTriggerButton />
         </header>
 
         {phase === 'report' && report ? (

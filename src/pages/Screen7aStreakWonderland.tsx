@@ -8,7 +8,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import { SabiAppChrome, SabiMenuTriggerButton } from '../components/common/SabiAppChrome';
+import { SabiAppChrome } from '../components/common/SabiAppChrome';
 import { getWonderlandDashboardState } from '../utils/wonderlandStudentState';
 import { sound } from '../utils/soundEffects';
 
@@ -73,7 +73,6 @@ export function Screen7aStreakWonderland() {
               </h1>
             </div>
           </div>
-          <SabiMenuTriggerButton />
         </header>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6 items-start">

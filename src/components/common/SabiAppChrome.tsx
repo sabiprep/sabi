@@ -61,9 +61,25 @@ const SabiMenuContext = createContext<SabiMenuContextValue>({
 });
 
 /**
+ * Active practice / exam quiz routes where the 3-dash menu must remain hidden
+ * so students stay distraction-free during drills, CBT exams, and diagnostics.
+ */
+export function isDistractionFreeSessionRoute(pathname: string): boolean {
+  const normalized = pathname.toLowerCase();
+  return (
+    normalized === '/practice/session' ||
+    normalized.startsWith('/practice/session/') ||
+    normalized === '/practice/custom/session' ||
+    normalized.startsWith('/practice/custom/session/') ||
+    normalized === '/cbt/exam' ||
+    normalized.startsWith('/cbt/exam/')
+  );
+}
+
+/**
  * Tactile 3-Dash Hamburger Menu Trigger Button (`☰`) matching the SABI Wonderland
  * rounded-square white button language (`shadow-[0_3px_0_#E2C700]`).
- * Hidden on desktop (`lg:hidden`) where the Desktop Workspace Bar + Collapsible Rail provide navigation.
+ * Stationed inside SabiAppChrome's fixed top bar on Mobile/Tablet (`lg:hidden`).
  */
 export function SabiMenuTriggerButton({ className = '' }: { className?: string }) {
   const { openMenu } = useContext(SabiMenuContext);
@@ -80,7 +96,8 @@ export function SabiMenuTriggerButton({ className = '' }: { className?: string }
         openMenu();
       }}
       aria-label="Open SABI menu"
-      className={`lg:hidden w-10 h-10 sm:w-11 sm:h-11 rounded-[0.875rem] bg-white text-[#260559] flex items-center justify-center transition-transform duration-100 active:translate-y-[1.5px] cursor-pointer shrink-0 ${className}`}
+      data-testid="sabi-stationed-menu-trigger"
+      className={`lg:hidden w-10 h-10 rounded-[0.875rem] bg-white text-[#260559] flex items-center justify-center transition-transform duration-100 active:translate-y-[1.5px] cursor-pointer shrink-0 ${className}`}
       style={{ boxShadow: '0 3px 0 #E2C700' }}
     >
       <Menu size={20} strokeWidth={2.7} />
@@ -95,6 +112,8 @@ interface SabiAppChromeProps {
   backdropVariant?: 'home' | 'practice' | 'progress';
   /** Hide bottom mobile pill nav on focused sub-screens like Smart Practice Hub */
   hideMobileBottomNav?: boolean;
+  /** Explicitly hide stationed 3-dash menu top bar (e.g. during active quiz phase) */
+  hideStationedMenu?: boolean;
   /** Lock main viewport to exact 100dvh with zero outer bottom padding (for full-bleed chat apps) */
   fullViewport?: boolean;
   /** Optional desktop sidebar stats */
@@ -187,6 +206,7 @@ export function SabiAppChrome({
   children,
   backdropVariant = 'home',
   hideMobileBottomNav = false,
+  hideStationedMenu = false,
   fullViewport = false,
   streakDays = 0,
   xpBalance = 0,
@@ -198,6 +218,9 @@ export function SabiAppChrome({
   const [desktopSidebarCollapsed, setDesktopSidebarCollapsed] = useState<boolean>(() =>
     loadDesktopSidebarCollapsed()
   );
+
+  const showStationedMenu =
+    !hideStationedMenu && !isDistractionFreeSessionRoute(location.pathname);
 
   const studentName =
     profile?.full_name ||
@@ -275,12 +298,65 @@ export function SabiAppChrome({
       }}
     >
       <div
-        className="relative min-h-[100dvh] w-full overflow-x-hidden bg-[#FFE824] text-[#260559] flex flex-col lg:flex-row select-none pt-safe"
+        className={`relative w-full overflow-x-clip bg-[#FFE824] text-[#260559] flex flex-col lg:flex-row select-none pt-safe ${
+          fullViewport ? 'h-[100dvh] max-h-[100dvh] overflow-y-hidden' : 'min-h-[100dvh]'
+        }`}
         style={{
           fontFamily: "'Plus Jakarta Sans', sans-serif",
           background: 'linear-gradient(180deg, #FFEC2E 0%, #FFE61E 60%, #FFE014 100%)',
         }}
       >
+        {/* ================================================================= */}
+        {/* STATIONED MOBILE / TABLET TOP BAR (`fixed top-0 z-40 lg:hidden`)  */}
+        {/* Keeps 3-dash menu reachable while scrolling; auto-hidden in quiz. */}
+        {/* ================================================================= */}
+        {showStationedMenu && (
+          <div
+            data-testid="sabi-mobile-stationed-bar"
+            className="lg:hidden fixed top-0 left-0 right-0 z-40 pt-safe bg-[#FFE824]/92 backdrop-blur-xs border-b border-[#E2C700]/65"
+          >
+            <div className="h-[52px] px-3.5 sm:px-5 flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 min-w-0">
+                <SabiPurpleBookLogo size="sm" to="/home" />
+                <span
+                  aria-hidden="true"
+                  className="hidden sm:inline text-[#6E5C91] font-bold text-sm"
+                >
+                  /
+                </span>
+                <span className="hidden sm:inline truncate text-[13.5px] font-extrabold text-[#3C2263] max-w-[190px]">
+                  {sectionTitle}
+                </span>
+              </div>
+
+              <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => goTo('/progress/streak')}
+                  aria-label={`${streakDays} day streak`}
+                  className="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-full bg-white text-[#260559] font-extrabold text-[12.5px] sm:text-[13px] tabular-nums transition-transform active:translate-y-[1px] cursor-pointer whitespace-nowrap"
+                  style={{ boxShadow: '0 2.5px 0 #E2C700' }}
+                >
+                  <Flame size={14} className="text-[#FF7A00] fill-[#FF7A00] shrink-0" />
+                  <span>{streakDays}</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => goTo('/progress')}
+                  aria-label={`${xpBalance.toLocaleString()} XP`}
+                  className="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-full bg-white text-[#260559] font-extrabold text-[12.5px] sm:text-[13px] tabular-nums transition-transform active:translate-y-[1px] cursor-pointer whitespace-nowrap"
+                  style={{ boxShadow: '0 2.5px 0 #E2C700' }}
+                >
+                  <Zap size={13} className="text-[#711AE3] fill-[#711AE3] shrink-0" />
+                  <span>{xpBalance.toLocaleString()}</span>
+                </button>
+
+                <SabiMenuTriggerButton />
+              </div>
+            </div>
+          </div>
+        )}
         {/* ================================================================= */}
         {/* DECORATIVE AMBIENT SHAPES                                         */}
         {/* ================================================================= */}
@@ -546,88 +622,92 @@ export function SabiAppChrome({
         {/* ================================================================= */}
         <div
           className={`relative z-10 flex-1 min-w-0 w-full flex flex-col ${
+            showStationedMenu ? 'pt-[52px] lg:pt-0' : ''
+          } ${
             fullViewport
-              ? 'h-[100dvh] max-h-[100dvh] overflow-hidden pb-0'
+              ? 'min-h-0 flex-1 overflow-hidden pb-0'
               : hideMobileBottomNav
               ? 'pb-safe-footer lg:pb-8'
               : 'pb-safe-main-with-nav'
           }`}
         >
           {/* STICKY DESKTOP TOP WORKSPACE BAR (`hidden lg:flex`) */}
-          <div className="hidden lg:flex sticky top-0 z-20 shrink-0 h-[56px] px-6 xl:px-8 items-center justify-between gap-4 bg-[#FFE824]/92 backdrop-blur-xs border-b border-[#E2C700]/70">
-            {/* Zone 1: Collapse Toggle + Workspace Breadcrumb */}
-            <div className="flex items-center gap-3 min-w-0">
-              <button
-                type="button"
-                onClick={toggleDesktopSidebar}
-                aria-label={desktopSidebarCollapsed ? 'Expand navigation' : 'Collapse navigation'}
-                className="w-9 h-9 rounded-[11px] bg-white text-[#260559] flex items-center justify-center transition-transform active:translate-y-[1px] cursor-pointer shrink-0"
-                style={{ boxShadow: '0 2.5px 0 #E2C700' }}
-              >
-                {desktopSidebarCollapsed ? (
-                  <PanelLeftOpen size={17} strokeWidth={2.5} />
-                ) : (
-                  <PanelLeftClose size={17} strokeWidth={2.5} />
-                )}
-              </button>
-
-              <div className="flex items-center gap-2 text-[13.5px] font-bold text-[#5A467A] min-w-0">
+          {showStationedMenu && (
+            <div className="hidden lg:flex sticky top-0 z-20 shrink-0 h-[56px] px-6 xl:px-8 items-center justify-between gap-4 bg-[#FFE824]/92 backdrop-blur-xs border-b border-[#E2C700]/70">
+              {/* Zone 1: Collapse Toggle + Workspace Breadcrumb */}
+              <div className="flex items-center gap-3 min-w-0">
                 <button
                   type="button"
-                  onClick={() => goTo('/home')}
-                  className="hover:text-[#260559] font-extrabold text-[#260559] cursor-pointer whitespace-nowrap shrink-0"
+                  onClick={toggleDesktopSidebar}
+                  aria-label={desktopSidebarCollapsed ? 'Expand navigation' : 'Collapse navigation'}
+                  className="w-9 h-9 rounded-[11px] bg-white text-[#260559] flex items-center justify-center transition-transform active:translate-y-[1px] cursor-pointer shrink-0"
+                  style={{ boxShadow: '0 2.5px 0 #E2C700' }}
                 >
-                  SABI
+                  {desktopSidebarCollapsed ? (
+                    <PanelLeftOpen size={17} strokeWidth={2.5} />
+                  ) : (
+                    <PanelLeftClose size={17} strokeWidth={2.5} />
+                  )}
                 </button>
-                <span aria-hidden="true">/</span>
-                <span className="truncate font-extrabold text-[#3C2263]">{sectionTitle}</span>
+
+                <div className="flex items-center gap-2 text-[13.5px] font-bold text-[#5A467A] min-w-0">
+                  <button
+                    type="button"
+                    onClick={() => goTo('/home')}
+                    className="hover:text-[#260559] font-extrabold text-[#260559] cursor-pointer whitespace-nowrap shrink-0"
+                  >
+                    SABI
+                  </button>
+                  <span aria-hidden="true">/</span>
+                  <span className="truncate font-extrabold text-[#3C2263]">{sectionTitle}</span>
+                </div>
+              </div>
+
+              {/* Zone 2: Live Status Chips + Candidate Profile + Slide-Over Drawer Button */}
+              <div className="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => goTo('/progress/streak')}
+                  className="px-3 py-1.5 rounded-full bg-white text-[#260559] text-[13px] font-extrabold tabular-nums inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+                  style={{ boxShadow: '0 2.5px 0 #E2C700' }}
+                >
+                  <Flame size={14} className="text-[#FF7A00] fill-[#FF7A00]" />
+                  <span>{streakDays}d</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => goTo('/progress')}
+                  className="px-3 py-1.5 rounded-full bg-white text-[#260559] text-[13px] font-extrabold tabular-nums inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+                  style={{ boxShadow: '0 2.5px 0 #E2C700' }}
+                >
+                  <Zap size={14} className="text-[#6C19E5] fill-[#6C19E5]" />
+                  <span>{xpBalance.toLocaleString()} XP</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => goTo('/profile')}
+                  className="px-3 py-1.5 rounded-full bg-[#2A085E] text-[#FFE824] text-[12.5px] font-extrabold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+                  style={{ boxShadow: '0 2.5px 0 #170338' }}
+                >
+                  <User size={13} strokeWidth={2.6} />
+                  <span className="max-w-[110px] truncate">{firstName}</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setDrawerOpen(true)}
+                  aria-label="Open SABI tools drawer"
+                  className="px-3 py-1.5 rounded-[12px] bg-white text-[#260559] text-[13px] font-extrabold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+                  style={{ boxShadow: '0 2.5px 0 #E2C700' }}
+                >
+                  <Menu size={16} strokeWidth={2.6} />
+                  <span>Menu</span>
+                </button>
               </div>
             </div>
-
-            {/* Zone 2: Live Status Chips + Candidate Profile + Slide-Over Drawer Button */}
-            <div className="flex items-center gap-2 shrink-0">
-              <button
-                type="button"
-                onClick={() => goTo('/progress/streak')}
-                className="px-3 py-1.5 rounded-full bg-white text-[#260559] text-[13px] font-extrabold tabular-nums inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
-                style={{ boxShadow: '0 2.5px 0 #E2C700' }}
-              >
-                <Flame size={14} className="text-[#FF7A00] fill-[#FF7A00]" />
-                <span>{streakDays}d</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => goTo('/progress')}
-                className="px-3 py-1.5 rounded-full bg-white text-[#260559] text-[13px] font-extrabold tabular-nums inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
-                style={{ boxShadow: '0 2.5px 0 #E2C700' }}
-              >
-                <Zap size={14} className="text-[#6C19E5] fill-[#6C19E5]" />
-                <span>{xpBalance.toLocaleString()} XP</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => goTo('/profile')}
-                className="px-3 py-1.5 rounded-full bg-[#2A085E] text-[#FFE824] text-[12.5px] font-extrabold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
-                style={{ boxShadow: '0 2.5px 0 #170338' }}
-              >
-                <User size={13} strokeWidth={2.6} />
-                <span className="max-w-[110px] truncate">{firstName}</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setDrawerOpen(true)}
-                aria-label="Open SABI tools drawer"
-                className="px-3 py-1.5 rounded-[12px] bg-white text-[#260559] text-[13px] font-extrabold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
-                style={{ boxShadow: '0 2.5px 0 #E2C700' }}
-              >
-                <Menu size={16} strokeWidth={2.6} />
-                <span>Menu</span>
-              </button>
-            </div>
-          </div>
+          )}
 
           {fullViewport ? (
             <div className="flex-1 min-h-0 flex flex-col w-full">{children}</div>

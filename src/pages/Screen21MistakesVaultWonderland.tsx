@@ -15,7 +15,7 @@ import {
 } from 'lucide-react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import type { AssistantQuestionHandoff } from '../utils/sabiAiTutorClient';
-import { SabiAppChrome, SabiMenuTriggerButton } from '../components/common/SabiAppChrome';
+import { SabiAppChrome } from '../components/common/SabiAppChrome';
 import { QuestionSnapshotCard } from '../components/common/QuestionSnapshotCard';
 import { QuestionShareSheet } from '../components/common/QuestionShareSheet';
 import {
@@ -139,7 +139,6 @@ export function Screen21MistakesVaultWonderland() {
               </p>
             </div>
           </div>
-          <SabiMenuTriggerButton />
         </header>
 
         {/* Action Strip */}

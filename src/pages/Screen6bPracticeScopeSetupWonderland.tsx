@@ -4,13 +4,12 @@ import {
   BookOpen,
   Check,
   ChevronLeft,
-  Flame,
   Layers,
   TrendingUp,
   Zap,
 } from 'lucide-react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { SabiAppChrome, SabiMenuTriggerButton } from '../components/common/SabiAppChrome';
+import { SabiAppChrome } from '../components/common/SabiAppChrome';
 import { getWonderlandDashboardState } from '../utils/wonderlandStudentState';
 import {
   clearActiveSmartPracticeSession,
@@ -225,20 +224,6 @@ export function Screen6bPracticeScopeSetupWonderland() {
               <Zap size={13} />
               <span>Blitz · Soon</span>
             </button>
-          </div>
-
-          <div className="flex items-center gap-2 shrink-0 lg:hidden">
-            <button
-              type="button"
-              onClick={() => navigate('/progress')}
-              aria-label={`${data.streakDays} day streak`}
-              className="hidden sm:flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white text-[#260559] font-extrabold text-[14.5px] tabular-nums cursor-pointer"
-              style={{ boxShadow: '0 3.5px 0 #E2C700' }}
-            >
-              <Flame size={16} className="text-[#FF7A00] fill-[#FF7A00]" />
-              <span>{data.streakDays}</span>
-            </button>
-            <SabiMenuTriggerButton />
           </div>
         </header>
 

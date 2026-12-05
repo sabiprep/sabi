@@ -13,7 +13,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import { SabiAppChrome, SabiMenuTriggerButton } from '../components/common/SabiAppChrome';
+import { SabiAppChrome } from '../components/common/SabiAppChrome';
 import {
   getWonderlandDashboardState,
   type LeagueRow,
@@ -114,7 +114,6 @@ export function Screen7bLeagueWonderland() {
               </h1>
             </div>
           </div>
-          <SabiMenuTriggerButton />
         </header>
 
         {/* PROMOTION / DEMOTION MOVEMENT BANNER */}

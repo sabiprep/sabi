@@ -26,7 +26,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
-import { SabiAppChrome, SabiMenuTriggerButton } from '../components/common/SabiAppChrome';
+import { SabiAppChrome } from '../components/common/SabiAppChrome';
 import { SabiBrandEmblem } from '../components/common/SabiBrandEmblem';
 import { AiRichText } from '../components/common/AiRichText';
 import MathText from '../components/MathText';
@@ -678,7 +678,7 @@ export function Screen23SabiAssistantWonderland() {
               </button>
             </div>
 
-            {/* RIGHT: AI Credits Pill + Main App 3-Dash Menu */}
+            {/* RIGHT: AI Credits Pill */}
             <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
               <button
                 type="button"
@@ -698,8 +698,6 @@ export function Screen23SabiAssistantWonderland() {
                     : creditState.totalCredits}
                 </span>
               </button>
-
-              <SabiMenuTriggerButton />
             </div>
           </div>
 

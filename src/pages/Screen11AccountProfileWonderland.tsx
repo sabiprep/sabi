@@ -15,7 +15,7 @@ import {
   X,
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import { SabiAppChrome, SabiMenuTriggerButton } from '../components/common/SabiAppChrome';
+import { SabiAppChrome } from '../components/common/SabiAppChrome';
 import { SabiBrandEmblem } from '../components/common/SabiBrandEmblem';
 import { useAuth } from '../context/AuthContext';
 import { apiDeleteJson, apiPatchJson, describeApiFailure } from '../utils/apiClient';
@@ -248,7 +248,6 @@ export function Screen11AccountProfileWonderland() {
               Manage your JAMB profile, SABI ID, and study preferences.
             </p>
           </div>
-          <SabiMenuTriggerButton />
         </header>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6 items-start">

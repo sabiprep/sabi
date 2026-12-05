@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Check, ChevronLeft, Flame, Play, SlidersHorizontal, TrendingUp, Zap } from 'lucide-react';
+import { Check, ChevronLeft, Play, SlidersHorizontal, TrendingUp, Zap } from 'lucide-react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { SabiAppChrome, SabiMenuTriggerButton } from '../components/common/SabiAppChrome';
+import { SabiAppChrome } from '../components/common/SabiAppChrome';
 import { getWonderlandDashboardState } from '../utils/wonderlandStudentState';
 import { loadPracticeAiConfig } from '../utils/sabiAiPracticeConfig';
 import {
@@ -192,7 +192,7 @@ export function Screen6SmartPracticeHubWonderland() {
       xpBalance={data.xpBalance}
     >
       <main className="w-full max-w-[1200px] mx-auto px-3.5 sm:px-6 lg:px-8 pt-2.5 sm:pt-5 lg:pt-6 pb-4 flex-1 flex flex-col">
-        {/* 1. TOP BAR: Back Square Button + Mobile Streak & Menu */}
+        {/* 1. TOP BAR: Back Square Button */}
         <header className="flex items-center justify-between mb-3 sm:mb-5">
           <button
             type="button"
@@ -203,20 +203,6 @@ export function Screen6SmartPracticeHubWonderland() {
           >
             <ChevronLeft size={21} strokeWidth={2.8} />
           </button>
-
-          <div className="flex items-center gap-2 lg:hidden">
-            <button
-              type="button"
-              onClick={() => navigate('/progress')}
-              aria-label={`${data.streakDays} day streak`}
-              className="flex items-center gap-1.5 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-full bg-white text-[#260559] font-extrabold text-[0.875rem] sm:text-[0.9375rem] tabular-nums transition-transform active:translate-y-[1px] cursor-pointer"
-              style={{ boxShadow: '0 3.5px 0 #E2C700' }}
-            >
-              <Flame size={16} className="text-[#FF7A00] fill-[#FF7A00] shrink-0" />
-              <span>{data.streakDays}</span>
-            </button>
-            <SabiMenuTriggerButton />
-          </div>
         </header>
 
         {/* 2. HERO TITLE & SUBTITLE */}

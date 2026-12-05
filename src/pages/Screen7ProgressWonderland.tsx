@@ -14,7 +14,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import { SabiAppChrome, SabiMenuTriggerButton } from '../components/common/SabiAppChrome';
+import { SabiAppChrome } from '../components/common/SabiAppChrome';
 import { getWonderlandDashboardState } from '../utils/wonderlandStudentState';
 import {
   LEAGUE_TIER_META,
@@ -75,7 +75,6 @@ export function Screen7ProgressWonderland() {
               Streak, league rank, and subject mastery.
             </p>
           </div>
-          <SabiMenuTriggerButton />
         </header>
 
         {/* 2. REAL PERFORMANCE KPI STRIP */}

@@ -9,7 +9,7 @@ import {
   Moon,
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import { SabiAppChrome, SabiMenuTriggerButton } from '../components/common/SabiAppChrome';
+import { SabiAppChrome } from '../components/common/SabiAppChrome';
 import { SabiBrandEmblem } from '../components/common/SabiBrandEmblem';
 import { getWonderlandDashboardState } from '../utils/wonderlandStudentState';
 import {
@@ -83,20 +83,17 @@ export function Screen22NotificationsWonderland() {
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
-            {unreadCount > 0 && (
-              <button
-                type="button"
-                onClick={markAllRead}
-                className="px-3.5 py-2.5 rounded-[14px] bg-white text-[#6C19E5] font-extrabold text-[12.5px] inline-flex items-center gap-1.5 cursor-pointer"
-                style={{ boxShadow: '0 3px 0 #E2C700' }}
-              >
-                <CheckCheck size={15} />
-                <span className="hidden sm:inline">Mark all read</span>
-              </button>
-            )}
-            <SabiMenuTriggerButton />
-          </div>
+          {unreadCount > 0 && (
+            <button
+              type="button"
+              onClick={markAllRead}
+              className="px-3.5 py-2.5 rounded-[14px] bg-white text-[#6C19E5] font-extrabold text-[12.5px] inline-flex items-center gap-1.5 cursor-pointer shrink-0"
+              style={{ boxShadow: '0 3px 0 #E2C700' }}
+            >
+              <CheckCheck size={15} />
+              <span className="hidden sm:inline">Mark all read</span>
+            </button>
+          )}
         </header>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6 items-start">

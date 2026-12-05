@@ -12,7 +12,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { SabiAppChrome, SabiMenuTriggerButton } from '../components/common/SabiAppChrome';
+import { SabiAppChrome } from '../components/common/SabiAppChrome';
 import { getWonderlandDashboardState } from '../utils/wonderlandStudentState';
 import {
   getSubjectRatingsSnapshot,
@@ -106,7 +106,6 @@ export function Screen7cSubjectRatingsWonderland() {
               </h1>
             </div>
           </div>
-          <SabiMenuTriggerButton />
         </header>
 
         {/* OVERVIEW SUMMARY STRIP */}

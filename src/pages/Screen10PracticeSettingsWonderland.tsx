@@ -11,7 +11,7 @@ import {
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import confetti from 'canvas-confetti';
-import { SabiAppChrome, SabiMenuTriggerButton } from '../components/common/SabiAppChrome';
+import { SabiAppChrome } from '../components/common/SabiAppChrome';
 import { SabiBrandEmblem } from '../components/common/SabiBrandEmblem';
 import { getWonderlandDashboardState } from '../utils/wonderlandStudentState';
 import {
@@ -246,8 +246,6 @@ export function Screen10PracticeSettingsWonderland() {
               </p>
             </div>
           </div>
-
-          <SabiMenuTriggerButton />
         </header>
 
         {/* 2. ACTIVE SABI AI BLUEPRINT RESULT BANNER (Shows immediately after sending or if already active) */}

@@ -11,7 +11,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import { SabiAppChrome, SabiMenuTriggerButton } from '../components/common/SabiAppChrome';
+import { SabiAppChrome } from '../components/common/SabiAppChrome';
 import { getWonderlandDashboardState } from '../utils/wonderlandStudentState';
 import { getTopicsForSubject } from '../utils/sabiAiPracticeConfig';
 import { loadMistakesVault } from '../utils/cbtAndCustomEngine';
@@ -234,7 +234,6 @@ export function Screen20RecommendationsWonderland() {
               </p>
             </div>
           </div>
-          <SabiMenuTriggerButton />
         </header>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6 items-start">

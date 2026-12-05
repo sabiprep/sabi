@@ -14,7 +14,7 @@ import {
   Shuffle,
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import { SabiAppChrome, SabiMenuTriggerButton } from '../components/common/SabiAppChrome';
+import { SabiAppChrome } from '../components/common/SabiAppChrome';
 import { getWonderlandDashboardState } from '../utils/wonderlandStudentState';
 import {
   getAvailableCbtYearsForSubjects,
@@ -106,7 +106,6 @@ export function Screen13CbtHubWonderland() {
               Timed JAMB UTME simulation. Zero hints.
             </p>
           </div>
-          <SabiMenuTriggerButton />
         </header>
 
         {/* RESPONSIVE BODY: Full-width stack on Mobile/Tablet, 12-Col Dashboard on `lg:` */}

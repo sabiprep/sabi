@@ -22,7 +22,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { SabiAppChrome, SabiMenuTriggerButton } from '../components/common/SabiAppChrome';
+import { SabiAppChrome } from '../components/common/SabiAppChrome';
 import { QuestionShareSheet } from '../components/common/QuestionShareSheet';
 import { ReportQuestionModal } from '../components/common/ReportQuestionModal';
 import { AiRichText } from '../components/common/AiRichText';
@@ -431,8 +431,8 @@ export function Screen25SolutionsWonderland() {
             </span>
           </div>
 
-          <div className="flex items-center gap-2">
-            {allRecords.length > 1 && (
+          {allRecords.length > 1 && (
+            <div className="flex items-center gap-2">
               <label className="inline-flex items-center gap-1.5 bg-white rounded-[14px] px-3 py-2 text-[12.5px] font-extrabold text-[#260559]" style={{ boxShadow: '0 3px 0 #E2C700' }}>
                 <span className="text-[#6C19E5] hidden sm:inline">Session:</span>
                 <select
@@ -454,9 +454,8 @@ export function Screen25SolutionsWonderland() {
                   ))}
                 </select>
               </label>
-            )}
-            <SabiMenuTriggerButton />
-          </div>
+            </div>
+          )}
         </header>
 
         {/* 2. HERO SESSION SCORE & LANGUAGE BAR */}

@@ -15,7 +15,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { SabiAppChrome, SabiMenuTriggerButton } from '../components/common/SabiAppChrome';
+import { SabiAppChrome } from '../components/common/SabiAppChrome';
 import { QuestionShareSheet } from '../components/common/QuestionShareSheet';
 import { ReportQuestionModal } from '../components/common/ReportQuestionModal';
 import { AiRichText } from '../components/common/AiRichText';
@@ -301,7 +301,6 @@ export function Screen15CbtResultsWonderland() {
             <ChevronLeft size={18} strokeWidth={2.7} />
             <span>CBT Hub</span>
           </button>
-          <SabiMenuTriggerButton />
         </header>
 
         {/* HERO SCORE BANNER */}
