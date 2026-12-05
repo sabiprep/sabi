@@ -1,74 +1,48 @@
-# SABI
+# SABI — JAMB UTME CBT & Adaptive Learning Platform
 
-JAMB CBT study app: React + Vite SPA, Express API (`server.ts`), Supabase
-(Postgres + Auth), deployed to Vercel as a static site plus one serverless API
-function (`api/index.ts`).
+JAMB CBT & adaptive learning platform built with a React 19 + Vite SPA, Express API (`server.ts`), Capacitor 8 Android APK/AAB (`ng.sabi.jambcbt`), and Supabase (PostgreSQL 17 + Auth + RLS), deployed to Vercel as a static frontend plus a serverless API function (`api/index.ts`).
 
-## Run locally
+## Run & Verify Locally
 
 ```bash
 npm ci
-npm run dev        # SPA + API on http://localhost:3000
-npm run lint       # tsc --noEmit
-npm test           # vitest run
-npm run build      # dist/ (SPA) + dist/server.cjs (API bundle)
+npm run dev                  # SPA + API on http://localhost:3000
+npm run lint                 # tsc --noEmit
+npm test                     # vitest run (all backend & frontend suites)
+npm run build                # dist/ (SPA) + dist/server.cjs (API bundle)
+npm run android:sync         # Build web assets & sync Capacitor Android project
+npm run android:play:check   # 12-point Google Play release readiness audit
 ```
 
-Local dev needs `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` in `.env`
-(see `.env.example`). Without them the API refuses to start locally and says
-which one is missing. The SPA additionally needs `VITE_SUPABASE_URL` and
-`VITE_SUPABASE_ANON_KEY`: account creation and the credential check happen on
-the API (`POST /api/auth/register`, `POST /api/auth/login` — the login field is
-`identifier`, not `email`), and the browser then exchanges the same credentials
-with Supabase Auth (`supabase.auth.signInWithPassword`) to hold the session
-token that every authenticated API call sends as `Authorization: Bearer <token>`.
+## Required Environment Variables
 
-## Which document do I open?
+Local development and production deployments use the variables documented in [`.env.example`](.env.example):
 
-| You are... | Open |
+- **Supabase Core (Server-Only)**: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`
+- **Supabase Public (Client Build)**: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`
+- **Multi-Provider AI Gateway (Server-Only)**:
+  - Configure one or more of `GEMINI_API_KEY`, `DEEPSEEK_API_KEY`, `OPENAI_API_KEY`, and `ANTHROPIC_API_KEY`.
+  - Use `SABI_AI_PROVIDER_ORDER=gemini,deepseek,openai,anthropic` to control primary and failover provider routing across all AI Tutor, Sabi Assistant, and Content Studio routes.
+- **Internal Worker Secrets (Server-Only)**:
+  - `SIGNAL_WORKER_SECRET` / `SABI_INTERNAL_JOB_TOKEN` for `POST /api/internal/dispatch-signals`
+  - `NOTIFICATION_WORKER_SECRET` for `POST /api/notifications/dispatch`
+
+## Key Documentation & Reference Index
+
+| Topic | Document |
 | --- | --- |
-| **The developer doing the outside build** - Supabase dashboard, Vercel dashboard, testing the live URL | **[`docs/PHASE0-GO-LIVE.md`](docs/PHASE0-GO-LIVE.md)** - this one, A to D, start to finish |
-| Checking whether the Supabase project already has the right rules | [`supabase/verify_phase0.sql`](supabase/verify_phase0.sql) - read-only, 19 `OK`/`MISSING` rows |
-| Building the Android APK | [`ANDROID_APK_BUILD_GUIDE.md`](ANDROID_APK_BUILD_GUIDE.md) - checklist step D points here |
-| Debugging a deployment failure | [`docs/runbooks/phase0-rollout.md`](docs/runbooks/phase0-rollout.md) section 8 - reference, not a procedure |
-| Reading the security model | [`docs/security-phase0.md`](docs/security-phase0.md) - reference, not a procedure |
-| Looking up what was already applied to production | [`docs/runbooks/phase1-rollout.md`](docs/runbooks/phase1-rollout.md) - an applied-change record |
-| Working out **which build is live**, and why a second Vercel host and a parallel branch stack exist | [`docs/runbooks/deployment-provenance-2026-11-14.md`](docs/runbooks/deployment-provenance-2026-11-14.md) - production lineage, archive tags, port plan |
-| Deciding **which of the two Supabase projects** is production | [`docs/runbooks/supabase-project-consolidation-2026-11-14.md`](docs/runbooks/supabase-project-consolidation-2026-11-14.md) - the constraint, the audit, the decision record |
-| **Copying the full project's data into the main project** without dropping Phase 0 | [`docs/runbooks/supabase-copy-full-into-main-2026-11-14.md`](docs/runbooks/supabase-copy-full-into-main-2026-11-14.md) - additive copy, verification, rollback |
+| **Go-Live Checklist (Supabase + Vercel + Live Verification)** | [`docs/PHASE0-GO-LIVE.md`](docs/PHASE0-GO-LIVE.md) |
+| **Canonical Database Migration Catalog (42 SQL Migrations)** | [`supabase/migrations/README.md`](supabase/migrations/README.md) |
+| **OpenAPI 3.1 API Contract Snapshot** | [`docs/openapi.json`](docs/openapi.json) |
+| **Contributor & Engineering Workflow Guide** | [`CONTRIBUTING.md`](CONTRIBUTING.md) |
+| **Android APK & Google Play AAB Build Guide** | [`ANDROID_APK_BUILD_GUIDE.md`](ANDROID_APK_BUILD_GUIDE.md) |
+| **Phase 0 Security Model & RLS Reference** | [`docs/security-phase0.md`](docs/security-phase0.md) |
+| **Supabase Read-Only Security Audit Query** | [`supabase/verify_phase0.sql`](supabase/verify_phase0.sql) |
 
-If you only open one file, make it **`docs/PHASE0-GO-LIVE.md`**. Phase 1 work
-does not begin until its sign-off list is fully ticked.
+## Database Migrations & CI Verification
 
-Database SQL, in the order it is applied — ascending only (`0001` restores the
-looser `search_path` that `0002` pins, so `0001` last would undo that hardening).
-`supabase/migrations/README.md` explains why `supabase db push` stays off:
+All 42 database migrations live in [`supabase/migrations/`](supabase/migrations/README.md) with canonical `YYYYMMDDHHMMSS_*.sql` timestamps. On every push and pull request to `main`, [`.github/workflows/backend-ci.yml`](.github/workflows/backend-ci.yml) provisions a disposable **PostgreSQL 17** service container, replays all 42 migrations in chronological order, runs the SQL assertion suites (`supabase/tests/*.sql`), and verifies that every foreign key has a supporting index.
 
-1. `supabase_schema.sql` - base schema (profiles, signup trigger, generator)
-2. `supabase/migrations/0001_phase0_security.sql` - Phase 0
-3. `supabase/migrations/0002_phase1_foundation.sql` - owner-only policies, `session_user` guard
-4. `supabase/migrations/0003_profile_privilege_hardening.sql` - least-privilege grants
-5. `supabase/migrations/0004_profile_public_acl_hardening.sql` - removes inherited `PUBLIC` grants
+## Branching & Release Model
 
-## Branching
-
-`main` is the only release branch. CI runs on pushes to `main` and on pull
-requests into `main`, and Vercel deploys from `main` — a deployment that cannot
-be traced to a `main` commit is not a release.
-
-Work happens on short-lived branches that are merged back and deleted. No
-long-lived `backend/*` or `frontend/*` stacks: CI does not certify branches, so
-a stack that sits on its own branch for a week drifts from what is actually
-deployed. On 14 Nov 2026 that drift produced two full implementations of the same
-learning subsystem — the deployed one (`server/learning`) and an unmerged one
-(`server/learningEvidence`), which mount the same `/api/learning` prefix and
-create 10 of the same tables.
-
-The 2026-11-07 phase stack (`server/questionBank`, `server/jambExam`,
-`server/learningEvidence`, its 7 migrations and 4 admin/learner pages) is
-preserved, **unmerged**, at tag
-`archive/phase-stack-consolidated-2026-11-14` / branch
-`feature/phase-stack-2026-11-07`. Its question-bank and JAMB pieces are being
-ported as small reviewed changes on top of `main`; its learning-evidence router is
-superseded and should not be revived. Rollback point for the consolidation
-attempt: `pre-consolidation-2026-11-14`.
+`main` is the single release branch. CI runs on pushes to `main` and pull requests targeting `main`, and Vercel deploys directly from `main`. Keep feature branches short-lived and merge via pull request after `npm run lint`, `npm test`, `npm run build`, and `Backend CI` pass.

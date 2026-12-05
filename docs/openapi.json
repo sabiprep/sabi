@@ -1,0 +1,195 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "SABI JAMB UTME CBT & Adaptive Learning API",
+    "version": "2.4.0",
+    "description": "Production OpenAPI 3.1 contract snapshot for the SABI Express + Supabase + Multi-Provider AI API (server.ts)."
+  },
+  "servers": [
+    {
+      "url": "https://sabi-tan.vercel.app",
+      "description": "Production Vercel Deployment"
+    },
+    {
+      "url": "http://localhost:3000",
+      "description": "Local Development Server"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "Supabase Auth access token passed in Authorization: Bearer <token>"
+      },
+      "signalWorkerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Internal worker secret matching SIGNAL_WORKER_SECRET or SABI_INTERNAL_JOB_TOKEN"
+      }
+    }
+  },
+  "paths": {
+    "/api/health": {
+      "get": {
+        "summary": "Deployment readiness and configuration health check",
+        "operationId": "getHealth",
+        "responses": {
+          "200": {
+            "description": "Boolean configuration status for Supabase, AI, billing, and notifications"
+          }
+        }
+      }
+    },
+    "/api/auth/register": {
+      "post": {
+        "summary": "Register a new candidate account and provision deterministic SABI ID",
+        "operationId": "registerCandidate",
+        "responses": {
+          "200": { "description": "Account created or updated" },
+          "400": { "description": "Validation error" }
+        }
+      }
+    },
+    "/api/auth/login": {
+      "post": {
+        "summary": "Verify candidate login identifier (email, phone, or SABI ID) and password",
+        "operationId": "loginCandidate",
+        "responses": {
+          "200": { "description": "Resolved candidate login metadata" },
+          "401": { "description": "Invalid credentials" }
+        }
+      }
+    },
+    "/api/profile/me": {
+      "delete": {
+        "summary": "Permanently delete authenticated candidate account and study records",
+        "operationId": "deleteAccount",
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": { "description": "Account deleted" },
+          "401": { "description": "Authentication required" }
+        }
+      }
+    },
+    "/api/profile/onboarding": {
+      "post": {
+        "summary": "Save onboarding diagnostic and project structured academic goals, preferences, submissions, and consent history",
+        "operationId": "saveOnboardingProfile",
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": { "description": "Onboarding profile saved and projected" },
+          "400": { "description": "Invalid onboarding payload" },
+          "401": { "description": "Authentication required" }
+        }
+      }
+    },
+    "/api/learning/activity/sync": {
+      "post": {
+        "summary": "Atomically sync offline study activity events, WAT daily usage rollups, SM-2 topic mastery, and School-System XP Ledger",
+        "operationId": "syncLearningActivity",
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": { "description": "Batch synced and authoritative WAT summary returned" },
+          "503": { "description": "Transient failure (ACTIVITY_SYNC_RETRY); events remain safely queued on client" }
+        }
+      }
+    },
+    "/api/learning/activity/summary": {
+      "get": {
+        "summary": "Fetch authoritative WAT daily usage, study streak, XP ledger, and topic mastery summary",
+        "operationId": "getLearningActivitySummary",
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": { "description": "Authoritative student activity summary" }
+        }
+      }
+    },
+    "/api/learning/sessions": {
+      "post": {
+        "summary": "Start an authoritative adaptive practice, custom drill, diagnostic, or 180-question UTME CBT session",
+        "operationId": "createLearningSession",
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "201": { "description": "Session created with ordered questions" }
+        }
+      }
+    },
+    "/api/ai/explain": {
+      "post": {
+        "summary": "Generate an AI question explanation via the multi-provider gateway (Gemini, DeepSeek, OpenAI, Anthropic)",
+        "operationId": "generateAiExplanation",
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": { "description": "Validated explanation response" },
+          "403": { "description": "Blocked during active CBT exam session or missing AI consent" }
+        }
+      }
+    },
+    "/api/ai/chat": {
+      "post": {
+        "summary": "Send a turn to the multi-provider AI Tutor gateway with budget reservation and output guard validation",
+        "operationId": "sendAiTutorChat",
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": { "description": "Validated AI tutor reply" },
+          "403": { "description": "Blocked during active CBT exam session or missing AI consent" }
+        }
+      }
+    },
+    "/api/ai/tutor/question-help": {
+      "post": {
+        "summary": "Contextual Sabi Assistant help for a specific practice question (server-authoritative question lookup + CBT exam guard)",
+        "operationId": "getTutorQuestionHelp",
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": { "description": "Structured explanation, steps, and twin practice question" },
+          "403": { "description": "Blocked during active CBT exam session" }
+        }
+      }
+    },
+    "/api/ai/tutor/chat": {
+      "post": {
+        "summary": "Conversational Sabi Assistant study chat routed through multi-provider AI failover and output validation",
+        "operationId": "sendSabiAssistantChat",
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": { "description": "Validated conversational reply and follow-up suggestions" },
+          "403": { "description": "Blocked during active CBT exam session" }
+        }
+      }
+    },
+    "/api/gamification/league": {
+      "get": {
+        "summary": "Get 5-Tier Performance-Weighted League standings (Novice, Challenger, Contender, Master, Legend) and 5-Day consistency gate status",
+        "operationId": "getLeagueStandings",
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": { "description": "Cross-user 5-tier league snapshot" }
+        }
+      }
+    },
+    "/api/internal/dispatch-signals": {
+      "post": {
+        "summary": "Internal scheduled worker endpoint to claim and process signal_processing_outbox batches",
+        "operationId": "dispatchSignalsOutbox",
+        "security": [{ "signalWorkerAuth": [] }],
+        "responses": {
+          "200": { "description": "Outbox batch telemetry (claimed, completed, signalsGenerated, enginesDispatched, enginesExecuted)" },
+          "401": { "description": "Invalid signal worker credentials" }
+        }
+      }
+    },
+    "/api/notifications/dispatch": {
+      "post": {
+        "summary": "Internal scheduled worker endpoint to dispatch queued email, SMS, push, and in-app notifications",
+        "operationId": "dispatchNotificationsQueue",
+        "responses": {
+          "200": { "description": "Notification worker batch result" },
+          "401": { "description": "Invalid notification worker credentials" }
+        }
+      }
+    }
+  }
+}

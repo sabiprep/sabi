@@ -22,7 +22,7 @@ jobs:
     timeout-minutes: 25
     services:
       postgres:
-        image: postgres:16
+        image: postgres:17
         env:
           POSTGRES_USER: postgres
           POSTGRES_PASSWORD: postgres
@@ -168,6 +168,24 @@ jobs:
         run: psql -v ON_ERROR_STOP=1 -f supabase/tests/full_platform_test_seed.sql
       - name: Verify full synthetic platform dataset coverage
         run: psql -v ON_ERROR_STOP=1 -f supabase/tests/full_platform_test_seed_assertions.sql
+      - name: Apply auth trigger, Stages 1-6, and Phases A-C migrations
+        run: |
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261119014729_restore_auth_user_profile_trigger.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261119014838_align_profiles_auth_foreign_key.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261125120000_student_league_standings.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261127080000_saved_question_snapshots.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261127090000_stage2_auth_rls_and_session_hardening.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261127100000_shared_question_links.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261127110000_stage3_activity_usage_and_sync.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261202120000_question_bank_v2_twins_media_and_reports.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261203120000_stage_d_sm2_and_boost_alignment.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261204160000_saved_question_snapshots_media_columns.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261205100000_stage4_school_xp_and_leagues.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261205120000_stage5_five_tier_performance_league.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261205140000_phase_a_shared_links_fk_index.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261205160000_phase_c_atomic_activity_sync_rpc.sql
+      - name: Re-verify every foreign key has a supporting index after all 42 migrations
+        run: psql -v ON_ERROR_STOP=1 -f supabase/tests/foreign_key_index_assertions.sql
       - name: Verify the auth health check script against seeded auth state
         run: |
           psql -v ON_ERROR_STOP=1 -f supabase/tests/auth_health_check_fixture.sql
