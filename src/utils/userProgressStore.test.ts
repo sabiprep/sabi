@@ -74,7 +74,7 @@ describe('Stage 1 Real Mastery, Active-Time XP & Limited Assistance Diamonds', (
     const dashboard = getWonderlandDashboardState();
     const chem = dashboard.subjects.find(s => s.canonicalName === 'Chemistry');
     expect(chem?.percent).toBe(50);
-    expect(dashboard.leagueTier).toBe('blue');
+    expect(dashboard.leagueTier).toBe('novice');
   });
 
   it('caps mini-activities at <= 15 XP/day and enforces daily Assistance Diamond cap while keeping Subscription Diamonds primary', () => {

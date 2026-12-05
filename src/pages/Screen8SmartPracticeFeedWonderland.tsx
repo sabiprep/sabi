@@ -49,6 +49,7 @@ import {
   fetchLiveQuestionFeed,
   flushOfflineActivityQueue,
 } from '../utils/activitySyncEngine';
+import { syncGamificationSnapshot } from '../utils/progressInsightsEngine';
 import {
   hydrateSavedSnapshotsFromServer,
   loadSavedQuestionSnapshots,
@@ -725,6 +726,7 @@ export function Screen8SmartPracticeFeedWonderland() {
         completedAt: result.completedAt,
       });
       void flushOfflineActivityQueue();
+      void syncGamificationSnapshot();
       navigate('/practice/results', {
         state: { result, solutionSessionId: solutionRecord.sessionId },
       });

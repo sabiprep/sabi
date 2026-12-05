@@ -8,21 +8,31 @@ import {
 import { getEvidenceGateState, getRealUserProgress } from './userProgressStore';
 import {
   getWonderlandDashboardState,
+  normalizeClientLeagueTier,
   type LeagueRow,
   type LeagueTierId,
   type SubjectMasteryItem,
 } from './wonderlandStudentState';
 
-export type PlacedLeagueTier = 'blue' | 'silver' | 'gold';
+export type PlacedLeagueTier = 'novice' | 'challenger' | 'contender' | 'master' | 'legend';
 export type LeagueMovement = 'entered' | 'promoted' | 'demoted' | 'stayed';
+
+export const PLACED_LEAGUE_TIERS: readonly PlacedLeagueTier[] = [
+  'novice',
+  'challenger',
+  'contender',
+  'master',
+  'legend',
+] as const;
 
 export interface LeagueTierMeta {
   id: PlacedLeagueTier;
   name: string;
   shortLabel: string;
-  minXp: number;
+  minScore: number;
   minConsistentWeeks: number;
   minAccuracyPercent: number;
+  demoteBelowScore: number | null;
   demoteBelowAccuracy: number | null;
   promoteTarget: string | null;
   demoteTarget: string | null;
@@ -38,8 +48,11 @@ export interface MultiTierLeagueSnapshot {
   previousTier: LeagueTierId;
   movement: LeagueMovement;
   isPlaced: boolean;
+  leagueScore: number;
   xpBalance: number;
   streakDays: number;
+  sessionsCompleted: number;
+  activeDaysCount: number;
   consistentWeeks: number;
   activeDaysThisWeek: number;
   accuracyPercent: number;
@@ -48,6 +61,8 @@ export interface MultiTierLeagueSnapshot {
   currentRank: number | null;
   currentZone: 'promote' | 'safe' | 'demote' | null;
   daysLeftInWeek: number;
+  scoreToNextTier: number;
+  /** @deprecated Kept for backwards compatibility — reflects scoreToNextTier */
   xpToNextTier: number;
   nextTierName: string | null;
   tables: Record<PlacedLeagueTier, LeagueRow[]>;
@@ -105,49 +120,86 @@ const LAST_LEAGUE_TIER_KEY = 'sabi_league_last_tier_v1';
 export const REMOTE_LEAGUE_CACHE_KEY = 'sabi_remote_league_cache_v1';
 
 export const LEAGUE_TIER_META: Record<PlacedLeagueTier, LeagueTierMeta> = {
-  blue: {
-    id: 'blue',
-    name: 'Blue League',
-    shortLabel: 'Blue',
-    minXp: 1,
+  novice: {
+    id: 'novice',
+    name: 'Novice League',
+    shortLabel: 'Novice',
+    minScore: 1,
     minConsistentWeeks: 0,
     minAccuracyPercent: 0,
+    demoteBelowScore: null,
     demoteBelowAccuracy: null,
-    promoteTarget: 'Silver League',
+    promoteTarget: 'Challenger League',
     demoteTarget: null,
-    tagline: 'Entry division — 450+ XP, 2 consistent weeks & >= 55% accuracy promotes to Silver.',
+    tagline: 'Entry division — reach 220+ League Score & >= 45% accuracy to advance to Challenger.',
     bannerBg: '#3B0D91',
     bannerShadow: '#23055B',
     badgeBg: '#EFE6FF',
     badgeText: '#6C19E5',
   },
-  silver: {
-    id: 'silver',
-    name: 'Silver League',
-    shortLabel: 'Silver',
-    minXp: 450,
-    minConsistentWeeks: 2,
+  challenger: {
+    id: 'challenger',
+    name: 'Challenger League',
+    shortLabel: 'Challenger',
+    minScore: 220,
+    minConsistentWeeks: 0,
+    minAccuracyPercent: 45,
+    demoteBelowScore: 170,
+    demoteBelowAccuracy: 40,
+    promoteTarget: 'Contender League',
+    demoteTarget: 'Novice League',
+    tagline: '550+ Score, 1 consistent week & >= 55% accuracy promotes to Contender.',
+    bannerBg: '#4F1DC9',
+    bannerShadow: '#370F9E',
+    badgeBg: '#F3EAFF',
+    badgeText: '#4F1DC9',
+  },
+  contender: {
+    id: 'contender',
+    name: 'Contender League',
+    shortLabel: 'Contender',
+    minScore: 550,
+    minConsistentWeeks: 1,
     minAccuracyPercent: 55,
+    demoteBelowScore: 460,
     demoteBelowAccuracy: 45,
-    promoteTarget: 'Gold League',
-    demoteTarget: 'Blue League',
-    tagline: '1,200+ XP, 3 consistent weeks & >= 70% accuracy promotes to Gold; < 45% or 14d inactive drops to Blue.',
+    promoteTarget: 'Master League',
+    demoteTarget: 'Challenger League',
+    tagline: '1,000+ Score, 2 consistent weeks & >= 65% accuracy promotes to Master.',
     bannerBg: '#260559',
     bannerShadow: '#170338',
     badgeBg: '#F4EFFC',
     badgeText: '#3B0D91',
   },
-  gold: {
-    id: 'gold',
-    name: 'Gold League',
-    shortLabel: 'Gold',
-    minXp: 1200,
-    minConsistentWeeks: 3,
-    minAccuracyPercent: 70,
+  master: {
+    id: 'master',
+    name: 'Master League',
+    shortLabel: 'Master',
+    minScore: 1000,
+    minConsistentWeeks: 2,
+    minAccuracyPercent: 65,
+    demoteBelowScore: 850,
     demoteBelowAccuracy: 55,
+    promoteTarget: 'Legend League',
+    demoteTarget: 'Contender League',
+    tagline: '1,650+ Score, 3 consistent weeks & >= 75% accuracy unlocks Legend League.',
+    bannerBg: '#047857',
+    bannerShadow: '#065F46',
+    badgeBg: '#D1FAE5',
+    badgeText: '#065F46',
+  },
+  legend: {
+    id: 'legend',
+    name: 'Legend League',
+    shortLabel: 'Legend',
+    minScore: 1650,
+    minConsistentWeeks: 3,
+    minAccuracyPercent: 75,
+    demoteBelowScore: 1450,
+    demoteBelowAccuracy: 65,
     promoteTarget: null,
-    demoteTarget: 'Silver League',
-    tagline: 'Elite JAMB division — hold >= 55% accuracy & stay active (< 14d gap) or risk demotion to Silver.',
+    demoteTarget: 'Master League',
+    tagline: 'Apex JAMB mastery tier — hold >= 65% accuracy & stay active (< 14d gap) to keep Legend.',
     bannerBg: '#C2410C',
     bannerShadow: '#9A3412',
     badgeBg: '#FEF3C7',
@@ -157,9 +209,11 @@ export const LEAGUE_TIER_META: Record<PlacedLeagueTier, LeagueTierMeta> = {
 
 const TIER_ORDER: Record<LeagueTierId, number> = {
   unranked: 0,
-  blue: 1,
-  silver: 2,
-  gold: 3,
+  novice: 1,
+  challenger: 2,
+  contender: 3,
+  master: 4,
+  legend: 5,
 };
 
 function computeDaysLeftInWeek(): number {
@@ -182,8 +236,16 @@ export function loadCachedRemoteLeagueTables(): {
     if (!parsed || typeof parsed !== 'object' || !parsed.tables) {
       return { tables: {}, source: 'local' };
     }
+    const rawTables = parsed.tables as Record<string, LeagueRow[]>;
+    const normalized: Partial<Record<PlacedLeagueTier, LeagueRow[]>> = {};
+    for (const [key, list] of Object.entries(rawTables)) {
+      const mappedKey = normalizeClientLeagueTier(key);
+      if (mappedKey && mappedKey !== 'unranked' && Array.isArray(list)) {
+        normalized[mappedKey] = list;
+      }
+    }
     return {
-      tables: parsed.tables as Partial<Record<PlacedLeagueTier, LeagueRow[]>>,
+      tables: normalized,
       source: parsed.source === 'supabase' ? 'supabase' : 'local',
     };
   } catch {
@@ -192,15 +254,22 @@ export function loadCachedRemoteLeagueTables(): {
 }
 
 export function saveCachedRemoteLeagueTables(
-  tables: Partial<Record<PlacedLeagueTier, LeagueRow[]>>,
+  tables: Partial<Record<PlacedLeagueTier | 'blue' | 'silver' | 'gold', LeagueRow[]>>,
   source: 'supabase' | 'local' = 'supabase'
 ): void {
   if (typeof window === 'undefined') return;
   try {
     const existing = loadCachedRemoteLeagueTables();
+    const incomingNormalized: Partial<Record<PlacedLeagueTier, LeagueRow[]>> = {};
+    for (const [key, list] of Object.entries(tables)) {
+      const mappedKey = normalizeClientLeagueTier(key);
+      if (mappedKey && mappedKey !== 'unranked' && Array.isArray(list)) {
+        incomingNormalized[mappedKey] = list;
+      }
+    }
     const merged: Partial<Record<PlacedLeagueTier, LeagueRow[]>> = {
       ...existing.tables,
-      ...tables,
+      ...incomingNormalized,
     };
     localStorage.setItem(
       REMOTE_LEAGUE_CACHE_KEY,
@@ -219,8 +288,11 @@ function buildTierTable(
   tier: PlacedLeagueTier,
   currentUserTier: LeagueTierId,
   firstName: string,
+  leagueScore: number,
   xpBalance: number,
   questionsSolved: number,
+  correctCount: number,
+  sessionsCompleted: number,
   accuracyPercent: number,
   streakDays: number,
   consistentWeeks: number,
@@ -242,8 +314,11 @@ function buildTierTable(
       name: `${firstName} (You)`,
       initial,
       avatarBg: '#711AE3',
+      leagueScore,
       xp: xpBalance,
       questionsSolved,
+      correctCount,
+      sessionsCompleted,
       accuracyPercent,
       streakDays,
       consistentWeeks,
@@ -256,11 +331,7 @@ function buildTierTable(
 function readPreviousTier(): LeagueTierId {
   if (typeof window === 'undefined') return 'unranked';
   try {
-    const raw = localStorage.getItem(LAST_LEAGUE_TIER_KEY);
-    if (raw === 'blue' || raw === 'silver' || raw === 'gold' || raw === 'unranked') {
-      return raw;
-    }
-    return 'unranked';
+    return normalizeClientLeagueTier(localStorage.getItem(LAST_LEAGUE_TIER_KEY)) || 'unranked';
   } catch {
     return 'unranked';
   }
@@ -315,38 +386,75 @@ export function getMultiTierLeagueSnapshot(options?: {
   }
 
   const tables: Record<PlacedLeagueTier, LeagueRow[]> = {
-    blue: buildTierTable(
-      'blue',
+    novice: buildTierTable(
+      'novice',
       currentTier,
       dashboard.firstName,
+      dashboard.leagueScore,
       dashboard.xpBalance,
       totalSolved,
+      totalCorrect,
+      dashboard.sessionsCompleted,
       accuracyPercent,
       dashboard.streakDays,
       dashboard.consistentWeeks,
-      effectiveRemoteTables.blue
+      effectiveRemoteTables.novice
     ),
-    silver: buildTierTable(
-      'silver',
+    challenger: buildTierTable(
+      'challenger',
       currentTier,
       dashboard.firstName,
+      dashboard.leagueScore,
       dashboard.xpBalance,
       totalSolved,
+      totalCorrect,
+      dashboard.sessionsCompleted,
       accuracyPercent,
       dashboard.streakDays,
       dashboard.consistentWeeks,
-      effectiveRemoteTables.silver
+      effectiveRemoteTables.challenger
     ),
-    gold: buildTierTable(
-      'gold',
+    contender: buildTierTable(
+      'contender',
       currentTier,
       dashboard.firstName,
+      dashboard.leagueScore,
       dashboard.xpBalance,
       totalSolved,
+      totalCorrect,
+      dashboard.sessionsCompleted,
       accuracyPercent,
       dashboard.streakDays,
       dashboard.consistentWeeks,
-      effectiveRemoteTables.gold
+      effectiveRemoteTables.contender
+    ),
+    master: buildTierTable(
+      'master',
+      currentTier,
+      dashboard.firstName,
+      dashboard.leagueScore,
+      dashboard.xpBalance,
+      totalSolved,
+      totalCorrect,
+      dashboard.sessionsCompleted,
+      accuracyPercent,
+      dashboard.streakDays,
+      dashboard.consistentWeeks,
+      effectiveRemoteTables.master
+    ),
+    legend: buildTierTable(
+      'legend',
+      currentTier,
+      dashboard.firstName,
+      dashboard.leagueScore,
+      dashboard.xpBalance,
+      totalSolved,
+      totalCorrect,
+      dashboard.sessionsCompleted,
+      accuracyPercent,
+      dashboard.streakDays,
+      dashboard.consistentWeeks,
+      effectiveRemoteTables.legend
     ),
   };
 
@@ -358,32 +466,37 @@ export function getMultiTierLeagueSnapshot(options?: {
     currentZone = myRow?.zone ?? null;
   }
 
-  let xpToNextTier = 0;
+  let scoreToNextTier = 0;
   let nextTierName: string | null = null;
   let promotionBlockReason: string | null = null;
+
+  const checkNextTierRequirements = (nextId: PlacedLeagueTier) => {
+    const meta = LEAGUE_TIER_META[nextId];
+    scoreToNextTier = Math.max(0, meta.minScore - dashboard.leagueScore);
+    nextTierName = meta.name;
+    if (dashboard.daysSinceLastActive >= 14) {
+      promotionBlockReason = `Inactive for 14+ days — complete a session today to unlock ${meta.shortLabel}`;
+    } else if (dashboard.consistentWeeks < meta.minConsistentWeeks) {
+      promotionBlockReason = `Needs ${meta.minConsistentWeeks - dashboard.consistentWeeks} more consistent week(s) (5+ study days/week)`;
+    } else if (
+      (nextId !== 'challenger' || totalSolved >= 10) &&
+      accuracyPercent < meta.minAccuracyPercent
+    ) {
+      promotionBlockReason = `Needs ${meta.minAccuracyPercent}%+ overall accuracy (currently ${accuracyPercent}%)`;
+    }
+  };
+
   if (currentTier === 'unranked') {
-    xpToNextTier = 1;
-    nextTierName = 'Blue League';
-  } else if (currentTier === 'blue') {
-    xpToNextTier = Math.max(0, LEAGUE_TIER_META.silver.minXp - dashboard.xpBalance);
-    nextTierName = 'Silver League';
-    if (dashboard.daysSinceLastActive >= 14) {
-      promotionBlockReason = 'Inactive for 14+ days — complete a session today to reactivate promotion';
-    } else if (dashboard.consistentWeeks < LEAGUE_TIER_META.silver.minConsistentWeeks) {
-      promotionBlockReason = `Needs ${LEAGUE_TIER_META.silver.minConsistentWeeks - dashboard.consistentWeeks} more consistent week(s) (5+ study days/week)`;
-    } else if (accuracyPercent < LEAGUE_TIER_META.silver.minAccuracyPercent) {
-      promotionBlockReason = `Needs ${LEAGUE_TIER_META.silver.minAccuracyPercent}%+ overall accuracy (currently ${accuracyPercent}%)`;
-    }
-  } else if (currentTier === 'silver') {
-    xpToNextTier = Math.max(0, LEAGUE_TIER_META.gold.minXp - dashboard.xpBalance);
-    nextTierName = 'Gold League';
-    if (dashboard.daysSinceLastActive >= 14) {
-      promotionBlockReason = 'Inactive for 14+ days — study today to unlock Gold promotion';
-    } else if (dashboard.consistentWeeks < LEAGUE_TIER_META.gold.minConsistentWeeks) {
-      promotionBlockReason = `Needs ${LEAGUE_TIER_META.gold.minConsistentWeeks - dashboard.consistentWeeks} more consistent week(s) (5+ study days/week)`;
-    } else if (accuracyPercent < LEAGUE_TIER_META.gold.minAccuracyPercent) {
-      promotionBlockReason = `Needs ${LEAGUE_TIER_META.gold.minAccuracyPercent}%+ overall accuracy (currently ${accuracyPercent}%)`;
-    }
+    scoreToNextTier = 1;
+    nextTierName = 'Novice League';
+  } else if (currentTier === 'novice') {
+    checkNextTierRequirements('challenger');
+  } else if (currentTier === 'challenger') {
+    checkNextTierRequirements('contender');
+  } else if (currentTier === 'contender') {
+    checkNextTierRequirements('master');
+  } else if (currentTier === 'master') {
+    checkNextTierRequirements('legend');
   }
 
   const effectiveSource: 'local' | 'supabase' =
@@ -396,8 +509,11 @@ export function getMultiTierLeagueSnapshot(options?: {
     previousTier,
     movement,
     isPlaced: currentTier !== 'unranked',
+    leagueScore: dashboard.leagueScore,
     xpBalance: dashboard.xpBalance,
     streakDays: dashboard.streakDays,
+    sessionsCompleted: dashboard.sessionsCompleted,
+    activeDaysCount: dashboard.activeDaysCount,
     consistentWeeks: dashboard.consistentWeeks,
     activeDaysThisWeek: dashboard.activeDaysThisWeek,
     accuracyPercent,
@@ -406,7 +522,8 @@ export function getMultiTierLeagueSnapshot(options?: {
     currentRank,
     currentZone,
     daysLeftInWeek: computeDaysLeftInWeek(),
-    xpToNextTier,
+    scoreToNextTier,
+    xpToNextTier: scoreToNextTier,
     nextTierName,
     tables,
     syncSource: effectiveSource,
@@ -418,9 +535,12 @@ interface RemoteStandingRowDto {
   displayName: string;
   initial: string;
   avatarColor: string;
+  leagueScore?: number;
   xp: number;
   streakDays?: number;
   questionsSolved?: number;
+  correctCount?: number;
+  sessionsCompleted?: number;
   accuracyPercent?: number;
   consistentWeeks?: number;
   isCurrentUser?: boolean;
@@ -433,8 +553,12 @@ function mapRemoteStandingRow(row: RemoteStandingRowDto): LeagueRow {
     name: row.displayName,
     initial: row.initial,
     avatarBg: row.avatarColor,
+    leagueScore: typeof row.leagueScore === 'number' ? row.leagueScore : undefined,
     xp: row.xp,
     questionsSolved: typeof row.questionsSolved === 'number' ? row.questionsSolved : undefined,
+    correctCount: typeof row.correctCount === 'number' ? row.correctCount : undefined,
+    sessionsCompleted:
+      typeof row.sessionsCompleted === 'number' ? row.sessionsCompleted : undefined,
     accuracyPercent: typeof row.accuracyPercent === 'number' ? row.accuracyPercent : undefined,
     streakDays: typeof row.streakDays === 'number' ? row.streakDays : undefined,
     consistentWeeks: typeof row.consistentWeeks === 'number' ? row.consistentWeeks : undefined,
@@ -444,19 +568,24 @@ function mapRemoteStandingRow(row: RemoteStandingRowDto): LeagueRow {
 }
 
 /**
- * Syncs the student's current real XP/streak/accuracy/consistency/solved performance to the Express + Supabase
- * league backend and fetches live cross-user standings for the chosen tier (plus allTiers).
- * Gracefully falls back when signed out or offline.
+ * Automatically synchronizes the signed-in student's real performance snapshot
+ * (verified correct answers, accuracy %, session completions, streak, consistency)
+ * to `/api/gamification/league/sync`, refreshes all 5 cross-user tiers from `/api/gamification/league`,
+ * caches standings locally, and notifies active League / Progress listeners.
  */
-export async function syncAndFetchRemoteLeague(
-  tier: PlacedLeagueTier
+export async function syncGamificationSnapshot(
+  tier?: PlacedLeagueTier
 ): Promise<{
   standings: LeagueRow[];
   allTiers?: Partial<Record<PlacedLeagueTier, LeagueRow[]>>;
+  currentTier?: LeagueTierId;
+  currentScore?: number;
   source: 'supabase' | 'local';
 }> {
   const dashboard = getWonderlandDashboardState();
   const realProgress = getRealUserProgress();
+  const targetTier: PlacedLeagueTier =
+    tier || (dashboard.leagueTier === 'unranked' ? 'novice' : dashboard.leagueTier);
 
   const totalSolved = Object.values(realProgress.subjectStats).reduce(
     (sum, s) => sum + (s?.solved || 0),
@@ -472,8 +601,12 @@ export async function syncAndFetchRemoteLeague(
       : 0;
 
   try {
-    if (dashboard.xpBalance > 0 || dashboard.totalQuestionsSolved > 0) {
-      await apiFetch('/api/gamification/leagues/sync', {
+    if (
+      dashboard.xpBalance > 0 ||
+      dashboard.totalQuestionsSolved > 0 ||
+      dashboard.sessionsCompleted > 0
+    ) {
+      await apiFetch('/api/gamification/league/sync', {
         method: 'POST',
         body: JSON.stringify({
           totalXp: dashboard.xpBalance,
@@ -481,15 +614,17 @@ export async function syncAndFetchRemoteLeague(
           streakDays: dashboard.streakDays,
           questionsSolved: dashboard.totalQuestionsSolved,
           correctCount: totalCorrect,
+          sessionsCompleted: dashboard.sessionsCompleted,
           accuracyPercent,
           consistentWeeks: dashboard.consistentWeeks,
+          activeDaysCount: dashboard.activeDaysCount,
           daysSinceLastActive: dashboard.daysSinceLastActive,
           displayName: dashboard.firstName,
         }),
       }).catch(() => {});
     }
 
-    const res = await apiFetch(`/api/gamification/leagues?tier=${tier}`, {
+    const res = await apiFetch(`/api/gamification/league?tier=${targetTier}`, {
       method: 'GET',
     });
     if (!res.ok) {
@@ -497,6 +632,8 @@ export async function syncAndFetchRemoteLeague(
     }
     const payload = (await res.json()) as {
       source?: string;
+      currentUserTier?: string;
+      currentUserScore?: number;
       standings?: RemoteStandingRowDto[];
       allTiers?: Partial<Record<PlacedLeagueTier, RemoteStandingRowDto[]>>;
     };
@@ -508,15 +645,15 @@ export async function syncAndFetchRemoteLeague(
 
       const mappedAllTiers: Partial<Record<PlacedLeagueTier, LeagueRow[]>> = {};
       if (payload.allTiers && typeof payload.allTiers === 'object') {
-        (['blue', 'silver', 'gold'] as PlacedLeagueTier[]).forEach(t => {
+        PLACED_LEAGUE_TIERS.forEach(t => {
           const rawList = payload.allTiers?.[t];
           if (Array.isArray(rawList)) {
             mappedAllTiers[t] = rawList.map(mapRemoteStandingRow);
           }
         });
       }
-      if (!mappedAllTiers[tier] && mappedStandings.length > 0) {
-        mappedAllTiers[tier] = mappedStandings;
+      if (!mappedAllTiers[targetTier] && mappedStandings.length > 0) {
+        mappedAllTiers[targetTier] = mappedStandings;
       }
 
       if (
@@ -524,9 +661,15 @@ export async function syncAndFetchRemoteLeague(
         Object.values(mappedAllTiers).some(list => Array.isArray(list) && list.length > 0)
       ) {
         saveCachedRemoteLeagueTables(mappedAllTiers, 'supabase');
+        if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function') {
+          window.dispatchEvent(new Event('sabi-league-updated'));
+        }
         return {
           standings: mappedStandings,
           allTiers: mappedAllTiers,
+          currentTier: normalizeClientLeagueTier(payload.currentUserTier),
+          currentScore:
+            typeof payload.currentUserScore === 'number' ? payload.currentUserScore : undefined,
           source: 'supabase',
         };
       }
@@ -537,6 +680,11 @@ export async function syncAndFetchRemoteLeague(
 
   return { standings: [], source: 'local' };
 }
+
+/**
+ * Alias kept for backwards compatibility with existing imports.
+ */
+export const syncAndFetchRemoteLeague = syncGamificationSnapshot;
 
 function classifyReadiness(
   percent: number,

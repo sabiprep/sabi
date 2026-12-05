@@ -29,6 +29,7 @@ import { getShortSubjectLabel } from '../data/curatedStarterQuestions';
 import type { PracticeFeedQuestion } from '../utils/smartPracticeSession';
 import { recordCustomPracticeSolutions } from '../utils/sessionSolutionsStore';
 import { flushOfflineActivityQueue } from '../utils/activitySyncEngine';
+import { syncGamificationSnapshot } from '../utils/progressInsightsEngine';
 import {
   hydrateSavedSnapshotsFromServer,
   loadSavedQuestionSnapshots,
@@ -260,6 +261,7 @@ export function Screen17CustomPracticeSessionWonderland() {
         skipStudySeconds: true,
       });
       void flushOfflineActivityQueue();
+      void syncGamificationSnapshot();
     }
 
     const accuracy = deck.length > 0 ? Math.round((correctCount / deck.length) * 100) : 0;

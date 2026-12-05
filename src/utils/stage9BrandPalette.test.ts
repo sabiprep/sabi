@@ -30,12 +30,12 @@ describe('Stage 9 — Unified SABI Brand Color System & Copy Cleanup', () => {
   });
 
   it('aligns LEAGUE_TIER_META surfaces to SABI brand purple/gold/orange washes', () => {
-    expect(LEAGUE_TIER_META.blue.bannerBg).toBe('#3B0D91');
-    expect(LEAGUE_TIER_META.blue.badgeBg).toBe('#EFE6FF');
-    expect(LEAGUE_TIER_META.blue.badgeText).toBe('#6C19E5');
-    expect(LEAGUE_TIER_META.silver.bannerBg).toBe('#260559');
-    expect(LEAGUE_TIER_META.silver.badgeBg).toBe('#F4EFFC');
-    expect(LEAGUE_TIER_META.silver.badgeText).toBe('#3B0D91');
+    expect(LEAGUE_TIER_META.novice.bannerBg).toBe('#3B0D91');
+    expect(LEAGUE_TIER_META.novice.badgeBg).toBe('#EFE6FF');
+    expect(LEAGUE_TIER_META.novice.badgeText).toBe('#6C19E5');
+    expect(LEAGUE_TIER_META.contender.bannerBg).toBe('#260559');
+    expect(LEAGUE_TIER_META.contender.badgeBg).toBe('#F4EFFC');
+    expect(LEAGUE_TIER_META.contender.badgeText).toBe('#3B0D91');
   });
 
   it('uses SABI Deep Purple & Gold in Assemble Splash and IronMan emblem without telemetry text', () => {

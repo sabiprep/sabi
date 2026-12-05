@@ -37,15 +37,24 @@ export interface SubjectMasteryItem {
   textColor: string;
 }
 
-export type LeagueTierId = 'unranked' | 'blue' | 'silver' | 'gold';
+export type LeagueTierId =
+  | 'unranked'
+  | 'novice'
+  | 'challenger'
+  | 'contender'
+  | 'master'
+  | 'legend';
 
 export interface LeagueRow {
   rank: number;
   name: string;
   initial: string;
   avatarBg: string;
+  leagueScore?: number;
   xp: number;
   questionsSolved?: number;
+  correctCount?: number;
+  sessionsCompleted?: number;
   accuracyPercent?: number;
   streakDays?: number;
   consistentWeeks?: number;
@@ -103,6 +112,9 @@ export interface WonderlandDashboardState {
   leagueTier: LeagueTierId;
   leagueName: string;
   leagueMeta: string;
+  leagueScore: number;
+  sessionsCompleted: number;
+  activeDaysCount: number;
   leagueRows: LeagueRow[];
   consistentWeeks: number;
   activeDaysThisWeek: number;
@@ -179,14 +191,60 @@ function computeDaysToNextJamb(): number {
   return Math.max(1, Math.ceil(diffMs / (1000 * 60 * 60 * 24)));
 }
 
+export function normalizeClientLeagueTier(raw?: string | null): LeagueTierId | undefined {
+  const val = String(raw || '').trim().toLowerCase();
+  if (
+    val === 'unranked' ||
+    val === 'novice' ||
+    val === 'challenger' ||
+    val === 'contender' ||
+    val === 'master' ||
+    val === 'legend'
+  ) {
+    return val;
+  }
+  if (val === 'blue') return 'novice';
+  if (val === 'silver') return 'contender';
+  if (val === 'gold') return 'legend';
+  return undefined;
+}
+
+export function computeClientPerformanceLeagueScore(params: {
+  correctCount: number;
+  questionsSolved: number;
+  accuracyPercent: number;
+  sessionsCompleted: number;
+  streakDays: number;
+  consistentWeeks: number;
+  activeDaysCount: number;
+  xpBalance: number;
+}): number {
+  const solved = Math.max(0, Math.round(params.questionsSolved || 0));
+  const sessions = Math.max(0, Math.round(params.sessionsCompleted || 0));
+  const xp = Math.max(0, Math.round(params.xpBalance || 0));
+  if (solved <= 0 && sessions <= 0 && xp <= 0) return 0;
+
+  const correct = solved > 0 ? Math.min(solved, Math.max(0, Math.round(params.correctCount || 0))) : Math.max(0, Math.round(params.correctCount || 0));
+  const accuracy = Math.max(0, Math.min(100, Math.round(params.accuracyPercent || 0)));
+  const streak = Math.max(0, Math.round(params.streakDays || 0));
+  const weeks = Math.max(0, Math.floor(params.consistentWeeks || 0));
+  const activeDays = Math.max(0, Math.min(30, Math.floor(params.activeDaysCount || 0)));
+
+  const correctPoints = correct * 10;
+  const accuracyQualityBonus =
+    solved >= 5
+      ? Math.round((Math.max(0, accuracy - 35) / 65) * 150 * Math.min(1, solved / 20))
+      : 0;
+  const examCompletionBonus = Math.min(400, sessions * 25);
+  const consistencyBonus = Math.min(500, streak * 20 + weeks * 80 + activeDays * 5);
+
+  return Math.max(1, correctPoints + accuracyQualityBonus + examCompletionBonus + consistencyBonus);
+}
+
 function readStoredPreviousLeagueTier(): LeagueTierId | undefined {
   if (typeof window === 'undefined') return undefined;
   try {
-    const raw = localStorage.getItem('sabi_league_last_tier_v1');
-    if (raw === 'unranked' || raw === 'blue' || raw === 'silver' || raw === 'gold') {
-      return raw;
-    }
-    return undefined;
+    return normalizeClientLeagueTier(localStorage.getItem('sabi_league_last_tier_v1'));
   } catch {
     return undefined;
   }
@@ -195,6 +253,8 @@ function readStoredPreviousLeagueTier(): LeagueTierId | undefined {
 function resolveLeagueTier(params: {
   xpBalance: number;
   totalQuestionsSolved: number;
+  sessionsCompleted: number;
+  leagueScore: number;
   accuracyPercent: number;
   consistentWeeks: number;
   daysSinceLastActive: number;
@@ -203,40 +263,68 @@ function resolveLeagueTier(params: {
   const {
     xpBalance,
     totalQuestionsSolved,
+    sessionsCompleted,
+    leagueScore,
     accuracyPercent,
     consistentWeeks,
     daysSinceLastActive,
     previousTier,
   } = params;
 
-  if (xpBalance <= 0 && totalQuestionsSolved <= 0) return 'unranked';
+  if (xpBalance <= 0 && totalQuestionsSolved <= 0 && sessionsCompleted <= 0) return 'unranked';
 
   const isInactive = daysSinceLastActive >= 14;
   const hasAccuracySample = totalQuestionsSolved >= 10;
-  const poorGoldAccuracy = hasAccuracySample && accuracyPercent < 55;
-  const poorSilverAccuracy = hasAccuracySample && accuracyPercent < 45;
+  const poorLegendAccuracy = hasAccuracySample && accuracyPercent < 65;
+  const poorMasterAccuracy = hasAccuracySample && accuracyPercent < 55;
+  const poorContenderAccuracy = hasAccuracySample && accuracyPercent < 45;
+  const poorChallengerAccuracy = hasAccuracySample && accuracyPercent < 40;
 
   if (isInactive) {
-    if (previousTier === 'gold') {
-      return xpBalance >= 380 && !poorSilverAccuracy ? 'silver' : 'blue';
+    if (previousTier === 'legend') {
+      return leagueScore >= 850 && !poorMasterAccuracy ? 'master' : 'contender';
     }
-    return 'blue';
+    if (previousTier === 'master') {
+      return leagueScore >= 460 && !poorContenderAccuracy ? 'contender' : 'challenger';
+    }
+    if (previousTier === 'contender') {
+      return leagueScore >= 170 && !poorChallengerAccuracy ? 'challenger' : 'novice';
+    }
+    return 'novice';
   }
 
-  const qualifiesGold = xpBalance >= 1200 && consistentWeeks >= 3 && accuracyPercent >= 70;
-  const holdsGold =
-    previousTier === 'gold' && xpBalance >= 1050 && consistentWeeks >= 2 && !poorGoldAccuracy;
+  const qualifiesLegend = leagueScore >= 1650 && consistentWeeks >= 3 && accuracyPercent >= 75;
+  const holdsLegend =
+    previousTier === 'legend' && leagueScore >= 1450 && consistentWeeks >= 2 && !poorLegendAccuracy;
+  if (qualifiesLegend || holdsLegend) return 'legend';
 
-  if (qualifiesGold || holdsGold) return 'gold';
+  const qualifiesMaster = leagueScore >= 1000 && consistentWeeks >= 2 && accuracyPercent >= 65;
+  const holdsMaster =
+    (previousTier === 'master' || previousTier === 'legend') &&
+    leagueScore >= 850 &&
+    consistentWeeks >= 1 &&
+    !poorMasterAccuracy;
+  if (qualifiesMaster || holdsMaster) return 'master';
 
-  const qualifiesSilver = xpBalance >= 450 && consistentWeeks >= 2 && accuracyPercent >= 55;
-  const holdsSilver =
-    (previousTier === 'silver' || previousTier === 'gold') &&
-    xpBalance >= 380 &&
-    !poorSilverAccuracy;
+  const qualifiesContender = leagueScore >= 550 && consistentWeeks >= 1 && accuracyPercent >= 55;
+  const holdsContender =
+    (previousTier === 'contender' || previousTier === 'master' || previousTier === 'legend') &&
+    leagueScore >= 460 &&
+    !poorContenderAccuracy;
+  if (qualifiesContender || holdsContender) return 'contender';
 
-  if (qualifiesSilver || holdsSilver) return 'silver';
-  return 'blue';
+  const qualifiesChallenger =
+    leagueScore >= 220 && (!hasAccuracySample || accuracyPercent >= 45);
+  const holdsChallenger =
+    (previousTier === 'challenger' ||
+      previousTier === 'contender' ||
+      previousTier === 'master' ||
+      previousTier === 'legend') &&
+    leagueScore >= 170 &&
+    !poorChallengerAccuracy;
+  if (qualifiesChallenger || holdsChallenger) return 'challenger';
+
+  return 'novice';
 }
 
 function readCachedRemoteLeagueRowsForTier(
@@ -488,10 +576,43 @@ export function getWonderlandDashboardState(): WonderlandDashboardState {
       : 0;
 
   const consistency = computeWeeklyConsistencyFromLog(realProgress.dailyActivityLog, todayIso);
+  const dailyEntries = Object.values(realProgress.dailyActivityLog);
+  const sessionsFromLog = dailyEntries.reduce(
+    (sum, entry) => sum + Math.max(0, entry?.levelsAttempted || 0),
+    0
+  );
+  let storedExamsCount = 0;
+  if (typeof window !== 'undefined') {
+    try {
+      const cbtHist = JSON.parse(localStorage.getItem('sabi_cbt_history_v1') || '[]');
+      const customHist = JSON.parse(localStorage.getItem('sabi_custom_run_history_v1') || '[]');
+      storedExamsCount =
+        (Array.isArray(cbtHist) ? cbtHist.length : 0) +
+        (Array.isArray(customHist) ? customHist.length : 0);
+    } catch {
+      storedExamsCount = 0;
+    }
+  }
+  const sessionsCompleted = Math.max(sessionsFromLog, storedExamsCount);
+  const activeDaysCount = dailyEntries.filter((entry) => isQualifyingStudyDayEntry(entry)).length;
+
+  const leagueScore = computeClientPerformanceLeagueScore({
+    correctCount: totalQuestionsCorrect,
+    questionsSolved: totalQuestionsSolved,
+    accuracyPercent: overallAccuracyPercent,
+    sessionsCompleted,
+    streakDays,
+    consistentWeeks: consistency.consistentWeeks,
+    activeDaysCount,
+    xpBalance,
+  });
+
   const previousStoredTier = readStoredPreviousLeagueTier();
   const leagueTier = resolveLeagueTier({
     xpBalance,
     totalQuestionsSolved,
+    sessionsCompleted,
+    leagueScore,
     accuracyPercent: overallAccuracyPercent,
     consistentWeeks: consistency.consistentWeeks,
     daysSinceLastActive: consistency.daysSinceLastActive,
@@ -500,18 +621,29 @@ export function getWonderlandDashboardState(): WonderlandDashboardState {
   const userInitial = firstName.charAt(0).toUpperCase() || 'S';
 
   const leagueTitles: Record<LeagueTierId, { name: string; meta: string }> = {
-    unranked: { name: 'No League Yet', meta: 'Complete 1 practice session to enter Blue League' },
-    blue: {
-      name: 'Blue League',
-      meta: '450+ XP · 2+ consistent weeks · >= 55% accuracy promotes to Silver',
+    unranked: {
+      name: 'No League Yet',
+      meta: 'Complete 1 practice session to enter Novice League',
     },
-    silver: {
-      name: 'Silver League',
-      meta: '1,200+ XP · 3+ consistent weeks · >= 70% accuracy promotes to Gold',
+    novice: {
+      name: 'Novice League',
+      meta: '220+ League Score & >= 45% accuracy promotes to Challenger',
     },
-    gold: {
-      name: 'Gold League',
-      meta: 'Elite tier — hold >= 55% accuracy & stay active (< 14d gap) to keep Gold',
+    challenger: {
+      name: 'Challenger League',
+      meta: '550+ Score · 1 consistent week · >= 55% accuracy promotes to Contender',
+    },
+    contender: {
+      name: 'Contender League',
+      meta: '1,000+ Score · 2 consistent weeks · >= 65% accuracy promotes to Master',
+    },
+    master: {
+      name: 'Master League',
+      meta: '1,650+ Score · 3 consistent weeks · >= 75% accuracy promotes to Legend',
+    },
+    legend: {
+      name: 'Legend League',
+      meta: 'Peak JAMB mastery tier — hold >= 65% accuracy & stay active (< 14d gap)',
     },
   };
 
@@ -526,8 +658,11 @@ export function getWonderlandDashboardState(): WonderlandDashboardState {
               name: `${firstName} (You)`,
               initial: userInitial,
               avatarBg: '#711AE3',
+              leagueScore,
               xp: xpBalance,
               questionsSolved: totalQuestionsSolved,
+              correctCount: totalQuestionsCorrect,
+              sessionsCompleted,
               accuracyPercent: overallAccuracyPercent,
               streakDays,
               consistentWeeks: consistency.consistentWeeks,
@@ -586,6 +721,9 @@ export function getWonderlandDashboardState(): WonderlandDashboardState {
     leagueTier,
     leagueName: leagueTitles[leagueTier].name,
     leagueMeta: leagueTitles[leagueTier].meta,
+    leagueScore,
+    sessionsCompleted,
+    activeDaysCount,
     leagueRows,
     consistentWeeks: consistency.consistentWeeks,
     activeDaysThisWeek: consistency.activeDaysThisWeek,

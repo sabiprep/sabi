@@ -1,5 +1,5 @@
 import { apiGetJson, apiPostJson, getAccessToken } from './apiClient';
-import { syncAndFetchRemoteLeague } from './progressInsightsEngine';
+import { syncGamificationSnapshot } from './progressInsightsEngine';
 import type { PracticeFeedQuestion } from './smartPracticeSession';
 import { topicsMatch } from './topicAliasMapper';
 import { reconcileServerProgressSummary } from './userProgressStore';
@@ -201,8 +201,8 @@ export async function flushOfflineActivityQueue(): Promise<{
 
     if (totalSynced > 0) {
       const dash = getWonderlandDashboardState();
-      const targetTier = dash.leagueTier === 'unranked' ? 'blue' : dash.leagueTier;
-      void syncAndFetchRemoteLeague(targetTier).catch(() => {});
+      const targetTier = dash.leagueTier === 'unranked' ? 'novice' : dash.leagueTier;
+      void syncGamificationSnapshot(targetTier).catch(() => {});
     }
 
     return { synced: totalSynced, remaining: remaining.length };
@@ -237,8 +237,8 @@ export async function hydrateProgressFromServer(): Promise<{
 
     reconcileServerProgressSummary(res.data);
     const dash = getWonderlandDashboardState();
-    const targetTier = dash.leagueTier === 'unranked' ? 'blue' : dash.leagueTier;
-    void syncAndFetchRemoteLeague(targetTier).catch(() => {});
+    const targetTier = dash.leagueTier === 'unranked' ? 'novice' : dash.leagueTier;
+    void syncGamificationSnapshot(targetTier).catch(() => {});
     return { source: 'supabase', summary: res.data };
   } catch {
     return { source: 'local', summary: null };

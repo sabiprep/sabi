@@ -57,86 +57,92 @@ import { registerStage3LearningRoutes } from '../../server/learning/activitySync
 import {
   getMultiTierLeagueSnapshot,
   saveCachedRemoteLeagueTables,
+  syncGamificationSnapshot,
 } from './progressInsightsEngine';
 import { getRealUserProgress, saveRealUserProgress } from './userProgressStore';
 import { getWonderlandDashboardState } from './wonderlandStudentState';
 
-describe('Stage 5 — Real Cross-User Performance League Sync', () => {
+describe('Stage 5 — Real Cross-User 5-Tier Performance League Sync', () => {
   beforeEach(() => {
     localStorage.clear();
     clearLiveLeagueRegistryForTests();
     mockGetUser.mockReset();
+    vi.restoreAllMocks();
   });
 
-  it('orders real users by performance (XP, then accuracy %, then questions solved, then streak) and moves promoted users cleanly across tiers', () => {
-    // 3 real users in Blue League with identical 320 XP but different accuracy % and questions solved
+  it('ranks users by Performance-Weighted League Score across Novice -> Challenger -> Contender -> Master -> Legend', () => {
+    // 3 real users in Novice League: Kemi clicks randomly with low accuracy; Seyi and Adaeze solve accurately
     upsertLiveUserLeaguePerformance({
       userId: 'user-ada',
       displayName: 'Adaeze',
-      totalXp: 320,
-      streakDays: 3,
-      questionsSolved: 30,
-      correctCount: 27, // 90% accuracy
+      totalXp: 120,
+      streakDays: 2,
+      questionsSolved: 15,
+      correctCount: 13, // 87% accuracy
+      sessionsCompleted: 2,
+      activeDaysCount: 2,
     });
     upsertLiveUserLeaguePerformance({
       userId: 'user-kemi',
       displayName: 'Kemi',
-      totalXp: 320,
-      streakDays: 4,
-      questionsSolved: 30,
-      correctCount: 21, // 70% accuracy
+      totalXp: 240, // higher raw XP, but low verified accuracy (click grinding)
+      streakDays: 2,
+      questionsSolved: 40,
+      correctCount: 6, // 15% accuracy
+      sessionsCompleted: 0,
+      activeDaysCount: 1,
     });
     upsertLiveUserLeaguePerformance({
       userId: 'user-seyi',
       displayName: 'Seyi',
-      totalXp: 320,
+      totalXp: 120,
       streakDays: 2,
-      questionsSolved: 40,
-      correctCount: 36, // 90% accuracy, 40 solved (> Adaeze's 30 solved)
+      questionsSolved: 18,
+      correctCount: 16, // 89% accuracy + 2 sessions -> higher performance score than Adaeze
+      sessionsCompleted: 2,
+      activeDaysCount: 2,
     });
 
-    const blueMerged = mergeCrossUserLeagueRowsForTier('blue', []);
-    const standings = annotateStandingsWithZones(blueMerged, 'blue', 'user-ada');
+    // Wait: both Seyi (160 + 112 + 50 + 50 = 372 -> Challenger!) and Adaeze (130 + 90 + 50 + 50 = 320 -> Challenger!) promote to Challenger, while Kemi stays in Novice!
+    const noviceRows = annotateStandingsWithZones(
+      mergeCrossUserLeagueRowsForTier('novice', []),
+      'novice',
+      'user-kemi'
+    );
+    expect(noviceRows).toHaveLength(1);
+    expect(noviceRows[0].displayName).toBe('Kemi (You)');
 
-    expect(standings).toHaveLength(3);
-    // Seyi: 320 XP, 90% accuracy, 40 solved -> Rank #1
-    expect(standings[0].displayName).toBe('Seyi');
-    expect(standings[0].rank).toBe(1);
-    expect(standings[0].accuracyPercent).toBe(90);
-    expect(standings[0].questionsSolved).toBe(40);
+    const challengerRows = annotateStandingsWithZones(
+      mergeCrossUserLeagueRowsForTier('challenger', []),
+      'challenger',
+      'user-ada'
+    );
+    expect(challengerRows).toHaveLength(2);
+    expect(challengerRows[0].displayName).toBe('Seyi');
+    expect(challengerRows[0].rank).toBe(1);
+    expect(challengerRows[0].leagueScore).toBeGreaterThan(challengerRows[1].leagueScore);
+    expect(challengerRows[1].displayName).toBe('Adaeze (You)');
+    expect(challengerRows[1].isCurrentUser).toBe(true);
 
-    // Adaeze (current user): 320 XP, 90% accuracy, 30 solved -> Rank #2
-    expect(standings[1].displayName).toBe('Adaeze (You)');
-    expect(standings[1].rank).toBe(2);
-    expect(standings[1].isCurrentUser).toBe(true);
-    expect(standings[1].accuracyPercent).toBe(90);
-    expect(standings[1].questionsSolved).toBe(30);
-
-    // Kemi: 320 XP, 70% accuracy, 30 solved -> Rank #3
-    expect(standings[2].displayName).toBe('Kemi');
-    expect(standings[2].rank).toBe(3);
-    expect(standings[2].accuracyPercent).toBe(70);
-
-    // When Seyi earns 520 XP across 2 consistent weeks at ~91% accuracy, Seyi promotes to Silver League and leaves Blue League
+    // Seyi sustains 3 consistent weeks with 120/140 correct + 10 sessions -> rises through Contender -> Master -> Legend
     const promoted = upsertLiveUserLeaguePerformance({
       userId: 'user-seyi',
       displayName: 'Seyi',
-      totalXp: 520,
-      streakDays: 3,
-      questionsSolved: 55,
-      correctCount: 50,
-      consistentWeeks: 2,
+      totalXp: 1400,
+      streakDays: 15,
+      questionsSolved: 140,
+      correctCount: 120,
+      sessionsCompleted: 10,
+      consistentWeeks: 3,
+      activeDaysCount: 15,
     });
-    expect(promoted?.leagueTier).toBe('silver');
+    expect(promoted?.leagueTier).toBe('legend');
     expect(promoted?.movement).toBe('promoted');
-
-    const blueAfter = mergeCrossUserLeagueRowsForTier('blue', []);
-    const silverAfter = mergeCrossUserLeagueRowsForTier('silver', []);
-    expect(blueAfter.map(r => r.userId)).not.toContain('user-seyi');
-    expect(silverAfter.map(r => r.userId)).toContain('user-seyi');
+    expect(mergeCrossUserLeagueRowsForTier('challenger', []).map(r => r.userId)).not.toContain('user-seyi');
+    expect(mergeCrossUserLeagueRowsForTier('legend', []).map(r => r.userId)).toContain('user-seyi');
   });
 
-  it('auto-syncs real users into the cross-user league when they sync study activity (/api/learning/activity/sync)', async () => {
+  it('auto-syncs real users via /api/learning/activity/sync and exposes all 5 tiers at /api/gamification/league', async () => {
     const app = express();
     app.use(express.json());
     const learningRouter = express.Router();
@@ -144,7 +150,7 @@ describe('Stage 5 — Real Cross-User Performance League Sync', () => {
     app.use('/api/learning', learningRouter);
     app.use('/api/gamification', gamificationRouter);
 
-    // User 1 (Zainab) syncs 2 correct question attempts via /api/learning/activity/sync
+    // User 1 (Zainab) syncs 2 correct question attempts
     mockGetUser.mockResolvedValueOnce({
       data: { user: { id: 'real-user-zainab', email: 'zainab@example.com' } },
       error: null,
@@ -182,7 +188,7 @@ describe('Stage 5 — Real Cross-User Performance League Sync', () => {
       });
     expect(syncRes1.status).toBe(200);
 
-    // User 2 (Emeka) syncs 1 question attempt via /api/learning/activity/sync
+    // User 2 (Emeka) syncs 1 missed question attempt
     mockGetUser.mockResolvedValueOnce({
       data: { user: { id: 'real-user-emeka', email: 'emeka@example.com' } },
       error: null,
@@ -208,13 +214,36 @@ describe('Stage 5 — Real Cross-User Performance League Sync', () => {
       });
     expect(syncRes2.status).toBe(200);
 
-    // Now Emeka fetches GET /api/gamification/leagues?tier=blue — both real users are synced & ranked by performance!
+    // User 3 (Chidi) posts directly via /api/gamification/league/sync with Challenger performance
+    mockGetUser.mockResolvedValueOnce({
+      data: { user: { id: 'real-user-chidi', email: 'chidi@example.com' } },
+      error: null,
+    });
+    const directSyncRes = await request(app)
+      .post('/api/gamification/league/sync')
+      .set('Authorization', 'Bearer token-chidi')
+      .send({
+        totalXp: 150,
+        streakDays: 3,
+        questionsSolved: 25,
+        correctCount: 22,
+        sessionsCompleted: 3,
+        accuracyPercent: 88,
+        consistentWeeks: 0,
+        activeDaysCount: 3,
+        displayName: 'Chidi',
+      });
+    expect(directSyncRes.status).toBe(200);
+    expect(directSyncRes.body.tier).toBe('challenger');
+    expect(directSyncRes.body.leagueScore).toBeGreaterThanOrEqual(220);
+
+    // Emeka fetches GET /api/gamification/league?tier=novice — sees Zainab #1, Emeka #2, and all 5 tiers returned!
     mockGetUser.mockResolvedValueOnce({
       data: { user: { id: 'real-user-emeka', email: 'emeka@example.com' } },
       error: null,
     });
     const leagueRes = await request(app)
-      .get('/api/gamification/leagues?tier=blue')
+      .get('/api/gamification/league?tier=novice')
       .set('Authorization', 'Bearer token-emeka');
 
     expect(leagueRes.status).toBe(200);
@@ -222,17 +251,26 @@ describe('Stage 5 — Real Cross-User Performance League Sync', () => {
     expect(leagueRes.body.standings).toHaveLength(2);
     expect(leagueRes.body.standings[0].displayName).toBe('zainab');
     expect(leagueRes.body.standings[0].rank).toBe(1);
-    expect(leagueRes.body.standings[0].accuracyPercent).toBe(100);
-    expect(leagueRes.body.standings[0].questionsSolved).toBe(2);
+    expect(leagueRes.body.standings[0].leagueScore).toBeGreaterThan(
+      leagueRes.body.standings[1].leagueScore
+    );
     expect(leagueRes.body.standings[0].userId).toBe('peer_1');
 
     expect(leagueRes.body.standings[1].displayName).toBe('emeka (You)');
     expect(leagueRes.body.standings[1].rank).toBe(2);
     expect(leagueRes.body.standings[1].isCurrentUser).toBe(true);
-    expect(leagueRes.body.allTiers.blue).toHaveLength(2);
+    expect(Object.keys(leagueRes.body.allTiers)).toEqual([
+      'novice',
+      'challenger',
+      'contender',
+      'master',
+      'legend',
+    ]);
+    expect(leagueRes.body.allTiers.challenger).toHaveLength(1);
+    expect(leagueRes.body.allTiers.challenger[0].displayName).toBe('Chidi');
   });
 
-  it('hydrates cached cross-user league standings across Home, Progress, and Multi-Tier League views', () => {
+  it('hydrates cached cross-user 5-tier standings across Home, Progress, and League views', () => {
     localStorage.setItem('sabi_user_name', 'Ngozi');
     const prog = getRealUserProgress();
     prog.totalXp = 60;
@@ -242,12 +280,13 @@ describe('Stage 5 — Real Cross-User Performance League Sync', () => {
 
     saveCachedRemoteLeagueTables(
       {
-        blue: [
+        novice: [
           {
             rank: 1,
             name: 'Tunde',
             initial: 'T',
             avatarBg: '#2563EB',
+            leagueScore: 210,
             xp: 180,
             questionsSolved: 18,
             accuracyPercent: 89,
@@ -260,6 +299,7 @@ describe('Stage 5 — Real Cross-User Performance League Sync', () => {
             name: 'Ngozi (You)',
             initial: 'N',
             avatarBg: '#711AE3',
+            leagueScore: 109,
             xp: 60,
             questionsSolved: 5,
             accuracyPercent: 80,
@@ -273,7 +313,7 @@ describe('Stage 5 — Real Cross-User Performance League Sync', () => {
     );
 
     const dashboard = getWonderlandDashboardState();
-    expect(dashboard.leagueTier).toBe('blue');
+    expect(dashboard.leagueTier).toBe('novice');
     expect(dashboard.leagueRows).toHaveLength(2);
     expect(dashboard.leagueRows[0].name).toBe('Tunde');
     expect(dashboard.leagueRows[1].name).toBe('Ngozi (You)');
@@ -281,7 +321,79 @@ describe('Stage 5 — Real Cross-User Performance League Sync', () => {
     const multiSnapshot = getMultiTierLeagueSnapshot();
     expect(multiSnapshot.syncSource).toBe('supabase');
     expect(multiSnapshot.currentRank).toBe(2);
-    expect(multiSnapshot.tables.blue).toHaveLength(2);
-    expect(multiSnapshot.tables.blue[0].accuracyPercent).toBe(89);
+    expect(multiSnapshot.tables.novice).toHaveLength(2);
+    expect(multiSnapshot.tables.novice[0].accuracyPercent).toBe(89);
+  });
+
+  it('syncGamificationSnapshot posts user snapshot and dispatches sabi-league-updated', async () => {
+    localStorage.setItem('sabi_user_name', 'Ifeoma');
+    const prog = getRealUserProgress();
+    prog.totalXp = 80;
+    prog.streakDays = 2;
+    prog.subjectStats['Chemistry'] = { solved: 10, correct: 9, rating: 90 };
+    saveRealUserProgress(prog);
+
+    const dispatchSpy = vi.spyOn(window, 'dispatchEvent');
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({ status: 'synced', tier: 'novice', leagueScore: 180 }),
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({
+          source: 'supabase',
+          currentUserTier: 'novice',
+          currentUserScore: 180,
+          standings: [
+            {
+              rank: 1,
+              displayName: 'Ifeoma (You)',
+              initial: 'I',
+              avatarColor: '#711AE3',
+              leagueScore: 180,
+              xp: 80,
+              questionsSolved: 10,
+              accuracyPercent: 90,
+              streakDays: 2,
+              isCurrentUser: true,
+              zone: 'promote',
+            },
+          ],
+          allTiers: {
+            novice: [
+              {
+                rank: 1,
+                displayName: 'Ifeoma (You)',
+                initial: 'I',
+                avatarColor: '#711AE3',
+                leagueScore: 180,
+                xp: 80,
+                questionsSolved: 10,
+                accuracyPercent: 90,
+                streakDays: 2,
+                isCurrentUser: true,
+                zone: 'promote',
+              },
+            ],
+            challenger: [],
+            contender: [],
+            master: [],
+            legend: [],
+          },
+        }),
+      });
+    vi.stubGlobal('fetch', fetchMock);
+
+    const synced = await syncGamificationSnapshot('novice');
+    expect(synced.source).toBe('supabase');
+    expect(synced.currentTier).toBe('novice');
+    expect(synced.currentScore).toBe(180);
+    expect(synced.standings).toHaveLength(1);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(String(fetchMock.mock.calls[0][0])).toContain('/api/gamification/league/sync');
+    expect(String(fetchMock.mock.calls[1][0])).toContain('/api/gamification/league?tier=novice');
+    expect(dispatchSpy.mock.calls.some(args => (args[0] as Event)?.type === 'sabi-league-updated')).toBe(true);
   });
 });

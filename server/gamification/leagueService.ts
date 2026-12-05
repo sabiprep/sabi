@@ -1,6 +1,20 @@
-export type ServerLeagueTier = 'unranked' | 'blue' | 'silver' | 'gold';
-export type PlacedLeagueTier = 'blue' | 'silver' | 'gold';
+export type ServerLeagueTier =
+  | 'unranked'
+  | 'novice'
+  | 'challenger'
+  | 'contender'
+  | 'master'
+  | 'legend';
+export type PlacedLeagueTier = 'novice' | 'challenger' | 'contender' | 'master' | 'legend';
 export type LeagueMovement = 'entered' | 'promoted' | 'demoted' | 'stayed';
+
+export const PLACED_LEAGUE_TIERS: readonly PlacedLeagueTier[] = [
+  'novice',
+  'challenger',
+  'contender',
+  'master',
+  'legend',
+] as const;
 
 export interface LeagueStandingEntry {
   userId: string;
@@ -8,11 +22,15 @@ export interface LeagueStandingEntry {
   initial: string;
   avatarColor: string;
   leagueTier: PlacedLeagueTier;
+  leagueScore: number;
   xp: number;
   streakDays: number;
   questionsSolved: number;
+  correctCount: number;
+  sessionsCompleted: number;
   accuracyPercent: number;
   consistentWeeks: number;
+  activeDaysCount: number;
   daysSinceLastActive: number;
   rank: number;
   zone: 'promote' | 'safe' | 'demote';
@@ -24,11 +42,15 @@ export interface RawLeagueStandingRow {
   displayName: string;
   avatarColor: string;
   leagueTier: PlacedLeagueTier;
+  leagueScore?: number;
   xp: number;
   streakDays: number;
   questionsSolved?: number;
+  correctCount?: number;
+  sessionsCompleted?: number;
   accuracyPercent?: number;
   consistentWeeks?: number;
+  activeDaysCount?: number;
   daysSinceLastActive?: number;
 }
 
@@ -39,39 +61,64 @@ export interface LiveUserLeagueRecord {
   leagueTier: PlacedLeagueTier;
   previousTier: ServerLeagueTier;
   movement: LeagueMovement;
+  leagueScore: number;
   xp: number;
   weeklyXp: number;
   streakDays: number;
   questionsSolved: number;
   correctCount: number;
+  sessionsCompleted: number;
   accuracyPercent: number;
   consistentWeeks: number;
+  activeDaysCount: number;
   daysSinceLastActive: number;
   weekKey: string;
   updatedAt: string;
 }
 
 export const LEAGUE_THRESHOLDS = {
-  silverMinXp: 450,
-  silverMinConsistentWeeks: 2,
-  silverMinAccuracy: 55,
-  goldMinXp: 1200,
-  goldMinConsistentWeeks: 3,
-  goldMinAccuracy: 70,
-  /** Hysteresis, accuracy, and inactivity demotion thresholds */
-  silverDemoteBelowXp: 380,
-  silverDemoteBelowAccuracy: 45,
-  goldDemoteBelowXp: 1050,
-  goldDemoteBelowAccuracy: 55,
+  challengerMinScore: 220,
+  challengerMinAccuracy: 45,
+  contenderMinScore: 550,
+  contenderMinConsistentWeeks: 1,
+  contenderMinAccuracy: 55,
+  masterMinScore: 1000,
+  masterMinConsistentWeeks: 2,
+  masterMinAccuracy: 65,
+  legendMinScore: 1650,
+  legendMinConsistentWeeks: 3,
+  legendMinAccuracy: 75,
+  /** Hysteresis floors & inactivity rules */
+  challengerDemoteBelowScore: 170,
+  challengerDemoteBelowAccuracy: 40,
+  contenderDemoteBelowScore: 460,
+  contenderDemoteBelowAccuracy: 45,
+  masterDemoteBelowScore: 850,
+  masterDemoteBelowAccuracy: 55,
+  legendDemoteBelowScore: 1450,
+  legendDemoteBelowAccuracy: 65,
   inactivityDemoteDays: 14,
   minSampleForAccuracyDemotion: 10,
 } as const;
 
+export const LEAGUE_SCORE_WEIGHTS = {
+  pointsPerCorrectAnswer: 10,
+  accuracyBonusMax: 150,
+  pointsPerSessionCompleted: 25,
+  sessionBonusCap: 400,
+  pointsPerStreakDay: 20,
+  pointsPerConsistentWeek: 80,
+  pointsPerActiveDay: 5,
+  consistencyBonusCap: 500,
+} as const;
+
 const TIER_RANK_ORDER: Record<ServerLeagueTier, number> = {
   unranked: 0,
-  blue: 1,
-  silver: 2,
-  gold: 3,
+  novice: 1,
+  challenger: 2,
+  contender: 3,
+  master: 4,
+  legend: 5,
 };
 
 const PEER_AVATAR_PALETTE = [
@@ -86,9 +133,100 @@ const PEER_AVATAR_PALETTE = [
 /**
  * In-memory authoritative cross-user performance registry so every real user who syncs
  * study activity or opens the league is immediately synchronized across all real users
- * even if the Supabase `student_league_standings` table is sparse or lacks optional columns.
+ * even if optional Supabase columns or migrations are still rolling out.
  */
 const liveCrossUserLeagueRegistry = new Map<string, LiveUserLeagueRecord>();
+
+export function normalizeLeagueTier(raw?: string | null): ServerLeagueTier {
+  const value = String(raw || '').trim().toLowerCase();
+  if (
+    value === 'novice' ||
+    value === 'challenger' ||
+    value === 'contender' ||
+    value === 'master' ||
+    value === 'legend' ||
+    value === 'unranked'
+  ) {
+    return value;
+  }
+  // Legacy Stage 3/4 compatibility mapping
+  if (value === 'blue') return 'novice';
+  if (value === 'silver') return 'contender';
+  if (value === 'gold') return 'legend';
+  return 'unranked';
+}
+
+export function normalizePlacedLeagueTier(raw?: string | null): PlacedLeagueTier | null {
+  const normalized = normalizeLeagueTier(raw);
+  return normalized === 'unranked' ? null : normalized;
+}
+
+/**
+ * Computes the Performance-Weighted League Score designed to reward verified understanding,
+ * session completion, and sustained multi-day study habits while preventing raw click grinding.
+ */
+export function computePerformanceWeightedLeagueScore(params: {
+  correctCount: number;
+  questionsSolved: number;
+  accuracyPercent?: number;
+  sessionsCompleted?: number;
+  streakDays?: number;
+  consistentWeeks?: number;
+  activeDaysCount?: number;
+  totalXp?: number;
+}): number {
+  const solved = Math.max(0, Math.round(params.questionsSolved || 0));
+  const sessions = Math.max(0, Math.round(params.sessionsCompleted || 0));
+  const xp = Math.max(0, Math.round(params.totalXp || 0));
+
+  if (solved <= 0 && sessions <= 0 && xp <= 0) {
+    return 0;
+  }
+
+  const rawCorrect = Math.max(0, Math.round(params.correctCount || 0));
+  const correct = solved > 0 ? Math.min(solved, rawCorrect) : rawCorrect;
+  const accuracy =
+    typeof params.accuracyPercent === 'number' && Number.isFinite(params.accuracyPercent)
+      ? Math.max(0, Math.min(100, Math.round(params.accuracyPercent)))
+      : solved > 0
+      ? Math.max(0, Math.min(100, Math.round((correct / solved) * 100)))
+      : 0;
+  const streak = Math.max(0, Math.round(params.streakDays || 0));
+  const weeks = Math.max(0, Math.floor(params.consistentWeeks || 0));
+  const activeDays = Math.max(0, Math.min(30, Math.floor(params.activeDaysCount || 0)));
+
+  // 1. Verified correct answers (wrong clicks earn 0 points)
+  const correctPoints = correct * LEAGUE_SCORE_WEIGHTS.pointsPerCorrectAnswer;
+
+  // 2. Confidence-scaled accuracy quality bonus (requires >= 5 questions solved)
+  const accuracyQualityBonus =
+    solved >= 5
+      ? Math.round(
+          (Math.max(0, accuracy - 35) / 65) *
+            LEAGUE_SCORE_WEIGHTS.accuracyBonusMax *
+            Math.min(1, solved / 20)
+        )
+      : 0;
+
+  // 3. Practice / CBT session completion bonus
+  const examCompletionBonus = Math.min(
+    LEAGUE_SCORE_WEIGHTS.sessionBonusCap,
+    sessions * LEAGUE_SCORE_WEIGHTS.pointsPerSessionCompleted
+  );
+
+  // 4. Multi-day consistency bonus
+  const consistencyBonus = Math.min(
+    LEAGUE_SCORE_WEIGHTS.consistencyBonusCap,
+    streak * LEAGUE_SCORE_WEIGHTS.pointsPerStreakDay +
+      weeks * LEAGUE_SCORE_WEIGHTS.pointsPerConsistentWeek +
+      activeDays * LEAGUE_SCORE_WEIGHTS.pointsPerActiveDay
+  );
+
+  return Math.max(
+    1,
+    correctPoints + accuracyQualityBonus + examCompletionBonus + consistencyBonus
+  );
+}
 
 export function pickAvatarColorForUser(userId: string): string {
   let hash = 0;
@@ -129,15 +267,19 @@ export function computeLeagueMetricsFromUsageRows(
 ): {
   consistentWeeks: number;
   activeDaysThisWeek: number;
+  activeDaysCount: number;
   daysSinceLastActive: number;
   totalSolved: number;
   totalCorrect: number;
+  totalSessionsCompleted: number;
   accuracyPercent: number;
 } {
   const weekDates = new Map<string, Set<string>>();
+  const activeDates = new Set<string>();
   let latestActiveDate: string | null = null;
   let totalSolved = 0;
   let totalCorrect = 0;
+  let totalSessionsCompleted = 0;
 
   for (const row of rows) {
     const dateKey = String(row.activityDate || '').slice(0, 10);
@@ -148,9 +290,11 @@ export function computeLeagueMetricsFromUsageRows(
     const sessions = Math.max(0, Number(row.sessionsCompleted || 0));
     totalSolved += solved;
     totalCorrect += correct;
+    totalSessionsCompleted += sessions;
 
     // Login-only days (0 questions, < 60s study, 0 sessions) never count toward consistency
     if (solved > 0 || studySecs >= 60 || sessions > 0) {
+      activeDates.add(dateKey);
       const wk = getIsoWeekKeyForIsoDate(dateKey);
       const set = weekDates.get(wk) || new Set<string>();
       set.add(dateKey);
@@ -184,96 +328,163 @@ export function computeLeagueMetricsFromUsageRows(
   return {
     consistentWeeks,
     activeDaysThisWeek,
+    activeDaysCount: activeDates.size,
     daysSinceLastActive,
     totalSolved,
     totalCorrect,
+    totalSessionsCompleted,
     accuracyPercent,
   };
 }
 
 /**
- * Derives a candidate's authoritative league tier strictly from verified activity, XP,
- * multi-week study consistency, accuracy %, and recency.
- * Supports Unranked -> Blue -> Silver -> Gold promotion AND Gold -> Silver -> Blue demotion
- * when a candidate becomes inactive (>= 14 days) or drops below accuracy/XP thresholds.
+ * Derives a candidate's authoritative 5-tier league placement strictly from verified
+ * performance-weighted score, consistency, accuracy %, and recency.
+ * Supports Unranked -> Novice -> Challenger -> Contender -> Master -> Legend AND real demotion
+ * for inactivity (>= 14 days) or falling below division floors.
  */
 export function resolveAuthoritativeLeagueTier(params: {
   totalXp: number;
   questionsSolved: number;
-  previousTier?: ServerLeagueTier | null;
+  correctCount?: number;
+  sessionsCompleted?: number;
+  streakDays?: number;
+  activeDaysCount?: number;
+  leagueScore?: number;
+  previousTier?: ServerLeagueTier | string | null;
   consistentWeeks?: number;
   accuracyPercent?: number;
   daysSinceLastActive?: number;
-}): { tier: ServerLeagueTier; movement: LeagueMovement } {
+}): { tier: ServerLeagueTier; movement: LeagueMovement; leagueScore: number } {
   const xp = Math.max(0, Math.round(params.totalXp || 0));
   const solved = Math.max(0, Math.round(params.questionsSolved || 0));
-  const prev: ServerLeagueTier = params.previousTier || 'unranked';
+  const sessions = Math.max(0, Math.round(params.sessionsCompleted || 0));
+  const prev: ServerLeagueTier = normalizeLeagueTier(params.previousTier);
   const consistentWeeks = Math.max(0, Math.floor(params.consistentWeeks ?? 0));
   const hasAccuracy =
     typeof params.accuracyPercent === 'number' && Number.isFinite(params.accuracyPercent);
   const accuracy = hasAccuracy
     ? Math.max(0, Math.min(100, Math.round(params.accuracyPercent!)))
+    : solved > 0 && typeof params.correctCount === 'number'
+    ? Math.max(0, Math.min(100, Math.round((params.correctCount / solved) * 100)))
     : 0;
+  const correctCount =
+    typeof params.correctCount === 'number'
+      ? Math.max(0, Math.min(solved || 100000, Math.round(params.correctCount)))
+      : Math.round((accuracy / 100) * solved);
   const daysSinceLastActive = Math.max(0, Math.floor(params.daysSinceLastActive ?? 0));
 
-  if (xp <= 0 && solved <= 0) {
-    return { tier: 'unranked', movement: 'stayed' };
+  if (xp <= 0 && solved <= 0 && sessions <= 0) {
+    return { tier: 'unranked', movement: 'stayed', leagueScore: 0 };
   }
+
+  const leagueScore =
+    typeof params.leagueScore === 'number' && Number.isFinite(params.leagueScore)
+      ? Math.max(1, Math.round(params.leagueScore))
+      : computePerformanceWeightedLeagueScore({
+          correctCount,
+          questionsSolved: solved,
+          accuracyPercent: accuracy,
+          sessionsCompleted: sessions,
+          streakDays: params.streakDays,
+          consistentWeeks,
+          activeDaysCount: params.activeDaysCount,
+          totalXp: xp,
+        });
 
   const isInactive = daysSinceLastActive >= LEAGUE_THRESHOLDS.inactivityDemoteDays;
   const hasAccuracySample = solved >= LEAGUE_THRESHOLDS.minSampleForAccuracyDemotion;
-  const poorGoldAccuracy =
-    hasAccuracy && hasAccuracySample && accuracy < LEAGUE_THRESHOLDS.goldDemoteBelowAccuracy;
-  const poorSilverAccuracy =
-    hasAccuracy && hasAccuracySample && accuracy < LEAGUE_THRESHOLDS.silverDemoteBelowAccuracy;
+  const poorLegendAccuracy =
+    hasAccuracy && hasAccuracySample && accuracy < LEAGUE_THRESHOLDS.legendDemoteBelowAccuracy;
+  const poorMasterAccuracy =
+    hasAccuracy && hasAccuracySample && accuracy < LEAGUE_THRESHOLDS.masterDemoteBelowAccuracy;
+  const poorContenderAccuracy =
+    hasAccuracy && hasAccuracySample && accuracy < LEAGUE_THRESHOLDS.contenderDemoteBelowAccuracy;
+  const poorChallengerAccuracy =
+    hasAccuracy && hasAccuracySample && accuracy < LEAGUE_THRESHOLDS.challengerDemoteBelowAccuracy;
 
-  let nextTier: PlacedLeagueTier = 'blue';
+  let nextTier: PlacedLeagueTier = 'novice';
 
   if (isInactive) {
-    if (prev === 'gold') {
-      nextTier = xp >= LEAGUE_THRESHOLDS.silverDemoteBelowXp && !poorSilverAccuracy ? 'silver' : 'blue';
+    if (prev === 'legend') {
+      nextTier =
+        leagueScore >= LEAGUE_THRESHOLDS.masterDemoteBelowScore && !poorMasterAccuracy
+          ? 'master'
+          : 'contender';
+    } else if (prev === 'master') {
+      nextTier =
+        leagueScore >= LEAGUE_THRESHOLDS.contenderDemoteBelowScore && !poorContenderAccuracy
+          ? 'contender'
+          : 'challenger';
+    } else if (prev === 'contender') {
+      nextTier =
+        leagueScore >= LEAGUE_THRESHOLDS.challengerDemoteBelowScore && !poorChallengerAccuracy
+          ? 'challenger'
+          : 'novice';
     } else {
-      nextTier = 'blue';
+      nextTier = 'novice';
     }
   } else {
-    const qualifiesGoldPromotion =
-      xp >= LEAGUE_THRESHOLDS.goldMinXp &&
-      consistentWeeks >= LEAGUE_THRESHOLDS.goldMinConsistentWeeks &&
-      accuracy >= LEAGUE_THRESHOLDS.goldMinAccuracy;
-    const keepsGold =
-      prev === 'gold' &&
-      xp >= LEAGUE_THRESHOLDS.goldDemoteBelowXp &&
-      !poorGoldAccuracy &&
+    const qualifiesLegend =
+      leagueScore >= LEAGUE_THRESHOLDS.legendMinScore &&
+      consistentWeeks >= LEAGUE_THRESHOLDS.legendMinConsistentWeeks &&
+      accuracy >= LEAGUE_THRESHOLDS.legendMinAccuracy;
+    const keepsLegend =
+      prev === 'legend' &&
+      leagueScore >= LEAGUE_THRESHOLDS.legendDemoteBelowScore &&
+      !poorLegendAccuracy &&
       consistentWeeks >= 2;
 
-    const qualifiesSilverPromotion =
-      xp >= LEAGUE_THRESHOLDS.silverMinXp &&
-      consistentWeeks >= LEAGUE_THRESHOLDS.silverMinConsistentWeeks &&
-      accuracy >= LEAGUE_THRESHOLDS.silverMinAccuracy;
-    const keepsSilver =
-      (prev === 'silver' || prev === 'gold') &&
-      xp >= LEAGUE_THRESHOLDS.silverDemoteBelowXp &&
-      !poorSilverAccuracy;
+    const qualifiesMaster =
+      leagueScore >= LEAGUE_THRESHOLDS.masterMinScore &&
+      consistentWeeks >= LEAGUE_THRESHOLDS.masterMinConsistentWeeks &&
+      accuracy >= LEAGUE_THRESHOLDS.masterMinAccuracy;
+    const keepsMaster =
+      (prev === 'master' || prev === 'legend') &&
+      leagueScore >= LEAGUE_THRESHOLDS.masterDemoteBelowScore &&
+      !poorMasterAccuracy &&
+      consistentWeeks >= 1;
 
-    if (qualifiesGoldPromotion || keepsGold) {
-      nextTier = 'gold';
-    } else if (qualifiesSilverPromotion || keepsSilver) {
-      nextTier = 'silver';
+    const qualifiesContender =
+      leagueScore >= LEAGUE_THRESHOLDS.contenderMinScore &&
+      consistentWeeks >= LEAGUE_THRESHOLDS.contenderMinConsistentWeeks &&
+      accuracy >= LEAGUE_THRESHOLDS.contenderMinAccuracy;
+    const keepsContender =
+      (prev === 'contender' || prev === 'master' || prev === 'legend') &&
+      leagueScore >= LEAGUE_THRESHOLDS.contenderDemoteBelowScore &&
+      !poorContenderAccuracy;
+
+    const qualifiesChallenger =
+      leagueScore >= LEAGUE_THRESHOLDS.challengerMinScore &&
+      (!hasAccuracySample || accuracy >= LEAGUE_THRESHOLDS.challengerMinAccuracy);
+    const keepsChallenger =
+      TIER_RANK_ORDER[prev] >= TIER_RANK_ORDER.challenger &&
+      leagueScore >= LEAGUE_THRESHOLDS.challengerDemoteBelowScore &&
+      !poorChallengerAccuracy;
+
+    if (qualifiesLegend || keepsLegend) {
+      nextTier = 'legend';
+    } else if (qualifiesMaster || keepsMaster) {
+      nextTier = 'master';
+    } else if (qualifiesContender || keepsContender) {
+      nextTier = 'contender';
+    } else if (qualifiesChallenger || keepsChallenger) {
+      nextTier = 'challenger';
     } else {
-      nextTier = 'blue';
+      nextTier = 'novice';
     }
   }
 
   if (prev === 'unranked') {
-    return { tier: nextTier, movement: 'entered' };
+    return { tier: nextTier, movement: 'entered', leagueScore };
   }
   if (TIER_RANK_ORDER[nextTier] > TIER_RANK_ORDER[prev]) {
-    return { tier: nextTier, movement: 'promoted' };
+    return { tier: nextTier, movement: 'promoted', leagueScore };
   }
   if (TIER_RANK_ORDER[nextTier] < TIER_RANK_ORDER[prev]) {
-    return { tier: nextTier, movement: 'demoted' };
+    return { tier: nextTier, movement: 'demoted', leagueScore };
   }
-  return { tier: nextTier, movement: 'stayed' };
+  return { tier: nextTier, movement: 'stayed', leagueScore };
 }
 
 export function sanitizeDisplayFirstName(raw?: string | null): string {
@@ -288,7 +499,7 @@ export function sanitizeDisplayFirstName(raw?: string | null): string {
 
 /**
  * Registers or updates a real user's performance in the live cross-user league registry.
- * Returns null if the user has zero XP and zero solved questions (unranked).
+ * Returns null if the user has zero XP, zero solved questions, and zero completed sessions.
  */
 export function upsertLiveUserLeaguePerformance(params: {
   userId: string;
@@ -298,20 +509,27 @@ export function upsertLiveUserLeaguePerformance(params: {
   streakDays: number;
   questionsSolved: number;
   correctCount?: number;
+  sessionsCompleted?: number;
   accuracyPercent?: number;
   consistentWeeks?: number;
+  activeDaysCount?: number;
   daysSinceLastActive?: number;
-  previousTierOverride?: ServerLeagueTier | null;
+  previousTierOverride?: ServerLeagueTier | string | null;
 }): LiveUserLeagueRecord | null {
   const existing = liveCrossUserLeagueRegistry.get(params.userId);
-  const previousTier: ServerLeagueTier =
-    params.previousTierOverride || existing?.leagueTier || 'unranked';
+  const previousTier: ServerLeagueTier = normalizeLeagueTier(
+    params.previousTierOverride || existing?.leagueTier || 'unranked'
+  );
   const totalXp = Math.max(0, Math.round(params.totalXp || 0));
   const questionsSolved = Math.max(0, Math.round(params.questionsSolved || 0));
+  const sessionsCompleted =
+    typeof params.sessionsCompleted === 'number' && Number.isFinite(params.sessionsCompleted)
+      ? Math.max(0, Math.round(params.sessionsCompleted))
+      : existing?.sessionsCompleted || 0;
 
   const correctCount =
     typeof params.correctCount === 'number'
-      ? Math.max(0, Math.min(questionsSolved, Math.round(params.correctCount)))
+      ? Math.max(0, Math.min(questionsSolved || 100000, Math.round(params.correctCount)))
       : existing?.correctCount || 0;
 
   const accuracyPercent =
@@ -326,6 +544,11 @@ export function upsertLiveUserLeaguePerformance(params: {
       ? Math.max(0, Math.floor(params.consistentWeeks))
       : existing?.consistentWeeks || 0;
 
+  const activeDaysCount =
+    typeof params.activeDaysCount === 'number' && Number.isFinite(params.activeDaysCount)
+      ? Math.max(0, Math.floor(params.activeDaysCount))
+      : existing?.activeDaysCount || (questionsSolved > 0 ? 1 : 0);
+
   const daysSinceLastActive =
     typeof params.daysSinceLastActive === 'number' && Number.isFinite(params.daysSinceLastActive)
       ? Math.max(0, Math.floor(params.daysSinceLastActive))
@@ -334,6 +557,10 @@ export function upsertLiveUserLeaguePerformance(params: {
   const derived = resolveAuthoritativeLeagueTier({
     totalXp,
     questionsSolved,
+    correctCount,
+    sessionsCompleted,
+    streakDays: Math.max(0, Math.round(params.streakDays || 0)),
+    activeDaysCount,
     previousTier,
     consistentWeeks,
     accuracyPercent,
@@ -356,13 +583,16 @@ export function upsertLiveUserLeaguePerformance(params: {
     leagueTier: derived.tier,
     previousTier,
     movement: derived.movement,
+    leagueScore: derived.leagueScore,
     xp: totalXp,
     weeklyXp: Math.max(0, Math.round(params.weeklyXp ?? totalXp)),
     streakDays: Math.max(0, Math.round(params.streakDays || 0)),
     questionsSolved,
     correctCount,
+    sessionsCompleted,
     accuracyPercent,
     consistentWeeks,
+    activeDaysCount,
     daysSinceLastActive,
     weekKey: getCurrentIsoWeekKey(),
     updatedAt: new Date().toISOString(),
@@ -380,8 +610,31 @@ export function clearLiveLeagueRegistryForTests(): void {
   liveCrossUserLeagueRegistry.clear();
 }
 
+function normalizeStandingRowScore(row: RawLeagueStandingRow): number {
+  if (typeof row.leagueScore === 'number' && Number.isFinite(row.leagueScore) && row.leagueScore > 0) {
+    return Math.round(row.leagueScore);
+  }
+  const solved = Math.max(0, Math.round(row.questionsSolved || 0));
+  const accuracy = Math.max(0, Math.min(100, Math.round(row.accuracyPercent || 0)));
+  const correct =
+    typeof row.correctCount === 'number'
+      ? Math.max(0, Math.min(solved || 100000, Math.round(row.correctCount)))
+      : Math.round((accuracy / 100) * solved);
+
+  return computePerformanceWeightedLeagueScore({
+    correctCount: correct,
+    questionsSolved: solved,
+    accuracyPercent: accuracy,
+    sessionsCompleted: row.sessionsCompleted || 0,
+    streakDays: row.streakDays || 0,
+    consistentWeeks: row.consistentWeeks || 0,
+    activeDaysCount: row.activeDaysCount || (solved > 0 ? 1 : 0),
+    totalXp: row.xp || 0,
+  });
+}
+
 /**
- * Merges database rows from `student_league_standings` (and any aggregated `student_daily_usage` rows)
+ * Merges database rows from `student_league_standings` and `student_daily_usage`
  * with the live cross-user performance registry for a given tier, deduplicating by `userId`
  * and taking the freshest/highest performance metrics for each real user.
  */
@@ -393,10 +646,13 @@ export function mergeCrossUserLeagueRowsForTier(
 
   for (const row of dbRows) {
     if (!row.userId) continue;
-    if (row.leagueTier !== tier) continue;
-    if ((row.xp || 0) <= 0 && (row.questionsSolved || 0) <= 0) continue;
+    const rowTier = normalizePlacedLeagueTier(row.leagueTier);
+    if (rowTier !== tier) continue;
+    if ((row.xp || 0) <= 0 && (row.questionsSolved || 0) <= 0 && (row.sessionsCompleted || 0) <= 0) {
+      continue;
+    }
 
-    byUser.set(row.userId, {
+    const normalizedRow: RawLeagueStandingRow = {
       userId: row.userId,
       displayName: sanitizeDisplayFirstName(row.displayName),
       avatarColor: row.avatarColor || pickAvatarColorForUser(row.userId),
@@ -404,10 +660,16 @@ export function mergeCrossUserLeagueRowsForTier(
       xp: Math.max(0, Math.round(row.xp || 0)),
       streakDays: Math.max(0, Math.round(row.streakDays || 0)),
       questionsSolved: Math.max(0, Math.round(row.questionsSolved || 0)),
+      correctCount: Math.max(0, Math.round(row.correctCount || 0)),
+      sessionsCompleted: Math.max(0, Math.round(row.sessionsCompleted || 0)),
       accuracyPercent: Math.max(0, Math.min(100, Math.round(row.accuracyPercent || 0))),
       consistentWeeks: Math.max(0, Math.floor(row.consistentWeeks || 0)),
+      activeDaysCount: Math.max(0, Math.floor(row.activeDaysCount || 0)),
       daysSinceLastActive: Math.max(0, Math.floor(row.daysSinceLastActive || 0)),
-    });
+      leagueScore: row.leagueScore,
+    };
+    normalizedRow.leagueScore = normalizeStandingRowScore(normalizedRow);
+    byUser.set(row.userId, normalizedRow);
   }
 
   for (const live of liveCrossUserLeagueRegistry.values()) {
@@ -419,24 +681,30 @@ export function mergeCrossUserLeagueRowsForTier(
     }
 
     const prev = byUser.get(live.userId);
-    byUser.set(live.userId, {
+    const merged: RawLeagueStandingRow = {
       userId: live.userId,
       displayName: sanitizeDisplayFirstName(
         live.displayName !== 'Scholar' ? live.displayName : prev?.displayName || live.displayName
       ),
       avatarColor: prev?.avatarColor || live.avatarColor,
       leagueTier: tier,
+      leagueScore: Math.max(prev?.leagueScore || 0, live.leagueScore),
       xp: Math.max(prev?.xp || 0, live.xp),
       streakDays: Math.max(prev?.streakDays || 0, live.streakDays),
       questionsSolved: Math.max(prev?.questionsSolved || 0, live.questionsSolved),
+      correctCount: Math.max(prev?.correctCount || 0, live.correctCount),
+      sessionsCompleted: Math.max(prev?.sessionsCompleted || 0, live.sessionsCompleted),
       accuracyPercent:
         live.accuracyPercent > 0 ? live.accuracyPercent : prev?.accuracyPercent || 0,
       consistentWeeks: Math.max(prev?.consistentWeeks || 0, live.consistentWeeks),
+      activeDaysCount: Math.max(prev?.activeDaysCount || 0, live.activeDaysCount),
       daysSinceLastActive: Math.min(
         prev?.daysSinceLastActive ?? live.daysSinceLastActive,
         live.daysSinceLastActive
       ),
-    });
+    };
+    merged.leagueScore = normalizeStandingRowScore(merged);
+    byUser.set(live.userId, merged);
   }
 
   return Array.from(byUser.values());
@@ -447,18 +715,25 @@ export function annotateStandingsWithZones(
   tier: PlacedLeagueTier,
   currentUserId: string
 ): LeagueStandingEntry[] {
-  const sorted = [...rows].sort(
-    (a, b) =>
-      b.xp - a.xp ||
-      (b.accuracyPercent || 0) - (a.accuracyPercent || 0) ||
-      (b.questionsSolved || 0) - (a.questionsSolved || 0) ||
-      b.streakDays - a.streakDays
-  );
-  const total = sorted.length;
-  const promoteSlots = tier === 'gold' ? 0 : Math.min(5, Math.max(1, Math.ceil(total * 0.35)));
-  const demoteSlots = tier === 'blue' || total < 4 ? 0 : Math.min(3, Math.floor(total * 0.25));
+  const withScores = rows.map(row => ({
+    row,
+    leagueScore: normalizeStandingRowScore(row),
+  }));
 
-  return sorted.map((row, idx) => {
+  const sorted = withScores.sort(
+    (a, b) =>
+      b.leagueScore - a.leagueScore ||
+      (b.row.accuracyPercent || 0) - (a.row.accuracyPercent || 0) ||
+      (b.row.correctCount || 0) - (a.row.correctCount || 0) ||
+      b.row.xp - a.row.xp ||
+      b.row.streakDays - a.row.streakDays
+  );
+
+  const total = sorted.length;
+  const promoteSlots = tier === 'legend' ? 0 : Math.min(5, Math.max(1, Math.ceil(total * 0.35)));
+  const demoteSlots = tier === 'novice' || total < 4 ? 0 : Math.min(3, Math.floor(total * 0.25));
+
+  return sorted.map(({ row, leagueScore }, idx) => {
     const rank = idx + 1;
     let zone: 'promote' | 'safe' | 'demote' = 'safe';
     if (promoteSlots > 0 && rank <= promoteSlots) {
@@ -469,18 +744,30 @@ export function annotateStandingsWithZones(
 
     const safeName = sanitizeDisplayFirstName(row.displayName);
     const isCurrentUser = row.userId === currentUserId;
+    const solved = Math.max(0, Math.round(row.questionsSolved || 0));
+    const accuracy = Math.max(0, Math.min(100, Math.round(row.accuracyPercent || 0)));
+    const correctCount =
+      typeof row.correctCount === 'number'
+        ? Math.max(0, Math.min(solved || 100000, Math.round(row.correctCount)))
+        : Math.round((accuracy / 100) * solved);
 
     return {
       userId: isCurrentUser ? row.userId : `peer_${idx + 1}`,
       displayName: isCurrentUser ? `${safeName} (You)` : safeName,
       initial: safeName.charAt(0).toUpperCase() || 'S',
-      avatarColor: isCurrentUser ? '#711AE3' : row.avatarColor || pickAvatarColorForUser(row.userId),
+      avatarColor: isCurrentUser
+        ? '#711AE3'
+        : row.avatarColor || pickAvatarColorForUser(row.userId),
       leagueTier: tier,
+      leagueScore,
       xp: Math.max(0, Math.round(row.xp || 0)),
       streakDays: Math.max(0, Math.round(row.streakDays || 0)),
-      questionsSolved: Math.max(0, Math.round(row.questionsSolved || 0)),
-      accuracyPercent: Math.max(0, Math.min(100, Math.round(row.accuracyPercent || 0))),
+      questionsSolved: solved,
+      correctCount,
+      sessionsCompleted: Math.max(0, Math.round(row.sessionsCompleted || 0)),
+      accuracyPercent: accuracy,
       consistentWeeks: Math.max(0, Math.floor(row.consistentWeeks || 0)),
+      activeDaysCount: Math.max(0, Math.floor(row.activeDaysCount || 0)),
       daysSinceLastActive: Math.max(0, Math.floor(row.daysSinceLastActive || 0)),
       rank,
       zone,

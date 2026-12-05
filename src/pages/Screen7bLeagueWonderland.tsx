@@ -3,10 +3,12 @@ import {
   ArrowDownRight,
   ArrowRight,
   ArrowUpRight,
+  Award,
   BookOpen,
   CheckCircle2,
   ChevronLeft,
   Crown,
+  Flame,
   Medal,
   Shield,
   TrendingDown,
@@ -23,43 +25,71 @@ import {
 } from '../utils/wonderlandStudentState';
 import {
   LEAGUE_TIER_META,
+  PLACED_LEAGUE_TIERS,
   getMultiTierLeagueSnapshot,
-  syncAndFetchRemoteLeague,
+  loadCachedRemoteLeagueTables,
+  syncGamificationSnapshot,
   type PlacedLeagueTier,
 } from '../utils/progressInsightsEngine';
 import { sound } from '../utils/soundEffects';
 
-const TIER_LIST: PlacedLeagueTier[] = ['blue', 'silver', 'gold'];
+const TIER_LIST: readonly PlacedLeagueTier[] = PLACED_LEAGUE_TIERS;
+
+const TIER_SHORT_REQUIREMENTS: Record<PlacedLeagueTier, string> = {
+  novice: 'Starter',
+  challenger: '220+ pts · 45%',
+  contender: '550+ pts · 1w',
+  master: '1,000+ pts · 2w',
+  legend: '1,650+ pts · 3w',
+};
 
 /**
- * SCREEN 7B (`/progress/league`): MY LEAGUE AWARDS & MULTI-TIER STANDINGS
+ * SCREEN 7B (`/progress/league`): MY LEAGUE AWARDS & 5-TIER PERFORMANCE STANDINGS
  * Features:
  *  - Starts Unranked until the student logs real practice activity
- *  - Separate standings tables for Blue League, Silver League, and Gold League (Rank #1 to lowest)
- *  - Explicit Promotion Zone (Blue -> Silver -> Gold) and Demotion Zone (Gold -> Silver -> Blue)
- *  - Live cross-device sync via `/api/gamification/leagues` when signed in
+ *  - 5 progressive divisions: Novice -> Challenger -> Contender -> Master -> Legend
+ *  - Ranked strictly by Performance-Weighted League Score (verified correct answers, accuracy quality, session completions, consistency)
+ *  - Automatic background sync via `/api/gamification/league` when signed in
  */
 export function Screen7bLeagueWonderland() {
   const navigate = useNavigate();
   const [progressRev, setProgressRev] = useState(0);
+  const [leagueRev, setLeagueRev] = useState(0);
+
   useEffect(() => {
-    const onUpdated = () => setProgressRev((r) => r + 1);
-    window.addEventListener('sabi-progress-updated', onUpdated);
-    return () => window.removeEventListener('sabi-progress-updated', onUpdated);
+    const onProgress = () => setProgressRev((r) => r + 1);
+    const onLeague = () => setLeagueRev((r) => r + 1);
+    window.addEventListener('sabi-progress-updated', onProgress);
+    window.addEventListener('sabi-league-updated', onLeague);
+    return () => {
+      window.removeEventListener('sabi-progress-updated', onProgress);
+      window.removeEventListener('sabi-league-updated', onLeague);
+    };
   }, []);
-  const dashboard = useMemo(() => getWonderlandDashboardState(), [progressRev]);
+
+  const dashboard = useMemo(() => getWonderlandDashboardState(), [progressRev, leagueRev]);
   const [remoteTables, setRemoteTables] = useState<Partial<Record<PlacedLeagueTier, LeagueRow[]>>>(
-    {}
+    () => loadCachedRemoteLeagueTables().tables
   );
-  const [syncSource, setSyncSource] = useState<'local' | 'supabase'>('local');
+  const [syncSource, setSyncSource] = useState<'local' | 'supabase'>(
+    () => loadCachedRemoteLeagueTables().source
+  );
+
+  useEffect(() => {
+    const cached = loadCachedRemoteLeagueTables();
+    if (cached.source === 'supabase') {
+      setRemoteTables((prev) => ({ ...prev, ...cached.tables }));
+      setSyncSource('supabase');
+    }
+  }, [leagueRev]);
 
   const snapshot = useMemo(
     () => getMultiTierLeagueSnapshot({ remoteTables, syncSource }),
-    [remoteTables, syncSource, progressRev]
+    [remoteTables, syncSource, progressRev, leagueRev]
   );
 
   const [selectedTier, setSelectedTier] = useState<PlacedLeagueTier>(() =>
-    snapshot.currentTier === 'unranked' ? 'blue' : snapshot.currentTier
+    snapshot.currentTier === 'unranked' ? 'novice' : snapshot.currentTier
   );
   const [showGuideDrawer, setShowGuideDrawer] = useState(false);
 
@@ -74,17 +104,17 @@ export function Screen7bLeagueWonderland() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [showGuideDrawer]);
 
-  // Sync authenticated student's performance & pull live standings across all divisions
+  // Sync authenticated student's performance & pull live standings across all 5 divisions
   useEffect(() => {
     let active = true;
-    syncAndFetchRemoteLeague(selectedTier).then(res => {
+    syncGamificationSnapshot(selectedTier).then((res) => {
       if (!active) return;
       if (res.source === 'supabase') {
         if (res.allTiers && Object.keys(res.allTiers).length > 0) {
-          setRemoteTables(prev => ({ ...prev, ...res.allTiers }));
+          setRemoteTables((prev) => ({ ...prev, ...res.allTiers }));
           setSyncSource('supabase');
         } else if (res.standings.length > 0) {
-          setRemoteTables(prev => ({ ...prev, [selectedTier]: res.standings }));
+          setRemoteTables((prev) => ({ ...prev, [selectedTier]: res.standings }));
           setSyncSource('supabase');
         }
       }
@@ -97,8 +127,16 @@ export function Screen7bLeagueWonderland() {
   const tierMeta = LEAGUE_TIER_META[selectedTier];
   const rows = snapshot.tables[selectedTier];
   const isViewingOwnTier = snapshot.currentTier === selectedTier;
-  const promoteCutoffIndex = rows.findIndex(r => r.zone !== 'promote');
-  const firstDemoteIndex = rows.findIndex(r => r.zone === 'demote');
+  const promoteCutoffIndex = rows.findIndex((r) => r.zone !== 'promote');
+  const firstDemoteIndex = rows.findIndex((r) => r.zone === 'demote');
+
+  const renderTierIcon = (tierId: PlacedLeagueTier) => {
+    if (tierId === 'legend') return <Crown size={18} strokeWidth={2.4} />;
+    if (tierId === 'master') return <Award size={18} strokeWidth={2.4} />;
+    if (tierId === 'contender') return <Medal size={18} strokeWidth={2.4} />;
+    if (tierId === 'challenger') return <Flame size={18} strokeWidth={2.4} />;
+    return <Trophy size={18} strokeWidth={2.4} />;
+  };
 
   return (
     <SabiAppChrome
@@ -163,7 +201,7 @@ export function Screen7bLeagueWonderland() {
                   Promoted to {LEAGUE_TIER_META[snapshot.currentTier].name}!
                 </div>
                 <p className="text-[12.5px] font-semibold text-[#D1FAE5]">
-                  Your recent XP moved you up a division. Keep pushing to climb higher.
+                  Your verified accuracy, completed sessions, and consistency moved you up a division.
                 </p>
               </div>
             </div>
@@ -182,7 +220,7 @@ export function Screen7bLeagueWonderland() {
                   Dropped to {LEAGUE_TIER_META[snapshot.currentTier].name}
                 </div>
                 <p className="text-[12.5px] font-semibold text-[#FEE2E2]">
-                  Your performance dipped below the division floor. Practise today to earn promotion back!
+                  Your performance score dipped below the division floor. Practise accurately today to earn promotion back!
                 </p>
               </div>
             </div>
@@ -207,8 +245,8 @@ export function Screen7bLeagueWonderland() {
                   You’re not placed in a league yet
                 </h2>
                 <p className="mt-0.5 text-[13px] font-semibold text-[#D9C7FA]">
-                  Complete any Smart Practice, Custom, or CBT session to enter Blue League and start
-                  competing for Silver and Gold awards.
+                  Complete any Smart Practice, Custom, or CBT session to enter Novice League and climb
+                  through Challenger, Contender, Master, and Legend.
                 </p>
               </div>
             </div>
@@ -223,14 +261,14 @@ export function Screen7bLeagueWonderland() {
               }}
             >
               <Zap size={16} className="fill-[#6C19E5] text-[#6C19E5]" />
-              <span>Enter Blue League</span>
+              <span>Enter Novice League</span>
             </button>
           </section>
         )}
 
-        {/* 3-TIER SWITCHER CARDS (BLUE -> SILVER -> GOLD) */}
-        <section className="grid grid-cols-3 gap-2.5 sm:gap-3.5 mb-5">
-          {TIER_LIST.map(tierId => {
+        {/* 5-TIER SWITCHER CARDS (NOVICE -> CHALLENGER -> CONTENDER -> MASTER -> LEGEND) */}
+        <section className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 sm:gap-3 mb-5">
+          {TIER_LIST.map((tierId) => {
             const meta = LEAGUE_TIER_META[tierId];
             const isActive = selectedTier === tierId;
             const isUserHere = snapshot.currentTier === tierId;
@@ -247,7 +285,7 @@ export function Screen7bLeagueWonderland() {
                   setSelectedTier(tierId);
                 }}
                 aria-pressed={isActive}
-                className={`relative rounded-[20px] p-3 sm:p-4 text-left transition-all cursor-pointer ${
+                className={`relative rounded-[20px] p-3 sm:p-3.5 text-left transition-all cursor-pointer ${
                   isActive
                     ? 'bg-[#2A085E] text-white ring-2 ring-[#6C19E5]'
                     : 'bg-white text-[#260559] hover:bg-[#FAF7FF]'
@@ -263,31 +301,21 @@ export function Screen7bLeagueWonderland() {
                 )}
                 <div className="flex items-center gap-2">
                   <div
-                    className="w-8 h-8 sm:w-9 sm:h-9 rounded-[11px] flex items-center justify-center shrink-0"
+                    className="w-8 h-8 rounded-[11px] flex items-center justify-center shrink-0"
                     style={{ backgroundColor: meta.badgeBg, color: meta.badgeText }}
                   >
-                    {tierId === 'gold' ? (
-                      <Crown size={18} strokeWidth={2.4} />
-                    ) : tierId === 'silver' ? (
-                      <Medal size={18} strokeWidth={2.4} />
-                    ) : (
-                      <Trophy size={18} strokeWidth={2.4} />
-                    )}
+                    {renderTierIcon(tierId)}
                   </div>
                   <div className="min-w-0">
-                    <div className="text-[14px] sm:text-[16px] font-extrabold leading-tight truncate">
+                    <div className="text-[13.5px] sm:text-[14.5px] font-extrabold leading-tight truncate">
                       {meta.shortLabel}
                     </div>
                     <div
-                      className={`text-[11px] font-bold truncate ${
+                      className={`text-[10.5px] font-bold truncate ${
                         isActive ? 'text-[#D5C3F7]' : 'text-[#6E5C91]'
                       }`}
                     >
-                      {tierId === 'blue'
-                        ? 'Starter'
-                        : tierId === 'silver'
-                        ? '450+ XP · 2w · 55%'
-                        : '1,200+ XP · 3w · 70%'}
+                      {TIER_SHORT_REQUIREMENTS[tierId]}
                     </div>
                   </div>
                 </div>
@@ -296,7 +324,7 @@ export function Screen7bLeagueWonderland() {
           })}
         </section>
 
-        {/* FULL-WIDTH STANDINGS TABLE (League Guide moved into toggleable Drawer) */}
+        {/* FULL-WIDTH STANDINGS TABLE */}
         <section
           className="bg-white rounded-[24px] overflow-hidden"
           style={{ boxShadow: '0 4px 0 #E2C700' }}
@@ -322,14 +350,14 @@ export function Screen7bLeagueWonderland() {
               </p>
             </div>
 
-            <div className="flex items-center gap-2.5 self-start sm:self-center shrink-0">
+            <div className="flex items-center gap-2.5 self-start sm:self-center shrink-0 flex-wrap">
               {snapshot.isPlaced && (
                 <div className="px-3 py-2 rounded-[14px] bg-black/20 text-left">
                   <div className="text-[10px] font-extrabold uppercase tracking-wider text-white/80">
-                    Consistency · Accuracy
+                    League Score · Accuracy
                   </div>
                   <div className="text-[13.5px] font-extrabold text-white tabular-nums">
-                    {snapshot.consistentWeeks}w · {snapshot.accuracyPercent}%
+                    {snapshot.leagueScore.toLocaleString()} pts · {snapshot.accuracyPercent}%
                   </div>
                 </div>
               )}
@@ -350,8 +378,8 @@ export function Screen7bLeagueWonderland() {
             </div>
           </div>
 
-          {/* Promotion block hint if XP met but consistency or accuracy pending */}
-          {isViewingOwnTier && snapshot.promotionBlockReason && snapshot.xpToNextTier === 0 && (
+          {/* Promotion block hint if League Score met but consistency or accuracy pending */}
+          {isViewingOwnTier && snapshot.promotionBlockReason && snapshot.scoreToNextTier === 0 && (
             <div className="px-4 py-2.5 bg-[#FFFBEB] border-b border-[#FDE68A] text-[12px] font-extrabold text-[#92400E] flex items-center justify-between gap-2 flex-wrap">
               <span>
                 Next tier ({snapshot.nextTierName}): {snapshot.promotionBlockReason}.
@@ -370,142 +398,163 @@ export function Screen7bLeagueWonderland() {
           {syncSource === 'local' && (
             <div className="px-4 py-2.5 bg-[#FAF5FF] border-b border-[#EDE4FD] text-[12px] font-bold text-[#5A467A] flex items-center justify-between gap-2 flex-wrap">
               <span>
-                Showing your real offline XP · Sign in online to view live SABI scholar standings in{' '}
+                Showing your real offline score · Sign in online to sync live SABI scholar standings in{' '}
                 {tierMeta.name}.
               </span>
             </div>
           )}
 
-          {/* Standings Rows (Real cohort peers or honest solo/empty state) */}
+          {/* Standings Rows */}
           <div className="p-3.5 sm:p-5 space-y-2">
             {rows.length === 0 ? (
               <div className="rounded-[18px] bg-[#FAF8FF] border border-dashed border-[#D8C5FA] px-4 py-6 text-center">
                 <div className="text-[15.5px] font-extrabold text-[#260559]">
                   No synced peers in {tierMeta.name} yet
                 </div>
-                <p className="mt-1 text-[13px] font-semibold text-[#5A467A] max-w-[460px] mx-auto leading-snug">
-                  {selectedTier === 'blue'
-                    ? 'Practise any JAMB question while signed in to place yourself in Blue League and compete with real scholars.'
-                    : selectedTier === 'silver'
-                    ? 'Reach 450+ XP, 2 consistent weeks (5+ study days/wk), and >= 55% accuracy while signed in to enter Silver League.'
-                    : 'Reach 1,200+ XP, 3 consistent weeks (5+ study days/wk), and >= 70% accuracy while signed in to enter Gold League.'}
+                <p className="mt-1 text-[13px] font-semibold text-[#5A467A] max-w-[480px] mx-auto leading-snug">
+                  {selectedTier === 'novice'
+                    ? 'Practise any JAMB question while signed in to place yourself in Novice League and compete with real scholars.'
+                    : `Reach ${tierMeta.minScore.toLocaleString()}+ League Score${
+                        tierMeta.minConsistentWeeks > 0
+                          ? `, ${tierMeta.minConsistentWeeks} consistent week${tierMeta.minConsistentWeeks === 1 ? '' : 's'}`
+                          : ''
+                      }, and >= ${tierMeta.minAccuracyPercent}% accuracy while signed in to enter ${tierMeta.name}.`}
                 </p>
               </div>
             ) : (
-                rows.map((row, idx) => {
-                  const showPromotionLine =
-                    tierMeta.promoteTarget !== null &&
-                    promoteCutoffIndex > 0 &&
-                    idx === promoteCutoffIndex;
-                  const showDemotionLine =
-                    tierMeta.demoteTarget !== null &&
-                    firstDemoteIndex > 0 &&
-                    idx === firstDemoteIndex;
+              rows.map((row, idx) => {
+                const showPromotionLine =
+                  tierMeta.promoteTarget !== null &&
+                  promoteCutoffIndex > 0 &&
+                  idx === promoteCutoffIndex;
+                const showDemotionLine =
+                  tierMeta.demoteTarget !== null &&
+                  firstDemoteIndex > 0 &&
+                  idx === firstDemoteIndex;
+                const displayScore =
+                  typeof row.leagueScore === 'number' && row.leagueScore > 0
+                    ? row.leagueScore
+                    : row.xp;
 
-                  return (
-                    <React.Fragment key={`${selectedTier}-${row.rank}-${row.name}`}>
-                      {showPromotionLine && (
-                        <div className="py-1.5 flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-wider text-[#059669]">
-                          <div className="flex-1 h-px bg-[#A7F3D0]" />
-                          <span className="inline-flex items-center gap-1">
-                            <ArrowUpRight size={13} />
-                            Top {promoteCutoffIndex} promote to {tierMeta.promoteTarget}
-                          </span>
-                          <div className="flex-1 h-px bg-[#A7F3D0]" />
-                        </div>
-                      )}
-
-                      {showDemotionLine && (
-                        <div className="py-1.5 flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-wider text-[#DC2626]">
-                          <div className="flex-1 h-px bg-[#FECACA]" />
-                          <span className="inline-flex items-center gap-1">
-                            <ArrowDownRight size={13} />
-                            Demotion zone · drops to {tierMeta.demoteTarget}
-                          </span>
-                          <div className="flex-1 h-px bg-[#FECACA]" />
-                        </div>
-                      )}
-
-                      <div
-                        className={`flex items-center justify-between gap-3 px-3.5 py-3 rounded-[16px] transition-colors ${
-                          row.isCurrentUser
-                            ? 'bg-[#F3ECFF] ring-2 ring-[#6C19E5]'
-                            : row.zone === 'demote'
-                            ? 'bg-[#FFF5F5]'
-                            : 'bg-[#FAF8FF]'
-                        }`}
-                      >
-                        <div className="flex items-center gap-3 min-w-0">
-                          <span
-                            className={`w-6 text-center text-[15.5px] font-extrabold tabular-nums shrink-0 ${
-                              row.rank === 1
-                                ? 'text-[#D97706]'
-                                : row.rank === 2
-                                ? 'text-[#6C19E5]'
-                                : row.rank === 3
-                                ? 'text-[#B45309]'
-                                : 'text-[#5E4A80]'
-                            }`}
-                          >
-                            {row.rank}
-                          </span>
-                          <div
-                            className="w-[38px] h-[38px] rounded-full flex items-center justify-center text-white font-extrabold text-[14.5px] shrink-0"
-                            style={{ backgroundColor: row.avatarBg }}
-                          >
-                            {row.initial}
-                          </div>
-                          <div className="min-w-0">
-                            <div className="text-[15px] sm:text-[16px] font-extrabold text-[#260559] truncate">
-                              {row.name}
-                            </div>
-                            <div className="mt-0.5 flex items-center flex-wrap gap-x-2 gap-y-0.5 text-[11px] font-bold text-[#6E5C91]">
-                              {typeof row.accuracyPercent === 'number' &&
-                                (row.questionsSolved || 0) > 0 && (
-                                  <span className="text-[#4C1D95]">
-                                    {row.accuracyPercent}% accuracy
-                                  </span>
-                                )}
-                              {typeof row.questionsSolved === 'number' && row.questionsSolved > 0 && (
-                                <span>{row.questionsSolved.toLocaleString()} solved</span>
-                              )}
-                              {typeof row.streakDays === 'number' && row.streakDays > 0 && (
-                                <span>{row.streakDays}d streak</span>
-                              )}
-                              {typeof row.consistentWeeks === 'number' && row.consistentWeeks > 0 && (
-                                <span>{row.consistentWeeks}w consistent</span>
-                              )}
-                              {row.zone === 'promote' && tierMeta.promoteTarget && (
-                                <span className="text-[#059669]">
-                                  · Promoting to {tierMeta.promoteTarget}
-                                </span>
-                              )}
-                              {row.zone === 'demote' && tierMeta.demoteTarget && (
-                                <span className="text-[#DC2626]">
-                                  · At risk of dropping to {tierMeta.demoteTarget}
-                                </span>
-                              )}
-                            </div>
-                          </div>
-                        </div>
-
-                        <span className="text-[15px] sm:text-[16px] font-extrabold text-[#260559] tabular-nums whitespace-nowrap shrink-0">
-                          {row.xp.toLocaleString()} XP
+                return (
+                  <React.Fragment key={`${selectedTier}-${row.rank}-${row.name}`}>
+                    {showPromotionLine && (
+                      <div className="py-1.5 flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-wider text-[#059669]">
+                        <div className="flex-1 h-px bg-[#A7F3D0]" />
+                        <span className="inline-flex items-center gap-1">
+                          <ArrowUpRight size={13} />
+                          Top {promoteCutoffIndex} promote to {tierMeta.promoteTarget}
                         </span>
+                        <div className="flex-1 h-px bg-[#A7F3D0]" />
                       </div>
-                    </React.Fragment>
-                  );
-                })
-              )}
+                    )}
 
-              {rows.length === 1 && rows[0]?.isCurrentUser && (
-                <div className="mt-2 rounded-[14px] bg-[#FAF8FF] border border-[#EDE4FD] px-3.5 py-2.5 text-[12px] font-semibold text-[#5A467A]">
-                  {syncSource === 'supabase'
-                    ? `You're the first active scholar in ${tierMeta.name} this week — more SABI learners will appear here as they earn XP.`
-                    : `Showing your solo ${tierMeta.name} standing offline. Connect online and sign in to match with other real SABI scholars.`}
-                </div>
-              )}
-            </div>
+                    {showDemotionLine && (
+                      <div className="py-1.5 flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-wider text-[#DC2626]">
+                        <div className="flex-1 h-px bg-[#FECACA]" />
+                        <span className="inline-flex items-center gap-1">
+                          <ArrowDownRight size={13} />
+                          Demotion zone · drops to {tierMeta.demoteTarget}
+                        </span>
+                        <div className="flex-1 h-px bg-[#FECACA]" />
+                      </div>
+                    )}
+
+                    <div
+                      className={`flex items-center justify-between gap-3 px-3.5 py-3 rounded-[16px] transition-colors ${
+                        row.isCurrentUser
+                          ? 'bg-[#F3ECFF] ring-2 ring-[#6C19E5]'
+                          : row.zone === 'demote'
+                          ? 'bg-[#FFF5F5]'
+                          : 'bg-[#FAF8FF]'
+                      }`}
+                    >
+                      <div className="flex items-center gap-3 min-w-0">
+                        <span
+                          className={`w-6 text-center text-[15.5px] font-extrabold tabular-nums shrink-0 ${
+                            row.rank === 1
+                              ? 'text-[#D97706]'
+                              : row.rank === 2
+                              ? 'text-[#6C19E5]'
+                              : row.rank === 3
+                              ? 'text-[#B45309]'
+                              : 'text-[#5E4A80]'
+                          }`}
+                        >
+                          {row.rank}
+                        </span>
+                        <div
+                          className="w-[38px] h-[38px] rounded-full flex items-center justify-center text-white font-extrabold text-[14.5px] shrink-0"
+                          style={{ backgroundColor: row.avatarBg }}
+                        >
+                          {row.initial}
+                        </div>
+                        <div className="min-w-0">
+                          <div className="text-[15px] sm:text-[16px] font-extrabold text-[#260559] truncate">
+                            {row.name}
+                          </div>
+                          <div className="mt-0.5 flex items-center flex-wrap gap-x-2 gap-y-0.5 text-[11px] font-bold text-[#6E5C91]">
+                            {typeof row.accuracyPercent === 'number' &&
+                              (row.questionsSolved || 0) > 0 && (
+                                <span className="text-[#4C1D95]">
+                                  {row.accuracyPercent}% accuracy
+                                </span>
+                              )}
+                            {typeof row.correctCount === 'number' && row.correctCount > 0 ? (
+                              <span>
+                                {row.correctCount.toLocaleString()}/{(row.questionsSolved || 0).toLocaleString()} right
+                              </span>
+                            ) : (
+                              typeof row.questionsSolved === 'number' &&
+                              row.questionsSolved > 0 && (
+                                <span>{row.questionsSolved.toLocaleString()} solved</span>
+                              )
+                            )}
+                            {typeof row.sessionsCompleted === 'number' && row.sessionsCompleted > 0 && (
+                              <span>{row.sessionsCompleted} sessions</span>
+                            )}
+                            {typeof row.streakDays === 'number' && row.streakDays > 0 && (
+                              <span>{row.streakDays}d streak</span>
+                            )}
+                            {typeof row.consistentWeeks === 'number' && row.consistentWeeks > 0 && (
+                              <span>{row.consistentWeeks}w consistent</span>
+                            )}
+                            {row.zone === 'promote' && tierMeta.promoteTarget && (
+                              <span className="text-[#059669]">
+                                · Promoting to {tierMeta.promoteTarget}
+                              </span>
+                            )}
+                            {row.zone === 'demote' && tierMeta.demoteTarget && (
+                              <span className="text-[#DC2626]">
+                                · At risk of dropping to {tierMeta.demoteTarget}
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="text-right shrink-0">
+                        <div className="text-[15px] sm:text-[16px] font-extrabold text-[#260559] tabular-nums whitespace-nowrap">
+                          {displayScore.toLocaleString()} pts
+                        </div>
+                        <div className="text-[10.5px] font-bold text-[#6E5C91] tabular-nums whitespace-nowrap">
+                          {row.xp.toLocaleString()} XP
+                        </div>
+                      </div>
+                    </div>
+                  </React.Fragment>
+                );
+              })
+            )}
+
+            {rows.length === 1 && rows[0]?.isCurrentUser && (
+              <div className="mt-2 rounded-[14px] bg-[#FAF8FF] border border-[#EDE4FD] px-3.5 py-2.5 text-[12px] font-semibold text-[#5A467A]">
+                {syncSource === 'supabase'
+                  ? `You're the first active scholar in ${tierMeta.name} this week — more SABI learners will appear here as they practise.`
+                  : `Showing your solo ${tierMeta.name} standing offline. Connect online and sign in to match with other real SABI scholars.`}
+              </div>
+            )}
+          </div>
         </section>
       </main>
 
@@ -519,7 +568,7 @@ export function Screen7bLeagueWonderland() {
             role="dialog"
             aria-modal="true"
             aria-labelledby="league-guide-title"
-            className="w-full max-w-[420px] h-full bg-white text-[#260559] shadow-2xl flex flex-col overflow-hidden"
+            className="w-full max-w-[430px] h-full bg-white text-[#260559] shadow-2xl flex flex-col overflow-hidden"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="px-5 py-4 bg-[#2A085E] text-white flex items-center justify-between gap-3 shrink-0">
@@ -530,7 +579,7 @@ export function Screen7bLeagueWonderland() {
                   className="text-[18px] font-extrabold leading-tight truncate"
                   style={{ fontFamily: "'Fredoka', 'Plus Jakarta Sans', sans-serif" }}
                 >
-                  League Awards &amp; Rules Guide
+                  5-Tier Performance League Guide
                 </h2>
               </div>
               <button
@@ -547,13 +596,13 @@ export function Screen7bLeagueWonderland() {
               {/* Live Eligibility Checklist */}
               <section className="rounded-[18px] bg-[#FAF7FF] border border-[#E4D6FA] p-4 space-y-2.5">
                 <div className="text-[11px] font-extrabold uppercase tracking-wider text-[#6C19E5]">
-                  YOUR LIVE ELIGIBILITY
+                  YOUR PERFORMANCE STANDING
                 </div>
                 <div className="grid grid-cols-2 gap-2.5 text-[12.5px]">
                   <div className="rounded-[12px] bg-white px-3 py-2 border border-[#EDE4FD]">
-                    <div className="text-[11px] text-[#6E5C91] font-bold">Total XP</div>
+                    <div className="text-[11px] text-[#6E5C91] font-bold">League Score</div>
                     <div className="text-[15px] font-extrabold text-[#260559] tabular-nums">
-                      {snapshot.xpBalance.toLocaleString()} XP
+                      {snapshot.leagueScore.toLocaleString()} pts
                     </div>
                   </div>
                   <div className="rounded-[12px] bg-white px-3 py-2 border border-[#EDE4FD]">
@@ -569,13 +618,9 @@ export function Screen7bLeagueWonderland() {
                     </div>
                   </div>
                   <div className="rounded-[12px] bg-white px-3 py-2 border border-[#EDE4FD]">
-                    <div className="text-[11px] text-[#6E5C91] font-bold">Inactivity Gap</div>
-                    <div
-                      className={`text-[15px] font-extrabold tabular-nums ${
-                        snapshot.daysSinceLastActive >= 14 ? 'text-[#DC2626]' : 'text-[#059669]'
-                      }`}
-                    >
-                      {snapshot.daysSinceLastActive}d {snapshot.daysSinceLastActive >= 14 ? '(Risk)' : '(Active)'}
+                    <div className="text-[11px] text-[#6E5C91] font-bold">Sessions · Streak</div>
+                    <div className="text-[15px] font-extrabold text-[#260559] tabular-nums">
+                      {snapshot.sessionsCompleted} · {snapshot.streakDays}d
                     </div>
                   </div>
                 </div>
@@ -586,40 +631,57 @@ export function Screen7bLeagueWonderland() {
                 )}
               </section>
 
-              {/* Promotion Rules */}
+              {/* Performance Score Formula */}
+              <section className="rounded-[15px] bg-[#F4EFFC] border border-[#D8C5FA] p-3.5 space-y-1.5">
+                <div className="text-[11px] font-extrabold uppercase tracking-wider text-[#6C19E5]">
+                  HOW LEAGUE SCORE IS CALCULATED
+                </div>
+                <ul className="list-disc pl-4 space-y-1 text-[12px] text-[#3C2263]">
+                  <li>
+                    <strong>+10 pts</strong> per verified correct answer (wrong guesses earn 0 to prevent click grinding).
+                  </li>
+                  <li>
+                    <strong>+0 to +150 pts</strong> accuracy quality bonus (unlocked after 5+ solved questions).
+                  </li>
+                  <li>
+                    <strong>+25 pts</strong> per completed practice or CBT exam session (up to 400 pts).
+                  </li>
+                  <li>
+                    <strong>Consistency bonus</strong> from study streaks (+20/day), consistent 5-day weeks (+80/wk), and active days (+5/day, up to 500 pts).
+                  </li>
+                </ul>
+              </section>
+
+              {/* 5-Tier Promotion Rules */}
               <section className="space-y-2.5">
                 <div className="text-[11px] font-extrabold uppercase tracking-wider text-[#059669]">
-                  PROMOTION PATH
+                  5-TIER PROMOTION LADDER
                 </div>
-                <div className="rounded-[15px] bg-[#FAF7FF] border border-[#E4D6FA] p-3">
-                  <div className="font-extrabold text-[#6C19E5] flex items-center gap-1.5">
-                    <CheckCircle2 size={15} />
-                    <span>1. Blue League (Entry)</span>
-                  </div>
-                  <p className="mt-1 leading-snug">
-                    Unlocks on your first completed practice session. Login-only days (+10 XP) do not count as active study days.
-                  </p>
-                </div>
-
-                <div className="rounded-[15px] bg-[#F4EFFC] border border-[#D8C5FA] p-3">
-                  <div className="font-extrabold text-[#260559] flex items-center gap-1.5">
-                    <ArrowUpRight size={15} className="text-[#6C19E5]" />
-                    <span>2. Blue → Silver Promotion</span>
-                  </div>
-                  <p className="mt-1 leading-snug">
-                    Requires <strong>450+ XP</strong>, <strong>2+ consistent weeks</strong> (5+ study days/week), and <strong>&ge; 55% overall accuracy</strong>.
-                  </p>
-                </div>
-
-                <div className="rounded-[15px] bg-[#FFFBEB] border border-[#FDE68A] p-3">
-                  <div className="font-extrabold text-[#92400E] flex items-center gap-1.5">
-                    <Crown size={15} className="text-[#D97706]" />
-                    <span>3. Silver → Gold Promotion</span>
-                  </div>
-                  <p className="mt-1 leading-snug">
-                    Requires <strong>1,200+ XP</strong>, <strong>3+ consistent weeks</strong> (5+ study days/week), and <strong>&ge; 70% overall accuracy</strong>.
-                  </p>
-                </div>
+                {TIER_LIST.map((tierId, index) => {
+                  const meta = LEAGUE_TIER_META[tierId];
+                  return (
+                    <div
+                      key={tierId}
+                      className="rounded-[15px] bg-[#FAF7FF] border border-[#E4D6FA] p-3"
+                    >
+                      <div className="font-extrabold text-[#260559] flex items-center gap-1.5">
+                        <CheckCircle2 size={15} className="text-[#6C19E5]" />
+                        <span>
+                          {index + 1}. {meta.name}
+                        </span>
+                      </div>
+                      <p className="mt-1 text-[12px] leading-snug text-[#4A356E]">
+                        {tierId === 'novice'
+                          ? 'Unlocks on your first completed session. Login-only days do not count as active study days.'
+                          : `Requires ${meta.minScore.toLocaleString()}+ League Score${
+                              meta.minConsistentWeeks > 0
+                                ? `, ${meta.minConsistentWeeks}+ consistent week(s)`
+                                : ''
+                            }, and >= ${meta.minAccuracyPercent}% overall accuracy.`}
+                      </p>
+                    </div>
+                  );
+                })}
               </section>
 
               {/* Demotion Rules */}
@@ -628,15 +690,12 @@ export function Screen7bLeagueWonderland() {
                   <ArrowDownRight size={15} />
                   <span>Demotion &amp; Inactivity Rules</span>
                 </div>
-                <ul className="list-disc pl-4 space-y-1 text-[12.5px] text-[#7F1D1D]">
+                <ul className="list-disc pl-4 space-y-1 text-[12px] text-[#7F1D1D]">
                   <li>
                     <strong>14+ days inactive</strong> automatically drops you one division.
                   </li>
                   <li>
-                    <strong>Silver → Blue</strong> if accuracy falls below 45% (min 10 Qs) or XP drops below 380.
-                  </li>
-                  <li>
-                    <strong>Gold → Silver</strong> if accuracy falls below 55% (min 10 Qs) or XP drops below 1,050.
+                    Falling below your division floor in <strong>accuracy</strong> (min 10 Qs) or <strong>League Score</strong> drops you one tier.
                   </li>
                 </ul>
               </section>
@@ -647,8 +706,8 @@ export function Screen7bLeagueWonderland() {
                     NEXT PROMOTION TARGET
                   </div>
                   <div className="mt-0.5 text-[15px] font-extrabold">
-                    {snapshot.xpToNextTier > 0
-                      ? `${snapshot.xpToNextTier.toLocaleString()} XP to ${snapshot.nextTierName}`
+                    {snapshot.scoreToNextTier > 0
+                      ? `${snapshot.scoreToNextTier.toLocaleString()} pts to ${snapshot.nextTierName}`
                       : snapshot.promotionBlockReason || `Eligible for ${snapshot.nextTierName}`}
                   </div>
                   <button
@@ -659,7 +718,7 @@ export function Screen7bLeagueWonderland() {
                     }}
                     className="mt-2.5 w-full py-2.5 rounded-[12px] bg-[#FFE824] hover:brightness-105 text-[#260559] font-extrabold text-[13px] inline-flex items-center justify-center gap-1.5 cursor-pointer"
                   >
-                    <span>Earn XP Now</span>
+                    <span>Earn League Score Now</span>
                     <ArrowRight size={14} strokeWidth={2.8} />
                   </button>
                 </div>

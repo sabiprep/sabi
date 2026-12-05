@@ -249,19 +249,19 @@ describe('Stage 4 — School-System XP Ledger, 3h Active Study Timer, 5-Day Gate
     expect(getEvidenceGateState(day5).isEvidenceUnlocked).toBe(true);
   });
 
-  it('enforces multi-week consistency and accuracy % before promoting Blue -> Silver in League Snapshot', () => {
+  it('enforces multi-week consistency and accuracy % before promoting Challenger -> Contender in League Snapshot', () => {
     const base = getRealUserProgress();
-    // High XP (600) and good accuracy (75%), but only 1 day -> stays in Blue with explicit block reason
+    // High score (550+) and good accuracy (75%), but 0 consistent weeks -> stays in Challenger with explicit block reason
     saveRealUserProgress({
       ...base,
       totalXp: 600,
-      subjectStats: { Chemistry: { solved: 40, correct: 30, rating: 75 } },
+      subjectStats: { Chemistry: { solved: 50, correct: 45, rating: 90 } },
       dailyActivityLog: {
         [getTodayIsoDate()]: {
           date: getTodayIsoDate(),
-          questionsPracticed: 40,
-          correctCount: 30,
-          levelsAttempted: 1,
+          questionsPracticed: 50,
+          correctCount: 45,
+          levelsAttempted: 4,
           flawlessLevelsCleared: 0,
           subjectsPracticed: ['Chemistry'],
           xpEarned: 15,
@@ -270,9 +270,9 @@ describe('Stage 4 — School-System XP Ledger, 3h Active Study Timer, 5-Day Gate
       },
     });
 
-    const blueSnap = getMultiTierLeagueSnapshot();
-    expect(blueSnap.currentTier).toBe('blue');
-    expect(blueSnap.xpToNextTier).toBe(0);
-    expect(blueSnap.promotionBlockReason).toContain('consistent week');
+    const snap = getMultiTierLeagueSnapshot();
+    expect(snap.currentTier).toBe('challenger');
+    expect(snap.scoreToNextTier).toBe(0);
+    expect(snap.promotionBlockReason).toContain('consistent week');
   });
 });

@@ -1,118 +1,242 @@
 import { describe, expect, it } from 'vitest';
 import {
   annotateStandingsWithZones,
+  computePerformanceWeightedLeagueScore,
+  normalizeLeagueTier,
   resolveAuthoritativeLeagueTier,
   sanitizeDisplayFirstName,
 } from './leagueService';
 
-describe('Server League Service — Authoritative Tier, Promotion/Demotion & Privacy', () => {
-  it('keeps users unranked with zero XP and zero questions solved', () => {
+describe('Server League Service — 5-Tier Performance Scoring, Promotion/Demotion & Privacy', () => {
+  it('keeps users unranked with zero XP, zero questions solved, and zero sessions completed', () => {
     const res = resolveAuthoritativeLeagueTier({
       totalXp: 0,
       questionsSolved: 0,
+      sessionsCompleted: 0,
       previousTier: 'unranked',
     });
     expect(res.tier).toBe('unranked');
     expect(res.movement).toBe('stayed');
+    expect(res.leagueScore).toBe(0);
   });
 
-  it('promotes Unranked -> Blue -> Silver -> Gold with consistency + accuracy and demotes on inactivity or poor results', () => {
-    const enterBlue = resolveAuthoritativeLeagueTier({
-      totalXp: 40,
+  it('rewards verified accuracy, completed sessions, and consistency over raw click grinding', () => {
+    const clickGrinderScore = computePerformanceWeightedLeagueScore({
+      correctCount: 0,
+      questionsSolved: 120,
+      accuracyPercent: 0,
+      sessionsCompleted: 0,
+      streakDays: 1,
+      consistentWeeks: 0,
+      activeDaysCount: 1,
+      totalXp: 500,
+    });
+    const accurateScholarScore = computePerformanceWeightedLeagueScore({
+      correctCount: 30,
+      questionsSolved: 35,
+      accuracyPercent: 86,
+      sessionsCompleted: 3,
+      streakDays: 3,
+      consistentWeeks: 0,
+      activeDaysCount: 3,
+      totalXp: 90,
+    });
+    expect(accurateScholarScore).toBeGreaterThan(clickGrinderScore * 10);
+  });
+
+  it('promotes Unranked -> Novice -> Challenger -> Contender -> Master -> Legend and demotes on inactivity or poor accuracy', () => {
+    expect(normalizeLeagueTier('blue')).toBe('novice');
+    expect(normalizeLeagueTier('silver')).toBe('contender');
+    expect(normalizeLeagueTier('gold')).toBe('legend');
+
+    const enterNovice = resolveAuthoritativeLeagueTier({
+      totalXp: 25,
       questionsSolved: 5,
+      correctCount: 4,
+      sessionsCompleted: 1,
       previousTier: 'unranked',
     });
-    expect(enterBlue).toEqual({ tier: 'blue', movement: 'entered' });
+    expect(enterNovice.tier).toBe('novice');
+    expect(enterNovice.movement).toBe('entered');
 
-    // High XP alone without 2 consistent weeks cannot jump to Silver
-    const blockedSilver = resolveAuthoritativeLeagueTier({
-      totalXp: 600,
-      questionsSolved: 40,
-      accuracyPercent: 75,
-      consistentWeeks: 1,
-      previousTier: 'blue',
+    // Score >= 220 with >= 45% accuracy promotes Novice -> Challenger
+    const promoteChallenger = resolveAuthoritativeLeagueTier({
+      totalXp: 150,
+      questionsSolved: 24,
+      correctCount: 20,
+      accuracyPercent: 83,
+      sessionsCompleted: 2,
+      streakDays: 2,
+      activeDaysCount: 2,
+      previousTier: 'novice',
     });
-    expect(blockedSilver).toEqual({ tier: 'blue', movement: 'stayed' });
+    expect(promoteChallenger.tier).toBe('challenger');
+    expect(promoteChallenger.movement).toBe('promoted');
 
-    const promoteSilver = resolveAuthoritativeLeagueTier({
+    // High score without 1 consistent week stays in Challenger
+    const blockedContender = resolveAuthoritativeLeagueTier({
+      totalXp: 400,
+      questionsSolved: 60,
+      correctCount: 50,
+      accuracyPercent: 83,
+      sessionsCompleted: 4,
+      streakDays: 4,
+      consistentWeeks: 0,
+      activeDaysCount: 4,
+      previousTier: 'challenger',
+    });
+    expect(blockedContender.tier).toBe('challenger');
+    expect(blockedContender.movement).toBe('stayed');
+
+    // 1 consistent week + 550+ score + >= 55% accuracy promotes Challenger -> Contender
+    const promoteContender = resolveAuthoritativeLeagueTier({
       totalXp: 500,
-      questionsSolved: 50,
-      accuracyPercent: 60,
+      questionsSolved: 60,
+      correctCount: 50,
+      accuracyPercent: 83,
+      sessionsCompleted: 4,
+      streakDays: 5,
+      consistentWeeks: 1,
+      activeDaysCount: 5,
+      previousTier: 'challenger',
+    });
+    expect(promoteContender.tier).toBe('contender');
+    expect(promoteContender.movement).toBe('promoted');
+
+    // 2 consistent weeks + 1,000+ score + >= 65% accuracy promotes Contender -> Master
+    const promoteMaster = resolveAuthoritativeLeagueTier({
+      totalXp: 900,
+      questionsSolved: 100,
+      correctCount: 82,
+      accuracyPercent: 82,
+      sessionsCompleted: 6,
+      streakDays: 10,
       consistentWeeks: 2,
-      previousTier: 'blue',
+      activeDaysCount: 10,
+      previousTier: 'contender',
     });
-    expect(promoteSilver).toEqual({ tier: 'silver', movement: 'promoted' });
+    expect(promoteMaster.tier).toBe('master');
+    expect(promoteMaster.movement).toBe('promoted');
 
-    const promoteGold = resolveAuthoritativeLeagueTier({
-      totalXp: 1250,
-      questionsSolved: 120,
-      accuracyPercent: 74,
+    // 3 consistent weeks + 1,650+ score + >= 75% accuracy promotes Master -> Legend
+    const promoteLegend = resolveAuthoritativeLeagueTier({
+      totalXp: 1400,
+      questionsSolved: 140,
+      correctCount: 120,
+      accuracyPercent: 86,
+      sessionsCompleted: 10,
+      streakDays: 15,
       consistentWeeks: 3,
-      previousTier: 'silver',
+      activeDaysCount: 15,
+      previousTier: 'master',
     });
-    expect(promoteGold).toEqual({ tier: 'gold', movement: 'promoted' });
+    expect(promoteLegend.tier).toBe('legend');
+    expect(promoteLegend.movement).toBe('promoted');
 
-    // Hysteresis keeps Gold at 1100 XP (>= 1050 floor) with good accuracy & activity
-    const holdGold = resolveAuthoritativeLeagueTier({
-      totalXp: 1100,
-      questionsSolved: 120,
-      accuracyPercent: 65,
-      consistentWeeks: 3,
-      daysSinceLastActive: 2,
-      previousTier: 'gold',
-    });
-    expect(holdGold).toEqual({ tier: 'gold', movement: 'stayed' });
-
-    // 14+ days inactive demotes Gold -> Silver
+    // 14+ days inactive demotes Legend -> Master
     const inactiveDemote = resolveAuthoritativeLeagueTier({
       totalXp: 1400,
-      questionsSolved: 120,
-      accuracyPercent: 80,
+      questionsSolved: 140,
+      correctCount: 120,
+      accuracyPercent: 86,
+      sessionsCompleted: 10,
+      streakDays: 15,
       consistentWeeks: 3,
+      activeDaysCount: 15,
       daysSinceLastActive: 14,
-      previousTier: 'gold',
+      previousTier: 'legend',
     });
-    expect(inactiveDemote).toEqual({ tier: 'silver', movement: 'demoted' });
+    expect(inactiveDemote.tier).toBe('master');
+    expect(inactiveDemote.movement).toBe('demoted');
 
-    // Poor Gold accuracy (< 55% with >= 10 solved) demotes Gold -> Silver
-    const poorAccuracyGoldDemote = resolveAuthoritativeLeagueTier({
+    // Poor Legend accuracy (< 65% with >= 10 solved, still >= 55% Master floor) demotes Legend -> Master
+    const poorAccuracyLegendDemote = resolveAuthoritativeLeagueTier({
       totalXp: 1400,
       questionsSolved: 30,
-      accuracyPercent: 50,
-      consistentWeeks: 3,
-      daysSinceLastActive: 0,
-      previousTier: 'gold',
-    });
-    expect(poorAccuracyGoldDemote).toEqual({ tier: 'silver', movement: 'demoted' });
-
-    // Dropping below 380 XP or < 45% accuracy demotes Silver -> Blue
-    const demoteBlue = resolveAuthoritativeLeagueTier({
-      totalXp: 200,
-      questionsSolved: 40,
+      correctCount: 18,
       accuracyPercent: 60,
-      consistentWeeks: 2,
-      previousTier: 'silver',
+      sessionsCompleted: 10,
+      streakDays: 15,
+      consistentWeeks: 3,
+      activeDaysCount: 15,
+      leagueScore: 1700,
+      daysSinceLastActive: 0,
+      previousTier: 'legend',
     });
-    expect(demoteBlue).toEqual({ tier: 'blue', movement: 'demoted' });
+    expect(poorAccuracyLegendDemote.tier).toBe('master');
+    expect(poorAccuracyLegendDemote.movement).toBe('demoted');
   });
 
-  it('sanitizes display names and never leaks peer userIds in standings output', () => {
+  it('sanitizes display names, sorts by Performance-Weighted Score, and never leaks peer userIds', () => {
     expect(sanitizeDisplayFirstName('Ada<script>alert(1)</script> Okafor')).toBe('Ada');
     expect(sanitizeDisplayFirstName('Candidate')).toBe('Scholar');
 
     const rows = annotateStandingsWithZones(
       [
-        { userId: 'u-1', displayName: 'Chidi', avatarColor: '#05A85C', leagueTier: 'silver', xp: 1000, streakDays: 5 },
-        { userId: 'u-2', displayName: 'Fatima', avatarColor: '#FF7A00', leagueTier: 'silver', xp: 850, streakDays: 4 },
-        { userId: 'u-me', displayName: 'Tobi', avatarColor: '#711AE3', leagueTier: 'silver', xp: 700, streakDays: 3 },
-        { userId: 'u-4', displayName: 'Musa', avatarColor: '#2563EB', leagueTier: 'silver', xp: 480, streakDays: 1 },
+        {
+          userId: 'u-1',
+          displayName: 'Chidi',
+          avatarColor: '#05A85C',
+          leagueTier: 'contender',
+          xp: 900,
+          streakDays: 5,
+          questionsSolved: 80,
+          correctCount: 72,
+          sessionsCompleted: 6,
+          accuracyPercent: 90,
+          consistentWeeks: 2,
+          activeDaysCount: 10,
+        },
+        {
+          userId: 'u-2',
+          displayName: 'Fatima',
+          avatarColor: '#FF7A00',
+          leagueTier: 'contender',
+          xp: 850,
+          streakDays: 4,
+          questionsSolved: 70,
+          correctCount: 60,
+          sessionsCompleted: 5,
+          accuracyPercent: 86,
+          consistentWeeks: 1,
+          activeDaysCount: 7,
+        },
+        {
+          userId: 'u-me',
+          displayName: 'Tobi',
+          avatarColor: '#711AE3',
+          leagueTier: 'contender',
+          xp: 700,
+          streakDays: 3,
+          questionsSolved: 60,
+          correctCount: 48,
+          sessionsCompleted: 4,
+          accuracyPercent: 80,
+          consistentWeeks: 1,
+          activeDaysCount: 5,
+        },
+        {
+          userId: 'u-4',
+          displayName: 'Musa',
+          avatarColor: '#2563EB',
+          leagueTier: 'contender',
+          xp: 600,
+          streakDays: 1,
+          questionsSolved: 50,
+          correctCount: 30,
+          sessionsCompleted: 2,
+          accuracyPercent: 60,
+          consistentWeeks: 1,
+          activeDaysCount: 5,
+        },
       ],
-      'silver',
+      'contender',
       'u-me'
     );
 
     expect(rows[0].rank).toBe(1);
-    expect(rows[0].userId).toBe('peer_1'); // Never leaks internal UUID of peers
+    expect(rows[0].userId).toBe('peer_1');
+    expect(rows[0].leagueScore).toBeGreaterThan(rows[1].leagueScore);
     expect(rows[0].zone).toBe('promote');
     const me = rows.find(r => r.isCurrentUser);
     expect(me?.displayName).toBe('Tobi (You)');

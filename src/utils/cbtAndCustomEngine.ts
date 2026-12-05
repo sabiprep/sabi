@@ -17,6 +17,7 @@ import { toSubjectSlug } from './questionFingerprinting';
 import { topicsMatch } from './topicAliasMapper';
 import { recordSessionDurationBonus, recordStudyActivity } from './userProgressStore';
 import { flushOfflineActivityQueue, loadCachedLiveQuestions } from './activitySyncEngine';
+import { syncGamificationSnapshot } from './progressInsightsEngine';
 import {
   difficultyToTwinTier,
   getSeenQuestionMemory,
@@ -639,6 +640,7 @@ export function gradeCbtExam(params: {
 
   saveCbtMockResult(result);
   void flushOfflineActivityQueue();
+  void syncGamificationSnapshot();
   return result;
 }
 

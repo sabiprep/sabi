@@ -52,15 +52,17 @@ describe('Stage 3 / Stage B Progress Hub — Real Leagues & Honest Bayesian Cali
     expect(league.currentTier).toBe('unranked');
     expect(league.isPlaced).toBe(false);
     expect(league.currentRank).toBeNull();
-    expect(league.tables.blue).toEqual([]);
-    expect(league.tables.silver).toEqual([]);
-    expect(league.tables.gold).toEqual([]);
+    expect(league.tables.novice).toEqual([]);
+    expect(league.tables.challenger).toEqual([]);
+    expect(league.tables.contender).toEqual([]);
+    expect(league.tables.master).toEqual([]);
+    expect(league.tables.legend).toEqual([]);
 
     const dash = getWonderlandDashboardState();
     expect(dash.leagueRows).toEqual([]);
   });
 
-  it('places user into Blue on first activity, shows only real user offline, and renders remote Supabase peers without fake bots', () => {
+  it('places user into Novice on first activity, climbs through Challenger -> Master -> Legend by performance score, and avoids fake bots', () => {
     recordStudyActivity({
       subject: 'Chemistry',
       topic: 'Periodic table trends',
@@ -69,20 +71,22 @@ describe('Stage 3 / Stage B Progress Hub — Real Leagues & Honest Bayesian Cali
       elapsedSeconds: 30,
     });
 
-    const blueSnap = getMultiTierLeagueSnapshot();
-    expect(blueSnap.currentTier).toBe('blue');
-    expect(blueSnap.movement).toBe('entered');
-    expect(blueSnap.currentRank).toBe(1);
-    expect(blueSnap.tables.blue).toHaveLength(1);
-    expect(blueSnap.tables.blue[0].isCurrentUser).toBe(true);
+    const noviceSnap = getMultiTierLeagueSnapshot();
+    expect(noviceSnap.currentTier).toBe('novice');
+    expect(noviceSnap.movement).toBe('entered');
+    expect(noviceSnap.currentRank).toBe(1);
+    expect(noviceSnap.tables.novice).toHaveLength(1);
+    expect(noviceSnap.tables.novice[0].isCurrentUser).toBe(true);
 
     // Ensure no hardcoded fake peer names appear anywhere in dashboard or league tables
     const dash = getWonderlandDashboardState();
     const allRenderedNames = [
       ...dash.leagueRows.map(r => r.name),
-      ...blueSnap.tables.blue.map(r => r.name),
-      ...blueSnap.tables.silver.map(r => r.name),
-      ...blueSnap.tables.gold.map(r => r.name),
+      ...noviceSnap.tables.novice.map(r => r.name),
+      ...noviceSnap.tables.challenger.map(r => r.name),
+      ...noviceSnap.tables.contender.map(r => r.name),
+      ...noviceSnap.tables.master.map(r => r.name),
+      ...noviceSnap.tables.legend.map(r => r.name),
     ];
     for (const fakeName of FORBIDDEN_FAKE_PEER_NAMES) {
       expect(allRenderedNames.some(n => n.includes(fakeName))).toBe(false);
@@ -92,24 +96,23 @@ describe('Stage 3 / Stage B Progress Hub — Real Leagues & Honest Bayesian Cali
     const remoteSnap = getMultiTierLeagueSnapshot({
       syncSource: 'supabase',
       remoteTables: {
-        blue: [
-          { rank: 1, name: 'RealScholar1', initial: 'R', avatarBg: '#2563EB', xp: 300, zone: 'promote' },
-          { rank: 2, name: 'Scholar (You)', initial: 'S', avatarBg: '#711AE3', xp: blueSnap.xpBalance, isCurrentUser: true, zone: 'safe' },
+        novice: [
+          { rank: 1, name: 'RealScholar1', initial: 'R', avatarBg: '#2563EB', leagueScore: 180, xp: 300, zone: 'promote' },
+          { rank: 2, name: 'Scholar (You)', initial: 'S', avatarBg: '#711AE3', leagueScore: noviceSnap.leagueScore, xp: noviceSnap.xpBalance, isCurrentUser: true, zone: 'safe' },
         ],
       },
     });
     expect(remoteSnap.syncSource).toBe('supabase');
-    expect(remoteSnap.tables.blue).toHaveLength(2);
+    expect(remoteSnap.tables.novice).toHaveLength(2);
     expect(remoteSnap.currentRank).toBe(2);
 
-    // Boost real XP + 3 consistent weeks (>= 5 study days/wk) + >= 75% accuracy to promote Blue -> Silver -> Gold
+    // Boost verified solved answers + 2 consistent weeks (>= 5 study days/wk) + >= 85% accuracy -> promote Novice -> Master
     const cur = getRealUserProgress();
     const todayIso = new Date().toISOString().slice(0, 10);
-    const consistentLog: Record<string, any> = { ...cur.dailyActivityLog };
-    // Add 3 recent ISO weeks ending around today, 5 qualifying days per week (most recent = today)
+    const twoWeekLog: Record<string, any> = { ...cur.dailyActivityLog };
     const [ty, tm, td] = todayIso.split('-').map(Number);
     const todayUtc = new Date(Date.UTC(ty, tm - 1, td));
-    for (let wk = 0; wk < 3; wk += 1) {
+    for (let wk = 0; wk < 2; wk += 1) {
       for (let dOffset = 0; dOffset < 5; dOffset += 1) {
         const dt = new Date(todayUtc.getTime());
         dt.setUTCDate(todayUtc.getUTCDate() - (wk * 7 + dOffset));
@@ -117,10 +120,10 @@ describe('Stage 3 / Stage B Progress Hub — Real Leagues & Honest Bayesian Cali
           2,
           '0'
         )}-${String(dt.getUTCDate()).padStart(2, '0')}`;
-        consistentLog[iso] = {
+        twoWeekLog[iso] = {
           date: iso,
           questionsPracticed: 10,
-          correctCount: 8,
+          correctCount: 9,
           levelsAttempted: 1,
           flawlessLevelsCleared: 0,
           subjectsPracticed: ['Chemistry'],
@@ -131,24 +134,55 @@ describe('Stage 3 / Stage B Progress Hub — Real Leagues & Honest Bayesian Cali
     }
     saveRealUserProgress({
       ...cur,
-      totalXp: 600,
-      subjectStats: { Chemistry: { solved: 50, correct: 40, rating: 80 } },
-      dailyActivityLog: consistentLog,
+      streakDays: 10,
+      longestStreak: 10,
+      totalXp: 900,
+      subjectStats: { Chemistry: { solved: 70, correct: 60, rating: 86 } },
+      dailyActivityLog: twoWeekLog,
     });
-    const silverSnap = getMultiTierLeagueSnapshot();
-    expect(silverSnap.currentTier).toBe('silver');
-    expect(silverSnap.movement).toBe('promoted');
+    const masterSnap = getMultiTierLeagueSnapshot();
+    expect(masterSnap.currentTier).toBe('master');
+    expect(masterSnap.movement).toBe('promoted');
 
-    // Boost real XP to promote into Gold
-    saveRealUserProgress({ ...getRealUserProgress(), totalXp: 1400 });
-    const goldSnap = getMultiTierLeagueSnapshot();
-    expect(goldSnap.currentTier).toBe('gold');
-    expect(goldSnap.movement).toBe('promoted');
+    // Add 3rd consistent week and push solved correct answers higher so score >= 1,650 -> Legend
+    const threeWeekLog: Record<string, any> = { ...twoWeekLog };
+    for (let dOffset = 0; dOffset < 5; dOffset += 1) {
+      const dt = new Date(todayUtc.getTime());
+      dt.setUTCDate(todayUtc.getUTCDate() - (2 * 7 + dOffset));
+      const iso = `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(
+        2,
+        '0'
+      )}-${String(dt.getUTCDate()).padStart(2, '0')}`;
+      threeWeekLog[iso] = {
+        date: iso,
+        questionsPracticed: 10,
+        correctCount: 9,
+        levelsAttempted: 1,
+        flawlessLevelsCleared: 0,
+        subjectsPracticed: ['Chemistry'],
+        xpEarned: 15,
+        studySeconds: 600,
+      };
+    }
+    saveRealUserProgress({
+      ...getRealUserProgress(),
+      streakDays: 15,
+      longestStreak: 15,
+      totalXp: 1400,
+      subjectStats: { Chemistry: { solved: 140, correct: 122, rating: 87 } },
+      dailyActivityLog: threeWeekLog,
+    });
+    const legendSnap = getMultiTierLeagueSnapshot();
+    expect(legendSnap.currentTier).toBe('legend');
+    expect(legendSnap.movement).toBe('promoted');
 
-    // Simulate XP drop below Gold floor (1,050) -> demoted back down to Silver
-    saveRealUserProgress({ ...getRealUserProgress(), totalXp: 700 });
+    // Drop accuracy below Legend floor (65%) while keeping >= 55% Master floor -> demoted back down to Master
+    saveRealUserProgress({
+      ...getRealUserProgress(),
+      subjectStats: { Chemistry: { solved: 200, correct: 120, rating: 60 } },
+    });
     const demotedSnap = getMultiTierLeagueSnapshot();
-    expect(demotedSnap.currentTier).toBe('silver');
+    expect(demotedSnap.currentTier).toBe('master');
     expect(demotedSnap.movement).toBe('demoted');
   });
 

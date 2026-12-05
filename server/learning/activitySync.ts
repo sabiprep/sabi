@@ -713,25 +713,31 @@ async function syncUserLeagueStandingFromSummary(params: {
 
   let dailySolved = 0;
   let dailyCorrect = 0;
+  let dailySessions = 0;
   for (const row of Object.values(summary.dailyActivityLog || {})) {
     dailySolved += Math.max(0, Number(row?.questionsPracticed || 0));
     dailyCorrect += Math.max(0, Number(row?.correctCount || 0));
+    dailySessions += Math.max(0, Number(row?.sessionsCompleted || 0));
   }
 
   let eventXp = 0;
   let eventSolved = 0;
   let eventCorrect = 0;
+  let eventSessions = 0;
   for (const ev of fallbackEvents) {
     const { xpAwarded } = computeServerXpForEvent(ev);
     eventXp += xpAwarded;
     if (ev.eventType === 'question_attempt') {
       eventSolved += 1;
       if (ev.isCorrect) eventCorrect += 1;
+    } else if (ev.eventType === 'session_completed') {
+      eventSessions += 1;
     }
   }
 
   const totalXp = Math.max(summary.totalXp || 0, eventXp);
   const questionsSolved = Math.max(subjectSolved, dailySolved, eventSolved);
+  const sessionsCompleted = Math.max(dailySessions, eventSessions);
   const correctCount =
     questionsSolved === subjectSolved && subjectSolved > 0
       ? subjectCorrect
@@ -743,7 +749,7 @@ async function syncUserLeagueStandingFromSummary(params: {
       ? Math.max(0, Math.min(100, Math.round((correctCount / questionsSolved) * 100)))
       : 0;
 
-  if (totalXp <= 0 && questionsSolved <= 0) {
+  if (totalXp <= 0 && questionsSolved <= 0 && sessionsCompleted <= 0) {
     return;
   }
 
@@ -778,8 +784,10 @@ async function syncUserLeagueStandingFromSummary(params: {
     streakDays: Math.max(0, summary.streakDays || 0),
     questionsSolved,
     correctCount,
+    sessionsCompleted: Math.max(sessionsCompleted, leagueMetrics.totalSessionsCompleted),
     accuracyPercent,
     consistentWeeks: leagueMetrics.consistentWeeks,
+    activeDaysCount: leagueMetrics.activeDaysCount || (questionsSolved > 0 ? 1 : 0),
     daysSinceLastActive: leagueMetrics.daysSinceLastActive,
   });
 
@@ -795,6 +803,12 @@ async function syncUserLeagueStandingFromSummary(params: {
           league_tier: liveRecord.leagueTier,
           previous_tier: liveRecord.previousTier,
           movement: liveRecord.movement,
+          league_score: liveRecord.leagueScore,
+          correct_count: liveRecord.correctCount,
+          accuracy_percent: liveRecord.accuracyPercent,
+          sessions_completed: liveRecord.sessionsCompleted,
+          active_days_count: liveRecord.activeDaysCount,
+          consistent_weeks: liveRecord.consistentWeeks,
           weekly_xp: liveRecord.weeklyXp,
           total_xp: liveRecord.xp,
           streak_days: liveRecord.streakDays,

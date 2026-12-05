@@ -18,6 +18,7 @@ import { SabiAppChrome } from '../components/common/SabiAppChrome';
 import { getWonderlandDashboardState } from '../utils/wonderlandStudentState';
 import {
   LEAGUE_TIER_META,
+  PLACED_LEAGUE_TIERS,
   getMultiTierLeagueSnapshot,
   getSubjectRatingsSnapshot,
 } from '../utils/progressInsightsEngine';
@@ -27,7 +28,7 @@ import { sound } from '../utils/soundEffects';
  * SCREEN 7 (`/progress`): EXPANDED PROGRESS HUB DASHBOARD
  * Serves as the unified hub directing students into:
  *  1. My Streak (`/progress/streak`)
- *  2. My League Awards (`/progress/league`) — Unranked -> Blue -> Silver -> Gold
+ *  2. My League Awards (`/progress/league`) — Novice -> Challenger -> Contender -> Master -> Legend
  *  3. Subject Performance Ratings (`/progress/subjects`) — Real mastery & topic weakness insights
  */
 export function Screen7ProgressWonderland() {
@@ -36,7 +37,11 @@ export function Screen7ProgressWonderland() {
   useEffect(() => {
     const onUpdated = () => setProgressRev((r) => r + 1);
     window.addEventListener('sabi-progress-updated', onUpdated);
-    return () => window.removeEventListener('sabi-progress-updated', onUpdated);
+    window.addEventListener('sabi-league-updated', onUpdated);
+    return () => {
+      window.removeEventListener('sabi-progress-updated', onUpdated);
+      window.removeEventListener('sabi-league-updated', onUpdated);
+    };
   }, []);
   const data = useMemo(() => getWonderlandDashboardState(), [progressRev]);
   const league = useMemo(() => getMultiTierLeagueSnapshot(), [progressRev]);
@@ -213,7 +218,7 @@ export function Screen7ProgressWonderland() {
               </div>
             </button>
 
-            {/* DIRECTORY CARD 2: MY LEAGUE AWARDS (Unranked -> Blue -> Silver -> Gold) */}
+            {/* DIRECTORY CARD 2: MY LEAGUE AWARDS (Unranked -> Novice -> Challenger -> Contender -> Master -> Legend) */}
             <button
               type="button"
               onClick={() => goTo('/progress/league')}
@@ -240,8 +245,8 @@ export function Screen7ProgressWonderland() {
                     </h2>
                     <p className="mt-0.5 text-[13px] font-semibold text-[#D9C7FA] leading-snug">
                       {league.isPlaced
-                        ? `Rank #${league.currentRank ?? '—'} · ${league.daysLeftInWeek}d left`
-                        : 'Complete a session to enter Blue League.'}
+                        ? `Rank #${league.currentRank ?? '—'} · ${league.leagueScore.toLocaleString()} pts · ${league.daysLeftInWeek}d left`
+                        : 'Complete a session to enter Novice League.'}
                     </p>
                   </div>
                 </div>
@@ -251,15 +256,15 @@ export function Screen7ProgressWonderland() {
                 </div>
               </div>
 
-              {/* League Progression Pills + Zone Status */}
+              {/* 5-Tier League Progression Strip + Zone Status */}
               <div className="mt-4 pt-3.5 border-t border-white/15 flex items-center justify-between flex-wrap gap-2">
-                <div className="flex items-center gap-1.5">
-                  {(['blue', 'silver', 'gold'] as const).map(t => {
+                <div className="flex items-center flex-wrap gap-1">
+                  {PLACED_LEAGUE_TIERS.map(t => {
                     const isCurrent = league.currentTier === t;
                     return (
                       <span
                         key={t}
-                        className={`px-2.5 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider ${
+                        className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider ${
                           isCurrent
                             ? 'bg-[#FFE824] text-[#260559]'
                             : 'bg-white/12 text-[#D5C3F7]'
@@ -294,7 +299,7 @@ export function Screen7ProgressWonderland() {
                   </span>
                 ) : (
                   <span className="text-[11.5px] font-extrabold text-[#FFE51E]">
-                    View all 3 league tables →
+                    View all 5 league divisions →
                   </span>
                 )}
               </div>
