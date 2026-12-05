@@ -191,8 +191,8 @@ export function Screen6SmartPracticeHubWonderland() {
       streakDays={data.streakDays}
       xpBalance={data.xpBalance}
     >
-      <main className="w-full max-w-[1160px] mx-auto px-3.5 sm:px-6 lg:px-8 pt-2.5 sm:pt-5 lg:pt-7 pb-2 flex-1 flex flex-col">
-        {/* 1. TOP BAR: Back Square Button + Streak Chip */}
+      <main className="w-full max-w-[1200px] mx-auto px-3.5 sm:px-6 lg:px-8 pt-2.5 sm:pt-5 lg:pt-6 pb-4 flex-1 flex flex-col">
+        {/* 1. TOP BAR: Back Square Button + Mobile Streak & Menu */}
         <header className="flex items-center justify-between mb-3 sm:mb-5">
           <button
             type="button"
@@ -204,7 +204,7 @@ export function Screen6SmartPracticeHubWonderland() {
             <ChevronLeft size={21} strokeWidth={2.8} />
           </button>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 lg:hidden">
             <button
               type="button"
               onClick={() => navigate('/progress')}
@@ -227,14 +227,19 @@ export function Screen6SmartPracticeHubWonderland() {
           >
             Practice Hub
           </h1>
-          <p className="mt-1.5 text-[15px] sm:text-[16.5px] font-semibold text-[#2E1359] leading-[1.4]">
-            Adaptive JAMB sets tailored to your mastery — Blitz rapid mode is coming soon.
+          <p className="mt-1.5 text-[15px] sm:text-[16px] font-semibold text-[#2E1359] leading-[1.4]">
+            Adaptive JAMB sets tailored to your mastery — choose your subjects and launch.
           </p>
         </section>
 
+        {/* RESPONSIVE DESKTOP WORKSPACE GRID (`lg:grid-cols-12`) */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start flex-1">
+          {/* LEFT COLUMN (7/12): Focus Right Now + Resume + Pace */}
+          <div className="lg:col-span-7 space-y-5">
+
         {/* 3. FOCUS RIGHT NOW BANNER CARD */}
         <section
-          className="rounded-[24px] bg-[#3B0D91] px-4 py-4 sm:px-6 sm:py-5 text-white flex items-center gap-4 mb-5"
+          className="rounded-[24px] bg-[#3B0D91] px-4 py-4 sm:px-6 sm:py-5 text-white flex items-center gap-4"
           style={{ boxShadow: '0 5px 0 #23055B' }}
         >
           <div className="w-[52px] h-[52px] rounded-[16px] bg-[#FFE824] flex items-center justify-center shrink-0">
@@ -271,7 +276,7 @@ export function Screen6SmartPracticeHubWonderland() {
         {resumableSession &&
           (resumableSession.records.length > 0 || resumableSession.currentIndex > 0) && (
             <section
-              className="rounded-[22px] bg-[#DEF7EC] border border-[#10B968]/35 px-4 py-3.5 sm:px-5 sm:py-4 text-[#064E3B] flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5"
+              className="rounded-[22px] bg-[#DEF7EC] border border-[#10B968]/35 px-4 py-3.5 sm:px-5 sm:py-4 text-[#064E3B] flex flex-col sm:flex-row sm:items-center justify-between gap-3"
               style={{ boxShadow: '0 4px 0 #A7F3D0' }}
             >
               <div className="min-w-0">
@@ -313,12 +318,12 @@ export function Screen6SmartPracticeHubWonderland() {
           )}
 
         {/* 4. CHOOSE YOUR PACE */}
-        <section className="mb-5">
+        <section>
           <div className="text-[13px] font-extrabold uppercase tracking-[0.06em] text-[#351766] mb-3">
             CHOOSE YOUR PACE
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-stretch">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 gap-4 items-stretch">
             {/* OPTION A: GUIDED SESSION */}
             <button
               type="button"
@@ -398,89 +403,95 @@ export function Screen6SmartPracticeHubWonderland() {
               <span>{blitzComingSoonNotice}</span>
             </div>
           )}
-        </section>
+          </section>
+          </div>
 
-        {/* 5. MULTI-SELECT SUBJECT CHIPS (1, 2, 3, or 4 subjects — all selected highlighted) */}
-        <section className="mb-6">
-          <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-            <div className="flex items-center gap-2">
-              <span className="text-[13px] font-extrabold uppercase tracking-[0.06em] text-[#351766]">
-                SELECT SUBJECTS (1, 2, 3, OR ALL 4)
-              </span>
-              <span className="px-2.5 py-0.5 rounded-full bg-[#2A085E] text-[#FFE51E] text-[11.5px] font-extrabold">
-                {selectedSubjects.length} of {data.subjects.length} selected
-              </span>
-            </div>
+          {/* RIGHT COLUMN (5/12): Subject Picker Card + Primary Launch CTA */}
+          <div className="lg:col-span-5 space-y-4">
+            {/* 5. MULTI-SELECT SUBJECT CHIPS CARD */}
+            <section
+              className="bg-white rounded-[24px] p-4 sm:p-5"
+              style={{ boxShadow: '0 4px 0 #E2C700' }}
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className="text-[13px] font-extrabold uppercase tracking-[0.06em] text-[#351766]">
+                    SELECT SUBJECTS (1–4)
+                  </span>
+                  <span className="px-2.5 py-0.5 rounded-full bg-[#2A085E] text-[#FFE51E] text-[11.5px] font-extrabold">
+                    {selectedSubjects.length}/{data.subjects.length} selected
+                  </span>
+                </div>
 
-            {selectedSubjects.length < data.subjects.length && (
+                {selectedSubjects.length < data.subjects.length && (
+                  <button
+                    type="button"
+                    onClick={handleSelectAllSubjects}
+                    className="text-[12.5px] font-extrabold text-[#6C19E5] underline underline-offset-4 cursor-pointer"
+                  >
+                    Select All 4
+                  </button>
+                )}
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2.5">
+                {data.subjects.map(subj => {
+                  const isSelected = selectedSubjects.some(
+                    (sel) => sel.toLowerCase() === subj.canonicalName.toLowerCase()
+                  );
+                  return (
+                    <button
+                      key={subj.canonicalName}
+                      type="button"
+                      aria-pressed={isSelected}
+                      onClick={() => handleToggleSubject(subj.canonicalName)}
+                      className={`px-3.5 py-2.5 rounded-full text-[13.5px] font-extrabold inline-flex items-center gap-2 transition-all duration-100 active:translate-y-[1px] cursor-pointer whitespace-nowrap ${
+                        isSelected
+                          ? 'bg-[#2A085E] text-[#FFE51E] ring-2 ring-[#6C19E5]'
+                          : 'bg-[#F8F5FF] text-[#260559] hover:bg-[#EFE6FF]'
+                      }`}
+                      style={isSelected ? { boxShadow: '0 3px 0 #170338' } : undefined}
+                    >
+                      <span>{subj.displayLabel}</span>
+                      {isSelected && (
+                        <span className="w-5 h-5 rounded-full bg-[#FFE824] text-[#260559] inline-flex items-center justify-center shrink-0">
+                          <Check size={13} strokeWidth={3} />
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
+
+            {/* 6. LAUNCH CTA PANEL */}
+            <footer className="pt-1">
               <button
                 type="button"
-                onClick={handleSelectAllSubjects}
-                className="text-[12.5px] font-extrabold text-[#2A085E] underline underline-offset-4 cursor-pointer"
+                onClick={handleStartPractice}
+                className="w-full py-4 px-6 rounded-[22px] bg-[#6C19E5] hover:brightness-105 text-white font-bold text-[17.5px] sm:text-[18.5px] tracking-[0.04em] uppercase flex items-center justify-center gap-2.5 transition-transform duration-100 active:translate-y-[2px] cursor-pointer"
+                style={{
+                  fontFamily: "'Fredoka', 'Plus Jakarta Sans', sans-serif",
+                  boxShadow: '0 5px 0 #46099E',
+                }}
               >
-                Select All 4
+                {selectedPace === 'blitz' && (
+                  <Zap size={20} className="text-[#FFE51E] fill-[#FFE51E] shrink-0" />
+                )}
+                <span>
+                  {selectedPace === 'blitz' ? 'START BLITZ' : 'START SMART PRACTICE'} (
+                  {selectedSubjects.length} {selectedSubjects.length === 1 ? 'SUBJECT' : 'SUBJECTS'})
+                </span>
               </button>
-            )}
+
+              <p className="mt-2.5 text-center text-[13px] font-semibold text-[#3B2264] leading-snug">
+                {selectedSubjects.length === 1
+                  ? `Ready to drill ${selectedSubjectLabels[0]} exclusively.`
+                  : `Ready to practise ${selectedSubjectLabels.join(' · ')} together.`}
+              </p>
+            </footer>
           </div>
-
-          <div className="flex flex-wrap items-center gap-2.5">
-            {data.subjects.map(subj => {
-              const isSelected = selectedSubjects.some(
-                (sel) => sel.toLowerCase() === subj.canonicalName.toLowerCase()
-              );
-              return (
-                <button
-                  key={subj.canonicalName}
-                  type="button"
-                  aria-pressed={isSelected}
-                  onClick={() => handleToggleSubject(subj.canonicalName)}
-                  className={`px-4 py-2.5 rounded-full text-[14px] font-extrabold inline-flex items-center gap-2 transition-all duration-100 active:translate-y-[1px] cursor-pointer whitespace-nowrap ${
-                    isSelected
-                      ? 'bg-[#2A085E] text-[#FFE51E] ring-2 ring-[#6C19E5]'
-                      : 'bg-white text-[#260559] hover:bg-[#FFFDF5]'
-                  }`}
-                  style={{
-                    boxShadow: isSelected ? '0 3.5px 0 #170338' : '0 3px 0 #E2C700',
-                  }}
-                >
-                  <span>{subj.displayLabel}</span>
-                  {isSelected && (
-                    <span className="w-5 h-5 rounded-full bg-[#FFE824] text-[#260559] inline-flex items-center justify-center shrink-0">
-                      <Check size={13} strokeWidth={3} />
-                    </span>
-                  )}
-                </button>
-              );
-            })}
-          </div>
-        </section>
-
-        {/* 6. BOTTOM PRIMARY CTA + REASSURANCE CAPTION */}
-        <footer className="mt-auto pt-3 pb-1">
-          <button
-            type="button"
-            onClick={handleStartPractice}
-            className="w-full md:max-w-[520px] md:mx-auto py-4 px-6 rounded-[22px] bg-[#6C19E5] hover:brightness-105 text-white font-bold text-[18.5px] sm:text-[19.5px] tracking-[0.04em] uppercase flex items-center justify-center gap-2.5 transition-transform duration-100 active:translate-y-[2px] cursor-pointer"
-            style={{
-              fontFamily: "'Fredoka', 'Plus Jakarta Sans', sans-serif",
-              boxShadow: '0 5px 0 #46099E',
-            }}
-          >
-            {selectedPace === 'blitz' && (
-              <Zap size={20} className="text-[#FFE51E] fill-[#FFE51E] shrink-0" />
-            )}
-            <span>
-              {selectedPace === 'blitz' ? 'START BLITZ' : 'START SMART PRACTICE'} (
-              {selectedSubjects.length} {selectedSubjects.length === 1 ? 'SUBJECT' : 'SUBJECTS'})
-            </span>
-          </button>
-
-          <p className="mt-2.5 text-center text-[13px] sm:text-[13.5px] font-semibold text-[#3B2264] leading-snug max-w-[460px] mx-auto">
-            {selectedSubjects.length === 1
-              ? `Ready to drill ${selectedSubjectLabels[0]} exclusively.`
-              : `Ready to practise ${selectedSubjectLabels.join(' · ')} together.`}
-          </p>
-        </footer>
+        </div>
       </main>
     </SabiAppChrome>
   );

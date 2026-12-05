@@ -234,7 +234,7 @@ export function Screen11AccountProfileWonderland() {
       streakDays={data.streakDays}
       xpBalance={data.xpBalance}
     >
-      <main className="w-full max-w-[1340px] mx-auto px-3 sm:px-5 lg:px-8 pt-3.5 sm:pt-5 lg:pt-7">
+      <main className="w-full max-w-[1200px] mx-auto px-3.5 sm:px-5 lg:px-8 pt-3 sm:pt-5 lg:pt-6">
         {/* 1. PAGE HEADER + 3-DASH MENU TRIGGER */}
         <header className="flex items-center justify-between gap-3 mb-4 sm:mb-5">
           <div>
@@ -251,9 +251,9 @@ export function Screen11AccountProfileWonderland() {
           <SabiMenuTriggerButton />
         </header>
 
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-4 lg:gap-6 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6 items-start">
           {/* LEFT COLUMN (7/12): Candidate Identity + JAMB Combination */}
-          <div className="md:col-span-7 space-y-4">
+          <div className="lg:col-span-7 space-y-4">
             {/* CANDIDATE IDENTITY & SABI UNIQUE ID */}
             <section
               className="bg-white rounded-[24px] p-4 sm:p-6"
@@ -412,7 +412,7 @@ export function Screen11AccountProfileWonderland() {
           </div>
 
           {/* RIGHT COLUMN (5/12): Quick Studio & Subscription Cards + Preferences */}
-          <div className="md:col-span-5 space-y-4">
+          <div className="lg:col-span-5 space-y-4">
             {/* DIRECT JUMP TO SABI AI PRACTICE STUDIO */}
             <button
               type="button"

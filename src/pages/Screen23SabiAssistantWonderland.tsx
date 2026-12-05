@@ -609,12 +609,12 @@ export function Screen23SabiAssistantWonderland() {
       streakDays={dashboard.streakDays}
       xpBalance={dashboard.xpBalance}
     >
-      <div className="relative flex-1 flex flex-col h-full w-full overflow-hidden">
+      <div className="relative flex-1 min-h-0 flex flex-col h-full w-full overflow-hidden">
         {/* ================================================================= */}
         {/* 1. PINNED TOP CHAT HEADER WITH DEDICATED MIDDLE-TOP DASH MENU     */}
         {/* ================================================================= */}
-        <header className="relative z-30 shrink-0 px-3 sm:px-6 pt-2.5 pb-2.5 bg-[#FFE824]/95 backdrop-blur-xs border-b border-[#E5CA00]/65">
-          <div className="max-w-[920px] mx-auto grid grid-cols-[auto_1fr_auto] items-center gap-2 sm:gap-3">
+        <header className="relative z-30 shrink-0 px-3 sm:px-6 lg:px-8 pt-2.5 pb-2.5 bg-[#FFE824]/95 backdrop-blur-xs border-b border-[#E5CA00]/65">
+          <div className="max-w-[960px] mx-auto grid grid-cols-[auto_1fr_auto] items-center gap-2 sm:gap-3">
             {/* LEFT: Back to Home */}
             <button
               type="button"
@@ -704,7 +704,7 @@ export function Screen23SabiAssistantWonderland() {
           </div>
 
           {/* Ultra-Compact Active Context Strip (Subject · Language · Depth · AI Drill · Quick New Chat) */}
-          <div className="max-w-[920px] mx-auto mt-2 flex items-center justify-between gap-2 overflow-x-auto">
+          <div className="max-w-[960px] mx-auto mt-2 flex items-center justify-between gap-2 overflow-x-auto">
             <div className="flex items-center gap-1.5 min-w-0">
               <button
                 type="button"
@@ -1183,8 +1183,8 @@ export function Screen23SabiAssistantWonderland() {
         {/* ================================================================= */}
         {/* 3. FULL-HEIGHT SCROLLABLE CHAT TRANSCRIPT                         */}
         {/* ================================================================= */}
-        <main className="flex-1 overflow-y-auto px-3 sm:px-6 py-4 select-text">
-          <div className="max-w-[860px] mx-auto space-y-4 pb-2">
+        <main className="flex-1 min-h-0 overflow-y-auto px-3 sm:px-6 lg:px-8 py-4 select-text">
+          <div className="max-w-[960px] mx-auto space-y-4 pb-2">
             {liveDrillResult?.question && (
               <section
                 className="rounded-[22px] bg-white border-2 border-[#6C19E5] p-4 space-y-3"
@@ -1643,13 +1643,13 @@ export function Screen23SabiAssistantWonderland() {
         {/* ================================================================= */}
         {/* 4. STICKY BOTTOM COMPOSER BAR                                     */}
         {/* ================================================================= */}
-        <footer className="relative z-20 shrink-0 px-3 sm:px-6 pt-2 pb-safe-footer bg-gradient-to-t from-[#FFE014] via-[#FFE61E]/95 to-transparent">
+        <footer className="relative z-20 shrink-0 px-3 sm:px-6 lg:px-8 pt-2 pb-safe-footer bg-gradient-to-t from-[#FFE014] via-[#FFE61E]/95 to-transparent">
           <form
             onSubmit={(e) => {
               e.preventDefault();
               void sendQuestion(inputText);
             }}
-            className="max-w-[860px] mx-auto"
+            className="max-w-[960px] mx-auto"
           >
             <div
               className="rounded-[22px] bg-white border-[2px] border-[#E7DAFB] focus-within:border-[#6C19E5] p-2 sm:p-2.5 flex items-end gap-2"

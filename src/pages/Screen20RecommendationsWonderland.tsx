@@ -211,7 +211,7 @@ export function Screen20RecommendationsWonderland() {
       streakDays={data.streakDays}
       xpBalance={data.xpBalance}
     >
-      <main className="w-full max-w-[1360px] mx-auto px-3 sm:px-5 lg:px-8 pt-2.5 sm:pt-5 pb-6">
+      <main className="w-full max-w-[1200px] mx-auto px-3.5 sm:px-5 lg:px-8 pt-3 sm:pt-5 lg:pt-6 pb-6">
         <header className="flex items-center justify-between gap-3 mb-3.5 sm:mb-5">
           <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
             <button
@@ -237,9 +237,9 @@ export function Screen20RecommendationsWonderland() {
           <SabiMenuTriggerButton />
         </header>
 
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-4 lg:gap-6 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6 items-start">
           {/* LEFT (7/12): Today's Recalculating Study Plan */}
-          <div className="md:col-span-7 space-y-3.5">
+          <div className="lg:col-span-7 space-y-3.5">
             <section
               className="rounded-[24px] bg-[#2A085E] p-4 sm:p-5 text-white flex items-center justify-between gap-3"
               style={{ boxShadow: '0 5px 0 #170338' }}
@@ -368,7 +368,7 @@ export function Screen20RecommendationsWonderland() {
           </div>
 
           {/* RIGHT (5/12): UTME Projection, Weakness Ladder + Mistakes Link */}
-          <div className="md:col-span-5 space-y-4">
+          <div className="lg:col-span-5 space-y-4">
             <section
               className="bg-white rounded-[24px] p-4 sm:p-5"
               style={{ boxShadow: '0 4px 0 #E2C700' }}

@@ -250,7 +250,7 @@ export function Screen18DiagnosticWonderland() {
       streakDays={data.streakDays}
       xpBalance={data.xpBalance}
     >
-      <main className="w-full max-w-[1100px] mx-auto px-3 sm:px-5 lg:px-8 pt-2.5 sm:pt-5 pb-6">
+      <main className="w-full max-w-[1200px] mx-auto px-3.5 sm:px-5 lg:px-8 pt-3 sm:pt-5 lg:pt-6 pb-6">
         <header className="flex items-center justify-between gap-3 mb-3.5">
           <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
             <button
@@ -277,9 +277,9 @@ export function Screen18DiagnosticWonderland() {
         </header>
 
         {phase === 'report' && report ? (
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-4 lg:gap-6">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6">
             <section
-              className="md:col-span-7 rounded-[26px] bg-[#2A085E] p-5 sm:p-6 text-white"
+              className="lg:col-span-7 rounded-[26px] bg-[#2A085E] p-5 sm:p-6 text-white"
               style={{ boxShadow: '0 5px 0 #170338' }}
             >
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/14 text-[#FFE51E] text-[11px] font-extrabold uppercase tracking-wider">
@@ -316,7 +316,7 @@ export function Screen18DiagnosticWonderland() {
             </section>
 
             <section
-              className="md:col-span-5 bg-white rounded-[26px] p-5 sm:p-6 flex flex-col justify-between gap-4"
+              className="lg:col-span-5 bg-white rounded-[26px] p-5 sm:p-6 flex flex-col justify-between gap-4"
               style={{ boxShadow: '0 4px 0 #E2C700' }}
             >
               <div>

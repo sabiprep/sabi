@@ -84,7 +84,7 @@ export function Screen7cSubjectRatingsWonderland() {
       streakDays={dashboard.streakDays}
       xpBalance={dashboard.xpBalance}
     >
-      <main className="w-full max-w-[1340px] mx-auto px-3 sm:px-5 lg:px-8 pt-2.5 sm:pt-5 lg:pt-7 pb-5">
+      <main className="w-full max-w-[1200px] mx-auto px-3.5 sm:px-5 lg:px-8 pt-3 sm:pt-5 lg:pt-6 pb-5">
         {/* TOP BAR */}
         <header className="flex items-center justify-between gap-3 mb-3.5 sm:mb-5">
           <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">

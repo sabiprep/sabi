@@ -183,8 +183,8 @@ export function Screen6bPracticeScopeSetupWonderland() {
       streakDays={data.streakDays}
       xpBalance={data.xpBalance}
     >
-      <main className="w-full max-w-[1120px] mx-auto px-3.5 sm:px-6 lg:px-8 pt-2.5 sm:pt-5 lg:pt-7 pb-3 flex-1 flex flex-col">
-        {/* 1. TOP BAR: Back + Streak + 3-Dash Menu */}
+      <main className="w-full max-w-[1200px] mx-auto px-3.5 sm:px-6 lg:px-8 pt-2.5 sm:pt-5 lg:pt-6 pb-4 flex-1 flex flex-col">
+        {/* 1. TOP BAR: Back + Pace Switcher + Mobile Status */}
         <header className="flex items-center justify-between gap-2.5 sm:gap-3 mb-3 sm:mb-5">
           <button
             type="button"
@@ -227,7 +227,7 @@ export function Screen6bPracticeScopeSetupWonderland() {
             </button>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-2 shrink-0 lg:hidden">
             <button
               type="button"
               onClick={() => navigate('/progress')}
@@ -268,8 +268,11 @@ export function Screen6bPracticeScopeSetupWonderland() {
           </p>
         </section>
 
+        {/* DESKTOP 12-COLUMN GRID (`lg:grid-cols-12`): Presets + Subjects Left, Launch Summary Right */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
+          <div className="lg:col-span-8 space-y-5">
         {/* 3. MULTI-SUBJECT vs SINGLE-SUBJECT PRESET CARDS */}
-        <section className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-5">
+        <section className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {/* Option 1: Multi-Subject Mix (2, 3, or 4 Subjects) */}
           <button
             type="button"
@@ -345,7 +348,7 @@ export function Screen6bPracticeScopeSetupWonderland() {
 
         {/* 4. MULTI-SELECT SUBJECT PICKER PANEL (All Selected Subjects Highlighted) */}
         <section
-          className="bg-white rounded-[24px] p-4 sm:p-5 mb-5"
+          className="bg-white rounded-[24px] p-4 sm:p-5"
           style={{ boxShadow: '0 4px 0 #E2C700' }}
         >
           <div className="flex flex-wrap items-center justify-between gap-2 mb-3.5">
@@ -468,38 +471,50 @@ export function Screen6bPracticeScopeSetupWonderland() {
             })}
           </div>
         </section>
+          </div>
 
-        {/* 5. BOTTOM LAUNCH CTA */}
-        <footer className="mt-auto pt-2 pb-1">
-          <button
-            type="button"
-            onClick={handleLaunchSession}
-            className="w-full md:max-w-[560px] md:mx-auto py-4 px-6 rounded-[22px] bg-[#6C19E5] hover:brightness-105 text-white font-bold text-[17.5px] sm:text-[19px] tracking-[0.04em] uppercase flex items-center justify-center gap-2.5 transition-transform duration-100 active:translate-y-[2px] cursor-pointer"
-            style={{
-              fontFamily: "'Fredoka', 'Plus Jakarta Sans', sans-serif",
-              boxShadow: '0 5px 0 #46099E',
-            }}
+        {/* RIGHT COLUMN (4/12 on Desktop): Session Summary & Launch CTA */}
+        <aside className="lg:col-span-4 space-y-4 lg:sticky lg:top-[76px]">
+          <section
+            className="rounded-[24px] bg-[#2A085E] p-5 text-white space-y-4"
+            style={{ boxShadow: '0 5px 0 #170338' }}
           >
-            {pace === 'blitz' && (
-              <Zap size={20} className="text-[#FFE51E] fill-[#FFE51E] shrink-0" />
-            )}
-            <span>
-              {pace === 'blitz' ? 'START BLITZ' : 'START SMART PRACTICE'} ·{' '}
-              {selectedSubjects.length === 1
-                ? selectedSubjectLabels[0]
-                : selectedSubjects.length === 4
-                ? 'ALL 4 SUBJECTS'
-                : `${selectedSubjects.length} SUBJECTS (${selectedSubjectLabels.join(' + ')})`}
-            </span>
-            <ArrowRight size={20} strokeWidth={2.7} />
-          </button>
+            <div>
+              <div className="text-[11px] font-extrabold uppercase tracking-[0.07em] text-[#FFE824]">
+                SESSION SUMMARY
+              </div>
+              <h2 className="mt-1 text-[20px] font-extrabold text-white leading-tight">
+                {selectedSubjects.length === 1
+                  ? selectedSubjectLabels[0]
+                  : `${selectedSubjects.length} JAMB Subjects`}
+              </h2>
+              <p className="mt-1 text-[13px] font-semibold text-[#D9C7FA] leading-snug">
+                {selectedSubjects.length === 1
+                  ? `Focused exclusively on ${selectedSubjectLabels[0]}.`
+                  : `Mixing: ${selectedSubjectLabels.join(' · ')}.`}
+              </p>
+            </div>
 
-          <p className="mt-2.5 text-center text-[12.5px] sm:text-[13px] font-semibold text-[#3B2264]">
-            {selectedSubjects.length === 1
-              ? `Focused exclusively on ${selectedSubjectLabels[0]}.`
-              : `Mixing ${selectedSubjects.length} highlighted subjects: ${selectedSubjectLabels.join(' · ')}.`}
-          </p>
-        </footer>
+            <button
+              type="button"
+              onClick={handleLaunchSession}
+              className="w-full py-4 px-5 rounded-[18px] bg-[#FFE824] hover:brightness-105 text-[#260559] font-bold text-[16.5px] tracking-[0.03em] uppercase flex items-center justify-center gap-2 transition-transform duration-100 active:translate-y-[2px] cursor-pointer"
+              style={{
+                fontFamily: "'Fredoka', 'Plus Jakarta Sans', sans-serif",
+                boxShadow: '0 4px 0 #C7AD00',
+              }}
+            >
+              {pace === 'blitz' && (
+                <Zap size={18} className="text-[#6C19E5] fill-[#6C19E5] shrink-0" />
+              )}
+              <span>
+                {pace === 'blitz' ? 'START BLITZ' : 'START PRACTICE'} ({selectedSubjects.length})
+              </span>
+              <ArrowRight size={18} strokeWidth={2.7} />
+            </button>
+          </section>
+        </aside>
+        </div>
       </main>
     </SabiAppChrome>
   );

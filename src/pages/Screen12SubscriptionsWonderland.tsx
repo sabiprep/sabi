@@ -169,7 +169,7 @@ export function Screen12SubscriptionsWonderland() {
       streakDays={data.streakDays}
       xpBalance={data.xpBalance}
     >
-      <main className="w-full max-w-[1340px] mx-auto px-3 sm:px-5 lg:px-8 pt-3 sm:pt-5 lg:pt-7">
+      <main className="w-full max-w-[1200px] mx-auto px-3.5 sm:px-5 lg:px-8 pt-3 sm:pt-5 lg:pt-6">
         {/* 1. HEADER */}
         <header className="flex items-center justify-between gap-3 mb-4 sm:mb-5">
           <div className="flex items-center gap-3 min-w-0">

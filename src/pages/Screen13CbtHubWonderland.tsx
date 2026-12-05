@@ -92,7 +92,7 @@ export function Screen13CbtHubWonderland() {
       streakDays={data.streakDays}
       xpBalance={data.xpBalance}
     >
-      <main className="w-full max-w-[1360px] mx-auto px-3 sm:px-5 lg:px-8 pt-2.5 sm:pt-5 lg:pt-7 pb-4">
+      <main className="w-full max-w-[1200px] mx-auto px-3.5 sm:px-5 lg:px-8 pt-3 sm:pt-5 lg:pt-6 pb-5">
         {/* 1. HEADER */}
         <header className="flex items-center justify-between gap-3 mb-3.5 sm:mb-5">
           <div className="min-w-0">
@@ -109,10 +109,10 @@ export function Screen13CbtHubWonderland() {
           <SabiMenuTriggerButton />
         </header>
 
-        {/* RESPONSIVE BODY: Full-width stack on Mobile, 12-Col Dashboard from `md:` */}
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-4 lg:gap-6 items-start">
+        {/* RESPONSIVE BODY: Full-width stack on Mobile/Tablet, 12-Col Dashboard on `lg:` */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6 items-start">
           {/* LEFT COLUMN (7/12): Mode Selector + Subject Breakdown + CTA */}
-          <div className="md:col-span-7 space-y-4">
+          <div className="lg:col-span-7 space-y-4">
             {/* Hero Status Banner */}
             <section
               className="rounded-[24px] bg-[#2A085E] px-4 py-4 sm:px-6 sm:py-5 text-white flex items-center justify-between gap-4"
@@ -424,7 +424,7 @@ export function Screen13CbtHubWonderland() {
           </div>
 
           {/* RIGHT COLUMN (5/12): Strict Exam Rules + Past Mock History */}
-          <div className="md:col-span-5 space-y-4">
+          <div className="lg:col-span-5 space-y-4">
             {/* Strict Exam Hall Rules Card */}
             <section
               className="bg-white rounded-[22px] p-4 sm:p-5 border-[2px] border-[#6C19E5]/20"

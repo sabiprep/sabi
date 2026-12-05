@@ -281,11 +281,11 @@ export function Screen5HomeWonderland() {
       streakDays={data.streakDays}
       xpBalance={data.xpBalance}
     >
-      <main className="w-full max-w-[1380px] mx-auto px-3 sm:px-5 lg:px-8 pt-2.5 sm:pt-5 lg:pt-7">
+      <main className="w-full max-w-[1200px] mx-auto px-3.5 sm:px-5 lg:px-8 pt-2.5 sm:pt-5 lg:pt-6">
         {/* =============================================================== */}
-        {/* 1. TOP GREETING HEADER + STREAK & XP PILLS                      */}
+        {/* 1. TOP GREETING HEADER + MOBILE STREAK & XP PILLS               */}
         {/* =============================================================== */}
-        <header className="flex items-center justify-between gap-2 mb-3 sm:mb-5 lg:mb-6">
+        <header className="flex items-center justify-between gap-2 mb-3.5 sm:mb-5">
           <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
             <button
               type="button"
@@ -308,8 +308,8 @@ export function Screen5HomeWonderland() {
             </div>
           </div>
 
-          {/* Right: Streak, XP Tactile White Pills & 3-Dash Menu Trigger */}
-          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          {/* Right: Mobile/Tablet Streak, XP Tactile White Pills & 3-Dash Menu Trigger (Desktop uses Sticky Workspace Bar) */}
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0 lg:hidden">
             <button
               type="button"
               onClick={() => goTo('/progress/streak')}
@@ -337,11 +337,11 @@ export function Screen5HomeWonderland() {
         </header>
 
         {/* =============================================================== */}
-        {/* RESPONSIVE BODY: Full-width stack on mobile, 12-col from `md:`  */}
+        {/* RESPONSIVE BODY: Stack on Mobile/Tablet, Balanced 12-Col on lg: */}
         {/* =============================================================== */}
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-3.5 sm:gap-4 lg:gap-6 items-start">
-          {/* LEFT COLUMN (7/12 on Tablet & Desktop) */}
-          <div className="md:col-span-7 space-y-3.5 sm:space-y-4">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6 items-start">
+          {/* LEFT COLUMN (7/12 on Desktop): Mastery + Recommended Action + Daily Goal */}
+          <div className="lg:col-span-7 space-y-4">
             {/* 2. MASTERY ESTIMATE CARD (5-DAY EVIDENCE GATE + SUBJECT RINGS) */}
             <section
               className="bg-white rounded-[22px] px-4 py-4 sm:px-6 sm:py-5"
@@ -448,97 +448,6 @@ export function Screen5HomeWonderland() {
                 </button>
               </div>
             </section>
-
-            {/* 3. JAMB EXAM COUNTDOWN BANNER */}
-            <section
-              className="w-full rounded-[20px] bg-[#2A085E] px-4 sm:px-6 py-3.5 sm:py-4 flex items-center gap-3 text-white"
-              style={{ boxShadow: '0 4px 0 #170338' }}
-            >
-              <Calendar size={21} strokeWidth={2.4} className="text-[#FFE51E] shrink-0" />
-              <div className="flex items-baseline gap-2 flex-wrap">
-                <span
-                  className="text-[21px] sm:text-[24px] font-bold text-[#FFE51E] tabular-nums leading-none"
-                  style={{ fontFamily: "'Fredoka', 'Plus Jakarta Sans', sans-serif" }}
-                >
-                  {data.daysToJamb} days
-                </span>
-                <span className="text-[14.5px] sm:text-[15.5px] font-bold text-[#EAE1FA]">
-                  to your JAMB exam
-                </span>
-              </div>
-            </section>
-
-            {/* 3B. DAILY STREAK REMINDER CARD */}
-            {data.practicedToday ? (
-              <section
-                className="rounded-[22px] bg-[#ECFDF5] border-[2px] border-[#059669] px-4 py-3.5 sm:px-5 sm:py-4 flex items-center justify-between gap-3"
-                style={{ boxShadow: '0 4px 0 #047857' }}
-              >
-                <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-11 h-11 rounded-[14px] bg-[#059669] text-white flex items-center justify-center shrink-0">
-                    <CheckCircle2 size={22} strokeWidth={2.5} />
-                  </div>
-                  <div className="min-w-0">
-                    <div className="text-[11px] font-extrabold uppercase tracking-[0.06em] text-[#047857]">
-                      STREAK PROTECTED TODAY
-                    </div>
-                    <div className="text-[15.5px] sm:text-[16.5px] font-extrabold text-[#163C30] leading-tight truncate">
-                      {data.streakDays}-day streak safe · {data.dailyStudyMinutes}m active
-                    </div>
-                    <p className="text-[12.5px] font-semibold text-[#2B5D4C] leading-snug">
-                      +{data.dailyGoalDone} XP logged today. Keep climbing your league standings!
-                    </p>
-                  </div>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => goTo('/progress/streak')}
-                  className="px-3.5 py-2.5 rounded-[14px] bg-[#059669] hover:brightness-105 text-white font-extrabold text-[12.5px] uppercase tracking-wide shrink-0 inline-flex items-center gap-1 cursor-pointer whitespace-nowrap"
-                  style={{ boxShadow: '0 3px 0 #065F46' }}
-                >
-                  <span>Streak</span>
-                  <ArrowRight size={14} strokeWidth={2.7} />
-                </button>
-              </section>
-            ) : (
-              <section
-                className="rounded-[22px] bg-[#FF7A00] px-4 py-3.5 sm:px-5 sm:py-4 text-white flex items-center justify-between gap-3"
-                style={{ boxShadow: '0 4px 0 #C2410C' }}
-              >
-                <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-11 h-11 rounded-[14px] bg-white/20 text-[#FFE824] flex items-center justify-center shrink-0">
-                    <Flame size={23} className="fill-[#FFE824] text-[#FFE824]" />
-                  </div>
-                  <div className="min-w-0">
-                    <div className="text-[11px] font-extrabold uppercase tracking-[0.06em] text-[#FFF1B8]">
-                      DAILY STREAK REMINDER
-                    </div>
-                    <div className="text-[15.5px] sm:text-[17px] font-extrabold text-white leading-tight">
-                      {data.streakDays > 0
-                        ? `Don't break your ${data.streakDays}-day streak!`
-                        : 'Start your Day 1 streak today!'}
-                    </div>
-                    <p className="text-[12.5px] font-semibold text-[#FFF4E5] leading-snug">
-                      Never pass a day without practising and competing for league promotion.
-                    </p>
-                  </div>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => goTo('/practice/setup?pace=smart')}
-                  className="px-3.5 sm:px-4 py-2.5 rounded-[14px] bg-[#FFE824] hover:brightness-105 text-[#260559] font-extrabold text-[12.5px] sm:text-[13px] uppercase tracking-wide shrink-0 inline-flex items-center gap-1 transition-transform active:translate-y-[1px] cursor-pointer whitespace-nowrap"
-                  style={{
-                    fontFamily: "'Fredoka', 'Plus Jakarta Sans', sans-serif",
-                    boxShadow: '0 3px 0 #B89D00',
-                  }}
-                >
-                  <span>{data.streakDays > 0 ? 'Keep Alive' : 'Start Now'}</span>
-                  <ArrowRight size={14} strokeWidth={2.8} />
-                </button>
-              </section>
-            )}
 
             {/* 4. DAILY GOAL & WEEKLY STREAK CARD */}
             <section
@@ -667,8 +576,8 @@ export function Screen5HomeWonderland() {
             </section>
           </div>
 
-          {/* RIGHT COLUMN (5/12 on Tablet & Desktop) */}
-          <div className="md:col-span-5 space-y-3.5 sm:space-y-4">
+          {/* RIGHT COLUMN (5/12 on Desktop): Practice Hub + Secondary Modes + Countdown/Streak + Assistant */}
+          <div className="lg:col-span-5 space-y-4">
             {/* 6. PRACTICE HUB (SMART PRACTICE + BLITZ) */}
             <section
               className="relative overflow-hidden rounded-[24px] bg-[#711AE3] p-4 sm:p-5 lg:p-6 text-white"
@@ -783,6 +692,96 @@ export function Screen5HomeWonderland() {
                 </div>
               </button>
             </section>
+
+            {/* 7B. JAMB EXAM COUNTDOWN & DAILY STREAK STATUS */}
+            <section
+              className="w-full rounded-[20px] bg-[#2A085E] px-4 sm:px-5 py-3.5 flex items-center gap-3 text-white"
+              style={{ boxShadow: '0 4px 0 #170338' }}
+            >
+              <Calendar size={21} strokeWidth={2.4} className="text-[#FFE51E] shrink-0" />
+              <div className="flex items-baseline gap-2 flex-wrap">
+                <span
+                  className="text-[21px] sm:text-[23px] font-bold text-[#FFE51E] tabular-nums leading-none"
+                  style={{ fontFamily: "'Fredoka', 'Plus Jakarta Sans', sans-serif" }}
+                >
+                  {data.daysToJamb} days
+                </span>
+                <span className="text-[14px] sm:text-[15px] font-bold text-[#EAE1FA]">
+                  to your JAMB exam
+                </span>
+              </div>
+            </section>
+
+            {data.practicedToday ? (
+              <section
+                className="rounded-[22px] bg-[#ECFDF5] border-[2px] border-[#059669] px-4 py-3.5 sm:px-5 flex items-center justify-between gap-3"
+                style={{ boxShadow: '0 4px 0 #047857' }}
+              >
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="w-10 h-10 rounded-[13px] bg-[#059669] text-white flex items-center justify-center shrink-0">
+                    <CheckCircle2 size={20} strokeWidth={2.5} />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="text-[11px] font-extrabold uppercase tracking-[0.06em] text-[#047857]">
+                      STREAK PROTECTED TODAY
+                    </div>
+                    <div className="text-[14.5px] sm:text-[15.5px] font-extrabold text-[#163C30] leading-tight truncate">
+                      {data.streakDays}-day streak · {data.dailyStudyMinutes}m active
+                    </div>
+                    <p className="text-[12px] font-semibold text-[#2B5D4C] leading-snug truncate">
+                      +{data.dailyGoalDone} XP logged today.
+                    </p>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => goTo('/progress/streak')}
+                  className="px-3.5 py-2 rounded-[13px] bg-[#059669] hover:brightness-105 text-white font-extrabold text-[12px] uppercase tracking-wide shrink-0 inline-flex items-center gap-1 cursor-pointer whitespace-nowrap"
+                  style={{ boxShadow: '0 3px 0 #065F46' }}
+                >
+                  <span>Streak</span>
+                  <ArrowRight size={13} strokeWidth={2.7} />
+                </button>
+              </section>
+            ) : (
+              <section
+                className="rounded-[22px] bg-[#FF7A00] px-4 py-3.5 sm:px-5 text-white flex items-center justify-between gap-3"
+                style={{ boxShadow: '0 4px 0 #C2410C' }}
+              >
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="w-10 h-10 rounded-[13px] bg-white/20 text-[#FFE824] flex items-center justify-center shrink-0">
+                    <Flame size={21} className="fill-[#FFE824] text-[#FFE824]" />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="text-[11px] font-extrabold uppercase tracking-[0.06em] text-[#FFF1B8]">
+                      DAILY STREAK REMINDER
+                    </div>
+                    <div className="text-[14.5px] sm:text-[16px] font-extrabold text-white leading-tight truncate">
+                      {data.streakDays > 0
+                        ? `Protect your ${data.streakDays}-day streak`
+                        : 'Start your Day 1 streak'}
+                    </div>
+                    <p className="text-[12px] font-semibold text-[#FFF4E5] leading-snug truncate">
+                      Complete a quick drill to keep climbing.
+                    </p>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => goTo('/practice/setup?pace=smart')}
+                  className="px-3.5 py-2 rounded-[13px] bg-[#FFE824] hover:brightness-105 text-[#260559] font-extrabold text-[12px] uppercase tracking-wide shrink-0 inline-flex items-center gap-1 transition-transform active:translate-y-[1px] cursor-pointer whitespace-nowrap"
+                  style={{
+                    fontFamily: "'Fredoka', 'Plus Jakarta Sans', sans-serif",
+                    boxShadow: '0 3px 0 #B89D00',
+                  }}
+                >
+                  <span>{data.streakDays > 0 ? 'Keep Alive' : 'Start Now'}</span>
+                  <ArrowRight size={13} strokeWidth={2.8} />
+                </button>
+              </section>
+            )}
 
             {/* 8. SABI ASSISTANT DIRECT CHAT SHORTCUT */}
             <section

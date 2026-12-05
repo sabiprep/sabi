@@ -220,7 +220,7 @@ export function Screen10PracticeSettingsWonderland() {
       streakDays={dashboard.streakDays}
       xpBalance={dashboard.xpBalance}
     >
-      <main className="w-full max-w-[1340px] mx-auto px-3 sm:px-5 lg:px-8 pt-2.5 sm:pt-5 lg:pt-7">
+      <main className="w-full max-w-[1200px] mx-auto px-3.5 sm:px-5 lg:px-8 pt-3 sm:pt-5 lg:pt-6">
         {/* 1. TOP BAR: Back + Title + 3-Dash Menu */}
         <header className="flex items-center justify-between gap-2.5 sm:gap-3 mb-3.5 sm:mb-5">
           <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
@@ -319,9 +319,9 @@ export function Screen10PracticeSettingsWonderland() {
         )}
 
         {/* 3. RESPONSIVE 12-COL CONFIGURATOR GRID */}
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-4 lg:gap-6 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6 items-start">
           {/* LEFT COLUMN (7/12): Subject & Topic Concentration + Per-Subject Intensity */}
-          <div className="md:col-span-7 space-y-4">
+          <div className="lg:col-span-7 space-y-4">
             {/* A. PRIMARY SUBJECT & TOPICS */}
             <section
               className="bg-white rounded-[24px] p-4 sm:p-6"
@@ -489,7 +489,7 @@ export function Screen10PracticeSettingsWonderland() {
           </div>
 
           {/* RIGHT COLUMN (5/12): Mode, Style, Personal AI Notes & FINISH Button */}
-          <div className="md:col-span-5 space-y-4">
+          <div className="lg:col-span-5 space-y-4">
             {/* C. MODE OF CONCENTRATION & STUDY PACE */}
             <section
               className="bg-white rounded-[24px] p-4 sm:p-6"

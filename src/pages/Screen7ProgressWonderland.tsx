@@ -61,7 +61,7 @@ export function Screen7ProgressWonderland() {
       streakDays={data.streakDays}
       xpBalance={data.xpBalance}
     >
-      <main className="w-full max-w-[1360px] mx-auto px-3 sm:px-5 lg:px-8 pt-3.5 sm:pt-5 lg:pt-7 pb-4">
+      <main className="w-full max-w-[1200px] mx-auto px-3.5 sm:px-5 lg:px-8 pt-3 sm:pt-5 lg:pt-6 pb-5">
         {/* 1. HEADER */}
         <header className="flex items-center justify-between gap-3 mb-4 sm:mb-5">
           <div className="min-w-0">
@@ -153,10 +153,10 @@ export function Screen7ProgressWonderland() {
           </div>
         </section>
 
-        {/* 3. MAIN DIRECTORY GRID (2 Columns on Tablet/Desktop) */}
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-4 lg:gap-6 items-start">
+        {/* 3. MAIN DIRECTORY GRID (2 Columns on Desktop) */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6 items-start">
           {/* LEFT COLUMN (6/12): MY STREAK DIRECTORY + MY LEAGUE AWARDS DIRECTORY */}
-          <div className="md:col-span-6 space-y-4">
+          <div className="lg:col-span-6 space-y-4">
             {/* DIRECTORY CARD 1: MY STREAK */}
             <button
               type="button"
@@ -309,7 +309,7 @@ export function Screen7ProgressWonderland() {
           </div>
 
           {/* RIGHT COLUMN (6/12): SUBJECT PERFORMANCE RATINGS DIRECTORY */}
-          <div className="md:col-span-6 space-y-4">
+          <div className="lg:col-span-6 space-y-4">
             <section
               className="bg-white rounded-[24px] p-4 sm:p-6"
               style={{ boxShadow: '0 4px 0 #E2C700' }}

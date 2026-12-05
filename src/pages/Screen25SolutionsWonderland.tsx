@@ -412,7 +412,7 @@ export function Screen25SolutionsWonderland() {
       streakDays={student.streakDays}
       xpBalance={student.xpBalance}
     >
-      <main className="w-full max-w-[1360px] mx-auto px-3 sm:px-5 lg:px-8 pt-3.5 sm:pt-5 pb-10 select-none">
+      <main className="w-full max-w-[1200px] mx-auto px-3.5 sm:px-5 lg:px-8 pt-3 sm:pt-5 lg:pt-6 pb-10 select-none">
         {/* 1. TOP NAVIGATION & SESSION SWITCHER BAR */}
         <header className="flex flex-wrap items-center justify-between gap-2.5 mb-4">
           <div className="flex items-center gap-2">

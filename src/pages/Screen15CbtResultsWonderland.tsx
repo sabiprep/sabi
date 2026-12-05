@@ -289,7 +289,7 @@ export function Screen15CbtResultsWonderland() {
       streakDays={student.streakDays}
       xpBalance={student.xpBalance}
     >
-      <main className="w-full max-w-[1320px] mx-auto px-3 sm:px-5 lg:px-8 pt-3.5 sm:pt-5 pb-6">
+      <main className="w-full max-w-[1200px] mx-auto px-3.5 sm:px-5 lg:px-8 pt-3 sm:pt-5 lg:pt-6 pb-6">
         {/* TOP BAR */}
         <header className="flex items-center justify-between gap-3 mb-4">
           <button

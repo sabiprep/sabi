@@ -118,7 +118,7 @@ export function Screen16CustomPracticeHubWonderland() {
       streakDays={data.streakDays}
       xpBalance={data.xpBalance}
     >
-      <main className="w-full max-w-[1360px] mx-auto px-3 sm:px-5 lg:px-8 pt-3.5 sm:pt-5 lg:pt-7 pb-5">
+      <main className="w-full max-w-[1200px] mx-auto px-3.5 sm:px-5 lg:px-8 pt-3 sm:pt-5 lg:pt-6 pb-5">
         {/* 1. HEADER */}
         <header className="flex items-center justify-between gap-3 mb-4 sm:mb-5">
           <div className="flex items-center gap-3 min-w-0">
@@ -146,10 +146,10 @@ export function Screen16CustomPracticeHubWonderland() {
           <SabiMenuTriggerButton />
         </header>
 
-        {/* RESPONSIVE BODY: Full-width stack on Mobile, 12-Col Dashboard from `md:` */}
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-4 lg:gap-6 items-start">
+        {/* RESPONSIVE BODY: Full-width stack on Mobile/Tablet, 12-Col Dashboard on `lg:` */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6 items-start">
           {/* LEFT COLUMN (7/12): Subjects + Topics */}
-          <div className="md:col-span-7 space-y-4">
+          <div className="lg:col-span-7 space-y-4">
             {/* Step 1: Pick Subjects */}
             <section
               className="bg-white rounded-[24px] p-4 sm:p-5"
@@ -253,7 +253,7 @@ export function Screen16CustomPracticeHubWonderland() {
           </div>
 
           {/* RIGHT COLUMN (5/12): Length, Difficulty, Feedback, Timer & Launch */}
-          <div className="md:col-span-5 space-y-4">
+          <div className="lg:col-span-5 space-y-4">
             <section
               className="bg-white rounded-[24px] p-4 sm:p-5 space-y-4"
               style={{ boxShadow: '0 4px 0 #E2C700' }}

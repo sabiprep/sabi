@@ -89,7 +89,7 @@ export function Screen9SmartPracticeResultsWonderland() {
         aria-hidden="true"
       />
 
-      <main className="relative z-10 w-full max-w-[1140px] mx-auto px-3.5 sm:px-6 lg:px-8 pt-2.5 sm:pt-5 flex-1 flex flex-col">
+      <main className="relative z-10 w-full max-w-[1200px] mx-auto px-3.5 sm:px-6 lg:px-8 pt-3 sm:pt-5 lg:pt-6 flex-1 flex flex-col">
         {/* 1. TOP BAR: Close X + Mode Dark Purple Pill + Quick Solutions Button */}
         <header className="flex items-center justify-between gap-2.5 sm:gap-3 mb-3.5 sm:mb-5">
           <div className="flex items-center gap-2.5 sm:gap-3">
@@ -223,11 +223,11 @@ export function Screen9SmartPracticeResultsWonderland() {
           </div>
         </section>
 
-        {/* 5. RESPONSIVE LOWER SECTION: 1-Col Mobile, 2-Col Tablet/Desktop */}
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-4 lg:gap-6 items-start">
+        {/* 5. RESPONSIVE LOWER SECTION: 1-Col Mobile, 2-Col Desktop */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6 items-start">
           {/* LEFT (6/12 on Desktop): TOPICS YOU TOUCHED */}
           <section
-            className="md:col-span-6 bg-white rounded-[24px] p-5 sm:p-6"
+            className="lg:col-span-6 bg-white rounded-[24px] p-5 sm:p-6"
             style={{ boxShadow: '0 4px 18px rgba(38, 5, 89, 0.06)' }}
           >
             <h2 className="text-[18px] sm:text-[19px] font-extrabold text-[#260559] mb-4">
@@ -274,7 +274,7 @@ export function Screen9SmartPracticeResultsWonderland() {
           </section>
 
           {/* RIGHT (6/12 on Desktop): YOUR COACH SAYS + NEXT BEST STEP */}
-          <div className="md:col-span-6 space-y-4">
+          <div className="lg:col-span-6 space-y-4">
             {/* YOUR COACH SAYS */}
             <section
               className="rounded-[24px] bg-[#3B0D91] p-5 sm:p-6 text-white flex items-start gap-4"
