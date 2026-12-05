@@ -332,26 +332,184 @@ export function normalizeAlocMathAndMarkup(raw: string): string {
   return out;
 }
 
+const ASCII_TO_UNICODE_SUP: Record<string, string> = {
+  '0': '⁰',
+  '1': '¹',
+  '2': '²',
+  '3': '³',
+  '4': '⁴',
+  '5': '⁵',
+  '6': '⁶',
+  '7': '⁷',
+  '8': '⁸',
+  '9': '⁹',
+  '+': '⁺',
+  '-': '⁻',
+  '−': '⁻',
+  '=': '⁼',
+  '(': '⁽',
+  ')': '⁾',
+  'n': 'ⁿ',
+  'i': 'ⁱ',
+  'a': 'ᵃ',
+  'b': 'ᵇ',
+  'c': 'ᶜ',
+  'd': 'ᵈ',
+  'e': 'ᵉ',
+  'x': 'ˣ',
+  'y': 'ʸ',
+};
+
+const ASCII_TO_UNICODE_SUB: Record<string, string> = {
+  '0': '₀',
+  '1': '₁',
+  '2': '₂',
+  '3': '₃',
+  '4': '₄',
+  '5': '₅',
+  '6': '₆',
+  '7': '₇',
+  '8': '₈',
+  '9': '₉',
+  '+': '₊',
+  '-': '₋',
+  '−': '₋',
+  '=': '₌',
+  '(': '₍',
+  ')': '₎',
+  'a': 'ₐ',
+  'e': 'ₑ',
+  'o': 'ₒ',
+  'x': 'ₓ',
+  'h': 'ₕ',
+  'k': 'ₖ',
+  'l': 'ₗ',
+  'm': 'ₘ',
+  'n': 'ₙ',
+  'p': 'ₚ',
+  's': 'ₛ',
+  't': 'ₜ',
+};
+
+function toUnicodeSuperscript(rawExp: string): string {
+  const trimmed = rawExp.trim();
+  if (!trimmed) return '';
+  if (trimmed === '\\circ' || trimmed === 'circ' || trimmed === '°') return '°';
+  const chars = Array.from(trimmed);
+  if (chars.every((ch) => ch in ASCII_TO_UNICODE_SUP)) {
+    return chars.map((ch) => ASCII_TO_UNICODE_SUP[ch]).join('');
+  }
+  return `^(${trimmed})`;
+}
+
+function toUnicodeSubscript(rawSub: string): string {
+  const trimmed = rawSub.trim();
+  if (!trimmed) return '';
+  const chars = Array.from(trimmed);
+  if (chars.every((ch) => ch in ASCII_TO_UNICODE_SUB)) {
+    return chars.map((ch) => ASCII_TO_UNICODE_SUB[ch]).join('');
+  }
+  return `_(${trimmed})`;
+}
+
 /**
- * Produces clean plain text with readable Unicode math symbols for share links and canvas labels.
+ * Produces clean plain text with crisp Unicode math, chemistry, and geometry symbols
+ * for Canvas PNG snapshots and share previews (handles nested `\frac`, `\sqrt`, `\mathrm`,
+ * chemical subscripts like `H₂SO₄`, exponents like `x²`, Greek symbols, and geometry notation).
  */
 export function stripMathToReadableText(raw: string): string {
   if (!raw) return '';
-  return normalizeAlocMathAndMarkup(raw)
+  let out = normalizeAlocMathAndMarkup(raw)
     .replace(/\$\$/g, '')
     .replace(/\$/g, '')
+    .replace(/\\left\s*([()[\]{}|.])/g, '$1')
+    .replace(/\\right\s*([()[\]{}|.])/g, '$1')
+    .replace(/\\(?:text|mathrm|mathbf|mathit|mathsf|mathtt|operatorname)\{([^{}]*)\}/g, '$1');
+
+  // Iteratively unwrap nested \text / \mathrm / \frac / \sqrt / supers / subs (up to 4 nesting levels)
+  for (let pass = 0; pass < 4; pass += 1) {
+    out = out
+      .replace(/\\(?:text|mathrm|mathbf|mathit|mathsf|mathtt|operatorname)\{([^{}]*)\}/g, '$1')
+      .replace(/\^\{([^{}]+)\}/g, (_, exp) => toUnicodeSuperscript(String(exp)))
+      .replace(/_\{([^{}]+)\}/g, (_, sub) => toUnicodeSubscript(String(sub)))
+      .replace(/\\sqrt\[([^{}\]]+)\]\{([^{}]*)\}/g, (_, root, inner) => {
+        const sup = toUnicodeSuperscript(String(root));
+        return `${sup}√(${inner})`;
+      })
+      .replace(/\\sqrt\{([^{}]*)\}/g, (_, inner) => {
+        const cleanInner = String(inner).trim();
+        return /^[A-Za-z0-9]+$/.test(cleanInner) ? `√${cleanInner}` : `√(${cleanInner})`;
+      })
+      .replace(/\\(?:d|t)?frac\{([^{}]*)\}\{([^{}]*)\}/g, (_, num, den) => {
+        const n = String(num).trim();
+        const d = String(den).trim();
+        const nWrap = /^[A-Za-z0-9⁰¹²³⁴⁵⁶⁷⁸⁹₀₁₂₃₄₅₆₇₈₉.]+$/.test(n) ? n : `(${n})`;
+        const dWrap = /^[A-Za-z0-9⁰¹²³⁴⁵⁶⁷⁸⁹₀₁₂₃₄₅₆₇₈₉.]+$/.test(d) ? d : `(${d})`;
+        return `${nWrap}/${dWrap}`;
+      });
+  }
+
+  out = out
     .replace(/\\times\b/g, '×')
     .replace(/\\div\b/g, '÷')
+    .replace(/\\cdot\b/g, '·')
     .replace(/\\circ\b/g, '°')
-    .replace(/\\text\{([^{}]*)\}/g, '$1')
-    .replace(/\\sqrt\{([^{}]*)\}/g, '√($1)')
-    .replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g, '($1)/($2)')
-    .replace(/\\log_\{([^{}]*)\}/g, 'log_$1')
-    .replace(/\\int_\{([^{}]*)\}\^\{([^{}]*)\}/g, '∫_$1^$2')
+    .replace(/\\degree\b/g, '°')
+    .replace(/\\pm\b/g, '±')
+    .replace(/\\mp\b/g, '∓')
+    .replace(/\\(?:neq|ne)\b/g, '≠')
+    .replace(/\\(?:leq|le)\b/g, '≤')
+    .replace(/\\(?:geq|ge)\b/g, '≥')
+    .replace(/\\approx\b/g, '≈')
+    .replace(/\\equiv\b/g, '≡')
+    .replace(/\\propto\b/g, '∝')
+    .replace(/\\infty\b/g, '∞')
+    .replace(/\\partial\b/g, '∂')
+    .replace(/\\(?:rightarrow|to|longrightarrow)\b/g, '→')
+    .replace(/\\(?:leftarrow|gets)\b/g, '←')
+    .replace(/\\(?:rightleftharpoons|leftrightarrow|Leftrightarrow)\b/g, '⇌')
+    .replace(/\\Rightarrow\b/g, '⇒')
+    .replace(/\\angle\b/g, '∠')
+    .replace(/\\triangle\b/g, '△')
+    .replace(/\\perp\b/g, '⊥')
+    .replace(/\\parallel\b/g, '∥')
+    .replace(/\\therefore\b/g, '∴')
+    .replace(/\\because\b/g, '∵')
+    .replace(/\\pi\b/g, 'π')
+    .replace(/\\theta\b/g, 'θ')
+    .replace(/\\alpha\b/g, 'α')
+    .replace(/\\beta\b/g, 'β')
+    .replace(/\\gamma\b/g, 'γ')
+    .replace(/\\delta\b/g, 'δ')
+    .replace(/\\Delta\b/g, 'Δ')
+    .replace(/\\epsilon\b/g, 'ε')
+    .replace(/\\lambda\b/g, 'λ')
+    .replace(/\\mu\b/g, 'μ')
+    .replace(/\\rho\b/g, 'ρ')
+    .replace(/\\sigma\b/g, 'σ')
+    .replace(/\\tau\b/g, 'τ')
+    .replace(/\\phi\b/g, 'φ')
+    .replace(/\\omega\b/g, 'ω')
+    .replace(/\\Omega\b/g, 'Ω')
+    .replace(/\\sum\b/g, '∑')
+    .replace(/\\prod\b/g, '∏')
+    .replace(/\\int_([^{\s]+)\^([^{\s]+)/g, '∫_$1^$2')
     .replace(/\\int\b/g, '∫')
-    .replace(/\\,/g, ' ')
-    .replace(/\^\{([^{}]+)\}/g, '^$1')
-    .replace(/_\{([^{}]+)\}/g, '_$1')
+    .replace(/\\log\b/g, 'log')
+    .replace(/\\ln\b/g, 'ln')
+    .replace(/\\sin\b/g, 'sin')
+    .replace(/\\cos\b/g, 'cos')
+    .replace(/\\tan\b/g, 'tan')
+    .replace(/\^(\\circ|°)/g, '°')
+    .replace(/\^([0-9+-]+)/g, (_, exp) => toUnicodeSuperscript(String(exp)))
+    .replace(/\^([ni])\b/g, (_, exp) => toUnicodeSuperscript(String(exp)))
+    .replace(/_([0-9+-]+)/g, (_, sub) => toUnicodeSubscript(String(sub)))
+    .replace(/_([aehklmnpstox])\b/g, (_, sub) => toUnicodeSubscript(String(sub)))
+    .replace(/\\[,;:!]\s*/g, ' ')
+    .replace(/\\quad\b/g, ' ')
+    .replace(/\\qquad\b/g, '  ')
     .replace(/<\/?u>/gi, '')
     .replace(/\*\*(.*?)\*\*/g, '$1');
+
+  return out;
 }

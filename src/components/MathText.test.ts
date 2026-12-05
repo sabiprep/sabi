@@ -47,7 +47,8 @@ describe('Stage 1 — KaTeX ALOC Normalizer & Question Content Renderer', () => 
     expect(readable).not.toContain('<sub>');
     expect(readable).not.toContain('<u>');
     expect(readable).not.toContain('$');
-    expect(readable).toContain('7.14 × 10^-3');
+    expect(readable).toContain('7.14 × 10⁻³');
+    expect(readable).toContain('H₂O');
   });
 
   it('detects questions missing required diagrams while allowing questions with image or media payloads', () => {
