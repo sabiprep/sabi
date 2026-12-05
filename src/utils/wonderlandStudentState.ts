@@ -2,6 +2,7 @@ import {
   DAILY_ASSISTANCE_DIAMOND_CAP,
   XP_PER_ASSISTANCE_DIAMOND,
   getEconomySnapshot,
+  getEvidenceGateState,
   getRealUserProgress,
   getTodayIsoDate,
 } from './userProgressStore';
@@ -52,6 +53,12 @@ export interface WonderlandDashboardState {
   streakDays: number;
   longestStreak: number;
   practicedToday: boolean;
+  activePracticeDays: number;
+  requiredPracticeDays: number;
+  evidenceDaysRemaining: number;
+  isEvidenceUnlocked: boolean;
+  evidenceStatusLabel: string;
+  evidencePromptMessage: string;
   xpBalance: number;
   diamondsBalance: number;
   subscriptionDiamonds: number;
@@ -239,6 +246,7 @@ function buildCurrentMonthCalendar(
 export function getWonderlandDashboardState(): WonderlandDashboardState {
   const onboarding = readStoredOnboarding();
   const realProgress = getRealUserProgress();
+  const evidenceGate = getEvidenceGateState(realProgress);
   const economy = getEconomySnapshot();
   const todayIso = getTodayIsoDate();
 
@@ -259,7 +267,7 @@ export function getWonderlandDashboardState(): WonderlandDashboardState {
 
   const diagnosticBaseline = loadDiagnosticBaseline();
 
-  // Strictly real Mastery Estimates — starts at 0% until real answers or diagnostic results exist.
+  // Strictly real Mastery Estimates — starts at 0% and remains in calibrating/evidence-gathering stage until 5 active practice days + calibration threshold.
   const subjects: SubjectMasteryItem[] = rawSubjects.slice(0, 4).map((canonicalName, index) => {
     const meta = SUBJECT_SHORT_CODES[canonicalName] || {
       code: canonicalName.slice(0, 4).toUpperCase(),
@@ -271,7 +279,12 @@ export function getWonderlandDashboardState(): WonderlandDashboardState {
     const solved = stat?.solved || 0;
     const correct = stat?.correct || 0;
 
-    const bayesian = computeBayesianSubjectMastery(correct, solved, diagPct);
+    const bayesian = computeBayesianSubjectMastery(
+      correct,
+      solved,
+      diagPct,
+      evidenceGate.activePracticeDays
+    );
     const hasRealData = solved > 0 || typeof diagPct === 'number';
 
     return {
@@ -380,6 +393,12 @@ export function getWonderlandDashboardState(): WonderlandDashboardState {
     streakDays,
     longestStreak,
     practicedToday,
+    activePracticeDays: evidenceGate.activePracticeDays,
+    requiredPracticeDays: evidenceGate.requiredPracticeDays,
+    evidenceDaysRemaining: evidenceGate.daysRemaining,
+    isEvidenceUnlocked: evidenceGate.isEvidenceUnlocked,
+    evidenceStatusLabel: evidenceGate.statusLabel,
+    evidencePromptMessage: evidenceGate.promptMessage,
     xpBalance,
     diamondsBalance: economy.totalDiamonds,
     subscriptionDiamonds: economy.subscriptionDiamonds,

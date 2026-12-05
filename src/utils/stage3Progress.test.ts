@@ -174,7 +174,7 @@ describe('Stage 3 / Stage B Progress Hub — Real Leagues & Honest Bayesian Cali
     expect(calibChem!.mistakes.length).toBe(1);
     expect(calibChem!.aiSummary).toContain('Electrolysis');
 
-    // Solve 12 more missed Electrolysis questions (total 15 Qs -> Assessed)
+    // Solve 12 more missed Electrolysis questions across 5 active practice days (total 15 Qs + 5 days -> Assessed)
     for (let i = 0; i < 12; i += 1) {
       recordStudyActivity({
         subject: 'Chemistry',
@@ -184,6 +184,8 @@ describe('Stage 3 / Stage B Progress Hub — Real Leagues & Honest Bayesian Cali
         elapsedSeconds: 20,
       });
     }
+    const after15 = getRealUserProgress();
+    saveRealUserProgress({ ...after15, streakDays: 5, longestStreak: 5 }, { skipRemoteSync: true });
 
     const assessedRatings = getSubjectRatingsSnapshot();
     const assessedChem = assessedRatings.subjects.find(s => s.subject.canonicalName === 'Chemistry');

@@ -8,7 +8,7 @@ import {
   type AdaptiveTwinTier,
   type MasteryStage,
 } from './adaptiveTwinEngine';
-import { getRealUserProgress } from './userProgressStore';
+import { getEvidenceGateState, getRealUserProgress } from './userProgressStore';
 
 export const LEARNING_BOOST_CACHE_KEY = 'sabi_learning_boost_cache_v1';
 
@@ -56,6 +56,9 @@ export interface BoostScorePredictionSummary {
   confidence: 'insufficient' | 'low' | 'medium' | 'high';
   readySubjectsCount: number;
   totalAttempts: number;
+  activePracticeDays: number;
+  requiredPracticeDays: number;
+  evidenceGateUnlocked: boolean;
   message: string;
 }
 
@@ -127,6 +130,7 @@ function deriveTierFromSmoothedScore(
  */
 export function buildLocalBoostSnapshot(chosenSubjects: string[]): UnifiedBoostSnapshot {
   const progress = getRealUserProgress();
+  const evidenceGate = getEvidenceGateState(progress);
   const subjects =
     chosenSubjects.length > 0
       ? chosenSubjects
@@ -146,7 +150,12 @@ export function buildLocalBoostSnapshot(chosenSubjects: string[]): UnifiedBoostS
     totalSolved += solved;
     totalCorrect += correct;
 
-    const bayesian = computeBayesianSubjectMastery(correct, solved);
+    const bayesian = computeBayesianSubjectMastery(
+      correct,
+      solved,
+      undefined,
+      evidenceGate.activePracticeDays
+    );
     const tierRes = resolveAdaptiveTargetTier({ subjectCanonical: subj, progress });
 
     if (solved >= 10) {
@@ -168,7 +177,12 @@ export function buildLocalBoostSnapshot(chosenSubjects: string[]): UnifiedBoostS
     const topicMap = progress.topicStats[subj] || {};
     for (const [topic, tStat] of Object.entries(topicMap)) {
       if ((tStat.solved || 0) < 2) continue;
-      const tBay = computeBayesianSubjectMastery(tStat.correct || 0, tStat.solved || 0);
+      const tBay = computeBayesianSubjectMastery(
+        tStat.correct || 0,
+        tStat.solved || 0,
+        undefined,
+        evidenceGate.activePracticeDays
+      );
       if (tBay.smoothedPercent < 75) {
         const tier = deriveTierFromSmoothedScore(tBay.smoothedPercent, tStat.solved || 0);
         focusCandidates.push({
@@ -187,10 +201,16 @@ export function buildLocalBoostSnapshot(chosenSubjects: string[]): UnifiedBoostS
 
   focusCandidates.sort((a, b) => a.masteryScore - b.masteryScore);
 
-  const overallBayesian = computeBayesianSubjectMastery(totalCorrect, totalSolved);
+  const overallBayesian = computeBayesianSubjectMastery(
+    totalCorrect,
+    totalSolved,
+    undefined,
+    evidenceGate.activePracticeDays
+  );
   const overallTier = deriveTierFromSmoothedScore(overallBayesian.smoothedPercent, totalSolved);
 
-  const enoughForScore = subjects.length === 4 && readySubjectsCount === 4;
+  const enoughForScore =
+    evidenceGate.isEvidenceUnlocked && subjects.length === 4 && readySubjectsCount === 4;
   const minSubjSample = Math.min(...subjects.map((s) => subjectPostures[s]?.attempted || 0));
   const predictedScore = enoughForScore ? Math.max(0, Math.min(400, sumProjected)) : null;
   const margin = enoughForScore
@@ -227,9 +247,16 @@ export function buildLocalBoostSnapshot(chosenSubjects: string[]): UnifiedBoostS
         : 'insufficient',
       readySubjectsCount,
       totalAttempts: totalSolved,
-      message: enoughForScore
-        ? 'Estimated UTME projection from your recent subject accuracy.'
-        : `Calibrate ${4 - readySubjectsCount} more subject${4 - readySubjectsCount === 1 ? '' : 's'} (${CALIBRATION_MIN_SOLVED} Qs target, min 10) for 0–400 projection.`,
+      activePracticeDays: evidenceGate.activePracticeDays,
+      requiredPracticeDays: evidenceGate.requiredPracticeDays,
+      evidenceGateUnlocked: evidenceGate.isEvidenceUnlocked,
+      message: !evidenceGate.isEvidenceUnlocked
+        ? evidenceGate.promptMessage
+        : enoughForScore
+        ? 'Estimated UTME projection from your 5+ days of verified subject accuracy.'
+        : `5-Day Evidence Unlocked! Calibrate ${4 - readySubjectsCount} more subject${
+            4 - readySubjectsCount === 1 ? '' : 's'
+          } (${CALIBRATION_MIN_SOLVED} Qs target, min 10) for 0–400 projection.`,
     },
     nextAction: topFocus
       ? { type: 'practice', subject: topFocus.subject, topic: topFocus.topic }
@@ -375,14 +402,41 @@ export async function refreshLearningBoostFromServer(
     const readyCount = Array.isArray(score.subjects)
       ? score.subjects.filter((s: any) => Boolean(s.ready)).length
       : base.scorePrediction.readySubjectsCount;
+    const serverActiveDays =
+      typeof score.activePracticeDays === 'number'
+        ? score.activePracticeDays
+        : base.scorePrediction.activePracticeDays;
+    const serverRequiredDays =
+      typeof score.requiredPracticeDays === 'number'
+        ? score.requiredPracticeDays
+        : base.scorePrediction.requiredPracticeDays;
+    const serverEvidenceUnlocked =
+      typeof score.evidenceGateUnlocked === 'boolean'
+        ? score.evidenceGateUnlocked
+        : score.status === 'ready' || base.scorePrediction.evidenceGateUnlocked;
+    const effectiveReady = score.status === 'ready' && serverEvidenceUnlocked;
+
     scorePrediction = {
-      status: score.status === 'ready' ? 'ready' : 'insufficient_data',
-      predictedScore: typeof score.predictedScore === 'number' ? score.predictedScore : null,
-      lowerBound: typeof score.scoreRange?.lower === 'number' ? score.scoreRange.lower : null,
-      upperBound: typeof score.scoreRange?.upper === 'number' ? score.scoreRange.upper : null,
-      confidence: score.confidence || 'insufficient',
+      status: effectiveReady ? 'ready' : 'insufficient_data',
+      predictedScore:
+        effectiveReady && typeof score.predictedScore === 'number' ? score.predictedScore : null,
+      lowerBound:
+        effectiveReady && typeof score.scoreRange?.lower === 'number'
+          ? score.scoreRange.lower
+          : null,
+      upperBound:
+        effectiveReady && typeof score.scoreRange?.upper === 'number'
+          ? score.scoreRange.upper
+          : null,
+      confidence: effectiveReady ? score.confidence || 'low' : 'insufficient',
       readySubjectsCount: readyCount,
-      totalAttempts: Math.max(base.scorePrediction.totalAttempts, Number(score.totalAttempts || 0)),
+      totalAttempts: Math.max(
+        base.scorePrediction.totalAttempts,
+        Number(score.totalAttempts || 0)
+      ),
+      activePracticeDays: serverActiveDays,
+      requiredPracticeDays: serverRequiredDays,
+      evidenceGateUnlocked: serverEvidenceUnlocked,
       message: String(score.message || base.scorePrediction.message),
     };
   }

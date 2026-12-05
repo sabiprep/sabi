@@ -15,7 +15,20 @@ export type ScoreSubjectInput = {
   correct: number;
 };
 
-export function buildScorePrediction(subjects: ScoreSubjectInput[]) {
+export function buildScorePrediction(
+  subjects: ScoreSubjectInput[],
+  options?: {
+    activePracticeDays?: number;
+    requiredPracticeDays?: number;
+  }
+) {
+  const requiredPracticeDays = Math.max(1, options?.requiredPracticeDays ?? 5);
+  const activePracticeDays =
+    typeof options?.activePracticeDays === 'number'
+      ? Math.max(0, Math.floor(options.activePracticeDays))
+      : requiredPracticeDays;
+  const evidenceGateUnlocked = activePracticeDays >= requiredPracticeDays;
+
   const breakdown = subjects.map((subject) => {
     const estimatedAccuracy = subject.attempted
       ? (subject.correct + 5) / (subject.attempted + 10)
@@ -29,18 +42,28 @@ export function buildScorePrediction(subjects: ScoreSubjectInput[]) {
       ready: subject.attempted >= 10,
     };
   });
-  const enoughData = breakdown.length === 4 && breakdown.every((item) => item.ready);
-  const minSample = Math.min(...breakdown.map((item) => item.attempted));
+  const enoughData =
+    evidenceGateUnlocked && breakdown.length === 4 && breakdown.every((item) => item.ready);
+  const minSample = breakdown.length ? Math.min(...breakdown.map((item) => item.attempted)) : 0;
   const predictedScore = enoughData
     ? Math.max(0, Math.min(400, breakdown.reduce((sum, item) => sum + (item.projectedScore || 0), 0)))
     : null;
   const margin = enoughData ? Math.max(5, Math.min(25, Math.round(40 / Math.sqrt(minSample)))) : null;
   return {
-    status: enoughData ? 'ready' as const : 'insufficient_data' as const,
+    status: enoughData ? ('ready' as const) : ('insufficient_data' as const),
     predictedScore,
     lowerBound: predictedScore === null ? null : Math.max(0, predictedScore - margin!),
     upperBound: predictedScore === null ? null : Math.min(400, predictedScore + margin!),
-    confidence: enoughData ? minSample >= 50 ? 'high' as const : minSample >= 25 ? 'medium' as const : 'low' as const : 'insufficient' as const,
+    confidence: enoughData
+      ? minSample >= 50
+        ? ('high' as const)
+        : minSample >= 25
+        ? ('medium' as const)
+        : ('low' as const)
+      : ('insufficient' as const),
+    activePracticeDays,
+    requiredPracticeDays,
+    evidenceGateUnlocked,
     totalAttempts: breakdown.reduce((sum, item) => sum + item.attempted, 0),
     subjects: breakdown,
   };

@@ -5,7 +5,7 @@ import {
   loadMistakesVault,
   type MistakeVaultEntry,
 } from './cbtAndCustomEngine';
-import { getRealUserProgress } from './userProgressStore';
+import { getEvidenceGateState, getRealUserProgress } from './userProgressStore';
 import {
   getWonderlandDashboardState,
   type LeagueRow,
@@ -61,6 +61,7 @@ export interface SubjectRatingInsight {
   subject: SubjectMasteryItem;
   readinessLabel:
     | 'Not Started'
+    | 'Gathering Evidence'
     | 'Calibrating'
     | 'Needs Urgent Focus'
     | 'Building Momentum'
@@ -82,6 +83,12 @@ export interface SubjectRatingsDashboardSnapshot {
   totalSolved: number;
   totalCorrect: number;
   totalMissedVault: number;
+  activePracticeDays: number;
+  requiredPracticeDays: number;
+  daysRemainingForEvidence: number;
+  isEvidenceUnlocked: boolean;
+  evidenceStatusLabel: string;
+  evidencePromptMessage: string;
   weakestSubject: SubjectRatingInsight | null;
   subjects: SubjectRatingInsight[];
 }
@@ -349,13 +356,14 @@ export async function syncAndFetchRemoteLeague(
 function classifyReadiness(
   percent: number,
   hasRealData: boolean,
-  masteryStage: MasteryStage
+  masteryStage: MasteryStage,
+  isEvidenceUnlocked = true
 ): {
   label: SubjectRatingInsight['readinessLabel'];
   tone: SubjectRatingInsight['readinessTone'];
 } {
   if (!hasRealData || masteryStage === 'unassessed') return { label: 'Not Started', tone: 'neutral' };
-  if (masteryStage === 'calibrating') return { label: 'Calibrating', tone: 'amber' };
+  if (!isEvidenceUnlocked || masteryStage === 'calibrating') return { label: 'Calibrating', tone: 'amber' };
   if (percent >= 82) return { label: 'Distinction Track', tone: 'purple' };
   if (percent >= 68) return { label: 'Exam Ready', tone: 'emerald' };
   if (percent >= 50) return { label: 'Building Momentum', tone: 'amber' };
@@ -369,6 +377,7 @@ function classifyReadiness(
 export function getSubjectRatingsSnapshot(): SubjectRatingsDashboardSnapshot {
   const dashboard = getWonderlandDashboardState();
   const progress = getRealUserProgress();
+  const evidenceGate = getEvidenceGateState(progress);
   const mistakes = loadMistakesVault();
   const diagnostic = loadDiagnosticBaseline();
 
@@ -435,14 +444,31 @@ export function getSubjectRatingsSnapshot(): SubjectRatingsDashboardSnapshot {
     const strongTopics = topics.filter(t => t.status === 'strong');
     const primaryWeakTopic = weakTopics[0]?.topicLabel || null;
 
-    const readiness = classifyReadiness(subj.percent, subj.hasRealData, subj.masteryStage);
+    const readiness = classifyReadiness(
+      subj.percent,
+      subj.hasRealData,
+      subj.masteryStage,
+      evidenceGate.isEvidenceUnlocked
+    );
 
     let aiSummary = '';
     let recommendedAction = '';
 
     if (!subj.hasRealData) {
-      aiSummary = `You haven't solved any ${subj.displayLabel} questions yet. Complete a quick ${CALIBRATION_MIN_SOLVED}-question Smart Practice or Diagnostic set so SABI can calibrate your true JAMB level.`;
+      aiSummary = `You haven't solved any ${subj.displayLabel} questions yet. Practise consistently across ${evidenceGate.requiredPracticeDays} active days and complete ${CALIBRATION_MIN_SOLVED} questions so SABI can gather real evidence and grade your true JAMB level.`;
       recommendedAction = `Start a ${subj.displayLabel} baseline drill`;
+    } else if (!evidenceGate.isEvidenceUnlocked) {
+      const weakNote =
+        weakTopics.length > 0
+          ? ` Early topic friction logged in ${weakTopics[0].topicLabel} (${weakTopics[0].correct}/${weakTopics[0].solved} right).`
+          : '';
+      aiSummary = `5-Day Evidence Gate (Day ${evidenceGate.activePracticeDays} of ${evidenceGate.requiredPracticeDays}): SABI has recorded ${subj.correct}/${subj.attempts} correct in ${subj.displayLabel} so far.${weakNote} Keep practising on SABI for ${evidenceGate.daysRemaining} more active day${
+        evidenceGate.daysRemaining === 1 ? '' : 's'
+      } so SABI can gather solid multi-day evidence before issuing your official Subject Grading and 0–400 UTME Score Estimate.`;
+      recommendedAction =
+        weakTopics.length > 0
+          ? `Practise ${weakTopics[0].topicLabel} (Day ${evidenceGate.activePracticeDays}/${evidenceGate.requiredPracticeDays})`
+          : `Continue ${subj.displayLabel} evidence gathering`;
     } else if (subj.masteryStage === 'calibrating') {
       const rangeText =
         typeof subj.rangeLow === 'number' && typeof subj.rangeHigh === 'number'
@@ -508,6 +534,12 @@ export function getSubjectRatingsSnapshot(): SubjectRatingsDashboardSnapshot {
     totalSolved,
     totalCorrect,
     totalMissedVault: mistakes.length,
+    activePracticeDays: evidenceGate.activePracticeDays,
+    requiredPracticeDays: evidenceGate.requiredPracticeDays,
+    daysRemainingForEvidence: evidenceGate.daysRemaining,
+    isEvidenceUnlocked: evidenceGate.isEvidenceUnlocked,
+    evidenceStatusLabel: evidenceGate.statusLabel,
+    evidencePromptMessage: evidenceGate.promptMessage,
     weakestSubject,
     subjects: insights,
   };

@@ -342,15 +342,28 @@ export function Screen5HomeWonderland() {
         <div className="grid grid-cols-1 md:grid-cols-12 gap-3.5 sm:gap-4 lg:gap-6 items-start">
           {/* LEFT COLUMN (7/12 on Tablet & Desktop) */}
           <div className="md:col-span-7 space-y-3.5 sm:space-y-4">
-            {/* 2. MASTERY ESTIMATE CARD */}
+            {/* 2. MASTERY ESTIMATE CARD (5-DAY EVIDENCE GATE + SUBJECT RINGS) */}
             <section
               className="bg-white rounded-[22px] px-4 py-4 sm:px-6 sm:py-5"
               style={{ boxShadow: '0 4px 0 #E2C700' }}
             >
               <div className="flex items-center justify-between gap-2 mb-3.5 sm:mb-4">
-                <h2 className="text-[16.5px] sm:text-[18px] font-extrabold text-[#260559]">
-                  Mastery estimate
-                </h2>
+                <div className="flex items-center gap-2 flex-wrap">
+                  <h2 className="text-[16.5px] sm:text-[18px] font-extrabold text-[#260559]">
+                    Mastery estimate
+                  </h2>
+                  <span
+                    className={`px-2.5 py-0.5 rounded-full text-[11px] font-extrabold uppercase tracking-wide ${
+                      data.isEvidenceUnlocked
+                        ? 'bg-[#D8F8E8] text-[#065F46]'
+                        : 'bg-[#FFF3CD] text-[#92400E]'
+                    }`}
+                  >
+                    {data.isEvidenceUnlocked
+                      ? `5-Day Evidence Unlocked`
+                      : `Evidence Day ${data.activePracticeDays}/${data.requiredPracticeDays}`}
+                  </span>
+                </div>
                 <button
                   type="button"
                   onClick={() => goTo('/progress/subjects')}
@@ -359,6 +372,36 @@ export function Screen5HomeWonderland() {
                   Subject insights →
                 </button>
               </div>
+
+              {!data.isEvidenceUnlocked && (
+                <div className="mb-3.5 rounded-[16px] bg-[#FAF7FF] border border-[#E4D6FA] px-3.5 py-2.5">
+                  <div className="flex items-center justify-between gap-2 mb-1.5">
+                    <span className="text-[11.5px] font-extrabold uppercase tracking-wider text-[#6C19E5]">
+                      5-Day Performance Evidence Gate
+                    </span>
+                    <span className="text-[11.5px] font-extrabold text-[#260559] tabular-nums">
+                      {data.activePracticeDays} of {data.requiredPracticeDays} active days
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-5 gap-1.5 mb-1.5">
+                    {Array.from({ length: data.requiredPracticeDays }, (_, idx) => {
+                      const dayNum = idx + 1;
+                      const isDone = dayNum <= data.activePracticeDays;
+                      return (
+                        <div
+                          key={dayNum}
+                          className={`h-2 rounded-full transition-colors ${
+                            isDone ? 'bg-[#6C19E5]' : 'bg-[#E5DCF5]'
+                          }`}
+                        />
+                      );
+                    })}
+                  </div>
+                  <p className="text-[11.5px] font-semibold text-[#5A467A] leading-snug">
+                    {data.evidencePromptMessage}
+                  </p>
+                </div>
+              )}
 
               <div className="grid grid-cols-4 gap-2 sm:gap-4">
                 {data.subjects.map(subj => (
@@ -387,8 +430,12 @@ export function Screen5HomeWonderland() {
 
               <div className="mt-3 pt-3 border-t border-[#F0EAF9] flex items-center justify-between gap-2 text-[12px]">
                 <span className="font-bold text-[#5A467A] truncate">
-                  {boost.scorePrediction.status === 'ready' &&
-                  boost.scorePrediction.predictedScore !== null
+                  {!data.isEvidenceUnlocked
+                    ? `Score estimate unlocks after ${data.evidenceDaysRemaining} more active practice day${
+                        data.evidenceDaysRemaining === 1 ? '' : 's'
+                      } (Day ${data.activePracticeDays}/${data.requiredPracticeDays})`
+                    : boost.scorePrediction.status === 'ready' &&
+                      boost.scorePrediction.predictedScore !== null
                     ? `Projected UTME: ~${boost.scorePrediction.predictedScore}/400 (${boost.scorePrediction.lowerBound}–${boost.scorePrediction.upperBound})`
                     : `${boost.scorePrediction.readySubjectsCount}/4 subjects ready for 0–400 projection`}
                 </span>

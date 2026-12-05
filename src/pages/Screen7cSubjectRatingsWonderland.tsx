@@ -114,41 +114,74 @@ export function Screen7cSubjectRatingsWonderland() {
 
         {/* OVERVIEW SUMMARY STRIP */}
         <section
-          className="rounded-[24px] bg-[#2A085E] px-5 py-4 sm:px-6 sm:py-5 text-white mb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+          className="rounded-[24px] bg-[#2A085E] px-5 py-4 sm:px-6 sm:py-5 text-white mb-5 flex flex-col gap-3.5"
           style={{ boxShadow: '0 5px 0 #170338' }}
         >
-          <div>
-            <div className="text-[11px] font-extrabold uppercase tracking-[0.07em] text-[#FFE51E]">
-              LIVE SYSTEM TRACKING · NOT AN OFFICIAL JAMB SCORE
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <div className="text-[11px] font-extrabold uppercase tracking-[0.07em] text-[#FFE51E]">
+                {snapshot.isEvidenceUnlocked
+                  ? '5-DAY EVIDENCE UNLOCKED · VERIFIED SUBJECT GRADINGS'
+                  : `5-DAY PERFORMANCE EVIDENCE GATE · DAY ${snapshot.activePracticeDays} OF ${snapshot.requiredPracticeDays}`}
+              </div>
+              <h2
+                className="mt-0.5 text-[22px] sm:text-[26px] font-bold text-white leading-tight"
+                style={{ fontFamily: "'Fredoka', 'Plus Jakarta Sans', sans-serif" }}
+              >
+                {!snapshot.isEvidenceUnlocked
+                  ? `Gathering 5-Day Evidence (${snapshot.daysRemainingForEvidence} more active day${
+                      snapshot.daysRemainingForEvidence === 1 ? '' : 's'
+                    } to unlock gradings & score estimate)`
+                  : snapshot.subjects.some(s => s.subject.hasRealData)
+                  ? snapshot.subjects.some(
+                      s => s.subject.hasRealData && s.subject.masteryStage === 'assessed'
+                    )
+                    ? `${snapshot.averageMastery}% estimated mastery · ${snapshot.totalSolved} questions solved`
+                    : `Calibrating · ~${snapshot.averageMastery}% provisional estimate (${snapshot.totalSolved} questions solved)`
+                  : 'Unassessed · Solve 15 questions to calibrate your true JAMB level'}
+              </h2>
+              <p className="text-[13px] font-semibold text-[#D9C7FA]">
+                {snapshot.evidencePromptMessage}
+              </p>
             </div>
-            <h2
-              className="mt-0.5 text-[22px] sm:text-[26px] font-bold text-white leading-tight"
-              style={{ fontFamily: "'Fredoka', 'Plus Jakarta Sans', sans-serif" }}
-            >
-              {snapshot.subjects.some(s => s.subject.hasRealData)
-                ? snapshot.subjects.some(
-                    s => s.subject.hasRealData && s.subject.masteryStage === 'assessed'
-                  )
-                  ? `${snapshot.averageMastery}% estimated mastery · ${snapshot.totalSolved} questions solved`
-                  : `Calibrating · ~${snapshot.averageMastery}% provisional estimate (${snapshot.totalSolved} questions solved)`
-                : 'Unassessed · Solve 15 questions to calibrate your true JAMB level'}
-            </h2>
-            <p className="text-[13px] font-semibold text-[#D9C7FA]">
-              SABI never fakes performance. Tap any subject card to inspect verified topic accuracy and weak areas.
-            </p>
+
+            {snapshot.totalSolved === 0 && (
+              <button
+                type="button"
+                onClick={() => navigate('/diagnostic')}
+                className="px-4 py-2.5 rounded-[14px] bg-[#FFE824] hover:brightness-105 text-[#260559] font-extrabold text-[13px] inline-flex items-center gap-1.5 shrink-0 self-start sm:self-center cursor-pointer"
+                style={{ boxShadow: '0 3px 0 #C7AD00' }}
+              >
+                <Compass size={16} />
+                <span>Take 12-Q Baseline</span>
+              </button>
+            )}
           </div>
 
-          {snapshot.totalSolved === 0 && (
-            <button
-              type="button"
-              onClick={() => navigate('/diagnostic')}
-              className="px-4 py-2.5 rounded-[14px] bg-[#FFE824] hover:brightness-105 text-[#260559] font-extrabold text-[13px] inline-flex items-center gap-1.5 shrink-0 self-start sm:self-center cursor-pointer"
-              style={{ boxShadow: '0 3px 0 #C7AD00' }}
-            >
-              <Compass size={16} />
-              <span>Take 12-Q Baseline</span>
-            </button>
-          )}
+          {/* 5-Day Visual Evidence Tracker Pills */}
+          <div className="pt-2 border-t border-white/15 grid grid-cols-5 gap-2">
+            {Array.from({ length: snapshot.requiredPracticeDays }, (_, idx) => {
+              const dayNum = idx + 1;
+              const isCompleted = dayNum <= snapshot.activePracticeDays;
+              return (
+                <div
+                  key={dayNum}
+                  className={`rounded-[12px] px-2.5 py-2 flex items-center justify-between gap-1 text-[11.5px] font-extrabold ${
+                    isCompleted
+                      ? 'bg-[#FFE824] text-[#260559]'
+                      : 'bg-white/10 text-[#D9C7FA]'
+                  }`}
+                >
+                  <span>Day {dayNum}</span>
+                  {isCompleted ? (
+                    <CheckCircle2 size={14} className="text-[#059669] shrink-0" />
+                  ) : (
+                    <span className="text-[10px] opacity-75">Pending</span>
+                  )}
+                </div>
+              );
+            })}
+          </div>
         </section>
 
         {/* SPLIT WORKSPACE: 4 SUBJECT RATING CARDS (LEFT) + DEEP TOPIC INSIGHT PANEL (RIGHT) */}
@@ -185,13 +218,15 @@ export function Screen7cSubjectRatingsWonderland() {
                         </span>
                         <span
                           className={`px-2.5 py-0.5 rounded-full text-[11px] font-extrabold ${
-                            item.subject.masteryStage === 'calibrating'
+                            !snapshot.isEvidenceUnlocked || item.subject.masteryStage === 'calibrating'
                               ? 'bg-[#FFFBEB] text-[#B45309]'
                               : readinessChipStyle(item.readinessTone)
                           }`}
                         >
                           {item.subject.masteryStage === 'unassessed'
                             ? 'Unassessed'
+                            : !snapshot.isEvidenceUnlocked
+                            ? `Evidence Day ${snapshot.activePracticeDays}/${snapshot.requiredPracticeDays}`
                             : item.subject.masteryStage === 'calibrating'
                             ? `Calibrating (${item.subject.attempts}/${item.subject.calibrationTarget || 15})`
                             : item.readinessLabel}
@@ -204,20 +239,28 @@ export function Screen7cSubjectRatingsWonderland() {
 
                     <div className="text-right shrink-0">
                       <div
-                        className="text-[26px] font-bold tabular-nums leading-none"
+                        className="text-[24px] font-bold tabular-nums leading-none"
                         style={{
                           fontFamily: "'Fredoka', 'Plus Jakarta Sans', sans-serif",
                           color: item.subject.hasRealData ? item.subject.textColor : '#7E6B9E',
                         }}
                       >
-                        {item.subject.hasRealData
+                        {!snapshot.isEvidenceUnlocked
+                          ? item.subject.hasRealData
+                            ? `Day ${snapshot.activePracticeDays}/5`
+                            : '—'
+                          : item.subject.hasRealData
                           ? `${item.subject.masteryStage === 'calibrating' ? '~' : ''}${item.subject.percent}%`
                           : '—'}
                       </div>
                       <div className="mt-1 text-[11.5px] font-bold text-[#6E5C91] tabular-nums">
-                        {item.subject.masteryStage === 'calibrating' &&
-                        typeof item.subject.rangeLow === 'number' &&
-                        typeof item.subject.rangeHigh === 'number'
+                        {!snapshot.isEvidenceUnlocked
+                          ? item.subject.hasRealData
+                            ? `${item.subject.correct}/${item.subject.attempts} right logged`
+                            : 'Not started yet'
+                          : item.subject.masteryStage === 'calibrating' &&
+                            typeof item.subject.rangeLow === 'number' &&
+                            typeof item.subject.rangeHigh === 'number'
                           ? `${item.subject.correct}/${item.subject.attempts} · band ${item.subject.rangeLow}–${item.subject.rangeHigh}%`
                           : item.subject.hasRealData
                           ? `${item.subject.correct}/${item.subject.attempts} right`

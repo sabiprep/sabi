@@ -102,18 +102,21 @@ export function Screen7ProgressWonderland() {
           >
             <div className="flex items-center gap-1.5 text-[11.5px] font-extrabold uppercase tracking-wider text-[#6E5C91]">
               <Target size={14} className="text-[#059669]" />
-              <span>Avg Mastery</span>
+              <span>{subjectRatings.isEvidenceUnlocked ? 'Avg Mastery' : 'Evidence Gate'}</span>
             </div>
             <div
               className="mt-1 text-[23px] sm:text-[26px] font-bold text-[#059669] tabular-nums leading-none"
               style={{ fontFamily: "'Fredoka', 'Plus Jakarta Sans', sans-serif" }}
             >
-              {subjectRatings.subjects.some(s => s.subject.hasRealData)
+              {subjectRatings.isEvidenceUnlocked &&
+              subjectRatings.subjects.some(s => s.subject.hasRealData)
                 ? `${subjectRatings.averageMastery}%`
-                : '—'}
+                : `Day ${subjectRatings.activePracticeDays}/${subjectRatings.requiredPracticeDays}`}
             </div>
-            {!subjectRatings.subjects.some(s => s.subject.hasRealData) && (
-              <div className="mt-1 text-[10.5px] font-bold text-[#7E6B9E]">Unassessed yet</div>
+            {!subjectRatings.isEvidenceUnlocked && (
+              <div className="mt-1 text-[10.5px] font-bold text-[#7E6B9E]">
+                {subjectRatings.daysRemainingForEvidence}d left to unlock grading
+              </div>
             )}
           </div>
 
@@ -318,7 +321,9 @@ export function Screen7ProgressWonderland() {
                   </div>
                   <div className="min-w-0">
                     <div className="text-[11px] font-extrabold uppercase tracking-[0.06em] text-[#6C19E5]">
-                      REAL MASTERY ESTIMATES
+                      {subjectRatings.isEvidenceUnlocked
+                        ? '5-DAY EVIDENCE UNLOCKED · REAL MASTERY'
+                        : `EVIDENCE GATE · DAY ${subjectRatings.activePracticeDays} OF ${subjectRatings.requiredPracticeDays}`}
                     </div>
                     <h2 className="text-[19px] sm:text-[21px] font-extrabold text-[#260559] leading-tight">
                       Subject Performance Ratings
@@ -337,10 +342,21 @@ export function Screen7ProgressWonderland() {
                 </button>
               </div>
 
-              <p className="text-[13px] font-semibold text-[#5A467A] mb-4">
-                Tap any subject below to inspect topic-by-topic accuracy and see where SABI AI
-                spotted issues.
-              </p>
+              {!subjectRatings.isEvidenceUnlocked ? (
+                <div className="mb-4 rounded-[16px] bg-[#FFFBEB] border border-[#FDE68A] px-3.5 py-3">
+                  <div className="text-[12px] font-extrabold text-[#92400E] mb-1">
+                    {subjectRatings.evidenceStatusLabel}
+                  </div>
+                  <p className="text-[12.5px] font-semibold text-[#78350F] leading-snug">
+                    {subjectRatings.evidencePromptMessage}
+                  </p>
+                </div>
+              ) : (
+                <p className="text-[13px] font-semibold text-[#5A467A] mb-4">
+                  Tap any subject below to inspect topic-by-topic accuracy and see where SABI AI
+                  spotted issues.
+                </p>
+              )}
 
               {/* 4 Subject Real Rating Rows */}
               <div className="space-y-3">
@@ -376,7 +392,13 @@ export function Screen7ProgressWonderland() {
                             color: item.subject.hasRealData ? item.subject.textColor : '#7E6B9E',
                           }}
                         >
-                          {item.subject.hasRealData ? `${item.subject.percent}%` : '—'}
+                          {!subjectRatings.isEvidenceUnlocked
+                            ? item.subject.hasRealData
+                              ? `Day ${subjectRatings.activePracticeDays}/5`
+                              : '—'
+                            : item.subject.hasRealData
+                            ? `${item.subject.percent}%`
+                            : '—'}
                         </span>
                         <ArrowRight size={15} className="text-[#6E5C91]" />
                       </div>
@@ -387,7 +409,15 @@ export function Screen7ProgressWonderland() {
                       <div
                         className="h-full rounded-full transition-all duration-300"
                         style={{
-                          width: `${Math.max(item.subject.hasRealData ? 6 : 0, item.subject.percent)}%`,
+                          width: `${
+                            !subjectRatings.isEvidenceUnlocked
+                              ? Math.round(
+                                  (subjectRatings.activePracticeDays /
+                                    subjectRatings.requiredPracticeDays) *
+                                    100
+                                )
+                              : Math.max(item.subject.hasRealData ? 6 : 0, item.subject.percent)
+                          }%`,
                           backgroundColor: item.subject.ringColor,
                         }}
                       />
@@ -395,7 +425,11 @@ export function Screen7ProgressWonderland() {
 
                     <div className="mt-2 flex items-center justify-between gap-2 text-[12px] font-bold">
                       <span className="text-[#5A467A]">
-                        {item.subject.masteryStage === 'calibrating'
+                        {!subjectRatings.isEvidenceUnlocked
+                          ? item.subject.attempts > 0
+                            ? `${item.subject.correct}/${item.subject.attempts} right · Gathering 5-day evidence`
+                            : `0 attempts · Practise across 5 active days to unlock grading`
+                          : item.subject.masteryStage === 'calibrating'
                           ? `Calibrating (${item.subject.attempts}/${item.subject.calibrationTarget || 15} solved) · ${item.subject.correct}/${item.subject.attempts} right`
                           : item.subject.attempts > 0
                           ? `${item.subject.correct}/${item.subject.attempts} correct · ${item.readinessLabel}`

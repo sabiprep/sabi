@@ -1373,13 +1373,13 @@ router.get('/score-prediction', requireAuth, async (req, res) => {
       supabaseAdmin.from('profiles').select('registered_subjects').eq('id', userId).maybeSingle(),
       supabaseAdmin.from('jamb_subjects').select('slug, display_name, aliases').eq('is_active', true),
       supabaseAdmin.from('learning_session_items')
-        .select('question_id, is_correct, question_bank(subject)')
+        .select('question_id, is_correct, answered_at, question_bank(subject)')
         .eq('user_id', userId)
         .not('answered_at', 'is', null)
         .order('answered_at', { ascending: false })
         .limit(5000),
       supabaseAdmin.from('student_topic_mastery')
-        .select('subject, attempted_count, correct_count')
+        .select('subject, attempted_count, correct_count, interval_days, last_attempt_at')
         .eq('user_id', userId)
         .limit(500),
     ]);
@@ -1419,6 +1419,9 @@ router.get('/score-prediction', requireAuth, async (req, res) => {
     };
 
     const masteryBySubject = new Map<string, { attempted: number; correct: number }>();
+    let maxMasteryIntervalDays = 0;
+    const distinctPracticeDates = new Set<string>();
+
     if (!masteryResult.error && Array.isArray(masteryResult.data)) {
       for (const row of masteryResult.data) {
         const key = normalizeSubjMatch(row.subject);
@@ -1426,10 +1429,22 @@ router.get('/score-prediction', requireAuth, async (req, res) => {
         curr.attempted += Number(row.attempted_count || 0);
         curr.correct += Number(row.correct_count || 0);
         masteryBySubject.set(key, curr);
+        if (typeof (row as any).interval_days === 'number') {
+          maxMasteryIntervalDays = Math.max(maxMasteryIntervalDays, Number((row as any).interval_days));
+        }
+        if (typeof (row as any).last_attempt_at === 'string' && (row as any).last_attempt_at.length >= 10) {
+          distinctPracticeDates.add((row as any).last_attempt_at.slice(0, 10));
+        }
       }
     }
 
     const attempts = attemptsResult.data || [];
+    for (const attempt of attempts as any[]) {
+      if (typeof attempt?.answered_at === 'string' && attempt.answered_at.length >= 10) {
+        distinctPracticeDates.add(attempt.answered_at.slice(0, 10));
+      }
+    }
+
     let combinedTotalAttempts = 0;
     const breakdown = subjects.map((subject: any) => {
       const targetNorm = normalizeSubjMatch(subject.bankName);
@@ -1459,13 +1474,35 @@ router.get('/score-prediction', requireAuth, async (req, res) => {
         ready: attempted >= 10,
       };
     });
+
+    const queryActiveDays =
+      typeof req.query.activeDays === 'string' && req.query.activeDays.trim() !== ''
+        ? Number(req.query.activeDays)
+        : null;
+    const inferredServerDays = Math.max(
+      distinctPracticeDates.size,
+      maxMasteryIntervalDays >= 5 ? 5 : 0,
+      distinctPracticeDates.size === 0 && combinedTotalAttempts >= 40 && queryActiveDays === null
+        ? 5
+        : combinedTotalAttempts > 0
+        ? 1
+        : 0
+    );
+    const activePracticeDays =
+      queryActiveDays !== null && Number.isFinite(queryActiveDays)
+        ? Math.max(0, Math.floor(queryActiveDays))
+        : inferredServerDays;
+    const requiredPracticeDays = 5;
+    const evidenceGateUnlocked = activePracticeDays >= requiredPracticeDays;
+
     const readySubjects = breakdown.filter((item) => item.ready);
-    const enoughData = readySubjects.length === 4;
+    const enoughData = evidenceGateUnlocked && readySubjects.length === 4;
     const minSample = Math.min(...breakdown.map((item) => item.attempted));
     const projectedScore = enoughData
       ? Math.max(0, Math.min(400, breakdown.reduce((sum, item) => sum + (item.projectedScore || 0), 0)))
       : null;
     const margin = enoughData ? Math.max(5, Math.min(25, Math.round(40 / Math.sqrt(minSample)))) : null;
+    const daysRemaining = Math.max(0, requiredPracticeDays - activePracticeDays);
 
     res.set('Cache-Control', 'no-store');
     return res.json({
@@ -1479,11 +1516,18 @@ router.get('/score-prediction', requireAuth, async (req, res) => {
         ? minSample >= 50 ? 'high' : minSample >= 25 ? 'medium' : 'low'
         : 'insufficient',
       minimumAttemptsPerSubject: 10,
+      activePracticeDays,
+      requiredPracticeDays,
+      evidenceGateUnlocked,
       totalAttempts: Math.max(attempts.length, combinedTotalAttempts),
       subjects: breakdown,
-      message: enoughData
-        ? 'This is an estimate from your recent answered UTME practice questions, not a guaranteed examination result.'
-        : 'Complete at least 10 answered questions in each of your four UTME subjects to unlock a meaningful 0–400 score estimate.',
+      message: !evidenceGateUnlocked
+        ? `5-Day Evidence Gate: You have practised on ${activePracticeDays} of ${requiredPracticeDays} active days (${daysRemaining} more day${
+            daysRemaining === 1 ? '' : 's'
+          } needed). Keep making good use of SABI across ${requiredPracticeDays} active days so SABI can gather real multi-day evidence before estimating your 0–400 UTME score.`
+        : enoughData
+        ? 'This is an estimate from your 5+ days of answered UTME practice questions, not a guaranteed examination result.'
+        : '5-Day Evidence Unlocked! Complete at least 10 answered questions in each of your four UTME subjects to unlock a meaningful 0–400 score estimate.',
     });
   } catch (error) {
     console.error('[SABI] Unexpected score prediction error:', error);

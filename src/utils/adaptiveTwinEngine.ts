@@ -121,11 +121,15 @@ export function stepDownTwinTier(tier: AdaptiveTwinTier): AdaptiveTwinTier {
  */
 export function classifyMasteryStage(
   solved: number,
-  hasDiagnosticBaseline = false
+  hasDiagnosticBaseline = false,
+  activePracticeDays = 5
 ): MasteryStage {
   const safeSolved = Math.max(0, Math.floor(solved || 0));
   if (safeSolved === 0 && !hasDiagnosticBaseline) {
     return 'unassessed';
+  }
+  if (activePracticeDays < 5) {
+    return 'calibrating';
   }
   if (safeSolved > 0 && safeSolved < CALIBRATION_MIN_SOLVED && !hasDiagnosticBaseline) {
     return 'calibrating';
@@ -135,19 +139,20 @@ export function classifyMasteryStage(
 
 /**
  * Computes Bayesian-smoothed subject mastery matching backend `/api/learning/score-prediction`
- * (`(correct + 5) / (solved + 10)`) plus confidence bounds so tiny samples (1–14 Qs) never
- * spike to misleading 0% or 100% claims.
+ * (`(correct + 5) / (solved + 10)`) plus confidence bounds so tiny samples (1–14 Qs) or
+ * fewer than 5 active practice days never spike to premature final subject gradings.
  */
 export function computeBayesianSubjectMastery(
   correct: number,
   solved: number,
-  diagnosticBaselinePercent?: number | null
+  diagnosticBaselinePercent?: number | null,
+  activePracticeDays = 5
 ): BayesianMasteryEstimate {
   const safeSolved = Math.max(0, Math.floor(solved || 0));
   const safeCorrect = Math.max(0, Math.min(safeSolved, Math.floor(correct || 0)));
   const hasDiagnostic =
     typeof diagnosticBaselinePercent === 'number' && Number.isFinite(diagnosticBaselinePercent);
-  const masteryStage = classifyMasteryStage(safeSolved, hasDiagnostic);
+  const masteryStage = classifyMasteryStage(safeSolved, hasDiagnostic, activePracticeDays);
 
   if (safeSolved === 0) {
     if (hasDiagnostic) {

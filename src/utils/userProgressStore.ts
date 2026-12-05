@@ -921,3 +921,88 @@ export function recordLevelCompletion(
     )
   );
 }
+
+/**
+ * 5-Day Evidence Gate:
+ * SABI requires at least 5 active days of practice before unlocking official Subject Gradings
+ * and the 0–400 UTME Score Estimate, ensuring projections are grounded in real multi-day evidence
+ * rather than Day 1 or Day 2 sample noise.
+ */
+export const EVIDENCE_MIN_ACTIVE_DAYS = 5;
+
+export interface EvidenceGateState {
+  activePracticeDays: number;
+  requiredPracticeDays: number;
+  daysRemaining: number;
+  isEvidenceUnlocked: boolean;
+  progressPercent: number;
+  statusLabel: string;
+  promptMessage: string;
+}
+
+export function getActivePracticeDaysCount(progress?: UserRealProgress): number {
+  const current = progress || getRealUserProgress();
+  const logEntries = Object.entries(current.dailyActivityLog || {});
+  const distinctActiveDates = new Set<string>();
+
+  for (const [dateIso, entry] of logEntries) {
+    if (
+      entry &&
+      ((entry.questionsPracticed || 0) > 0 ||
+        (entry.xpEarned || 0) > 0 ||
+        (entry.studySeconds || 0) > 0 ||
+        (entry.levelsAttempted || 0) > 0)
+    ) {
+      distinctActiveDates.add(dateIso);
+    }
+  }
+
+  const hasAnySolved = Object.values(current.subjectStats || {}).some(
+    (s) => (s?.solved || 0) > 0
+  );
+
+  return Math.max(
+    distinctActiveDates.size,
+    current.streakDays || 0,
+    current.longestStreak || 0,
+    hasAnySolved ? 1 : 0
+  );
+}
+
+export function getEvidenceGateState(progress?: UserRealProgress): EvidenceGateState {
+  const activePracticeDays = getActivePracticeDaysCount(progress);
+  const requiredPracticeDays = EVIDENCE_MIN_ACTIVE_DAYS;
+  const daysRemaining = Math.max(0, requiredPracticeDays - activePracticeDays);
+  const isEvidenceUnlocked = activePracticeDays >= requiredPracticeDays;
+  const progressPercent = Math.min(
+    100,
+    Math.round((activePracticeDays / requiredPracticeDays) * 100)
+  );
+
+  const statusLabel = isEvidenceUnlocked
+    ? `5-Day Evidence Unlocked (${activePracticeDays} active days)`
+    : activePracticeDays === 0
+    ? `Day 0 of ${requiredPracticeDays} · Start Gathering Evidence`
+    : `Evidence Day ${activePracticeDays} of ${requiredPracticeDays} · ${daysRemaining} more day${
+        daysRemaining === 1 ? '' : 's'
+      } to unlock`;
+
+  const promptMessage = isEvidenceUnlocked
+    ? `You have practised across ${activePracticeDays} active days. SABI has gathered enough real multi-day evidence to unlock your verified Subject Gradings and 0–400 UTME Score Estimate.`
+    : activePracticeDays === 0
+    ? `Score estimates & official subject gradings unlock after ${requiredPracticeDays} active days of using SABI. Start practising today (Day 1 of ${requiredPracticeDays}) so SABI can gather real evidence on your performance.`
+    : `You are on Active Day ${activePracticeDays} of ${requiredPracticeDays}. Keep making good use of SABI for ${daysRemaining} more active day${
+        daysRemaining === 1 ? '' : 's'
+      } so SABI can gather solid evidence before unlocking your real Subject Gradings & 0–400 UTME Score Estimate.`;
+
+  return {
+    activePracticeDays,
+    requiredPracticeDays,
+    daysRemaining,
+    isEvidenceUnlocked,
+    progressPercent,
+    statusLabel,
+    promptMessage,
+  };
+}
+

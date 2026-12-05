@@ -379,10 +379,13 @@ export function Screen20RecommendationsWonderland() {
                   <span>UTME Score Projection</span>
                 </div>
                 <span className="text-[11px] font-extrabold uppercase text-[#5A467A]">
-                  {boost.scorePrediction.confidence} confidence
+                  {!data.isEvidenceUnlocked
+                    ? `Day ${data.activePracticeDays}/${data.requiredPracticeDays} Evidence Gate`
+                    : `${boost.scorePrediction.confidence} confidence`}
                 </span>
               </div>
-              {boost.scorePrediction.status === 'ready' &&
+              {data.isEvidenceUnlocked &&
+              boost.scorePrediction.status === 'ready' &&
               boost.scorePrediction.predictedScore !== null ? (
                 <div>
                   <div className="flex items-baseline gap-2">
@@ -398,6 +401,30 @@ export function Screen20RecommendationsWonderland() {
                   </div>
                   <p className="mt-1.5 text-[12px] font-semibold text-[#5A467A]">
                     {boost.scorePrediction.message}
+                  </p>
+                </div>
+              ) : !data.isEvidenceUnlocked ? (
+                <div>
+                  <div className="text-[15.5px] font-extrabold text-[#260559] mb-1.5">
+                    Unlocks after {data.requiredPracticeDays} active days ({data.evidenceDaysRemaining} day
+                    {data.evidenceDaysRemaining === 1 ? '' : 's'} remaining)
+                  </div>
+                  <div className="grid grid-cols-5 gap-1.5 mb-2">
+                    {Array.from({ length: data.requiredPracticeDays }, (_, idx) => {
+                      const dayNum = idx + 1;
+                      const isDone = dayNum <= data.activePracticeDays;
+                      return (
+                        <div
+                          key={dayNum}
+                          className={`h-2 rounded-full ${
+                            isDone ? 'bg-[#6C19E5]' : 'bg-[#E5DCF5]'
+                          }`}
+                        />
+                      );
+                    })}
+                  </div>
+                  <p className="text-[12.5px] font-semibold text-[#5A467A]">
+                    {data.evidencePromptMessage}
                   </p>
                 </div>
               ) : (
