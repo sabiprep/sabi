@@ -1552,10 +1552,10 @@ export function Screen8SmartPracticeFeedWonderland() {
           </button>
         </header>
 
-        {/* 2. COMBO STRIP + CLICKABLE NUMBERED QUESTION NAVIGATION (Always accessible) */}
-        <section className="mb-4 sm:mb-5 space-y-3">
-          <div className="w-full rounded-[20px] bg-[#290957] border-[1.5px] border-[#E08A1E]/85 px-3.5 py-3 sm:px-4 sm:py-3.5 space-y-2.5">
-            {/* Row 1: Multiplier Badge + 3-Segment Combo Bar + Optional 15/20/30 Topic Selector */}
+        {/* 2. COMPACT COMBO STRIP (No bulky 10-question navigation grid) */}
+        <section className="mb-3 sm:mb-4 space-y-2.5">
+          <div className="w-full rounded-[18px] bg-[#290957] border-[1.5px] border-[#E08A1E]/85 px-3.5 py-2.5 sm:px-4 sm:py-3 space-y-2">
+            {/* Multiplier Badge + 3-Segment Combo Bar + Optional 15/20/30 Topic Selector + Done Counter */}
             <div className="flex items-center gap-2.5 sm:gap-3 flex-wrap">
               <span className="px-3 py-1 rounded-full bg-[#FF9500] text-[#260559] font-extrabold text-[13px] tabular-nums leading-none shrink-0">
                 x{combo.multiplier}
@@ -1615,52 +1615,6 @@ export function Screen8SmartPracticeFeedWonderland() {
                 )}
               </div>
             )}
-
-            {/* Row 2: Interactive Batch Question Slots (Tap any answered Q or current Q) */}
-            <div
-              className="grid grid-cols-5 sm:grid-cols-10 gap-1.5"
-              role="navigation"
-              aria-label="Question navigator"
-            >
-              {batchSlots.map((slot) => {
-                const activeRing = slot.isActive
-                  ? 'ring-2 ring-[#FFE51E] ring-offset-1 ring-offset-[#290957]'
-                  : '';
-                let slotTone = 'bg-[#3C1775] text-[#A88FD6]';
-                if (slot.status === 'correct') {
-                  slotTone = 'bg-[#12B76A] text-white hover:brightness-110';
-                } else if (slot.status === 'wrong') {
-                  slotTone = 'bg-[#E5484D] text-white hover:brightness-110';
-                } else if (slot.status === 'current') {
-                  slotTone =
-                    'border-[1.5px] border-dashed border-[#FF9F1C] bg-[#36116E]/80 text-[#FFE51E]';
-                }
-
-                return (
-                  <button
-                    key={slot.absoluteIndex}
-                    type="button"
-                    disabled={!slot.clickable}
-                    onClick={() => handleJumpToQuestion(slot.absoluteIndex)}
-                    aria-label={`Question ${slot.questionNumber}${
-                      slot.status === 'correct'
-                        ? ' (correct)'
-                        : slot.status === 'wrong'
-                        ? ' (missed)'
-                        : slot.isActive
-                        ? ' (current)'
-                        : ''
-                    }`}
-                    aria-current={slot.isActive ? 'step' : undefined}
-                    className={`h-[28px] sm:h-[30px] rounded-[8px] font-extrabold text-[11px] tabular-nums flex items-center justify-center gap-0.5 transition-all ${slotTone} ${activeRing} ${
-                      slot.clickable ? 'cursor-pointer active:scale-95' : 'cursor-default opacity-65'
-                    }`}
-                  >
-                    <span>{slot.questionNumber}</span>
-                  </button>
-                );
-              })}
-            </div>
           </div>
 
           {showPerformanceToast && (
@@ -1722,8 +1676,8 @@ export function Screen8SmartPracticeFeedWonderland() {
           </section>
         ) : (
         <>
-        {/* 3. SUBJECT PILL + TOPIC · Q# + INLINE PREV/NEXT CONTROLS */}
-        <div className="flex items-center justify-between flex-wrap gap-2 mb-2.5 sm:mb-3">
+        {/* 3. SUBJECT PILL + ADAPTIVE BADGE + TOPIC + COMPACT CURRENT QUESTION NUMBER CARD */}
+        <div className="flex items-center justify-between gap-2 mb-3">
           <div className="flex items-center flex-wrap gap-2 min-w-0">
             <span className="px-3.5 py-1 rounded-full bg-[#FFE51E] text-[#260559] font-extrabold text-[12.5px] sm:text-[13px] tracking-tight whitespace-nowrap">
               {currentQuestion.subjectLabel}
@@ -1744,56 +1698,50 @@ export function Screen8SmartPracticeFeedWonderland() {
                 </span>
               );
             })()}
-            <span className="text-[13.5px] sm:text-[14.5px] font-bold text-[#C8B5EA]">
-              {currentQuestion.topicLabel} · Q{currentIndex + 1}
-              {isReviewingPrevious ? ' (Reviewing)' : ''}
+            <span className="text-[13.5px] sm:text-[14.5px] font-bold text-[#C8B5EA] truncate">
+              {currentQuestion.topicLabel}
             </span>
           </div>
 
-          <div className="inline-flex items-center gap-1.5 shrink-0">
-            <button
-              type="button"
-              disabled={!navBounds.canGoPrevious}
-              onClick={handleGoPrevious}
-              aria-label="Previous question"
-              className="px-2.5 py-1 rounded-full bg-[#310E67] hover:bg-[#411784] disabled:opacity-35 text-white text-[12px] font-extrabold inline-flex items-center gap-1 cursor-pointer disabled:cursor-not-allowed"
-            >
-              <ChevronLeft size={14} strokeWidth={2.8} />
-              <span>Prev</span>
-            </button>
-            <button
-              type="button"
-              disabled={!navBounds.canGoNext}
-              onClick={handleAdvance}
-              aria-label="Next question"
-              className="px-2.5 py-1 rounded-full bg-[#310E67] hover:bg-[#411784] disabled:opacity-35 text-[#FFE51E] text-[12px] font-extrabold inline-flex items-center gap-1 cursor-pointer disabled:cursor-not-allowed"
-            >
-              <span>{navBounds.willFinishSessionOnNext ? 'Results' : 'Next'}</span>
-              <ChevronRight size={14} strokeWidth={2.8} />
-            </button>
+          {/* Compact Current Question Number Card */}
+          <div
+            data-testid="current-question-number-card"
+            aria-label={`Current question ${currentIndex + 1} of ${sessionTargetCount}`}
+            className="px-3 py-1.5 rounded-[12px] bg-[#2D0B61] border border-[#FFE51E]/45 text-[#FFE51E] font-extrabold text-[12.5px] sm:text-[13px] tabular-nums inline-flex items-center gap-1 shrink-0"
+            style={{
+              boxShadow: '0 2px 0 #14022E',
+              minWidth: `${Math.max(48, batchSlots.length > 0 ? 54 : 48)}px`,
+            }}
+          >
+            <span>Q{currentIndex + 1}</span>
+            <span className="text-[#A88FD6] font-bold">/ {sessionTargetCount}</span>
           </div>
         </div>
 
-        {/* 4. QUESTION STEM + OPTIONS CONTAINER */}
+        {/* 4. FULL-WIDTH QUESTION STEM + OPTIONS WITH BESIDE-OPTIONS ACTION RAIL */}
         <section className="flex-1 flex flex-col">
-          <div data-testid="question-stem-options-container" className="w-full min-w-0">
-            <div
-              className="text-[22px] sm:text-[26px] lg:text-[28px] font-bold text-white leading-[1.26] mb-4 sm:mb-5 whitespace-pre-line"
-              style={{ fontFamily: "'Fredoka', 'Plus Jakarta Sans', sans-serif" }}
-            >
-              <QuestionStemView
-                question={currentQuestion.question}
-                section={currentQuestion.section}
-                imageUrl={currentQuestion.imageUrl}
-                mediaType={currentQuestion.mediaType}
-                mediaPayload={currentQuestion.mediaPayload}
-                appearedYears={currentQuestion.appearedYears}
-                theme="dark"
-              />
-            </div>
+          {/* Question Stem takes 100% full width regardless of question size or diagram */}
+          <div
+            className="w-full text-[22px] sm:text-[26px] lg:text-[28px] font-bold text-white leading-[1.26] mb-4 sm:mb-5 whitespace-pre-line"
+            style={{ fontFamily: "'Fredoka', 'Plus Jakarta Sans', sans-serif" }}
+          >
+            <QuestionStemView
+              question={currentQuestion.question}
+              section={currentQuestion.section}
+              imageUrl={currentQuestion.imageUrl}
+              mediaType={currentQuestion.mediaType}
+              mediaPayload={currentQuestion.mediaPayload}
+              appearedYears={currentQuestion.appearedYears}
+              theme="dark"
+            />
+          </div>
 
-            {/* 4 Tactile Answer Option Cards */}
-            <div className="space-y-3">
+          {/* Options Container + Beside-Options Vertical Action Rail (Save / Report / Share) */}
+          <div className="flex items-center gap-2.5 sm:gap-3.5">
+            <div
+              data-testid="question-stem-options-container"
+              className="flex-1 min-w-0 space-y-3"
+            >
               {OPTIONS.map(letter => {
                 const text = currentQuestion.options[letter];
                 const isThisCorrect = letter === currentQuestion.answer;
@@ -1851,50 +1799,53 @@ export function Screen8SmartPracticeFeedWonderland() {
                 );
               })}
             </div>
-          </div>
 
-          {/* Separated Question Actions Toolbar (Save / Report / Share) */}
-          <div
-            role="toolbar"
-            aria-label="Question actions"
-            data-testid="question-actions-bar"
-            className="mt-3.5 grid grid-cols-3 gap-2.5"
-          >
-            <button
-              type="button"
-              onClick={handleToggleSave}
-              className={`rounded-[15px] py-2.5 px-3 flex items-center justify-center gap-2 transition-colors cursor-pointer ${
-                isSaved
-                  ? 'bg-[#FFE51E] text-[#260559]'
-                  : 'bg-[#310E67] text-white hover:bg-[#411784]'
-              }`}
-              aria-label={isSaved ? 'Remove saved question' : 'Save question'}
+            {/* Vertical Save / Report / Share Action Rail positioned right beside the options */}
+            <div
+              role="toolbar"
+              aria-label="Question actions"
+              data-testid="question-actions-bar"
+              className="flex flex-col items-center justify-center gap-2.5 shrink-0 self-center pt-1"
             >
-              <Bookmark size={17} className={isSaved ? 'fill-[#260559]' : ''} />
-              <span className="text-[12.5px] font-extrabold">
-                {isSaved ? 'Saved' : 'Save'}
-              </span>
-            </button>
+              <button
+                type="button"
+                onClick={handleToggleSave}
+                className={`w-[52px] sm:w-[56px] min-h-[54px] rounded-[15px] py-2 px-1.5 flex flex-col items-center justify-center gap-1 transition-colors cursor-pointer ${
+                  isSaved
+                    ? 'bg-[#FFE51E] text-[#260559]'
+                    : 'bg-[#310E67] text-white hover:bg-[#411784]'
+                }`}
+                style={{ boxShadow: isSaved ? '0 3px 0 #C7AD00' : '0 3px 0 #1A043B' }}
+                aria-label={isSaved ? 'Remove saved question' : 'Save question'}
+              >
+                <Bookmark size={17} className={isSaved ? 'fill-[#260559]' : ''} />
+                <span className="text-[10.5px] font-extrabold leading-none">
+                  {isSaved ? 'Saved' : 'Save'}
+                </span>
+              </button>
 
-            <button
-              type="button"
-              onClick={handleReportQuestion}
-              className="rounded-[15px] py-2.5 px-3 bg-[#310E67] hover:bg-[#411784] text-white flex items-center justify-center gap-2 transition-colors cursor-pointer"
-              aria-label="Report question"
-            >
-              <Flag size={17} />
-              <span className="text-[12.5px] font-extrabold">Report</span>
-            </button>
+              <button
+                type="button"
+                onClick={handleReportQuestion}
+                className="w-[52px] sm:w-[56px] min-h-[54px] rounded-[15px] py-2 px-1.5 bg-[#310E67] hover:bg-[#411784] text-white flex flex-col items-center justify-center gap-1 transition-colors cursor-pointer"
+                style={{ boxShadow: '0 3px 0 #1A043B' }}
+                aria-label="Report question"
+              >
+                <Flag size={17} />
+                <span className="text-[10.5px] font-extrabold leading-none">Report</span>
+              </button>
 
-            <button
-              type="button"
-              onClick={() => void handleShareQuestion()}
-              className="rounded-[15px] py-2.5 px-3 bg-[#310E67] hover:bg-[#411784] text-white flex items-center justify-center gap-2 transition-colors cursor-pointer"
-              aria-label="Share question"
-            >
-              <Share2 size={17} />
-              <span className="text-[12.5px] font-extrabold">Share</span>
-            </button>
+              <button
+                type="button"
+                onClick={() => void handleShareQuestion()}
+                className="w-[52px] sm:w-[56px] min-h-[54px] rounded-[15px] py-2 px-1.5 bg-[#310E67] hover:bg-[#411784] text-white flex flex-col items-center justify-center gap-1 transition-colors cursor-pointer"
+                style={{ boxShadow: '0 3px 0 #1A043B' }}
+                aria-label="Share question"
+              >
+                <Share2 size={17} />
+                <span className="text-[10.5px] font-extrabold leading-none">Share</span>
+              </button>
+            </div>
           </div>
 
           {/* 5. PRE-ANSWER SOCRATIC HINT + BOTTOM PROMPT */}
