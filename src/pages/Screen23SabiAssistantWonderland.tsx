@@ -1,16 +1,14 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertCircle,
   ArrowRight,
   Bookmark,
   BookOpen,
   Check,
-  ChevronDown,
   ChevronLeft,
   Clock,
   Copy,
   Gem,
-  Globe,
   History,
   Lock,
   Menu,
@@ -41,9 +39,7 @@ import {
 import { isQuestionSaved, toggleQuestionSnapshot } from '../utils/questionSnapshotStore';
 import { apiPostJson } from '../utils/apiClient';
 import {
-  AI_CREDIT_COST_PER_REPLY,
   appendMessageToSession,
-  buildAssistantStarterPrompts,
   clearAssistantSessionMessages,
   consumeAssistantCredit,
   createAssistantSession,
@@ -61,7 +57,6 @@ import {
   type AssistantChatSession,
   type AssistantExplanationDepth,
   type AssistantLanguage,
-  type AssistantStarterPrompt,
 } from '../utils/sabiAssistantStore';
 import { getWonderlandDashboardState } from '../utils/wonderlandStudentState';
 import {
@@ -78,7 +73,7 @@ interface ChatErrorBanner {
   retryPrompt?: string;
 }
 
-type TopMenuTab = 'chats' | 'settings';
+type DrawerTab = 'chats' | 'settings';
 
 function formatShortTimestamp(iso: string): string {
   try {
@@ -116,10 +111,12 @@ function SafeAssistantMessageBody({ text }: { text: string }) {
 }
 
 /**
- * Screen 23 (`/assistant`): Full-Viewport SABI Assistant Chat Dashboard
- * - Edge-to-edge Wonderland chat interface fitted cleanly for Android WebView & Desktop WebApp
- * - Right-aligned User Request cards + Left-aligned SABI AI Response cards
- * - Dedicated Middle-Top Dash Menu for Old Chats history, New Chat, and Assistant Settings
+ * Screen 23 (`/assistant`): Clean, Distraction-Free SABI AI Chat Screen (Phase 8 Overhaul)
+ * - Single compact top bar: Back icon (`<`), clean `SABI AI` title, `+` New Chat icon, and `☰` Menu Drawer icon.
+ * - Menu Drawer holds Old Chats, Subject Focus, Language, Explanation Depth, Credits, and Smart Practice Topic Launcher.
+ * - Clean message bubbles without cluttered metadata headers or prewritten text walls.
+ * - Balanced auto-growing input composer that NEVER sends on Enter (Enter adds a new line; Send button submits)
+ *   and adapts smoothly to mobile device keyboards.
  */
 export function Screen23SabiAssistantWonderland() {
   const navigate = useNavigate();
@@ -186,9 +183,9 @@ export function Screen23SabiAssistantWonderland() {
     () => queryTopic.trim() || activeSession?.topic || ''
   );
 
-  // Dedicated Middle-Top Assistant Dash Menu state
-  const [topMenuOpen, setTopMenuOpen] = useState(false);
-  const [topMenuTab, setTopMenuTab] = useState<TopMenuTab>('chats');
+  // Slide-Over Assistant Menu Drawer state
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [drawerTab, setDrawerTab] = useState<DrawerTab>('chats');
   const [chatSearchQuery, setChatSearchQuery] = useState('');
   const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
   const [confirmClearCurrent, setConfirmClearCurrent] = useState(false);
@@ -199,11 +196,43 @@ export function Screen23SabiAssistantWonderland() {
   const [isSending, setIsSending] = useState(false);
   const [errorBanner, setErrorBanner] = useState<ChatErrorBanner | null>(null);
   const [copiedMsgId, setCopiedMsgId] = useState<string | null>(null);
+  const [keyboardOpen, setKeyboardOpen] = useState(false);
 
   const threadEndRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLTextAreaElement | null>(null);
 
-  // Apply deep-linked ?subject=...&topic=... (e.g. from Subject Performance Insights)
+  // Auto-balance textarea height (1 to 4 rows) without jumping or interfering with device keyboard
+  const syncTextareaHeight = useCallback(() => {
+    const el = inputRef.current;
+    if (!el) return;
+    el.style.height = 'auto';
+    const nextHeight = Math.min(132, Math.max(44, el.scrollHeight));
+    el.style.height = `${nextHeight}px`;
+  }, []);
+
+  useEffect(() => {
+    syncTextareaHeight();
+  }, [inputText, syncTextareaHeight]);
+
+  // Track mobile virtual keyboard via visualViewport so chat stays balanced and scrolled
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.visualViewport) return;
+    const vv = window.visualViewport;
+    const onResize = () => {
+      const heightRatio = vv.height / Math.max(window.innerHeight, 1);
+      const isKbActive = heightRatio < 0.82;
+      setKeyboardOpen(isKbActive);
+      if (isKbActive) {
+        window.requestAnimationFrame(() => {
+          threadEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
+        });
+      }
+    };
+    vv.addEventListener('resize', onResize);
+    return () => vv.removeEventListener('resize', onResize);
+  }, []);
+
+  // Apply deep-linked ?subject=...&topic=...
   useEffect(() => {
     if (!matchedQuerySubject && !queryTopic.trim()) return;
     const nextSubject = matchedQuerySubject || selectedSubject;
@@ -226,15 +255,15 @@ export function Screen23SabiAssistantWonderland() {
     return () => window.removeEventListener('sabi-progress-updated', syncCredits);
   }, []);
 
-  // Close middle-top dash menu on Escape
+  // Close drawer on Escape
   useEffect(() => {
-    if (!topMenuOpen) return;
+    if (!drawerOpen) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setTopMenuOpen(false);
+      if (e.key === 'Escape') setDrawerOpen(false);
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [topMenuOpen]);
+  }, [drawerOpen]);
 
   const activeMessages = activeSession?.messages || [];
 
@@ -247,11 +276,6 @@ export function Screen23SabiAssistantWonderland() {
     [sessionsState.sessions, chatSearchQuery]
   );
 
-  const starterPrompts = useMemo(
-    () => buildAssistantStarterPrompts(selectedSubject, activeTopic || undefined),
-    [selectedSubject, activeTopic]
-  );
-
   const playTapSafe = () => {
     try {
       sound.playTap();
@@ -260,12 +284,12 @@ export function Screen23SabiAssistantWonderland() {
     }
   };
 
-  const openMiddleMenu = (tab: TopMenuTab = 'chats') => {
+  const openAssistantDrawer = (tab: DrawerTab = 'chats') => {
     playTapSafe();
-    setTopMenuTab(tab);
+    setDrawerTab(tab);
     setPendingDeleteId(null);
     setConfirmClearCurrent(false);
-    setTopMenuOpen((prev) => (prev && topMenuTab === tab ? false : true));
+    setDrawerOpen(true);
   };
 
   const handleStartNewChat = (overrideSubject?: string, overrideTopic?: string) => {
@@ -277,9 +301,8 @@ export function Screen23SabiAssistantWonderland() {
     setSelectedSubject(created.subject);
     setActiveTopic(created.topic || '');
     setErrorBanner(null);
-    setTopMenuOpen(false);
+    setDrawerOpen(false);
     setSearchParams({});
-    inputRef.current?.focus();
   };
 
   const handleSelectOldChat = (session: AssistantChatSession) => {
@@ -289,7 +312,7 @@ export function Screen23SabiAssistantWonderland() {
     setSelectedSubject(session.subject || 'All Subjects');
     setActiveTopic(session.topic || '');
     setErrorBanner(null);
-    setTopMenuOpen(false);
+    setDrawerOpen(false);
     setSearchParams({});
   };
 
@@ -320,7 +343,7 @@ export function Screen23SabiAssistantWonderland() {
     setSessionsState((prev) => ({ ...prev, sessions: updated }));
     setConfirmClearCurrent(false);
     setErrorBanner(null);
-    setTopMenuOpen(false);
+    setDrawerOpen(false);
   };
 
   const handleLanguageChange = (language: AssistantLanguage) => {
@@ -406,6 +429,7 @@ export function Screen23SabiAssistantWonderland() {
     subjectOverride?: string
   ) => {
     playTapSafe();
+    setDrawerOpen(false);
     const targetSubj = subjectOverride || practiceLaunchSubject;
     const targetTopic = (topicOverride || practiceLaunchTopic || '').trim();
     const targetCount = countOverride || chatDrillCount;
@@ -426,6 +450,7 @@ export function Screen23SabiAssistantWonderland() {
   const handleGenerateLiveDrill = async (targetTier: 'twin1' | 'twin2' | 'twin3' = 'twin2') => {
     if (liveDrillLoading) return;
     playTapSafe();
+    setDrawerOpen(false);
     setLiveDrillLoading(true);
     setLiveDrillSelectedOption(null);
 
@@ -538,7 +563,7 @@ export function Screen23SabiAssistantWonderland() {
     const sessionId = ensured.id;
 
     setErrorBanner(null);
-    setTopMenuOpen(false);
+    setDrawerOpen(false);
     playTapSafe();
 
     const userMsg: AssistantChatMessage = {
@@ -553,6 +578,9 @@ export function Screen23SabiAssistantWonderland() {
     const sessionsAfterUser = appendMessageToSession(sessionId, userMsg);
     setSessionsState({ sessions: sessionsAfterUser, activeId: sessionId });
     setInputText('');
+    if (inputRef.current) {
+      inputRef.current.style.height = '44px';
+    }
     setIsSending(true);
 
     const updatedSession = sessionsAfterUser.find((s) => s.id === sessionId);
@@ -612,7 +640,6 @@ export function Screen23SabiAssistantWonderland() {
       memoryUpdate = fallback.topicMemoryUpdate;
     }
 
-    // Deduct 1 AI Credit ONLY when available (or allow free_open_ai with 0 diamonds).
     const deduction = consumeAssistantCredit();
     setCreditState(getAssistantCreditState());
 
@@ -634,29 +661,6 @@ export function Screen23SabiAssistantWonderland() {
     setSessionsState({ sessions: sessionsAfterAi, activeId: sessionId });
   };
 
-  const handleStarterClick = (starter: AssistantStarterPrompt) => {
-    if (creditState.hasEnoughCredits) {
-      void sendQuestion(starter.prompt, starter.subject, starter.topic);
-    } else {
-      setInputText(starter.prompt);
-      setSelectedSubject(starter.subject);
-      if (starter.topic) setActiveTopic(starter.topic);
-      setErrorBanner({
-        kind: 'credits',
-        message:
-          'You need 1 AI Credit to send this question. Top up Subscription Diamonds or earn a limited Assistance Diamond in Practice Hub.',
-      });
-      inputRef.current?.focus();
-    }
-  };
-
-  const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
-    if (e.key === 'Enter' && !e.shiftKey) {
-      e.preventDefault();
-      void sendQuestion(inputText);
-    }
-  };
-
   const xpProgressPct = Math.min(
     100,
     Math.round((creditState.xpTowardNextDiamond / creditState.xpPerAssistanceDiamond) * 100)
@@ -671,249 +675,124 @@ export function Screen23SabiAssistantWonderland() {
       activeTab="assistant"
       backdropVariant="home"
       hideMobileBottomNav
+      hideStationedMenu
       fullViewport
       streakDays={dashboard.streakDays}
       xpBalance={dashboard.xpBalance}
     >
       <div className="relative flex-1 min-h-0 flex flex-col h-full w-full overflow-hidden">
         {/* ================================================================= */}
-        {/* 1. PINNED TOP CHAT HEADER WITH DEDICATED MIDDLE-TOP DASH MENU     */}
+        {/* 1. SINGLE MINIMAL TOP CHAT HEADER (ICON-CLEAN, ZERO STACKING)     */}
         {/* ================================================================= */}
-        <header className="relative z-30 shrink-0 px-3 sm:px-6 lg:px-8 pt-2.5 pb-2.5 bg-[#FFE824]/95 backdrop-blur-xs border-b border-[#E5CA00]/65">
-          <div className="max-w-[960px] mx-auto grid grid-cols-[auto_1fr_auto] items-center gap-2 sm:gap-3">
-            {/* LEFT: Back to Home */}
+        <header
+          data-testid="assistant-minimal-top-bar"
+          className="relative z-30 shrink-0 px-3 sm:px-6 lg:px-8 h-[56px] flex items-center bg-[#FFE824]/95 backdrop-blur-xs border-b border-[#E5CA00]/65"
+        >
+          <div className="w-full max-w-[960px] mx-auto flex items-center justify-between gap-2">
+            {/* LEFT: Simple Back Icon Button */}
             <button
               type="button"
               onClick={() => navigate('/home')}
               aria-label="Back to Home"
-              className="w-10 h-10 sm:w-11 sm:h-11 rounded-[0.875rem] bg-white text-[#260559] flex items-center justify-center shrink-0 cursor-pointer active:translate-y-[1px]"
+              className="w-10 h-10 rounded-[14px] bg-white text-[#260559] flex items-center justify-center shrink-0 cursor-pointer active:translate-y-[1px]"
               style={{ boxShadow: '0 3px 0 #E2C700' }}
             >
               <ChevronLeft size={21} strokeWidth={2.7} />
             </button>
 
-            {/* MIDDLE-TOP: Dedicated SABI Assistant Dash Menu Trigger */}
-            <div className="flex justify-center min-w-0">
-              <button
-                type="button"
-                onClick={() => openMiddleMenu('chats')}
-                aria-expanded={topMenuOpen}
-                aria-label="Open SABI Assistant chats and settings menu"
-                className={`max-w-full min-w-0 px-3 sm:px-4 py-2 rounded-[16px] flex items-center gap-2 sm:gap-2.5 transition-transform active:translate-y-[1px] cursor-pointer ${
-                  topMenuOpen
-                    ? 'bg-[#2A085E] text-white'
-                    : 'bg-white text-[#260559] hover:bg-[#FFFDF5]'
-                }`}
-                style={{
-                  boxShadow: topMenuOpen ? '0 3px 0 #170338' : '0 3px 0 #E2C700',
-                }}
-              >
-                <span
-                  className={`w-7 h-7 rounded-[10px] flex items-center justify-center shrink-0 ${
-                    topMenuOpen
-                      ? 'bg-[#FFE824] text-[#260559]'
-                      : 'bg-[#6C19E5] text-[#FFE824]'
-                  }`}
-                >
-                  <Menu size={15} strokeWidth={2.8} />
-                </span>
-
-                <div className="min-w-0 text-left">
-                  <div
-                    className="text-[14px] sm:text-[15.5px] font-bold leading-tight truncate max-w-[165px] sm:max-w-[280px]"
-                    style={{ fontFamily: "'Fredoka', 'Plus Jakarta Sans', sans-serif" }}
-                  >
-                    {activeSession?.title || 'SABI Assistant'}
-                  </div>
-                  <div
-                    className={`text-[10.5px] sm:text-[11px] font-bold leading-none mt-0.5 truncate ${
-                      topMenuOpen ? 'text-[#DDD0FA]' : 'text-[#6E5C91]'
-                    }`}
-                  >
-                    Old Chats ({sessionsState.sessions.length}) · Settings
-                  </div>
-                </div>
-
-                <ChevronDown
-                  size={16}
-                  strokeWidth={2.7}
-                  className={`shrink-0 transition-transform duration-150 ${
-                    topMenuOpen ? 'rotate-180 text-[#FFE824]' : 'text-[#6C19E5]'
-                  }`}
-                />
-              </button>
-            </div>
-
-            {/* RIGHT: AI Credits Pill */}
-            <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-              <button
-                type="button"
-                onClick={() => openMiddleMenu('settings')}
-                aria-label={
-                  creditState.freeOpenAiMode && creditState.totalCredits === 0
-                    ? 'Free AI Access unlocked'
-                    : `${creditState.totalCredits} AI Credits available`
-                }
-                className="flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-full bg-white text-[#260559] font-extrabold text-[13px] tabular-nums cursor-pointer active:translate-y-[1px] whitespace-nowrap"
-                style={{ boxShadow: '0 3px 0 #E2C700' }}
-              >
-                <Gem size={14} className="text-[#711AE3] shrink-0" />
-                <span>
-                  {creditState.freeOpenAiMode && creditState.totalCredits === 0
-                    ? 'Free AI'
-                    : creditState.totalCredits}
-                </span>
-              </button>
-            </div>
-          </div>
-
-          {/* Ultra-Compact Active Context Strip (Subject · Language · Depth · AI Drill · Quick New Chat) */}
-          <div className="max-w-[960px] mx-auto mt-2 flex items-center justify-between gap-2 overflow-x-auto">
-            <div className="flex items-center gap-1.5 min-w-0">
-              <button
-                type="button"
-                onClick={() => openMiddleMenu('settings')}
-                className="px-2.5 py-1 rounded-full bg-[#2A085E] text-[#FFE824] text-[11px] font-extrabold whitespace-nowrap cursor-pointer inline-flex items-center gap-1"
-              >
-                <BookOpen size={11} />
-                <span>{activeSubjectShort}</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() =>
-                  handleLanguageChange(settings.language === 'english' ? 'pidgin' : 'english')
-                }
-                className="px-2.5 py-1 rounded-full bg-white/90 text-[#260559] text-[11px] font-extrabold whitespace-nowrap cursor-pointer inline-flex items-center gap-1"
-              >
-                <Globe size={11} className="text-[#6C19E5]" />
-                <span>{settings.language === 'pidgin' ? 'Naija Pidgin' : 'English'}</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() =>
-                  handleDepthChange(settings.explanationDepth === 'detailed' ? 'short' : 'detailed')
-                }
-                className="px-2.5 py-1 rounded-full bg-white/90 text-[#5A467A] text-[11px] font-extrabold whitespace-nowrap cursor-pointer"
-              >
-                {settings.explanationDepth === 'short' ? 'Short & Direct' : 'Step-by-step'}
-              </button>
-
-              <button
-                type="button"
-                disabled={liveDrillLoading}
-                onClick={() => void handleGenerateLiveDrill('twin2')}
-                className="px-2.5 py-1 rounded-full bg-[#6C19E5] text-[#FFE824] text-[11px] font-extrabold whitespace-nowrap cursor-pointer inline-flex items-center gap-1"
-              >
-                <Sparkles size={11} />
-                <span>{liveDrillLoading ? 'Generating...' : 'AI Drill'}</span>
-              </button>
-
-              {activeTopic && (
-                <span className="px-2.5 py-1 rounded-full bg-[#FFF0E0] text-[#C2410C] text-[11px] font-extrabold whitespace-nowrap inline-flex items-center gap-1">
-                  <Target size={11} />
-                  <span className="max-w-[140px] truncate">{activeTopic}</span>
-                  <button
-                    type="button"
-                    onClick={handleClearTopic}
-                    aria-label="Clear focused topic"
-                    className="ml-0.5 hover:text-[#7C2D12] cursor-pointer"
-                  >
-                    <X size={11} />
-                  </button>
-                </span>
-              )}
-            </div>
-
+            {/* CENTER: Clean SABI AI Title + Compact Subject Context Pill */}
             <button
               type="button"
-              onClick={() => handleStartNewChat()}
-              className="px-2.5 py-1 rounded-full bg-[#2A085E] text-white text-[11px] font-extrabold whitespace-nowrap inline-flex items-center gap-1 cursor-pointer shrink-0"
+              onClick={() => openAssistantDrawer('settings')}
+              aria-label="Open SABI AI subject and settings"
+              className="flex items-center gap-2 min-w-0 px-3 py-1.5 rounded-[14px] bg-white/90 hover:bg-white text-[#260559] cursor-pointer transition-colors"
+              style={{ boxShadow: '0 2.5px 0 #E2C700' }}
             >
-              <MessageSquarePlus size={12} />
-              <span>New</span>
-            </button>
-          </div>
-
-          {/* Chat -> Smart Practice Directory Topic Launcher */}
-          <div className="max-w-[960px] mx-auto mt-1.5 flex items-center justify-between gap-2 rounded-[14px] bg-white/90 px-2.5 py-1.5 border border-[#E5CA00]/60">
-            <div className="flex items-center gap-1.5 min-w-0 text-[11px] font-extrabold text-[#260559]">
-              <Zap size={12} className="text-[#6C19E5] shrink-0" />
-              <span className="truncate">
-                Drill: {practiceLaunchSubjectLabel} · {practiceLaunchTopic}
+              <span className="w-6 h-6 rounded-[8px] bg-[#6C19E5] text-[#FFE824] flex items-center justify-center shrink-0">
+                <SabiBrandEmblem size={14} strokeWidth={2.5} />
               </span>
-            </div>
-            <div className="flex items-center gap-1 shrink-0">
-              {([15, 20, 30] as TopicDrillQuestionCount[]).map((qty) => (
-                <button
-                  key={qty}
-                  type="button"
-                  onClick={() => {
-                    playTapSafe();
-                    setChatDrillCount(qty);
-                  }}
-                  className={`px-2 py-0.5 rounded-full text-[10.5px] font-extrabold tabular-nums cursor-pointer ${
-                    chatDrillCount === qty
-                      ? 'bg-[#2A085E] text-[#FFE824]'
-                      : 'bg-[#F5F0FF] text-[#5A467A] hover:bg-[#EAE0FE]'
-                  }`}
-                >
-                  {qty}Q
-                </button>
-              ))}
+              <span
+                className="text-[15.5px] sm:text-[16.5px] font-bold tracking-tight text-[#260559] whitespace-nowrap"
+                style={{ fontFamily: "'Fredoka', 'Plus Jakarta Sans', sans-serif" }}
+              >
+                SABI AI
+              </span>
+              <span className="px-2 py-0.5 rounded-full bg-[#EFE6FF] text-[#6C19E5] text-[11px] font-extrabold truncate max-w-[110px] sm:max-w-[160px]">
+                {selectedSubject === 'All Subjects' ? 'All Subjects' : activeSubjectShort}
+              </span>
+            </button>
+
+            {/* RIGHT: Clean Icon-Only Action Buttons (+ New Chat & ☰ Drawer Menu) */}
+            <div className="flex items-center gap-1.5 shrink-0">
               <button
                 type="button"
-                onClick={() => handleLaunchSmartPracticeTopicDrill()}
-                className="ml-0.5 px-2.5 py-1 rounded-full bg-[#6C19E5] hover:brightness-105 text-white text-[11px] font-extrabold inline-flex items-center gap-1 cursor-pointer whitespace-nowrap"
+                onClick={() => handleStartNewChat()}
+                aria-label="Start new chat"
+                data-testid="assistant-new-chat-icon-btn"
+                title="New Chat"
+                className="w-10 h-10 rounded-[14px] bg-white text-[#260559] hover:bg-[#FFFDF5] flex items-center justify-center cursor-pointer active:translate-y-[1px]"
+                style={{ boxShadow: '0 3px 0 #E2C700' }}
               >
-                <span>Smart Practice</span>
-                <ArrowRight size={11} />
+                <MessageSquarePlus size={19} strokeWidth={2.5} />
+              </button>
+
+              <button
+                type="button"
+                onClick={() => openAssistantDrawer('chats')}
+                aria-expanded={drawerOpen}
+                aria-label="Open SABI Assistant chats and settings menu"
+                data-testid="assistant-menu-drawer-btn"
+                title="Chats & Settings"
+                className="w-10 h-10 rounded-[14px] bg-[#2A085E] text-[#FFE824] flex items-center justify-center cursor-pointer active:translate-y-[1px]"
+                style={{ boxShadow: '0 3px 0 #170338' }}
+              >
+                <Menu size={20} strokeWidth={2.7} />
               </button>
             </div>
           </div>
         </header>
 
         {/* ================================================================= */}
-        {/* 2. MIDDLE-TOP ASSISTANT DASH MENU OVERLAY (OLD CHATS + SETTINGS)  */}
+        {/* 2. SLIDE-OVER ASSISTANT MENU DRAWER (ALL TOOLS, CHATS & SETTINGS) */}
         {/* ================================================================= */}
-        {topMenuOpen && (
+        {drawerOpen && (
           <div
             role="dialog"
             aria-modal="true"
             aria-label="SABI Assistant chats and settings"
-            className="fixed inset-0 z-50 bg-[#170338]/60 backdrop-blur-xs flex flex-col items-center px-3 pt-safe-header pb-4"
-            onClick={() => setTopMenuOpen(false)}
+            data-testid="assistant-menu-drawer"
+            className="fixed inset-0 z-50 bg-[#170338]/65 backdrop-blur-xs flex justify-end"
+            onClick={() => setDrawerOpen(false)}
           >
             <div
-              className="w-full max-w-[540px] max-h-[86dvh] rounded-[26px] bg-[#FFE824] text-[#260559] flex flex-col overflow-hidden shadow-[0_18px_48px_rgba(23,3,56,0.42)] border-[2px] border-[#F2D500]"
+              className="relative w-full max-w-[370px] sm:max-w-[410px] h-full bg-[#FFE824] text-[#260559] flex flex-col overflow-hidden shadow-[-12px_0_36px_rgba(23,3,56,0.42)] pt-safe-header pb-safe-footer"
               style={{
                 background: 'linear-gradient(180deg, #FFEC2E 0%, #FFE61E 100%)',
               }}
               onClick={(e) => e.stopPropagation()}
             >
-              {/* Menu Header */}
-              <div className="px-4 pt-4 pb-3 flex items-center justify-between gap-2">
+              {/* Drawer Header */}
+              <div className="px-4 pt-3 pb-3 flex items-center justify-between gap-2 border-b border-[#E5CA00]/60">
                 <div className="flex items-center gap-2.5 min-w-0">
                   <div className="w-9 h-9 rounded-[12px] bg-[#6C19E5] text-[#FFE824] flex items-center justify-center shrink-0 shadow-[0_3px_0_#46099E]">
                     <SabiBrandEmblem size={19} strokeWidth={2.4} />
                   </div>
                   <div className="min-w-0">
                     <h2
-                      className="text-[18px] font-bold text-[#260559] leading-tight truncate"
+                      className="text-[17.5px] font-bold text-[#260559] leading-tight truncate"
                       style={{ fontFamily: "'Fredoka', 'Plus Jakarta Sans', sans-serif" }}
                     >
-                      SABI Assistant Menu
+                      SABI AI Menu
                     </h2>
-                    <p className="text-[11.5px] font-bold text-[#4F3B73]">
-                      Review old chats & tune how SABI answers you
+                    <p className="text-[11.5px] font-bold text-[#4F3B73] truncate">
+                      Saved chats, practice drills & AI settings
                     </p>
                   </div>
                 </div>
 
                 <button
                   type="button"
-                  onClick={() => setTopMenuOpen(false)}
+                  onClick={() => setDrawerOpen(false)}
                   aria-label="Close Assistant menu"
                   className="w-9 h-9 rounded-[12px] bg-white text-[#260559] flex items-center justify-center cursor-pointer shrink-0"
                   style={{ boxShadow: '0 3px 0 #E2C700' }}
@@ -922,54 +801,111 @@ export function Screen23SabiAssistantWonderland() {
                 </button>
               </div>
 
-              {/* Tab Switcher: Old Chats vs Settings */}
+              {/* Drawer Quick Icon Actions Row */}
+              <div className="px-4 pt-3 pb-2 grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => handleStartNewChat()}
+                  className="py-2.5 px-3 rounded-[14px] bg-[#6C19E5] hover:brightness-105 text-white font-extrabold text-[13px] inline-flex items-center justify-center gap-1.5 cursor-pointer active:translate-y-[1px]"
+                  style={{ boxShadow: '0 3.5px 0 #46099E' }}
+                >
+                  <MessageSquarePlus size={16} />
+                  <span>New Chat</span>
+                </button>
+
+                <button
+                  type="button"
+                  disabled={liveDrillLoading}
+                  onClick={() => void handleGenerateLiveDrill('twin2')}
+                  className="py-2.5 px-3 rounded-[14px] bg-[#2A085E] hover:brightness-105 text-[#FFE824] font-extrabold text-[13px] inline-flex items-center justify-center gap-1.5 cursor-pointer active:translate-y-[1px]"
+                  style={{ boxShadow: '0 3.5px 0 #170338' }}
+                >
+                  <Sparkles size={15} />
+                  <span>{liveDrillLoading ? 'Loading...' : 'Quick AI Drill'}</span>
+                </button>
+              </div>
+
+              {/* Smart Practice Directory Topic Launcher (Inside Drawer) */}
               <div className="px-4 pb-3">
-                <div className="grid grid-cols-2 gap-2 p-1 rounded-[16px] bg-[#2A085E]">
+                <div
+                  className="rounded-[16px] bg-white p-3 space-y-2 border border-[#E5CA00]/60"
+                  style={{ boxShadow: '0 3px 0 #E2C700' }}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1.5 text-[11.5px] font-extrabold text-[#260559] truncate">
+                      <Zap size={13} className="text-[#6C19E5] shrink-0" />
+                      <span className="truncate">
+                        Smart Practice: {practiceLaunchSubjectLabel}
+                        {practiceLaunchTopic ? ` · ${practiceLaunchTopic}` : ''}
+                      </span>
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between gap-1.5">
+                    <div className="flex items-center gap-1">
+                      {([15, 20, 30] as TopicDrillQuestionCount[]).map((qty) => (
+                        <button
+                          key={qty}
+                          type="button"
+                          onClick={() => {
+                            playTapSafe();
+                            setChatDrillCount(qty);
+                          }}
+                          className={`px-2.5 py-1 rounded-[10px] text-[11.5px] font-extrabold tabular-nums cursor-pointer ${
+                            chatDrillCount === qty
+                              ? 'bg-[#2A085E] text-[#FFE824]'
+                              : 'bg-[#F5F0FF] text-[#5A467A] hover:bg-[#EAE0FE]'
+                          }`}
+                        >
+                          {qty}Q
+                        </button>
+                      ))}
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => handleLaunchSmartPracticeTopicDrill()}
+                      className="px-3 py-1.5 rounded-[11px] bg-[#6C19E5] hover:brightness-105 text-white text-[12px] font-extrabold inline-flex items-center gap-1 cursor-pointer whitespace-nowrap"
+                    >
+                      <span>Start Drill</span>
+                      <ArrowRight size={13} />
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              {/* Tab Switcher: Chats vs Settings */}
+              <div className="px-4 pb-3">
+                <div className="grid grid-cols-2 gap-2 p-1 rounded-[15px] bg-[#2A085E]">
                   <button
                     type="button"
-                    onClick={() => setTopMenuTab('chats')}
-                    className={`py-2.5 px-3 rounded-[12px] text-[13px] font-extrabold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors ${
-                      topMenuTab === 'chats'
+                    onClick={() => setDrawerTab('chats')}
+                    className={`py-2 px-3 rounded-[11px] text-[12.5px] font-extrabold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors ${
+                      drawerTab === 'chats'
                         ? 'bg-[#FFE824] text-[#260559]'
                         : 'text-[#DCD0F5] hover:text-white'
                     }`}
                   >
-                    <History size={15} />
-                    <span>Old Chats ({sessionsState.sessions.length})</span>
+                    <History size={14} />
+                    <span>Chats ({sessionsState.sessions.length})</span>
                   </button>
                   <button
                     type="button"
-                    onClick={() => setTopMenuTab('settings')}
-                    className={`py-2.5 px-3 rounded-[12px] text-[13px] font-extrabold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors ${
-                      topMenuTab === 'settings'
+                    onClick={() => setDrawerTab('settings')}
+                    className={`py-2 px-3 rounded-[11px] text-[12.5px] font-extrabold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors ${
+                      drawerTab === 'settings'
                         ? 'bg-[#FFE824] text-[#260559]'
                         : 'text-[#DCD0F5] hover:text-white'
                     }`}
                   >
-                    <SlidersHorizontal size={15} />
-                    <span>Settings & Credits</span>
+                    <SlidersHorizontal size={14} />
+                    <span>Settings</span>
                   </button>
                 </div>
               </div>
 
-              {/* Scrollable Panel Body */}
+              {/* Scrollable Drawer Body */}
               <div className="flex-1 overflow-y-auto px-4 pb-4 space-y-3">
-                {topMenuTab === 'chats' ? (
+                {drawerTab === 'chats' ? (
                   <>
-                    {/* New Chat CTA */}
-                    <button
-                      type="button"
-                      onClick={() => handleStartNewChat()}
-                      className="w-full py-3 px-4 rounded-[16px] bg-[#6C19E5] hover:brightness-105 text-white font-extrabold text-[14px] inline-flex items-center justify-center gap-2 cursor-pointer active:translate-y-[1px]"
-                      style={{
-                        fontFamily: "'Fredoka', 'Plus Jakarta Sans', sans-serif",
-                        boxShadow: '0 4px 0 #46099E',
-                      }}
-                    >
-                      <MessageSquarePlus size={18} />
-                      <span>Start New SABI Chat</span>
-                    </button>
-
                     {/* Search Old Chats */}
                     <div className="relative">
                       <Search
@@ -980,17 +916,17 @@ export function Screen23SabiAssistantWonderland() {
                         type="text"
                         value={chatSearchQuery}
                         onChange={(e) => setChatSearchQuery(e.target.value)}
-                        placeholder="Search past chats or topics..."
+                        placeholder="Search saved chats..."
                         className="w-full pl-9 pr-3.5 py-2.5 rounded-[14px] bg-white text-[13.5px] font-semibold text-[#260559] placeholder:text-[#8A77AE] focus:outline-none focus:ring-2 focus:ring-[#6C19E5]"
                         style={{ boxShadow: '0 3px 0 #E2C700' }}
                       />
                     </div>
 
-                    {/* Old Chats List */}
+                    {/* Saved / Old Chats List */}
                     <div className="space-y-2">
                       {filteredSessions.length === 0 ? (
                         <div className="rounded-[18px] bg-white p-5 text-center text-[13px] font-bold text-[#5A467A]">
-                          No matching chats found. Start a new conversation above!
+                          No matching chats found.
                         </div>
                       ) : (
                         filteredSessions.map((session) => {
@@ -1087,8 +1023,20 @@ export function Screen23SabiAssistantWonderland() {
                       className="rounded-[20px] bg-white p-3.5 space-y-2.5"
                       style={{ boxShadow: '0 3.5px 0 #E2C700' }}
                     >
-                      <div className="text-[11.5px] font-extrabold uppercase tracking-[0.06em] text-[#5A467A]">
-                        Subject Focus
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[11.5px] font-extrabold uppercase tracking-[0.06em] text-[#5A467A]">
+                          Subject Focus
+                        </span>
+                        {activeTopic && (
+                          <button
+                            type="button"
+                            onClick={handleClearTopic}
+                            className="px-2 py-0.5 rounded-full bg-[#FFF0E0] text-[#C2410C] text-[10.5px] font-extrabold inline-flex items-center gap-1 cursor-pointer"
+                          >
+                            <span className="truncate max-w-[120px]">{activeTopic}</span>
+                            <X size={11} />
+                          </button>
+                        )}
                       </div>
                       <div className="flex flex-wrap gap-1.5">
                         {subjectOptions.map((subj) => {
@@ -1188,38 +1136,27 @@ export function Screen23SabiAssistantWonderland() {
                             AI Credits Balance
                           </div>
                           <div
-                            className="text-[24px] font-bold text-[#FFE824] leading-tight flex items-center gap-1.5 tabular-nums"
+                            className="text-[22px] font-bold text-[#FFE824] leading-tight flex items-center gap-1.5 tabular-nums"
                             style={{ fontFamily: "'Fredoka', 'Plus Jakarta Sans', sans-serif" }}
                           >
-                            <Gem size={19} />
-                            <span>{creditState.totalCredits} Credits</span>
+                            <Gem size={18} />
+                            <span>
+                              {creditState.freeOpenAiMode && creditState.totalCredits === 0
+                                ? 'Free Open AI'
+                                : `${creditState.totalCredits} Credits`}
+                            </span>
                           </div>
                         </div>
                         <button
                           type="button"
                           onClick={() => {
-                            setTopMenuOpen(false);
+                            setDrawerOpen(false);
                             navigate('/subscriptions');
                           }}
                           className="px-3.5 py-2 rounded-[12px] bg-[#FFE824] text-[#260559] font-extrabold text-[12px] cursor-pointer"
                         >
-                          Top Up
+                          Plans
                         </button>
-                      </div>
-
-                      <div className="grid grid-cols-2 gap-2 text-[12px]">
-                        <div className="rounded-[12px] bg-[#3B1080] px-3 py-2">
-                          <div className="text-[#C8B8E6] font-bold">Subscription</div>
-                          <div className="text-[16px] font-extrabold tabular-nums">
-                            {creditState.subscriptionDiamonds}
-                          </div>
-                        </div>
-                        <div className="rounded-[12px] bg-[#3B1080] px-3 py-2">
-                          <div className="text-[#C8B8E6] font-bold">Assistance (1st)</div>
-                          <div className="text-[16px] font-extrabold text-[#FFE824] tabular-nums">
-                            {creditState.assistanceDiamonds}
-                          </div>
-                        </div>
                       </div>
 
                       <div className="space-y-1">
@@ -1243,14 +1180,14 @@ export function Screen23SabiAssistantWonderland() {
                       <button
                         type="button"
                         onClick={() => {
-                          setTopMenuOpen(false);
+                          setDrawerOpen(false);
                           navigate('/settings/practice');
                         }}
                         className="py-2.5 px-3 rounded-[14px] bg-white text-[#260559] text-[12.5px] font-extrabold inline-flex items-center justify-center gap-1.5 cursor-pointer"
                         style={{ boxShadow: '0 3px 0 #E2C700' }}
                       >
                         <Target size={14} className="text-[#6C19E5]" />
-                        <span>AI Practice Studio</span>
+                        <span>AI Studio</span>
                       </button>
 
                       {confirmClearCurrent ? (
@@ -1259,7 +1196,7 @@ export function Screen23SabiAssistantWonderland() {
                           onClick={handleClearCurrentChat}
                           className="py-2.5 px-3 rounded-[14px] bg-[#DC2626] text-white text-[12.5px] font-extrabold cursor-pointer"
                         >
-                          Confirm Clear Chat
+                          Confirm Clear
                         </button>
                       ) : (
                         <button
@@ -1270,7 +1207,7 @@ export function Screen23SabiAssistantWonderland() {
                           style={{ boxShadow: '0 3px 0 #E2C700' }}
                         >
                           <Trash2 size={14} />
-                          <span>Clear This Chat</span>
+                          <span>Clear Chat</span>
                         </button>
                       )}
                     </div>
@@ -1282,26 +1219,19 @@ export function Screen23SabiAssistantWonderland() {
         )}
 
         {/* ================================================================= */}
-        {/* 3. FULL-HEIGHT SCROLLABLE CHAT TRANSCRIPT                         */}
+        {/* 3. FULL-HEIGHT SCROLLABLE CHAT TRANSCRIPT (CLEAN & SPACIOUS)      */}
         {/* ================================================================= */}
-        <main className="flex-1 min-h-0 overflow-y-auto px-3 sm:px-6 lg:px-8 py-4 select-text">
-          <div className="max-w-[960px] mx-auto space-y-4 pb-2">
+        <main className="flex-1 min-h-0 overflow-y-auto px-3 sm:px-6 lg:px-8 py-3.5 select-text">
+          <div className="max-w-[960px] mx-auto space-y-3.5 pb-2">
             {liveDrillResult?.question && (
               <section
                 className="rounded-[22px] bg-white border-2 border-[#6C19E5] p-4 space-y-3"
                 style={{ boxShadow: '0 4px 0 #E2C700' }}
               >
                 <div className="flex items-center justify-between gap-2 flex-wrap">
-                  <div className="flex items-center gap-1.5 flex-wrap">
-                    <span className="px-2.5 py-0.5 rounded-full bg-[#6C19E5] text-[#FFE824] text-[10.5px] font-extrabold uppercase tracking-wider">
-                      {liveDrillResult.source === 'sabi_ai_live'
-                        ? 'SABI AI Live Drill · Verified'
-                        : 'Verified Twin Drill'}
-                    </span>
-                    <span className="px-2.5 py-0.5 rounded-full bg-[#EFE6FF] text-[#6C19E5] text-[10.5px] font-extrabold">
-                      {liveDrillResult.question.subject} · {liveDrillResult.question.topic}
-                    </span>
-                  </div>
+                  <span className="px-2.5 py-0.5 rounded-full bg-[#EFE6FF] text-[#6C19E5] text-[11px] font-extrabold">
+                    {liveDrillResult.question.subject} · {liveDrillResult.question.topic}
+                  </span>
 
                   <div className="flex items-center gap-1.5">
                     <button
@@ -1314,7 +1244,7 @@ export function Screen23SabiAssistantWonderland() {
                       }`}
                     >
                       <Bookmark size={12} className={liveDrillSaved ? 'fill-[#FFE824]' : ''} />
-                      <span>{liveDrillSaved ? 'Saved in Vault' : 'Save to Vault'}</span>
+                      <span>{liveDrillSaved ? 'Saved' : 'Save'}</span>
                     </button>
                     <button
                       type="button"
@@ -1327,7 +1257,7 @@ export function Screen23SabiAssistantWonderland() {
                   </div>
                 </div>
 
-                <div className="text-[14.5px] font-bold text-[#260559] leading-snug">
+                <div className="text-[16px] font-bold text-[#260559] leading-snug">
                   <MathText text={liveDrillResult.question.question} />
                 </div>
 
@@ -1346,7 +1276,7 @@ export function Screen23SabiAssistantWonderland() {
                             setLiveDrillSelectedOption(letter);
                           }
                         }}
-                        className={`p-2.5 rounded-[14px] border-2 text-left text-[13px] font-bold flex items-start gap-2 cursor-pointer transition-colors ${
+                        className={`p-3 rounded-[14px] border-2 text-left text-[14.5px] font-bold flex items-start gap-2.5 cursor-pointer transition-colors ${
                           !showVerdict
                             ? 'bg-[#FAF7FF] border-[#E7DAFB] hover:border-[#6C19E5] text-[#260559]'
                             : isRight
@@ -1356,7 +1286,7 @@ export function Screen23SabiAssistantWonderland() {
                             : 'bg-white border-[#EEE7FA] text-[#6E5C91]'
                         }`}
                       >
-                        <span className="w-6 h-6 rounded-lg bg-[#6C19E5] text-white text-[11.5px] font-extrabold flex items-center justify-center shrink-0">
+                        <span className="w-6 h-6 rounded-lg bg-[#6C19E5] text-white text-[12px] font-extrabold flex items-center justify-center shrink-0">
                           {letter}
                         </span>
                         <span className="flex-1 leading-snug">
@@ -1368,13 +1298,13 @@ export function Screen23SabiAssistantWonderland() {
                 </div>
 
                 {liveDrillSelectedOption && (
-                  <div className="rounded-[14px] bg-[#FAF7FF] border border-[#E7DAFB] p-3 space-y-2">
-                    <div className="text-[12.5px] font-extrabold text-[#260559]">
+                  <div className="rounded-[14px] bg-[#FAF7FF] border border-[#E7DAFB] p-3.5 space-y-2.5">
+                    <div className="text-[14px] font-extrabold text-[#260559]">
                       {liveDrillSelectedOption === liveDrillResult.question.answer
-                        ? `Correct! Verified Answer: Option ${liveDrillResult.question.answer}`
-                        : `Not quite — Verified Answer is Option ${liveDrillResult.question.answer}`}
+                        ? `Correct! Answer: Option ${liveDrillResult.question.answer}`
+                        : `Answer: Option ${liveDrillResult.question.answer}`}
                     </div>
-                    <div className="text-[12.5px] font-semibold text-[#4F3B73] leading-relaxed">
+                    <div className="text-[14px] font-semibold text-[#4F3B73] leading-relaxed">
                       <MathText
                         text={
                           settings.language === 'pidgin'
@@ -1390,7 +1320,7 @@ export function Screen23SabiAssistantWonderland() {
                         type="button"
                         disabled={liveDrillLoading}
                         onClick={() => void handleGenerateLiveDrill('twin1')}
-                        className="px-3 py-1.5 rounded-[10px] bg-[#F5F0FF] text-[#6C19E5] text-[11.5px] font-extrabold cursor-pointer"
+                        className="px-3 py-1.5 rounded-[10px] bg-[#F5F0FF] text-[#6C19E5] text-[12px] font-extrabold cursor-pointer"
                       >
                         Easier Twin
                       </button>
@@ -1398,7 +1328,7 @@ export function Screen23SabiAssistantWonderland() {
                         type="button"
                         disabled={liveDrillLoading}
                         onClick={() => void handleGenerateLiveDrill('twin3')}
-                        className="px-3 py-1.5 rounded-[10px] bg-[#6C19E5] text-white text-[11.5px] font-extrabold cursor-pointer"
+                        className="px-3 py-1.5 rounded-[10px] bg-[#6C19E5] text-white text-[12px] font-extrabold cursor-pointer"
                       >
                         Harder Twin
                       </button>
@@ -1411,9 +1341,9 @@ export function Screen23SabiAssistantWonderland() {
                             liveDrillResult.question.subject
                           )
                         }
-                        className="px-3 py-1.5 rounded-[10px] bg-[#2A085E] text-[#FFE824] text-[11.5px] font-extrabold inline-flex items-center gap-1 cursor-pointer"
+                        className="px-3 py-1.5 rounded-[10px] bg-[#2A085E] text-[#FFE824] text-[12px] font-extrabold inline-flex items-center gap-1 cursor-pointer"
                       >
-                        <span>Drill {chatDrillCount}Q in Smart Practice</span>
+                        <span>Smart Practice ({chatDrillCount}Q)</span>
                         <ArrowRight size={12} />
                       </button>
                     </div>
@@ -1430,28 +1360,11 @@ export function Screen23SabiAssistantWonderland() {
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
                     <span className="inline-block px-2.5 py-0.5 rounded-full bg-[#EFE6FF] text-[#6C19E5] text-[10.5px] font-extrabold uppercase tracking-wider">
-                      Question Context · {handoffQuestion.subject}
+                      {handoffQuestion.subject}
                       {handoffQuestion.topic ? ` · ${handoffQuestion.topic}` : ''}
                     </span>
-                    <div className="mt-1.5 text-[14px] font-bold text-[#260559] leading-snug">
+                    <div className="mt-1.5 text-[15px] font-bold text-[#260559] leading-snug">
                       <MathText text={handoffQuestion.question} />
-                    </div>
-                    <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-[12px] font-bold">
-                      <span className="text-[#059669]">
-                        Verified Answer: {handoffQuestion.correctOption} (
-                        <MathText text={handoffQuestion.options[handoffQuestion.correctOption]} />)
-                      </span>
-                      {handoffQuestion.selectedOption && (
-                        <span
-                          className={
-                            handoffQuestion.selectedOption === handoffQuestion.correctOption
-                              ? 'text-[#059669]'
-                              : 'text-[#DC2626]'
-                          }
-                        >
-                          Your Pick: {handoffQuestion.selectedOption}
-                        </span>
-                      )}
                     </div>
                   </div>
                   <button
@@ -1472,11 +1385,11 @@ export function Screen23SabiAssistantWonderland() {
                         label:
                           handoffQuestion.selectedOption &&
                           handoffQuestion.selectedOption !== handoffQuestion.correctOption
-                            ? `Why was ${handoffQuestion.selectedOption} wrong?`
-                            : 'Walk me through step by step',
+                            ? `Why ${handoffQuestion.selectedOption} failed`
+                            : 'Step-by-step',
                       },
-                      { id: 'pidgin', label: 'Break am down in Pidgin' },
-                      { id: 'shortcut', label: 'Fast JAMB Shortcut' },
+                      { id: 'pidgin', label: 'Pidgin breakdown' },
+                      { id: 'shortcut', label: 'JAMB shortcut' },
                     ] as const
                   ).map((chip) => (
                     <button
@@ -1500,67 +1413,56 @@ export function Screen23SabiAssistantWonderland() {
             )}
 
             {activeMessages.length === 0 ? (
-              <div className="pt-2 sm:pt-6 space-y-5">
-                {/* Welcome Hero Card */}
-                <section
-                  className="rounded-[26px] bg-white p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center gap-4"
-                  style={{ boxShadow: '0 5px 0 #E2C700' }}
+              <div
+                data-testid="assistant-clean-empty-state"
+                className="min-h-[54dvh] flex flex-col items-center justify-center text-center px-4 py-8"
+              >
+                <div
+                  className="w-14 h-14 rounded-[18px] bg-[#6C19E5] text-[#FFE824] flex items-center justify-center mb-3"
+                  style={{ boxShadow: '0 4px 0 #46099E' }}
                 >
-                  <div className="w-14 h-14 rounded-[18px] bg-[#6C19E5] text-[#FFE824] flex items-center justify-center shrink-0 shadow-[0_4px_0_#46099E]">
-                    <SabiBrandEmblem size={28} strokeWidth={2.4} />
-                  </div>
-                  <div className="min-w-0">
-                    <h1
-                      className="text-[22px] sm:text-[25px] font-bold text-[#260559] leading-tight"
-                      style={{ fontFamily: "'Fredoka', 'Plus Jakarta Sans', sans-serif" }}
-                    >
-                      {settings.language === 'pidgin'
-                        ? `Oya ${dashboard.firstName}, wetin you wan make we solve?`
-                        : `Ask SABI Assistant anything, ${dashboard.firstName}`}
-                    </h1>
-                    <p className="mt-1 text-[13.5px] sm:text-[14.5px] font-semibold text-[#5A467A] leading-relaxed">
-                      Type any JAMB question or formula below. Tap the{' '}
-                      <strong className="text-[#260559]">top-center menu</strong> anytime to switch
-                      old chats or tune language & depth.
-                    </p>
-                  </div>
-                </section>
+                  <SabiBrandEmblem size={28} strokeWidth={2.4} />
+                </div>
 
-                {/* Starter Prompts Grid */}
-                <div className="space-y-2.5">
-                  <div className="px-1 text-[12px] font-extrabold uppercase tracking-[0.06em] text-[#3C2263]">
-                    Quick JAMB Starters for {activeSubjectShort}
-                  </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    {starterPrompts.map((starter) => (
-                      <button
-                        key={starter.id}
-                        type="button"
-                        onClick={() => handleStarterClick(starter)}
-                        className="rounded-[20px] bg-white hover:bg-[#FFFDF5] p-4 text-left transition-transform active:translate-y-[1px] cursor-pointer"
-                        style={{ boxShadow: '0 4px 0 #E2C700' }}
-                      >
-                        <div className="flex items-center justify-between gap-2 mb-1.5">
-                          <span
-                            className={`text-[10.5px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full ${
-                              starter.isWeakTopic
-                                ? 'bg-[#FFF0E0] text-[#C2410C]'
-                                : 'bg-[#EFE6FF] text-[#6C19E5]'
-                            }`}
-                          >
-                            {starter.isWeakTopic ? 'WEAK TOPIC' : starter.subject}
-                          </span>
-                          <ArrowRight size={15} className="text-[#6C19E5] shrink-0" />
-                        </div>
-                        <div className="text-[14.5px] font-extrabold text-[#260559] leading-snug">
-                          {starter.label}
-                        </div>
-                        <p className="mt-1 text-[12.5px] font-semibold text-[#5A467A] line-clamp-2">
-                          {starter.prompt}
-                        </p>
-                      </button>
-                    ))}
-                  </div>
+                <h1
+                  className="text-[21px] sm:text-[24px] font-bold text-[#260559] leading-snug"
+                  style={{ fontFamily: "'Fredoka', 'Plus Jakarta Sans', sans-serif" }}
+                >
+                  {settings.language === 'pidgin'
+                    ? `Wetin we dey solve today, ${dashboard.firstName}?`
+                    : `What are we solving today, ${dashboard.firstName}?`}
+                </h1>
+
+                <div className="mt-4 flex flex-wrap items-center justify-center gap-2 max-w-[460px]">
+                  <button
+                    type="button"
+                    onClick={() => void handleGenerateLiveDrill('twin2')}
+                    className="px-3.5 py-2 rounded-full bg-white text-[#260559] text-[12.5px] font-extrabold inline-flex items-center gap-1.5 cursor-pointer active:translate-y-[1px]"
+                    style={{ boxShadow: '0 3px 0 #E2C700' }}
+                  >
+                    <Sparkles size={14} className="text-[#6C19E5]" />
+                    <span>Quick Question</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => handleLaunchSmartPracticeTopicDrill()}
+                    className="px-3.5 py-2 rounded-full bg-white text-[#260559] text-[12.5px] font-extrabold inline-flex items-center gap-1.5 cursor-pointer active:translate-y-[1px]"
+                    style={{ boxShadow: '0 3px 0 #E2C700' }}
+                  >
+                    <Zap size={14} className="text-[#6C19E5]" />
+                    <span>Smart Practice</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => openAssistantDrawer('settings')}
+                    className="px-3.5 py-2 rounded-full bg-white text-[#260559] text-[12.5px] font-extrabold inline-flex items-center gap-1.5 cursor-pointer active:translate-y-[1px]"
+                    style={{ boxShadow: '0 3px 0 #E2C700' }}
+                  >
+                    <BookOpen size={14} className="text-[#6C19E5]" />
+                    <span>{activeSubjectShort}</span>
+                  </button>
                 </div>
               </div>
             ) : (
@@ -1569,73 +1471,64 @@ export function Screen23SabiAssistantWonderland() {
                   const isUser = msg.role === 'user';
 
                   if (isUser) {
-                    // USER REQUEST CARD — ANCHORED RIGHT
+                    // USER MESSAGE BUBBLE — CLEAN RIGHT-ANCHORED CARD (NO CLUTTER HEADER)
                     return (
                       <div key={msg.id} className="flex justify-end">
                         <article
-                          className="max-w-[88%] sm:max-w-[76%] rounded-[22px] rounded-br-[6px] bg-[#6C19E5] text-white px-4 py-3.5"
-                          style={{ boxShadow: '0 4px 0 #46099E' }}
+                          data-testid="assistant-user-bubble"
+                          className="max-w-[86%] sm:max-w-[74%] rounded-[20px] rounded-br-[6px] bg-[#6C19E5] text-white px-4 py-3"
+                          style={{ boxShadow: '0 3.5px 0 #46099E' }}
                         >
-                          <div className="flex items-center justify-between gap-3 mb-1.5 text-[11px] font-bold text-[#E6D5FF]">
-                            <span className="truncate">
-                              You · {msg.subject}
-                              {msg.topic ? ` · ${msg.topic}` : ''}
-                            </span>
-                            <span className="shrink-0 opacity-85">
-                              {formatMessageTime(msg.createdAt)}
-                            </span>
-                          </div>
-                          <p className="text-[14.5px] sm:text-[15px] font-semibold leading-relaxed whitespace-pre-line break-words">
+                          <p className="text-[15.5px] sm:text-[16.5px] font-semibold leading-relaxed whitespace-pre-line break-words">
                             {msg.text}
                           </p>
+                          <div className="mt-1 flex justify-end text-[10.5px] font-bold text-[#E6D5FF]/80">
+                            <span>{formatMessageTime(msg.createdAt)}</span>
+                          </div>
                         </article>
                       </div>
                     );
                   }
 
-                  // SABI AI RESPONSE CARD — ANCHORED LEFT
+                  // SABI AI RESPONSE BUBBLE — CLEAN LEFT-ANCHORED CARD (NO NOISY TOP BAR)
                   return (
                     <div key={msg.id} className="flex justify-start">
-                      <div className="flex items-start gap-2.5 max-w-[94%] sm:max-w-[82%]">
+                      <div className="flex items-start gap-2.5 max-w-[96%] sm:max-w-[85%]">
                         <div
-                          className="w-9 h-9 rounded-[12px] bg-[#2A085E] text-[#FFE824] flex items-center justify-center shrink-0 mt-0.5"
-                          style={{ boxShadow: '0 3px 0 #170338' }}
+                          className="w-8 h-8 rounded-[11px] bg-[#2A085E] text-[#FFE824] flex items-center justify-center shrink-0 mt-1"
+                          style={{ boxShadow: '0 2.5px 0 #170338' }}
                         >
-                          <SabiBrandEmblem size={18} strokeWidth={2.4} />
+                          <SabiBrandEmblem size={16} strokeWidth={2.4} />
                         </div>
 
                         <article
+                          data-testid="assistant-ai-bubble"
                           className="rounded-[22px] rounded-bl-[6px] bg-white border border-[#EDE3FC] px-4 py-3.5 min-w-0 flex-1"
                           style={{ boxShadow: '0 4px 0 #E2C700' }}
                         >
-                          <div className="flex items-center justify-between gap-2 mb-2 pb-1.5 border-b border-[#F3EEFD]">
-                            <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#6C19E5] truncate">
-                              SABI Assistant · {msg.subject}
-                            </span>
-                            <div className="flex items-center gap-2 shrink-0">
-                              {msg.creditSource && (
-                                <span className="text-[10.5px] font-bold text-[#6E5C91] whitespace-nowrap">
-                                  {msg.creditSource === 'free_open_ai'
-                                    ? 'Free AI'
-                                    : `1 ${msg.creditSource === 'assistance' ? 'Assist' : 'Plan'} Credit`}
-                                </span>
-                              )}
-                              <button
-                                type="button"
-                                onClick={() => void handleCopyMessage(msg)}
-                                aria-label="Copy SABI answer"
-                                className="p-1 rounded-md text-[#6E5C91] hover:bg-[#F5F0FF] hover:text-[#6C19E5] cursor-pointer"
-                              >
-                                {copiedMsgId === msg.id ? (
-                                  <Check size={13} className="text-[#059669]" />
-                                ) : (
-                                  <Copy size={13} />
-                                )}
-                              </button>
-                            </div>
-                          </div>
-
                           <SafeAssistantMessageBody text={msg.text} />
+
+                          <div className="mt-2.5 pt-2 border-t border-[#F3EEFD] flex items-center justify-between gap-2 text-[11px] font-bold text-[#7B689E]">
+                            <span>{formatMessageTime(msg.createdAt)}</span>
+                            <button
+                              type="button"
+                              onClick={() => void handleCopyMessage(msg)}
+                              aria-label="Copy SABI answer"
+                              className="px-2 py-1 rounded-lg text-[#6E5C91] hover:bg-[#F5F0FF] hover:text-[#6C19E5] inline-flex items-center gap-1 cursor-pointer"
+                            >
+                              {copiedMsgId === msg.id ? (
+                                <>
+                                  <Check size={13} className="text-[#059669]" />
+                                  <span className="text-[#059669]">Copied</span>
+                                </>
+                              ) : (
+                                <>
+                                  <Copy size={13} />
+                                  <span>Copy</span>
+                                </>
+                              )}
+                            </button>
+                          </div>
                         </article>
                       </div>
                     </div>
@@ -1646,16 +1539,16 @@ export function Screen23SabiAssistantWonderland() {
                   <div className="flex justify-start">
                     <div className="flex items-start gap-2.5 max-w-[85%]">
                       <div
-                        className="w-9 h-9 rounded-[12px] bg-[#2A085E] text-[#FFE824] flex items-center justify-center shrink-0"
-                        style={{ boxShadow: '0 3px 0 #170338' }}
+                        className="w-8 h-8 rounded-[11px] bg-[#2A085E] text-[#FFE824] flex items-center justify-center shrink-0"
+                        style={{ boxShadow: '0 2.5px 0 #170338' }}
                       >
-                        <SabiBrandEmblem size={18} strokeWidth={2.4} />
+                        <SabiBrandEmblem size={16} strokeWidth={2.4} />
                       </div>
                       <div
-                        className="rounded-[22px] rounded-bl-[6px] bg-white px-4 py-3.5"
-                        style={{ boxShadow: '0 4px 0 #E2C700' }}
+                        className="rounded-[20px] rounded-bl-[6px] bg-white px-4 py-3"
+                        style={{ boxShadow: '0 3.5px 0 #E2C700' }}
                       >
-                        <div className="flex items-center gap-2.5 text-[13.5px] font-extrabold text-[#6C19E5]">
+                        <div className="flex items-center gap-2.5 text-[14px] font-extrabold text-[#6C19E5]">
                           <span className="inline-flex gap-1">
                             <span className="w-2 h-2 rounded-full bg-[#6C19E5] animate-bounce" />
                             <span
@@ -1667,7 +1560,7 @@ export function Screen23SabiAssistantWonderland() {
                               style={{ animationDelay: '240ms' }}
                             />
                           </span>
-                          <span>SABI is solving your question...</span>
+                          <span>SABI is thinking...</span>
                         </div>
                       </div>
                     </div>
@@ -1712,7 +1605,7 @@ export function Screen23SabiAssistantWonderland() {
                         style={{ boxShadow: '0 3px 0 #46099E' }}
                       >
                         <Gem size={14} />
-                        <span>Get Subscription Credits</span>
+                        <span>Get Credits</span>
                       </button>
                       <button
                         type="button"
@@ -1720,7 +1613,7 @@ export function Screen23SabiAssistantWonderland() {
                         className="px-3.5 py-2 rounded-[12px] bg-[#F5F0FF] text-[#260559] text-[12.5px] font-extrabold inline-flex items-center gap-1.5 cursor-pointer"
                       >
                         <Zap size={14} className="text-[#6C19E5]" />
-                        <span>Earn XP in Practice Hub</span>
+                        <span>Earn XP</span>
                       </button>
                     </>
                   )}
@@ -1732,7 +1625,7 @@ export function Screen23SabiAssistantWonderland() {
                       className="px-4 py-2 rounded-[12px] bg-[#6C19E5] text-white text-[12.5px] font-extrabold inline-flex items-center gap-1.5 cursor-pointer"
                       style={{ boxShadow: '0 3px 0 #46099E' }}
                     >
-                      <span>Sign In to Chat</span>
+                      <span>Sign In</span>
                       <ArrowRight size={14} />
                     </button>
                   )}
@@ -1744,7 +1637,7 @@ export function Screen23SabiAssistantWonderland() {
                       className="px-3.5 py-2 rounded-[12px] bg-[#2A085E] text-[#FFE824] text-[12.5px] font-extrabold inline-flex items-center gap-1.5 cursor-pointer"
                     >
                       <RotateCcw size={13} />
-                      <span>Retry Question</span>
+                      <span>Retry</span>
                     </button>
                   )}
                 </div>
@@ -1756,9 +1649,14 @@ export function Screen23SabiAssistantWonderland() {
         </main>
 
         {/* ================================================================= */}
-        {/* 4. STICKY BOTTOM COMPOSER BAR                                     */}
+        {/* 4. BALANCED KEYBOARD-SAFE COMPOSER (ENTER = NEWLINE, SEND = TAP)  */}
         {/* ================================================================= */}
-        <footer className="relative z-20 shrink-0 px-3 sm:px-6 lg:px-8 pt-2 pb-safe-footer bg-gradient-to-t from-[#FFE014] via-[#FFE61E]/95 to-transparent">
+        <footer
+          data-testid="assistant-composer-footer"
+          className={`relative z-20 shrink-0 px-3 sm:px-6 lg:px-8 pt-1.5 ${
+            keyboardOpen ? 'pb-2' : 'pb-safe-footer'
+          } bg-[#FFE824]/95 border-t border-[#E5CA00]/55`}
+        >
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -1767,8 +1665,8 @@ export function Screen23SabiAssistantWonderland() {
             className="max-w-[960px] mx-auto"
           >
             <div
-              className="rounded-[22px] bg-white border-[2px] border-[#E7DAFB] focus-within:border-[#6C19E5] p-2 sm:p-2.5 flex items-end gap-2"
-              style={{ boxShadow: '0 4px 0 #E2C700' }}
+              className="rounded-[22px] bg-white border-[2px] border-[#E7DAFB] focus-within:border-[#6C19E5] px-3 py-1.5 flex items-end gap-2"
+              style={{ boxShadow: '0 3.5px 0 #E2C700' }}
             >
               <textarea
                 ref={inputRef}
@@ -1776,40 +1674,27 @@ export function Screen23SabiAssistantWonderland() {
                 maxLength={1000}
                 value={inputText}
                 onChange={(e) => setInputText(e.target.value)}
-                onKeyDown={handleKeyDown}
+                enterKeyHint="enter"
                 placeholder={
                   settings.language === 'pidgin'
-                    ? 'Ask SABI any JAMB question or paste equation...'
-                    : 'Ask any JAMB question, paste an equation, or request a breakdown...'
+                    ? 'Ask SABI anything...'
+                    : 'Ask SABI anything...'
                 }
-                className="flex-1 resize-none max-h-[120px] min-h-[42px] bg-transparent px-2.5 py-2 text-[14.5px] font-semibold text-[#260559] placeholder:text-[#8A77AE] focus:outline-none leading-snug"
+                aria-label="Message SABI AI"
+                data-testid="assistant-chat-textarea"
+                className="flex-1 resize-none max-h-[132px] min-h-[44px] bg-transparent py-2 text-[15.5px] font-semibold text-[#260559] placeholder:text-[#8A77AE] focus:outline-none leading-snug overflow-y-auto"
               />
 
               <button
                 type="submit"
                 disabled={isSending || !inputText.trim()}
                 aria-label="Send message to SABI Assistant"
-                className="h-[44px] px-4 sm:px-5 rounded-[15px] bg-[#6C19E5] hover:brightness-105 disabled:opacity-45 disabled:cursor-not-allowed text-white font-extrabold text-[14px] inline-flex items-center justify-center gap-1.5 shrink-0 transition-transform active:translate-y-[1px] cursor-pointer"
-                style={{
-                  fontFamily: "'Fredoka', 'Plus Jakarta Sans', sans-serif",
-                  boxShadow: '0 3.5px 0 #46099E',
-                }}
+                data-testid="assistant-send-btn"
+                className="w-[44px] h-[44px] rounded-[14px] bg-[#6C19E5] hover:brightness-105 disabled:opacity-40 disabled:cursor-not-allowed text-white flex items-center justify-center shrink-0 transition-transform active:translate-y-[1px] cursor-pointer"
+                style={{ boxShadow: '0 3px 0 #46099E' }}
               >
-                <Send size={16} />
-                <span className="hidden sm:inline">Send</span>
+                <Send size={18} strokeWidth={2.5} />
               </button>
-            </div>
-
-            <div className="mt-1.5 px-2 flex items-center justify-between gap-2 text-[11px] font-extrabold text-[#4F3B73]">
-              <span className="inline-flex items-center gap-1">
-                <Gem size={11} className="text-[#6C19E5]" />
-                <span>
-                  {creditState.freeOpenAiMode && creditState.totalCredits === 0
-                    ? 'Free Open AI Access · Unlimited JAMB Tutoring'
-                    : `${creditState.costPerReply || AI_CREDIT_COST_PER_REPLY} Credit / reply · ${creditState.totalCredits} left`}
-                </span>
-              </span>
-              <span className="tabular-nums">{inputText.length}/1000</span>
             </div>
           </form>
         </footer>
