@@ -24,7 +24,7 @@ function ensureAndroidPlatform() {
     execSync('npx cap add android', { stdio: 'inherit', cwd: rootDir });
   }
 
-  // 0. Keep Android versionCode & versionName aligned with current SABI release
+  // 0. Keep Android versionCode, versionName & release signing guard aligned with current SABI release
   if (fs.existsSync(appBuildGradle)) {
     let gradle = fs.readFileSync(appBuildGradle, 'utf8');
     gradle = gradle.replace(/versionCode\s+\d+/, `versionCode ${ANDROID_VERSION_CODE}`);
@@ -38,6 +38,7 @@ function ensureAndroidPlatform() {
     let manifest = fs.readFileSync(manifestPath, 'utf8');
 
     manifest = manifest
+      .replace(/\s*android:debuggable="(?:true|false)"/g, '')
       .replace(/android:usesCleartextTraffic="true"/g, 'android:usesCleartextTraffic="false"')
       .replace(/android:allowBackup="true"/g, 'android:allowBackup="false"');
 

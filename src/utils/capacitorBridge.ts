@@ -105,6 +105,129 @@ export function resolveDeepLinkRoute(rawUrl: string): string | null {
   }
 }
 
+export type HardwareBackGuard = () => boolean;
+export type HardwareBackOutcome =
+  | 'guard'
+  | 'blocked_session'
+  | 'history_back'
+  | 'welcome_fallback'
+  | 'exit_app';
+
+const hardwareBackGuards: HardwareBackGuard[] = [];
+let lastRecoverySyncMs = 0;
+let activeRecoveryPromise: Promise<boolean> | null = null;
+
+const ACTIVE_ASSESSMENT_PREFIXES = [
+  '/cbt/exam',
+  '/practice/session',
+  '/practice/custom/session',
+  '/diagnostic',
+];
+
+/**
+ * Returns true when the current route hosts a live CBT exam or practice session
+ * where blind Android hardware-back navigation could discard answers or XP.
+ */
+export function isActiveAssessmentRoute(pathname: string): boolean {
+  const normalized = (pathname || '/').split('?')[0].toLowerCase();
+  return ACTIVE_ASSESSMENT_PREFIXES.some(
+    (prefix) => normalized === prefix || normalized.startsWith(`${prefix}/`)
+  );
+}
+
+/**
+ * Registers an in-screen hardware back interceptor (LIFO priority).
+ * Returning `true` from the guard consumes the back press (e.g. opens exit modal
+ * or closes an overlay) and blocks unintended route pops.
+ */
+export function registerHardwareBackGuard(guard: HardwareBackGuard): () => void {
+  hardwareBackGuards.push(guard);
+  return () => {
+    const idx = hardwareBackGuards.lastIndexOf(guard);
+    if (idx !== -1) {
+      hardwareBackGuards.splice(idx, 1);
+    }
+  };
+}
+
+/**
+ * Handles a hardware back-button event safely across active exams, modals, deep links,
+ * and root tabs. Exported for direct Vitest verification.
+ */
+export function dispatchHardwareBackPress(canGoBack = true): HardwareBackOutcome {
+  for (let i = hardwareBackGuards.length - 1; i >= 0; i -= 1) {
+    try {
+      if (hardwareBackGuards[i]()) {
+        return 'guard';
+      }
+    } catch {
+      // Continue down the guard stack if a stale listener throws
+    }
+  }
+
+  if (typeof window === 'undefined') return 'exit_app';
+
+  const path = window.location.pathname || '/';
+  if (isActiveAssessmentRoute(path)) {
+    if (typeof window.dispatchEvent === 'function' && typeof CustomEvent === 'function') {
+      window.dispatchEvent(new CustomEvent('sabi-hardware-back-blocked', { detail: { path } }));
+    }
+    return 'blocked_session';
+  }
+
+  const isRootScreen =
+    path === '/' || path === '/welcome' || path === '/home' || path === '/auth';
+
+  if (!isRootScreen && (canGoBack || window.history.length > 1)) {
+    window.history.back();
+    return 'history_back';
+  }
+  if (path.startsWith('/q/')) {
+    navigateSpaRoute('/welcome');
+    return 'welcome_fallback';
+  }
+
+  if (Capacitor.isNativePlatform()) {
+    CapApp.exitApp().catch(() => {});
+  }
+  return 'exit_app';
+}
+
+/**
+ * Flushes offline-queued practice/CBT events and refreshes League + Progress sync
+ * when connectivity returns or the native Android app resumes from background.
+ */
+export async function triggerOfflineSyncRecovery(
+  reason: 'online' | 'resume' = 'online'
+): Promise<boolean> {
+  if (typeof window === 'undefined') return false;
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) return false;
+  const now = Date.now();
+  if (now - lastRecoverySyncMs < 3000) return false;
+  if (activeRecoveryPromise) return activeRecoveryPromise;
+
+  lastRecoverySyncMs = now;
+  activeRecoveryPromise = (async () => {
+    try {
+      const [{ flushOfflineActivityQueue }, { syncGamificationSnapshot }] = await Promise.all([
+        import('./activitySyncEngine'),
+        import('./progressInsightsEngine'),
+      ]);
+      const flushed = await flushOfflineActivityQueue();
+      if (flushed.synced > 0 || reason === 'online') {
+        await syncGamificationSnapshot().catch(() => null);
+      }
+      return true;
+    } catch {
+      return false;
+    } finally {
+      activeRecoveryPromise = null;
+    }
+  })();
+
+  return activeRecoveryPromise;
+}
+
 /**
  * Initializes the SABI Capacitor Android Bridge:
  * 1. Applies the `.is-android-view` class on Android devices/WebViews so the top display
@@ -112,12 +235,18 @@ export function resolveDeepLinkRoute(rawUrl: string): string | null {
  *    while preserving the header background color all the way to the top edge.
  * 2. Rewrites relative `/api/...` fetch requests to the remote backend URL when running inside the native Android APK.
  * 3. Handles `sabi://auth` deep links for Android email confirmation & OAuth callbacks.
- * 4. Wires the Android hardware Back button to navigate React Router history cleanly.
- * 5. Configures the native Android StatusBar (`overlaysWebView: true`, aligned with SystemBars CSS inset handling) and hides the SplashScreen.
+ * 4. Wires the Android hardware Back button with active-session exit confirmation guards.
+ * 5. Configures the native Android StatusBar (`overlaysWebView: true`, aligned with SystemBars CSS inset handling),
+ *    hides the SplashScreen, and attaches online/resume offline sync recovery listeners.
  */
 export function initCapacitorAndroidBridge(): void {
   if (typeof window === 'undefined' || bridgeInitialized) return;
   bridgeInitialized = true;
+
+  // Recover queued offline study events automatically whenever connectivity returns (Web & Android)
+  window.addEventListener('online', () => {
+    void triggerOfflineSyncRecovery('online');
+  });
 
   const isNative = Capacitor.isNativePlatform();
   const isAndroidDevice =
@@ -134,10 +263,6 @@ export function initCapacitorAndroidBridge(): void {
   }
 
   // 1. Intercept relative `/api/*` calls inside the native Android WebView.
-  //    Phase 0 fix: this used to fall back to an HTML answer turned into a fake
-  //    503 `{ fallbackToSupabase: true }` (which nothing consumed), so a broken
-  //    API base URL looked like an anonymous network error. The real response is
-  //    now returned and apiClient.describeApiFailure explains the cause.
   if (isNative && !DEFAULT_NATIVE_API_BASE) {
     console.error(
       '[SABI] This APK was built without VITE_API_BASE_URL, so /api/* cannot be reached from the ' +
@@ -152,8 +277,7 @@ export function initCapacitorAndroidBridge(): void {
       if (typeof input === 'string' && input.startsWith('/api/')) {
         const resolvedUrl = `${DEFAULT_NATIVE_API_BASE}${input}`;
         const controller = new AbortController();
-        // Mobile networks can be slow; a short abort made real registrations look
-        // like failures. Only the network budget is bounded, never correctness.
+        // Mobile networks can be slow; bound the network budget cleanly without dropping real responses.
         const timer = setTimeout(() => controller.abort(), 15000);
         try {
           const resp = await originalFetch(resolvedUrl, {
@@ -197,8 +321,6 @@ export function initCapacitorAndroidBridge(): void {
   syncAndroidStatusBar(initialDark);
 
   // 4. Handle Android Deep Links (sabi://q/<id>, sabi://assistant, https://.../q/<id>)
-  //    Note: sabi://auth/callback OAuth & email verification tokens are handled by AuthContext
-  //    so profile hydration completes before routing to /onboarding/1 or /home.
   CapApp.addListener('appUrlOpen', async ({ url }) => {
     if (!url) return;
     try {
@@ -220,18 +342,15 @@ export function initCapacitorAndroidBridge(): void {
     }
   }).catch(() => {});
 
-  // 5. Handle Android Hardware Back Button
+  // 5. Handle Android Hardware Back Button with Active Exam/Practice Guard
   CapApp.addListener('backButton', ({ canGoBack }) => {
-    const path = window.location.pathname;
-    const isRootScreen =
-      path === '/' || path === '/welcome' || path === '/home' || path === '/auth';
+    dispatchHardwareBackPress(canGoBack);
+  }).catch(() => {});
 
-    if (!isRootScreen && (canGoBack || window.history.length > 1)) {
-      window.history.back();
-    } else if (path.startsWith('/q/')) {
-      navigateSpaRoute('/welcome');
-    } else {
-      CapApp.exitApp();
+  // 6. Flush offline progress when returning to foreground on Android
+  CapApp.addListener('appStateChange', ({ isActive }) => {
+    if (isActive) {
+      void triggerOfflineSyncRecovery('resume');
     }
   }).catch(() => {});
 }

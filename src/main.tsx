@@ -46,9 +46,13 @@ if (typeof window !== 'undefined') {
     },
     { passive: false }
   );
-  document.addEventListener('gesturestart', (event) => {
-    event.preventDefault();
-  });
+  document.addEventListener(
+    'gesturestart',
+    (event) => {
+      event.preventDefault();
+    },
+    { passive: false }
+  );
 }
 
 createRoot(document.getElementById('root')!).render(

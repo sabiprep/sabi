@@ -12,3 +12,11 @@ server/index.js.map
 # docs/runbooks/phase0-rollout.md §8c (esbuild bundle + harness). Never committed.
 .tmp-fn/
 dist/
+
+# Android release signing credentials & Play Store build outputs
+*.jks
+*.keystore
+keystore.properties
+android/app/release/
+*.aab
+*.apk

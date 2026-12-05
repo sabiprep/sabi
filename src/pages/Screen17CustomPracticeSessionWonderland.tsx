@@ -58,6 +58,7 @@ import {
 } from '../utils/userProgressStore';
 import { useActiveStudyTimer } from '../utils/studyTimeTracker';
 import { sound } from '../utils/soundEffects';
+import { registerHardwareBackGuard } from '../utils/capacitorBridge';
 
 const OPTION_KEYS: ('A' | 'B' | 'C' | 'D')[] = ['A', 'B', 'C', 'D'];
 
@@ -104,6 +105,7 @@ export function Screen17CustomPracticeSessionWonderland() {
   const [finished, setFinished] = useState(false);
   const finishedRef = useRef(false);
   finishedRef.current = finished;
+  const [showExitConfirm, setShowExitConfirm] = useState(false);
   const [hintMap, setHintMap] = useState<
     Record<string, { loading?: boolean; data?: SocraticHintResponse; error?: string }>
   >({});
@@ -172,6 +174,29 @@ export function Screen17CustomPracticeSessionWonderland() {
 
   const currentQuestion = deck[currentIdx] || deck[0];
   useActiveStudyTimer('custom', bankReady && !finished && Boolean(currentQuestion));
+
+  // Android hardware back-button protection during live Custom Practice
+  useEffect(() => {
+    return registerHardwareBackGuard(() => {
+      if (shareTarget) {
+        setShareTarget(null);
+        return true;
+      }
+      if (reportTarget) {
+        setReportTarget(null);
+        return true;
+      }
+      if (showExitConfirm) {
+        setShowExitConfirm(false);
+        return true;
+      }
+      if (!finishedRef.current && deck.length > 0) {
+        setShowExitConfirm(true);
+        return true;
+      }
+      return false;
+    });
+  }, [deck.length, reportTarget, shareTarget, showExitConfirm]);
   const selected = answers[currentIdx] ?? null;
   const showInstantFeedback = config.feedbackTiming === 'instant' && selected !== null;
   const isCorrectNow = Boolean(currentQuestion && selected !== null && selected === currentQuestion.answer);
@@ -636,7 +661,13 @@ export function Screen17CustomPracticeSessionWonderland() {
         <header className="flex items-center justify-between gap-2.5 mb-3">
           <button
             type="button"
-            onClick={() => navigate('/practice/custom')}
+            onClick={() => {
+              if (!finished && (Object.keys(answers).length > 0 || currentIdx > 0)) {
+                setShowExitConfirm(true);
+              } else {
+                navigate('/practice/custom');
+              }
+            }}
             aria-label="Exit custom practice"
             className="w-10 h-10 sm:w-11 sm:h-11 rounded-[0.875rem] bg-white text-[#260559] flex items-center justify-center cursor-pointer shrink-0"
             style={{ boxShadow: '0 3px 0 #E2C700' }}
@@ -903,6 +934,66 @@ export function Screen17CustomPracticeSessionWonderland() {
           selectedOption={shareTarget.selectedOption}
           usePidgin={usePidgin}
         />
+      )}
+
+      {showExitConfirm && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Leave custom practice"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 backdrop-blur-xs px-4"
+          onClick={() => setShowExitConfirm(false)}
+        >
+          <div
+            className="w-full max-w-[400px] rounded-[26px] bg-white p-5 sm:p-6 text-[#260559]"
+            style={{ boxShadow: '0 6px 0 #E2C700' }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h3
+              className="text-[22px] font-bold text-[#260559] mb-1.5"
+              style={{ fontFamily: "'Fredoka', 'Plus Jakarta Sans', sans-serif" }}
+            >
+              Wrap up custom practice?
+            </h3>
+            <p className="text-[13.5px] font-semibold text-[#4F3B73] leading-relaxed mb-5">
+              You have answered {Object.keys(answers).length} of {deck.length} questions. Finish
+              and save your breakdown, or stay on this question.
+            </p>
+            <div className="space-y-2.5">
+              <button
+                type="button"
+                onClick={() => {
+                  setShowExitConfirm(false);
+                  completeSession();
+                }}
+                className="w-full py-3.5 rounded-[16px] bg-[#6C19E5] hover:brightness-105 text-white font-bold text-[15px] uppercase tracking-wide cursor-pointer"
+                style={{
+                  fontFamily: "'Fredoka', 'Plus Jakarta Sans', sans-serif",
+                  boxShadow: '0 4px 0 #46099E',
+                }}
+              >
+                Finish & See Summary
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowExitConfirm(false)}
+                className="w-full py-3 rounded-[16px] bg-[#F3EEFD] hover:bg-[#EAE0FC] text-[#260559] font-extrabold text-[14.5px] cursor-pointer"
+              >
+                Keep Practising
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  finishedRef.current = true;
+                  navigate('/practice/custom');
+                }}
+                className="w-full py-2 text-[13px] font-bold text-[#6E5C91] hover:text-[#260559] cursor-pointer"
+              >
+                Exit Without Saving
+              </button>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );

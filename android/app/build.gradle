@@ -29,11 +29,16 @@ android {
     }
     buildTypes {
         release {
+            debuggable false
             minifyEnabled true
             shrinkResources true
+            crunchPngs true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            def requireSigned = (System.getenv("SABI_REQUIRE_SIGNED_RELEASE") ?: project.findProperty("SABI_REQUIRE_SIGNED_RELEASE") ?: "false").toString().toBoolean()
             if (signingConfigs.release.storeFile != null) {
                 signingConfig signingConfigs.release
+            } else if (requireSigned) {
+                throw new GradleException("SABI_REQUIRE_SIGNED_RELEASE=true requires SABI_UPLOAD_STORE_FILE, SABI_UPLOAD_STORE_PASSWORD, SABI_UPLOAD_KEY_ALIAS, and SABI_UPLOAD_KEY_PASSWORD.")
             }
         }
     }

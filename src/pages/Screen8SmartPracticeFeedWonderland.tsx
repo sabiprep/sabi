@@ -91,6 +91,7 @@ import { recordMistakeInVault } from '../utils/cbtAndCustomEngine';
 import { recordStudyActivity } from '../utils/userProgressStore';
 import { useActiveStudyTimer } from '../utils/studyTimeTracker';
 import { sound } from '../utils/soundEffects';
+import { registerHardwareBackGuard } from '../utils/capacitorBridge';
 
 const OPTIONS: ('A' | 'B' | 'C' | 'D')[] = ['A', 'B', 'C', 'D'];
 const CHECKPOINT_INTERVAL = 10;
@@ -699,6 +700,33 @@ export function Screen8SmartPracticeFeedWonderland() {
       }
     }
   }, [showCheckpoint]);
+
+  // Android hardware back-button protection during live Smart Practice
+  useEffect(() => {
+    return registerHardwareBackGuard(() => {
+      if (shareSheetOpen) {
+        setShareSheetOpen(false);
+        return true;
+      }
+      if (reportModalOpen) {
+        setReportModalOpen(false);
+        return true;
+      }
+      if (showCheckpoint) {
+        setShowCheckpoint(false);
+        return true;
+      }
+      if (showExitConfirm) {
+        setShowExitConfirm(false);
+        return true;
+      }
+      if (!sessionCompletedRef.current && deck.length > 0) {
+        setShowExitConfirm(true);
+        return true;
+      }
+      return false;
+    });
+  }, [deck.length, reportModalOpen, shareSheetOpen, showCheckpoint, showExitConfirm]);
 
   const showQuickNotice = (message: string, showVaultLink = false) => {
     setActionToast({ message, showVaultLink });

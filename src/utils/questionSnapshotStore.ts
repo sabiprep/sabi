@@ -1193,11 +1193,20 @@ export async function renderQuestionSnapshotPng(params: {
 
   const width = 1080;
   const height = 1350;
+  const highDpiScale =
+    typeof window !== 'undefined' && typeof window.devicePixelRatio === 'number'
+      ? Math.max(2, Math.min(3, Math.ceil(window.devicePixelRatio)))
+      : 2;
   const canvas = document.createElement('canvas');
-  canvas.width = width;
-  canvas.height = height;
+  canvas.width = width * highDpiScale;
+  canvas.height = height * highDpiScale;
   const ctx = canvas.getContext('2d');
   if (!ctx) return null;
+  ctx.scale(highDpiScale, highDpiScale);
+  ctx.imageSmoothingEnabled = true;
+  if ('imageSmoothingQuality' in ctx) {
+    ctx.imageSmoothingQuality = 'high';
+  }
 
   // 1. Background Midnight Purple Gradient (matches Screen 8 Blitz/Smart Practice)
   const bgGrad = ctx.createLinearGradient(0, 0, 0, height);
@@ -1397,9 +1406,40 @@ export async function renderQuestionSnapshotPng(params: {
   const cleanDisplayUrl = params.shareUrl.replace(/^https?:\/\//i, '').slice(0, 68);
   ctx.fillText(`Play on SABI → ${cleanDisplayUrl}`, padX, height - 48);
 
-  const dataUrl = canvas.toDataURL('image/png');
+  const dataUrl = canvas.toDataURL('image/png', 1.0);
   const base64Data = dataUrl.includes(',') ? dataUrl.split(',')[1] : '';
-  const blob = dataUrlToBlob(dataUrl);
+  const asyncBlob =
+    typeof canvas.toBlob === 'function'
+      ? await new Promise<Blob | null>((resolve) => {
+          let settled = false;
+          const timer = window.setTimeout(() => {
+            if (!settled) {
+              settled = true;
+              resolve(null);
+            }
+          }, 800);
+          try {
+            canvas.toBlob(
+              (result) => {
+                if (!settled) {
+                  settled = true;
+                  window.clearTimeout(timer);
+                  resolve(result);
+                }
+              },
+              'image/png',
+              1.0
+            );
+          } catch {
+            if (!settled) {
+              settled = true;
+              window.clearTimeout(timer);
+              resolve(null);
+            }
+          }
+        })
+      : null;
+  const blob = asyncBlob || dataUrlToBlob(dataUrl);
   const canonical = normalizeCanonicalQuestionId(params.question.id) || 'question';
 
   return {

@@ -15,9 +15,11 @@
   --sabi-ink: #1E1035;
   /* Prefer Capacitor 8 SystemBars injected CSS variables (which become 0px when
      native DecorView already applies insets on WebView < 140), falling back to
-     standard browser env() on WebView >= 140 / mobile browsers. */
+     standard browser env() on WebView >= 140 / iOS Safari. */
   --sabi-top-safe-offset: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
   --sabi-bottom-safe-offset: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
+  --sabi-left-safe-offset: var(--safe-area-inset-left, env(safe-area-inset-left, 0px));
+  --sabi-right-safe-offset: var(--safe-area-inset-right, env(safe-area-inset-right, 0px));
 }
 
 html {
@@ -42,6 +44,7 @@ html {
 
 html, body, #root {
   min-height: 100%;
+  min-height: 100dvh;
   width: 100%;
   max-width: 100vw;
   margin: 0;
@@ -56,6 +59,13 @@ html, body, #root {
   color: #2B055C;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+button,
+a,
+[role="button"] {
+  touch-action: manipulation;
 }
 
 button,
@@ -80,6 +90,16 @@ textarea:disabled {
 
 .pb-safe {
   padding-bottom: var(--sabi-bottom-safe-offset);
+}
+
+.px-safe {
+  padding-left: var(--sabi-left-safe-offset);
+  padding-right: var(--sabi-right-safe-offset);
+}
+
+.touch-scroll {
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
 }
 
 .pt-safe-header {

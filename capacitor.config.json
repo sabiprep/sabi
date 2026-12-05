@@ -13,6 +13,11 @@
     "webContentsDebuggingEnabled": false,
     "backgroundColor": "#FFE51E"
   },
+  "ios": {
+    "contentInset": "automatic",
+    "allowsLinkPreview": false,
+    "scrollEnabled": true
+  },
   "plugins": {
     "SplashScreen": {
       "launchShowDuration": 900,

@@ -29,6 +29,10 @@ function main() {
   const serverTs = readText('server.ts');
   const appTsx = readText('src/App.tsx');
   const profileTsx = readText('src/pages/Screen11AccountProfileWonderland.tsx');
+  const bridgeTs = readText('src/utils/capacitorBridge.ts');
+  const indexHtml = readText('index.html');
+  const indexCss = readText('src/index.css');
+  const snapshotTs = readText('src/utils/questionSnapshotStore.ts');
 
   // 1. Package & Version alignment
   check(
@@ -44,23 +48,26 @@ function main() {
   const targetSdk = targetSdkMatch ? Number(targetSdkMatch[1]) : 0;
   check('Android targetSdkVersion meets Play policy (>= 35)', targetSdk >= 35, `targetSdkVersion=${targetSdk}`);
 
-  // 3. R8 / ProGuard release minification & resource shrinking
+  // 3. R8 / ProGuard release minification, debuggable false & resource shrinking
   check(
-    'Android release build enables minifyEnabled & shrinkResources',
-    gradle.includes('minifyEnabled true') &&
+    'Android release build disables debuggable and enables minifyEnabled & shrinkResources',
+    gradle.includes('debuggable false') &&
+      gradle.includes('minifyEnabled true') &&
       gradle.includes('shrinkResources true') &&
       proguard.includes('com.getcapacitor.**'),
     'android/app/build.gradle + proguard-rules.pro'
   );
 
-  // 4. Env-driven upload keystore signing with zero hardcoded secrets
+  // 4. Env-driven upload keystore signing + android:aab:release script
   check(
-    'Android release signing reads SABI_UPLOAD_STORE_* from environment/properties',
-    gradle.includes('SABI_UPLOAD_STORE_FILE') &&
+    'Android AAB release script & env-driven upload keystore signing configured',
+    Boolean(pkg.scripts?.['android:aab:release']?.includes('bundleRelease')) &&
+      gradle.includes('SABI_UPLOAD_STORE_FILE') &&
       gradle.includes('SABI_UPLOAD_STORE_PASSWORD') &&
       gradle.includes('SABI_UPLOAD_KEY_ALIAS') &&
-      gradle.includes('SABI_UPLOAD_KEY_PASSWORD'),
-    'signingConfigs.release'
+      gradle.includes('SABI_UPLOAD_KEY_PASSWORD') &&
+      gradle.includes('SABI_REQUIRE_SIGNED_RELEASE'),
+    'package.json + signingConfigs.release'
   );
 
   // 5. Capacitor production security flags
@@ -75,8 +82,9 @@ function main() {
 
   // 6. Manifest & XML hardening
   check(
-    'AndroidManifest.xml disables backup and cleartext traffic + sets security/extraction XML',
-    manifest.includes('android:allowBackup="false"') &&
+    'AndroidManifest.xml disables backup, debuggable, and cleartext traffic + sets security/extraction XML',
+    !manifest.includes('android:debuggable="true"') &&
+      manifest.includes('android:allowBackup="false"') &&
       manifest.includes('android:fullBackupContent="false"') &&
       manifest.includes('android:usesCleartextTraffic="false"') &&
       manifest.includes('android:networkSecurityConfig="@xml/network_security_config"') &&
@@ -122,6 +130,26 @@ function main() {
     'android/app/src/main/assets/public'
   );
 
+  // 11. Hardware Back Protection & Offline Sync Recovery
+  check(
+    'Android hardware back-button guard and offline resume sync recovery wired',
+    bridgeTs.includes('registerHardwareBackGuard') &&
+      bridgeTs.includes('isActiveAssessmentRoute') &&
+      bridgeTs.includes("CapApp.addListener('appStateChange'"),
+    'src/utils/capacitorBridge.ts'
+  );
+
+  // 12. iOS Web App & Chrome High-DPI Snapshot Export
+  check(
+    'iOS Web App safe-area/touch polish and Chrome 2x high-DPI PNG snapshot export configured',
+    indexHtml.includes('apple-mobile-web-app-capable') &&
+      indexHtml.includes('viewport-fit=cover') &&
+      indexCss.includes('-webkit-overflow-scrolling: touch') &&
+      indexCss.includes('safe-area-inset-left') &&
+      snapshotTs.includes('const highDpiScale ='),
+    'index.html + src/index.css + questionSnapshotStore.ts'
+  );
+
   let failed = 0;
   console.log('\n=== SABI Google Play Release Readiness Check ===');
   for (const item of checks) {
@@ -130,7 +158,6 @@ function main() {
     if (!item.passed) failed += 1;
   }
   console.log(`\nSummary: ${checks.length - failed}/${checks.length} checks passed.\n`);
-
   if (failed > 0) {
     process.exit(1);
   }

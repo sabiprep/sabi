@@ -229,7 +229,7 @@ export function QuestionShareSheet({
         </div>
 
         {/* Scrollable Snapshot Card + Controls */}
-        <div className="flex-1 overflow-y-auto px-4 sm:px-5 pb-4 space-y-3.5">
+        <div className="flex-1 overflow-y-auto touch-scroll px-4 sm:px-5 pb-4 space-y-3.5">
           {/* Toggle Answer Visibility if already answered */}
           {wasAnswered && (
             <div className="rounded-[16px] bg-white px-3.5 py-2.5 flex items-center justify-between gap-2">

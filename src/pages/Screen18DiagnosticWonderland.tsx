@@ -29,6 +29,7 @@ import {
   QuestionStemView,
 } from '../components/common/QuestionContentRenderer';
 import { sound } from '../utils/soundEffects';
+import { registerHardwareBackGuard } from '../utils/capacitorBridge';
 
 const OPTION_KEYS: ('A' | 'B' | 'C' | 'D')[] = ['A', 'B', 'C', 'D'];
 
@@ -65,6 +66,16 @@ export function Screen18DiagnosticWonderland() {
       active = false;
     };
   }, [mySubjectsKey, phase]);
+
+  useEffect(() => {
+    return registerHardwareBackGuard(() => {
+      if (phase === 'running') {
+        setPhase('intro');
+        return true;
+      }
+      return false;
+    });
+  }, [phase]);
 
   const startDiagnostic = () => {
     try {

@@ -28,6 +28,7 @@ import {
 import { recordCbtResultSolutions } from '../utils/sessionSolutionsStore';
 import { useActiveStudyTimer } from '../utils/studyTimeTracker';
 import { sound } from '../utils/soundEffects';
+import { registerHardwareBackGuard } from '../utils/capacitorBridge';
 
 const OPTION_KEYS: ('A' | 'B' | 'C' | 'D')[] = ['A', 'B', 'C', 'D'];
 
@@ -242,6 +243,7 @@ export function Screen14CbtExamWonderland() {
   const [showCalculator, setShowCalculator] = useState(false);
   const [showMobileGrid, setShowMobileGrid] = useState(false);
   const [showSubmitModal, setShowSubmitModal] = useState(false);
+  const [showExitModal, setShowExitModal] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const submittedRef = useRef(false);
   submittedRef.current = submitted;
@@ -353,6 +355,33 @@ export function Screen14CbtExamWonderland() {
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [deck.length, handleSelectOption, showCalculator, showSubmitModal]);
+
+  // Android hardware back-button protection during active CBT exam
+  useEffect(() => {
+    return registerHardwareBackGuard(() => {
+      if (showMobileGrid) {
+        setShowMobileGrid(false);
+        return true;
+      }
+      if (showCalculator) {
+        setShowCalculator(false);
+        return true;
+      }
+      if (showSubmitModal) {
+        setShowSubmitModal(false);
+        return true;
+      }
+      if (showExitModal) {
+        setShowExitModal(false);
+        return true;
+      }
+      if (!submittedRef.current && deck.length > 0) {
+        setShowExitModal(true);
+        return true;
+      }
+      return false;
+    });
+  }, [deck.length, showCalculator, showExitModal, showMobileGrid, showSubmitModal]);
 
   const activeSubjectTab =
     subjectTabs.find(t => currentIdx >= t.startIdx && currentIdx <= t.endIdx) || subjectTabs[0];
@@ -827,6 +856,68 @@ export function Screen14CbtExamWonderland() {
                 className="w-full py-3 rounded-[16px] bg-[#F3EEFD] hover:bg-[#EAE0FC] text-[#260559] font-extrabold text-[14.5px] cursor-pointer"
               >
                 Return to exam
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* HARDWARE BACK / EXIT EXAM CONFIRMATION MODAL */}
+      {showExitModal && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Leave CBT Exam"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 backdrop-blur-xs px-4"
+          onClick={() => setShowExitModal(false)}
+        >
+          <div
+            className="w-full max-w-[400px] rounded-[26px] bg-white p-5 sm:p-6 text-[#260559]"
+            style={{ boxShadow: '0 6px 0 #E2C700' }}
+            onClick={e => e.stopPropagation()}
+          >
+            <h3
+              className="text-[22px] font-bold text-[#260559] mb-1.5"
+              style={{ fontFamily: "'Fredoka', 'Plus Jakarta Sans', sans-serif" }}
+            >
+              Leave active CBT exam?
+            </h3>
+            <p className="text-[13.5px] font-semibold text-[#4F3B73] leading-relaxed mb-5">
+              You have answered {answeredCount} of {deck.length} questions with{' '}
+              {formatCountdown(secondsLeft)} remaining. Submit now to grade your script, or stay in
+              the exam hall.
+            </p>
+            <div className="space-y-2.5">
+              <button
+                type="button"
+                onClick={() => {
+                  setShowExitModal(false);
+                  setShowSubmitModal(true);
+                }}
+                className="w-full py-3.5 rounded-[16px] bg-[#6C19E5] hover:brightness-105 text-white font-bold text-[15px] uppercase tracking-wide cursor-pointer"
+                style={{
+                  fontFamily: "'Fredoka', 'Plus Jakarta Sans', sans-serif",
+                  boxShadow: '0 4px 0 #46099E',
+                }}
+              >
+                Review & Submit Exam
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowExitModal(false)}
+                className="w-full py-3 rounded-[16px] bg-[#F3EEFD] hover:bg-[#EAE0FC] text-[#260559] font-extrabold text-[14.5px] cursor-pointer"
+              >
+                Continue Exam
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  submittedRef.current = true;
+                  navigate('/cbt', { replace: true });
+                }}
+                className="w-full py-2 text-[13px] font-bold text-[#6E5C91] hover:text-[#260559] cursor-pointer"
+              >
+                Abandon & Exit to CBT Hub
               </button>
             </div>
           </div>
