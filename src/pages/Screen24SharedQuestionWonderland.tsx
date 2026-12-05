@@ -289,7 +289,7 @@ export function Screen24SharedQuestionWonderland() {
 
   return (
     <div
-      className="relative min-h-[100dvh] w-full overflow-x-hidden bg-[#1E0342] text-white flex flex-col select-none pt-safe"
+      className="relative min-h-[100dvh] w-full overflow-x-clip bg-[#1E0342] text-white flex flex-col select-none pt-safe"
       style={{
         fontFamily: "'Plus Jakarta Sans', sans-serif",
         background: 'linear-gradient(180deg, #21044A 0%, #1C033E 55%, #160233 100%)',

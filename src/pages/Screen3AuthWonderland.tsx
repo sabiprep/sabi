@@ -18,7 +18,6 @@ import {
 import { Capacitor } from '@capacitor/core';
 import {
   supabase,
-  isSupabaseConfigured,
   ensureSupabaseConfigured,
   getSabiAuthRedirectUrl,
   isPlaceholderSupabaseUrl,

@@ -365,7 +365,7 @@ export function Screen14CbtExamWonderland() {
     >
       {/* 1. FIXED DEEP PURPLE EXAM TOP BAR */}
       <header className="sticky top-0 z-30 w-full bg-[#2A085E] text-white border-b-4 border-[#170338] pt-safe">
-        <div className="w-full max-w-[1380px] mx-auto px-3 sm:px-5 lg:px-8 py-2.5 flex items-center justify-between gap-2">
+        <div className="w-full max-w-[1200px] mx-auto px-3 sm:px-5 lg:px-8 py-2.5 flex items-center justify-between gap-2">
           {/* Left: Title + Progress */}
           <div className="flex items-center gap-2.5 min-w-0">
             <span
@@ -424,7 +424,7 @@ export function Screen14CbtExamWonderland() {
 
         {/* 2. 4-SUBJECT SWITCHER BAR */}
         <div className="w-full bg-[#20054A] border-t border-white/10">
-          <div className="w-full max-w-[1380px] mx-auto px-3 sm:px-5 lg:px-8 py-2 flex items-center gap-2 overflow-x-auto no-scrollbar">
+          <div className="w-full max-w-[1200px] mx-auto px-3 sm:px-5 lg:px-8 py-2 flex items-center gap-2 overflow-x-auto no-scrollbar">
             {subjectTabs.map(tab => {
               const isActive = tab.subjectCanonical === activeSubjectTab.subjectCanonical;
               let doneInSubj = 0;
@@ -459,7 +459,7 @@ export function Screen14CbtExamWonderland() {
       </header>
 
       {/* 3. MAIN WORKSPACE: Full-width Question Card + Desktop Right Navigator */}
-      <main className="flex-1 w-full max-w-[1380px] mx-auto px-3 sm:px-5 lg:px-8 py-4 sm:py-5 flex flex-col lg:grid lg:grid-cols-12 gap-4 lg:gap-6 items-start">
+      <main className="flex-1 w-full max-w-[1200px] mx-auto px-3 sm:px-5 lg:px-8 py-4 sm:py-5 flex flex-col lg:grid lg:grid-cols-12 gap-4 lg:gap-6 items-start">
         {/* LEFT / MAIN QUESTION AREA (8 cols on lg+) */}
         <section className="w-full lg:col-span-8 flex-1 flex flex-col">
           <div

@@ -3,7 +3,6 @@ import { Check, ChevronLeft, Play, SlidersHorizontal, TrendingUp, Zap } from 'lu
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { SabiAppChrome } from '../components/common/SabiAppChrome';
 import { getWonderlandDashboardState } from '../utils/wonderlandStudentState';
-import { loadPracticeAiConfig } from '../utils/sabiAiPracticeConfig';
 import {
   loadActiveSmartPracticeSession,
   loadSavedPracticeSubjects,
@@ -44,10 +43,6 @@ export function Screen6SmartPracticeHubWonderland() {
   const allCanonicalSubjects = useMemo(
     () => data.subjects.map((s) => s.canonicalName),
     [data.subjects]
-  );
-  const aiConfig = useMemo(
-    () => loadPracticeAiConfig(allCanonicalSubjects),
-    [allCanonicalSubjects]
   );
 
   const paceQuery = searchParams.get('pace');

@@ -525,7 +525,7 @@ export function Screen4OnboardingWonderland() {
 
   return (
     <div
-      className="relative min-h-[100dvh] w-full overflow-x-hidden bg-[#FFE824] text-[#260559] flex flex-col justify-between select-none pt-safe pb-safe"
+      className="relative min-h-[100dvh] w-full overflow-x-clip bg-[#FFE824] text-[#260559] flex flex-col justify-between select-none pt-safe pb-safe"
       style={{
         fontFamily: "'Plus Jakarta Sans', sans-serif",
         background: 'linear-gradient(180deg, #FFEC2E 0%, #FFE61E 60%, #FFE014 100%)',

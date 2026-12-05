@@ -77,7 +77,7 @@ export function Screen9SmartPracticeResultsWonderland() {
 
   return (
     <div
-      className="relative min-h-[100dvh] w-full overflow-x-hidden bg-[#F5F2FF] text-[#260559] flex flex-col select-none pt-safe pb-safe-footer"
+      className="relative min-h-[100dvh] w-full overflow-x-clip bg-[#F5F2FF] text-[#260559] flex flex-col select-none pt-safe pb-safe-footer"
       style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
     >
       {/* Top Curved SABI Yellow Hero Backdrop (Matches Screen 06 two-tone split) */}

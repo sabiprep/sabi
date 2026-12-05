@@ -330,13 +330,13 @@ export function Screen17CustomPracticeSessionWonderland() {
 
     return (
       <div
-        className="min-h-[100dvh] w-full bg-[#FFE824] text-[#260559] pt-safe pb-safe-footer"
+        className="min-h-[100dvh] w-full overflow-x-clip bg-[#FFE824] text-[#260559] pt-safe pb-safe-footer"
         style={{
           fontFamily: "'Plus Jakarta Sans', sans-serif",
           background: 'linear-gradient(180deg, #FFEC2E 0%, #FFE61E 60%, #FFE014 100%)',
         }}
       >
-        <main className="w-full max-w-[920px] mx-auto px-3.5 sm:px-6 pt-3 sm:pt-5 space-y-4">
+        <main className="w-full max-w-[1200px] mx-auto px-3.5 sm:px-5 lg:px-8 pt-3 sm:pt-5 lg:pt-6 space-y-4">
           <section
             className="rounded-[26px] bg-[#2A085E] p-5 sm:p-7 text-white text-center"
             style={{ boxShadow: '0 6px 0 #170338' }}

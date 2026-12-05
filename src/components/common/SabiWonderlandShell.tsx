@@ -270,7 +270,7 @@ export function SabiWonderlandShell({
 
   return (
     <div
-      className={`relative min-h-[100dvh] w-full overflow-x-hidden bg-[#FFE51E] text-[#2B055C] flex flex-col justify-between select-none pt-safe pb-safe ${className}`}
+      className={`relative min-h-[100dvh] w-full overflow-x-clip bg-[#FFE51E] text-[#2B055C] flex flex-col justify-between select-none pt-safe pb-safe ${className}`}
       style={{
         fontFamily: "'Plus Jakarta Sans', sans-serif",
         background: 'linear-gradient(180deg, #FFEA24 0%, #FFE51E 55%, #FFDD12 100%)',
