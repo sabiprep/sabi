@@ -66,11 +66,18 @@ export function Screen9SmartPracticeResultsWonderland() {
       // ignore
     }
     clearActiveSmartPracticeSession();
-    navigate(
-      `/practice/session?pace=smart&focus=${encodeURIComponent(
-        result.nextBestStep.subjectCanonical
-      )}`
-    );
+    const params = new URLSearchParams({
+      pace: 'smart',
+      scope: 'single',
+      focus: result.nextBestStep.subjectCanonical,
+      count: '15',
+      fresh: '1',
+    });
+    if (result.nextBestStep.topicLabel) {
+      params.set('topic', result.nextBestStep.topicLabel);
+      params.set('topicLock', '1');
+    }
+    navigate(`/practice/session?${params.toString()}`);
   };
 
   const missedCount = Math.max(0, result.totalQuestions - result.correctCount);
@@ -246,7 +253,7 @@ export function Screen9SmartPracticeResultsWonderland() {
                 return (
                   <div
                     key={`${row.subjectCanonical}-${row.topicLabel}`}
-                    className="flex items-center justify-between gap-3"
+                    className="flex items-center justify-between gap-2.5"
                   >
                     <div className="flex items-center gap-3 min-w-0">
                       <span
@@ -260,13 +267,43 @@ export function Screen9SmartPracticeResultsWonderland() {
                       </span>
                     </div>
 
-                    <span
-                      className={`text-[15px] font-extrabold tabular-nums whitespace-nowrap shrink-0 ${
-                        isStrong ? 'text-[#059669]' : 'text-[#C2410C]'
-                      }`}
-                    >
-                      {row.correct} of {row.total}
-                    </span>
+                    <div className="flex items-center gap-2.5 shrink-0">
+                      <span
+                        className={`text-[14.5px] font-extrabold tabular-nums whitespace-nowrap ${
+                          isStrong ? 'text-[#059669]' : 'text-[#C2410C]'
+                        }`}
+                      >
+                        {row.correct} of {row.total}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          try {
+                            sound.playTap();
+                          } catch {
+                            // ignore
+                          }
+                          clearActiveSmartPracticeSession();
+                          const params = new URLSearchParams({
+                            pace: 'smart',
+                            scope: 'single',
+                            focus: row.subjectCanonical,
+                            topic: row.topicLabel,
+                            topicLock: '1',
+                            count: '15',
+                            fresh: '1',
+                          });
+                          navigate(`/practice/session?${params.toString()}`);
+                        }}
+                        className={`px-2.5 py-1 rounded-full text-[11.5px] font-extrabold cursor-pointer whitespace-nowrap transition-transform active:translate-y-[1px] ${
+                          isStrong
+                            ? 'bg-[#EFE6FF] text-[#6C19E5] hover:bg-[#E4D4FF]'
+                            : 'bg-[#FF7A00] text-white hover:brightness-105'
+                        }`}
+                      >
+                        Drill 15Q →
+                      </button>
+                    </div>
                   </div>
                 );
               })}

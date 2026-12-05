@@ -279,13 +279,24 @@ export function Screen10PracticeSettingsWonderland() {
               <div className="flex flex-wrap sm:flex-nowrap items-center gap-2.5 shrink-0">
                 <button
                   type="button"
-                  onClick={() =>
-                    navigate(
-                      `/practice/session?pace=smart&focus=${encodeURIComponent(
-                        config.blueprint?.recommendedSubjectCanonical || config.focusSubjectCanonical
-                      )}`
-                    )
-                  }
+                  onClick={() => {
+                    const targetSubject =
+                      config.blueprint?.recommendedSubjectCanonical || config.focusSubjectCanonical;
+                    const targetTopic =
+                      config.blueprint?.recommendedTopic || config.focusTopics[0] || '';
+                    const params = new URLSearchParams({
+                      pace: 'smart',
+                      scope: 'single',
+                      focus: targetSubject,
+                      count: '15',
+                      fresh: '1',
+                    });
+                    if (targetTopic) {
+                      params.set('topic', targetTopic);
+                      params.set('topicLock', '1');
+                    }
+                    navigate(`/practice/session?${params.toString()}`);
+                  }}
                   className="px-4 py-3 rounded-[16px] bg-[#FFE824] hover:brightness-105 text-[#260559] font-extrabold text-[13.5px] uppercase tracking-wide flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
                   style={{ boxShadow: '0 3.5px 0 #C7AD00' }}
                 >

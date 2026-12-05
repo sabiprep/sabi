@@ -64,6 +64,12 @@ import {
   type AssistantStarterPrompt,
 } from '../utils/sabiAssistantStore';
 import { getWonderlandDashboardState } from '../utils/wonderlandStudentState';
+import {
+  buildAiTuneDirective,
+  getTopicsForSubject,
+  loadPracticeAiConfig,
+} from '../utils/sabiAiPracticeConfig';
+import type { TopicDrillQuestionCount } from '../utils/smartPracticeSession';
 import { sound } from '../utils/soundEffects';
 
 interface ChatErrorBanner {
@@ -364,6 +370,58 @@ export function Screen23SabiAssistantWonderland() {
   const [liveDrillLoading, setLiveDrillLoading] = useState(false);
   const [liveDrillSelectedOption, setLiveDrillSelectedOption] = useState<AnswerLetter | null>(null);
   const [liveDrillSaved, setLiveDrillSaved] = useState(false);
+  const [chatDrillCount, setChatDrillCount] = useState<TopicDrillQuestionCount>(15);
+
+  const aiPracticeConfig = useMemo(
+    () => loadPracticeAiConfig(dashboard.subjects.map((s) => s.canonicalName)),
+    [dashboard.subjects]
+  );
+
+  const practiceLaunchSubject =
+    selectedSubject !== 'All Subjects'
+      ? selectedSubject
+      : handoffQuestion?.subject ||
+        aiPracticeConfig.focusSubjectCanonical ||
+        dashboard.recommendedSubjectCanonical ||
+        dashboard.subjects[0]?.canonicalName ||
+        'English Language';
+
+  const practiceLaunchTopic =
+    activeTopic ||
+    handoffQuestion?.topic ||
+    (practiceLaunchSubject === aiPracticeConfig.focusSubjectCanonical
+      ? aiPracticeConfig.focusTopics[0]
+      : '') ||
+    getTopicsForSubject(practiceLaunchSubject)[0] ||
+    dashboard.recommendedTopic;
+
+  const practiceLaunchSubjectLabel =
+    subjectOptions.find(
+      (s) => s.canonicalName.toLowerCase() === practiceLaunchSubject.toLowerCase()
+    )?.displayLabel || practiceLaunchSubject;
+
+  const handleLaunchSmartPracticeTopicDrill = (
+    countOverride?: TopicDrillQuestionCount,
+    topicOverride?: string,
+    subjectOverride?: string
+  ) => {
+    playTapSafe();
+    const targetSubj = subjectOverride || practiceLaunchSubject;
+    const targetTopic = (topicOverride || practiceLaunchTopic || '').trim();
+    const targetCount = countOverride || chatDrillCount;
+    const params = new URLSearchParams({
+      pace: 'smart',
+      scope: 'single',
+      focus: targetSubj,
+      count: String(targetCount),
+      fresh: '1',
+    });
+    if (targetTopic) {
+      params.set('topic', targetTopic);
+      params.set('topicLock', '1');
+    }
+    navigate(`/practice/session?${params.toString()}`);
+  };
 
   const handleGenerateLiveDrill = async (targetTier: 'twin1' | 'twin2' | 'twin3' = 'twin2') => {
     if (liveDrillLoading) return;
@@ -376,14 +434,19 @@ export function Screen23SabiAssistantWonderland() {
         ? selectedSubject
         : handoffQuestion?.subject || dashboard.subjects[0]?.canonicalName || 'English Language';
     const drillTopic = activeTopic || handoffQuestion?.topic || undefined;
+    const currentAiTune = buildAiTuneDirective(
+      loadPracticeAiConfig(dashboard.subjects.map((s) => s.canonicalName))
+    );
 
     const res = await requestLiveAiDrill({
       mode: 'assistant',
       subject: drillSubject,
       topic: drillTopic,
+      topicLock: Boolean(drillTopic),
       targetTier,
       excludeIds: liveDrillResult?.question?.id ? [liveDrillResult.question.id] : undefined,
       language: settings.language,
+      aiTune: currentAiTune,
     });
 
     setLiveDrillLoading(false);
@@ -511,6 +574,9 @@ export function Screen23SabiAssistantWonderland() {
         chosenSubjects: dashboard.subjects.map((s) => s.canonicalName),
         languagePreference: settings.language,
         explanationPreference: settings.explanationDepth,
+        aiStudioTune: buildAiTuneDirective(
+          loadPracticeAiConfig(dashboard.subjects.map((s) => s.canonicalName))
+        ),
         masterySummary: dashboard.subjects.map((s) => ({
           subject: s.canonicalName,
           status: s.masteryStage,
@@ -768,6 +834,43 @@ export function Screen23SabiAssistantWonderland() {
               <MessageSquarePlus size={12} />
               <span>New</span>
             </button>
+          </div>
+
+          {/* Chat -> Smart Practice Directory Topic Launcher */}
+          <div className="max-w-[960px] mx-auto mt-1.5 flex items-center justify-between gap-2 rounded-[14px] bg-white/90 px-2.5 py-1.5 border border-[#E5CA00]/60">
+            <div className="flex items-center gap-1.5 min-w-0 text-[11px] font-extrabold text-[#260559]">
+              <Zap size={12} className="text-[#6C19E5] shrink-0" />
+              <span className="truncate">
+                Drill: {practiceLaunchSubjectLabel} · {practiceLaunchTopic}
+              </span>
+            </div>
+            <div className="flex items-center gap-1 shrink-0">
+              {([15, 20, 30] as TopicDrillQuestionCount[]).map((qty) => (
+                <button
+                  key={qty}
+                  type="button"
+                  onClick={() => {
+                    playTapSafe();
+                    setChatDrillCount(qty);
+                  }}
+                  className={`px-2 py-0.5 rounded-full text-[10.5px] font-extrabold tabular-nums cursor-pointer ${
+                    chatDrillCount === qty
+                      ? 'bg-[#2A085E] text-[#FFE824]'
+                      : 'bg-[#F5F0FF] text-[#5A467A] hover:bg-[#EAE0FE]'
+                  }`}
+                >
+                  {qty}Q
+                </button>
+              ))}
+              <button
+                type="button"
+                onClick={() => handleLaunchSmartPracticeTopicDrill()}
+                className="ml-0.5 px-2.5 py-1 rounded-full bg-[#6C19E5] hover:brightness-105 text-white text-[11px] font-extrabold inline-flex items-center gap-1 cursor-pointer whitespace-nowrap"
+              >
+                <span>Smart Practice</span>
+                <ArrowRight size={11} />
+              </button>
+            </div>
           </div>
         </header>
 
@@ -1298,6 +1401,20 @@ export function Screen23SabiAssistantWonderland() {
                         className="px-3 py-1.5 rounded-[10px] bg-[#6C19E5] text-white text-[11.5px] font-extrabold cursor-pointer"
                       >
                         Harder Twin
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          handleLaunchSmartPracticeTopicDrill(
+                            chatDrillCount,
+                            liveDrillResult.question.topic,
+                            liveDrillResult.question.subject
+                          )
+                        }
+                        className="px-3 py-1.5 rounded-[10px] bg-[#2A085E] text-[#FFE824] text-[11.5px] font-extrabold inline-flex items-center gap-1 cursor-pointer"
+                      >
+                        <span>Drill {chatDrillCount}Q in Smart Practice</span>
+                        <ArrowRight size={12} />
                       </button>
                     </div>
                   </div>

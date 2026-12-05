@@ -250,9 +250,109 @@ export function savePracticeAiConfig(config: SabiPracticeAiConfig): void {
   if (typeof window === 'undefined') return;
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
+    if (typeof window.dispatchEvent === 'function' && typeof CustomEvent === 'function') {
+      window.dispatchEvent(new CustomEvent('sabi-ai-config-updated'));
+    }
   } catch {
     // ignore quota errors
   }
+}
+
+export function getSubjectAllocationWeight(
+  config: Pick<SabiPracticeAiConfig, 'subjectLevels'> | null | undefined,
+  subjectCanonical: string
+): number {
+  const levels = config?.subjectLevels || {};
+  const matchedKey = Object.keys(levels).find(
+    (k) => k.toLowerCase() === subjectCanonical.trim().toLowerCase()
+  );
+  const level: ConcentrationLevel = (matchedKey ? levels[matchedKey] : undefined) || 'balanced';
+  return LEVEL_WEIGHTS[level] || 2;
+}
+
+export function buildAiTuneDirective(config?: SabiPracticeAiConfig | null): {
+  difficultyPosture?: DifficultyPosture;
+  explanationStyle?: ExplanationStyle;
+  customInstructions?: string;
+  focusTopics?: string[];
+} | undefined {
+  if (!config) return undefined;
+  const trimmedNote = (config.customInstructions || '').trim().slice(0, 480);
+  const cleanTopics = Array.isArray(config.focusTopics)
+    ? config.focusTopics.map((t) => String(t).trim()).filter(Boolean).slice(0, 6)
+    : [];
+  return {
+    difficultyPosture: config.difficultyPosture,
+    explanationStyle: config.explanationStyle,
+    ...(trimmedNote ? { customInstructions: trimmedNote } : {}),
+    ...(cleanTopics.length > 0 ? { focusTopics: cleanTopics } : {}),
+  };
+}
+
+/**
+ * Re-aligns persisted AI Studio Tune configuration whenever the student updates
+ * their 4 JAMB subjects in Screen 19 so focus subject, topic list, subject weights,
+ * and active blueprint immediately reflect the new combination.
+ */
+export function syncPracticeAiConfigWithSubjects(
+  chosenSubjects: string[],
+  firstName = 'Scholar',
+  preferredFocusSubject?: string
+): SabiPracticeAiConfig {
+  const validSubjects =
+    chosenSubjects.length > 0
+      ? Array.from(new Set(chosenSubjects.map((s) => s.trim()).filter(Boolean))).slice(0, 4)
+      : ['English Language', 'Mathematics', 'Physics', 'Chemistry'];
+
+  const current = loadPracticeAiConfig(validSubjects, preferredFocusSubject);
+  const nextFocusSubject =
+    (preferredFocusSubject &&
+      validSubjects.find((s) => s.toLowerCase() === preferredFocusSubject.toLowerCase())) ||
+    validSubjects.find((s) => s.toLowerCase() === current.focusSubjectCanonical.toLowerCase()) ||
+    validSubjects[validSubjects.length - 1];
+
+  const nextLevels: Record<string, ConcentrationLevel> = {};
+  for (const subj of validSubjects) {
+    const existingKey = Object.keys(current.subjectLevels || {}).find(
+      (k) => k.toLowerCase() === subj.toLowerCase()
+    );
+    nextLevels[subj] = existingKey
+      ? current.subjectLevels[existingKey]
+      : subj === nextFocusSubject
+      ? 'deep'
+      : 'balanced';
+  }
+
+  const allowedTopicsForNewSubjects = new Set(
+    validSubjects.flatMap((subj) => getTopicsForSubject(subj)).map((t) => t.toLowerCase())
+  );
+  const preservedTopics = (current.focusTopics || []).filter((t) =>
+    allowedTopicsForNewSubjects.has(t.toLowerCase())
+  );
+  const nextFocusTopics =
+    preservedTopics.length > 0
+      ? preservedTopics.slice(0, 6)
+      : [getTopicsForSubject(nextFocusSubject)[0]];
+
+  const draft: SabiPracticeAiConfig = {
+    ...current,
+    focusSubjectCanonical: nextFocusSubject,
+    focusTopics: nextFocusTopics,
+    subjectLevels: nextLevels,
+  };
+
+  const deterministic = buildDeterministicAiBlueprint({
+    config: draft,
+    chosenSubjects: validSubjects,
+    firstName: firstName || 'Scholar',
+  });
+
+  const nextConfig: SabiPracticeAiConfig = {
+    ...draft,
+    blueprint: deterministic.blueprint,
+  };
+  savePracticeAiConfig(nextConfig);
+  return nextConfig;
 }
 
 function buildDeterministicAiBlueprint(params: {

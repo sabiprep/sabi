@@ -26,6 +26,12 @@ import {
   isQuestionMissingRequiredMedia,
   toSubjectSlug,
 } from '../../src/utils/questionFingerprinting';
+import {
+  CANONICAL_TOPIC_DEFINITIONS,
+  normalizeTopicToken,
+  resolveCanonicalTopic,
+  topicsMatch,
+} from '../../src/utils/topicAliasMapper';
 
 export const LAGOS_TIMEZONE = 'Africa/Lagos';
 const XP_PER_ACTIVE_MINUTE = 6;
@@ -765,6 +771,9 @@ export function registerStage3LearningRoutes(router: Router): void {
       typeof req.query.topic === 'string' && req.query.topic.trim()
         ? req.query.topic.trim().slice(0, 120)
         : undefined;
+    const topicLock =
+      Boolean(requestedTopic) &&
+      (req.query.topicLock === '1' || req.query.topicLock === 'true');
     const poolFilter =
       req.query.pool === 'original' || req.query.pool === 'twin'
         ? req.query.pool
@@ -779,7 +788,7 @@ export function registerStage3LearningRoutes(router: Router): void {
         : [];
 
     const targetSubjects =
-      scope === 'single' && focusSubject
+      (scope === 'single' || topicLock) && focusSubject
         ? [focusSubject]
         : rawSubjects.length > 0
         ? rawSubjects
@@ -797,6 +806,49 @@ export function registerStage3LearningRoutes(router: Router): void {
         )
       )
     );
+    const dbSubjectsLower = new Set(dbSubjects.map((s) => s.toLowerCase()));
+
+    const buildTopicSqlOrFilter = (topicQuery: string): string | null => {
+      const slug = toSubjectSlug(focusSubject || targetSubjects[0] || '');
+      const canonical = resolveCanonicalTopic(focusSubject || targetSubjects[0] || '', topicQuery);
+      const defs = CANONICAL_TOPIC_DEFINITIONS[slug] || [];
+      const matchedDef = defs.find(
+        (d) => normalizeTopicToken(d.canonicalTopic) === normalizeTopicToken(canonical)
+      );
+      const rawTerms = [
+        topicQuery,
+        canonical,
+        ...(matchedDef ? matchedDef.aliases.slice(0, 3) : []),
+        ...(matchedDef ? matchedDef.keywords.slice(0, 4) : []),
+      ];
+      const stopWords = new Set(['and', 'the', 'of', 'in', 'core', 'syllabus']);
+      const cleanTerms = Array.from(
+        new Set(
+          rawTerms
+            .flatMap((entry) => {
+              const sanitized = String(entry || '')
+                .replace(/[^a-zA-Z0-9\s-]/g, ' ')
+                .replace(/\s+/g, ' ')
+                .trim();
+              if (!sanitized || sanitized.length < 3 || stopWords.has(sanitized.toLowerCase())) {
+                return [];
+              }
+              return [sanitized];
+            })
+        )
+      ).slice(0, 8);
+      if (cleanTerms.length === 0) return null;
+      const clauses: string[] = [];
+      for (const term of cleanTerms) {
+        clauses.push(`topic.ilike.%${term}%`, `subtopic.ilike.%${term}%`);
+      }
+      const primaryKeywords = cleanTerms.slice(0, 3);
+      for (const term of primaryKeywords) {
+        clauses.push(`question.ilike.%${term}%`);
+      }
+      return clauses.join(',');
+    };
+    const topicOrFilter = topicLock && requestedTopic ? buildTopicSqlOrFilter(requestedTopic) : null;
 
     const supabaseQuestions: LiveFeedQuestionDto[] = [];
     const weakTopicsSet = new Set<string>();
@@ -825,7 +877,10 @@ export function registerStage3LearningRoutes(router: Router): void {
         else if (overridePool === 'twin') q = q.in('variant_type', ['twin1', 'twin2', 'twin3']);
         if (yearFilter) q = q.eq('year', yearFilter);
         if (difficultyFilter && !requestedTargetTier) q = q.ilike('difficulty', difficultyFilter);
-        return q.limit(240);
+        if (topicOrFilter && typeof (q as any).or === 'function') {
+          q = (q as any).or(topicOrFilter);
+        }
+        return q.limit(topicLock ? 320 : 240);
       };
 
       const [v2BankRes, masteryRes, attemptsRes] = await Promise.all([
@@ -867,7 +922,10 @@ export function registerStage3LearningRoutes(router: Router): void {
           .in('subject', dbSubjects);
         if (yearFilter) fallbackQ = fallbackQ.eq('year', yearFilter);
         if (difficultyFilter && !requestedTargetTier) fallbackQ = fallbackQ.ilike('difficulty', difficultyFilter);
-        bankRes = await fallbackQ.limit(200);
+        if (topicOrFilter && typeof (fallbackQ as any).or === 'function') {
+          fallbackQ = (fallbackQ as any).or(topicOrFilter);
+        }
+        bankRes = await fallbackQ.limit(topicLock ? 300 : 200);
       } else if (
         !bankRes.error &&
         poolFilter === 'twin' &&
@@ -890,7 +948,6 @@ export function registerStage3LearningRoutes(router: Router): void {
         let focusCorrect = 0;
         let focusScoreSum = 0;
         let focusScoreCount = 0;
-        const dbSubjectsLower = new Set(dbSubjects.map((s) => s.toLowerCase()));
 
         for (const m of masteryRes.data) {
           const score = Number(m.mastery_score ?? 50);
@@ -936,7 +993,18 @@ export function registerStage3LearningRoutes(router: Router): void {
       if (!bankRes.error && Array.isArray(bankRes.data)) {
         for (const row of bankRes.data) {
           const mapped = mapSupabaseBankRow(row);
-          if (mapped) supabaseQuestions.push(mapped);
+          if (!mapped) continue;
+          if (!dbSubjectsLower.has(mapped.subjectCanonical.toLowerCase())) {
+            continue;
+          }
+          if (
+            topicLock &&
+            requestedTopic &&
+            !topicsMatch(mapped.subjectCanonical, mapped.topicLabel, requestedTopic, mapped.question)
+          ) {
+            continue;
+          }
+          supabaseQuestions.push(mapped);
         }
       }
     } catch {
@@ -956,13 +1024,12 @@ export function registerStage3LearningRoutes(router: Router): void {
     const isTwinItem = (q: LiveFeedQuestionDto) =>
       q.variant === 'twin1' || q.variant === 'twin2' || q.variant === 'twin3';
     const isUnseen = (q: LiveFeedQuestionDto) => !previouslyAttemptedIds.has(q.id);
-    const requestedTopicLower = requestedTopic?.toLowerCase() || '';
 
     const getTopicMatchRank = (q: LiveFeedQuestionDto): number => {
-      const t = q.topicLabel.toLowerCase();
-      if (requestedTopicLower && (t === requestedTopicLower || t.includes(requestedTopicLower) || requestedTopicLower.includes(t))) {
+      if (requestedTopic && topicsMatch(q.subjectCanonical, q.topicLabel, requestedTopic, q.question)) {
         return 0;
       }
+      const t = q.topicLabel.toLowerCase();
       if (dueTopicsSet.has(t)) return 1;
       if (weakTopicsSet.has(t)) return 2;
       return 3;
@@ -1013,10 +1080,20 @@ export function registerStage3LearningRoutes(router: Router): void {
     if (combined.length < limit) {
       const subjectLowerSet = new Set(targetSubjects.map((s) => s.toLowerCase()));
       const curatedBackfill: LiveFeedQuestionDto[] = getCuratedStarterQuestions()
-        .filter((q) => subjectLowerSet.has(q.subjectCanonical.toLowerCase()))
+        .filter((q) => {
+          if (!subjectLowerSet.has(q.subjectCanonical.toLowerCase())) return false;
+          if (
+            topicLock &&
+            requestedTopic &&
+            !topicsMatch(q.subjectCanonical, q.topicLabel, requestedTopic, q.question)
+          ) {
+            return false;
+          }
+          return true;
+        })
         .map((q) => ({
           ...q,
-          variant: q.variant || 'original',
+          variant: q.variant || 'twin2',
           contentHash: computeQuestionContentHash(q.subjectCanonical, q.question, q.options),
           appearedYears: q.year ? [q.year] : [],
           source: 'curated' as const,
@@ -1027,12 +1104,19 @@ export function registerStage3LearningRoutes(router: Router): void {
         if (difficultyFilter && !requestedTargetTier && q.difficulty !== difficultyFilter) return false;
         if (poolFilter === 'original' && q.variant && q.variant !== 'original') return false;
         if (isQuestionMissingRequiredMedia(q.question, q.image_url, q.media_payload)) return false;
+        if (
+          topicLock &&
+          requestedTopic &&
+          !topicsMatch(q.subject, q.subtopic || q.topic, requestedTopic, q.question)
+        ) {
+          return false;
+        }
         return true;
       }).map((q) => ({
         id: q.id,
         subjectCanonical: q.subject,
         subjectLabel: getShortSubjectLabel(q.subject),
-        topicLabel: q.topic || q.subtopic || 'Core Syllabus',
+        topicLabel: q.subtopic || q.topic || 'Core Syllabus',
         section: q.section || null,
         passageGroupId: q.passage_group_id || null,
         imageUrl: q.image_url || null,
@@ -1082,6 +1166,7 @@ export function registerStage3LearningRoutes(router: Router): void {
         dueTopicsCount: dueTopicsSet.size,
         weakTopicsCount: weakTopicsSet.size,
         requestedTopic: requestedTopic || null,
+        topicLock,
       },
       questions: combined,
     });

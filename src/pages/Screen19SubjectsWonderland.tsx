@@ -9,10 +9,19 @@ import {
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { SabiAppChrome } from '../components/common/SabiAppChrome';
+import { useAuth } from '../context/AuthContext';
+import { apiPostJson } from '../utils/apiClient';
 import { getWonderlandDashboardState } from '../utils/wonderlandStudentState';
 import { ALL_JAMB_SUBJECTS } from '../utils/cbtAndCustomEngine';
-import { getTopicsForSubject } from '../utils/sabiAiPracticeConfig';
-import { getShortSubjectLabel } from '../utils/smartPracticeSession';
+import {
+  getTopicsForSubject,
+  syncPracticeAiConfigWithSubjects,
+} from '../utils/sabiAiPracticeConfig';
+import {
+  getShortSubjectLabel,
+  savePracticeScopePref,
+  savePracticeSubjectsPref,
+} from '../utils/smartPracticeSession';
 import { sound } from '../utils/soundEffects';
 
 /**
@@ -22,6 +31,7 @@ import { sound } from '../utils/soundEffects';
  */
 export function Screen19SubjectsWonderland() {
   const navigate = useNavigate();
+  const { profile, markOnboardingCompleted, refreshProfile } = useAuth();
   const data = useMemo(() => getWonderlandDashboardState(), []);
   const initialSubjects = useMemo(
     () => data.subjects.map(s => s.canonicalName),
@@ -55,16 +65,71 @@ export function Screen19SubjectsWonderland() {
     if (selected.length !== 4) return;
     try {
       sound.playSuccess();
-      const raw = localStorage.getItem('sabi_onboarding_profile_v1');
-      const existing = raw ? JSON.parse(raw) : {};
+    } catch {
+      // ignore audio errors
+    }
+
+    let mergedAnswers: Record<string, any> = {};
+    try {
+      const rawV3 = localStorage.getItem('sabi_onboarding_v3_answers');
+      const v3 = rawV3 ? JSON.parse(rawV3) : {};
+      const rawProfile = localStorage.getItem('sabi_onboarding_profile_v1');
+      const prof = rawProfile ? JSON.parse(rawProfile) : {};
+      mergedAnswers = {
+        ...(profile?.onboarding_answers || {}),
+        ...(v3 && typeof v3 === 'object' ? v3 : {}),
+        ...(prof && typeof prof === 'object' ? prof : {}),
+        chosenSubjects: selected,
+      };
+
       localStorage.setItem(
         'sabi_onboarding_profile_v1',
-        JSON.stringify({ ...existing, chosenSubjects: selected })
+        JSON.stringify({ ...(prof && typeof prof === 'object' ? prof : {}), chosenSubjects: selected })
       );
-      setSavedNotice(true);
+      localStorage.setItem('sabi_onboarding_v3_answers', JSON.stringify(mergedAnswers));
+      localStorage.setItem('sabi_onboarding_v2_answers', JSON.stringify(mergedAnswers));
+      localStorage.setItem('sabi_onboarding_v2_10q', JSON.stringify(mergedAnswers));
     } catch {
-      setSavedNotice(true);
+      mergedAnswers = { chosenSubjects: selected };
     }
+
+    const syncedAiConfig = syncPracticeAiConfigWithSubjects(
+      selected,
+      data.firstName,
+      activeSyllabusSubject
+    );
+    savePracticeSubjectsPref(selected);
+    if (!selected.includes(activeSyllabusSubject)) {
+      setActiveSyllabusSubject(selected[0] || 'English Language');
+    }
+    if (typeof window !== 'undefined' && localStorage.getItem('sabi_practice_scope_pref_v1') === null) {
+      savePracticeScopePref('single');
+    }
+
+    const updatedAnswersWithAi = {
+      ...mergedAnswers,
+      chosenSubjects: selected,
+      ai_config: syncedAiConfig,
+    };
+    markOnboardingCompleted(updatedAnswersWithAi, selected);
+
+    if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function') {
+      window.dispatchEvent(new CustomEvent('sabi-progress-updated'));
+    }
+
+    setSavedNotice(true);
+
+    void apiPostJson('/api/profile/onboarding', {
+      onboardingAnswers: updatedAnswersWithAi,
+      registeredSubjects: selected,
+      ...(typeof profile?.target_score === 'number'
+        ? { targetScore: profile.target_score }
+        : {}),
+    }).then((res) => {
+      if (res.ok) {
+        void refreshProfile().catch(() => {});
+      }
+    });
   };
 
   const syllabusTopics = getTopicsForSubject(activeSyllabusSubject);
@@ -242,9 +307,9 @@ export function Screen19SubjectsWonderland() {
                   type="button"
                   onClick={() =>
                     navigate(
-                      `/practice/session?pace=smart&focus=${encodeURIComponent(
+                      `/practice/session?pace=smart&scope=single&focus=${encodeURIComponent(
                         activeSyllabusSubject
-                      )}`
+                      )}&topic=${encodeURIComponent(topic)}&topicLock=1&count=15&fresh=1`
                     )
                   }
                   className="w-full rounded-[15px] bg-[#FAF7FF] hover:bg-[#EFE6FF] border border-[#E7DCFA] px-4 py-3 flex items-center justify-between gap-2 text-left cursor-pointer"

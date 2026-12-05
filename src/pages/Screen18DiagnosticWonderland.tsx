@@ -334,9 +334,9 @@ export function Screen18DiagnosticWonderland() {
                   type="button"
                   onClick={() =>
                     navigate(
-                      `/practice/session?pace=smart&focus=${encodeURIComponent(
+                      `/practice/session?pace=smart&scope=single&focus=${encodeURIComponent(
                         report.weakestSubjectCanonical
-                      )}`
+                      )}&fresh=1`
                     )
                   }
                   className="w-full py-3.5 px-5 rounded-[18px] bg-[#6C19E5] hover:brightness-105 text-white font-bold text-[16px] uppercase tracking-wide flex items-center justify-center gap-2 cursor-pointer"

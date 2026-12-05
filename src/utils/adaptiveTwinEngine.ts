@@ -298,6 +298,7 @@ export function resolveAdaptiveTargetTier(params: {
   recentStreak?: number;
   lastWasCorrect?: boolean | null;
   currentTier?: AdaptiveTwinTier;
+  difficultyPosture?: 'confidence' | 'adaptive' | 'challenge';
   progress?: RealUserProgress;
 }): AdaptiveTargetResolution {
   const progress = params.progress || getRealUserProgress();
@@ -331,6 +332,16 @@ export function resolveAdaptiveTargetTier(params: {
   } else {
     baselineTier = 'twin2';
     reason = `Matching JAMB standard difficulty (${baselineAccuracy}% real accuracy)`;
+  }
+
+  if (!params.currentTier) {
+    if (params.difficultyPosture === 'confidence') {
+      baselineTier = baselineTier === 'twin3' ? 'twin2' : 'twin1';
+      reason = 'Confidence-builder AI posture active — reinforcing core mastery first';
+    } else if (params.difficultyPosture === 'challenge') {
+      baselineTier = baselineAccuracy !== null && baselineAccuracy < 45 ? 'twin2' : 'twin3';
+      reason = 'Challenge AI posture active — prioritizing high-yield 300+ traps';
+    }
   }
 
   let targetTier: AdaptiveTwinTier = params.currentTier || baselineTier;

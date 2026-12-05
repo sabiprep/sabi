@@ -506,17 +506,23 @@ export function Screen5HomeWonderland() {
 
                 <button
                   type="button"
-                  onClick={() =>
-                    goTo(
-                      `/practice/session?pace=${recommendedPace}&mode=${
+                  onClick={() => {
+                    const params = new URLSearchParams({
+                      pace: recommendedPace,
+                      scope: 'single',
+                      mode:
                         data.dailyDrillIsFailureDriven && !isDueReviewActive
                           ? 'daily-failure'
-                          : 'standard'
-                      }&focus=${encodeURIComponent(focusCanonical)}&topic=${encodeURIComponent(
-                        activeTopicTitle
-                      )}&tier=${activeTargetTier}`
-                    )
-                  }
+                          : 'standard',
+                      focus: focusCanonical,
+                      topic: activeTopicTitle,
+                      topicLock: '1',
+                      count: '15',
+                      tier: activeTargetTier,
+                      fresh: '1',
+                    });
+                    goTo(`/practice/session?${params.toString()}`);
+                  }}
                   className="px-5 sm:px-6 py-3 rounded-[16px] bg-[#6C19E5] hover:brightness-105 text-white font-extrabold text-[15px] tracking-[0.04em] uppercase shrink-0 transition-transform duration-100 active:translate-y-[1.5px] cursor-pointer whitespace-nowrap"
                   style={{
                     fontFamily: "'Fredoka', 'Plus Jakarta Sans', sans-serif",

@@ -385,7 +385,7 @@ export function Screen25SolutionsWonderland() {
     navigate(
       `/practice/session?pace=smart&scope=single&focus=${encodeURIComponent(
         item.subjectCanonical
-      )}&topic=${encodeURIComponent(item.topicLabel)}`
+      )}&topic=${encodeURIComponent(item.topicLabel)}&topicLock=1&count=15&fresh=1`
     );
   };
 

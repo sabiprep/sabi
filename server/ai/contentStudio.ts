@@ -166,8 +166,13 @@ export function normalizeMathAndLatex(raw: string): string {
     .replace(/\s+\*([^*\n]+?)\*\s+/g, ' *$1* ')
     .replace(/\s+\*\*([^*\n]+?)\*\*\s+/g, ' **$1** ');
 
-  // Normalize double-escaped LaTeX delimiters occasionally produced by JSON serializers
-  out = out.replace(/\\\\(frac|sqrt|times|div|pm|le|ge|neq|pi|theta|alpha|beta|sin|cos|tan|log|ln|sum|int|rightarrow|leftarrow|rightleftharpoons|text|mathrm)\b/g, '\\$1');
+  // Normalize double-escaped LaTeX commands & convert \(...\) / \[...\] into standard KaTeX $...$ / $$...$$
+  out = out
+    .replace(/\\\\\(([\s\S]*?)\\\\\)/g, (_, inner) => `$${String(inner).trim()}$`)
+    .replace(/\\\(([\s\S]*?)\\\)/g, (_, inner) => `$${String(inner).trim()}$`)
+    .replace(/\\\\\[([\s\S]*?)\\\\\]/g, (_, inner) => `\n$$${String(inner).trim()}$$\n`)
+    .replace(/\\\[([\s\S]*?)\\\]/g, (_, inner) => `\n$$${String(inner).trim()}$$\n`)
+    .replace(/\\\\(frac|sqrt|times|div|pm|le|ge|neq|pi|theta|alpha|beta|sin|cos|tan|log|ln|sum|int|rightarrow|leftarrow|rightleftharpoons|text|mathrm)\b/g, '\\$1');
 
   // Collapse excess whitespace while preserving intentional newlines
   out = out

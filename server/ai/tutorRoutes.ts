@@ -9,6 +9,7 @@ import {
   buildSyllabusFallbackHint,
   buildSyllabusFallbackStudyPlan,
   diagnoseStudentAnswer,
+  generateBatchTopicDrillQuestions,
   generateLivePracticeDrill,
   generateMasteryStudyPlan,
   generateSocraticHint,
@@ -53,6 +54,15 @@ const optionsSchema = z.strictObject({
   D: z.string().trim().min(1).max(600),
 });
 
+const aiTuneSchema = z
+  .strictObject({
+    difficultyPosture: z.enum(['confidence', 'adaptive', 'challenge']).optional(),
+    explanationStyle: z.enum(['brief', 'step_by_step', 'pidgin_friendly']).optional(),
+    customInstructions: z.string().trim().max(500).optional(),
+    focusTopics: z.array(z.string().trim().min(1).max(120)).max(8).optional(),
+  })
+  .optional();
+
 const socraticHintSchema = z.strictObject({
   mode: z.enum(['smart', 'custom', 'cbt']).default('smart'),
   subject: z.string().trim().min(1).max(80),
@@ -61,6 +71,7 @@ const socraticHintSchema = z.strictObject({
   question: z.string().trim().min(4).max(2500),
   options: optionsSchema,
   language: z.enum(['english', 'pidgin', 'mixed']).default('english'),
+  aiTune: aiTuneSchema,
 });
 
 const answerDiagnosisSchema = z.strictObject({
@@ -75,6 +86,7 @@ const answerDiagnosisSchema = z.strictObject({
   storedExplanation: z.string().trim().max(3000).nullable().optional(),
   language: z.enum(['english', 'pidgin', 'mixed']).default('english'),
   depth: z.enum(['short', 'detailed']).default('detailed'),
+  aiTune: aiTuneSchema,
 });
 
 const masterySnapshotSchema = z.strictObject({
@@ -139,10 +151,24 @@ const liveDrillRequestSchema = z.strictObject({
   mode: z.enum(['smart', 'custom', 'assistant', 'cbt']).default('smart'),
   subject: z.string().trim().min(1).max(80),
   topic: z.string().trim().max(160).optional(),
+  topicLock: z.boolean().optional(),
   targetTier: z.enum(['twin1', 'twin2', 'twin3']).default('twin2'),
   parentQuestion: liveDrillParentQuestionSchema.optional(),
   excludeIds: z.array(z.string().trim().min(1).max(140)).max(120).optional(),
   language: z.enum(['english', 'pidgin', 'mixed']).default('english'),
+  aiTune: aiTuneSchema,
+});
+
+const topicDrillBatchSchema = z.strictObject({
+  mode: z.enum(['smart', 'custom', 'assistant', 'cbt']).default('smart'),
+  subject: z.string().trim().min(1).max(80),
+  topic: z.string().trim().min(1).max(160),
+  count: z.number().int().min(1).max(30).default(15),
+  targetTier: z.enum(['twin1', 'twin2', 'twin3']).optional(),
+  excludeIds: z.array(z.string().trim().min(1).max(140)).max(160).optional(),
+  excludeQuestions: z.array(z.string().trim().min(4).max(500)).max(60).optional(),
+  language: z.enum(['english', 'pidgin', 'mixed']).default('english'),
+  aiTune: aiTuneSchema,
 });
 
 function handleTutorUpstreamError(res: any, err: unknown, label: string) {
@@ -201,6 +227,7 @@ router.post(
       question: input.question,
       options: input.options,
       language: input.language,
+      aiTune: input.aiTune,
     };
 
     if (!isGeminiStudioConfigured()) {
@@ -253,6 +280,7 @@ router.post(
       storedExplanation: input.storedExplanation,
       language: input.language,
       depth: input.depth,
+      aiTune: input.aiTune,
     };
 
     if (!isGeminiStudioConfigured()) {
@@ -347,10 +375,43 @@ router.post(
     const result = await generateLivePracticeDrill({
       subject: input.subject,
       topic: input.topic,
+      topicLock: input.topicLock,
       targetTier: input.targetTier,
       parentQuestion: input.parentQuestion,
       excludeIds: input.excludeIds,
       language: input.language,
+      aiTune: input.aiTune,
+    });
+    return res.json(result);
+  }
+);
+
+router.post(
+  '/topic-drill-questions',
+  aiLimiter,
+  requireAuthOrOpenAiGuest,
+  validateBody(topicDrillBatchSchema),
+  async (req, res) => {
+    const userId = (req as AuthenticatedRequest).user?.id;
+    if (!userId) return res.status(401).json({ error: 'Authentication required.' });
+
+    const input = req.body as z.infer<typeof topicDrillBatchSchema>;
+    if (input.mode === 'cbt') {
+      return res.status(403).json({
+        error: 'Topic drill generation is locked during an active timed CBT exam.',
+        code: 'CBT_AI_LOCKED',
+      });
+    }
+
+    const result = await generateBatchTopicDrillQuestions({
+      subject: input.subject,
+      topic: input.topic,
+      count: input.count,
+      targetTier: input.targetTier,
+      excludeIds: input.excludeIds,
+      excludeQuestions: input.excludeQuestions,
+      language: input.language,
+      aiTune: input.aiTune,
     });
     return res.json(result);
   }

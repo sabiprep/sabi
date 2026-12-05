@@ -76,10 +76,24 @@ export function Screen6SmartPracticeHubWonderland() {
     if (searchParams.get('focus')) {
       return [matchedInitialSubject.canonicalName];
     }
-    return loadSavedPracticeSubjects(
-      allCanonicalSubjects,
-      matchedInitialSubject.canonicalName
-    );
+    const savedScopePref =
+      typeof window !== 'undefined'
+        ? window.localStorage.getItem('sabi_practice_scope_pref_v1')
+        : null;
+    if (savedScopePref === 'merged') {
+      return loadSavedPracticeSubjects(
+        allCanonicalSubjects,
+        matchedInitialSubject.canonicalName
+      );
+    }
+    if (savedScopePref === 'single') {
+      const savedList = loadSavedPracticeSubjects(
+        allCanonicalSubjects,
+        matchedInitialSubject.canonicalName
+      );
+      return [savedList[0] || matchedInitialSubject.canonicalName];
+    }
+    return [matchedInitialSubject.canonicalName];
   });
 
   useEffect(() => {
@@ -272,9 +286,13 @@ export function Screen6SmartPracticeHubWonderland() {
               <button
                 type="button"
                 onClick={() => {
+                  const resumedScope =
+                    resumableSession.selectedSubjects.length <= 1
+                      ? 'single'
+                      : resumableSession.scope;
                   const params = new URLSearchParams({
                     pace: 'smart',
-                    scope: resumableSession.scope,
+                    scope: resumedScope,
                     focus: resumableSession.focusSubject,
                     subjects: resumableSession.selectedSubjects.join(','),
                   });
@@ -283,6 +301,12 @@ export function Screen6SmartPracticeHubWonderland() {
                   }
                   if (resumableSession.preferredTopic) {
                     params.set('topic', resumableSession.preferredTopic);
+                  }
+                  if (resumableSession.topicLock) {
+                    params.set('topicLock', '1');
+                  }
+                  if (resumableSession.targetQuestionCount) {
+                    params.set('count', String(resumableSession.targetQuestionCount));
                   }
                   navigate(`/practice/session?${params.toString()}`);
                 }}

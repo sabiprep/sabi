@@ -456,13 +456,31 @@ export function Screen7cSubjectRatingsWonderland() {
                               {topic.correct}/{topic.solved} correct
                               {topic.missed > 0 ? ` · ${topic.missed} missed` : ''}
                             </span>
-                            <span className="font-extrabold" style={{ color: barColor }}>
-                              {topic.status === 'critical'
-                                ? 'Needs immediate fix'
-                                : topic.status === 'needs-work'
-                                ? 'Review soon'
-                                : 'Mastered'}
-                            </span>
+                            <div className="flex items-center gap-2 shrink-0">
+                              <span className="font-extrabold" style={{ color: barColor }}>
+                                {topic.status === 'critical'
+                                  ? 'Needs immediate fix'
+                                  : topic.status === 'needs-work'
+                                  ? 'Review soon'
+                                  : 'Mastered'}
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  navigate(
+                                    `/practice/session?pace=smart&scope=single&focus=${encodeURIComponent(
+                                      activeInsight.subject.canonicalName
+                                    )}&topic=${encodeURIComponent(
+                                      topic.topicLabel
+                                    )}&topicLock=1&count=15&fresh=1`
+                                  )
+                                }
+                                className="px-2.5 py-1 rounded-full bg-[#6C19E5] hover:brightness-105 text-white text-[11px] font-extrabold inline-flex items-center gap-1 cursor-pointer"
+                              >
+                                <span>Drill 15Q</span>
+                                <ArrowRight size={11} />
+                              </button>
+                            </div>
                           </div>
                         </div>
                       );
@@ -510,13 +528,21 @@ export function Screen7cSubjectRatingsWonderland() {
               <div className="pt-2 grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                 <button
                   type="button"
-                  onClick={() =>
-                    navigate(
-                      `/practice/session?pace=smart&mode=daily-failure&focus=${encodeURIComponent(
-                        activeInsight.subject.canonicalName
-                      )}`
-                    )
-                  }
+                  onClick={() => {
+                    const params = new URLSearchParams({
+                      pace: 'smart',
+                      scope: 'single',
+                      mode: 'daily-failure',
+                      focus: activeInsight.subject.canonicalName,
+                      count: '15',
+                      fresh: '1',
+                    });
+                    if (activeInsight.primaryWeakTopic) {
+                      params.set('topic', activeInsight.primaryWeakTopic);
+                      params.set('topicLock', '1');
+                    }
+                    navigate(`/practice/session?${params.toString()}`);
+                  }}
                   className="py-3.5 px-4 rounded-[16px] bg-[#6C19E5] hover:brightness-105 text-white font-extrabold text-[13px] uppercase tracking-wide inline-flex items-center justify-center gap-1.5 cursor-pointer"
                   style={{
                     fontFamily: "'Fredoka', 'Plus Jakarta Sans', sans-serif",

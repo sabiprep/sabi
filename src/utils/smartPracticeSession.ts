@@ -24,6 +24,12 @@ import {
   getDailyFailureDrillPlan,
   type DailyFailureDrillPlan,
 } from './dailyFailurePlan';
+import {
+  getSubjectAllocationWeight,
+  loadPracticeAiConfig,
+  type SabiPracticeAiConfig,
+} from './sabiAiPracticeConfig';
+import { resolveCanonicalTopic, topicsMatch } from './topicAliasMapper';
 
 export { getRecentSeenQuestionIds };
 
@@ -33,6 +39,44 @@ export type { DailyFailureDrillPlan };
 export type SmartPracticePace = 'blitz' | 'guided';
 export type PracticeScope = 'merged' | 'single';
 export type PracticeDeckMode = 'standard' | 'daily-failure';
+export type TopicDrillQuestionCount = 15 | 20 | 30;
+
+export function normalizeTopicDrillCount(
+  raw: string | number | null | undefined,
+  fallback: TopicDrillQuestionCount = 15
+): TopicDrillQuestionCount {
+  const num = Number(raw);
+  if (num === 20) return 20;
+  if (num === 30) return 30;
+  if (num === 15) return 15;
+  return fallback;
+}
+
+/**
+ * Resolves Smart Practice scope automatically from the student's actual launch intent:
+ * - Tapping any specific topic, weak-topic drill, daily failure plan, or single subject locks to `single`.
+ * - Multi-subject (`merged`) activates ONLY when explicitly requested or when 2-4 subjects are
+ *   selected without a single-topic/single-subject lock.
+ */
+export function resolveActivityDrivenScope(params: {
+  explicitScope?: string | null;
+  topic?: string | null;
+  topicLock?: boolean;
+  mode?: PracticeDeckMode;
+  selectedSubjectsCount?: number;
+}): PracticeScope {
+  if (params.explicitScope === 'single') return 'single';
+  if (params.topicLock || Boolean(params.topic && params.topic.trim())) return 'single';
+  if (params.mode === 'daily-failure' && params.explicitScope !== 'merged') return 'single';
+  if (typeof params.selectedSubjectsCount === 'number' && params.selectedSubjectsCount === 1) {
+    return 'single';
+  }
+  if (params.explicitScope === 'merged') return 'merged';
+  if (typeof params.selectedSubjectsCount === 'number' && params.selectedSubjectsCount >= 2) {
+    return 'merged';
+  }
+  return 'single';
+}
 
 export interface PracticeFeedQuestion {
   id: string;
@@ -319,9 +363,11 @@ function shuffleArray<T>(items: T[]): T[] {
 
 /**
  * Builds a question queue supporting:
- * - `scope: 'merged'` (default): Interleaves all 4 chosen JAMB subjects prioritizing focusSubject.
+ * - `topicLock: true` + `preferredTopic`: 100% locked to `focusSubjectCanonical` + matching `preferredTopic`
+ *   using `topicsMatch` (shuffled, unseen-first, zero cross-subject or wrong-topic leakage).
  * - `scope: 'single'`: 100% strictly from `focusSubjectCanonical` (one subject at a time).
- * - `mode: 'daily-failure'`: Prioritizes real missed questions + weak topics before fresh reinforcement.
+ * - `scope: 'merged'`: Weighted interleaving across explicitly selected 2-4 JAMB subjects using AI Studio Tune weights.
+ * - `mode: 'daily-failure'`: Prioritizes real missed questions + weak topics without jumping into unrelated subjects.
  */
 export function buildSmartPracticeDeck(
   focusSubjectCanonical: string,
@@ -331,7 +377,10 @@ export function buildSmartPracticeDeck(
     mode?: PracticeDeckMode;
     targetTier?: AdaptiveTwinTier;
     preferredTopic?: string;
+    topicLock?: boolean;
+    questionTarget?: number;
     selectedSubjects?: string[];
+    aiConfig?: SabiPracticeAiConfig;
   }
 ): PracticeFeedQuestion[] {
   const requestedSelected =
@@ -346,14 +395,37 @@ export function buildSmartPracticeDeck(
       ? chosenSubjects
       : ['English Language', 'Mathematics', 'Physics', 'Chemistry'];
 
-  const scope: PracticeScope =
-    options?.scope === 'single' || validSubjects.length === 1 ? 'single' : 'merged';
+  const preferredTopicRaw = options?.preferredTopic?.trim() || '';
+  const isTopicLocked = Boolean(options?.topicLock && preferredTopicRaw);
   const mode: PracticeDeckMode = options?.mode === 'daily-failure' ? 'daily-failure' : 'standard';
-  const preferredTopicLower = options?.preferredTopic?.trim().toLowerCase() || '';
+
+  const scope: PracticeScope =
+    isTopicLocked ||
+    options?.scope === 'single' ||
+    validSubjects.length === 1 ||
+    (mode === 'daily-failure' && options?.scope !== 'merged')
+      ? 'single'
+      : 'merged';
+
   const effectiveFocusCanonical =
     validSubjects.find((s) => s.toLowerCase() === focusSubjectCanonical.toLowerCase()) ||
-    validSubjects[0] ||
-    focusSubjectCanonical;
+    focusSubjectCanonical ||
+    validSubjects[0];
+
+  const isSubjectMatch = (candSubject: string, targetSubject: string) => {
+    const a = candSubject.trim().toLowerCase();
+    const b = targetSubject.trim().toLowerCase();
+    if (a === b) return true;
+    const isEngA = a === 'english language' || a === 'use of english';
+    const isEngB = b === 'english language' || b === 'use of english';
+    return isEngA && isEngB;
+  };
+
+  const aiConfig = options?.aiConfig || loadPracticeAiConfig(validSubjects, effectiveFocusCanonical);
+  const maxDeckSize = Math.max(
+    1,
+    Math.min(40, Math.round(options?.questionTarget ?? (isTopicLocked ? 15 : 40)))
+  );
 
   const convertedBank = getClientSeedQuestions().map(convertSeedQuestion);
   const allPool = [...CURATED_STARTER_QUESTIONS, ...convertedBank];
@@ -370,10 +442,13 @@ export function buildSmartPracticeDeck(
       }
     });
   }
+  const studioFocusTopics = (aiConfig.focusTopics || []).filter(Boolean);
 
   const focusResolution = resolveAdaptiveTargetTier({
-    subjectCanonical: focusSubjectCanonical,
+    subjectCanonical: effectiveFocusCanonical,
+    topicLabel: preferredTopicRaw || undefined,
     currentTier: options?.targetTier,
+    difficultyPosture: aiConfig.difficultyPosture,
     progress,
   });
 
@@ -406,10 +481,17 @@ export function buildSmartPracticeDeck(
     return true;
   };
 
+  const matchesAiFocusTopic = (q: PracticeFeedQuestion) =>
+    studioFocusTopics.some((t) =>
+      topicsMatch(q.subjectCanonical, q.topicLabel, t, q.question)
+    );
+
   const rankSubjectPool = (subjectName: string, list: PracticeFeedQuestion[]) => {
     const tierRes = resolveAdaptiveTargetTier({
       subjectCanonical: subjectName,
+      topicLabel: preferredTopicRaw || undefined,
       currentTier: options?.targetTier,
+      difficultyPosture: aiConfig.difficultyPosture,
       progress,
     });
     const ranked = rankAdaptiveCandidates(list, {
@@ -419,26 +501,52 @@ export function buildSmartPracticeDeck(
       preferPool: 'adaptive_twins',
       allowOriginalFallback: true,
     }).ordered;
-    if (!preferredTopicLower) return ranked;
+    if (!preferredTopicRaw) {
+      if (studioFocusTopics.length === 0) return ranked;
+      return [
+        ...ranked.filter(matchesAiFocusTopic),
+        ...ranked.filter((q) => !matchesAiFocusTopic(q)),
+      ];
+    }
+    const matching = ranked.filter((q) =>
+      topicsMatch(subjectName, q.topicLabel, preferredTopicRaw, q.question)
+    );
+    if (isTopicLocked) {
+      return matching.map((q) => ({
+        ...q,
+        topicLabel: resolveCanonicalTopic(q.subjectCanonical, q.topicLabel, q.question) || preferredTopicRaw,
+      }));
+    }
+    const nonMatching = ranked.filter(
+      (q) => !topicsMatch(subjectName, q.topicLabel, preferredTopicRaw, q.question)
+    );
     return [
-      ...ranked.filter((q) => {
-        const t = q.topicLabel.toLowerCase();
-        return t === preferredTopicLower || t.includes(preferredTopicLower) || preferredTopicLower.includes(t);
-      }),
-      ...ranked.filter((q) => {
-        const t = q.topicLabel.toLowerCase();
-        return !(t === preferredTopicLower || t.includes(preferredTopicLower) || preferredTopicLower.includes(t));
-      }),
+      ...matching,
+      ...nonMatching.filter(matchesAiFocusTopic),
+      ...nonMatching.filter((q) => !matchesAiFocusTopic(q)),
     ];
   };
 
-  // MODE A: Daily Failure-Driven Prepared Drill
+  // MODE A: Daily Failure-Driven Prepared Drill (Scoped strictly to focus subject / locked topic unless merged)
   if (mode === 'daily-failure') {
+    const allowedSubjectCheck = (candSubject: string) =>
+      scope === 'single'
+        ? isSubjectMatch(candSubject, effectiveFocusCanonical)
+        : validSubjects.some((s) => isSubjectMatch(candSubject, s));
+
+    const allowedTopicCheck = (candSubject: string, candTopic: string, candStem?: string) =>
+      !isTopicLocked ||
+      topicsMatch(candSubject, candTopic, preferredTopicRaw, candStem);
+
     const mistakes = readMistakesVaultSafe()
-      .filter(m => validSubjects.some(s => s.toLowerCase() === m.subjectCanonical.toLowerCase()))
+      .filter(
+        (m) =>
+          allowedSubjectCheck(m.subjectCanonical) &&
+          allowedTopicCheck(m.subjectCanonical, m.topicLabel, m.question)
+      )
       .sort((a, b) => b.missedCount - a.missedCount);
 
-    for (const m of mistakes.slice(0, 12)) {
+    for (const m of mistakes.slice(0, Math.min(12, maxDeckSize))) {
       pushUnique({
         id: m.questionId,
         subjectCanonical: m.subjectCanonical,
@@ -459,22 +567,26 @@ export function buildSmartPracticeDeck(
 
     // Add real weak-topic unseen adaptive twins / originals from userProgressStore.topicStats
     const weakTopicLabels: { subject: string; topic: string }[] = [];
-    for (const subj of validSubjects) {
+    const targetSubjsForWeak = scope === 'single' ? [effectiveFocusCanonical] : validSubjects;
+    for (const subj of targetSubjsForWeak) {
       const tMap = progress.topicStats[subj] || {};
       Object.entries(tMap).forEach(([topic, stat]) => {
-        if (stat.solved > 0 && stat.correct / stat.solved < 0.75) {
-          weakTopicLabels.push({ subject: subj.toLowerCase(), topic: topic.toLowerCase() });
+        if (
+          stat.solved > 0 &&
+          stat.correct / stat.solved < 0.75 &&
+          allowedTopicCheck(subj, topic)
+        ) {
+          weakTopicLabels.push({ subject: subj, topic });
         }
       });
     }
 
     if (weakTopicLabels.length > 0) {
-      const weakRaw = uniquePool.filter(q =>
+      const weakRaw = uniquePool.filter((q) =>
         weakTopicLabels.some(
-          wt =>
-            q.subjectCanonical.toLowerCase() === wt.subject &&
-            (q.topicLabel.toLowerCase().includes(wt.topic) ||
-              wt.topic.includes(q.topicLabel.toLowerCase()))
+          (wt) =>
+            isSubjectMatch(q.subjectCanonical, wt.subject) &&
+            topicsMatch(q.subjectCanonical, q.topicLabel, wt.topic, q.question)
         )
       );
       const weakMatches = rankAdaptiveCandidates(weakRaw, {
@@ -485,50 +597,60 @@ export function buildSmartPracticeDeck(
         allowOriginalFallback: true,
       }).ordered;
       for (const q of weakMatches) {
-        if (deck.length >= 20) break;
+        if (deck.length >= maxDeckSize) break;
         pushUnique(q);
       }
     }
 
-    // Top up with adaptive focus subject + chosen subjects
+    // Top up strictly within allowed scope + topicLock boundary
     const focusFill = rankSubjectPool(
-      focusSubjectCanonical,
-      uniquePool.filter(
-        q => q.subjectCanonical.toLowerCase() === focusSubjectCanonical.toLowerCase()
-      )
+      effectiveFocusCanonical,
+      uniquePool.filter((q) => isSubjectMatch(q.subjectCanonical, effectiveFocusCanonical))
     );
-    const chosenFill = rankAdaptiveCandidates(
-      uniquePool.filter(q =>
-        validSubjects.some(s => s.toLowerCase() === q.subjectCanonical.toLowerCase())
-      ),
-      {
-        targetTier: focusResolution.targetTier,
-        weakTopicSet,
-        seen: seenMemory,
-        preferPool: 'adaptive_twins',
-        allowOriginalFallback: true,
-      }
-    ).ordered;
+    const chosenFill =
+      scope === 'single'
+        ? []
+        : rankAdaptiveCandidates(
+            uniquePool.filter(
+              (q) =>
+                allowedSubjectCheck(q.subjectCanonical) &&
+                allowedTopicCheck(q.subjectCanonical, q.topicLabel, q.question)
+            ),
+            {
+              targetTier: focusResolution.targetTier,
+              weakTopicSet,
+              seen: seenMemory,
+              preferPool: 'adaptive_twins',
+              allowOriginalFallback: true,
+            }
+          ).ordered;
+
     for (const q of [...focusFill, ...chosenFill]) {
-      if (deck.length >= 24) break;
+      if (deck.length >= maxDeckSize) break;
       pushUnique(q);
     }
 
-    return deck.length > 0 ? deck : CURATED_STARTER_QUESTIONS;
+    if (isTopicLocked) return deck;
+    return deck.length > 0 ? deck : CURATED_STARTER_QUESTIONS.filter((q) => allowedSubjectCheck(q.subjectCanonical));
   }
 
-  // MODE B: Single-Subject Exclusive Scope (100% strictly the selected subject, adaptive twin-first, unseen-first)
+  // MODE B: Single-Subject Exclusive Scope (100% strictly focusSubject + topicLock when active)
   if (scope === 'single') {
     const subjectMistakes = readMistakesVaultSafe()
-      .filter(m => m.subjectCanonical.toLowerCase() === effectiveFocusCanonical.toLowerCase())
+      .filter(
+        (m) =>
+          isSubjectMatch(m.subjectCanonical, effectiveFocusCanonical) &&
+          (!isTopicLocked ||
+            topicsMatch(m.subjectCanonical, m.topicLabel, preferredTopicRaw, m.question))
+      )
       .sort((a, b) => b.missedCount - a.missedCount);
 
-    for (const m of subjectMistakes.slice(0, 4)) {
+    for (const m of subjectMistakes.slice(0, Math.min(4, maxDeckSize))) {
       pushUnique({
         id: m.questionId,
         subjectCanonical: m.subjectCanonical,
         subjectLabel: m.subjectLabel || getShortSubjectLabel(m.subjectCanonical),
-        topicLabel: m.topicLabel || 'Review',
+        topicLabel: m.topicLabel || preferredTopicRaw || 'Review',
         section: m.section || null,
         imageUrl: m.imageUrl || null,
         mediaType: m.mediaType || (m.imageUrl ? 'image' : 'none'),
@@ -544,54 +666,45 @@ export function buildSmartPracticeDeck(
 
     const strictSubjectPool = rankSubjectPool(
       effectiveFocusCanonical,
-      uniquePool.filter(
-        q => q.subjectCanonical.toLowerCase() === effectiveFocusCanonical.toLowerCase()
-      )
+      uniquePool.filter((q) => isSubjectMatch(q.subjectCanonical, effectiveFocusCanonical))
     );
     for (const q of strictSubjectPool) {
-      if (deck.length >= 40) break;
+      if (deck.length >= maxDeckSize) break;
       pushUnique(q);
     }
 
+    if (isTopicLocked) {
+      return deck.slice(0, maxDeckSize);
+    }
     return deck.length > 0 ? deck : strictSubjectPool.slice(0, 20);
   }
 
-  // MODE C: Merged Multi-Subject Scope (Interleaves strictly across the 2, 3, or 4 selected subjects)
-  const focusPool = rankSubjectPool(
+  // MODE C: Merged Multi-Subject Scope (Weighted interleaving using AI Studio Tune weights across 2–4 subjects)
+  const orderedSubjects = [
     effectiveFocusCanonical,
-    uniquePool.filter(
-      q => q.subjectCanonical.toLowerCase() === effectiveFocusCanonical.toLowerCase()
-    )
-  );
-  const otherSubjectsSet = new Set(
-    validSubjects
-      .filter(s => s.toLowerCase() !== effectiveFocusCanonical.toLowerCase())
-      .map(s => s.toLowerCase())
-  );
-  const otherPool = rankAdaptiveCandidates(
-    uniquePool.filter(q => otherSubjectsSet.has(q.subjectCanonical.toLowerCase())),
-    {
-      targetTier: focusResolution.targetTier,
-      weakTopicSet,
-      seen: seenMemory,
-      preferPool: 'adaptive_twins',
-      allowOriginalFallback: true,
-    }
-  ).ordered;
+    ...validSubjects.filter((s) => !isSubjectMatch(s, effectiveFocusCanonical)),
+  ];
+  const poolsBySubject = orderedSubjects.map((subj) => ({
+    subject: subj,
+    weight: Math.max(1, Math.min(5, Math.round(getSubjectAllocationWeight(aiConfig, subj)))),
+    items: rankSubjectPool(
+      subj,
+      uniquePool.filter((q) => isSubjectMatch(q.subjectCanonical, subj))
+    ),
+  }));
+
   const fallbackPool =
     requestedSelected && requestedSelected.length > 0
       ? []
       : shuffleArray(
           uniquePool.filter(
-            q =>
-              q.subjectCanonical.toLowerCase() !== effectiveFocusCanonical.toLowerCase() &&
-              !otherSubjectsSet.has(q.subjectCanonical.toLowerCase())
+            (q) => !validSubjects.some((s) => isSubjectMatch(q.subjectCanonical, s))
           )
         );
 
   const pushNext = (list: PracticeFeedQuestion[]) => {
     const found = list.find(
-      item => !usedIds.has(item.id) && (!item.contentHash || !usedHashes.has(item.contentHash))
+      (item) => !usedIds.has(item.id) && (!item.contentHash || !usedHashes.has(item.contentHash))
     );
     if (found) {
       usedIds.add(found.id);
@@ -602,16 +715,30 @@ export function buildSmartPracticeDeck(
     return false;
   };
 
-  // Interleave ~45% focus subject + ~55% mixed other selected subjects (starting cleanly with focus!)
+  // Weighted cadence schedule derived from AI Studio Tune `subjectLevels`
+  const weightedCycle: PracticeFeedQuestion[][] = [];
+  for (const entry of poolsBySubject) {
+    for (let w = 0; w < entry.weight; w += 1) {
+      weightedCycle.push(entry.items);
+    }
+  }
   const maxItems = Math.min(40, uniquePool.length);
-  let step = 0;
-  while (deck.length < maxItems) {
-    const wantFocus = step % 2 === 0;
-    const added = wantFocus
-      ? pushNext(focusPool) || pushNext(otherPool) || pushNext(fallbackPool)
-      : pushNext(otherPool) || pushNext(focusPool) || pushNext(fallbackPool);
-    if (!added) break;
-    step++;
+  let cycleIdx = 0;
+  let idleTurns = 0;
+  while (deck.length < maxItems && weightedCycle.length > 0 && idleTurns < weightedCycle.length * 2) {
+    const bucket = weightedCycle[cycleIdx % weightedCycle.length];
+    const added = pushNext(bucket);
+    if (added) {
+      idleTurns = 0;
+    } else {
+      idleTurns += 1;
+      if (idleTurns >= weightedCycle.length) {
+        const anyAdded = poolsBySubject.some((p) => pushNext(p.items)) || pushNext(fallbackPool);
+        if (!anyAdded) break;
+        idleTurns = 0;
+      }
+    }
+    cycleIdx += 1;
   }
 
   return deck.length > 0 ? deck : CURATED_STARTER_QUESTIONS;
@@ -619,18 +746,27 @@ export function buildSmartPracticeDeck(
 
 /**
  * Seamlessly upgrades upcoming unseen cards in an active Smart Practice deck
- * with fresh questions fetched from Supabase `question_bank` without disturbing the
- * current question or already-answered cards, while preserving seen-question exclusion
- * and adaptive twin prioritization.
+ * with fresh questions fetched from Supabase `question_bank` or batch AI verification
+ * without disturbing the current question or already-answered cards.
  */
 export function mergeLiveQuestionsIntoDeck(
   currentDeck: PracticeFeedQuestion[],
   liveQuestions: PracticeFeedQuestion[],
   currentIndex: number,
-  targetTier: AdaptiveTwinTier = 'twin2'
+  targetTier: AdaptiveTwinTier = 'twin2',
+  guard?: {
+    scope?: PracticeScope;
+    focusSubject?: string;
+    topicLock?: boolean;
+    preferredTopic?: string;
+    allowedSubjects?: string[];
+  }
 ): PracticeFeedQuestion[] {
   if (!liveQuestions.length) return currentDeck;
-  const keepCount = Math.min(currentDeck.length, Math.max(1, currentIndex + 1));
+  const keepCount =
+    currentDeck.length === 0
+      ? 0
+      : Math.min(currentDeck.length, Math.max(1, currentIndex + 1));
   const lockedPrefix = currentDeck.slice(0, keepCount);
   const lockedIds = new Set(lockedPrefix.map((q) => q.id));
   const lockedHashes = new Set(
@@ -638,15 +774,44 @@ export function mergeLiveQuestionsIntoDeck(
   );
   const seenMemory = getSeenQuestionMemory();
 
+  const matchesGuard = (q: PracticeFeedQuestion) => {
+    if (!guard) return true;
+    if ((guard.scope === 'single' || guard.topicLock) && guard.focusSubject) {
+      const a = q.subjectCanonical.trim().toLowerCase();
+      const b = guard.focusSubject.trim().toLowerCase();
+      const engPair =
+        (a === 'english language' || a === 'use of english') &&
+        (b === 'english language' || b === 'use of english');
+      if (a !== b && !engPair) return false;
+    } else if (guard.allowedSubjects && guard.allowedSubjects.length > 0) {
+      const qLow = q.subjectCanonical.trim().toLowerCase();
+      if (!guard.allowedSubjects.some((s) => s.trim().toLowerCase() === qLow)) {
+        return false;
+      }
+    }
+    if (guard.topicLock && guard.preferredTopic?.trim()) {
+      return topicsMatch(
+        q.subjectCanonical,
+        q.topicLabel,
+        guard.preferredTopic,
+        q.question
+      );
+    }
+    return true;
+  };
+
   const unseenLive = liveQuestions.filter(
     (q) =>
+      matchesGuard(q) &&
       !lockedIds.has(q.id) &&
       (!q.contentHash || !lockedHashes.has(q.contentHash)) &&
       !isQuestionSeen(q, seenMemory)
   );
   const remainingLocal = currentDeck.slice(keepCount).filter(
     (q) =>
-      !lockedIds.has(q.id) && (!q.contentHash || !lockedHashes.has(q.contentHash))
+      matchesGuard(q) &&
+      !lockedIds.has(q.id) &&
+      (!q.contentHash || !lockedHashes.has(q.contentHash))
   );
 
   const rankedUpcoming = rankAdaptiveCandidates([...unseenLive, ...remainingLocal], {
@@ -895,6 +1060,8 @@ export interface SmartPracticeActiveSessionState {
   mode: PracticeDeckMode;
   focusSubject: string;
   preferredTopic?: string;
+  topicLock?: boolean;
+  targetQuestionCount?: number;
   selectedSubjects: string[];
   sessionStartMs: number;
   currentIndex: number;
@@ -920,6 +1087,8 @@ export function buildSmartPracticeSessionSignature(params: {
   mode: PracticeDeckMode;
   focusSubject: string;
   preferredTopic?: string;
+  topicLock?: boolean;
+  targetQuestionCount?: number;
   selectedSubjects: string[];
 }): string {
   const normalizedSubjects = [...params.selectedSubjects]
@@ -927,13 +1096,17 @@ export function buildSmartPracticeSessionSignature(params: {
     .filter(Boolean)
     .sort()
     .join(',');
-  return [
+  const base = [
     params.scope,
     params.mode,
     params.focusSubject.trim().toLowerCase(),
     (params.preferredTopic || '').trim().toLowerCase(),
     normalizedSubjects,
-  ].join('::');
+  ];
+  if (params.topicLock) {
+    base.push('locked', String(params.targetQuestionCount || 15));
+  }
+  return base.join('::');
 }
 
 export function loadActiveSmartPracticeSession(

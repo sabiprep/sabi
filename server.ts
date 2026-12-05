@@ -1422,6 +1422,31 @@ app.post(
       3. Grounding Knowledge Base (RAG context):
          - ${retrievedContext || 'Rely on official JAMB syllabus principles.'}
 
+      4. Live AI Studio Tune Preferences:
+         - Focus Subject: ${
+           (studentProfile?.aiStudioTune as Record<string, unknown> | undefined)?.focusSubject ||
+           currentSubject ||
+           'Balanced across chosen subjects'
+         }
+         - Focus Topics: ${
+           Array.isArray(
+             (studentProfile?.aiStudioTune as Record<string, unknown> | undefined)?.focusTopics
+           )
+             ? (
+                 (studentProfile?.aiStudioTune as Record<string, unknown>)
+                   .focusTopics as string[]
+               ).join(', ')
+             : currentTopic || 'Core Syllabus'
+         }
+         - Difficulty Posture: ${
+           (studentProfile?.aiStudioTune as Record<string, unknown> | undefined)
+             ?.difficultyPosture || 'adaptive'
+         }
+         - Custom Coaching Note: ${
+           (studentProfile?.aiStudioTune as Record<string, unknown> | undefined)
+             ?.customInstructions || 'None specified'
+         }
+
       Behavioral Directives:
       - Answer the student's JAMB question clearly, accurately, and step by step using the official JAMB UTME syllabus.
       - Format ALL math, physics, and chemistry expressions cleanly in KaTeX using single $...$ inline delimiters (e.g., $\\frac{x^2 - 4}{x - 2} = x + 2$, $\\text{H}_2\\text{SO}_4$) or $$...$$ for key equations.

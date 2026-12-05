@@ -1,6 +1,7 @@
 import { apiGetJson, apiPostJson, getAccessToken } from './apiClient';
 import { syncAndFetchRemoteLeague } from './progressInsightsEngine';
 import type { PracticeFeedQuestion } from './smartPracticeSession';
+import { topicsMatch } from './topicAliasMapper';
 import { reconcileServerProgressSummary } from './userProgressStore';
 import { getWonderlandDashboardState } from './wonderlandStudentState';
 
@@ -291,6 +292,7 @@ export async function fetchLiveQuestionFeed(params: {
   difficulty?: 'mix' | 'easy' | 'medium' | 'hard';
   targetTier?: 'twin1' | 'twin2' | 'twin3';
   topic?: string;
+  topicLock?: boolean;
   pool?: 'original' | 'twin' | 'all';
   excludeIds?: string[];
 }): Promise<{
@@ -303,6 +305,7 @@ export async function fetchLiveQuestionFeed(params: {
     dueTopicsCount: number;
     weakTopicsCount: number;
     requestedTopic: string | null;
+    topicLock?: boolean;
   };
   questions: LiveQuestionFeedItem[];
 }> {
@@ -315,6 +318,8 @@ export async function fetchLiveQuestionFeed(params: {
   if (params.difficulty && params.difficulty !== 'mix') qs.set('difficulty', params.difficulty);
   if (params.targetTier) qs.set('targetTier', params.targetTier);
   if (params.topic?.trim()) qs.set('topic', params.topic.trim().slice(0, 120));
+  if (params.topicLock && params.topic?.trim()) qs.set('topicLock', '1');
+  else if (params.topicLock === false) qs.set('topicLock', '0');
   if (params.pool && params.pool !== 'all') qs.set('pool', params.pool);
   if (Array.isArray(params.excludeIds) && params.excludeIds.length > 0) {
     const cleanIds = params.excludeIds
@@ -337,6 +342,7 @@ export async function fetchLiveQuestionFeed(params: {
           dueTopicsCount: number;
           weakTopicsCount: number;
           requestedTopic: string | null;
+          topicLock?: boolean;
         };
         questions?: LiveQuestionFeedItem[];
       }>(`/api/learning/question-feed?${qs.toString()}`);
@@ -358,7 +364,7 @@ export async function fetchLiveQuestionFeed(params: {
   const cached = loadCachedLiveQuestions();
   const excludedSet = new Set(params.excludeIds || []);
   const targetLower = new Set(
-    (params.scope === 'single' && params.focusSubject
+    ((params.scope === 'single' || params.topicLock) && params.focusSubject
       ? [params.focusSubject]
       : params.subjects
     ).map((s) => s.toLowerCase())
@@ -367,10 +373,16 @@ export async function fetchLiveQuestionFeed(params: {
     targetLower.size > 0
       ? cached.filter((q) => targetLower.has(q.subjectCanonical.toLowerCase()))
       : cached;
+  const topicFiltered =
+    params.topicLock && params.topic?.trim()
+      ? subjectMatched.filter((q) =>
+          topicsMatch(q.subjectCanonical, q.topicLabel, params.topic!, q.question)
+        )
+      : subjectMatched;
   const poolFiltered =
     params.pool === 'original'
-      ? subjectMatched.filter((q) => !q.variant || q.variant === 'original')
-      : subjectMatched;
+      ? topicFiltered.filter((q) => !q.variant || q.variant === 'original')
+      : topicFiltered;
   const unseenCache = poolFiltered.filter((q) => !excludedSet.has(q.id));
   const finalCache = unseenCache.length > 0 ? unseenCache : poolFiltered;
 

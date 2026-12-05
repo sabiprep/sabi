@@ -132,7 +132,7 @@ export function Screen20RecommendationsWonderland() {
         minutes: 8,
         path: `/practice/session?pace=smart&scope=single&focus=${encodeURIComponent(
           review.subject
-        )}&topic=${encodeURIComponent(review.topic)}&tier=${review.targetTier}`,
+        )}&topic=${encodeURIComponent(review.topic)}&topicLock=1&count=15&tier=${review.targetTier}&fresh=1`,
         cta: 'Review Now',
         isDueReview: true,
       });
@@ -160,7 +160,7 @@ export function Screen20RecommendationsWonderland() {
         minutes: 10,
         path: `/practice/session?pace=smart&scope=single&focus=${encodeURIComponent(
           focus.subject
-        )}&topic=${encodeURIComponent(focus.topic)}&tier=${focus.targetTier}`,
+        )}&topic=${encodeURIComponent(focus.topic)}&topicLock=1&count=15&tier=${focus.targetTier}&fresh=1`,
         cta: 'Drill Topic',
       });
     }
@@ -194,7 +194,7 @@ export function Screen20RecommendationsWonderland() {
         minutes: blocks.length === 2 ? 5 : 9,
         path: `/practice/session?pace=smart&scope=single&focus=${encodeURIComponent(
           subj.canonicalName
-        )}&topic=${encodeURIComponent(fallbackTopic)}&tier=${subj.targetTier}`,
+        )}&topic=${encodeURIComponent(fallbackTopic)}&topicLock=1&count=15&tier=${subj.targetTier}&fresh=1`,
         cta: blocks.length === 2 ? 'Quick Warmup' : 'Start Smart Practice',
       });
     }

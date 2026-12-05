@@ -67,6 +67,9 @@ export function Screen6bPracticeScopeSetupWonderland() {
         s.displayLabel.toLowerCase() === initialFocus.toLowerCase()
     ) || data.subjects[0];
 
+  const requestedTopic = searchParams.get('topic')?.trim() || '';
+  const requestedCount = searchParams.get('count')?.trim() || '';
+
   const [selectedSubjects, setSelectedSubjects] = useState<string[]>(() => {
     const querySubjects = searchParams.get('subjects');
     if (querySubjects) {
@@ -78,11 +81,29 @@ export function Screen6bPracticeScopeSetupWonderland() {
         );
       if (parsed.length > 0) return Array.from(new Set(parsed));
     }
-    const rawScope = searchParams.get('scope') || loadSavedPracticeScope();
-    if (rawScope === 'single') {
+    const explicitScope = searchParams.get('scope');
+    if (
+      explicitScope === 'single' ||
+      requestedTopic ||
+      (searchParams.get('focus') && explicitScope !== 'merged')
+    ) {
       return [matchedInitial.canonicalName];
     }
-    return loadSavedPracticeSubjects(allCanonicalSubjects, matchedInitial.canonicalName);
+    if (explicitScope === 'merged') {
+      return loadSavedPracticeSubjects(allCanonicalSubjects, matchedInitial.canonicalName);
+    }
+    const savedScope =
+      typeof window !== 'undefined'
+        ? localStorage.getItem('sabi_practice_scope_pref_v1')
+        : null;
+    if (savedScope === 'merged') {
+      return loadSavedPracticeSubjects(allCanonicalSubjects, matchedInitial.canonicalName);
+    }
+    if (savedScope === 'single') {
+      const saved = loadSavedPracticeSubjects(allCanonicalSubjects, matchedInitial.canonicalName);
+      return [saved[0] || matchedInitial.canonicalName];
+    }
+    return [matchedInitial.canonicalName];
   });
 
   const scope: PracticeScope = selectedSubjects.length === 1 ? 'single' : 'merged';
@@ -170,7 +191,13 @@ export function Screen6bPracticeScopeSetupWonderland() {
       scope: effectiveScope,
       focus: activeSubjectObj.canonicalName,
       subjects: selectedSubjects.join(','),
+      fresh: '1',
     });
+    if (effectiveScope === 'single' && requestedTopic) {
+      params.set('topic', requestedTopic);
+      params.set('topicLock', '1');
+      if (requestedCount) params.set('count', requestedCount);
+    }
     navigate(`/practice/session?${params.toString()}`);
   };
 

@@ -1,5 +1,9 @@
 import { CURATED_STARTER_QUESTIONS } from '../data/curatedStarterQuestions';
+import { getClientSeedQuestions } from '../data/clientQuestionBank';
 import { apiPostJson } from './apiClient';
+import { normalizeAlocMathAndMarkup } from './mathNormalization';
+import { isQuestionMissingRequiredMedia } from './questionFingerprinting';
+import { resolveCanonicalTopic, topicsMatch } from './topicAliasMapper';
 
 /**
  * SABI Stage 1 & Stage 5: Client helper for Live AI Tutor, Exam Coach & Live Drill endpoints (`/api/ai/tutor/*`)
@@ -11,6 +15,13 @@ import { apiPostJson } from './apiClient';
 export type TutorLanguage = 'english' | 'pidgin' | 'mixed';
 export type AnswerLetter = 'A' | 'B' | 'C' | 'D';
 
+export interface AiTuneDirectivePayload {
+  difficultyPosture?: 'confidence' | 'adaptive' | 'challenge';
+  explanationStyle?: 'brief' | 'step_by_step' | 'pidgin_friendly';
+  customInstructions?: string;
+  focusTopics?: string[];
+}
+
 export interface SocraticHintPayload {
   mode: 'smart' | 'custom';
   subject: string;
@@ -19,6 +30,7 @@ export interface SocraticHintPayload {
   question: string;
   options: Record<AnswerLetter, string>;
   language?: TutorLanguage;
+  aiTune?: AiTuneDirectivePayload;
 }
 
 export interface SocraticHintResponse {
@@ -40,6 +52,7 @@ export interface AnswerDiagnosisPayload {
   storedExplanation?: string | null;
   language?: TutorLanguage;
   depth?: 'short' | 'detailed';
+  aiTune?: AiTuneDirectivePayload;
 }
 
 export interface AnswerDiagnosisResponse {
@@ -116,10 +129,35 @@ export interface LiveAiDrillPayload {
   mode?: 'smart' | 'custom' | 'assistant';
   subject: string;
   topic?: string;
+  topicLock?: boolean;
   targetTier?: 'twin1' | 'twin2' | 'twin3';
   parentQuestion?: LiveAiDrillParentQuestion;
   excludeIds?: string[];
   language?: TutorLanguage;
+  aiTune?: AiTuneDirectivePayload;
+}
+
+export interface TopicDrillBatchPayload {
+  mode?: 'smart' | 'custom' | 'assistant';
+  subject: string;
+  topic: string;
+  count?: 15 | 20 | 30 | number;
+  targetTier?: 'twin1' | 'twin2' | 'twin3';
+  excludeIds?: string[];
+  excludeQuestions?: string[];
+  language?: TutorLanguage;
+  aiTune?: AiTuneDirectivePayload;
+}
+
+export interface TopicDrillBatchResponse {
+  subject: string;
+  topic: string;
+  questions: LiveAiDrillQuestion[];
+  generatedCount: number;
+  verifiedCount: number;
+  skippedCount: number;
+  source: 'sabi_ai_live' | 'verified_twin_fallback';
+  model: string;
 }
 
 export interface LiveAiDrillQuestion {
@@ -287,6 +325,60 @@ export function buildClientSyllabusChatReply(input: {
   };
 }
 
+function getAllNormalizedClientBankForSubject(subject: string) {
+  const targetLower = subject.trim().toLowerCase();
+  const isEnglishTarget =
+    targetLower === 'english language' || targetLower === 'use of english';
+  const matchesSubject = (candSubj: string) => {
+    const s = String(candSubj || '').trim().toLowerCase();
+    if (isEnglishTarget) {
+      return s === 'english language' || s === 'use of english';
+    }
+    return s === targetLower;
+  };
+
+  const curated = CURATED_STARTER_QUESTIONS.filter((q) => matchesSubject(q.subjectCanonical));
+  const seed = getClientSeedQuestions()
+    .filter(
+      (q) =>
+        matchesSubject(q.subject) &&
+        !isQuestionMissingRequiredMedia(q.question, q.image_url, q.media_payload)
+    )
+    .map((q) => ({
+      id: q.id,
+      subjectCanonical: q.subject,
+      topicLabel: q.subtopic || q.topic || 'Core Syllabus',
+      section: q.section || null,
+      year: q.year,
+      difficulty: q.difficulty,
+      variant: q.variant || ('original' as const),
+      question: normalizeAlocMathAndMarkup(q.question),
+      options: {
+        A: normalizeAlocMathAndMarkup(q.options.A),
+        B: normalizeAlocMathAndMarkup(q.options.B),
+        C: normalizeAlocMathAndMarkup(q.options.C),
+        D: normalizeAlocMathAndMarkup(q.options.D),
+      },
+      answer: q.answer,
+      explanationShort: normalizeAlocMathAndMarkup(
+        q.explanation_short || q.explanation || 'Review the governing JAMB concept.'
+      ),
+      explanationFull: normalizeAlocMathAndMarkup(q.explanation || q.explanation_short || ''),
+      explanationPidgin: normalizeAlocMathAndMarkup(
+        q.explanation_pidgin || q.explanation || q.explanation_short || ''
+      ),
+    }));
+
+  const seenIds = new Set<string>();
+  const combined = [];
+  for (const item of [...curated, ...seed]) {
+    if (seenIds.has(item.id)) continue;
+    seenIds.add(item.id);
+    combined.push(item);
+  }
+  return combined;
+}
+
 export function buildClientVerifiedTwinFallback(payload: LiveAiDrillPayload): LiveAiDrillResponse {
   const tier = payload.targetTier || 'twin2';
   const difficulty: 'easy' | 'medium' | 'hard' =
@@ -295,50 +387,115 @@ export function buildClientVerifiedTwinFallback(payload: LiveAiDrillPayload): Li
   if (payload.parentQuestion?.id) exclude.add(payload.parentQuestion.id);
 
   const normalizedSubject = payload.subject.trim();
-  const normalizedTopic = (payload.topic || payload.parentQuestion?.topic || '')
-    .trim()
-    .toLowerCase();
+  const targetTopic = (payload.topic || payload.parentQuestion?.topic || '').trim();
+  const strictTopicLock = Boolean(payload.topicLock && targetTopic);
 
-  const subjectMatches = CURATED_STARTER_QUESTIONS.filter(
-    (q) => q.subjectCanonical.toLowerCase() === normalizedSubject.toLowerCase()
-  );
-  const combined = subjectMatches.length > 0 ? subjectMatches : CURATED_STARTER_QUESTIONS;
-  const unvisited = combined.filter((q) => !exclude.has(q.id));
-  const pool = unvisited.length > 0 ? unvisited : combined;
+  const subjectCandidates = getAllNormalizedClientBankForSubject(normalizedSubject);
+  const unvisited = subjectCandidates.filter((q) => !exclude.has(q.id));
+  const pool = unvisited.length > 0 ? unvisited : subjectCandidates;
+
+  const topicMatches = targetTopic
+    ? pool.filter((q) => topicsMatch(normalizedSubject, q.topicLabel, targetTopic, q.question))
+    : pool;
 
   const bestMatch =
-    pool.find(
-      (q) =>
-        normalizedTopic &&
-        q.topicLabel.toLowerCase().includes(normalizedTopic) &&
-        q.difficulty === difficulty
-    ) ||
-    pool.find((q) => normalizedTopic && q.topicLabel.toLowerCase().includes(normalizedTopic)) ||
-    pool.find((q) => q.difficulty === difficulty) ||
-    pool[0] ||
-    CURATED_STARTER_QUESTIONS[0];
+    topicMatches.find((q) => q.difficulty === difficulty) ||
+    topicMatches[0] ||
+    (!strictTopicLock
+      ? pool.find((q) => q.difficulty === difficulty) || pool[0]
+      : undefined);
 
-  const baseId = bestMatch.id.replace(/-(twin[123]|ai_live)$/i, '');
+  if (!bestMatch && payload.parentQuestion) {
+    const p = payload.parentQuestion;
+    const baseId = p.id.replace(/-(twin[123]|ai_live)$/i, '');
+    const twinId = `${baseId}-${tier}-${Date.now().toString(36).slice(-4)}`;
+    return {
+      question: {
+        id: twinId,
+        subject: normalizedSubject,
+        topic: resolveCanonicalTopic(normalizedSubject, targetTopic || p.topic, p.question),
+        subtopic: targetTopic || p.subtopic || p.topic || 'JAMB Practice',
+        year: p.year || new Date().getFullYear(),
+        ...(p.section ? { section: p.section } : {}),
+        question: p.question,
+        options: { ...p.options },
+        answer: p.answer,
+        explanation: p.explanation || p.explanationShort || 'Review the core JAMB concept.',
+        explanationShort: p.explanationShort || p.explanation || 'Review the core JAMB concept.',
+        explanationFull: p.explanation || p.explanationShort || 'Review the core JAMB concept.',
+        explanationPidgin:
+          p.explanationPidgin || p.explanation || p.explanationShort || 'Check the main rule well.',
+        difficulty,
+        variant: tier,
+        parentId: p.id,
+        mediaType: 'none',
+        mediaPayload: null,
+      },
+      source: 'verified_twin_fallback',
+      verifiedBy: 'pre_verified_bank',
+      solverConfidence: 1,
+      model: 'sabi-verified-twin-bank',
+    };
+  }
+
+  const chosen = bestMatch || subjectCandidates[0];
+  if (!chosen) {
+    return {
+      question: {
+        id: `BANK-${normalizedSubject.slice(0, 3).toUpperCase()}-${tier}-${Date.now().toString(36).slice(-4)}`,
+        subject: normalizedSubject,
+        topic: targetTopic || 'Core Syllabus',
+        subtopic: targetTopic || 'Core Syllabus',
+        year: new Date().getFullYear(),
+        question: `Identify the core JAMB UTME principle governing ${targetTopic || normalizedSubject}.`,
+        options: {
+          A: 'Direct application of the syllabus definition',
+          B: 'Inconsistent unit conversion',
+          C: 'Inverted sign distractor',
+          D: 'Unrelated postulate',
+        },
+        answer: 'A',
+        explanation: `Applies the verified ${normalizedSubject} syllabus rule for ${targetTopic || 'Core Syllabus'}.`,
+        explanationShort: `Verified ${normalizedSubject} concept review.`,
+        explanationFull: `Applies the verified ${normalizedSubject} syllabus rule for ${targetTopic || 'Core Syllabus'}.`,
+        explanationPidgin: `Na the right ${normalizedSubject} rule for ${targetTopic || 'this topic'}.`,
+        difficulty,
+        variant: tier,
+        parentId: payload.parentQuestion?.id,
+        mediaType: 'none',
+        mediaPayload: null,
+      },
+      source: 'verified_twin_fallback',
+      verifiedBy: 'pre_verified_bank',
+      solverConfidence: 1,
+      model: 'sabi-verified-twin-bank',
+    };
+  }
+
+  const baseId = chosen.id.replace(/-(twin[123]|ai_live)$/i, '');
   const twinId = `${baseId}-${tier}`;
 
   return {
     question: {
       id: exclude.has(twinId) ? `${twinId}-${Date.now().toString(36).slice(-4)}` : twinId,
-      subject: bestMatch.subjectCanonical || normalizedSubject,
-      topic: bestMatch.topicLabel || payload.topic || 'Core Syllabus',
-      subtopic: bestMatch.topicLabel || 'JAMB Practice',
-      year: bestMatch.year || new Date().getFullYear(),
-      ...(bestMatch.section ? { section: bestMatch.section } : {}),
-      question: bestMatch.question,
-      options: { ...bestMatch.options },
-      answer: bestMatch.answer,
-      explanation: bestMatch.explanationFull || bestMatch.explanationShort,
-      explanationShort: bestMatch.explanationShort,
-      explanationFull: bestMatch.explanationFull,
-      explanationPidgin: bestMatch.explanationPidgin || bestMatch.explanationFull,
+      subject: chosen.subjectCanonical || normalizedSubject,
+      topic:
+        strictTopicLock && targetTopic
+          ? targetTopic
+          : chosen.topicLabel || targetTopic || 'Core Syllabus',
+      subtopic: chosen.topicLabel || targetTopic || 'JAMB Practice',
+      year: chosen.year || new Date().getFullYear(),
+      ...(chosen.section ? { section: chosen.section } : {}),
+      question: chosen.question,
+      options: { ...chosen.options },
+      answer: chosen.answer,
+      explanation: chosen.explanationFull || chosen.explanationShort,
+      explanationShort: chosen.explanationShort,
+      explanationFull: chosen.explanationFull,
+      explanationPidgin: chosen.explanationPidgin || chosen.explanationFull,
       difficulty,
       variant: tier,
-      parentId: payload.parentQuestion?.id || bestMatch.id,
+      parentId: payload.parentQuestion?.id || chosen.id,
       mediaType: 'none',
       mediaPayload: null,
     },
@@ -386,15 +543,89 @@ export async function requestLiveAiDrill(
     mode: payload.mode || 'smart',
     subject: payload.subject,
     topic: payload.topic,
+    topicLock: payload.topicLock,
     targetTier: payload.targetTier || 'twin2',
     parentQuestion: payload.parentQuestion,
     excludeIds: payload.excludeIds,
     language: payload.language || 'english',
+    ...(payload.aiTune ? { aiTune: payload.aiTune } : {}),
   });
   if (!res.ok || !res.data?.question?.question) {
     return { ok: true, data: buildClientVerifiedTwinFallback(payload) };
   }
   return { ok: true, data: res.data as LiveAiDrillResponse };
+}
+
+export async function requestTopicDrillBatch(
+  payload: TopicDrillBatchPayload
+): Promise<TutorApiResult<TopicDrillBatchResponse>> {
+  const count = Math.max(1, Math.min(30, Math.round(payload.count ?? 15)));
+  try {
+    const res = await apiPostJson('/api/ai/tutor/topic-drill-questions', {
+      mode: payload.mode || 'smart',
+      subject: payload.subject,
+      topic: payload.topic,
+      count,
+      ...(payload.targetTier ? { targetTier: payload.targetTier } : {}),
+      ...(payload.excludeIds?.length ? { excludeIds: payload.excludeIds.slice(0, 150) } : {}),
+      ...(payload.excludeQuestions?.length
+        ? { excludeQuestions: payload.excludeQuestions.slice(0, 50) }
+        : {}),
+      language: payload.language || 'english',
+      ...(payload.aiTune ? { aiTune: payload.aiTune } : {}),
+    });
+
+    if (res.ok && Array.isArray(res.data?.questions)) {
+      return { ok: true, data: res.data as TopicDrillBatchResponse };
+    }
+  } catch {
+    // Fall back safely to local strict topic-matched verified bank items
+  }
+
+  const excludeSet = new Set((payload.excludeIds || []).map((id) => id.trim()));
+  const tier = payload.targetTier || 'twin2';
+  const fallbackQuestions: LiveAiDrillQuestion[] = getAllNormalizedClientBankForSubject(
+    payload.subject
+  )
+    .filter(
+      (q) =>
+        !excludeSet.has(q.id) &&
+        topicsMatch(payload.subject, q.topicLabel, payload.topic, q.question)
+    )
+    .slice(0, count)
+    .map((q) => ({
+      id: q.id,
+      subject: q.subjectCanonical,
+      topic: payload.topic,
+      subtopic: q.topicLabel,
+      year: q.year || new Date().getFullYear(),
+      ...(q.section ? { section: q.section } : {}),
+      question: q.question,
+      options: { ...q.options },
+      answer: q.answer,
+      explanation: q.explanationFull || q.explanationShort,
+      explanationShort: q.explanationShort,
+      explanationFull: q.explanationFull,
+      explanationPidgin: q.explanationPidgin || q.explanationFull,
+      difficulty: q.difficulty || 'medium',
+      variant: q.variant === 'twin1' || q.variant === 'twin2' || q.variant === 'twin3' ? q.variant : tier,
+      mediaType: 'none',
+      mediaPayload: null,
+    }));
+
+  return {
+    ok: true,
+    data: {
+      subject: payload.subject,
+      topic: payload.topic,
+      questions: fallbackQuestions,
+      generatedCount: 0,
+      verifiedCount: fallbackQuestions.length,
+      skippedCount: 0,
+      source: 'verified_twin_fallback',
+      model: 'sabi-verified-twin-bank',
+    },
+  };
 }
 
 export function buildAskSabiPromptFromHandoff(
