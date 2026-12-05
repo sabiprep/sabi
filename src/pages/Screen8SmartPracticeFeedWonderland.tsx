@@ -3,7 +3,8 @@ import {
   Activity,
   Bookmark,
   Check,
-  ChevronUp,
+  ChevronLeft,
+  ChevronRight,
   Flag,
   Flame,
   Lightbulb,
@@ -22,10 +23,16 @@ import confetti from 'canvas-confetti';
 import { preloadQuestionBankSubjects } from '../data/clientQuestionBank';
 import { getWonderlandDashboardState } from '../utils/wonderlandStudentState';
 import {
+  buildSmartPracticeBatchSlots,
   buildSmartPracticeDeck,
   buildSmartPracticeResult,
+  buildSmartPracticeSessionSignature,
+  clearActiveSmartPracticeSession,
   getComboState,
+  loadActiveSmartPracticeSession,
   mergeLiveQuestionsIntoDeck,
+  resolveSmartPracticeNavBounds,
+  saveActiveSmartPracticeSession,
   saveSmartPracticeResult,
   type PracticeAnswerRecord,
   type PracticeDeckMode,
@@ -141,8 +148,45 @@ export function Screen8SmartPracticeFeedWonderland() {
 
   const chosenSubjectsKey = selectedSessionSubjects.join('|');
 
+  const effectiveScope: PracticeScope =
+    selectedSessionSubjects.length === 1 ? 'single' : scope;
+  const freshRequested = searchParams.get('fresh') === '1';
+  const sessionSignature = useMemo(
+    () =>
+      buildSmartPracticeSessionSignature({
+        scope: effectiveScope,
+        mode: deckMode,
+        focusSubject,
+        preferredTopic: requestedTopic,
+        selectedSubjects: selectedSessionSubjects,
+      }),
+    [deckMode, effectiveScope, focusSubject, requestedTopic, selectedSessionSubjects]
+  );
+
+  const initialRestoredSession = useMemo(() => {
+    if (freshRequested) {
+      clearActiveSmartPracticeSession();
+      return null;
+    }
+    return loadActiveSmartPracticeSession(sessionSignature);
+    // Only evaluate initial snapshot on mount or signature change
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sessionSignature]);
+
+  useEffect(() => {
+    if (!freshRequested) return;
+    const cleaned = new URLSearchParams(searchParams);
+    cleaned.delete('fresh');
+    navigate(`/practice/session?${cleaned.toString()}`, { replace: true });
+  }, [freshRequested, navigate, searchParams]);
+
+  const restoredSessionRef = useRef<boolean>(Boolean(initialRestoredSession));
+  const sessionCompletedRef = useRef<boolean>(false);
+  const lastSignatureRef = useRef<string>(sessionSignature);
+
   const [adaptiveTier, setAdaptiveTier] = useState<AdaptiveTwinTier>(
     () =>
+      initialRestoredSession?.adaptiveTier ||
       resolveAdaptiveTargetTier({
         subjectCanonical: focusSubject,
         topicLabel: requestedTopic,
@@ -152,9 +196,12 @@ export function Screen8SmartPracticeFeedWonderland() {
   const adaptiveTierRef = useRef<AdaptiveTwinTier>(adaptiveTier);
   adaptiveTierRef.current = adaptiveTier;
 
-  const [deck, setDeck] = useState<PracticeFeedQuestion[]>(() =>
-    buildSmartPracticeDeck(focusSubject, chosenSubjects, {
-      scope: selectedSessionSubjects.length === 1 ? 'single' : scope,
+  const [deck, setDeck] = useState<PracticeFeedQuestion[]>(() => {
+    if (initialRestoredSession?.deck?.length) {
+      return initialRestoredSession.deck;
+    }
+    return buildSmartPracticeDeck(focusSubject, chosenSubjects, {
+      scope: effectiveScope,
       mode: deckMode,
       preferredTopic: requestedTopic,
       selectedSubjects: selectedSessionSubjects,
@@ -163,39 +210,91 @@ export function Screen8SmartPracticeFeedWonderland() {
         topicLabel: requestedTopic,
         currentTier: requestedTier,
       }).targetTier,
-    })
-  );
+    });
+  });
 
-  const [sessionStartMs] = useState<number>(() => Date.now());
+  const [sessionStartMs, setSessionStartMs] = useState<number>(
+    () => initialRestoredSession?.sessionStartMs ?? Date.now()
+  );
   const [questionStartMs, setQuestionStartMs] = useState<number>(() => Date.now());
-  const [currentIndex, setCurrentIndex] = useState(0);
+  const [currentIndex, setCurrentIndex] = useState<number>(
+    () => initialRestoredSession?.currentIndex ?? 0
+  );
   const currentIndexRef = useRef(0);
   currentIndexRef.current = currentIndex;
 
-  const [selectedOption, setSelectedOption] = useState<'A' | 'B' | 'C' | 'D' | null>(null);
-  const [records, setRecords] = useState<PracticeAnswerRecord[]>([]);
+  const [frontierIndex, setFrontierIndex] = useState<number>(
+    () => initialRestoredSession?.frontierIndex ?? 0
+  );
+  const frontierIndexRef = useRef(0);
+  frontierIndexRef.current = frontierIndex;
+
+  const [records, setRecords] = useState<PracticeAnswerRecord[]>(
+    () => initialRestoredSession?.records ?? []
+  );
   const recordsCountRef = useRef(0);
   recordsCountRef.current = records.length;
 
   useEffect(() => {
+    const signatureChanged = lastSignatureRef.current !== sessionSignature;
+    lastSignatureRef.current = sessionSignature;
+
     const initialTier = resolveAdaptiveTargetTier({
       subjectCanonical: focusSubject,
       topicLabel: requestedTopic,
       currentTier: requestedTier,
     }).targetTier;
-    const effectiveScope: PracticeScope =
-      selectedSessionSubjects.length === 1 ? 'single' : scope;
-    setAdaptiveTier(initialTier);
-    adaptiveTierRef.current = initialTier;
-    setDeck(
-      buildSmartPracticeDeck(focusSubject, chosenSubjects, {
-        scope: effectiveScope,
-        mode: deckMode,
-        preferredTopic: requestedTopic,
-        selectedSubjects: selectedSessionSubjects,
-        targetTier: initialTier,
-      })
-    );
+
+    if (signatureChanged) {
+      const candidateRestored = freshRequested
+        ? null
+        : loadActiveSmartPracticeSession(sessionSignature);
+      if (candidateRestored) {
+        restoredSessionRef.current = true;
+        setDeck(candidateRestored.deck);
+        setRecords(candidateRestored.records);
+        setCurrentIndex(candidateRestored.currentIndex);
+        setFrontierIndex(candidateRestored.frontierIndex);
+        setCurrentStreak(candidateRestored.currentStreak);
+        setBestStreak(candidateRestored.bestStreak);
+        setSessionXp(candidateRestored.sessionXp);
+        setAdaptiveTier(candidateRestored.adaptiveTier);
+        adaptiveTierRef.current = candidateRestored.adaptiveTier;
+      } else {
+        restoredSessionRef.current = false;
+        setAdaptiveTier(initialTier);
+        adaptiveTierRef.current = initialTier;
+        setRecords([]);
+        setCurrentIndex(0);
+        setFrontierIndex(0);
+        setCurrentStreak(0);
+        setBestStreak(0);
+        setSessionXp(0);
+        setSessionStartMs(Date.now());
+        setDeck(
+          buildSmartPracticeDeck(focusSubject, chosenSubjects, {
+            scope: effectiveScope,
+            mode: deckMode,
+            preferredTopic: requestedTopic,
+            selectedSubjects: selectedSessionSubjects,
+            targetTier: initialTier,
+          })
+        );
+      }
+    } else if (!restoredSessionRef.current && recordsCountRef.current === 0 && currentIndexRef.current === 0) {
+      setAdaptiveTier(initialTier);
+      adaptiveTierRef.current = initialTier;
+      setDeck(
+        buildSmartPracticeDeck(focusSubject, chosenSubjects, {
+          scope: effectiveScope,
+          mode: deckMode,
+          preferredTopic: requestedTopic,
+          selectedSubjects: selectedSessionSubjects,
+          targetTier: initialTier,
+        })
+      );
+    }
+
     let active = true;
     const subjectsToHydrate =
       effectiveScope === 'single' ? [focusSubject] : selectedSessionSubjects;
@@ -208,14 +307,15 @@ export function Screen8SmartPracticeFeedWonderland() {
         selectedSubjects: selectedSessionSubjects,
         targetTier: adaptiveTierRef.current,
       });
-      if (recordsCountRef.current === 0 && currentIndexRef.current === 0) {
+      const lockFrontier = Math.max(currentIndexRef.current, frontierIndexRef.current);
+      if (!restoredSessionRef.current && recordsCountRef.current === 0 && lockFrontier === 0) {
         setDeck(hydratedDeck);
       } else {
         setDeck((prev) =>
           mergeLiveQuestionsIntoDeck(
             prev,
             hydratedDeck,
-            currentIndexRef.current,
+            lockFrontier,
             adaptiveTierRef.current
           )
         );
@@ -237,11 +337,12 @@ export function Screen8SmartPracticeFeedWonderland() {
         setAdaptiveTier(effectiveTier);
         adaptiveTierRef.current = effectiveTier;
       }
+      const lockFrontier = Math.max(currentIndexRef.current, frontierIndexRef.current);
       setDeck((prev) =>
         mergeLiveQuestionsIntoDeck(
           prev,
           res.questions,
-          currentIndexRef.current,
+          lockFrontier,
           effectiveTier
         )
       );
@@ -253,15 +354,23 @@ export function Screen8SmartPracticeFeedWonderland() {
     chosenSubjects,
     chosenSubjectsKey,
     deckMode,
+    effectiveScope,
     focusSubject,
+    freshRequested,
     requestedTier,
     requestedTopic,
-    scope,
+    sessionSignature,
     selectedSessionSubjects,
   ]);
-  const [currentStreak, setCurrentStreak] = useState(0);
-  const [bestStreak, setBestStreak] = useState(0);
-  const [sessionXp, setSessionXp] = useState(0);
+  const [currentStreak, setCurrentStreak] = useState(
+    () => initialRestoredSession?.currentStreak ?? 0
+  );
+  const [bestStreak, setBestStreak] = useState(
+    () => initialRestoredSession?.bestStreak ?? 0
+  );
+  const [sessionXp, setSessionXp] = useState(
+    () => initialRestoredSession?.sessionXp ?? 0
+  );
   const [comboUpBanner, setComboUpBanner] = useState<number | null>(null);
   const [showCheckpoint, setShowCheckpoint] = useState(false);
   const aiConfig = useMemo(
@@ -271,7 +380,7 @@ export function Screen8SmartPracticeFeedWonderland() {
 
   const [showExitConfirm, setShowExitConfirm] = useState(false);
   const [usePidgin, setUsePidgin] = useState(
-    () => aiConfig.explanationStyle === 'pidgin_friendly'
+    () => initialRestoredSession?.usePidgin ?? aiConfig.explanationStyle === 'pidgin_friendly'
   );
 
   // Side rail states (Save Snapshot / Report / Share Snapshot Sheet)
@@ -285,13 +394,69 @@ export function Screen8SmartPracticeFeedWonderland() {
     showVaultLink?: boolean;
   } | null>(null);
 
-  // Stage 5: Live Socratic Hint & Wrong-Option AI Diagnosis state
+  // Stage 5 & 7: Per-question cached Socratic Hint & Wrong-Option AI Diagnosis state
   const [hintLoading, setHintLoading] = useState(false);
-  const [activeHint, setActiveHint] = useState<SocraticHintResponse | null>(null);
+  const [hintsByQuestionId, setHintsByQuestionId] = useState<
+    Record<string, SocraticHintResponse>
+  >(() => (initialRestoredSession?.hintsByQuestionId as Record<string, SocraticHintResponse>) ?? {});
   const [hintError, setHintError] = useState<string | null>(null);
   const [diagnosisLoading, setDiagnosisLoading] = useState(false);
-  const [activeDiagnosis, setActiveDiagnosis] = useState<AnswerDiagnosisResponse | null>(null);
+  const [diagnosesByQuestionId, setDiagnosesByQuestionId] = useState<
+    Record<string, AnswerDiagnosisResponse>
+  >(
+    () =>
+      (initialRestoredSession?.diagnosesByQuestionId as Record<string, AnswerDiagnosisResponse>) ??
+      {}
+  );
   const [diagnosisError, setDiagnosisError] = useState<string | null>(null);
+
+  // Persist active Smart Practice session across refreshes, Ask SABI Chat visits, and app resumes
+  useEffect(() => {
+    if (sessionCompletedRef.current || !deck.length) return;
+    saveActiveSmartPracticeSession({
+      version: 1,
+      sessionSignature,
+      pace,
+      scope: effectiveScope,
+      mode: deckMode,
+      focusSubject,
+      preferredTopic: requestedTopic,
+      selectedSubjects: selectedSessionSubjects,
+      sessionStartMs,
+      currentIndex,
+      frontierIndex,
+      deck,
+      records,
+      hintsByQuestionId,
+      diagnosesByQuestionId,
+      currentStreak,
+      bestStreak,
+      sessionXp,
+      adaptiveTier,
+      usePidgin,
+      updatedAt: Date.now(),
+    });
+  }, [
+    adaptiveTier,
+    bestStreak,
+    currentIndex,
+    currentStreak,
+    deck,
+    deckMode,
+    diagnosesByQuestionId,
+    effectiveScope,
+    focusSubject,
+    frontierIndex,
+    hintsByQuestionId,
+    pace,
+    records,
+    requestedTopic,
+    selectedSessionSubjects,
+    sessionSignature,
+    sessionStartMs,
+    sessionXp,
+    usePidgin,
+  ]);
 
   useEffect(() => {
     let active = true;
@@ -303,12 +468,32 @@ export function Screen8SmartPracticeFeedWonderland() {
     };
   }, []);
 
-  // Touch swipe-up tracking after answering
-  const touchStartYRef = useRef<number | null>(null);
-
   const currentQuestion = deck[currentIndex % deck.length];
+  const currentRecord = useMemo(() => {
+    const indexed = records[currentIndex];
+    if (indexed && indexed.questionId === currentQuestion.id) {
+      return indexed;
+    }
+    return records.find((r) => r.questionId === currentQuestion.id) || null;
+  }, [currentIndex, currentQuestion.id, records]);
+  const selectedOption = currentRecord?.selectedOption ?? null;
+  const activeHint = hintsByQuestionId[currentQuestion.id] ?? null;
+  const activeDiagnosis = diagnosesByQuestionId[currentQuestion.id] ?? null;
   const isAnswered = selectedOption !== null;
   const isCorrect = isAnswered && selectedOption === currentQuestion.answer;
+  const isReviewingPrevious = currentIndex < frontierIndex;
+  const navBounds = useMemo(
+    () =>
+      resolveSmartPracticeNavBounds({
+        currentIndex,
+        frontierIndex,
+        totalQuestions: deck.length,
+        answeredCount: records.length,
+        isCurrentAnswered: isAnswered,
+        checkpointInterval: CHECKPOINT_INTERVAL,
+      }),
+    [currentIndex, deck.length, frontierIndex, isAnswered, records.length]
+  );
   const combo = getComboState(currentStreak);
 
   // Sync native Android StatusBar color: Midnight Purple on feed, SABI Yellow on Checkpoint
@@ -334,6 +519,8 @@ export function Screen8SmartPracticeFeedWonderland() {
 
   const finishAndOpenResults = useCallback(
     (finalRecords: PracticeAnswerRecord[]) => {
+      sessionCompletedRef.current = true;
+      clearActiveSmartPracticeSession();
       const result = buildSmartPracticeResult({
         pace,
         firstName: student.firstName,
@@ -358,7 +545,7 @@ export function Screen8SmartPracticeFeedWonderland() {
 
   const handleSelectOption = useCallback(
     (opt: 'A' | 'B' | 'C' | 'D') => {
-      if (isAnswered || showCheckpoint) return;
+      if (isAnswered || showCheckpoint || currentRecord) return;
 
       const elapsedSeconds = Math.max(
         2,
@@ -380,7 +567,6 @@ export function Screen8SmartPracticeFeedWonderland() {
         // ignore audio errors
       }
 
-      setSelectedOption(opt);
       setCurrentStreak(nextStreak);
       setBestStreak(prev => Math.max(prev, nextStreak));
       setSessionXp(prev => prev + earnedXp);
@@ -429,21 +615,62 @@ export function Screen8SmartPracticeFeedWonderland() {
       });
       setAdaptiveTier(nextAdaptive.targetTier);
       adaptiveTierRef.current = nextAdaptive.targetTier;
+      const lockFrontier = Math.max(currentIndexRef.current, frontierIndexRef.current);
       setDeck((prev) =>
-        adaptUpcomingQueue(prev, currentIndexRef.current, {
+        adaptUpcomingQueue(prev, lockFrontier, {
           targetTier: nextAdaptive.targetTier,
           seen: getSeenQuestionMemory(),
           activePassageGroupId: currentQuestion.passageGroupId,
         })
       );
 
-      setRecords(prev => [...prev, record]);
+      setRecords(prev => {
+        if (prev.some((r) => r.questionId === currentQuestion.id)) {
+          return prev;
+        }
+        return [...prev, record];
+      });
     },
-    [currentQuestion, currentStreak, isAnswered, pace, questionStartMs, showCheckpoint]
+    [currentQuestion, currentRecord, currentStreak, isAnswered, pace, questionStartMs, showCheckpoint]
   );
 
+  const handleJumpToQuestion = useCallback(
+    (targetIndex: number) => {
+      if (showCheckpoint) return;
+      if (
+        targetIndex < 0 ||
+        targetIndex >= deck.length ||
+        targetIndex > navBounds.maxReachableIndex
+      ) {
+        return;
+      }
+      if (targetIndex === currentIndex) return;
+
+      try {
+        sound.playTap();
+      } catch {
+        // ignore
+      }
+
+      setComboUpBanner(null);
+      setHintError(null);
+      setDiagnosisError(null);
+      setCurrentIndex(targetIndex);
+      setQuestionStartMs(Date.now());
+      if (typeof window !== 'undefined' && typeof window.scrollTo === 'function') {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    },
+    [currentIndex, deck.length, navBounds.maxReachableIndex, showCheckpoint]
+  );
+
+  const handleGoPrevious = useCallback(() => {
+    if (!navBounds.canGoPrevious || showCheckpoint) return;
+    handleJumpToQuestion(currentIndex - 1);
+  }, [currentIndex, handleJumpToQuestion, navBounds.canGoPrevious, showCheckpoint]);
+
   const handleAdvance = useCallback(() => {
-    if (!isAnswered || showCheckpoint) return;
+    if (!navBounds.canGoNext || showCheckpoint) return;
 
     try {
       sound.playTap();
@@ -451,9 +678,22 @@ export function Screen8SmartPracticeFeedWonderland() {
       // ignore
     }
 
+    // If reviewing an earlier answered question, move forward smoothly without completing early
+    if (currentIndex < navBounds.maxReachableIndex) {
+      setComboUpBanner(null);
+      setHintError(null);
+      setDiagnosisError(null);
+      setCurrentIndex(currentIndex + 1);
+      setQuestionStartMs(Date.now());
+      if (typeof window !== 'undefined' && typeof window.scrollTo === 'function') {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+      return;
+    }
+
     const totalAnswered = records.length;
 
-    // Guided session completes cleanly after 6–10 questions (10 by default, or results anytime via X)
+    // Guided session completes cleanly after 10 questions (or results anytime via X)
     if (pace === 'guided' && totalAnswered >= CHECKPOINT_INTERVAL) {
       finishAndOpenResults(records);
       return;
@@ -471,18 +711,30 @@ export function Screen8SmartPracticeFeedWonderland() {
       return;
     }
 
-    setSelectedOption(null);
+    const nextIdx = Math.min(Math.max(0, deck.length - 1), currentIndex + 1);
     setComboUpBanner(null);
-    setActiveHint(null);
     setHintError(null);
-    setActiveDiagnosis(null);
     setDiagnosisError(null);
-    setCurrentIndex(prev => prev + 1);
+    setFrontierIndex((prev) => Math.max(prev, nextIdx));
+    setCurrentIndex(nextIdx);
     setQuestionStartMs(Date.now());
-  }, [finishAndOpenResults, isAnswered, pace, records, showCheckpoint]);
+    if (typeof window !== 'undefined' && typeof window.scrollTo === 'function') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }, [
+    currentIndex,
+    deck.length,
+    finishAndOpenResults,
+    navBounds.canGoNext,
+    navBounds.maxReachableIndex,
+    pace,
+    records,
+    showCheckpoint,
+  ]);
 
   const handleRequestHint = async () => {
     if (isAnswered || hintLoading || activeHint) return;
+    const targetQuestionId = currentQuestion.id;
     setHintLoading(true);
     setHintError(null);
     const res = await requestSocraticHint({
@@ -496,7 +748,10 @@ export function Screen8SmartPracticeFeedWonderland() {
     });
     setHintLoading(false);
     if (res.ok) {
-      setActiveHint(res.data);
+      setHintsByQuestionId((prev) => ({
+        ...prev,
+        [targetQuestionId]: res.data,
+      }));
     } else {
       setHintError(res.message);
     }
@@ -504,6 +759,7 @@ export function Screen8SmartPracticeFeedWonderland() {
 
   const handleRequestDiagnosis = async () => {
     if (!isAnswered || diagnosisLoading) return;
+    const targetQuestionId = currentQuestion.id;
     setDiagnosisLoading(true);
     setDiagnosisError(null);
     const res = await requestAnswerDiagnosis({
@@ -521,7 +777,10 @@ export function Screen8SmartPracticeFeedWonderland() {
     });
     setDiagnosisLoading(false);
     if (res.ok) {
-      setActiveDiagnosis(res.data);
+      setDiagnosesByQuestionId((prev) => ({
+        ...prev,
+        [targetQuestionId]: res.data,
+      }));
     } else {
       setDiagnosisError(res.message);
     }
@@ -632,49 +891,76 @@ export function Screen8SmartPracticeFeedWonderland() {
     } catch {
       // ignore
     }
+    const nextIdx = Math.min(Math.max(0, deck.length - 1), currentIndex + 1);
     setShowCheckpoint(false);
-    setSelectedOption(null);
     setComboUpBanner(null);
-    setActiveHint(null);
     setHintError(null);
-    setActiveDiagnosis(null);
     setDiagnosisError(null);
-    setCurrentIndex(prev => prev + 1);
+    setFrontierIndex((prev) => Math.max(prev, nextIdx));
+    setCurrentIndex(nextIdx);
     setQuestionStartMs(Date.now());
+    if (typeof window !== 'undefined' && typeof window.scrollTo === 'function') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
   };
 
-  // Keyboard shortcuts on Desktop WebApp: A/B/C/D or 1-4 to answer, Enter/Space/ArrowDown/ArrowRight for next
+  // Keyboard shortcuts on Desktop WebApp:
+  // - A/B/C/D or 1-4 to pick an answer
+  // - ArrowLeft / ArrowRight for Previous / Next question
+  // - Never hijack ArrowDown or Space so natural scrolling through long passages & solutions always works!
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (showCheckpoint || showExitConfirm || shareSheetOpen) return;
+      if (showCheckpoint || showExitConfirm || shareSheetOpen || reportModalOpen) return;
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      const target = e.target as HTMLElement | null;
+      const tag = target?.tagName || '';
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+
       const key = e.key.toLowerCase();
       if (!isAnswered) {
-        if (key === 'a' || key === '1') handleSelectOption('A');
-        else if (key === 'b' || key === '2') handleSelectOption('B');
-        else if (key === 'c' || key === '3') handleSelectOption('C');
-        else if (key === 'd' || key === '4') handleSelectOption('D');
-      } else if (key === 'enter' || key === ' ' || key === 'arrowdown' || key === 'arrowright') {
+        if (key === 'a' || key === '1') {
+          handleSelectOption('A');
+          return;
+        }
+        if (key === 'b' || key === '2') {
+          handleSelectOption('B');
+          return;
+        }
+        if (key === 'c' || key === '3') {
+          handleSelectOption('C');
+          return;
+        }
+        if (key === 'd' || key === '4') {
+          handleSelectOption('D');
+          return;
+        }
+      }
+
+      if (key === 'arrowleft' && navBounds.canGoPrevious) {
+        e.preventDefault();
+        handleGoPrevious();
+      } else if (key === 'arrowright' && navBounds.canGoNext) {
+        e.preventDefault();
+        handleAdvance();
+      } else if (key === 'enter' && navBounds.canGoNext && tag !== 'BUTTON' && tag !== 'A') {
         e.preventDefault();
         handleAdvance();
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [handleAdvance, handleSelectOption, isAnswered, shareSheetOpen, showCheckpoint, showExitConfirm]);
-
-  // Touch swipe-up handler on answered card
-  const handleTouchStart = (e: React.TouchEvent) => {
-    touchStartYRef.current = e.touches[0]?.clientY ?? null;
-  };
-  const handleTouchEnd = (e: React.TouchEvent) => {
-    if (!isAnswered || touchStartYRef.current === null) return;
-    const endY = e.changedTouches[0]?.clientY ?? touchStartYRef.current;
-    const deltaY = touchStartYRef.current - endY;
-    touchStartYRef.current = null;
-    if (deltaY > 42) {
-      handleAdvance();
-    }
-  };
+  }, [
+    handleAdvance,
+    handleGoPrevious,
+    handleSelectOption,
+    isAnswered,
+    navBounds.canGoNext,
+    navBounds.canGoPrevious,
+    reportModalOpen,
+    shareSheetOpen,
+    showCheckpoint,
+    showExitConfirm,
+  ]);
 
   const handleToggleSave = () => {
     const result = toggleQuestionSnapshot({
@@ -719,21 +1005,19 @@ export function Screen8SmartPracticeFeedWonderland() {
     setShareSheetOpen(true);
   };
 
-  // Current 10-question batch progress bar slots (Matches Screen 03)
-  const batchStart = Math.floor(currentIndex / CHECKPOINT_INTERVAL) * CHECKPOINT_INTERVAL;
-  const batchSlots = Array.from({ length: CHECKPOINT_INTERVAL }, (_, idx) => {
-    const absoluteIdx = batchStart + idx;
-    const rec = records[absoluteIdx];
-    if (rec) {
-      return rec.isCorrect ? 'correct' : 'wrong';
-    }
-    if (absoluteIdx === currentIndex) {
-      return 'current';
-    }
-    return 'upcoming';
-  });
+  // Interactive 10-question batch progress slots (supports clicking any answered/frontier question)
+  const batchSlots = useMemo(
+    () =>
+      buildSmartPracticeBatchSlots({
+        currentIndex,
+        frontierIndex,
+        records,
+        interval: CHECKPOINT_INTERVAL,
+      }),
+    [currentIndex, frontierIndex, records]
+  );
 
-  // Top Performance Toast (Matches Screen 04 when answered correctly with momentum)
+  // Top Performance Toast (when answered correctly with momentum on the frontier card)
   const recentWindow = records.slice(-7);
   const recentCorrect = recentWindow.filter(r => r.isCorrect).length;
   const avgSeconds =
@@ -745,8 +1029,8 @@ export function Screen8SmartPracticeFeedWonderland() {
           )
         )
       : 9;
-  const showPerformanceToast = isAnswered && isCorrect && recentWindow.length >= 2;
-  const lastRecord = records[records.length - 1];
+  const showPerformanceToast =
+    !isReviewingPrevious && isAnswered && isCorrect && recentWindow.length >= 2;
   const currentCanonicalId = normalizeCanonicalQuestionId(currentQuestion.id);
   const isSaved = savedSnapshots.some(
     (s) => s.canonicalQuestionId === currentCanonicalId || s.questionId === currentQuestion.id
@@ -915,13 +1199,11 @@ export function Screen8SmartPracticeFeedWonderland() {
   // =========================================================================
   return (
     <div
-      className="relative min-h-[100dvh] w-full overflow-x-hidden bg-[#1E0342] text-white flex flex-col select-none pt-safe"
+      className="relative min-h-[100dvh] w-full overflow-x-hidden bg-[#1E0342] text-white flex flex-col pt-safe"
       style={{
         fontFamily: "'Plus Jakarta Sans', sans-serif",
         background: 'linear-gradient(180deg, #21044A 0%, #1C033E 55%, #160233 100%)',
       }}
-      onTouchStart={handleTouchStart}
-      onTouchEnd={handleTouchEnd}
     >
       {/* Subtle Dark-Purple Ambient Shapes */}
       <div className="pointer-events-none fixed inset-0 overflow-hidden z-0">
@@ -1003,87 +1285,88 @@ export function Screen8SmartPracticeFeedWonderland() {
           </button>
         </header>
 
-        {/* 2. COMBO STRIP OR LIVE PERFORMANCE TOAST CARD (Screens 03 vs 04) */}
-        <section className="mb-4 sm:mb-5">
-          {showPerformanceToast ? (
+        {/* 2. COMBO STRIP + CLICKABLE NUMBERED QUESTION NAVIGATION (Always accessible) */}
+        <section className="mb-4 sm:mb-5 space-y-3">
+          <div className="w-full rounded-[20px] bg-[#290957] border-[1.5px] border-[#E08A1E]/85 px-3.5 py-3 sm:px-4 sm:py-3.5 space-y-2.5">
+            {/* Row 1: Multiplier Badge + 3-Segment Combo Bar */}
+            <div className="flex items-center gap-3">
+              <span className="px-3 py-1 rounded-full bg-[#FF9500] text-[#260559] font-extrabold text-[13px] tabular-nums leading-none shrink-0">
+                x{combo.multiplier}
+              </span>
+              <div className="flex-1 grid grid-cols-3 gap-2">
+                {[1, 2, 3].map(seg => (
+                  <div
+                    key={seg}
+                    className={`h-[7px] rounded-full transition-colors duration-200 ${
+                      seg <= combo.filledSegments ? 'bg-[#FF9F1C]' : 'bg-[#421B7E]'
+                    }`}
+                  />
+                ))}
+              </div>
+              <span className="text-[11.5px] font-extrabold text-[#DCD0F5] tabular-nums shrink-0">
+                {records.length}/{CHECKPOINT_INTERVAL} done
+              </span>
+            </div>
+
+            {/* Row 2: Interactive 10-Question Checkpoint Slots (Tap any answered Q or current Q) */}
+            <div className="grid grid-cols-10 gap-1.5" role="navigation" aria-label="Question navigator">
+              {batchSlots.map((slot) => {
+                const activeRing = slot.isActive
+                  ? 'ring-2 ring-[#FFE51E] ring-offset-1 ring-offset-[#290957]'
+                  : '';
+                let slotTone = 'bg-[#3C1775] text-[#A88FD6]';
+                if (slot.status === 'correct') {
+                  slotTone = 'bg-[#12B76A] text-white hover:brightness-110';
+                } else if (slot.status === 'wrong') {
+                  slotTone = 'bg-[#E5484D] text-white hover:brightness-110';
+                } else if (slot.status === 'current') {
+                  slotTone =
+                    'border-[1.5px] border-dashed border-[#FF9F1C] bg-[#36116E]/80 text-[#FFE51E]';
+                }
+
+                return (
+                  <button
+                    key={slot.absoluteIndex}
+                    type="button"
+                    disabled={!slot.clickable}
+                    onClick={() => handleJumpToQuestion(slot.absoluteIndex)}
+                    aria-label={`Question ${slot.questionNumber}${
+                      slot.status === 'correct'
+                        ? ' (correct)'
+                        : slot.status === 'wrong'
+                        ? ' (missed)'
+                        : slot.isActive
+                        ? ' (current)'
+                        : ''
+                    }`}
+                    aria-current={slot.isActive ? 'step' : undefined}
+                    className={`h-[28px] sm:h-[30px] rounded-[8px] font-extrabold text-[11px] tabular-nums flex items-center justify-center gap-0.5 transition-all ${slotTone} ${activeRing} ${
+                      slot.clickable ? 'cursor-pointer active:scale-95' : 'cursor-default opacity-65'
+                    }`}
+                  >
+                    <span>{slot.questionNumber}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {showPerformanceToast && (
             <div
-              className="w-full rounded-[22px] bg-white px-4 py-3.5 sm:px-5 sm:py-4 text-[#260559] flex items-center gap-3.5 animate-[fadeIn_160ms_ease-out]"
+              className="w-full rounded-[22px] bg-white px-4 py-3 sm:px-5 sm:py-3.5 text-[#260559] flex items-center gap-3.5 animate-[fadeIn_160ms_ease-out]"
               style={{ boxShadow: '0 4px 0 #7E2DF5' }}
             >
-              <div className="w-[46px] h-[46px] rounded-[14px] bg-[#7C22F2] text-white flex items-center justify-center shrink-0">
-                <Zap size={24} className="fill-white text-white" />
+              <div className="w-[42px] h-[42px] rounded-[13px] bg-[#7C22F2] text-white flex items-center justify-center shrink-0">
+                <Zap size={22} className="fill-white text-white" />
               </div>
               <div className="min-w-0">
-                <div className="text-[17px] sm:text-[18px] font-extrabold text-[#260559] leading-tight">
+                <div className="text-[16px] sm:text-[17px] font-extrabold text-[#260559] leading-tight">
                   {recentCorrect === recentWindow.length ? 'Sharp and fast!' : 'Good momentum!'}
                 </div>
-                <p className="mt-0.5 text-[13.5px] sm:text-[14px] font-semibold text-[#4A356E] leading-snug">
+                <p className="mt-0.5 text-[13px] sm:text-[13.5px] font-semibold text-[#4A356E] leading-snug">
                   You have answered {recentCorrect} of your last {recentWindow.length} correctly,
                   about {avgSeconds}s each. You dey fly!
                 </p>
-              </div>
-            </div>
-          ) : (
-            <div className="w-full rounded-[20px] bg-[#290957] border-[1.5px] border-[#E08A1E]/85 px-3.5 py-3 sm:px-4 sm:py-3.5 space-y-2.5">
-              {/* Row 1: Multiplier Badge + 3-Segment Combo Bar */}
-              <div className="flex items-center gap-3">
-                <span className="px-3 py-1 rounded-full bg-[#FF9500] text-[#260559] font-extrabold text-[13px] tabular-nums leading-none shrink-0">
-                  x{combo.multiplier}
-                </span>
-                <div className="flex-1 grid grid-cols-3 gap-2">
-                  {[1, 2, 3].map(seg => (
-                    <div
-                      key={seg}
-                      className={`h-[7px] rounded-full transition-colors duration-200 ${
-                        seg <= combo.filledSegments ? 'bg-[#FF9F1C]' : 'bg-[#421B7E]'
-                      }`}
-                    />
-                  ))}
-                </div>
-              </div>
-
-              {/* Row 2: 10-Question Checkpoint Slots */}
-              <div className="grid grid-cols-10 gap-1.5">
-                {batchSlots.map((slot, idx) => {
-                  if (slot === 'correct') {
-                    return (
-                      <div
-                        key={idx}
-                        className="h-[24px] sm:h-[26px] rounded-[7px] bg-[#12B76A] text-white flex items-center justify-center"
-                        aria-label={`Question ${batchStart + idx + 1} correct`}
-                      >
-                        <Check size={13} strokeWidth={3.2} />
-                      </div>
-                    );
-                  }
-                  if (slot === 'wrong') {
-                    return (
-                      <div
-                        key={idx}
-                        className="h-[24px] sm:h-[26px] rounded-[7px] bg-[#E5484D] text-white flex items-center justify-center"
-                        aria-label={`Question ${batchStart + idx + 1} incorrect`}
-                      >
-                        <X size={13} strokeWidth={3.2} />
-                      </div>
-                    );
-                  }
-                  if (slot === 'current') {
-                    return (
-                      <div
-                        key={idx}
-                        className="h-[24px] sm:h-[26px] rounded-[7px] border-[1.5px] border-dashed border-[#FF9F1C] bg-[#36116E]/60"
-                        aria-label={`Current question ${batchStart + idx + 1}`}
-                      />
-                    );
-                  }
-                  return (
-                    <div
-                      key={idx}
-                      className="h-[24px] sm:h-[26px] rounded-[7px] bg-[#3C1775]"
-                      aria-label={`Upcoming question ${batchStart + idx + 1}`}
-                    />
-                  );
-                })}
               </div>
             </div>
           )}
@@ -1105,30 +1388,56 @@ export function Screen8SmartPracticeFeedWonderland() {
           </div>
         )}
 
-        {/* 3. SUBJECT PILL + TOPIC · Q# + ADAPTIVE TIER INDICATOR */}
-        <div className="flex items-center flex-wrap gap-2 mb-2.5 sm:mb-3">
-          <span className="px-3.5 py-1 rounded-full bg-[#FFE51E] text-[#260559] font-extrabold text-[12.5px] sm:text-[13px] tracking-tight whitespace-nowrap">
-            {currentQuestion.subjectLabel}
-          </span>
-          {(() => {
-            const badge = getAdaptiveQuestionBadge(currentQuestion, adaptiveTier);
-            const toneClass =
-              badge.tier === 'twin3'
-                ? 'bg-[#6C19E5]/45 text-[#E9D5FF] border-[#A855F7]/40'
-                : badge.tier === 'twin1'
-                ? 'bg-[#059669]/25 text-[#A7F3D0] border-[#10B981]/35'
-                : 'bg-[#2563EB]/25 text-[#BFDBFE] border-[#60A5FA]/35';
-            return (
-              <span
-                className={`px-2.5 py-0.5 rounded-full border text-[11px] font-extrabold tracking-tight whitespace-nowrap ${toneClass}`}
-              >
-                {badge.label}
-              </span>
-            );
-          })()}
-          <span className="text-[13.5px] sm:text-[14.5px] font-bold text-[#C8B5EA]">
-            {currentQuestion.topicLabel} · Q{currentIndex + 1}
-          </span>
+        {/* 3. SUBJECT PILL + TOPIC · Q# + INLINE PREV/NEXT CONTROLS */}
+        <div className="flex items-center justify-between flex-wrap gap-2 mb-2.5 sm:mb-3">
+          <div className="flex items-center flex-wrap gap-2 min-w-0">
+            <span className="px-3.5 py-1 rounded-full bg-[#FFE51E] text-[#260559] font-extrabold text-[12.5px] sm:text-[13px] tracking-tight whitespace-nowrap">
+              {currentQuestion.subjectLabel}
+            </span>
+            {(() => {
+              const badge = getAdaptiveQuestionBadge(currentQuestion, adaptiveTier);
+              const toneClass =
+                badge.tier === 'twin3'
+                  ? 'bg-[#6C19E5]/45 text-[#E9D5FF] border-[#A855F7]/40'
+                  : badge.tier === 'twin1'
+                  ? 'bg-[#059669]/25 text-[#A7F3D0] border-[#10B981]/35'
+                  : 'bg-[#2563EB]/25 text-[#BFDBFE] border-[#60A5FA]/35';
+              return (
+                <span
+                  className={`px-2.5 py-0.5 rounded-full border text-[11px] font-extrabold tracking-tight whitespace-nowrap ${toneClass}`}
+                >
+                  {badge.label}
+                </span>
+              );
+            })()}
+            <span className="text-[13.5px] sm:text-[14.5px] font-bold text-[#C8B5EA]">
+              {currentQuestion.topicLabel} · Q{currentIndex + 1}
+              {isReviewingPrevious ? ' (Reviewing)' : ''}
+            </span>
+          </div>
+
+          <div className="inline-flex items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              disabled={!navBounds.canGoPrevious}
+              onClick={handleGoPrevious}
+              aria-label="Previous question"
+              className="px-2.5 py-1 rounded-full bg-[#310E67] hover:bg-[#411784] disabled:opacity-35 text-white text-[12px] font-extrabold inline-flex items-center gap-1 cursor-pointer disabled:cursor-not-allowed"
+            >
+              <ChevronLeft size={14} strokeWidth={2.8} />
+              <span>Prev</span>
+            </button>
+            <button
+              type="button"
+              disabled={!navBounds.canGoNext}
+              onClick={handleAdvance}
+              aria-label="Next question"
+              className="px-2.5 py-1 rounded-full bg-[#310E67] hover:bg-[#411784] disabled:opacity-35 text-[#FFE51E] text-[12px] font-extrabold inline-flex items-center gap-1 cursor-pointer disabled:cursor-not-allowed"
+            >
+              <span>{navBounds.willFinishSessionOnNext ? 'Results' : 'Next'}</span>
+              <ChevronRight size={14} strokeWidth={2.8} />
+            </button>
+          </div>
         </div>
 
         {/* 4. QUESTION STEM + OPTIONS + RIGHT VERTICAL ACTION RAIL */}
@@ -1312,8 +1621,8 @@ export function Screen8SmartPracticeFeedWonderland() {
                 </div>
               )}
 
-              <p className="pt-1 text-center text-[13.5px] font-bold text-[#B39AD9] tracking-wide">
-                Tap an answer. Then SWIPE
+              <p className="pt-1 text-center text-[13px] font-bold text-[#B39AD9] tracking-wide">
+                Tap an option to lock your answer and unlock the full solution
               </p>
             </div>
           )}
@@ -1321,7 +1630,7 @@ export function Screen8SmartPracticeFeedWonderland() {
       </div>
 
       {/* =================================================================== */}
-      {/* 6. BOTTOM FEEDBACK SHEET (Docked Full-Width Mint/Rose — Screen 04)  */}
+      {/* 6. BOTTOM FEEDBACK SHEET (Docked Full-Width Mint/Rose — Scroll-Safe) */}
       {/* =================================================================== */}
       {isAnswered && (
         <div
@@ -1340,7 +1649,7 @@ export function Screen8SmartPracticeFeedWonderland() {
               </h2>
 
               <span className="px-3.5 py-1.5 rounded-full bg-[#260559] text-[#FFE51E] font-extrabold text-[14px] tabular-nums whitespace-nowrap shrink-0">
-                {isCorrect ? `+${lastRecord?.xpEarned ?? combo.xpPerCorrect} XP` : 'Learn & go'}
+                {isCorrect ? `+${currentRecord?.xpEarned ?? combo.xpPerCorrect} XP` : 'Learn & go'}
               </span>
             </div>
 
@@ -1478,19 +1787,41 @@ export function Screen8SmartPracticeFeedWonderland() {
               </div>
             )}
 
-            {/* SWIPE UP FOR NEXT Interactive Trigger */}
-            <button
-              type="button"
-              onClick={handleAdvance}
-              className="mt-4 w-full py-2.5 rounded-[16px] hover:bg-black/5 active:scale-[0.99] transition-all flex flex-col items-center justify-center gap-0.5 cursor-pointer"
-            >
-              <ChevronUp size={20} strokeWidth={3} className="text-[#260559]" />
-              <span className="text-[12.5px] font-extrabold uppercase tracking-[0.08em] text-[#260559]">
-                {pace === 'guided' && records.length >= CHECKPOINT_INTERVAL
-                  ? 'SEE SESSION RESULTS'
-                  : 'SWIPE UP FOR NEXT'}
-              </span>
-            </button>
+            {/* BIDIRECTIONAL NAVIGATION FOOTER (Scroll-safe Prev / Next buttons) */}
+            <div className="mt-5 pt-3 border-t border-black/10 grid grid-cols-2 gap-2.5">
+              <button
+                type="button"
+                disabled={!navBounds.canGoPrevious}
+                onClick={handleGoPrevious}
+                className="py-3.5 px-4 rounded-[16px] bg-white/85 hover:bg-white disabled:opacity-40 text-[#260559] font-extrabold text-[14px] flex items-center justify-center gap-1.5 transition-all active:translate-y-[1px] cursor-pointer disabled:cursor-not-allowed"
+                style={{ boxShadow: navBounds.canGoPrevious ? '0 3.5px 0 rgba(38,5,89,0.22)' : 'none' }}
+              >
+                <ChevronLeft size={18} strokeWidth={2.8} />
+                <span>
+                  {navBounds.canGoPrevious ? `Previous (Q${currentIndex})` : 'Previous'}
+                </span>
+              </button>
+
+              <button
+                type="button"
+                disabled={!navBounds.canGoNext}
+                onClick={handleAdvance}
+                className="py-3.5 px-4 rounded-[16px] bg-[#6C19E5] hover:brightness-105 disabled:opacity-45 text-white font-bold text-[14.5px] uppercase tracking-wide flex items-center justify-center gap-1.5 transition-all active:translate-y-[1px] cursor-pointer"
+                style={{
+                  fontFamily: "'Fredoka', 'Plus Jakarta Sans', sans-serif",
+                  boxShadow: '0 4px 0 #46099E',
+                }}
+              >
+                <span>
+                  {navBounds.willFinishSessionOnNext
+                    ? 'See Results'
+                    : currentIndex < navBounds.maxReachableIndex
+                    ? `Next (Q${currentIndex + 2})`
+                    : 'Next Question'}
+                </span>
+                <ChevronRight size={18} strokeWidth={2.8} />
+              </button>
+            </div>
           </div>
         </div>
       )}
@@ -1546,7 +1877,11 @@ export function Screen8SmartPracticeFeedWonderland() {
 
               <button
                 type="button"
-                onClick={() => navigate('/home')}
+                onClick={() => {
+                  sessionCompletedRef.current = true;
+                  clearActiveSmartPracticeSession();
+                  navigate('/home');
+                }}
                 className="w-full py-2 text-[13px] font-bold text-[#6E5C91] hover:text-[#260559] cursor-pointer"
               >
                 Exit to Home without saving

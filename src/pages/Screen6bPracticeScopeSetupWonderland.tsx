@@ -13,6 +13,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { SabiAppChrome, SabiMenuTriggerButton } from '../components/common/SabiAppChrome';
 import { getWonderlandDashboardState } from '../utils/wonderlandStudentState';
 import {
+  clearActiveSmartPracticeSession,
   loadSavedPracticeScope,
   loadSavedPracticeSubjects,
   savePracticeScopePref,
@@ -164,6 +165,7 @@ export function Screen6bPracticeScopeSetupWonderland() {
     savePracticeScopePref(effectiveScope);
     savePracticeSubjectsPref(selectedSubjects);
 
+    clearActiveSmartPracticeSession();
     const params = new URLSearchParams({
       pace,
       scope: effectiveScope,

@@ -6,6 +6,7 @@ import { Capacitor } from '@capacitor/core';
 import { StatusBar, Style } from '@capacitor/status-bar';
 import { getWonderlandDashboardState } from '../utils/wonderlandStudentState';
 import {
+  clearActiveSmartPracticeSession,
   loadLastSmartPracticeResult,
   type SmartPracticeSessionResult,
 } from '../utils/smartPracticeSession';
@@ -64,6 +65,7 @@ export function Screen9SmartPracticeResultsWonderland() {
     } catch {
       // ignore
     }
+    clearActiveSmartPracticeSession();
     navigate(
       `/practice/session?pace=smart&focus=${encodeURIComponent(
         result.nextBestStep.subjectCanonical

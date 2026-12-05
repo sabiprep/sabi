@@ -79,6 +79,7 @@ export const ACCOUNT_SCOPED_STORAGE_KEYS = [
   'sabi_diagnostic_baseline_v1',
   'sabi_last_smart_practice_result_v1',
   'sabi_smart_practice_last_result_v1',
+  'sabi_smart_practice_active_session_v1',
   'sabi_seen_questions_v1',
   'sabi_notifications_v1',
   'sabi_league_last_tier_v1',

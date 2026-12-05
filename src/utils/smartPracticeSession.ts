@@ -873,3 +873,231 @@ export function toggleSavedQuestionId(questionId: string): string[] {
   }
   return next;
 }
+
+export interface PersistedQuestionHintSnapshot {
+  keyConcept: string;
+  hint: string;
+  formulaOrRule?: string;
+}
+
+export interface PersistedQuestionDiagnosisSnapshot {
+  diagnosis: string;
+  whySelectedFailed?: string | null;
+  stepByStep: string;
+  jambExamTip?: string;
+}
+
+export interface SmartPracticeActiveSessionState {
+  version: 1;
+  sessionSignature: string;
+  pace: SmartPracticePace;
+  scope: PracticeScope;
+  mode: PracticeDeckMode;
+  focusSubject: string;
+  preferredTopic?: string;
+  selectedSubjects: string[];
+  sessionStartMs: number;
+  currentIndex: number;
+  frontierIndex: number;
+  deck: PracticeFeedQuestion[];
+  records: PracticeAnswerRecord[];
+  hintsByQuestionId: Record<string, PersistedQuestionHintSnapshot>;
+  diagnosesByQuestionId: Record<string, PersistedQuestionDiagnosisSnapshot>;
+  currentStreak: number;
+  bestStreak: number;
+  sessionXp: number;
+  adaptiveTier: AdaptiveTwinTier;
+  usePidgin: boolean;
+  updatedAt: number;
+}
+
+const ACTIVE_SESSION_STORAGE_KEY = 'sabi_smart_practice_active_session_v1';
+const ACTIVE_SESSION_TTL_MS = 12 * 60 * 60 * 1000;
+let memoryActiveSmartPracticeSession: SmartPracticeActiveSessionState | null = null;
+
+export function buildSmartPracticeSessionSignature(params: {
+  scope: PracticeScope;
+  mode: PracticeDeckMode;
+  focusSubject: string;
+  preferredTopic?: string;
+  selectedSubjects: string[];
+}): string {
+  const normalizedSubjects = [...params.selectedSubjects]
+    .map((s) => s.trim().toLowerCase())
+    .filter(Boolean)
+    .sort()
+    .join(',');
+  return [
+    params.scope,
+    params.mode,
+    params.focusSubject.trim().toLowerCase(),
+    (params.preferredTopic || '').trim().toLowerCase(),
+    normalizedSubjects,
+  ].join('::');
+}
+
+export function loadActiveSmartPracticeSession(
+  expectedSignature?: string
+): SmartPracticeActiveSessionState | null {
+  let candidate: SmartPracticeActiveSessionState | null = memoryActiveSmartPracticeSession;
+  const storage = getLocalStorageSafe();
+  if (storage) {
+    try {
+      const raw = storage.getItem(ACTIVE_SESSION_STORAGE_KEY);
+      if (raw) {
+        candidate = JSON.parse(raw) as SmartPracticeActiveSessionState;
+      }
+    } catch {
+      candidate = null;
+    }
+  }
+
+  if (!candidate || candidate.version !== 1) return null;
+  if (!Array.isArray(candidate.deck) || candidate.deck.length === 0) return null;
+  if (!Array.isArray(candidate.records)) return null;
+  if (
+    typeof candidate.updatedAt === 'number' &&
+    Date.now() - candidate.updatedAt > ACTIVE_SESSION_TTL_MS
+  ) {
+    clearActiveSmartPracticeSession();
+    return null;
+  }
+  if (expectedSignature && candidate.sessionSignature !== expectedSignature) {
+    return null;
+  }
+
+  const maxIdx = Math.max(0, candidate.deck.length - 1);
+  const rawFrontier = Number(candidate.frontierIndex);
+  const clampedFrontier = Math.max(
+    0,
+    Math.min(
+      maxIdx,
+      Number.isFinite(rawFrontier) ? rawFrontier : Math.max(0, candidate.records.length - 1)
+    )
+  );
+  const clampedCurrent = Math.max(
+    0,
+    Math.min(clampedFrontier, Number(candidate.currentIndex) || 0)
+  );
+
+  return {
+    ...candidate,
+    currentIndex: clampedCurrent,
+    frontierIndex: clampedFrontier,
+    hintsByQuestionId: candidate.hintsByQuestionId || {},
+    diagnosesByQuestionId: candidate.diagnosesByQuestionId || {},
+  };
+}
+
+export function saveActiveSmartPracticeSession(state: SmartPracticeActiveSessionState): void {
+  const normalized: SmartPracticeActiveSessionState = {
+    ...state,
+    version: 1,
+    updatedAt: Date.now(),
+  };
+  memoryActiveSmartPracticeSession = normalized;
+  const storage = getLocalStorageSafe();
+  if (storage) {
+    try {
+      storage.setItem(ACTIVE_SESSION_STORAGE_KEY, JSON.stringify(normalized));
+    } catch {
+      // Ignore storage quota errors cleanly
+    }
+  }
+}
+
+export function clearActiveSmartPracticeSession(): void {
+  memoryActiveSmartPracticeSession = null;
+  const storage = getLocalStorageSafe();
+  if (storage) {
+    try {
+      storage.removeItem(ACTIVE_SESSION_STORAGE_KEY);
+    } catch {
+      // ignore
+    }
+  }
+}
+
+export function resolveSmartPracticeNavBounds(params: {
+  currentIndex: number;
+  frontierIndex: number;
+  totalQuestions: number;
+  answeredCount: number;
+  isCurrentAnswered: boolean;
+  checkpointInterval?: number;
+}): {
+  canGoPrevious: boolean;
+  canGoNext: boolean;
+  willFinishSessionOnNext: boolean;
+  maxReachableIndex: number;
+} {
+  const {
+    currentIndex,
+    frontierIndex,
+    totalQuestions,
+    answeredCount,
+    isCurrentAnswered,
+    checkpointInterval = 10,
+  } = params;
+
+  const canGoPrevious = currentIndex > 0;
+  const maxReachableIndex = Math.max(
+    0,
+    Math.min(Math.max(0, totalQuestions - 1), frontierIndex)
+  );
+
+  const isReviewingEarlierAnsweredQuestion = currentIndex < maxReachableIndex;
+  const canGoNext = isReviewingEarlierAnsweredQuestion || isCurrentAnswered;
+  const willFinishSessionOnNext =
+    !isReviewingEarlierAnsweredQuestion &&
+    isCurrentAnswered &&
+    answeredCount >= checkpointInterval;
+
+  return {
+    canGoPrevious,
+    canGoNext,
+    willFinishSessionOnNext,
+    maxReachableIndex,
+  };
+}
+
+export interface SmartPracticeBatchSlot {
+  absoluteIndex: number;
+  questionNumber: number;
+  status: 'correct' | 'wrong' | 'current' | 'upcoming';
+  isActive: boolean;
+  clickable: boolean;
+}
+
+export function buildSmartPracticeBatchSlots(params: {
+  currentIndex: number;
+  frontierIndex: number;
+  records: PracticeAnswerRecord[];
+  interval?: number;
+}): SmartPracticeBatchSlot[] {
+  const interval = params.interval ?? 10;
+  const batchStart = Math.floor(params.currentIndex / interval) * interval;
+  const maxReachable = Math.max(params.frontierIndex, Math.max(0, params.records.length - 1));
+
+  return Array.from({ length: interval }, (_, idx) => {
+    const absoluteIndex = batchStart + idx;
+    const rec = params.records[absoluteIndex];
+    const isActive = absoluteIndex === params.currentIndex;
+
+    let status: SmartPracticeBatchSlot['status'] = 'upcoming';
+    if (rec) {
+      status = rec.isCorrect ? 'correct' : 'wrong';
+    } else if (absoluteIndex === params.currentIndex || absoluteIndex === maxReachable) {
+      status = 'current';
+    }
+
+    return {
+      absoluteIndex,
+      questionNumber: absoluteIndex + 1,
+      status,
+      isActive,
+      clickable: Boolean(rec) || absoluteIndex <= maxReachable,
+    };
+  });
+}
+

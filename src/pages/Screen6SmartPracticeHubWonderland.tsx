@@ -1,10 +1,11 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Check, ChevronLeft, Flame, SlidersHorizontal, TrendingUp, Zap } from 'lucide-react';
+import { Check, ChevronLeft, Flame, Play, SlidersHorizontal, TrendingUp, Zap } from 'lucide-react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { SabiAppChrome, SabiMenuTriggerButton } from '../components/common/SabiAppChrome';
 import { getWonderlandDashboardState } from '../utils/wonderlandStudentState';
 import { loadPracticeAiConfig } from '../utils/sabiAiPracticeConfig';
 import {
+  loadActiveSmartPracticeSession,
   loadSavedPracticeSubjects,
   savePracticeScopePref,
   savePracticeSubjectsPref,
@@ -51,6 +52,7 @@ export function Screen6SmartPracticeHubWonderland() {
 
   const paceQuery = searchParams.get('pace');
   const [selectedPace, setSelectedPace] = useState<PracticePace>('guided');
+  const [resumableSession] = useState(() => loadActiveSmartPracticeSession());
   const [blitzComingSoonNotice, setBlitzComingSoonNotice] = useState<string | null>(
     paceQuery === 'blitz'
       ? 'Blitz Mode is Coming Soon! We are redesigning Blitz into a brand-new experience distinct from Smart Practice. Smart Practice is selected for you below.'
@@ -264,6 +266,51 @@ export function Screen6SmartPracticeHubWonderland() {
             </p>
           </div>
         </section>
+
+        {/* 3B. RESUME IN-PROGRESS SMART PRACTICE SESSION BANNER */}
+        {resumableSession &&
+          (resumableSession.records.length > 0 || resumableSession.currentIndex > 0) && (
+            <section
+              className="rounded-[22px] bg-[#DEF7EC] border border-[#10B968]/35 px-4 py-3.5 sm:px-5 sm:py-4 text-[#064E3B] flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5"
+              style={{ boxShadow: '0 4px 0 #A7F3D0' }}
+            >
+              <div className="min-w-0">
+                <div className="text-[11px] font-extrabold uppercase tracking-[0.06em] text-[#047857]">
+                  SESSION IN PROGRESS
+                </div>
+                <div className="text-[15px] sm:text-[16px] font-extrabold leading-snug">
+                  Viewing Question {resumableSession.currentIndex + 1} ·{' '}
+                  {resumableSession.records.length} answered (+{resumableSession.sessionXp} XP)
+                </div>
+                <div className="text-[12.5px] font-semibold text-[#065F46] truncate">
+                  {resumableSession.selectedSubjects.join(' · ')}
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  const params = new URLSearchParams({
+                    pace: 'smart',
+                    scope: resumableSession.scope,
+                    focus: resumableSession.focusSubject,
+                    subjects: resumableSession.selectedSubjects.join(','),
+                  });
+                  if (resumableSession.mode === 'daily-failure') {
+                    params.set('mode', 'daily-failure');
+                  }
+                  if (resumableSession.preferredTopic) {
+                    params.set('topic', resumableSession.preferredTopic);
+                  }
+                  navigate(`/practice/session?${params.toString()}`);
+                }}
+                className="px-4 py-2.5 rounded-[14px] bg-[#059669] hover:brightness-105 text-white font-extrabold text-[13px] inline-flex items-center justify-center gap-1.5 shrink-0 cursor-pointer"
+                style={{ boxShadow: '0 3px 0 #047857' }}
+              >
+                <Play size={14} className="fill-white text-white" />
+                <span>Resume Q{resumableSession.currentIndex + 1}</span>
+              </button>
+            </section>
+          )}
 
         {/* 4. CHOOSE YOUR PACE */}
         <section className="mb-5">
