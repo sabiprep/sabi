@@ -65,15 +65,22 @@ describe('Stage 1 / Stage 4 — SABI Assistant Multi-Chat Store, Settings, AI Cr
     vi.unstubAllGlobals();
   });
 
-  it('starts with 0 AI Credits and refuses deduction when balance is empty', () => {
+  it('unlocks SABI AI in default Open AI Mode with 0 credits and supports optional strict credit enforcement', () => {
     const credits = getAssistantCreditState();
     expect(credits.totalCredits).toBe(0);
-    expect(credits.hasEnoughCredits).toBe(false);
+    expect(credits.freeOpenAiMode).toBe(true);
+    expect(credits.hasEnoughCredits).toBe(true);
 
-    const attempt = consumeAssistantCredit();
-    expect(attempt.ok).toBe(false);
-    expect(attempt.source).toBeNull();
-    expect(attempt.remainingCredits).toBe(0);
+    const openAttempt = consumeAssistantCredit();
+    expect(openAttempt.ok).toBe(true);
+    expect(openAttempt.source).toBe('free_open_ai');
+    expect(openAttempt.remainingCredits).toBe(0);
+
+    const strictCredits = getAssistantCreditState({ enforceCreditGate: true });
+    expect(strictCredits.hasEnoughCredits).toBe(false);
+    const strictAttempt = consumeAssistantCredit({ enforceCreditGate: true });
+    expect(strictAttempt.ok).toBe(false);
+    expect(strictAttempt.source).toBeNull();
   });
 
   it('spends limited Assistance Diamonds before paid Subscription Diamonds', () => {

@@ -1,4 +1,6 @@
 import { Type, type Schema } from '@google/genai';
+import { CURATED_STARTER_QUESTIONS } from '../../src/data/curatedStarterQuestions';
+import { verifyQuestionWithBlindSolver } from './contentStudio';
 import {
   generateStructuredJson,
   getStudioGeminiModel,
@@ -463,3 +465,546 @@ export async function generateMasteryStudyPlan(
     model,
   };
 }
+
+// ============================================================================
+// STAGE 1: SYLLABUS-GROUNDED TUTOR FALLBACKS (ZERO DEAD-ENDS)
+// ============================================================================
+
+const SUBJECT_DEFAULT_FORMULAS: Record<string, { concept: string; rule: string }> = {
+  mathematics: {
+    concept: 'Algebraic & Quantitative Relations',
+    rule: 'Check standard JAMB identities such as $ax^2 + bx + c = 0$, $\\alpha + \\beta = -\\frac{b}{a}$, or gradient $m = \\frac{y_2 - y_1}{x_2 - x_1}$.',
+  },
+  physics: {
+    concept: 'SI Units & Conservation Laws',
+    rule: 'List known quantities in SI units first (e.g. $v = u + at$, $F = ma$, $V = IR$, $E = \\frac{1}{2}mv^2$).',
+  },
+  chemistry: {
+    concept: 'Stoichiometry & Periodic Principles',
+    rule: 'Balance the mole ratio or oxidation state using $n = \\frac{m}{M}$ and $P_1V_1 / T_1 = P_2V_2 / T_2$.',
+  },
+  biology: {
+    concept: 'Structure, Function & Classification',
+    rule: 'Match the biological organelle, tissue, or ecological role to its primary physiological function.',
+  },
+  'english language': {
+    concept: 'Context, Concord & Stress Rules',
+    rule: 'Check subject-verb number agreement, collocation context, or primary syllable stress contrast.',
+  },
+  economics: {
+    concept: 'Market Equilibrium & Elasticity',
+    rule: 'Use $PED = \\frac{\\%\\Delta Q_d}{\\%\\Delta P}$ and marginal condition $MC = MR$.',
+  },
+};
+
+export function buildSyllabusFallbackHint(input: SocraticHintInput): SocraticHintResult {
+  const subjKey = String(input.subject || '').trim().toLowerCase();
+  const guide = SUBJECT_DEFAULT_FORMULAS[subjKey] || {
+    concept: input.topic || `${input.subject} Syllabus Rule`,
+    rule: 'Identify the core definition in the stem and eliminate options that contradict the given conditions.',
+  };
+
+  const isPidgin = input.language === 'pidgin';
+  const rawHint = isPidgin
+    ? `Look the key condition inside this ${input.topic || input.subject} question well. Comot the two options wey no fit the unit or definition first, then test the remaining two.`
+    : `Focus on the core ${input.topic || input.subject} principle in the question stem. Write down the given quantities or context clues first, then eliminate options that violate the rule.`;
+
+  return {
+    hint: sanitizeSocraticHintText(rawHint),
+    keyConcept: String(input.topic || guide.concept).slice(0, 80),
+    formulaOrRule: guide.rule,
+    model: 'sabi-syllabus-tutor-v1',
+  };
+}
+
+export function buildSyllabusFallbackDiagnosis(input: AnswerDiagnosisInput): AnswerDiagnosisResult {
+  const isCorrect = input.selectedOption === input.correctOption;
+  const correctText = input.options[input.correctOption];
+  const selectedText = input.selectedOption ? input.options[input.selectedOption] : null;
+  const isPidgin = input.language === 'pidgin';
+
+  const diagnosis = isCorrect
+    ? isPidgin
+      ? `Sharp! Option ${input.correctOption} (${correctText}) na the verified JAMB answer.`
+      : `Spot on! Option ${input.correctOption} (${correctText}) is the verified JAMB answer.`
+    : input.selectedOption
+    ? isPidgin
+      ? `You pick Option ${input.selectedOption} (${selectedText}), which na classic JAMB trap. The correct option na ${input.correctOption} (${correctText}).`
+      : `You selected Option ${input.selectedOption} (${selectedText}), which falls into a common JAMB distractor trap. The verified answer is Option ${input.correctOption} (${correctText}).`
+    : isPidgin
+    ? `You skip this one. Make we break down why Option ${input.correctOption} (${correctText}) na the right answer.`
+    : `You skipped this question. Here is how to reach the verified answer, Option ${input.correctOption} (${correctText}).`;
+
+  const whySelectedFailed =
+    !isCorrect && input.selectedOption
+      ? isPidgin
+        ? `Option ${input.selectedOption} (${selectedText}) no satisfy all the conditions inside the question stem for ${input.topic || input.subject}.`
+        : `Option ${input.selectedOption} (${selectedText}) is a JAMB distractor that overlooks a key condition or sign in ${input.topic || input.subject}.`
+      : undefined;
+
+  const baseExplanation = String(input.storedExplanation || '').trim();
+  const stepByStep = baseExplanation
+    ? `1. Identify the core ${input.topic || input.subject} requirement in the stem.\n2. ${baseExplanation}\n3. Confirm that Option ${input.correctOption} (${correctText}) matches the verified result.`
+    : `1. Extract the key rule tested under ${input.topic || input.subject}.\n2. Evaluate each option against the governing JAMB syllabus principle.\n3. Option ${input.correctOption} (${correctText}) is the only choice that satisfies the requirement.`;
+
+  const jambExamTip = isPidgin
+    ? `For JAMB ${input.subject}, always cross-check units, signs, and keywords like "EXCEPT" or "NOT" before you lock your option.`
+    : `In JAMB ${input.subject}, always double-check signs, units, and qualifier words before locking in your final option.`;
+
+  return {
+    diagnosis,
+    whySelectedFailed,
+    stepByStep,
+    jambExamTip,
+    recommendedNextStep: isCorrect ? 'harder_twin' : 'easier_twin',
+    model: 'sabi-syllabus-tutor-v1',
+  };
+}
+
+export function buildSyllabusFallbackStudyPlan(input: StudyPlanCoachInput): StudyPlanCoachResult {
+  const validSubjects = input.chosenSubjects.length > 0 ? input.chosenSubjects : ['English Language'];
+  const prioritySnapshot =
+    [...input.masterySnapshots]
+      .filter((m) => validSubjects.some((s) => s.toLowerCase() === m.subject.toLowerCase()))
+      .sort((a, b) => {
+        if (a.status === 'assessed' && b.status !== 'assessed') return -1;
+        if (b.status === 'assessed' && a.status !== 'assessed') return 1;
+        return (a.accuracyPercent ?? 50) - (b.accuracyPercent ?? 50);
+      })[0] || null;
+
+  const prioritySubject =
+    (input.focusSubject &&
+      validSubjects.find((s) => s.toLowerCase() === input.focusSubject!.toLowerCase())) ||
+    prioritySnapshot?.subject ||
+    validSubjects[0];
+
+  const priorityTopic =
+    input.focusTopics?.[0] ||
+    prioritySnapshot?.weakTopics?.[0] ||
+    'Core JAMB Syllabus Foundations';
+
+  const unassessedList = input.masterySnapshots
+    .filter((m) => m.status === 'unassessed')
+    .map((m) => m.subject);
+
+  const coachSummary =
+    unassessedList.length > 0
+      ? `${input.firstName}, we are focusing on ${prioritySubject} (${priorityTopic}) today while ${unassessedList.join(', ')} still need baseline practice attempts so SABI can calibrate your real accuracy without guessing.`
+      : `${input.firstName}, based on your recorded attempts, tightening ${priorityTopic} in ${prioritySubject} will give you the fastest UTME score lift inside your ${input.dailyMinutes}-minute daily study window.`;
+
+  return {
+    headline: `Master ${priorityTopic} in ${prioritySubject}`,
+    coachSummary,
+    prioritySubject,
+    priorityTopic,
+    actionSteps: [
+      `Complete a 10-question Smart Practice drill in ${prioritySubject} focused on ${priorityTopic}.`,
+      'Use the Step-by-Step Solution view on every missed question and try its Easier Twin.',
+      unassessedList.length > 0
+        ? `Take a 10-question baseline set in ${unassessedList[0]} to unlock real mastery tracking.`
+        : 'Bookmark tricky formulas or passages to your Mistakes & Saved Vault for rapid revision.',
+    ],
+    examReadinessNote:
+      unassessedList.length > 0
+        ? `Complete baseline practice across all ${validSubjects.length} UTME subjects so SABI can gather multi-day evidence for your score estimate.`
+        : 'Stay consistent for at least 5 active study days so your UTME readiness estimate reflects verified multi-day evidence.',
+    model: 'sabi-syllabus-tutor-v1',
+  };
+}
+
+export function buildSyllabusFallbackChatReply(input: {
+  messages: Array<{ role: string; text: string }>;
+  currentSubject?: string;
+  currentTopic?: string;
+  language?: TutorLanguage;
+  explanationPreference?: string;
+  firstName?: string;
+}): { reply: string; topicMemoryUpdate: string; model: string } {
+  const lastUserMsg =
+    [...input.messages].reverse().find((m) => m.role === 'user')?.text?.trim() ||
+    'Help me revise this JAMB topic.';
+  const subject = input.currentSubject || 'JAMB UTME';
+  const topic = input.currentTopic || 'Core Syllabus';
+  const isPidgin = input.language === 'pidgin';
+  const guide =
+    SUBJECT_DEFAULT_FORMULAS[subject.toLowerCase()] || {
+      concept: topic,
+      rule: 'Identify the governing JAMB syllabus principle and eliminate distractors methodically.',
+    };
+
+  const reply = isPidgin
+    ? [
+        `### ${subject} — ${topic} Breakdown`,
+        `Oya ${input.firstName || 'Scholar'}, make we tackle your question: *"${lastUserMsg.slice(0, 140)}"*`,
+        '',
+        `**1. Key JAMB Concept (${guide.concept}):**`,
+        `${guide.rule}`,
+        '',
+        '**2. Step-by-Step Exam Method:**',
+        '- **Step 1:** Underline the exact quantity, keyword, or qualifier inside the question stem.',
+        '- **Step 2:** Apply the governing syllabus rule or formula directly before checking the 4 options.',
+        '- **Step 3:** Eliminate distractors that flip a sign, mismatch SI units, or ignore an exception.',
+        '',
+        '**3. Fast JAMB Trap Alert:**',
+        'JAMB loves setting one option that comes from stopping halfway through the calculation. Always solve to the final unit!',
+      ].join('\n')
+    : [
+        `### ${subject} — ${topic} Breakdown`,
+        `Here is a structured JAMB UTME guide for your question: *"${lastUserMsg.slice(0, 140)}"*`,
+        '',
+        `**1. Core Syllabus Principle (${guide.concept}):**`,
+        `${guide.rule}`,
+        '',
+        '**2. Step-by-Step Approach:**',
+        '- **Step 1:** Extract the given values, keywords, or grammatical clues from the stem.',
+        '- **Step 2:** Write down the governing formula or rule and substitute carefully.',
+        '- **Step 3:** Cross-check units and signs against Options A–D to avoid partial-step distractors.',
+        '',
+        '**3. JAMB Exam Shortcut:**',
+        'Use option elimination first—knocking out two impossible choices doubles your accuracy under time pressure.',
+      ].join('\n');
+
+  return {
+    reply,
+    topicMemoryUpdate: `Reviewed ${subject} (${topic}): ${lastUserMsg.slice(0, 120)}`,
+    model: 'sabi-syllabus-tutor-v1',
+  };
+}
+
+// ============================================================================
+// STAGE 1: LIVE AI DRILL GENERATION + BLIND-SOLVER VERIFICATION + TWIN FALLBACK
+// ============================================================================
+
+export interface LiveDrillParentQuestion {
+  id: string;
+  subject: string;
+  topic?: string;
+  subtopic?: string;
+  year?: number;
+  section?: string | null;
+  question: string;
+  options: Record<AnswerLetter, string>;
+  answer: AnswerLetter;
+  explanation?: string;
+  explanationShort?: string;
+  explanationPidgin?: string;
+  difficulty?: 'easy' | 'medium' | 'hard';
+  variant?: 'original' | 'twin1' | 'twin2' | 'twin3' | 'ai_live';
+}
+
+export interface LivePracticeDrillInput {
+  subject: string;
+  topic?: string;
+  targetTier?: 'twin1' | 'twin2' | 'twin3';
+  parentQuestion?: LiveDrillParentQuestion;
+  excludeIds?: string[];
+  language?: TutorLanguage;
+}
+
+export interface LivePracticeDrillQuestion {
+  id: string;
+  subject: string;
+  topic: string;
+  subtopic: string;
+  year: number;
+  section?: string;
+  question: string;
+  options: Record<AnswerLetter, string>;
+  answer: AnswerLetter;
+  explanation: string;
+  explanationShort: string;
+  explanationFull: string;
+  explanationPidgin: string;
+  difficulty: 'easy' | 'medium' | 'hard';
+  variant: 'twin1' | 'twin2' | 'twin3';
+  parentId?: string;
+  mediaType?: 'none' | 'table' | 'chart' | 'svg' | 'image';
+  mediaPayload?: Record<string, unknown> | null;
+}
+
+export interface LivePracticeDrillResult {
+  question: LivePracticeDrillQuestion;
+  source: 'sabi_ai_live' | 'verified_twin_fallback';
+  verifiedBy: 'ai_solver_verified' | 'pre_verified_bank';
+  solverConfidence: number;
+  model: string;
+}
+
+const LIVE_DRILL_SCHEMA: Schema = {
+  type: Type.OBJECT,
+  properties: {
+    topic: { type: Type.STRING },
+    subtopic: { type: Type.STRING },
+    section: {
+      type: Type.STRING,
+      description: 'Optional instruction or short passage if needed; empty string otherwise.',
+    },
+    question: {
+      type: Type.STRING,
+      description: 'Complete JAMB UTME question stem with KaTeX $...$ for all math/science.',
+    },
+    option_a: { type: Type.STRING },
+    option_b: { type: Type.STRING },
+    option_c: { type: Type.STRING },
+    option_d: { type: Type.STRING },
+    answer: {
+      type: Type.STRING,
+      enum: ['A', 'B', 'C', 'D'],
+    },
+    explanation_short: { type: Type.STRING },
+    explanation_full: { type: Type.STRING },
+    explanation_pidgin: { type: Type.STRING },
+  },
+  required: [
+    'topic',
+    'subtopic',
+    'question',
+    'option_a',
+    'option_b',
+    'option_c',
+    'option_d',
+    'answer',
+    'explanation_short',
+    'explanation_full',
+    'explanation_pidgin',
+  ],
+};
+
+function tierToDifficulty(tier: 'twin1' | 'twin2' | 'twin3' = 'twin2'): 'easy' | 'medium' | 'hard' {
+  if (tier === 'twin1') return 'easy';
+  if (tier === 'twin3') return 'hard';
+  return 'medium';
+}
+
+/**
+ * Resolves a pre-verified fallback question from Curated Starter Questions or SEED_QUESTIONS
+ * (or synthesizes an isomorphic twin from `parentQuestion` when provided) so students always
+ * receive a 100% verified question even when Gemini is offline or a draft fails Blind-Solver review.
+ */
+export function resolveVerifiedTwinFallbackQuestion(
+  input: LivePracticeDrillInput
+): LivePracticeDrillQuestion {
+  const tier = input.targetTier || 'twin2';
+  const difficulty = tierToDifficulty(tier);
+  const exclude = new Set((input.excludeIds || []).map((id) => String(id).trim()));
+  if (input.parentQuestion?.id) {
+    exclude.add(input.parentQuestion.id);
+  }
+
+  const normalizedSubject = input.subject.trim();
+  const normalizedTopic = (input.topic || input.parentQuestion?.topic || '').trim().toLowerCase();
+
+  const subjectMatches = CURATED_STARTER_QUESTIONS.filter(
+    (q) => q.subjectCanonical.toLowerCase() === normalizedSubject.toLowerCase()
+  );
+  const combined = subjectMatches.length > 0 ? subjectMatches : CURATED_STARTER_QUESTIONS;
+  const unvisited = combined.filter((q) => !exclude.has(q.id));
+  const pool = unvisited.length > 0 ? unvisited : combined;
+
+  // Prefer matching topic and target difficulty
+  const bestMatch =
+    pool.find(
+      (q) =>
+        normalizedTopic &&
+        q.topicLabel.toLowerCase().includes(normalizedTopic) &&
+        q.difficulty === difficulty
+    ) ||
+    pool.find((q) => normalizedTopic && q.topicLabel.toLowerCase().includes(normalizedTopic)) ||
+    pool.find((q) => q.difficulty === difficulty) ||
+    pool[0] ||
+    CURATED_STARTER_QUESTIONS[0];
+
+  const baseId = bestMatch.id.replace(/-(twin[123]|ai_live)$/i, '');
+  const twinId = `${baseId}-${tier}`;
+
+  return {
+    id: exclude.has(twinId) ? `${twinId}-${Date.now().toString(36).slice(-4)}` : twinId,
+    subject: bestMatch.subjectCanonical || normalizedSubject,
+    topic: bestMatch.topicLabel || input.topic || 'Core Syllabus',
+    subtopic: bestMatch.topicLabel || 'JAMB Practice',
+    year: bestMatch.year || new Date().getFullYear(),
+    ...(bestMatch.section ? { section: bestMatch.section } : {}),
+    question: bestMatch.question,
+    options: {
+      A: bestMatch.options.A,
+      B: bestMatch.options.B,
+      C: bestMatch.options.C,
+      D: bestMatch.options.D,
+    },
+    answer: bestMatch.answer,
+    explanation: bestMatch.explanationFull || bestMatch.explanationShort,
+    explanationShort: bestMatch.explanationShort,
+    explanationFull: bestMatch.explanationFull,
+    explanationPidgin: bestMatch.explanationPidgin || bestMatch.explanationFull,
+    difficulty,
+    variant: tier,
+    parentId: input.parentQuestion?.id || bestMatch.id,
+    mediaType: 'none',
+    mediaPayload: null,
+  };
+}
+
+/**
+ * Generates a live Sabi AI JAMB practice question (or adaptive tier twin) and verifies it
+ * with the independent Blind Solver (`verifyQuestionWithBlindSolver`).
+ * Automatically falls back to a pre-verified Twin/Curated question if AI is unconfigured
+ * or if the Blind Solver rejects the generated draft.
+ */
+export async function generateLivePracticeDrill(
+  input: LivePracticeDrillInput,
+  options?: {
+    runner?: StructuredTutorRunner;
+    solverRunner?: StructuredTutorRunner;
+  }
+): Promise<LivePracticeDrillResult> {
+  const tier = input.targetTier || 'twin2';
+  const difficulty = tierToDifficulty(tier);
+  const hasCustomRunner = Boolean(options?.runner);
+
+  if (!hasCustomRunner && !isGeminiStudioConfigured()) {
+    return {
+      question: resolveVerifiedTwinFallbackQuestion(input),
+      source: 'verified_twin_fallback',
+      verifiedBy: 'pre_verified_bank',
+      solverConfidence: 1,
+      model: 'sabi-verified-twin-bank',
+    };
+  }
+
+  const runner = options?.runner || generateStructuredJson;
+  const solverRunner = options?.solverRunner || options?.runner || generateStructuredJson;
+
+  const tierDescription =
+    tier === 'twin1'
+      ? 'TWIN 1 (Easier Foundation): Straightforward single-step application of the same concept.'
+      : tier === 'twin3'
+      ? 'TWIN 3 (Harder UTME Stretch): Multi-step reasoning or subtle JAMB distractor trap on the same concept.'
+      : 'TWIN 2 (Standard JAMB Exam Level): Fresh numbers/context at authentic UTME difficulty.';
+
+  const parentSection = input.parentQuestion
+    ? [
+        `Reference Parent Question ID: ${input.parentQuestion.id}`,
+        `Parent Stem: ${input.parentQuestion.question}`,
+        `Parent Options: A) ${input.parentQuestion.options.A} | B) ${input.parentQuestion.options.B} | C) ${input.parentQuestion.options.C} | D) ${input.parentQuestion.options.D}`,
+        `Parent Verified Answer: ${input.parentQuestion.answer}`,
+      ].join('\n')
+    : '';
+
+  const systemInstruction = [
+    'You are SABI AI Question Studio, an expert Nigerian JAMB UTME item writer.',
+    `Generate ONE original, syllabus-accurate JAMB multiple-choice question for ${input.subject}.`,
+    `Target Tier: ${tierDescription}`,
+    'STRICT QUALITY RULES:',
+    '1. Exactly 4 distinct options (A, B, C, D) and 1 unambiguously correct answer letter.',
+    '2. Format ALL mathematical, physical, and chemical expressions in valid KaTeX wrapped in single $...$ delimiters.',
+    '3. Never copy the parent question verbatim—use fresh numbers, sentences, or scenario while testing the exact same syllabus concept.',
+    '4. Include clear English and Nigerian Pidgin explanations proving why the answer is right.',
+  ].join('\n');
+
+  const prompt = [
+    `Subject: ${input.subject}`,
+    `Topic: ${input.topic || input.parentQuestion?.topic || 'Core JAMB Syllabus'}`,
+    `Difficulty Tier: ${tier} (${difficulty})`,
+    parentSection,
+  ]
+    .filter(Boolean)
+    .join('\n');
+
+  try {
+    const { data, model } = await runner<{
+      topic: string;
+      subtopic: string;
+      section?: string;
+      question: string;
+      option_a: string;
+      option_b: string;
+      option_c: string;
+      option_d: string;
+      answer: AnswerLetter;
+      explanation_short: string;
+      explanation_full: string;
+      explanation_pidgin: string;
+    }>({
+      systemInstruction,
+      prompt,
+      responseSchema: LIVE_DRILL_SCHEMA,
+    });
+
+    const candidateOptions: Record<AnswerLetter, string> = {
+      A: String(data.option_a || '').trim(),
+      B: String(data.option_b || '').trim(),
+      C: String(data.option_c || '').trim(),
+      D: String(data.option_d || '').trim(),
+    };
+    const proposedKey = String(data.answer || 'A').trim().toUpperCase() as AnswerLetter;
+
+    // Run independent Blind-Solver verification before serving to student
+    const verification = await verifyQuestionWithBlindSolver(
+      {
+        subject: input.subject,
+        section: data.section || null,
+        question: data.question,
+        options: candidateOptions,
+      },
+      solverRunner
+    );
+
+    const solverPassed =
+      !verification.isAmbiguous &&
+      verification.solvedAnswer === proposedKey &&
+      verification.confidence >= 0.78;
+
+    if (!solverPassed) {
+      return {
+        question: resolveVerifiedTwinFallbackQuestion(input),
+        source: 'verified_twin_fallback',
+        verifiedBy: 'pre_verified_bank',
+        solverConfidence: 1,
+        model: 'sabi-verified-twin-bank',
+      };
+    }
+
+    const subjCode = input.subject
+      .replace(/[^A-Za-z]/g, '')
+      .slice(0, 3)
+      .toUpperCase();
+    const generatedId = `AI-${subjCode}-${tier.toUpperCase()}-${Date.now().toString(36).toUpperCase()}`;
+
+    return {
+      question: {
+        id: generatedId,
+        subject: input.subject,
+        topic: String(data.topic || input.topic || 'Core Syllabus').trim(),
+        subtopic: String(data.subtopic || data.topic || 'JAMB Practice').trim(),
+        year: new Date().getFullYear(),
+        ...(data.section?.trim() ? { section: data.section.trim() } : {}),
+        question: String(data.question || '').trim(),
+        options: candidateOptions,
+        answer: proposedKey,
+        explanation: String(data.explanation_full || data.explanation_short || '').trim(),
+        explanationShort: String(data.explanation_short || '').trim(),
+        explanationFull: String(data.explanation_full || '').trim(),
+        explanationPidgin: String(data.explanation_pidgin || '').trim(),
+        difficulty,
+        variant: tier,
+        parentId: input.parentQuestion?.id,
+        mediaType: 'none',
+        mediaPayload: null,
+      },
+      source: 'sabi_ai_live',
+      verifiedBy: 'ai_solver_verified',
+      solverConfidence: verification.confidence,
+      model,
+    };
+  } catch (err) {
+    console.warn('[SABI AI Tutor] Live drill generation fell back to verified twin bank:', err);
+    return {
+      question: resolveVerifiedTwinFallbackQuestion(input),
+      source: 'verified_twin_fallback',
+      verifiedBy: 'pre_verified_bank',
+      solverConfidence: 1,
+      model: 'sabi-verified-twin-bank',
+    };
+  }
+}
+

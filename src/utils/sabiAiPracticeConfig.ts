@@ -549,7 +549,7 @@ export async function submitPracticeConfigToSabiAi(params: {
       if (aiRes.data.actionSteps.length > 0) {
         aiActionSteps = aiRes.data.actionSteps;
       }
-      source = 'sabi-ai-api';
+      source = aiRes.data.model === 'sabi-syllabus-tutor-v1' ? 'sabi-ai-engine' : 'sabi-ai-api';
     }
   } catch {
     // Offline or unauthenticated preview — deterministic blueprint remains active

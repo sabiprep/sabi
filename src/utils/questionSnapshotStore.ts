@@ -330,6 +330,8 @@ export function isQuestionSnapshotSaved(questionId: string): boolean {
   );
 }
 
+export const isQuestionSaved = isQuestionSnapshotSaved;
+
 /**
  * Toggles or upgrades a Question Snapshot locally (instant response) and triggers
  * cross-device Supabase sync whenever the student is authenticated.
@@ -466,6 +468,10 @@ export async function syncUpsertSnapshotToServer(
       subjectLabel: snapshot.subjectLabel,
       topicLabel: snapshot.topicLabel,
       year: snapshot.year,
+      ...(snapshot.section ? { section: snapshot.section } : {}),
+      ...(snapshot.imageUrl ? { imageUrl: snapshot.imageUrl } : {}),
+      ...(snapshot.mediaType ? { mediaType: snapshot.mediaType } : {}),
+      ...(snapshot.mediaPayload ? { mediaPayload: snapshot.mediaPayload } : {}),
       question: snapshot.question,
       options: snapshot.options,
       answer: snapshot.answer,

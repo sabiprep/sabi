@@ -38,7 +38,8 @@ import adminRoutes from './server/admin/routes';
 import aiRoutes from './server/ai/routes';
 import aiKnowledgeRoutes from './server/ai/knowledgeRoutes';
 import contentStudioRoutes from './server/ai/contentStudioRoutes';
-import tutorRoutes from './server/ai/tutorRoutes';
+import tutorRoutes, { requireAuthOrOpenAiGuest } from './server/ai/tutorRoutes';
+import { buildSyllabusFallbackChatReply } from './server/ai/tutorService';
 import {
   getStudioGeminiClient,
   getStudioGeminiModel,
@@ -1231,40 +1232,63 @@ app.post('/api/explain', aiLimiter, requireAuth, validateBody(explainSchema), as
 });
 
 // 3. AI Smart Tutor Open Chat (Ask Me Anything) with RAG and 3-Tier memory updates
-app.post('/api/chat', aiLimiter, requireAuth, validateBody(chatSchema), async (req, res) => {
-  const { messages, currentTopic, currentSubject, studentProfile, topicMemory } = req.body;
+app.post(
+  '/api/chat',
+  aiLimiter,
+  requireAuthOrOpenAiGuest,
+  validateBody(chatSchema),
+  async (req, res) => {
+    const { messages, currentTopic, currentSubject, studentProfile, topicMemory } = req.body;
+    const allowOpenFallback =
+      String(req.headers['x-sabi-open-ai'] || '').trim() === '1' ||
+      String(req.headers['x-sabi-allow-fallback'] || '').trim() === '1';
 
-  let retrievedContext = '';
-  if (currentSubject) {
-    const relatedQuestions = SEED_QUESTIONS.filter(
-      (q) =>
-        q.subject.toLowerCase() === currentSubject.toLowerCase() &&
-        (!currentTopic || q.topic.toLowerCase().includes(currentTopic.toLowerCase()))
-    ).slice(0, 2);
-    if (relatedQuestions.length > 0) {
-      retrievedContext =
-        `Syllabus Exemplars: ` +
-        relatedQuestions
-          .map(
-            (q) =>
-              `[${q.topic} - ${q.subtopic}]: ${q.question} (Key concept: ${q.concepts.join(', ')})`
-          )
-          .join('; ');
+    let retrievedContext = '';
+    if (currentSubject) {
+      const relatedQuestions = SEED_QUESTIONS.filter(
+        (q) =>
+          q.subject.toLowerCase() === currentSubject.toLowerCase() &&
+          (!currentTopic || q.topic.toLowerCase().includes(currentTopic.toLowerCase()))
+      ).slice(0, 2);
+      if (relatedQuestions.length > 0) {
+        retrievedContext =
+          `Syllabus Exemplars: ` +
+          relatedQuestions
+            .map(
+              (q) =>
+                `[${q.topic} - ${q.subtopic}]: ${q.question} (Key concept: ${q.concepts.join(', ')})`
+            )
+            .join('; ');
+      }
     }
-  }
 
-  const lastUserMsg =
-    (messages || [])
-      .slice()
-      .reverse()
-      .find((m: any) => m.sender === 'user' || m.role === 'user')?.text || '';
+    const lastUserMsg =
+      (messages || [])
+        .slice()
+        .reverse()
+        .find((m: any) => m.sender === 'user' || m.role === 'user')?.text || '';
 
-  if (!isGeminiStudioConfigured()) {
-    return res.status(503).json({
-      error: 'SABI AI Assistant is temporarily unavailable because GEMINI_API_KEY is not configured on the server.',
-      code: 'AI_UNAVAILABLE',
-    });
-  }
+    if (!isGeminiStudioConfigured()) {
+      if (allowOpenFallback) {
+        const fallback = buildSyllabusFallbackChatReply({
+          messages: (messages || []).map((m: any) => ({
+            role: m.sender === 'user' || m.role === 'user' ? 'user' : 'assistant',
+            text: String(m.text || m.content || ''),
+          })),
+          currentSubject,
+          currentTopic,
+          language: studentProfile?.languagePreference === 'pidgin' ? 'pidgin' : 'english',
+          explanationPreference: studentProfile?.explanationPreference,
+          firstName: studentProfile?.name,
+        });
+        return res.json(fallback);
+      }
+      return res.status(503).json({
+        error:
+          'SABI AI Assistant is temporarily unavailable because GEMINI_API_KEY is not configured on the server.',
+        code: 'AI_UNAVAILABLE',
+      });
+    }
 
   const masterySummaryLines = Array.isArray(studentProfile?.masterySummary)
     ? (studentProfile.masterySummary as Array<Record<string, unknown>>)
@@ -1409,6 +1433,20 @@ app.post('/api/chat', aiLimiter, requireAuth, validateBody(chatSchema), async (r
   } catch (error: any) {
     const errMsg = String(error?.message || error || 'Unknown AI error');
     console.warn('[SABI] AI Tutor chat error:', errMsg);
+    if (allowOpenFallback) {
+      const fallback = buildSyllabusFallbackChatReply({
+        messages: (messages || []).map((m: any) => ({
+          role: m.sender === 'user' || m.role === 'user' ? 'user' : 'assistant',
+          text: String(m.text || m.content || ''),
+        })),
+        currentSubject,
+        currentTopic,
+        language: studentProfile?.languagePreference === 'pidgin' ? 'pidgin' : 'english',
+        explanationPreference: studentProfile?.explanationPreference,
+        firstName: studentProfile?.name,
+      });
+      return res.json(fallback);
+    }
     const isTimeout = errMsg.toLowerCase().includes('timed out');
     const statusCode = isTimeout ? 504 : Number(error?.status) === 429 ? 429 : 502;
     res.status(statusCode).json({
@@ -1420,7 +1458,8 @@ app.post('/api/chat', aiLimiter, requireAuth, validateBody(chatSchema), async (r
       code: isTimeout ? 'AI_TIMEOUT' : statusCode === 429 ? 'AI_RATE_LIMITED' : 'AI_UPSTREAM_ERROR',
     });
   }
-});
+  }
+);
 
 // 4. Pipeline 5: AI-generated question drafts (question pool expansion for weak topics).
 app.post(

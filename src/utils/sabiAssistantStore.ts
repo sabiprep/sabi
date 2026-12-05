@@ -11,7 +11,7 @@ export interface AssistantChatMessage {
   subject: string;
   topic?: string;
   createdAt: string;
-  creditSource?: 'assistance' | 'subscription';
+  creditSource?: 'assistance' | 'subscription' | 'free_open_ai';
 }
 
 export interface AssistantChatSession {
@@ -46,6 +46,7 @@ export interface AssistantCreditState {
   assistanceDiamonds: number;
   costPerReply: number;
   hasEnoughCredits: boolean;
+  freeOpenAiMode: boolean;
   xpPerAssistanceDiamond: number;
   xpTowardNextDiamond: number;
   xpNeededForNextDiamond: number;
@@ -55,6 +56,11 @@ export interface AssistantCreditState {
 }
 
 export const AI_CREDIT_COST_PER_REPLY = 1;
+/**
+ * Stage 1: Open AI Access is enabled for all users while subscription patterns are deferred.
+ * Users with 0 diamonds can chat freely with SABI AI without hitting a credit gate.
+ */
+export const SABI_FREE_OPEN_AI_MODE = true;
 export const MAX_STORED_ASSISTANT_MESSAGES = 40;
 export const MAX_STORED_ASSISTANT_SESSIONS = 25;
 
@@ -557,14 +563,19 @@ export function saveTopicMemory(scopeKey: string, summary: string): void {
   }
 }
 
-export function getAssistantCreditState(): AssistantCreditState {
+export function getAssistantCreditState(options?: {
+  enforceCreditGate?: boolean;
+}): AssistantCreditState {
   const economy = getEconomySnapshot();
+  const enforceCreditGate = options?.enforceCreditGate ?? !SABI_FREE_OPEN_AI_MODE;
+  const hasDiamondBalance = economy.aiCreditsAvailable >= AI_CREDIT_COST_PER_REPLY;
   return {
     totalCredits: economy.aiCreditsAvailable,
     subscriptionDiamonds: economy.subscriptionDiamonds,
     assistanceDiamonds: economy.assistanceDiamonds,
-    costPerReply: AI_CREDIT_COST_PER_REPLY,
-    hasEnoughCredits: economy.aiCreditsAvailable >= AI_CREDIT_COST_PER_REPLY,
+    costPerReply: enforceCreditGate ? AI_CREDIT_COST_PER_REPLY : 0,
+    hasEnoughCredits: enforceCreditGate ? hasDiamondBalance : true,
+    freeOpenAiMode: !enforceCreditGate,
     xpPerAssistanceDiamond: economy.xpPerAssistanceDiamond,
     xpTowardNextDiamond: economy.xpTowardNextDiamond,
     xpNeededForNextDiamond: economy.xpNeededForNextDiamond,
@@ -575,16 +586,28 @@ export function getAssistantCreditState(): AssistantCreditState {
 }
 
 /**
- * Deducts 1 AI Credit (1 Diamond) after a successful SABI Assistant reply.
+ * Deducts 1 AI Credit (1 Diamond) after a successful SABI Assistant reply when diamonds are available.
  * Always spends limited Assistance Diamonds before paid Subscription Diamonds.
+ * When SABI_FREE_OPEN_AI_MODE is enabled and the user has 0 diamonds, returns ok: true with
+ * source: 'free_open_ai' so no user is blocked from using SABI AI.
  */
-export function consumeAssistantCredit(): {
+export function consumeAssistantCredit(options?: {
+  enforceCreditGate?: boolean;
+}): {
   ok: boolean;
-  source: 'assistance' | 'subscription' | null;
+  source: 'assistance' | 'subscription' | 'free_open_ai' | null;
   remainingCredits: number;
 } {
+  const enforceCreditGate = options?.enforceCreditGate ?? !SABI_FREE_OPEN_AI_MODE;
   const result = spendUserDiamonds(AI_CREDIT_COST_PER_REPLY);
   if (!result.success) {
+    if (!enforceCreditGate) {
+      return {
+        ok: true,
+        source: 'free_open_ai',
+        remainingCredits: result.progress.diamonds,
+      };
+    }
     return {
       ok: false,
       source: null,

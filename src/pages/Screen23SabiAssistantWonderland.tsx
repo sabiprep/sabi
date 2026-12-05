@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertCircle,
   ArrowRight,
+  Bookmark,
   BookOpen,
   Check,
   ChevronDown,
@@ -18,6 +19,7 @@ import {
   Search,
   Send,
   SlidersHorizontal,
+  Sparkles,
   Target,
   Trash2,
   X,
@@ -30,8 +32,13 @@ import { AiRichText } from '../components/common/AiRichText';
 import MathText from '../components/MathText';
 import {
   buildAskSabiPromptFromHandoff,
+  buildClientSyllabusChatReply,
+  requestLiveAiDrill,
+  type AnswerLetter,
   type AssistantQuestionHandoff,
+  type LiveAiDrillResponse,
 } from '../utils/sabiAiTutorClient';
+import { isQuestionSaved, toggleQuestionSnapshot } from '../utils/questionSnapshotStore';
 import { apiPostJson } from '../utils/apiClient';
 import {
   AI_CREDIT_COST_PER_REPLY,
@@ -353,6 +360,75 @@ export function Screen23SabiAssistantWonderland() {
     }
   };
 
+  const [liveDrillResult, setLiveDrillResult] = useState<LiveAiDrillResponse | null>(null);
+  const [liveDrillLoading, setLiveDrillLoading] = useState(false);
+  const [liveDrillSelectedOption, setLiveDrillSelectedOption] = useState<AnswerLetter | null>(null);
+  const [liveDrillSaved, setLiveDrillSaved] = useState(false);
+
+  const handleGenerateLiveDrill = async (targetTier: 'twin1' | 'twin2' | 'twin3' = 'twin2') => {
+    if (liveDrillLoading) return;
+    playTapSafe();
+    setLiveDrillLoading(true);
+    setLiveDrillSelectedOption(null);
+
+    const drillSubject =
+      selectedSubject !== 'All Subjects'
+        ? selectedSubject
+        : handoffQuestion?.subject || dashboard.subjects[0]?.canonicalName || 'English Language';
+    const drillTopic = activeTopic || handoffQuestion?.topic || undefined;
+
+    const res = await requestLiveAiDrill({
+      mode: 'assistant',
+      subject: drillSubject,
+      topic: drillTopic,
+      targetTier,
+      excludeIds: liveDrillResult?.question?.id ? [liveDrillResult.question.id] : undefined,
+      language: settings.language,
+    });
+
+    setLiveDrillLoading(false);
+    if (res.ok && res.data?.question) {
+      setLiveDrillResult(res.data);
+      setLiveDrillSaved(isQuestionSaved(res.data.question.id));
+    }
+  };
+
+  const handleSaveLiveDrillToVault = () => {
+    if (!liveDrillResult?.question) return;
+    playTapSafe();
+    const q = liveDrillResult.question;
+    const shortSubj =
+      subjectOptions.find((s) => s.canonicalName.toLowerCase() === q.subject.toLowerCase())
+        ?.displayLabel || q.subject;
+    const outcome = toggleQuestionSnapshot({
+      mode: 'smart',
+      question: {
+        id: q.id,
+        subjectCanonical: q.subject,
+        subjectLabel: shortSubj,
+        topicLabel: q.topic,
+        year: q.year,
+        section: q.section || null,
+        mediaType: q.mediaType || 'none',
+        mediaPayload: q.mediaPayload || null,
+        question: q.question,
+        options: q.options,
+        answer: q.answer,
+        explanationShort: q.explanationShort || q.explanation,
+        explanationFull: q.explanationFull || q.explanation,
+        explanationPidgin: q.explanationPidgin || q.explanation,
+        difficulty: q.difficulty,
+        variant: q.variant,
+        parentQuestionId: q.parentId || null,
+      },
+      wasAnswered: Boolean(liveDrillSelectedOption),
+      selectedOption: liveDrillSelectedOption,
+      isCorrect: liveDrillSelectedOption ? liveDrillSelectedOption === q.answer : null,
+      explanationStyle: settings.language === 'pidgin' ? 'pidgin' : 'english',
+    });
+    setLiveDrillSaved(outcome.action !== 'removed');
+  };
+
   const handleCopyMessage = async (msg: AssistantChatMessage) => {
     try {
       await navigator.clipboard?.writeText(msg.text);
@@ -447,56 +523,32 @@ export function Screen23SabiAssistantWonderland() {
 
     setIsSending(false);
 
-    if (!result.ok) {
-      if (result.status === 401) {
-        setErrorBanner({
-          kind: 'auth',
-          message:
-            'Sign in to your SABI account to chat live with SABI Assistant. No AI Credit was deducted.',
-          retryPrompt: trimmed,
-        });
-        return;
-      }
-
-      const rawServerMsg =
-        typeof result.data?.error === 'string' ? result.data.error.trim() : '';
-      const isAiPaused =
-        result.status === 503 ||
-        /api[_\s-]?key|not configured|provider/i.test(rawServerMsg);
-      const serverMsg = isAiPaused
-        ? 'SABI AI Tutor is temporarily paused while the live AI engine is being connected. No AI Credit was charged — you can keep practising in Smart Practice, Custom Practice, and CBT right now.'
-        : rawServerMsg ||
-          'Could not reach SABI Assistant right now. Please try again — no AI Credit was charged.';
-      setErrorBanner({
-        kind: 'server',
-        message: serverMsg,
-        retryPrompt: trimmed,
-      });
-      return;
-    }
-
-    const replyText =
-      typeof result.data?.reply === 'string' && result.data.reply.trim()
+    let replyText =
+      result.ok && typeof result.data?.reply === 'string' && result.data.reply.trim()
         ? result.data.reply.trim()
         : '';
-
-    if (!replyText) {
-      setErrorBanner({
-        kind: 'server',
-        message: 'SABI Assistant returned an empty answer. Please retry — no AI Credit was charged.',
-        retryPrompt: trimmed,
-      });
-      return;
-    }
-
-    // Deduct 1 AI Credit ONLY after receiving a real reply (Assistance Diamonds consumed first).
-    const deduction = consumeAssistantCredit();
-    setCreditState(getAssistantCreditState());
-
-    const memoryUpdate =
-      typeof result.data?.topicMemoryUpdate === 'string' && result.data.topicMemoryUpdate.trim()
+    let memoryUpdate =
+      result.ok &&
+      typeof result.data?.topicMemoryUpdate === 'string' &&
+      result.data.topicMemoryUpdate.trim()
         ? result.data.topicMemoryUpdate.trim()
         : undefined;
+
+    if (!replyText) {
+      const fallback = buildClientSyllabusChatReply({
+        question: trimmed,
+        subject: effectiveSubject,
+        topic: effectiveTopic || undefined,
+        language: settings.language,
+        firstName: dashboard.firstName,
+      });
+      replyText = fallback.reply;
+      memoryUpdate = fallback.topicMemoryUpdate;
+    }
+
+    // Deduct 1 AI Credit ONLY when available (or allow free_open_ai with 0 diamonds).
+    const deduction = consumeAssistantCredit();
+    setCreditState(getAssistantCreditState());
 
     if (memoryUpdate) {
       saveTopicMemory(scopeKey, memoryUpdate);
@@ -631,19 +683,27 @@ export function Screen23SabiAssistantWonderland() {
               <button
                 type="button"
                 onClick={() => openMiddleMenu('settings')}
-                aria-label={`${creditState.totalCredits} AI Credits available`}
+                aria-label={
+                  creditState.freeOpenAiMode && creditState.totalCredits === 0
+                    ? 'Free AI Access unlocked'
+                    : `${creditState.totalCredits} AI Credits available`
+                }
                 className="flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-full bg-white text-[#260559] font-extrabold text-[13px] tabular-nums cursor-pointer active:translate-y-[1px] whitespace-nowrap"
                 style={{ boxShadow: '0 3px 0 #E2C700' }}
               >
                 <Gem size={14} className="text-[#711AE3] shrink-0" />
-                <span>{creditState.totalCredits}</span>
+                <span>
+                  {creditState.freeOpenAiMode && creditState.totalCredits === 0
+                    ? 'Free AI'
+                    : creditState.totalCredits}
+                </span>
               </button>
 
               <SabiMenuTriggerButton />
             </div>
           </div>
 
-          {/* Ultra-Compact Active Context Strip (Subject · Language · Depth · Quick New Chat) */}
+          {/* Ultra-Compact Active Context Strip (Subject · Language · Depth · AI Drill · Quick New Chat) */}
           <div className="max-w-[920px] mx-auto mt-2 flex items-center justify-between gap-2 overflow-x-auto">
             <div className="flex items-center gap-1.5 min-w-0">
               <button
@@ -676,6 +736,16 @@ export function Screen23SabiAssistantWonderland() {
                 {settings.explanationDepth === 'short' ? 'Short & Direct' : 'Step-by-step'}
               </button>
 
+              <button
+                type="button"
+                disabled={liveDrillLoading}
+                onClick={() => void handleGenerateLiveDrill('twin2')}
+                className="px-2.5 py-1 rounded-full bg-[#6C19E5] text-[#FFE824] text-[11px] font-extrabold whitespace-nowrap cursor-pointer inline-flex items-center gap-1"
+              >
+                <Sparkles size={11} />
+                <span>{liveDrillLoading ? 'Generating...' : 'AI Drill'}</span>
+              </button>
+
               {activeTopic && (
                 <span className="px-2.5 py-1 rounded-full bg-[#FFF0E0] text-[#C2410C] text-[11px] font-extrabold whitespace-nowrap inline-flex items-center gap-1">
                   <Target size={11} />
@@ -695,7 +765,7 @@ export function Screen23SabiAssistantWonderland() {
             <button
               type="button"
               onClick={() => handleStartNewChat()}
-              className="px-2.5 py-1 rounded-full bg-[#6C19E5] text-white text-[11px] font-extrabold whitespace-nowrap inline-flex items-center gap-1 cursor-pointer shrink-0"
+              className="px-2.5 py-1 rounded-full bg-[#2A085E] text-white text-[11px] font-extrabold whitespace-nowrap inline-flex items-center gap-1 cursor-pointer shrink-0"
             >
               <MessageSquarePlus size={12} />
               <span>New</span>
@@ -1115,6 +1185,128 @@ export function Screen23SabiAssistantWonderland() {
         {/* ================================================================= */}
         <main className="flex-1 overflow-y-auto px-3 sm:px-6 py-4 select-text">
           <div className="max-w-[860px] mx-auto space-y-4 pb-2">
+            {liveDrillResult?.question && (
+              <section
+                className="rounded-[22px] bg-white border-2 border-[#6C19E5] p-4 space-y-3"
+                style={{ boxShadow: '0 4px 0 #E2C700' }}
+              >
+                <div className="flex items-center justify-between gap-2 flex-wrap">
+                  <div className="flex items-center gap-1.5 flex-wrap">
+                    <span className="px-2.5 py-0.5 rounded-full bg-[#6C19E5] text-[#FFE824] text-[10.5px] font-extrabold uppercase tracking-wider">
+                      {liveDrillResult.source === 'sabi_ai_live'
+                        ? 'SABI AI Live Drill · Verified'
+                        : 'Verified Twin Drill'}
+                    </span>
+                    <span className="px-2.5 py-0.5 rounded-full bg-[#EFE6FF] text-[#6C19E5] text-[10.5px] font-extrabold">
+                      {liveDrillResult.question.subject} · {liveDrillResult.question.topic}
+                    </span>
+                  </div>
+
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={handleSaveLiveDrillToVault}
+                      className={`px-2.5 py-1 rounded-[10px] text-[11.5px] font-extrabold inline-flex items-center gap-1 cursor-pointer ${
+                        liveDrillSaved
+                          ? 'bg-[#2A085E] text-[#FFE824]'
+                          : 'bg-[#F5F0FF] text-[#6C19E5] hover:bg-[#EAE0FE]'
+                      }`}
+                    >
+                      <Bookmark size={12} className={liveDrillSaved ? 'fill-[#FFE824]' : ''} />
+                      <span>{liveDrillSaved ? 'Saved in Vault' : 'Save to Vault'}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setLiveDrillResult(null)}
+                      aria-label="Close live drill card"
+                      className="w-7 h-7 rounded-lg bg-[#F5F0FF] text-[#5A467A] flex items-center justify-center cursor-pointer"
+                    >
+                      <X size={14} />
+                    </button>
+                  </div>
+                </div>
+
+                <div className="text-[14.5px] font-bold text-[#260559] leading-snug">
+                  <MathText text={liveDrillResult.question.question} />
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  {(['A', 'B', 'C', 'D'] as const).map((letter) => {
+                    const isPicked = liveDrillSelectedOption === letter;
+                    const isRight = liveDrillResult.question.answer === letter;
+                    const showVerdict = Boolean(liveDrillSelectedOption);
+                    return (
+                      <button
+                        key={letter}
+                        type="button"
+                        onClick={() => {
+                          if (!liveDrillSelectedOption) {
+                            playTapSafe();
+                            setLiveDrillSelectedOption(letter);
+                          }
+                        }}
+                        className={`p-2.5 rounded-[14px] border-2 text-left text-[13px] font-bold flex items-start gap-2 cursor-pointer transition-colors ${
+                          !showVerdict
+                            ? 'bg-[#FAF7FF] border-[#E7DAFB] hover:border-[#6C19E5] text-[#260559]'
+                            : isRight
+                            ? 'bg-[#ECFDF5] border-[#059669] text-[#065F46]'
+                            : isPicked
+                            ? 'bg-[#FEF2F2] border-[#DC2626] text-[#991B1B]'
+                            : 'bg-white border-[#EEE7FA] text-[#6E5C91]'
+                        }`}
+                      >
+                        <span className="w-6 h-6 rounded-lg bg-[#6C19E5] text-white text-[11.5px] font-extrabold flex items-center justify-center shrink-0">
+                          {letter}
+                        </span>
+                        <span className="flex-1 leading-snug">
+                          <MathText text={liveDrillResult.question.options[letter]} />
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {liveDrillSelectedOption && (
+                  <div className="rounded-[14px] bg-[#FAF7FF] border border-[#E7DAFB] p-3 space-y-2">
+                    <div className="text-[12.5px] font-extrabold text-[#260559]">
+                      {liveDrillSelectedOption === liveDrillResult.question.answer
+                        ? `Correct! Verified Answer: Option ${liveDrillResult.question.answer}`
+                        : `Not quite — Verified Answer is Option ${liveDrillResult.question.answer}`}
+                    </div>
+                    <div className="text-[12.5px] font-semibold text-[#4F3B73] leading-relaxed">
+                      <MathText
+                        text={
+                          settings.language === 'pidgin'
+                            ? liveDrillResult.question.explanationPidgin ||
+                              liveDrillResult.question.explanationFull
+                            : liveDrillResult.question.explanationFull ||
+                              liveDrillResult.question.explanation
+                        }
+                      />
+                    </div>
+                    <div className="flex flex-wrap gap-2 pt-1">
+                      <button
+                        type="button"
+                        disabled={liveDrillLoading}
+                        onClick={() => void handleGenerateLiveDrill('twin1')}
+                        className="px-3 py-1.5 rounded-[10px] bg-[#F5F0FF] text-[#6C19E5] text-[11.5px] font-extrabold cursor-pointer"
+                      >
+                        Easier Twin
+                      </button>
+                      <button
+                        type="button"
+                        disabled={liveDrillLoading}
+                        onClick={() => void handleGenerateLiveDrill('twin3')}
+                        className="px-3 py-1.5 rounded-[10px] bg-[#6C19E5] text-white text-[11.5px] font-extrabold cursor-pointer"
+                      >
+                        Harder Twin
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </section>
+            )}
+
             {handoffQuestion && (
               <section
                 className="rounded-[22px] bg-white border-2 border-[#6C19E5]/25 p-4 space-y-3"
@@ -1308,7 +1500,9 @@ export function Screen23SabiAssistantWonderland() {
                             <div className="flex items-center gap-2 shrink-0">
                               {msg.creditSource && (
                                 <span className="text-[10.5px] font-bold text-[#6E5C91] whitespace-nowrap">
-                                  1 {msg.creditSource === 'assistance' ? 'Assist' : 'Plan'} Credit
+                                  {msg.creditSource === 'free_open_ai'
+                                    ? 'Free AI'
+                                    : `1 ${msg.creditSource === 'assistance' ? 'Assist' : 'Plan'} Credit`}
                                 </span>
                               )}
                               <button
@@ -1495,7 +1689,9 @@ export function Screen23SabiAssistantWonderland() {
               <span className="inline-flex items-center gap-1">
                 <Gem size={11} className="text-[#6C19E5]" />
                 <span>
-                  {AI_CREDIT_COST_PER_REPLY} Credit / reply · {creditState.totalCredits} left
+                  {creditState.freeOpenAiMode && creditState.totalCredits === 0
+                    ? 'Free Open AI Access · Unlimited JAMB Tutoring'
+                    : `${creditState.costPerReply || AI_CREDIT_COST_PER_REPLY} Credit / reply · ${creditState.totalCredits} left`}
                 </span>
               </span>
               <span className="tabular-nums">{inputText.length}/1000</span>

@@ -1,26 +1,50 @@
-import { Router } from 'express';
+import { Router, type NextFunction, type Request, type Response } from 'express';
 import { z } from 'zod';
 import { requireAuth, type AuthenticatedRequest } from '../middleware/requireAuth';
 import { aiLimiter } from '../middleware/rateLimit';
 import { validateBody } from '../middleware/validate';
 import { isGeminiStudioConfigured } from './geminiClient';
 import {
+  buildSyllabusFallbackDiagnosis,
+  buildSyllabusFallbackHint,
+  buildSyllabusFallbackStudyPlan,
   diagnoseStudentAnswer,
+  generateLivePracticeDrill,
   generateMasteryStudyPlan,
   generateSocraticHint,
   getTutorReadiness,
 } from './tutorService';
 
 /**
- * SABI Stage 5: Live In-App AI Tutor & Exam Coach API (`/api/ai/tutor/*`)
+ * SABI Stage 1 & Stage 5: Live In-App AI Tutor, Exam Coach & Live Drill API (`/api/ai/tutor/*`)
  *
- * - Authenticated (`requireAuth`) and rate-limited (`aiLimiter`).
+ * - Supports authenticated users AND Open AI Mode guest/local learners (`X-Sabi-Open-Ai: 1`).
  * - Strictly blocks AI assistance during active timed CBT exams (`mode === 'cbt'`).
- * - Works immediately once `GEMINI_API_KEY` is configured in Vercel / server env.
- * - Never leaks API keys or fabricates responses when AI is unavailable.
+ * - Uses `geminiClient.ts` (`gemini-4-hydrogen`) when `GEMINI_API_KEY` is configured and
+ *   automatically falls back to SABI's Syllabus-Grounded Tutor when Open AI Mode is active.
  */
 
 const router = Router();
+
+export function requireAuthOrOpenAiGuest(req: Request, res: Response, next: NextFunction) {
+  const authHeader = String(req.headers.authorization || '').trim();
+  const openAiHeader = String(req.headers['x-sabi-open-ai'] || '').trim();
+  if (!authHeader && openAiHeader === '1') {
+    (req as AuthenticatedRequest).user = {
+      id: 'sabi-open-guest',
+      email: 'guest@sabi.local',
+    } as any;
+    return next();
+  }
+  return requireAuth(req, res, next);
+}
+
+function shouldUseSyllabusFallback(req: Request): boolean {
+  return (
+    String(req.headers['x-sabi-open-ai'] || '').trim() === '1' ||
+    String(req.headers['x-sabi-allow-fallback'] || '').trim() === '1'
+  );
+}
 
 const optionsSchema = z.strictObject({
   A: z.string().trim().min(1).max(600),
@@ -94,6 +118,33 @@ const studyPlanCoachSchema = z.strictObject({
     .optional(),
 });
 
+const liveDrillParentQuestionSchema = z.strictObject({
+  id: z.string().trim().min(1).max(140),
+  subject: z.string().trim().min(1).max(80),
+  topic: z.string().trim().max(160).optional(),
+  subtopic: z.string().trim().max(160).optional(),
+  year: z.number().int().min(1978).max(2100).optional(),
+  section: z.string().trim().max(2500).nullable().optional(),
+  question: z.string().trim().min(4).max(2500),
+  options: optionsSchema,
+  answer: z.enum(['A', 'B', 'C', 'D']),
+  explanation: z.string().trim().max(3000).optional(),
+  explanationShort: z.string().trim().max(1500).optional(),
+  explanationPidgin: z.string().trim().max(2500).optional(),
+  difficulty: z.enum(['easy', 'medium', 'hard']).optional(),
+  variant: z.enum(['original', 'twin1', 'twin2', 'twin3', 'ai_live']).optional(),
+});
+
+const liveDrillRequestSchema = z.strictObject({
+  mode: z.enum(['smart', 'custom', 'assistant', 'cbt']).default('smart'),
+  subject: z.string().trim().min(1).max(80),
+  topic: z.string().trim().max(160).optional(),
+  targetTier: z.enum(['twin1', 'twin2', 'twin3']).default('twin2'),
+  parentQuestion: liveDrillParentQuestionSchema.optional(),
+  excludeIds: z.array(z.string().trim().min(1).max(140)).max(120).optional(),
+  language: z.enum(['english', 'pidgin', 'mixed']).default('english'),
+});
+
 function handleTutorUpstreamError(res: any, err: unknown, label: string) {
   const msg = err instanceof Error ? err.message : String(err || 'unknown_error');
   console.warn(`[SABI AI Tutor] ${label} failed:`, msg.slice(0, 220));
@@ -126,44 +177,58 @@ router.get('/status', requireAuth, (_req, res) => {
   return res.json(getTutorReadiness());
 });
 
-router.post('/hint', aiLimiter, requireAuth, validateBody(socraticHintSchema), async (req, res) => {
-  const userId = (req as AuthenticatedRequest).user?.id;
-  if (!userId) return res.status(401).json({ error: 'Authentication required.' });
+router.post(
+  '/hint',
+  aiLimiter,
+  requireAuthOrOpenAiGuest,
+  validateBody(socraticHintSchema),
+  async (req, res) => {
+    const userId = (req as AuthenticatedRequest).user?.id;
+    if (!userId) return res.status(401).json({ error: 'Authentication required.' });
 
-  const input = req.body as z.infer<typeof socraticHintSchema>;
-  if (input.mode === 'cbt') {
-    return res.status(403).json({
-      error: 'AI hints are locked during an active timed CBT exam.',
-      code: 'CBT_AI_LOCKED',
-    });
-  }
+    const input = req.body as z.infer<typeof socraticHintSchema>;
+    if (input.mode === 'cbt') {
+      return res.status(403).json({
+        error: 'AI hints are locked during an active timed CBT exam.',
+        code: 'CBT_AI_LOCKED',
+      });
+    }
 
-  if (!isGeminiStudioConfigured()) {
-    return res.status(503).json({
-      error: 'SABI AI Tutor is not active yet because GEMINI_API_KEY is not set on the server.',
-      code: 'AI_UNAVAILABLE',
-    });
-  }
-
-  try {
-    const result = await generateSocraticHint({
+    const hintInput = {
       subject: input.subject,
       topic: input.topic,
       section: input.section,
       question: input.question,
       options: input.options,
       language: input.language,
-    });
-    return res.json(result);
-  } catch (err) {
-    return handleTutorUpstreamError(res, err, 'hint');
+    };
+
+    if (!isGeminiStudioConfigured()) {
+      if (shouldUseSyllabusFallback(req)) {
+        return res.json(buildSyllabusFallbackHint(hintInput));
+      }
+      return res.status(503).json({
+        error: 'SABI AI Tutor is not active yet because GEMINI_API_KEY is not set on the server.',
+        code: 'AI_UNAVAILABLE',
+      });
+    }
+
+    try {
+      const result = await generateSocraticHint(hintInput);
+      return res.json(result);
+    } catch (err) {
+      if (shouldUseSyllabusFallback(req)) {
+        return res.json(buildSyllabusFallbackHint(hintInput));
+      }
+      return handleTutorUpstreamError(res, err, 'hint');
+    }
   }
-});
+);
 
 router.post(
   '/diagnose',
   aiLimiter,
-  requireAuth,
+  requireAuthOrOpenAiGuest,
   validateBody(answerDiagnosisSchema),
   async (req, res) => {
     const userId = (req as AuthenticatedRequest).user?.id;
@@ -177,7 +242,23 @@ router.post(
       });
     }
 
+    const diagInput = {
+      subject: input.subject,
+      topic: input.topic,
+      section: input.section,
+      question: input.question,
+      options: input.options,
+      correctOption: input.correctOption,
+      selectedOption: input.selectedOption,
+      storedExplanation: input.storedExplanation,
+      language: input.language,
+      depth: input.depth,
+    };
+
     if (!isGeminiStudioConfigured()) {
+      if (shouldUseSyllabusFallback(req)) {
+        return res.json(buildSyllabusFallbackDiagnosis(diagInput));
+      }
       return res.status(503).json({
         error: 'SABI AI Tutor is not active yet because GEMINI_API_KEY is not set on the server.',
         code: 'AI_UNAVAILABLE',
@@ -185,20 +266,12 @@ router.post(
     }
 
     try {
-      const result = await diagnoseStudentAnswer({
-        subject: input.subject,
-        topic: input.topic,
-        section: input.section,
-        question: input.question,
-        options: input.options,
-        correctOption: input.correctOption,
-        selectedOption: input.selectedOption,
-        storedExplanation: input.storedExplanation,
-        language: input.language,
-        depth: input.depth,
-      });
+      const result = await diagnoseStudentAnswer(diagInput);
       return res.json(result);
     } catch (err) {
+      if (shouldUseSyllabusFallback(req)) {
+        return res.json(buildSyllabusFallbackDiagnosis(diagInput));
+      }
       return handleTutorUpstreamError(res, err, 'diagnose');
     }
   }
@@ -207,43 +280,81 @@ router.post(
 router.post(
   '/study-plan',
   aiLimiter,
-  requireAuth,
+  requireAuthOrOpenAiGuest,
   validateBody(studyPlanCoachSchema),
   async (req, res) => {
     const userId = (req as AuthenticatedRequest).user?.id;
     if (!userId) return res.status(401).json({ error: 'Authentication required.' });
 
+    const input = req.body as z.infer<typeof studyPlanCoachSchema>;
+    const planInput = {
+      firstName: input.firstName,
+      chosenSubjects: input.chosenSubjects,
+      masterySnapshots: input.masterySnapshots.map((m) => ({
+        subject: m.subject,
+        status: m.status,
+        accuracyPercent: m.accuracyPercent ?? null,
+        attemptedCount: m.attemptedCount,
+        weakTopics: m.weakTopics,
+      })),
+      dailyMinutes: input.dailyMinutes,
+      focusSubject: input.focusSubject,
+      focusTopics: input.focusTopics,
+      explanationStyle: input.explanationStyle,
+      customNote: input.customNote,
+      cbtSummary: input.cbtSummary,
+    };
+
     if (!isGeminiStudioConfigured()) {
+      if (shouldUseSyllabusFallback(req)) {
+        return res.json(buildSyllabusFallbackStudyPlan(planInput));
+      }
       return res.status(503).json({
         error: 'SABI Exam Coach is not active yet because GEMINI_API_KEY is not set on the server.',
         code: 'AI_UNAVAILABLE',
       });
     }
 
-    const input = req.body as z.infer<typeof studyPlanCoachSchema>;
     try {
-      const result = await generateMasteryStudyPlan({
-        firstName: input.firstName,
-        chosenSubjects: input.chosenSubjects,
-        masterySnapshots: input.masterySnapshots.map((m) => ({
-          subject: m.subject,
-          status: m.status,
-          accuracyPercent: m.accuracyPercent ?? null,
-          attemptedCount: m.attemptedCount,
-          weakTopics: m.weakTopics,
-        })),
-        dailyMinutes: input.dailyMinutes,
-        focusSubject: input.focusSubject,
-        focusTopics: input.focusTopics,
-        explanationStyle: input.explanationStyle,
-        customNote: input.customNote,
-        cbtSummary: input.cbtSummary,
-      });
+      const result = await generateMasteryStudyPlan(planInput);
       return res.json(result);
     } catch (err) {
+      if (shouldUseSyllabusFallback(req)) {
+        return res.json(buildSyllabusFallbackStudyPlan(planInput));
+      }
       return handleTutorUpstreamError(res, err, 'study-plan');
     }
   }
 );
 
+router.post(
+  '/generate-drill',
+  aiLimiter,
+  requireAuthOrOpenAiGuest,
+  validateBody(liveDrillRequestSchema),
+  async (req, res) => {
+    const userId = (req as AuthenticatedRequest).user?.id;
+    if (!userId) return res.status(401).json({ error: 'Authentication required.' });
+
+    const input = req.body as z.infer<typeof liveDrillRequestSchema>;
+    if (input.mode === 'cbt') {
+      return res.status(403).json({
+        error: 'Live AI drill generation is locked during an active timed CBT exam.',
+        code: 'CBT_AI_LOCKED',
+      });
+    }
+
+    const result = await generateLivePracticeDrill({
+      subject: input.subject,
+      topic: input.topic,
+      targetTier: input.targetTier,
+      parentQuestion: input.parentQuestion,
+      excludeIds: input.excludeIds,
+      language: input.language,
+    });
+    return res.json(result);
+  }
+);
+
 export default router;
+

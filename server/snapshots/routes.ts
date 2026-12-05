@@ -40,6 +40,11 @@ const shareLinkPublishSchema = z.strictObject({
   subjectLabel: z.string().trim().min(1).max(80),
   topicLabel: z.string().trim().min(1).max(180),
   year: z.number().int().min(1978).max(2100).optional(),
+  section: z.string().trim().max(4000).nullable().optional(),
+  imageUrl: z.string().trim().max(2000).nullable().optional(),
+  mediaType: z.enum(['none', 'table', 'chart', 'svg', 'image']).optional(),
+  mediaPayload: z.record(z.string(), z.unknown()).nullable().optional(),
+  variant: z.enum(['original', 'twin1', 'twin2', 'twin3', 'ai_live']).optional(),
   question: z.string().trim().min(1).max(4000),
   options: z.strictObject({
     A: z.string().trim().min(1).max(1000),
@@ -53,7 +58,7 @@ const shareLinkPublishSchema = z.strictObject({
   explanationPidgin: z.string().max(6000).default(''),
 });
 
-const upsertSnapshotSchema = z.strictObject({
+export const upsertSnapshotSchema = z.strictObject({
   snapshotId: z.string().trim().min(1).max(140),
   questionId: z.string().trim().min(1).max(120),
   canonicalQuestionId: z.string().trim().min(1).max(100),
@@ -62,6 +67,11 @@ const upsertSnapshotSchema = z.strictObject({
   subjectLabel: z.string().trim().min(1).max(80),
   topicLabel: z.string().trim().min(1).max(180),
   year: z.number().int().min(1978).max(2100).optional(),
+  section: z.string().trim().max(4000).nullable().optional(),
+  imageUrl: z.string().trim().max(2000).nullable().optional(),
+  mediaType: z.enum(['none', 'table', 'chart', 'svg', 'image']).optional(),
+  mediaPayload: z.record(z.string(), z.unknown()).nullable().optional(),
+  variant: z.enum(['original', 'twin1', 'twin2', 'twin3', 'ai_live']).optional(),
   question: z.string().trim().min(1).max(4000),
   options: z.strictObject({
     A: z.string().trim().min(1).max(1000),
@@ -333,6 +343,18 @@ function mapDbRowToSnapshot(row: any) {
     subjectLabel: String(row.subject_label),
     topicLabel: String(row.topic_label),
     year: typeof row.question_year === 'number' ? row.question_year : undefined,
+    ...(typeof row.section === 'string' && row.section.trim()
+      ? { section: row.section.trim() }
+      : {}),
+    ...(typeof row.image_url === 'string' && row.image_url.trim()
+      ? { imageUrl: row.image_url.trim() }
+      : {}),
+    ...(typeof row.media_type === 'string' && row.media_type !== 'none'
+      ? { mediaType: row.media_type }
+      : {}),
+    ...(row.media_payload && typeof row.media_payload === 'object'
+      ? { mediaPayload: row.media_payload }
+      : {}),
     question: String(row.question_text),
     options: row.options as Record<OptionKey, string>,
     answer: row.correct_answer as OptionKey,
@@ -533,7 +555,7 @@ snapshotRouter.post('/', requireAuth, validateBody(upsertSnapshotSchema), async 
   }
 
   const nowIso = new Date().toISOString();
-  const payload = {
+  const basePayload: Record<string, unknown> = {
     user_id: userId,
     snapshot_id: input.snapshotId,
     question_id: input.questionId,
@@ -557,14 +579,34 @@ snapshotRouter.post('/', requireAuth, validateBody(upsertSnapshotSchema), async 
     updated_at: nowIso,
   };
 
+  const payload: Record<string, unknown> = {
+    ...basePayload,
+    ...(input.section !== undefined ? { section: input.section } : {}),
+    ...(input.imageUrl !== undefined ? { image_url: input.imageUrl } : {}),
+    ...(input.mediaType !== undefined ? { media_type: input.mediaType } : {}),
+    ...(input.mediaPayload !== undefined ? { media_payload: input.mediaPayload } : {}),
+    ...(input.variant !== undefined ? { variant: input.variant } : {}),
+  };
+
   try {
-    const { data, error } = await supabaseAdmin
+    const selectCols =
+      'snapshot_id, question_id, canonical_question_id, mode, subject_canonical, subject_label, topic_label, question_year, question_text, options, correct_answer, explanation_short, explanation_full, explanation_pidgin, was_answered, selected_option, is_correct, explanation_style, saved_at';
+
+    let { data, error } = await supabaseAdmin
       .from('saved_question_snapshots')
       .upsert(payload, { onConflict: 'user_id,canonical_question_id' })
-      .select(
-        'snapshot_id, question_id, canonical_question_id, mode, subject_canonical, subject_label, topic_label, question_year, question_text, options, correct_answer, explanation_short, explanation_full, explanation_pidgin, was_answered, selected_option, is_correct, explanation_style, saved_at'
-      )
+      .select(selectCols)
       .single();
+
+    if (error && (error.code === '42703' || /column .* does not exist/i.test(error.message || ''))) {
+      const retry = await supabaseAdmin
+        .from('saved_question_snapshots')
+        .upsert(basePayload, { onConflict: 'user_id,canonical_question_id' })
+        .select(selectCols)
+        .single();
+      data = retry.data;
+      error = retry.error;
+    }
 
     if (error || !data) {
       return res.status(503).json({

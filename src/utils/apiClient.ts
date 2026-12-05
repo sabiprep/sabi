@@ -147,6 +147,9 @@ export async function apiFetch(input: string, init: RequestInit = {}): Promise<R
   if (token) {
     headers.set('Authorization', `Bearer ${token}`);
   }
+  if (/\/api\/(chat|ai(\/|$))/i.test(input) && !headers.has('X-Sabi-Open-Ai')) {
+    headers.set('X-Sabi-Open-Ai', '1');
+  }
 
   return fetch(resolveApiUrl(input), { ...init, headers });
 }

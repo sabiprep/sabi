@@ -12,6 +12,9 @@ import { recordAIUsage, refundAIRequestCredits, reserveAIRequestCredits } from '
 import { formatApprovedKnowledgeContext, searchApprovedKnowledge } from './retrieval';
 import { getAICreditBalance } from '../billing/entitlements';
 import { simulateAICost } from './controlPlane';
+import { getStudioGeminiClient, getStudioGeminiModel, isGeminiStudioConfigured } from './geminiClient';
+import { requireAuthOrOpenAiGuest } from './tutorRoutes';
+import { buildSyllabusFallbackChatReply } from './tutorService';
 
 const router = Router();
 
@@ -294,29 +297,92 @@ router.get('/status', requireAuth, requireRole('ADMIN', 'MASTER_ADMIN'), (_req, 
   });
 });
 
-router.post('/chat', aiLimiter, requireAuth, validateBody(chatRequestSchema), async (req, res) => {
-  const userId = (req as AuthenticatedRequest).user?.id;
-  if (!userId) return res.status(401).json({ error: 'Authentication required.' });
-  const { messages, subject, topic, sessionId } = req.body as z.infer<typeof chatRequestSchema>;
-  let aiRequestId: string | null = null;
-  let reservedCreditCost = 0;
-  let aiUsageRecorded = false;
+router.post(
+  '/chat',
+  aiLimiter,
+  requireAuthOrOpenAiGuest,
+  validateBody(chatRequestSchema),
+  async (req, res) => {
+    const userId = (req as AuthenticatedRequest).user?.id;
+    if (!userId) return res.status(401).json({ error: 'Authentication required.' });
+    const { messages, subject, topic, sessionId } = req.body as z.infer<typeof chatRequestSchema>;
+    const isOpenAiMode =
+      String(req.headers['x-sabi-open-ai'] || '').trim() === '1' ||
+      process.env.SABI_AI_ENABLED?.trim().toLowerCase() !== 'true';
+    let aiRequestId: string | null = null;
+    let reservedCreditCost = 0;
+    let aiUsageRecorded = false;
 
-  try {
-    if (sessionId) {
-      const { data: session, error } = await supabaseAdmin
-        .from('learning_sessions').select('id, mode, status')
-        .eq('id', sessionId).eq('user_id', userId).maybeSingle();
-      if (error) return res.status(503).json({ error: 'The learning session could not be verified.' });
-      if (!session) return res.status(404).json({ error: 'Learning session not found.' });
-      if (session.mode === 'cbt' && session.status !== 'completed') {
-        return res.status(403).json({ error: 'AI tutoring is unavailable during an active CBT.', code: 'CBT_AI_LOCKED' });
+    try {
+      if (sessionId && userId !== 'sabi-open-guest') {
+        const { data: session, error } = await supabaseAdmin
+          .from('learning_sessions')
+          .select('id, mode, status')
+          .eq('id', sessionId)
+          .eq('user_id', userId)
+          .maybeSingle();
+        if (error)
+          return res.status(503).json({ error: 'The learning session could not be verified.' });
+        if (!session) return res.status(404).json({ error: 'Learning session not found.' });
+        if (session.mode === 'cbt' && session.status !== 'completed') {
+          return res
+            .status(403)
+            .json({ error: 'AI tutoring is unavailable during an active CBT.', code: 'CBT_AI_LOCKED' });
+        }
       }
-    }
 
-    if (!(await hasAICoConsent(userId))) {
-      return res.status(403).json({ aiAvailable: false, reason: 'AI_CONSENT_REQUIRED' });
-    }
+      if (isOpenAiMode) {
+        const normalizedMessages = messages.map((m) => ({
+          role: m.role,
+          text: m.content,
+        }));
+        if (isGeminiStudioConfigured()) {
+          try {
+            const client = getStudioGeminiClient();
+            const model = getStudioGeminiModel();
+            const response = await client.models.generateContent({
+              model,
+              contents: messages.map((m) => ({
+                role: m.role === 'user' ? ('user' as const) : ('model' as const),
+                parts: [{ text: m.content }],
+              })),
+              config: {
+                systemInstruction:
+                  'You are Sabi, a patient and accurate Nigerian JAMB UTME tutor. Format all math, physics, and chemistry expressions in KaTeX $...$ delimiters.',
+                temperature: 0.35,
+              },
+            });
+            const text = (response.text || '').trim();
+            if (text) {
+              return res.json({
+                aiAvailable: true,
+                reply: text,
+                provider: 'gemini',
+                model,
+                simulated: false,
+              });
+            }
+          } catch (err) {
+            console.warn('[SABI AI] Direct Gemini chat fell back to syllabus tutor:', err);
+          }
+        }
+        const fallback = buildSyllabusFallbackChatReply({
+          messages: normalizedMessages,
+          currentSubject: subject,
+          currentTopic: topic,
+        });
+        return res.json({
+          aiAvailable: true,
+          reply: fallback.reply,
+          provider: 'syllabus_fallback',
+          model: fallback.model,
+          simulated: false,
+        });
+      }
+
+      if (!(await hasAICoConsent(userId))) {
+        return res.status(403).json({ aiAvailable: false, reason: 'AI_CONSENT_REQUIRED' });
+      }
 
     const lastUserMessage = [...messages].reverse().find((message) => message.role === 'user');
     if (!lastUserMessage) return res.status(400).json({ error: 'At least one student message is required.' });

@@ -54,6 +54,7 @@ import {
 import { AiRichText } from '../components/common/AiRichText';
 import {
   requestAnswerDiagnosis,
+  requestLiveAiDrill,
   requestSocraticHint,
   type AnswerDiagnosisResponse,
   type AssistantQuestionHandoff,
@@ -483,22 +484,84 @@ export function Screen8SmartPracticeFeedWonderland() {
     }
   };
 
-  const handleTwinTierHandoff = (targetTier: AdaptiveTwinTier) => {
+  const handleTwinTierHandoff = async (targetTier: AdaptiveTwinTier) => {
     if (!isAnswered) return;
     setAdaptiveTier(targetTier);
     adaptiveTierRef.current = targetTier;
-    setDeck((prev) =>
-      adaptUpcomingQueue(prev, currentIndexRef.current, {
-        targetTier,
-        seen: getSeenQuestionMemory(),
-        activePassageGroupId: null,
-      })
-    );
+
     showQuickNotice(
       targetTier === 'twin1'
-        ? 'Stepping down to an Easy foundation twin next'
-        : 'Stepping up to a Hard JAMB challenge twin next'
+        ? 'Preparing your Easier Foundation Twin...'
+        : 'Preparing your Harder JAMB Challenge Twin...'
     );
+
+    const drillRes = await requestLiveAiDrill({
+      mode: 'smart',
+      subject: currentQuestion.subjectCanonical,
+      topic: currentQuestion.topicLabel,
+      targetTier,
+      parentQuestion: {
+        id: currentQuestion.id,
+        subject: currentQuestion.subjectCanonical,
+        topic: currentQuestion.topicLabel,
+        section: currentQuestion.section,
+        question: currentQuestion.question,
+        options: currentQuestion.options,
+        answer: currentQuestion.answer,
+        explanation: currentQuestion.explanationFull,
+        explanationShort: currentQuestion.explanationShort,
+        explanationPidgin: currentQuestion.explanationPidgin,
+        difficulty: currentQuestion.difficulty,
+        variant: currentQuestion.variant,
+      },
+      excludeIds: deck.slice(0, currentIndexRef.current + 1).map((q) => q.id),
+      language: usePidgin ? 'pidgin' : 'english',
+    });
+
+    if (drillRes.ok && drillRes.data?.question) {
+      const q = drillRes.data.question;
+      const injectedQuestion: PracticeFeedQuestion = {
+        id: q.id,
+        subjectCanonical: q.subject || currentQuestion.subjectCanonical,
+        subjectLabel: currentQuestion.subjectLabel,
+        topicLabel: q.topic || currentQuestion.topicLabel,
+        year: q.year,
+        section: q.section || null,
+        mediaType: q.mediaType || 'none',
+        mediaPayload: q.mediaPayload || null,
+        question: q.question,
+        options: q.options,
+        answer: q.answer,
+        explanationShort: q.explanationShort || q.explanation,
+        explanationFull: q.explanationFull || q.explanation,
+        explanationPidgin: q.explanationPidgin || q.explanation,
+        difficulty: q.difficulty,
+        variant: q.variant,
+        parentQuestionId: q.parentId || currentQuestion.id,
+      };
+
+      setDeck((prev) => {
+        const idx = currentIndexRef.current;
+        const nextDeck = [...prev];
+        nextDeck.splice(idx + 1, 0, injectedQuestion);
+        return nextDeck;
+      });
+
+      showQuickNotice(
+        drillRes.data.source === 'sabi_ai_live'
+          ? `Live SABI AI ${targetTier === 'twin1' ? 'Easier' : 'Harder'} Twin ready — tap Save anytime to keep it in your Vault`
+          : `Verified ${targetTier === 'twin1' ? 'Easier' : 'Harder'} Twin loaded — tap Save anytime to keep it in your Vault`
+      );
+    } else {
+      setDeck((prev) =>
+        adaptUpcomingQueue(prev, currentIndexRef.current, {
+          targetTier,
+          seen: getSeenQuestionMemory(),
+          activePassageGroupId: null,
+        })
+      );
+    }
+
     handleAdvance();
   };
 
