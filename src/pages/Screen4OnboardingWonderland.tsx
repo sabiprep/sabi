@@ -19,6 +19,7 @@ import { useAuth } from '../context/AuthContext';
 import { apiPostJson } from '../utils/apiClient';
 import { sound } from '../utils/soundEffects';
 import {
+  getDynamicTroubleTopicsForWeakSubjects,
   initializeAiPracticeConfigFromOnboarding,
   loadPracticeAiConfig,
   type SabiPracticeAiConfig,
@@ -34,8 +35,10 @@ export interface WonderlandOnboardingAnswers {
   targetUniversity: string;
   subjectConfidence: Record<string, number>;
   prioritySubject: string;
+  prioritySubjects: string[];
   struggleType: string;
   troubleTopic: string;
+  troubleTopics: string[];
   studyStyle: string;
   dailyStudyHours: string;
   explanationPreference: string;
@@ -55,21 +58,14 @@ const DEFAULT_ANSWERS: WonderlandOnboardingAnswers = {
   targetUniversity: '',
   subjectConfidence: {},
   prioritySubject: '',
+  prioritySubjects: [],
   struggleType: '',
   troubleTopic: '',
+  troubleTopics: [],
   studyStyle: '',
   dailyStudyHours: '',
   explanationPreference: '',
 };
-
-const QUICK_TROUBLE_TOPICS = [
-  'Quadratic Equations',
-  'Organic Chemistry',
-  'Mechanics & Projectiles',
-  'Comprehension & Lexis',
-  'Electrolysis & Stoichiometry',
-  'Genetics & Ecology',
-];
 
 function loadSavedOnboardingAnswers(): WonderlandOnboardingAnswers {
   if (typeof window === 'undefined') return DEFAULT_ANSWERS;
@@ -94,6 +90,27 @@ function loadSavedOnboardingAnswers(): WonderlandOnboardingAnswers {
       ...rawSubjects.filter((s: string) => s !== 'English Language'),
     ].slice(0, 4);
 
+    const rawPrioritySubjects: string[] = Array.isArray(parsed.prioritySubjects)
+      ? parsed.prioritySubjects.filter(
+          (s: unknown): s is string =>
+            typeof s === 'string' && normalizedSubjects.includes(s)
+        )
+      : typeof parsed.prioritySubject === 'string' &&
+        normalizedSubjects.includes(parsed.prioritySubject)
+      ? [parsed.prioritySubject]
+      : [];
+
+    const rawTroubleTopics: string[] = Array.isArray(parsed.troubleTopics)
+      ? parsed.troubleTopics.filter(
+          (t: unknown): t is string => typeof t === 'string' && t.trim().length > 0
+        )
+      : typeof parsed.troubleTopic === 'string' && parsed.troubleTopic.trim()
+      ? parsed.troubleTopic
+          .split(',')
+          .map((t: string) => t.trim())
+          .filter(Boolean)
+      : [];
+
     return {
       ...DEFAULT_ANSWERS,
       ...parsed,
@@ -101,6 +118,12 @@ function loadSavedOnboardingAnswers(): WonderlandOnboardingAnswers {
         parsed.fullName ||
         (savedName && savedName !== 'Candidate' ? savedName : 'Candidate'),
       chosenSubjects: normalizedSubjects,
+      prioritySubjects: rawPrioritySubjects,
+      prioritySubject: rawPrioritySubjects[0] || parsed.prioritySubject || '',
+      troubleTopics: rawTroubleTopics,
+      troubleTopic:
+        (typeof parsed.troubleTopic === 'string' && parsed.troubleTopic.trim()) ||
+        rawTroubleTopics.join(', '),
       subjectConfidence:
         parsed.subjectConfidence && typeof parsed.subjectConfidence === 'object'
           ? parsed.subjectConfidence
@@ -227,22 +250,95 @@ export function Screen4OnboardingWonderland() {
         ...nextSubjects.filter(item => item !== 'English Language'),
       ];
 
-      // Clean up confidence and prioritySubject if a subject was deselected
+      // Clean up confidence and prioritySubjects if a subject was deselected
       const nextConfidence: Record<string, number> = {};
       for (const subj of normalized) {
         if (prev.subjectConfidence[subj]) {
           nextConfidence[subj] = prev.subjectConfidence[subj];
         }
       }
-      const nextPriority = normalized.includes(prev.prioritySubject)
-        ? prev.prioritySubject
-        : '';
+      const nextPrioritySubjects = (prev.prioritySubjects || []).filter((s) =>
+        normalized.includes(s)
+      );
+      const nextPriority =
+        nextPrioritySubjects[0] ||
+        (normalized.includes(prev.prioritySubject) ? prev.prioritySubject : '');
 
       return {
         ...prev,
         chosenSubjects: normalized,
         subjectConfidence: nextConfidence,
+        prioritySubjects: nextPrioritySubjects,
         prioritySubject: nextPriority,
+      };
+    });
+  };
+
+  const handleTogglePrioritySubject = (canonicalSubject: string) => {
+    try {
+      sound.playTap();
+    } catch {
+      // ignore
+    }
+    setSubmitError(null);
+    setAnswers((prev) => {
+      const currentList =
+        Array.isArray(prev.prioritySubjects) && prev.prioritySubjects.length > 0
+          ? prev.prioritySubjects.filter((s) => prev.chosenSubjects.includes(s))
+          : prev.prioritySubject && prev.chosenSubjects.includes(prev.prioritySubject)
+          ? [prev.prioritySubject]
+          : [];
+
+      const exists = currentList.includes(canonicalSubject);
+      const nextList = exists
+        ? currentList.filter((s) => s !== canonicalSubject)
+        : [...currentList, canonicalSubject];
+
+      // Filter troubleTopics so they stay aligned with the newly selected weak subjects (unless custom typed)
+      const dynamicGroups = getDynamicTroubleTopicsForWeakSubjects(
+        nextList,
+        prev.chosenSubjects
+      );
+      const allowedCatalogTopics = new Set(
+        dynamicGroups.flatMap((g) => g.topics.map((t) => t.toLowerCase()))
+      );
+      const filteredTroubleTopics = (prev.troubleTopics || []).filter((t) =>
+        allowedCatalogTopics.has(t.toLowerCase())
+      );
+
+      return {
+        ...prev,
+        prioritySubjects: nextList,
+        prioritySubject: nextList[0] || '',
+        troubleTopics: filteredTroubleTopics,
+        troubleTopic:
+          filteredTroubleTopics.length > 0
+            ? filteredTroubleTopics.join(', ')
+            : prev.troubleTopics?.length
+            ? ''
+            : prev.troubleTopic,
+      };
+    });
+  };
+
+  const handleToggleTroubleTopic = (topic: string) => {
+    try {
+      sound.playTap();
+    } catch {
+      // ignore
+    }
+    setSubmitError(null);
+    setAnswers((prev) => {
+      const currentTopics = Array.isArray(prev.troubleTopics) ? prev.troubleTopics : [];
+      const exists = currentTopics.some((t) => t.toLowerCase() === topic.toLowerCase());
+      const nextTopics = exists
+        ? currentTopics.filter((t) => t.toLowerCase() !== topic.toLowerCase())
+        : [...currentTopics, topic];
+
+      return {
+        ...prev,
+        troubleTopics: nextTopics,
+        troubleTopic: nextTopics.join(', '),
       };
     });
   };
@@ -261,6 +357,21 @@ export function Screen4OnboardingWonderland() {
       },
     }));
   };
+
+  const activeWeakSubjects = useMemo(() => {
+    if (Array.isArray(answers.prioritySubjects) && answers.prioritySubjects.length > 0) {
+      return answers.prioritySubjects.filter((s) => selectedSubjects.includes(s));
+    }
+    if (answers.prioritySubject && selectedSubjects.includes(answers.prioritySubject)) {
+      return [answers.prioritySubject];
+    }
+    return [];
+  }, [answers.prioritySubject, answers.prioritySubjects, selectedSubjects]);
+
+  const dynamicTroubleTopicGroups = useMemo(
+    () => getDynamicTroubleTopicsForWeakSubjects(activeWeakSubjects, selectedSubjects),
+    [activeWeakSubjects, selectedSubjects]
+  );
 
   // Validate whether the active step is complete and CONTINUE is enabled
   const canContinue = useMemo(() => {
@@ -286,11 +397,14 @@ export function Screen4OnboardingWonderland() {
           )
         );
       case 'prioritySubject':
-        return selectedSubjects.includes(answers.prioritySubject);
+        return activeWeakSubjects.length >= 1;
       case 'struggleType':
         return Boolean(answers.struggleType.trim());
       case 'troubleTopic':
-        return Boolean(answers.troubleTopic.trim().length >= 2);
+        return Boolean(
+          (Array.isArray(answers.troubleTopics) && answers.troubleTopics.length > 0) ||
+            answers.troubleTopic.trim().length >= 2
+        );
       case 'studyStyle':
         return Boolean(answers.studyStyle.trim());
       case 'dailyStudyHours':
@@ -300,7 +414,7 @@ export function Screen4OnboardingWonderland() {
       default:
         return false;
     }
-  }, [answers, isCompletedView, question.key, selectedSubjects]);
+  }, [activeWeakSubjects.length, answers, isCompletedView, question.key, selectedSubjects]);
 
   const handleCompleteOnboarding = async () => {
     setSubmitError(null);
@@ -771,24 +885,31 @@ export function Screen4OnboardingWonderland() {
               )}
 
               {/* --------------------------------------------------------- */}
-              {/* Q5: PRIORITY / WEAKEST SUBJECT                            */}
+              {/* Q5: MULTI-SELECT PRIORITY / WEAKEST SUBJECTS              */}
               {/* --------------------------------------------------------- */}
               {question.type === 'priority' && (
                 <div>
-                  <div className="text-[15.5px] sm:text-[16px] font-extrabold text-[#260559] mb-2.5">
-                    {question.sectionLabel}
+                  <div className="flex items-center justify-between gap-2 mb-3">
+                    <span className="text-[15.5px] sm:text-[16px] font-extrabold text-[#260559]">
+                      {question.sectionLabel}
+                    </span>
+                    <span className="px-3 py-1 rounded-full bg-[#260559] text-[#FFE51E] text-[12.5px] font-extrabold tracking-tight">
+                      {activeWeakSubjects.length} of {selectedSubjects.length} selected
+                    </span>
                   </div>
                   <div className="space-y-3">
                     {selectedSubjects.map(canonicalSubject => {
-                      const isSelected = answers.prioritySubject === canonicalSubject;
+                      const isSelected = activeWeakSubjects.includes(canonicalSubject);
+                      const rating = answers.subjectConfidence[canonicalSubject];
                       return (
                         <button
                           key={canonicalSubject}
                           type="button"
-                          onClick={() => updateAnswer('prioritySubject', canonicalSubject)}
+                          aria-pressed={isSelected}
+                          onClick={() => handleTogglePrioritySubject(canonicalSubject)}
                           className={`w-full rounded-[18px] px-5 py-4 flex items-center justify-between text-left font-extrabold text-[16px] sm:text-[16.5px] transition-transform duration-100 active:translate-y-[1.5px] cursor-pointer ${
                             isSelected
-                              ? 'bg-[#6C19E5] text-white'
+                              ? 'bg-[#6C19E5] text-white ring-2 ring-[#260559]'
                               : 'bg-white text-[#260559] hover:bg-[#FFFDF4]'
                           }`}
                           style={{
@@ -797,10 +918,33 @@ export function Screen4OnboardingWonderland() {
                               : '0 4px 0 #E2C700',
                           }}
                         >
-                          <span>{getSubjectDisplayLabel(canonicalSubject)}</span>
-                          {isSelected && (
-                            <Check size={19} strokeWidth={2.8} className="text-white" />
-                          )}
+                          <div className="flex items-center gap-2.5 min-w-0">
+                            <span className="truncate">
+                              {getSubjectDisplayLabel(canonicalSubject)}
+                            </span>
+                            {typeof rating === 'number' && rating <= 2 && (
+                              <span
+                                className={`px-2 py-0.5 rounded-full text-[11px] font-extrabold shrink-0 ${
+                                  isSelected
+                                    ? 'bg-[#FFE824] text-[#260559]'
+                                    : 'bg-[#FFF3C4] text-[#8A5A00]'
+                                }`}
+                              >
+                                Rated {rating}/5
+                              </span>
+                            )}
+                          </div>
+                          <div
+                            className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 ${
+                              isSelected
+                                ? 'bg-[#FFE824] text-[#260559]'
+                                : 'border-2 border-[#CBB8EE]'
+                            }`}
+                          >
+                            {isSelected && (
+                              <Check size={16} strokeWidth={3} />
+                            )}
+                          </div>
                         </button>
                       );
                     })}
@@ -858,60 +1002,102 @@ export function Screen4OnboardingWonderland() {
               )}
 
               {/* --------------------------------------------------------- */}
-              {/* Q7: SPECIFIC TROUBLE TOPIC (Text Card + Quick Suggestions)*/}
+              {/* Q7: DYNAMIC WEAK TOPICS DRIVEN BY SELECTED WEAK SUBJECTS  */}
               {/* --------------------------------------------------------- */}
               {question.type === 'text' && question.key === 'troubleTopic' && (
                 <div className="space-y-4">
+                  {/* Dynamic Topic Groups per Chosen Weak Subject */}
+                  <div>
+                    <div className="flex items-center justify-between gap-2 mb-2.5">
+                      <span className="text-[14.5px] sm:text-[15.5px] font-extrabold text-[#260559]">
+                        Topics from your selected weak subject{dynamicTroubleTopicGroups.length === 1 ? '' : 's'}
+                      </span>
+                      <span className="px-3 py-1 rounded-full bg-[#260559] text-[#FFE51E] text-[12px] font-extrabold">
+                        {(answers.troubleTopics || []).length} picked
+                      </span>
+                    </div>
+
+                    <div className="space-y-3">
+                      {dynamicTroubleTopicGroups.map((group) => (
+                        <div
+                          key={group.subjectCanonical}
+                          className="bg-white/85 rounded-[18px] p-3.5 sm:p-4"
+                          style={{ boxShadow: '0 3px 0 #E2C700' }}
+                        >
+                          <div className="text-[12.5px] font-extrabold uppercase tracking-wider text-[#6C19E5] mb-2">
+                            {getSubjectDisplayLabel(group.subjectCanonical)} Weak Topics
+                          </div>
+                          <div className="flex flex-wrap gap-2">
+                            {group.topics.map((topic) => {
+                              const isPicked =
+                                (answers.troubleTopics || []).some(
+                                  (t) => t.toLowerCase() === topic.toLowerCase()
+                                ) ||
+                                answers.troubleTopic
+                                  .toLowerCase()
+                                  .split(',')
+                                  .map((s) => s.trim())
+                                  .includes(topic.toLowerCase());
+                              return (
+                                <button
+                                  key={`${group.subjectCanonical}-${topic}`}
+                                  type="button"
+                                  aria-pressed={isPicked}
+                                  onClick={() => handleToggleTroubleTopic(topic)}
+                                  className={`px-3.5 py-2 rounded-full text-[13px] font-extrabold inline-flex items-center gap-1.5 transition-transform active:translate-y-[1px] cursor-pointer ${
+                                    isPicked
+                                      ? 'bg-[#6C19E5] text-white'
+                                      : 'bg-[#F6F2FF] hover:bg-[#EAE0FC] text-[#260559]'
+                                  }`}
+                                  style={{
+                                    boxShadow: isPicked
+                                      ? '0 3px 0 #46099E'
+                                      : '0 2px 0 #DFD2F8',
+                                  }}
+                                >
+                                  <span>{topic}</span>
+                                  {isPicked && <Check size={14} strokeWidth={3} />}
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Custom / Selected Weak Topics Text Box */}
                   <div>
                     <label
                       htmlFor="sabi-trouble-topic"
-                      className="block text-[15.5px] sm:text-[16px] font-extrabold text-[#260559] mb-2.5"
+                      className="block text-[14px] sm:text-[15px] font-extrabold text-[#260559] mb-2"
                     >
-                      {question.sectionLabel}
+                      Selected or custom trouble topics
                     </label>
                     <div
-                      className="bg-white rounded-[18px] px-5 py-4 focus-within:ring-2 focus-within:ring-[#6C19E5]"
+                      className="bg-white rounded-[18px] px-4 py-3.5 focus-within:ring-2 focus-within:ring-[#6C19E5]"
                       style={{ boxShadow: '0 4px 0 #E2C700' }}
                     >
                       <input
                         id="sabi-trouble-topic"
                         type="text"
                         value={answers.troubleTopic}
-                        onChange={e => updateAnswer('troubleTopic', e.target.value)}
-                        placeholder="e.g. Quadratic Equations, Organic Chemistry..."
-                        className="w-full bg-transparent text-[16px] sm:text-[17px] font-extrabold text-[#260559] placeholder:text-[#260559]/40 focus:outline-none"
+                        onChange={(e) => {
+                          const rawVal = e.target.value;
+                          const parsedList = rawVal
+                            .split(',')
+                            .map((s) => s.trim())
+                            .filter(Boolean);
+                          setSubmitError(null);
+                          setAnswers((prev) => ({
+                            ...prev,
+                            troubleTopic: rawVal,
+                            troubleTopics: parsedList,
+                          }));
+                        }}
+                        placeholder="Tap topics above or type specific weak topics..."
+                        className="w-full bg-transparent text-[15px] sm:text-[16px] font-extrabold text-[#260559] placeholder:text-[#260559]/40 focus:outline-none"
                       />
-                    </div>
-                  </div>
-
-                  <div>
-                    <div className="text-[13.5px] font-extrabold text-[#260559]/80 mb-2">
-                      Or tap a common trouble topic:
-                    </div>
-                    <div className="flex flex-wrap gap-2">
-                      {QUICK_TROUBLE_TOPICS.map(topic => {
-                        const isPicked =
-                          answers.troubleTopic.toLowerCase() === topic.toLowerCase();
-                        return (
-                          <button
-                            key={topic}
-                            type="button"
-                            onClick={() => updateAnswer('troubleTopic', topic)}
-                            className={`px-3.5 py-2 rounded-full text-[13px] font-extrabold transition-transform active:translate-y-[1px] cursor-pointer ${
-                              isPicked
-                                ? 'bg-[#6C19E5] text-white'
-                                : 'bg-white text-[#260559]'
-                            }`}
-                            style={{
-                              boxShadow: isPicked
-                                ? '0 3px 0 #46099E'
-                                : '0 3px 0 #E2C700',
-                            }}
-                          >
-                            {topic}
-                          </button>
-                        );
-                      })}
                     </div>
                   </div>
                 </div>

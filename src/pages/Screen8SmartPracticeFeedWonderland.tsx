@@ -121,7 +121,25 @@ export function Screen8SmartPracticeFeedWonderland() {
     () => student.subjects.map(s => s.canonicalName),
     [student.subjects]
   );
-  const chosenSubjectsKey = chosenSubjects.join('|');
+
+  const selectedSessionSubjects = useMemo(() => {
+    const rawSubjectsParam = searchParams.get('subjects');
+    if (rawSubjectsParam) {
+      const parsed = rawSubjectsParam
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean);
+      if (parsed.length > 0) {
+        return Array.from(new Set(parsed));
+      }
+    }
+    if (scope === 'single') {
+      return [focusSubject];
+    }
+    return chosenSubjects;
+  }, [chosenSubjects, focusSubject, scope, searchParams]);
+
+  const chosenSubjectsKey = selectedSessionSubjects.join('|');
 
   const [adaptiveTier, setAdaptiveTier] = useState<AdaptiveTwinTier>(
     () =>
@@ -136,9 +154,10 @@ export function Screen8SmartPracticeFeedWonderland() {
 
   const [deck, setDeck] = useState<PracticeFeedQuestion[]>(() =>
     buildSmartPracticeDeck(focusSubject, chosenSubjects, {
-      scope,
+      scope: selectedSessionSubjects.length === 1 ? 'single' : scope,
       mode: deckMode,
       preferredTopic: requestedTopic,
+      selectedSubjects: selectedSessionSubjects,
       targetTier: resolveAdaptiveTargetTier({
         subjectCanonical: focusSubject,
         topicLabel: requestedTopic,
@@ -164,24 +183,29 @@ export function Screen8SmartPracticeFeedWonderland() {
       topicLabel: requestedTopic,
       currentTier: requestedTier,
     }).targetTier;
+    const effectiveScope: PracticeScope =
+      selectedSessionSubjects.length === 1 ? 'single' : scope;
     setAdaptiveTier(initialTier);
     adaptiveTierRef.current = initialTier;
     setDeck(
       buildSmartPracticeDeck(focusSubject, chosenSubjects, {
-        scope,
+        scope: effectiveScope,
         mode: deckMode,
         preferredTopic: requestedTopic,
+        selectedSubjects: selectedSessionSubjects,
         targetTier: initialTier,
       })
     );
     let active = true;
-    const subjectsToHydrate = scope === 'single' ? [focusSubject] : chosenSubjects;
+    const subjectsToHydrate =
+      effectiveScope === 'single' ? [focusSubject] : selectedSessionSubjects;
     void preloadQuestionBankSubjects(subjectsToHydrate).then(() => {
       if (!active) return;
       const hydratedDeck = buildSmartPracticeDeck(focusSubject, chosenSubjects, {
-        scope,
+        scope: effectiveScope,
         mode: deckMode,
         preferredTopic: requestedTopic,
+        selectedSubjects: selectedSessionSubjects,
         targetTier: adaptiveTierRef.current,
       });
       if (recordsCountRef.current === 0 && currentIndexRef.current === 0) {
@@ -198,9 +222,9 @@ export function Screen8SmartPracticeFeedWonderland() {
       }
     });
     void fetchLiveQuestionFeed({
-      subjects: chosenSubjects,
+      subjects: selectedSessionSubjects,
       focusSubject,
-      scope,
+      scope: effectiveScope,
       limit: 40,
       pool: 'twin',
       targetTier: initialTier,
@@ -225,7 +249,16 @@ export function Screen8SmartPracticeFeedWonderland() {
     return () => {
       active = false;
     };
-  }, [chosenSubjectsKey, deckMode, focusSubject, requestedTier, requestedTopic, scope]);
+  }, [
+    chosenSubjects,
+    chosenSubjectsKey,
+    deckMode,
+    focusSubject,
+    requestedTier,
+    requestedTopic,
+    scope,
+    selectedSessionSubjects,
+  ]);
   const [currentStreak, setCurrentStreak] = useState(0);
   const [bestStreak, setBestStreak] = useState(0);
   const [sessionXp, setSessionXp] = useState(0);

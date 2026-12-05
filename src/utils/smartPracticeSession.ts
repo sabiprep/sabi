@@ -103,6 +103,122 @@ const LAST_RESULT_STORAGE_KEY = 'sabi_last_smart_practice_result_v1';
 const SAVED_QUESTIONS_STORAGE_KEY = 'sabi_saved_question_ids_v1';
 const MISTAKES_VAULT_KEY = 'sabi_mistakes_vault_v1';
 const PRACTICE_SCOPE_PREF_KEY = 'sabi_practice_scope_pref_v1';
+const PRACTICE_SELECTED_SUBJECTS_PREF_KEY = 'sabi_practice_selected_subjects_v1';
+
+let memorySelectedPracticeSubjects: string[] | null = null;
+
+function getLocalStorageSafe(): Storage | null {
+  try {
+    if (typeof localStorage !== 'undefined' && localStorage) return localStorage;
+    if (typeof window !== 'undefined' && window.localStorage) return window.localStorage;
+  } catch {
+    // ignore
+  }
+  return null;
+}
+
+export function loadSavedPracticeSubjects(
+  availableSubjects: string[],
+  fallbackFocus?: string
+): string[] {
+  const validAvailable =
+    availableSubjects.length > 0
+      ? availableSubjects
+      : ['English Language', 'Mathematics', 'Physics', 'Chemistry'];
+
+  const storage = getLocalStorageSafe();
+  let rawList: string[] | null = memorySelectedPracticeSubjects;
+  if (storage) {
+    try {
+      const raw = storage.getItem(PRACTICE_SELECTED_SUBJECTS_PREF_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) {
+          rawList = parsed.filter((s): s is string => typeof s === 'string');
+        }
+      }
+    } catch {
+      // ignore
+    }
+  }
+
+  if (rawList && rawList.length > 0) {
+    const matched = rawList.filter((item) =>
+      validAvailable.some((avail) => avail.toLowerCase() === item.toLowerCase())
+    );
+    if (matched.length > 0) {
+      return Array.from(new Set(matched));
+    }
+  }
+
+  if (
+    fallbackFocus &&
+    validAvailable.some((avail) => avail.toLowerCase() === fallbackFocus.toLowerCase())
+  ) {
+    const matchedFocus =
+      validAvailable.find((avail) => avail.toLowerCase() === fallbackFocus.toLowerCase())!;
+    return [
+      matchedFocus,
+      ...validAvailable.filter((s) => s.toLowerCase() !== matchedFocus.toLowerCase()),
+    ];
+  }
+
+  return [...validAvailable];
+}
+
+export function savePracticeSubjectsPref(selectedSubjects: string[]): void {
+  const cleaned = Array.from(
+    new Set(selectedSubjects.map((s) => s.trim()).filter(Boolean))
+  );
+  if (cleaned.length === 0) return;
+  memorySelectedPracticeSubjects = cleaned;
+  const storage = getLocalStorageSafe();
+  if (storage) {
+    try {
+      storage.setItem(PRACTICE_SELECTED_SUBJECTS_PREF_KEY, JSON.stringify(cleaned));
+    } catch {
+      // ignore
+    }
+  }
+}
+
+/**
+ * Toggles a subject in the Smart Practice subject selection array (1, 2, 3, or 4 subjects).
+ * Guarantees at least 1 subject remains selected at all times.
+ */
+export function togglePracticeSubjectSelection(
+  currentSelected: string[],
+  toggledCanonical: string,
+  allAvailableSubjects?: string[]
+): string[] {
+  const normalizedCurrent = Array.from(
+    new Set(currentSelected.map((s) => s.trim()).filter(Boolean))
+  );
+  const exists = normalizedCurrent.some(
+    (s) => s.toLowerCase() === toggledCanonical.toLowerCase()
+  );
+
+  let next: string[];
+  if (exists) {
+    if (normalizedCurrent.length <= 1) {
+      // Keep at least 1 subject selected
+      next = normalizedCurrent;
+    } else {
+      next = normalizedCurrent.filter(
+        (s) => s.toLowerCase() !== toggledCanonical.toLowerCase()
+      );
+    }
+  } else {
+    next = [...normalizedCurrent, toggledCanonical];
+  }
+
+  if (allAvailableSubjects && allAvailableSubjects.length > 0) {
+    const allowedSet = new Set(allAvailableSubjects.map((s) => s.toLowerCase()));
+    next = next.filter((s) => allowedSet.has(s.toLowerCase()));
+  }
+
+  return next.length > 0 ? next : [toggledCanonical];
+}
 
 interface StoredMistakeLite {
   questionId: string;
@@ -215,16 +331,29 @@ export function buildSmartPracticeDeck(
     mode?: PracticeDeckMode;
     targetTier?: AdaptiveTwinTier;
     preferredTopic?: string;
+    selectedSubjects?: string[];
   }
 ): PracticeFeedQuestion[] {
-  const scope: PracticeScope = options?.scope === 'single' ? 'single' : 'merged';
-  const mode: PracticeDeckMode = options?.mode === 'daily-failure' ? 'daily-failure' : 'standard';
-  const preferredTopicLower = options?.preferredTopic?.trim().toLowerCase() || '';
+  const requestedSelected =
+    Array.isArray(options?.selectedSubjects) && options.selectedSubjects.length > 0
+      ? options.selectedSubjects.filter((s) => typeof s === 'string' && s.trim())
+      : null;
 
   const validSubjects =
-    chosenSubjects.length > 0
+    requestedSelected && requestedSelected.length > 0
+      ? requestedSelected
+      : chosenSubjects.length > 0
       ? chosenSubjects
       : ['English Language', 'Mathematics', 'Physics', 'Chemistry'];
+
+  const scope: PracticeScope =
+    options?.scope === 'single' || validSubjects.length === 1 ? 'single' : 'merged';
+  const mode: PracticeDeckMode = options?.mode === 'daily-failure' ? 'daily-failure' : 'standard';
+  const preferredTopicLower = options?.preferredTopic?.trim().toLowerCase() || '';
+  const effectiveFocusCanonical =
+    validSubjects.find((s) => s.toLowerCase() === focusSubjectCanonical.toLowerCase()) ||
+    validSubjects[0] ||
+    focusSubjectCanonical;
 
   const convertedBank = getClientSeedQuestions().map(convertSeedQuestion);
   const allPool = [...CURATED_STARTER_QUESTIONS, ...convertedBank];
@@ -391,7 +520,7 @@ export function buildSmartPracticeDeck(
   // MODE B: Single-Subject Exclusive Scope (100% strictly the selected subject, adaptive twin-first, unseen-first)
   if (scope === 'single') {
     const subjectMistakes = readMistakesVaultSafe()
-      .filter(m => m.subjectCanonical.toLowerCase() === focusSubjectCanonical.toLowerCase())
+      .filter(m => m.subjectCanonical.toLowerCase() === effectiveFocusCanonical.toLowerCase())
       .sort((a, b) => b.missedCount - a.missedCount);
 
     for (const m of subjectMistakes.slice(0, 4)) {
@@ -414,9 +543,9 @@ export function buildSmartPracticeDeck(
     }
 
     const strictSubjectPool = rankSubjectPool(
-      focusSubjectCanonical,
+      effectiveFocusCanonical,
       uniquePool.filter(
-        q => q.subjectCanonical.toLowerCase() === focusSubjectCanonical.toLowerCase()
+        q => q.subjectCanonical.toLowerCase() === effectiveFocusCanonical.toLowerCase()
       )
     );
     for (const q of strictSubjectPool) {
@@ -427,16 +556,16 @@ export function buildSmartPracticeDeck(
     return deck.length > 0 ? deck : strictSubjectPool.slice(0, 20);
   }
 
-  // MODE C: Merged Scope (Interleaves focusSubject with the student's other 3 JAMB subjects, adaptive twin-first)
+  // MODE C: Merged Multi-Subject Scope (Interleaves strictly across the 2, 3, or 4 selected subjects)
   const focusPool = rankSubjectPool(
-    focusSubjectCanonical,
+    effectiveFocusCanonical,
     uniquePool.filter(
-      q => q.subjectCanonical.toLowerCase() === focusSubjectCanonical.toLowerCase()
+      q => q.subjectCanonical.toLowerCase() === effectiveFocusCanonical.toLowerCase()
     )
   );
   const otherSubjectsSet = new Set(
     validSubjects
-      .filter(s => s.toLowerCase() !== focusSubjectCanonical.toLowerCase())
+      .filter(s => s.toLowerCase() !== effectiveFocusCanonical.toLowerCase())
       .map(s => s.toLowerCase())
   );
   const otherPool = rankAdaptiveCandidates(
@@ -449,13 +578,16 @@ export function buildSmartPracticeDeck(
       allowOriginalFallback: true,
     }
   ).ordered;
-  const fallbackPool = shuffleArray(
-    uniquePool.filter(
-      q =>
-        q.subjectCanonical.toLowerCase() !== focusSubjectCanonical.toLowerCase() &&
-        !otherSubjectsSet.has(q.subjectCanonical.toLowerCase())
-    )
-  );
+  const fallbackPool =
+    requestedSelected && requestedSelected.length > 0
+      ? []
+      : shuffleArray(
+          uniquePool.filter(
+            q =>
+              q.subjectCanonical.toLowerCase() !== effectiveFocusCanonical.toLowerCase() &&
+              !otherSubjectsSet.has(q.subjectCanonical.toLowerCase())
+          )
+        );
 
   const pushNext = (list: PracticeFeedQuestion[]) => {
     const found = list.find(
@@ -470,7 +602,7 @@ export function buildSmartPracticeDeck(
     return false;
   };
 
-  // Interleave ~45% focus subject + ~55% mixed other subjects (starting cleanly with focus!)
+  // Interleave ~45% focus subject + ~55% mixed other selected subjects (starting cleanly with focus!)
   const maxItems = Math.min(40, uniquePool.length);
   let step = 0;
   while (deck.length < maxItems) {

@@ -4,6 +4,12 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { SabiAppChrome, SabiMenuTriggerButton } from '../components/common/SabiAppChrome';
 import { getWonderlandDashboardState } from '../utils/wonderlandStudentState';
 import { loadPracticeAiConfig } from '../utils/sabiAiPracticeConfig';
+import {
+  loadSavedPracticeSubjects,
+  savePracticeScopePref,
+  savePracticeSubjectsPref,
+  togglePracticeSubjectSelection,
+} from '../utils/smartPracticeSession';
 import { sound } from '../utils/soundEffects';
 
 type PracticePace = 'guided' | 'blitz';
@@ -28,14 +34,19 @@ function FocusTargetIcon() {
 /**
  * SCREEN 6 (`/practice`): SMART PRACTICE HUB (GUIDED SESSION & BLITZ DIRECTORY)
  * Full-bleed responsive mobile & desktop layout launching directly into Screen 03/04/05/06.
+ * Supports multi-select subject picking (1, 2, 3, or 4 subjects) with all selected subjects highlighted.
  */
 export function Screen6SmartPracticeHubWonderland() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const data = useMemo(() => getWonderlandDashboardState(), []);
-  const aiConfig = useMemo(
-    () => loadPracticeAiConfig(data.subjects.map(s => s.canonicalName)),
+  const allCanonicalSubjects = useMemo(
+    () => data.subjects.map((s) => s.canonicalName),
     [data.subjects]
+  );
+  const aiConfig = useMemo(
+    () => loadPracticeAiConfig(allCanonicalSubjects),
+    [allCanonicalSubjects]
   );
 
   const paceQuery = searchParams.get('pace');
@@ -54,9 +65,25 @@ export function Screen6SmartPracticeHubWonderland() {
         s.displayLabel.toLowerCase() === initialFocus.toLowerCase()
     ) || data.subjects[data.subjects.length - 1];
 
-  const [focusCanonical, setFocusCanonical] = useState<string>(
-    matchedInitialSubject.canonicalName
-  );
+  const [selectedSubjects, setSelectedSubjects] = useState<string[]>(() => {
+    const querySubjects = searchParams.get('subjects');
+    if (querySubjects) {
+      const parsed = querySubjects
+        .split(',')
+        .map((s) => s.trim())
+        .filter((s) =>
+          allCanonicalSubjects.some((c) => c.toLowerCase() === s.toLowerCase())
+        );
+      if (parsed.length > 0) return parsed;
+    }
+    if (searchParams.get('focus')) {
+      return [matchedInitialSubject.canonicalName];
+    }
+    return loadSavedPracticeSubjects(
+      allCanonicalSubjects,
+      matchedInitialSubject.canonicalName
+    );
+  });
 
   useEffect(() => {
     const paceParam = searchParams.get('pace');
@@ -68,14 +95,26 @@ export function Screen6SmartPracticeHubWonderland() {
     }
   }, [searchParams]);
 
+  const primaryFocusCanonical = selectedSubjects[0] || matchedInitialSubject.canonicalName;
   const activeFocusSubject =
-    data.subjects.find(s => s.canonicalName === focusCanonical) ||
-    data.subjects[data.subjects.length - 1];
+    data.subjects.find(
+      (s) => s.canonicalName.toLowerCase() === primaryFocusCanonical.toLowerCase()
+    ) || matchedInitialSubject;
 
   const focusTopicLabel =
     activeFocusSubject.displayLabel === data.recommendedSubject
       ? data.recommendedTopic
       : 'Core syllabus priority set';
+
+  const selectedSubjectLabels = useMemo(
+    () =>
+      data.subjects
+        .filter((s) =>
+          selectedSubjects.some((sel) => sel.toLowerCase() === s.canonicalName.toLowerCase())
+        )
+        .map((s) => s.displayLabel),
+    [data.subjects, selectedSubjects]
+  );
 
   const handleSelectPace = (pace: PracticePace) => {
     try {
@@ -97,13 +136,31 @@ export function Screen6SmartPracticeHubWonderland() {
     setSelectedPace('guided');
   };
 
-  const handleSelectSubject = (canonicalName: string) => {
+  const handleToggleSubject = (canonicalName: string) => {
     try {
       sound.playTap();
     } catch {
       // ignore
     }
-    setFocusCanonical(canonicalName);
+    setSelectedSubjects((prev) => {
+      const next = togglePracticeSubjectSelection(
+        prev,
+        canonicalName,
+        allCanonicalSubjects
+      );
+      savePracticeSubjectsPref(next);
+      return next;
+    });
+  };
+
+  const handleSelectAllSubjects = () => {
+    try {
+      sound.playTap();
+    } catch {
+      // ignore
+    }
+    setSelectedSubjects(allCanonicalSubjects);
+    savePracticeSubjectsPref(allCanonicalSubjects);
   };
 
   const handleStartPractice = () => {
@@ -112,11 +169,16 @@ export function Screen6SmartPracticeHubWonderland() {
     } catch {
       // ignore
     }
-    navigate(
-      `/practice/setup?pace=smart&focus=${encodeURIComponent(
-        activeFocusSubject.canonicalName
-      )}`
-    );
+    const nextScope = selectedSubjects.length === 1 ? 'single' : 'merged';
+    savePracticeSubjectsPref(selectedSubjects);
+    savePracticeScopePref(nextScope);
+    const params = new URLSearchParams({
+      pace: 'smart',
+      scope: nextScope,
+      focus: activeFocusSubject.canonicalName,
+      subjects: selectedSubjects.join(','),
+    });
+    navigate(`/practice/setup?${params.toString()}`);
   };
 
   return (
@@ -191,10 +253,14 @@ export function Screen6SmartPracticeHubWonderland() {
               </button>
             </div>
             <h2 className="mt-0.5 text-[17.5px] sm:text-[19px] font-extrabold text-white leading-snug">
-              {activeFocusSubject.displayLabel} · {focusTopicLabel}
+              {selectedSubjects.length === 1
+                ? `${activeFocusSubject.displayLabel} · ${focusTopicLabel}`
+                : `${selectedSubjectLabels.join(' · ')}`}
             </h2>
             <p className="mt-0.5 text-[13.5px] sm:text-[14px] font-medium text-[#D9C7FA] leading-snug">
-              Mixed with your other 3 subjects to keep things fresh
+              {selectedSubjects.length === 1
+                ? `1 subject selected · 100% focused on ${activeFocusSubject.displayLabel}`
+                : `${selectedSubjects.length} subjects selected · interleaved adaptive session`}
             </p>
           </div>
         </section>
@@ -287,28 +353,59 @@ export function Screen6SmartPracticeHubWonderland() {
           )}
         </section>
 
-        {/* 5. SUBJECT MIX CHIPS ROW */}
-        <section className="flex flex-wrap items-center gap-2.5 mb-6">
-          {data.subjects.map(subj => {
-            const isFocus = subj.canonicalName === activeFocusSubject.canonicalName;
-            return (
+        {/* 5. MULTI-SELECT SUBJECT CHIPS (1, 2, 3, or 4 subjects — all selected highlighted) */}
+        <section className="mb-6">
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div className="flex items-center gap-2">
+              <span className="text-[13px] font-extrabold uppercase tracking-[0.06em] text-[#351766]">
+                SELECT SUBJECTS (1, 2, 3, OR ALL 4)
+              </span>
+              <span className="px-2.5 py-0.5 rounded-full bg-[#2A085E] text-[#FFE51E] text-[11.5px] font-extrabold">
+                {selectedSubjects.length} of {data.subjects.length} selected
+              </span>
+            </div>
+
+            {selectedSubjects.length < data.subjects.length && (
               <button
-                key={subj.canonicalName}
                 type="button"
-                onClick={() => handleSelectSubject(subj.canonicalName)}
-                className={`px-4 py-2 rounded-full text-[14px] font-extrabold transition-transform duration-100 active:translate-y-[1px] cursor-pointer whitespace-nowrap ${
-                  isFocus
-                    ? 'bg-[#2A085E] text-[#FFE51E]'
-                    : 'bg-white text-[#260559] hover:bg-[#FFFDF5]'
-                }`}
-                style={{
-                  boxShadow: isFocus ? '0 3px 0 #170338' : '0 3px 0 #E2C700',
-                }}
+                onClick={handleSelectAllSubjects}
+                className="text-[12.5px] font-extrabold text-[#2A085E] underline underline-offset-4 cursor-pointer"
               >
-                {isFocus ? `${subj.displayLabel} · focus` : subj.displayLabel}
+                Select All 4
               </button>
-            );
-          })}
+            )}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2.5">
+            {data.subjects.map(subj => {
+              const isSelected = selectedSubjects.some(
+                (sel) => sel.toLowerCase() === subj.canonicalName.toLowerCase()
+              );
+              return (
+                <button
+                  key={subj.canonicalName}
+                  type="button"
+                  aria-pressed={isSelected}
+                  onClick={() => handleToggleSubject(subj.canonicalName)}
+                  className={`px-4 py-2.5 rounded-full text-[14px] font-extrabold inline-flex items-center gap-2 transition-all duration-100 active:translate-y-[1px] cursor-pointer whitespace-nowrap ${
+                    isSelected
+                      ? 'bg-[#2A085E] text-[#FFE51E] ring-2 ring-[#6C19E5]'
+                      : 'bg-white text-[#260559] hover:bg-[#FFFDF5]'
+                  }`}
+                  style={{
+                    boxShadow: isSelected ? '0 3.5px 0 #170338' : '0 3px 0 #E2C700',
+                  }}
+                >
+                  <span>{subj.displayLabel}</span>
+                  {isSelected && (
+                    <span className="w-5 h-5 rounded-full bg-[#FFE824] text-[#260559] inline-flex items-center justify-center shrink-0">
+                      <Check size={13} strokeWidth={3} />
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
         </section>
 
         {/* 6. BOTTOM PRIMARY CTA + REASSURANCE CAPTION */}
@@ -325,11 +422,16 @@ export function Screen6SmartPracticeHubWonderland() {
             {selectedPace === 'blitz' && (
               <Zap size={20} className="text-[#FFE51E] fill-[#FFE51E] shrink-0" />
             )}
-            <span>{selectedPace === 'blitz' ? 'START BLITZ' : 'START SMART PRACTICE'}</span>
+            <span>
+              {selectedPace === 'blitz' ? 'START BLITZ' : 'START SMART PRACTICE'} (
+              {selectedSubjects.length} {selectedSubjects.length === 1 ? 'SUBJECT' : 'SUBJECTS'})
+            </span>
           </button>
 
-          <p className="mt-2.5 text-center text-[13px] sm:text-[13.5px] font-semibold text-[#3B2264] leading-snug max-w-[420px] mx-auto">
-            Next: choose all 4 subjects merged together or one subject at a time.
+          <p className="mt-2.5 text-center text-[13px] sm:text-[13.5px] font-semibold text-[#3B2264] leading-snug max-w-[460px] mx-auto">
+            {selectedSubjects.length === 1
+              ? `Ready to drill ${selectedSubjectLabels[0]} exclusively.`
+              : `Ready to practise ${selectedSubjectLabels.join(' · ')} together.`}
           </p>
         </footer>
       </main>

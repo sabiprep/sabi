@@ -161,6 +161,33 @@ export function getTopicsForSubject(canonical: string): string[] {
   );
 }
 
+/**
+ * Dynamically builds the grouped weak-topic catalog shown on Onboarding Step 7
+ * based on the exact weak/priority subjects the student selected in Step 5.
+ */
+export function getDynamicTroubleTopicsForWeakSubjects(
+  weakSubjects: string[],
+  fallbackSubjects: string[] = ['English Language', 'Mathematics', 'Physics', 'Chemistry']
+): {
+  subjectCanonical: string;
+  subjectLabel: string;
+  topics: string[];
+}[] {
+  const cleanedWeak = weakSubjects
+    .map((s) => s.trim())
+    .filter(Boolean);
+  const activeSubjects =
+    cleanedWeak.length > 0
+      ? Array.from(new Set(cleanedWeak))
+      : Array.from(new Set(fallbackSubjects.filter(Boolean)));
+
+  return activeSubjects.map((subjectCanonical) => ({
+    subjectCanonical,
+    subjectLabel: getShortSubjectLabel(subjectCanonical),
+    topics: getTopicsForSubject(subjectCanonical),
+  }));
+}
+
 export function getDefaultPracticeAiConfig(
   chosenSubjects: string[],
   defaultFocusSubject?: string
@@ -354,8 +381,10 @@ export interface OnboardingAiSeed {
   targetUniversity?: string;
   subjectConfidence?: Record<string, number>;
   prioritySubject?: string;
+  prioritySubjects?: string[];
   struggleType?: string;
   troubleTopic?: string;
+  troubleTopics?: string[];
   studyStyle?: string;
   dailyStudyHours?: string;
   explanationPreference?: string;
@@ -378,15 +407,24 @@ export function buildPracticeAiConfigFromOnboarding(
     [...subjects].sort((a, b) => (confidence[a] || 3) - (confidence[b] || 3))[0] ||
     subjects[subjects.length - 1];
 
+  const validPrioritySubjects = Array.isArray(answers.prioritySubjects)
+    ? answers.prioritySubjects.filter((s) => subjects.includes(s))
+    : answers.prioritySubject && subjects.includes(answers.prioritySubject)
+    ? [answers.prioritySubject]
+    : [];
+
   const focusSubjectCanonical =
-    answers.prioritySubject && subjects.includes(answers.prioritySubject)
+    validPrioritySubjects[0] ||
+    (answers.prioritySubject && subjects.includes(answers.prioritySubject)
       ? answers.prioritySubject
-      : lowestConfidenceSubj;
+      : lowestConfidenceSubj);
+
+  const prioritySet = new Set(validPrioritySubjects);
 
   const subjectLevels: Record<string, ConcentrationLevel> = {};
   for (const subj of subjects) {
     const rating = Number(confidence[subj] || 3);
-    if (subj === focusSubjectCanonical) {
+    if (subj === focusSubjectCanonical || prioritySet.has(subj)) {
       subjectLevels[subj] = rating <= 2 ? 'sprint' : 'deep';
     } else if (rating <= 2) {
       subjectLevels[subj] = 'deep';
@@ -397,11 +435,25 @@ export function buildPracticeAiConfigFromOnboarding(
     }
   }
 
+  const explicitTroubleTopics = Array.isArray(answers.troubleTopics)
+    ? answers.troubleTopics.map((t) => String(t).trim()).filter(Boolean)
+    : [];
   const trimmedTroubleTopic = (answers.troubleTopic || '').trim();
+  const splitFromString = trimmedTroubleTopic
+    ? trimmedTroubleTopic
+        .split(',')
+        .map((t) => t.trim())
+        .filter(Boolean)
+    : [];
+  const combinedTroubleTopics = Array.from(
+    new Set([...explicitTroubleTopics, ...splitFromString])
+  );
+
   const catalogDefaultTopic = getTopicsForSubject(focusSubjectCanonical)[0];
-  const focusTopics = trimmedTroubleTopic
-    ? Array.from(new Set([trimmedTroubleTopic, catalogDefaultTopic])).slice(0, 3)
-    : [catalogDefaultTopic];
+  const focusTopics =
+    combinedTroubleTopics.length > 0
+      ? Array.from(new Set([...combinedTroubleTopics, catalogDefaultTopic])).slice(0, 6)
+      : [catalogDefaultTopic];
 
   const struggleLower = (answers.struggleType || '').toLowerCase();
   const studyStyleLower = (answers.studyStyle || '').toLowerCase();

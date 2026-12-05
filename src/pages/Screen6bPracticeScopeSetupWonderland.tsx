@@ -14,21 +14,27 @@ import { SabiAppChrome, SabiMenuTriggerButton } from '../components/common/SabiA
 import { getWonderlandDashboardState } from '../utils/wonderlandStudentState';
 import {
   loadSavedPracticeScope,
+  loadSavedPracticeSubjects,
   savePracticeScopePref,
+  savePracticeSubjectsPref,
+  togglePracticeSubjectSelection,
   type PracticeScope,
 } from '../utils/smartPracticeSession';
 import { sound } from '../utils/soundEffects';
 
 /**
  * SCREEN 6B (`/practice/setup`): PRE-SESSION SUBJECT SCOPE SETUP
- * Dedicated settings screen for both Smart Practice and Blitz where candidates choose:
- *  - Merge all 4 subjects together (interleaved multi-subject session), OR
- *  - One subject at a time (select which single subject to drill exclusively before starting).
+ * Dedicated settings screen for Smart Practice where candidates can select:
+ *  - Any 1, 2, 3, or all 4 JAMB subjects (every selected subject is highlighted!).
  */
 export function Screen6bPracticeScopeSetupWonderland() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const data = useMemo(() => getWonderlandDashboardState(), []);
+  const allCanonicalSubjects = useMemo(
+    () => data.subjects.map((s) => s.canonicalName),
+    [data.subjects]
+  );
 
   const rawPace = searchParams.get('pace');
   const [pace, setPace] = useState<'smart' | 'blitz'>('smart');
@@ -53,13 +59,6 @@ export function Screen6bPracticeScopeSetupWonderland() {
     }, 4500);
   };
 
-  const rawScope = searchParams.get('scope');
-  const [scope, setScope] = useState<PracticeScope>(() =>
-    rawScope === 'single' || rawScope === 'merged'
-      ? rawScope
-      : loadSavedPracticeScope()
-  );
-
   const initialFocus = searchParams.get('focus') || data.recommendedSubjectCanonical;
   const matchedInitial =
     data.subjects.find(
@@ -68,34 +67,90 @@ export function Screen6bPracticeScopeSetupWonderland() {
         s.displayLabel.toLowerCase() === initialFocus.toLowerCase()
     ) || data.subjects[0];
 
-  const [selectedSubject, setSelectedSubject] = useState<string>(
-    matchedInitial.canonicalName
+  const [selectedSubjects, setSelectedSubjects] = useState<string[]>(() => {
+    const querySubjects = searchParams.get('subjects');
+    if (querySubjects) {
+      const parsed = querySubjects
+        .split(',')
+        .map((s) => s.trim())
+        .filter((s) =>
+          allCanonicalSubjects.some((c) => c.toLowerCase() === s.toLowerCase())
+        );
+      if (parsed.length > 0) return Array.from(new Set(parsed));
+    }
+    const rawScope = searchParams.get('scope') || loadSavedPracticeScope();
+    if (rawScope === 'single') {
+      return [matchedInitial.canonicalName];
+    }
+    return loadSavedPracticeSubjects(allCanonicalSubjects, matchedInitial.canonicalName);
+  });
+
+  const scope: PracticeScope = selectedSubjects.length === 1 ? 'single' : 'merged';
+
+  const primaryFocusCanonical = selectedSubjects[0] || matchedInitial.canonicalName;
+  const activeSubjectObj =
+    data.subjects.find(
+      (s) => s.canonicalName.toLowerCase() === primaryFocusCanonical.toLowerCase()
+    ) || data.subjects[0];
+
+  const selectedSubjectLabels = useMemo(
+    () =>
+      data.subjects
+        .filter((s) =>
+          selectedSubjects.some((sel) => sel.toLowerCase() === s.canonicalName.toLowerCase())
+        )
+        .map((s) => s.displayLabel),
+    [data.subjects, selectedSubjects]
   );
 
-  const activeSubjectObj =
-    data.subjects.find(s => s.canonicalName === selectedSubject) || data.subjects[0];
-
-  const handleSelectScope = (next: PracticeScope) => {
+  const handleSelectScopePreset = (next: PracticeScope) => {
     try {
       sound.playTap();
     } catch {
       // ignore
     }
-    setScope(next);
-    savePracticeScopePref(next);
+    if (next === 'single') {
+      const singleList = [activeSubjectObj.canonicalName];
+      setSelectedSubjects(singleList);
+      savePracticeSubjectsPref(singleList);
+      savePracticeScopePref('single');
+    } else {
+      const mergedList =
+        selectedSubjects.length >= 2 ? selectedSubjects : [...allCanonicalSubjects];
+      setSelectedSubjects(mergedList);
+      savePracticeSubjectsPref(mergedList);
+      savePracticeScopePref('merged');
+    }
   };
 
-  const handleSelectSubject = (canonical: string) => {
+  const handleToggleSubjectCard = (canonical: string) => {
     try {
       sound.playTap();
     } catch {
       // ignore
     }
-    setSelectedSubject(canonical);
-    if (scope !== 'single') {
-      setScope('single');
-      savePracticeScopePref('single');
+    setSelectedSubjects((prev) => {
+      const next = togglePracticeSubjectSelection(
+        prev,
+        canonical,
+        allCanonicalSubjects
+      );
+      savePracticeSubjectsPref(next);
+      savePracticeScopePref(next.length === 1 ? 'single' : 'merged');
+      return next;
+    });
+  };
+
+  const handleSelectOnlySubject = (canonical: string) => {
+    try {
+      sound.playTap();
+    } catch {
+      // ignore
     }
+    const single = [canonical];
+    setSelectedSubjects(single);
+    savePracticeSubjectsPref(single);
+    savePracticeScopePref('single');
   };
 
   const handleLaunchSession = () => {
@@ -104,11 +159,16 @@ export function Screen6bPracticeScopeSetupWonderland() {
     } catch {
       // ignore
     }
-    savePracticeScopePref(scope);
+    const effectiveScope: PracticeScope =
+      selectedSubjects.length === 1 ? 'single' : 'merged';
+    savePracticeScopePref(effectiveScope);
+    savePracticeSubjectsPref(selectedSubjects);
+
     const params = new URLSearchParams({
       pace,
-      scope,
+      scope: effectiveScope,
       focus: activeSubjectObj.canonicalName,
+      subjects: selectedSubjects.join(','),
     });
     navigate(`/practice/session?${params.toString()}`);
   };
@@ -126,7 +186,13 @@ export function Screen6bPracticeScopeSetupWonderland() {
         <header className="flex items-center justify-between gap-2.5 sm:gap-3 mb-3 sm:mb-5">
           <button
             type="button"
-            onClick={() => navigate(`/practice?pace=${pace}`)}
+            onClick={() =>
+              navigate(
+                `/practice?pace=${pace}&subjects=${encodeURIComponent(
+                  selectedSubjects.join(',')
+                )}`
+              )
+            }
             aria-label="Back to Practice Hub"
             className="w-10 h-10 sm:w-11 sm:h-11 rounded-[0.875rem] bg-white text-[#29065E] flex items-center justify-center transition-transform duration-100 active:translate-y-[1.5px] cursor-pointer shrink-0"
             style={{ boxShadow: '0 3.5px 0 #E2C700' }}
@@ -193,19 +259,19 @@ export function Screen6bPracticeScopeSetupWonderland() {
             className="text-[28px] sm:text-[34px] font-bold text-[#260559] leading-[1.12] tracking-[-0.01em]"
             style={{ fontFamily: "'Fredoka', 'Plus Jakarta Sans', sans-serif" }}
           >
-            How do you want to practise?
+            Choose your subjects for Smart Practice
           </h1>
           <p className="mt-1.5 text-[14.5px] sm:text-[16px] font-semibold text-[#2E1359] leading-snug">
-            Merge all 4 JAMB subjects together or focus deeply on one subject at a time.
+            Select 1, 2, 3, or all 4 subjects below — every subject you select will be highlighted and included in your session.
           </p>
         </section>
 
-        {/* 3. MERGE ALL vs ONE SUBJECT AT A TIME SELECTOR */}
+        {/* 3. MULTI-SUBJECT vs SINGLE-SUBJECT PRESET CARDS */}
         <section className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-5">
-          {/* Option 1: Merge All 4 Subjects */}
+          {/* Option 1: Multi-Subject Mix (2, 3, or 4 Subjects) */}
           <button
             type="button"
-            onClick={() => handleSelectScope('merged')}
+            onClick={() => handleSelectScopePreset('merged')}
             aria-pressed={scope === 'merged'}
             className={`relative w-full text-left rounded-[22px] bg-white p-4 sm:p-5 flex items-start gap-3.5 transition-all cursor-pointer ${
               scope === 'merged'
@@ -220,11 +286,10 @@ export function Screen6bPracticeScopeSetupWonderland() {
 
             <div className="flex-1 min-w-0">
               <div className="text-[18px] sm:text-[19.5px] font-extrabold text-[#260559] leading-tight">
-                Merge all 4 subjects
+                Combine 2, 3, or 4 subjects
               </div>
               <p className="mt-1 text-[13.5px] font-semibold text-[#4F3B73] leading-snug">
-                Rotates across {data.subjects.map(s => s.displayLabel).join(', ')} in one seamless
-                run to build real UTME switching stamina.
+                Rotates across the exact subjects you highlight below ({selectedSubjectLabels.join(', ')}) in one seamless run.
               </p>
             </div>
 
@@ -239,10 +304,10 @@ export function Screen6bPracticeScopeSetupWonderland() {
             </div>
           </button>
 
-          {/* Option 2: One Subject at a Time */}
+          {/* Option 2: 1 Subject Only */}
           <button
             type="button"
-            onClick={() => handleSelectScope('single')}
+            onClick={() => handleSelectScopePreset('single')}
             aria-pressed={scope === 'single'}
             className={`relative w-full text-left rounded-[22px] bg-white p-4 sm:p-5 flex items-start gap-3.5 transition-all cursor-pointer ${
               scope === 'single'
@@ -257,11 +322,10 @@ export function Screen6bPracticeScopeSetupWonderland() {
 
             <div className="flex-1 min-w-0">
               <div className="text-[18px] sm:text-[19.5px] font-extrabold text-[#260559] leading-tight">
-                One subject at a time
+                1 subject at a time
               </div>
               <p className="mt-1 text-[13.5px] font-semibold text-[#4F3B73] leading-snug">
-                100% pure focus on one subject you pick below — zero subject switching until you
-                finish.
+                100% pure focus on a single highlighted subject — zero subject switching until you finish.
               </p>
             </div>
 
@@ -277,32 +341,29 @@ export function Screen6bPracticeScopeSetupWonderland() {
           </button>
         </section>
 
-        {/* 4. SUBJECT PICKER PANEL (Highlighted for Single Subject, Priority Anchor for Merged) */}
+        {/* 4. MULTI-SELECT SUBJECT PICKER PANEL (All Selected Subjects Highlighted) */}
         <section
           className="bg-white rounded-[24px] p-4 sm:p-5 mb-5"
           style={{ boxShadow: '0 4px 0 #E2C700' }}
         >
-          <div className="flex items-center justify-between gap-2 mb-3.5">
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-3.5">
             <div>
-              <h2 className="text-[16.5px] sm:text-[18px] font-extrabold text-[#260559]">
-                {scope === 'single'
-                  ? 'Pick your subject for this session'
-                  : 'Lead subject in your 4-subject mix'}
-              </h2>
-              <p className="text-[12.5px] font-semibold text-[#5A467A]">
-                {scope === 'single'
-                  ? 'Every question in this run will come exclusively from your chosen subject.'
-                  : 'SABI opens with this subject and weaves in your other 3 JAMB subjects.'}
+              <div className="flex items-center flex-wrap gap-2">
+                <h2 className="text-[16.5px] sm:text-[18px] font-extrabold text-[#260559]">
+                  Tap subjects to include (1, 2, 3, or 4)
+                </h2>
+                <span className="px-3 py-0.5 rounded-full bg-[#2A085E] text-[#FFE51E] text-[12px] font-extrabold">
+                  {selectedSubjects.length} of {data.subjects.length} selected
+                </span>
+              </div>
+              <p className="text-[12.5px] font-semibold text-[#5A467A] mt-0.5">
+                Any subject you select is highlighted below and included in your Smart Practice deck.
               </p>
             </div>
-          </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            {data.subjects.map(subj => {
-              const isPicked = subj.canonicalName === activeSubjectObj.canonicalName;
-              return (
+            <div className="flex items-center gap-2">
+              {selectedSubjects.length < data.subjects.length && (
                 <button
-                  key={subj.canonicalName}
                   type="button"
                   onClick={() => {
                     try {
@@ -310,14 +371,39 @@ export function Screen6bPracticeScopeSetupWonderland() {
                     } catch {
                       // ignore
                     }
-                    if (scope === 'single') {
-                      handleSelectSubject(subj.canonicalName);
-                    } else {
-                      setSelectedSubject(subj.canonicalName);
-                    }
+                    setSelectedSubjects(allCanonicalSubjects);
+                    savePracticeSubjectsPref(allCanonicalSubjects);
+                    savePracticeScopePref('merged');
                   }}
+                  className="px-3 py-1.5 rounded-full bg-[#F3EEFD] hover:bg-[#E7DCFA] text-[#6C19E5] text-[12px] font-extrabold cursor-pointer"
+                >
+                  Select All 4
+                </button>
+              )}
+              {selectedSubjects.length > 1 && (
+                <button
+                  type="button"
+                  onClick={() => handleSelectOnlySubject(activeSubjectObj.canonicalName)}
+                  className="px-3 py-1.5 rounded-full bg-[#F3EEFD] hover:bg-[#E7DCFA] text-[#260559] text-[12px] font-extrabold cursor-pointer"
+                >
+                  Only {activeSubjectObj.displayLabel}
+                </button>
+              )}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            {data.subjects.map(subj => {
+              const isPicked = selectedSubjects.some(
+                (sel) => sel.toLowerCase() === subj.canonicalName.toLowerCase()
+              );
+              return (
+                <button
+                  key={subj.canonicalName}
+                  type="button"
+                  onClick={() => handleToggleSubjectCard(subj.canonicalName)}
                   aria-pressed={isPicked}
-                  className={`rounded-[18px] p-3.5 text-left transition-all cursor-pointer flex flex-col justify-between min-h-[96px] ${
+                  className={`rounded-[18px] p-3.5 text-left transition-all cursor-pointer flex flex-col justify-between min-h-[106px] ${
                     isPicked
                       ? 'bg-[#2A085E] text-white ring-2 ring-[#6C19E5]'
                       : 'bg-[#F8F5FF] hover:bg-[#EFE6FF] text-[#260559] border border-[#E7DCFA]'
@@ -335,12 +421,20 @@ export function Screen6bPracticeScopeSetupWonderland() {
                       {subj.shortCode}
                     </span>
                     <span
-                      className={`text-[13px] font-extrabold tabular-nums ${
-                        isPicked ? 'text-[#FFE824]' : ''
+                      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-extrabold ${
+                        isPicked
+                          ? 'bg-[#10B968] text-white'
+                          : 'bg-white/80 text-[#6E5C91]'
                       }`}
-                      style={!isPicked ? { color: subj.textColor } : undefined}
                     >
-                      {subj.percent}%
+                      {isPicked ? (
+                        <>
+                          <Check size={12} strokeWidth={3} />
+                          <span>Selected</span>
+                        </>
+                      ) : (
+                        <span>Tap to add</span>
+                      )}
                     </span>
                   </div>
 
@@ -349,13 +443,22 @@ export function Screen6bPracticeScopeSetupWonderland() {
                       {subj.displayLabel}
                     </div>
                     <div
-                      className={`mt-0.5 text-[11.5px] font-semibold ${
+                      className={`mt-0.5 text-[11.5px] font-semibold flex items-center justify-between ${
                         isPicked ? 'text-[#D8C6FA]' : 'text-[#6E5C91]'
                       }`}
                     >
-                      {subj.attempts > 0
-                        ? `${subj.attempts} solved`
-                        : 'Not attempted yet'}
+                      <span>
+                        {subj.attempts > 0
+                          ? `${subj.attempts} solved`
+                          : 'Not attempted yet'}
+                      </span>
+                      <span
+                        className={`font-extrabold tabular-nums ${
+                          isPicked ? 'text-[#FFE824]' : ''
+                        }`}
+                      >
+                        {subj.percent}%
+                      </span>
                     </div>
                   </div>
                 </button>
@@ -369,7 +472,7 @@ export function Screen6bPracticeScopeSetupWonderland() {
           <button
             type="button"
             onClick={handleLaunchSession}
-            className="w-full md:max-w-[540px] md:mx-auto py-4 px-6 rounded-[22px] bg-[#6C19E5] hover:brightness-105 text-white font-bold text-[18px] sm:text-[19px] tracking-[0.04em] uppercase flex items-center justify-center gap-2.5 transition-transform duration-100 active:translate-y-[2px] cursor-pointer"
+            className="w-full md:max-w-[560px] md:mx-auto py-4 px-6 rounded-[22px] bg-[#6C19E5] hover:brightness-105 text-white font-bold text-[17.5px] sm:text-[19px] tracking-[0.04em] uppercase flex items-center justify-center gap-2.5 transition-transform duration-100 active:translate-y-[2px] cursor-pointer"
             style={{
               fontFamily: "'Fredoka', 'Plus Jakarta Sans', sans-serif",
               boxShadow: '0 5px 0 #46099E',
@@ -380,15 +483,19 @@ export function Screen6bPracticeScopeSetupWonderland() {
             )}
             <span>
               {pace === 'blitz' ? 'START BLITZ' : 'START SMART PRACTICE'} ·{' '}
-              {scope === 'single' ? activeSubjectObj.displayLabel : 'ALL 4 SUBJECTS'}
+              {selectedSubjects.length === 1
+                ? selectedSubjectLabels[0]
+                : selectedSubjects.length === 4
+                ? 'ALL 4 SUBJECTS'
+                : `${selectedSubjects.length} SUBJECTS (${selectedSubjectLabels.join(' + ')})`}
             </span>
             <ArrowRight size={20} strokeWidth={2.7} />
           </button>
 
           <p className="mt-2.5 text-center text-[12.5px] sm:text-[13px] font-semibold text-[#3B2264]">
-            {scope === 'single'
-              ? `Focused exclusively on ${activeSubjectObj.displayLabel}. Switch anytime from Practice Hub.`
-              : `Mixing all 4 JAMB subjects with ${activeSubjectObj.displayLabel} leading first.`}
+            {selectedSubjects.length === 1
+              ? `Focused exclusively on ${selectedSubjectLabels[0]}.`
+              : `Mixing ${selectedSubjects.length} highlighted subjects: ${selectedSubjectLabels.join(' · ')}.`}
           </p>
         </footer>
       </main>
