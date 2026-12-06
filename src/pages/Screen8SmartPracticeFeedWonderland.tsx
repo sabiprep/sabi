@@ -28,13 +28,17 @@ import {
   buildSmartPracticeResult,
   buildSmartPracticeSessionSignature,
   clearActiveSmartPracticeSession,
+  clearAiPreparedSmartPracticeDirectory,
   flushActiveSmartPracticeSession,
   getComboState,
   loadActiveSmartPracticeSession,
   mergeLiveQuestionsIntoDeck,
+  normalizePracticeFeedQuestion,
   normalizeTopicDrillCount,
+  peekAiPreparedSmartPracticeDirectory,
   resolveActivityDrivenScope,
   resolveSmartPracticeNavBounds,
+  sanitizeReturnToRoute,
   saveActiveSmartPracticeSession,
   saveSmartPracticeResult,
   type PracticeAnswerRecord,
@@ -194,6 +198,11 @@ export function Screen8SmartPracticeFeedWonderland() {
   }, [chosenSubjects, focusSubject, isTopicLocked, parsedSubjectsParam, scope]);
 
   const chosenSubjectsKey = selectedSessionSubjects.join('|');
+  const rawReturnTo = searchParams.get('returnTo');
+  const returnTo = useMemo(
+    () => (rawReturnTo ? sanitizeReturnToRoute(rawReturnTo, '') : ''),
+    [rawReturnTo]
+  );
 
   const effectiveScope: PracticeScope =
     selectedSessionSubjects.length === 1 ? 'single' : scope;
@@ -248,14 +257,35 @@ export function Screen8SmartPracticeFeedWonderland() {
     if (!freshRequested) return;
     const cleaned = new URLSearchParams(searchParams);
     cleaned.delete('fresh');
-    navigate(`/practice/session?${cleaned.toString()}`, { replace: true });
-  }, [freshRequested, navigate, searchParams]);
+    setSearchParams(cleaned, { replace: true });
+  }, [freshRequested, searchParams, setSearchParams]);
 
   const restoredSessionRef = useRef<boolean>(Boolean(initialRestoredSession));
   const sessionCompletedRef = useRef<boolean>(false);
   const lastSignatureRef = useRef<string>(sessionSignature);
   const topicBatchRequestedKeyRef = useRef<string>('');
   const [topicBatchLoading, setTopicBatchLoading] = useState(false);
+
+  // Keep volatile references outside hydration useEffect deps so URL cleanup (`fresh=1`) never cancels in-flight fetches
+  const aiConfigRef = useRef(aiConfig);
+  aiConfigRef.current = aiConfig;
+  const aiDirectiveRef = useRef(aiDirective);
+  aiDirectiveRef.current = aiDirective;
+  const chosenSubjectsRef = useRef(chosenSubjects);
+  chosenSubjectsRef.current = chosenSubjects;
+  const selectedSessionSubjectsRef = useRef(selectedSessionSubjects);
+  selectedSessionSubjectsRef.current = selectedSessionSubjects;
+  const freshRequestedRef = useRef(freshRequested);
+  freshRequestedRef.current = freshRequested;
+
+  const peekedAiPreparedRef = useRef<PracticeFeedQuestion[] | null>(
+    !initialRestoredSession?.deck?.length
+      ? peekAiPreparedSmartPracticeDirectory(focusSubject, requestedTopic)
+      : null
+  );
+  const aiPreparedPrefixCountRef = useRef<number>(
+    peekedAiPreparedRef.current?.length ?? 0
+  );
 
   const [adaptiveTier, setAdaptiveTier] = useState<AdaptiveTwinTier>(
     () =>
@@ -282,6 +312,7 @@ export function Screen8SmartPracticeFeedWonderland() {
       questionTarget: isTopicLocked ? topicDrillCount : 40,
       selectedSubjects: selectedSessionSubjects,
       aiConfig,
+      preservePreparedDirectory: true,
       targetTier: resolveAdaptiveTargetTier({
         subjectCanonical: focusSubject,
         topicLabel: requestedTopic,
@@ -317,11 +348,16 @@ export function Screen8SmartPracticeFeedWonderland() {
     const signatureChanged = lastSignatureRef.current !== sessionSignature;
     lastSignatureRef.current = sessionSignature;
 
+    const currentAiConfig = aiConfigRef.current;
+    const currentAiDirective = aiDirectiveRef.current;
+    const currentChosenSubjects = chosenSubjectsRef.current;
+    const currentSelectedSubjects = selectedSessionSubjectsRef.current;
+
     const initialTier = resolveAdaptiveTargetTier({
       subjectCanonical: focusSubject,
       topicLabel: requestedTopic,
       currentTier: requestedTier,
-      difficultyPosture: aiConfig.difficultyPosture,
+      difficultyPosture: currentAiConfig.difficultyPosture,
     }).targetTier;
 
     const deckGuard = {
@@ -329,15 +365,16 @@ export function Screen8SmartPracticeFeedWonderland() {
       focusSubject,
       topicLock: isTopicLocked,
       preferredTopic: requestedTopic,
-      allowedSubjects: selectedSessionSubjects,
+      allowedSubjects: currentSelectedSubjects,
     };
 
     if (signatureChanged) {
-      const candidateRestored = freshRequested
+      const candidateRestored = freshRequestedRef.current
         ? null
         : loadActiveSmartPracticeSession(sessionSignature);
       if (candidateRestored) {
         restoredSessionRef.current = true;
+        aiPreparedPrefixCountRef.current = 0;
         setDeck(candidateRestored.deck);
         setRecords(candidateRestored.records);
         setCurrentIndex(candidateRestored.currentIndex);
@@ -349,6 +386,8 @@ export function Screen8SmartPracticeFeedWonderland() {
         adaptiveTierRef.current = candidateRestored.adaptiveTier;
       } else {
         restoredSessionRef.current = false;
+        const peeked = peekAiPreparedSmartPracticeDirectory(focusSubject, requestedTopic);
+        aiPreparedPrefixCountRef.current = peeked?.length ?? 0;
         setAdaptiveTier(initialTier);
         adaptiveTierRef.current = initialTier;
         setRecords([]);
@@ -359,14 +398,15 @@ export function Screen8SmartPracticeFeedWonderland() {
         setSessionXp(0);
         setSessionStartMs(Date.now());
         setDeck(
-          buildSmartPracticeDeck(focusSubject, chosenSubjects, {
+          buildSmartPracticeDeck(focusSubject, currentChosenSubjects, {
             scope: effectiveScope,
             mode: deckMode,
             preferredTopic: requestedTopic,
             topicLock: isTopicLocked,
             questionTarget: isTopicLocked ? topicDrillCount : 40,
-            selectedSubjects: selectedSessionSubjects,
-            aiConfig,
+            selectedSubjects: currentSelectedSubjects,
+            aiConfig: currentAiConfig,
+            preservePreparedDirectory: true,
             targetTier: initialTier,
           })
         );
@@ -374,29 +414,36 @@ export function Screen8SmartPracticeFeedWonderland() {
     } else if (
       !restoredSessionRef.current &&
       recordsCountRef.current === 0 &&
-      currentIndexRef.current === 0
+      currentIndexRef.current === 0 &&
+      aiPreparedPrefixCountRef.current === 0
     ) {
       setAdaptiveTier(initialTier);
       adaptiveTierRef.current = initialTier;
-      setDeck(
-        buildSmartPracticeDeck(focusSubject, chosenSubjects, {
-          scope: effectiveScope,
-          mode: deckMode,
-          preferredTopic: requestedTopic,
-          topicLock: isTopicLocked,
-          questionTarget: isTopicLocked ? topicDrillCount : 40,
-          selectedSubjects: selectedSessionSubjects,
-          aiConfig,
-          targetTier: initialTier,
-        })
+      setDeck((prev) =>
+        prev.length > 0
+          ? prev
+          : buildSmartPracticeDeck(focusSubject, currentChosenSubjects, {
+              scope: effectiveScope,
+              mode: deckMode,
+              preferredTopic: requestedTopic,
+              topicLock: isTopicLocked,
+              questionTarget: isTopicLocked ? topicDrillCount : 40,
+              selectedSubjects: currentSelectedSubjects,
+              aiConfig: currentAiConfig,
+              preservePreparedDirectory: true,
+              targetTier: initialTier,
+            })
       );
     }
 
     let active = true;
     const subjectsToHydrate =
-      effectiveScope === 'single' ? [focusSubject] : selectedSessionSubjects;
+      effectiveScope === 'single' ? [focusSubject] : currentSelectedSubjects;
 
-    const topUpTopicWithAiIfNeeded = async (currentCount: number, currentPool: PracticeFeedQuestion[]) => {
+    const topUpTopicWithAiIfNeeded = async (
+      currentCount: number,
+      currentPool: PracticeFeedQuestion[]
+    ) => {
       if (!active || !isTopicLocked || !requestedTopic) return;
       if (currentCount >= topicDrillCount) return;
       const batchKey = `${sessionSignature}::${topicDrillCount}`;
@@ -412,30 +459,37 @@ export function Screen8SmartPracticeFeedWonderland() {
           targetTier: adaptiveTierRef.current,
           excludeIds: currentPool.map((q) => q.id),
           excludeQuestions: currentPool.slice(0, 20).map((q) => q.question),
-          language: aiConfig.explanationStyle === 'pidgin_friendly' ? 'pidgin' : 'english',
-          aiTune: aiDirective,
+          language:
+            aiConfigRef.current.explanationStyle === 'pidgin_friendly' ? 'pidgin' : 'english',
+          aiTune: currentAiDirective,
         });
         if (!active || !res.ok || !res.data?.questions?.length) return;
-        const converted: PracticeFeedQuestion[] = res.data.questions.map((q) => ({
-          id: q.id,
-          subjectCanonical: focusSubject,
-          subjectLabel: focusShortLabel,
-          topicLabel: requestedTopic,
-          year: q.year,
-          section: q.section || null,
-          mediaType: q.mediaType || 'none',
-          mediaPayload: q.mediaPayload || null,
-          question: q.question,
-          options: q.options,
-          answer: q.answer,
-          explanationShort: q.explanationShort || q.explanation,
-          explanationFull: q.explanationFull || q.explanation,
-          explanationPidgin: q.explanationPidgin || q.explanation,
-          difficulty: q.difficulty,
-          variant: q.variant,
-          parentQuestionId: q.parentId || null,
-        }));
-        const lockFrontier = Math.max(currentIndexRef.current, frontierIndexRef.current);
+        const converted: PracticeFeedQuestion[] = res.data.questions.map((q) =>
+          normalizePracticeFeedQuestion({
+            id: q.id,
+            subjectCanonical: focusSubject,
+            subjectLabel: focusShortLabel,
+            topicLabel: requestedTopic,
+            year: q.year,
+            section: q.section || null,
+            mediaType: q.mediaType || 'none',
+            mediaPayload: q.mediaPayload || null,
+            question: q.question,
+            options: q.options,
+            answer: q.answer,
+            explanationShort: q.explanationShort || q.explanation,
+            explanationFull: q.explanationFull || q.explanation,
+            explanationPidgin: q.explanationPidgin || q.explanation,
+            difficulty: q.difficulty,
+            variant: q.variant,
+            parentQuestionId: q.parentId || null,
+          })
+        );
+        const lockFrontier = Math.max(
+          currentIndexRef.current,
+          frontierIndexRef.current,
+          aiPreparedPrefixCountRef.current > 0 ? aiPreparedPrefixCountRef.current - 1 : 0
+        );
         setDeck((prev) =>
           mergeLiveQuestionsIntoDeck(
             prev,
@@ -452,18 +506,31 @@ export function Screen8SmartPracticeFeedWonderland() {
 
     void preloadQuestionBankSubjects(subjectsToHydrate).then(() => {
       if (!active) return;
-      const hydratedDeck = buildSmartPracticeDeck(focusSubject, chosenSubjects, {
+      const hydratedDeck = buildSmartPracticeDeck(focusSubject, currentChosenSubjects, {
         scope: effectiveScope,
         mode: deckMode,
         preferredTopic: requestedTopic,
         topicLock: isTopicLocked,
         questionTarget: isTopicLocked ? topicDrillCount : 40,
-        selectedSubjects: selectedSessionSubjects,
-        aiConfig,
+        selectedSubjects: currentSelectedSubjects,
+        aiConfig: aiConfigRef.current,
+        preservePreparedDirectory: true,
         targetTier: adaptiveTierRef.current,
       });
-      const lockFrontier = Math.max(currentIndexRef.current, frontierIndexRef.current);
-      if (!restoredSessionRef.current && recordsCountRef.current === 0 && lockFrontier === 0) {
+      clearAiPreparedSmartPracticeDirectory();
+
+      const hasAiPreparedPrefix = aiPreparedPrefixCountRef.current > 0;
+      const lockFrontier = Math.max(
+        currentIndexRef.current,
+        frontierIndexRef.current,
+        hasAiPreparedPrefix ? aiPreparedPrefixCountRef.current - 1 : 0
+      );
+      if (
+        !hasAiPreparedPrefix &&
+        !restoredSessionRef.current &&
+        recordsCountRef.current === 0 &&
+        lockFrontier === 0
+      ) {
         setDeck(hydratedDeck);
       } else {
         setDeck((prev) =>
@@ -478,7 +545,7 @@ export function Screen8SmartPracticeFeedWonderland() {
       }
 
       void fetchLiveQuestionFeed({
-        subjects: selectedSessionSubjects,
+        subjects: currentSelectedSubjects,
         focusSubject,
         scope: effectiveScope,
         limit: isTopicLocked ? Math.max(30, topicDrillCount) : 40,
@@ -494,10 +561,16 @@ export function Screen8SmartPracticeFeedWonderland() {
           setAdaptiveTier(effectiveTier);
           adaptiveTierRef.current = effectiveTier;
         }
-        const liveQuestions = res.questions || [];
+        const liveQuestions = (res.questions || []).map((q) =>
+          normalizePracticeFeedQuestion(q)
+        );
         let combinedLength = hydratedDeck.length;
         if (liveQuestions.length > 0) {
-          const curFrontier = Math.max(currentIndexRef.current, frontierIndexRef.current);
+          const curFrontier = Math.max(
+            currentIndexRef.current,
+            frontierIndexRef.current,
+            aiPreparedPrefixCountRef.current > 0 ? aiPreparedPrefixCountRef.current - 1 : 0
+          );
           setDeck((prev) => {
             const merged = mergeLiveQuestionsIntoDeck(
               prev,
@@ -509,7 +582,11 @@ export function Screen8SmartPracticeFeedWonderland() {
             combinedLength = merged.length;
             return merged;
           });
-          combinedLength = Math.max(combinedLength, hydratedDeck.length + liveQuestions.length);
+          combinedLength = Math.max(
+            combinedLength,
+            hydratedDeck.length + liveQuestions.length,
+            aiPreparedPrefixCountRef.current
+          );
         }
         if (isTopicLocked && requestedTopic && combinedLength < topicDrillCount) {
           void topUpTopicWithAiIfNeeded(combinedLength, [...hydratedDeck, ...liveQuestions]);
@@ -521,20 +598,15 @@ export function Screen8SmartPracticeFeedWonderland() {
       active = false;
     };
   }, [
-    aiConfig,
-    aiDirective,
-    chosenSubjects,
     chosenSubjectsKey,
     deckMode,
     effectiveScope,
     focusShortLabel,
     focusSubject,
-    freshRequested,
     isTopicLocked,
     requestedTier,
     requestedTopic,
     sessionSignature,
-    selectedSessionSubjects,
     topicDrillCount,
   ]);
   const [currentStreak, setCurrentStreak] = useState(
@@ -668,6 +740,11 @@ export function Screen8SmartPracticeFeedWonderland() {
   const isAnswered = selectedOption !== null;
   const isCorrect = Boolean(currentQuestion && isAnswered && selectedOption === currentQuestion.answer);
   const isReviewingPrevious = currentIndex < frontierIndex;
+  const effectiveTargetCount =
+    !topicBatchLoading && deck.length > 0
+      ? Math.min(sessionTargetCount, Math.max(deck.length, records.length))
+      : sessionTargetCount;
+
   const navBounds = useMemo(
     () =>
       resolveSmartPracticeNavBounds({
@@ -676,9 +753,18 @@ export function Screen8SmartPracticeFeedWonderland() {
         totalQuestions: deck.length,
         answeredCount: records.length,
         isCurrentAnswered: isAnswered,
-        checkpointInterval: sessionTargetCount,
+        checkpointInterval: effectiveTargetCount,
+        isLoadingMoreQuestions: topicBatchLoading,
       }),
-    [currentIndex, deck.length, frontierIndex, isAnswered, records.length, sessionTargetCount]
+    [
+      currentIndex,
+      deck.length,
+      effectiveTargetCount,
+      frontierIndex,
+      isAnswered,
+      records.length,
+      topicBatchLoading,
+    ]
   );
   const combo = getComboState(currentStreak);
 
@@ -755,11 +841,23 @@ export function Screen8SmartPracticeFeedWonderland() {
       });
       void flushOfflineActivityQueue();
       void syncGamificationSnapshot();
-      navigate('/practice/results', {
-        state: { result, solutionSessionId: solutionRecord.sessionId },
+      const resultsParams = new URLSearchParams();
+      if (returnTo) {
+        resultsParams.set('returnTo', returnTo);
+      }
+      const resultsRoute = resultsParams.toString()
+        ? `/practice/results?${resultsParams.toString()}`
+        : '/practice/results';
+      navigate(resultsRoute, {
+        replace: true,
+        state: {
+          result,
+          solutionSessionId: solutionRecord.sessionId,
+          ...(returnTo ? { returnTo } : {}),
+        },
       });
     },
-    [deck, navigate, pace, sessionStartMs, student.firstName]
+    [deck, navigate, pace, returnTo, sessionStartMs, student.firstName]
   );
 
   const handleSelectOption = useCallback(
@@ -922,9 +1020,14 @@ export function Screen8SmartPracticeFeedWonderland() {
     }
 
     const totalAnswered = records.length;
+    const reachedEndOfAvailableDeck =
+      !topicBatchLoading && deck.length > 0 && currentIndex >= deck.length - 1;
 
-    // Guided session completes cleanly after target count (10 standard or 15/20/30 topic drill)
-    if (pace === 'guided' && totalAnswered >= sessionTargetCount) {
+    // Guided session completes cleanly after target count or when all available cards are finished
+    if (
+      pace === 'guided' &&
+      (totalAnswered >= effectiveTargetCount || reachedEndOfAvailableDeck)
+    ) {
       finishAndOpenResults(records);
       return;
     }
@@ -954,13 +1057,14 @@ export function Screen8SmartPracticeFeedWonderland() {
   }, [
     currentIndex,
     deck.length,
+    effectiveTargetCount,
     finishAndOpenResults,
     navBounds.canGoNext,
     navBounds.maxReachableIndex,
     pace,
     records,
-    sessionTargetCount,
     showCheckpoint,
+    topicBatchLoading,
   ]);
 
   const handleRequestHint = async () => {
@@ -1061,7 +1165,7 @@ export function Screen8SmartPracticeFeedWonderland() {
 
     if (drillRes.ok && drillRes.data?.question) {
       const q = drillRes.data.question;
-      const injectedQuestion: PracticeFeedQuestion = {
+      const injectedQuestion = normalizePracticeFeedQuestion({
         id: q.id,
         subjectCanonical: anchorSubject,
         subjectLabel: currentQuestion.subjectLabel,
@@ -1079,12 +1183,15 @@ export function Screen8SmartPracticeFeedWonderland() {
         difficulty: q.difficulty,
         variant: q.variant,
         parentQuestionId: q.parentId || currentQuestion.id,
-      };
+      });
 
       setDeck((prev) => {
         const idx = currentIndexRef.current;
+        const uniqueQuestion = prev.some((item) => item.id === injectedQuestion.id)
+          ? { ...injectedQuestion, id: `${injectedQuestion.id}-${Date.now()}` }
+          : injectedQuestion;
         const nextDeck = [...prev];
-        nextDeck.splice(idx + 1, 0, injectedQuestion);
+        nextDeck.splice(idx + 1, 0, uniqueQuestion);
         return nextDeck;
       });
 
@@ -1489,6 +1596,8 @@ export function Screen8SmartPracticeFeedWonderland() {
             onClick={() => {
               if (records.length > 0) {
                 setShowExitConfirm(true);
+              } else if (returnTo) {
+                navigate(returnTo);
               } else if (deckMode === 'daily-failure' || isTopicLocked) {
                 navigate('/home');
               } else {
@@ -1599,7 +1708,7 @@ export function Screen8SmartPracticeFeedWonderland() {
                 </div>
               )}
               <span className="text-[11.5px] font-extrabold text-[#DCD0F5] tabular-nums shrink-0">
-                {records.length}/{sessionTargetCount} done
+                {records.length}/{effectiveTargetCount} done
               </span>
             </div>
 
@@ -1706,7 +1815,7 @@ export function Screen8SmartPracticeFeedWonderland() {
           {/* Compact Current Question Number Card */}
           <div
             data-testid="current-question-number-card"
-            aria-label={`Current question ${currentIndex + 1} of ${sessionTargetCount}`}
+            aria-label={`Current question ${currentIndex + 1} of ${effectiveTargetCount}`}
             className="px-3 py-1.5 rounded-[12px] bg-[#2D0B61] border border-[#FFE51E]/45 text-[#FFE51E] font-extrabold text-[12.5px] sm:text-[13px] tabular-nums inline-flex items-center gap-1 shrink-0"
             style={{
               boxShadow: '0 2px 0 #14022E',
@@ -1714,7 +1823,7 @@ export function Screen8SmartPracticeFeedWonderland() {
             }}
           >
             <span>Q{currentIndex + 1}</span>
-            <span className="text-[#A88FD6] font-bold">/ {sessionTargetCount}</span>
+            <span className="text-[#A88FD6] font-bold">/ {effectiveTargetCount}</span>
           </div>
         </div>
 
@@ -1773,10 +1882,10 @@ export function Screen8SmartPracticeFeedWonderland() {
                     type="button"
                     disabled={isAnswered}
                     onClick={() => handleSelectOption(letter)}
-                    className={`w-full rounded-[19px] px-3.5 sm:px-4 py-3.5 sm:py-4 min-h-[60px] flex items-center justify-between gap-3 text-left transition-all duration-150 ${
+                    className={`w-full rounded-[19px] px-3.5 sm:px-4 py-3.5 sm:py-4 min-h-[60px] flex items-center justify-between gap-3 text-left transition-all duration-150 touch-manipulation ${
                       !isAnswered ? 'active:translate-y-[1.5px] cursor-pointer' : 'cursor-default'
                     } ${cardBg}`}
-                    style={{ boxShadow: cardShadow }}
+                    style={{ boxShadow: cardShadow, touchAction: 'manipulation' }}
                   >
                     <div className="flex items-center gap-3 min-w-0">
                       <span
@@ -2073,8 +2182,11 @@ export function Screen8SmartPracticeFeedWonderland() {
                 type="button"
                 disabled={!navBounds.canGoPrevious}
                 onClick={handleGoPrevious}
-                className="py-3.5 px-4 rounded-[16px] bg-white/85 hover:bg-white disabled:opacity-40 text-[#260559] font-extrabold text-[14px] flex items-center justify-center gap-1.5 transition-all active:translate-y-[1px] cursor-pointer disabled:cursor-not-allowed"
-                style={{ boxShadow: navBounds.canGoPrevious ? '0 3.5px 0 rgba(38,5,89,0.22)' : 'none' }}
+                className="py-3.5 px-4 rounded-[16px] bg-white/85 hover:bg-white disabled:opacity-40 text-[#260559] font-extrabold text-[14px] flex items-center justify-center gap-1.5 transition-all active:translate-y-[1px] cursor-pointer disabled:cursor-not-allowed touch-manipulation"
+                style={{
+                  boxShadow: navBounds.canGoPrevious ? '0 3.5px 0 rgba(38,5,89,0.22)' : 'none',
+                  touchAction: 'manipulation',
+                }}
               >
                 <ChevronLeft size={18} strokeWidth={2.8} />
                 <span>
@@ -2086,10 +2198,11 @@ export function Screen8SmartPracticeFeedWonderland() {
                 type="button"
                 disabled={!navBounds.canGoNext}
                 onClick={handleAdvance}
-                className="py-3.5 px-4 rounded-[16px] bg-[#6C19E5] hover:brightness-105 disabled:opacity-45 text-white font-bold text-[14.5px] uppercase tracking-wide flex items-center justify-center gap-1.5 transition-all active:translate-y-[1px] cursor-pointer"
+                className="py-3.5 px-4 rounded-[16px] bg-[#6C19E5] hover:brightness-105 disabled:opacity-45 text-white font-bold text-[14.5px] uppercase tracking-wide flex items-center justify-center gap-1.5 transition-all active:translate-y-[1px] cursor-pointer touch-manipulation"
                 style={{
                   fontFamily: "'Fredoka', 'Plus Jakarta Sans', sans-serif",
                   boxShadow: '0 4px 0 #46099E',
+                  touchAction: 'manipulation',
                 }}
               >
                 <span>
@@ -2160,11 +2273,13 @@ export function Screen8SmartPracticeFeedWonderland() {
                 onClick={() => {
                   sessionCompletedRef.current = true;
                   clearActiveSmartPracticeSession();
-                  navigate('/home');
+                  navigate(returnTo || '/home');
                 }}
                 className="w-full py-2 text-[13px] font-bold text-[#6E5C91] hover:text-[#260559] cursor-pointer"
               >
-                Exit to Home without saving
+                {returnTo === '/assistant'
+                  ? 'Exit back to SABI AI without saving'
+                  : 'Exit to Home without saving'}
               </button>
             </div>
           </div>

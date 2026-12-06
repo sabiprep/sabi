@@ -686,6 +686,50 @@ export async function requestStudyPlanCoach(
   return { ok: true, data: res.data as StudyPlanCoachResponse };
 }
 
+export function normalizeLiveAiDrillQuestion(
+  raw: Partial<LiveAiDrillQuestion> & { id?: string; question: string },
+  fallbackSubject = 'General',
+  fallbackTopic = 'Core Syllabus',
+  fallbackTier: 'twin1' | 'twin2' | 'twin3' = 'twin2'
+): LiveAiDrillQuestion {
+  const ans = String(raw.answer || 'A').trim().toUpperCase();
+  const normalizedAnswer: AnswerLetter =
+    ans === 'B' || ans === 'C' || ans === 'D' ? ans : 'A';
+  const rawOpts = (raw.options || {}) as Partial<Record<'A' | 'B' | 'C' | 'D' | 'a' | 'b' | 'c' | 'd', string>>;
+  const baseExpl = String(
+    raw.explanationFull || raw.explanation || raw.explanationShort || 'Review the governing JAMB syllabus concept.'
+  ).trim();
+  const explanationFull = normalizeAlocMathAndMarkup(baseExpl);
+  const explanationShort = normalizeAlocMathAndMarkup(String(raw.explanationShort || baseExpl).trim());
+  const explanationPidgin = normalizeAlocMathAndMarkup(String(raw.explanationPidgin || baseExpl).trim());
+
+  return {
+    id: String(raw.id || `ai-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`).trim(),
+    subject: String(raw.subject || fallbackSubject).trim() || fallbackSubject,
+    topic: String(raw.topic || fallbackTopic).trim() || fallbackTopic,
+    subtopic: String(raw.subtopic || raw.topic || fallbackTopic).trim() || fallbackTopic,
+    year: typeof raw.year === 'number' && Number.isFinite(raw.year) ? raw.year : new Date().getFullYear(),
+    ...(raw.section ? { section: normalizeAlocMathAndMarkup(String(raw.section)) } : {}),
+    question: normalizeAlocMathAndMarkup(String(raw.question || '').trim()),
+    options: {
+      A: normalizeAlocMathAndMarkup(String(rawOpts.A ?? rawOpts.a ?? 'Option A').trim() || 'Option A'),
+      B: normalizeAlocMathAndMarkup(String(rawOpts.B ?? rawOpts.b ?? 'Option B').trim() || 'Option B'),
+      C: normalizeAlocMathAndMarkup(String(rawOpts.C ?? rawOpts.c ?? 'Option C').trim() || 'Option C'),
+      D: normalizeAlocMathAndMarkup(String(rawOpts.D ?? rawOpts.d ?? 'Option D').trim() || 'Option D'),
+    },
+    answer: normalizedAnswer,
+    explanation: explanationFull,
+    explanationShort,
+    explanationFull,
+    explanationPidgin,
+    difficulty: raw.difficulty === 'easy' || raw.difficulty === 'hard' ? raw.difficulty : 'medium',
+    variant: raw.variant === 'twin1' || raw.variant === 'twin3' ? raw.variant : fallbackTier,
+    ...(raw.parentId ? { parentId: raw.parentId } : {}),
+    mediaType: raw.mediaType || 'none',
+    mediaPayload: raw.mediaPayload ?? null,
+  };
+}
+
 export async function requestLiveAiDrill(
   payload: LiveAiDrillPayload
 ): Promise<TutorApiResult<LiveAiDrillResponse>> {
@@ -701,15 +745,40 @@ export async function requestLiveAiDrill(
     ...(payload.aiTune ? { aiTune: payload.aiTune } : {}),
   });
   if (!res.ok || !res.data?.question?.question) {
-    return { ok: true, data: buildClientVerifiedTwinFallback(payload) };
+    const fallback = buildClientVerifiedTwinFallback(payload);
+    return {
+      ok: true,
+      data: {
+        ...fallback,
+        question: normalizeLiveAiDrillQuestion(
+          fallback.question,
+          payload.subject,
+          payload.topic || 'Core Syllabus',
+          payload.targetTier || 'twin2'
+        ),
+      },
+    };
   }
-  return { ok: true, data: res.data as LiveAiDrillResponse };
+  const liveData = res.data as LiveAiDrillResponse;
+  return {
+    ok: true,
+    data: {
+      ...liveData,
+      question: normalizeLiveAiDrillQuestion(
+        liveData.question,
+        payload.subject,
+        payload.topic || 'Core Syllabus',
+        payload.targetTier || 'twin2'
+      ),
+    },
+  };
 }
 
 export async function requestTopicDrillBatch(
   payload: TopicDrillBatchPayload
 ): Promise<TutorApiResult<TopicDrillBatchResponse>> {
   const count = Math.max(1, Math.min(30, Math.round(payload.count ?? 15)));
+  const tier = payload.targetTier || 'twin2';
   try {
     const res = await apiPostJson('/api/ai/tutor/topic-drill-questions', {
       mode: payload.mode || 'smart',
@@ -726,14 +795,22 @@ export async function requestTopicDrillBatch(
     });
 
     if (res.ok && Array.isArray(res.data?.questions)) {
-      return { ok: true, data: res.data as TopicDrillBatchResponse };
+      const data = res.data as TopicDrillBatchResponse;
+      return {
+        ok: true,
+        data: {
+          ...data,
+          questions: data.questions
+            .filter((q) => q && typeof q.question === 'string' && q.question.trim().length > 0)
+            .map((q) => normalizeLiveAiDrillQuestion(q, payload.subject, payload.topic, tier)),
+        },
+      };
     }
   } catch {
     // Fall back safely to local strict topic-matched verified bank items
   }
 
   const excludeSet = new Set((payload.excludeIds || []).map((id) => id.trim()));
-  const tier = payload.targetTier || 'twin2';
   const fallbackQuestions: LiveAiDrillQuestion[] = getAllNormalizedClientBankForSubject(
     payload.subject
   )
@@ -884,20 +961,23 @@ export async function prepareAssistantPracticeDirectory(params: {
     aiTune: params.aiTune,
   });
 
-  const batchItems = (batchRes.data?.questions || []).map((q) => ({
-    id: q.id,
-    subjectCanonical: q.subject || effectiveSubject,
-    subjectLabel: q.subject || effectiveSubject,
-    topicLabel: q.topic || inferredTopic,
-    question: q.question,
-    options: { ...q.options },
-    answer: q.answer,
-    explanationShort: q.explanationShort || q.explanation,
-    explanationFull: q.explanationFull || q.explanation,
-    explanationPidgin: q.explanationPidgin || q.explanationFull || q.explanation,
-    year: q.year,
-    difficulty: q.difficulty,
-  }));
+  const batchItems = (batchRes.data?.questions || []).map((q) => {
+    const normalized = normalizeLiveAiDrillQuestion(q, effectiveSubject, inferredTopic);
+    return {
+      id: normalized.id,
+      subjectCanonical: normalized.subject,
+      subjectLabel: normalized.subject,
+      topicLabel: normalized.topic,
+      question: normalized.question,
+      options: { ...normalized.options },
+      answer: normalized.answer,
+      explanationShort: normalized.explanationShort,
+      explanationFull: normalized.explanationFull,
+      explanationPidgin: normalized.explanationPidgin,
+      year: normalized.year,
+      difficulty: normalized.difficulty,
+    };
+  });
 
   const seenIds = new Set(batchItems.map((q) => q.id));
   const localPool = getAllNormalizedClientBankForSubject(effectiveSubject);

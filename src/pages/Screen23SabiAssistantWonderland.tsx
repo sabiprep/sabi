@@ -648,6 +648,7 @@ export function Screen23SabiAssistantWonderland() {
       scope: 'single',
       focus: directory.subjectCanonical,
       count: String(targetCount),
+      returnTo: '/assistant',
       fresh: '1',
     });
     if (directory.topicLabel) {
@@ -672,6 +673,7 @@ export function Screen23SabiAssistantWonderland() {
       scope: 'single',
       focus: targetSubj,
       count: String(targetCount),
+      returnTo: '/assistant',
       fresh: '1',
     });
     if (targetTopic) {

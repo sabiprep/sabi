@@ -1,13 +1,14 @@
 import React, { useEffect, useMemo } from 'react';
 import { BookOpen, X } from 'lucide-react';
 import { SabiBrandEmblem } from '../components/common/SabiBrandEmblem';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { Capacitor } from '@capacitor/core';
 import { StatusBar, Style } from '@capacitor/status-bar';
 import { getWonderlandDashboardState } from '../utils/wonderlandStudentState';
 import {
   clearActiveSmartPracticeSession,
   loadLastSmartPracticeResult,
+  sanitizeReturnToRoute,
   type SmartPracticeSessionResult,
 } from '../utils/smartPracticeSession';
 import { sound } from '../utils/soundEffects';
@@ -21,12 +22,19 @@ import { sound } from '../utils/soundEffects';
 export function Screen9SmartPracticeResultsWonderland() {
   const navigate = useNavigate();
   const location = useLocation();
+  const [searchParams] = useSearchParams();
   const student = useMemo(() => getWonderlandDashboardState(), []);
 
   const navState = location.state as {
     result?: SmartPracticeSessionResult;
     solutionSessionId?: string;
+    returnTo?: string;
   } | null;
+
+  const returnTo = useMemo(
+    () => sanitizeReturnToRoute(searchParams.get('returnTo') || navState?.returnTo, '/home'),
+    [navState?.returnTo, searchParams]
+  );
 
   const result: SmartPracticeSessionResult = useMemo(() => {
     if (navState?.result) return navState.result;
@@ -56,7 +64,12 @@ export function Screen9SmartPracticeResultsWonderland() {
     if (navState?.solutionSessionId) {
       params.set('sessionId', navState.solutionSessionId);
     }
-    navigate(`/solutions?${params.toString()}`);
+    if (returnTo && returnTo !== '/home') {
+      params.set('returnTo', returnTo);
+    }
+    navigate(`/solutions?${params.toString()}`, {
+      state: returnTo && returnTo !== '/home' ? { returnTo } : undefined,
+    });
   };
 
   const handleStartGuidedNext = () => {
@@ -76,6 +89,9 @@ export function Screen9SmartPracticeResultsWonderland() {
     if (result.nextBestStep.topicLabel) {
       params.set('topic', result.nextBestStep.topicLabel);
       params.set('topicLock', '1');
+    }
+    if (returnTo && returnTo !== '/home') {
+      params.set('returnTo', returnTo);
     }
     navigate(`/practice/session?${params.toString()}`);
   };
@@ -102,8 +118,8 @@ export function Screen9SmartPracticeResultsWonderland() {
           <div className="flex items-center gap-2.5 sm:gap-3">
             <button
               type="button"
-              onClick={() => navigate('/home')}
-              aria-label="Back to Home"
+              onClick={() => navigate(returnTo)}
+              aria-label={returnTo === '/assistant' ? 'Back to SABI AI' : 'Back to Home'}
               className="w-10 h-10 sm:w-11 sm:h-11 rounded-[0.875rem] bg-white text-[#260559] flex items-center justify-center transition-transform active:translate-y-[1.5px] cursor-pointer shrink-0"
               style={{ boxShadow: '0 3.5px 0 #E2C700' }}
             >
@@ -293,6 +309,9 @@ export function Screen9SmartPracticeResultsWonderland() {
                             count: '15',
                             fresh: '1',
                           });
+                          if (returnTo && returnTo !== '/home') {
+                            params.set('returnTo', returnTo);
+                          }
                           navigate(`/practice/session?${params.toString()}`);
                         }}
                         className={`px-2.5 py-1 rounded-full text-[11.5px] font-extrabold cursor-pointer whitespace-nowrap transition-transform active:translate-y-[1px] ${

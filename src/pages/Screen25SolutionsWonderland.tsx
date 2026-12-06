@@ -20,7 +20,8 @@ import {
   X,
   XCircle,
 } from 'lucide-react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import { sanitizeReturnToRoute } from '../utils/smartPracticeSession';
 import { SabiAppChrome } from '../components/common/SabiAppChrome';
 import { QuestionShareSheet } from '../components/common/QuestionShareSheet';
 import { ReportQuestionModal } from '../components/common/ReportQuestionModal';
@@ -68,20 +69,28 @@ function getModeBadgeLabel(mode: SessionSolutionMode): string {
   }
 }
 
-function getReturnRouteForMode(mode: SessionSolutionMode, fromParam: string | null): {
+function getReturnRouteForMode(
+  mode: SessionSolutionMode,
+  fromParam: string | null,
+  returnToParam?: string | null
+): {
   label: string;
   route: string;
 } {
+  const safeReturnTo = returnToParam ? sanitizeReturnToRoute(returnToParam, '') : '';
   if (fromParam === 'cbt' || mode === 'cbt') {
     return { label: 'CBT Results', route: '/cbt/results' };
   }
   if (fromParam === 'custom' || mode === 'custom') {
     return { label: 'Custom Practice', route: '/practice/custom' };
   }
+  const resultsRoute = safeReturnTo
+    ? `/practice/results?returnTo=${encodeURIComponent(safeReturnTo)}`
+    : '/practice/results';
   if (fromParam === 'smart' || fromParam === 'blitz') {
-    return { label: 'Practice Results', route: '/practice/results' };
+    return { label: 'Practice Results', route: resultsRoute };
   }
-  return { label: 'Practice Results', route: '/practice/results' };
+  return { label: 'Practice Results', route: resultsRoute };
 }
 
 /**
@@ -95,6 +104,7 @@ function getReturnRouteForMode(mode: SessionSolutionMode, fromParam: string | nu
  */
 export function Screen25SolutionsWonderland() {
   const navigate = useNavigate();
+  const location = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
   const student = useMemo(() => getWonderlandDashboardState(), []);
   const mySubjects = useMemo(
@@ -106,6 +116,11 @@ export function Screen25SolutionsWonderland() {
   const querySessionId = searchParams.get('sessionId');
   const queryMode = searchParams.get('mode') as SessionSolutionMode | null;
   const queryFrom = searchParams.get('from');
+  const rawReturnTo =
+    searchParams.get('returnTo') ||
+    (location.state as { returnTo?: string } | null)?.returnTo ||
+    '';
+  const queryReturnTo = rawReturnTo ? sanitizeReturnToRoute(rawReturnTo, '') : '';
   const initialSubjectParam = searchParams.get('subject') || 'ALL';
   const initialFilterParam = (searchParams.get('filter') as SolutionStatusFilter | null) || 'all';
   const initialQuestionNumber = Number(searchParams.get('q') || '1');
@@ -382,14 +397,22 @@ export function Screen25SolutionsWonderland() {
   };
 
   const handlePracticeTopicNow = (item: SessionSolutionItem) => {
-    navigate(
-      `/practice/session?pace=smart&scope=single&focus=${encodeURIComponent(
-        item.subjectCanonical
-      )}&topic=${encodeURIComponent(item.topicLabel)}&topicLock=1&count=15&fresh=1`
-    );
+    const params = new URLSearchParams({
+      pace: 'smart',
+      scope: 'single',
+      focus: item.subjectCanonical,
+      topic: item.topicLabel,
+      topicLock: '1',
+      count: '15',
+      fresh: '1',
+    });
+    if (queryReturnTo) {
+      params.set('returnTo', queryReturnTo);
+    }
+    navigate(`/practice/session?${params.toString()}`);
   };
 
-  const backTarget = getReturnRouteForMode(activeRecord.mode, queryFrom);
+  const backTarget = getReturnRouteForMode(activeRecord.mode, queryFrom, queryReturnTo);
 
   // Number grid collapse logic for large 180-Q CBT sessions on mobile
   const shouldTruncateGrid = !gridExpanded && filteredItems.length > 36;

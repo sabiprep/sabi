@@ -30,6 +30,7 @@ import {
   type SabiPracticeAiConfig,
 } from './sabiAiPracticeConfig';
 import { resolveCanonicalTopic, topicsMatch } from './topicAliasMapper';
+import { normalizeAlocMathAndMarkup } from './mathNormalization';
 
 export { getRecentSeenQuestionIds };
 
@@ -100,6 +101,87 @@ export interface PracticeFeedQuestion {
   explanationShort: string;
   explanationFull: string;
   explanationPidgin: string;
+}
+
+/**
+ * Sanitizes an internal return route (e.g. `/assistant`, `/practice`, `/home`)
+ * so external URLs or protocol-relative redirects cannot hijack back navigation.
+ */
+export function sanitizeReturnToRoute(
+  raw: string | null | undefined,
+  fallback = '/home'
+): string {
+  const trimmed = String(raw || '').trim();
+  if (!trimmed) return fallback;
+  if (!trimmed.startsWith('/') || trimmed.startsWith('//')) return fallback;
+  if (/^\/[a-z]+:/i.test(trimmed)) return fallback;
+  return trimmed;
+}
+
+/**
+ * Normalizes AI-generated or live-fetched questions into consistent KaTeX-safe
+ * Smart Practice cards with guaranteed options A-D and valid uppercase answer keys.
+ */
+export function normalizePracticeFeedQuestion(
+  input: Omit<Partial<PracticeFeedQuestion>, 'options' | 'answer'> & {
+    id: string;
+    question: string;
+    options?: Partial<Record<'A' | 'B' | 'C' | 'D' | 'a' | 'b' | 'c' | 'd', string>>;
+    answer?: string;
+    explanation?: string;
+  }
+): PracticeFeedQuestion {
+  const rawAnswer = String(input.answer || 'A').trim().toUpperCase();
+  const normalizedAnswer: 'A' | 'B' | 'C' | 'D' =
+    rawAnswer === 'B' || rawAnswer === 'C' || rawAnswer === 'D' ? rawAnswer : 'A';
+  const rawOpts: Partial<Record<'A' | 'B' | 'C' | 'D' | 'a' | 'b' | 'c' | 'd', string>> =
+    input.options || {};
+  const optA = normalizeAlocMathAndMarkup(String(rawOpts.A ?? rawOpts.a ?? 'Option A').trim() || 'Option A');
+  const optB = normalizeAlocMathAndMarkup(String(rawOpts.B ?? rawOpts.b ?? 'Option B').trim() || 'Option B');
+  const optC = normalizeAlocMathAndMarkup(String(rawOpts.C ?? rawOpts.c ?? 'Option C').trim() || 'Option C');
+  const optD = normalizeAlocMathAndMarkup(String(rawOpts.D ?? rawOpts.d ?? 'Option D').trim() || 'Option D');
+  const subjectCanonical = String(input.subjectCanonical || 'General').trim() || 'General';
+  const subjectLabel = String(input.subjectLabel || getShortSubjectLabel(subjectCanonical)).trim();
+  const topicLabel = String(input.topicLabel || 'Core Syllabus').trim() || 'Core Syllabus';
+  const baseExpl = String(
+    input.explanationFull || input.explanation || input.explanationShort || 'Review the governing JAMB concept.'
+  ).trim();
+  const explanationFull = normalizeAlocMathAndMarkup(baseExpl);
+  const explanationShort = normalizeAlocMathAndMarkup(
+    String(input.explanationShort || baseExpl).trim()
+  );
+  const explanationPidgin = normalizeAlocMathAndMarkup(
+    String(input.explanationPidgin || baseExpl).trim()
+  );
+
+  return {
+    id: String(input.id || `q-${Date.now()}`).trim(),
+    subjectCanonical,
+    subjectLabel,
+    topicLabel,
+    section: input.section ? normalizeAlocMathAndMarkup(String(input.section)) : null,
+    passageGroupId: input.passageGroupId ?? null,
+    imageUrl: input.imageUrl ?? null,
+    mediaType: input.mediaType || (input.imageUrl ? 'image' : 'none'),
+    mediaPayload: input.mediaPayload ?? null,
+    year: input.year,
+    difficulty: input.difficulty,
+    variant: input.variant,
+    parentQuestionId: input.parentQuestionId ?? null,
+    contentHash: input.contentHash ?? null,
+    appearedYears: input.appearedYears,
+    question: normalizeAlocMathAndMarkup(String(input.question || '').trim()),
+    options: {
+      A: optA,
+      B: optB,
+      C: optC,
+      D: optD,
+    },
+    answer: normalizedAnswer,
+    explanationShort,
+    explanationFull,
+    explanationPidgin,
+  };
 }
 
 export interface PracticeAnswerRecord {
@@ -381,6 +463,7 @@ export function buildSmartPracticeDeck(
     questionTarget?: number;
     selectedSubjects?: string[];
     aiConfig?: SabiPracticeAiConfig;
+    preservePreparedDirectory?: boolean;
   }
 ): PracticeFeedQuestion[] {
   const requestedSelected =
@@ -483,10 +566,15 @@ export function buildSmartPracticeDeck(
 
   // Phase 9: If SABI AI prepared a custom Smart Practice Directory deck for this subject/topic,
   // place those verified AI-prepared questions right at the front of the session deck.
-  const aiPreparedQuestions = consumeAiPreparedSmartPracticeDirectory(
-    effectiveFocusCanonical,
-    preferredTopicRaw || undefined
-  );
+  const aiPreparedQuestions = options?.preservePreparedDirectory
+    ? peekAiPreparedSmartPracticeDirectory(
+        effectiveFocusCanonical,
+        preferredTopicRaw || undefined
+      )
+    : consumeAiPreparedSmartPracticeDirectory(
+        effectiveFocusCanonical,
+        preferredTopicRaw || undefined
+      );
   if (aiPreparedQuestions && aiPreparedQuestions.length > 0) {
     for (const q of aiPreparedQuestions) {
       if (deck.length >= maxDeckSize) break;
@@ -1264,6 +1352,7 @@ export function resolveSmartPracticeNavBounds(params: {
   answeredCount: number;
   isCurrentAnswered: boolean;
   checkpointInterval?: number;
+  isLoadingMoreQuestions?: boolean;
 }): {
   canGoPrevious: boolean;
   canGoNext: boolean;
@@ -1277,6 +1366,7 @@ export function resolveSmartPracticeNavBounds(params: {
     answeredCount,
     isCurrentAnswered,
     checkpointInterval = 10,
+    isLoadingMoreQuestions = false,
   } = params;
 
   const canGoPrevious = currentIndex > 0;
@@ -1287,10 +1377,12 @@ export function resolveSmartPracticeNavBounds(params: {
 
   const isReviewingEarlierAnsweredQuestion = currentIndex < maxReachableIndex;
   const canGoNext = isReviewingEarlierAnsweredQuestion || isCurrentAnswered;
+  const reachedFinalAvailableCard =
+    !isLoadingMoreQuestions && totalQuestions > 0 && currentIndex >= totalQuestions - 1;
   const willFinishSessionOnNext =
     !isReviewingEarlierAnsweredQuestion &&
     isCurrentAnswered &&
-    answeredCount >= checkpointInterval;
+    (answeredCount >= checkpointInterval || reachedFinalAvailableCard);
 
   return {
     canGoPrevious,
@@ -1365,13 +1457,21 @@ export function queueAiPreparedSmartPracticeDirectory(params: {
   targetCount?: TopicDrillQuestionCount;
   questions: PracticeFeedQuestion[];
 }): AiPreparedSmartPracticeDirectory {
+  const normalizedQuestions = params.questions.map((q) =>
+    normalizePracticeFeedQuestion({
+      ...q,
+      subjectCanonical: q.subjectCanonical || params.subjectCanonical,
+      subjectLabel: q.subjectLabel || params.subjectLabel || getShortSubjectLabel(params.subjectCanonical),
+      topicLabel: q.topicLabel || params.topicLabel || 'Core Syllabus',
+    })
+  );
   const payload: AiPreparedSmartPracticeDirectory = {
     directoryId: `dir-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
     subjectCanonical: params.subjectCanonical,
     subjectLabel: params.subjectLabel || getShortSubjectLabel(params.subjectCanonical),
     topicLabel: params.topicLabel || 'Core Syllabus',
     targetCount: params.targetCount || 15,
-    questions: params.questions,
+    questions: normalizedQuestions,
     createdAt: Date.now(),
   };
   memoryAiPreparedDirectory = payload;
@@ -1386,10 +1486,22 @@ export function queueAiPreparedSmartPracticeDirectory(params: {
   return payload;
 }
 
-export function consumeAiPreparedSmartPracticeDirectory(
+export function clearAiPreparedSmartPracticeDirectory(): void {
+  memoryAiPreparedDirectory = null;
+  const storage = getLocalStorageSafe();
+  if (storage) {
+    try {
+      storage.removeItem(AI_PREPARED_DIRECTORY_KEY);
+    } catch {
+      // ignore
+    }
+  }
+}
+
+function readMatchedAiPreparedDirectory(
   subjectCanonical: string,
   topicLabel?: string
-): PracticeFeedQuestion[] | null {
+): AiPreparedSmartPracticeDirectory | null {
   let candidate: AiPreparedSmartPracticeDirectory | null = memoryAiPreparedDirectory;
   const storage = getLocalStorageSafe();
   if (!candidate && storage) {
@@ -1408,14 +1520,7 @@ export function consumeAiPreparedSmartPracticeDirectory(
   }
 
   if (Date.now() - (candidate.createdAt || 0) > AI_PREPARED_DIRECTORY_TTL_MS) {
-    memoryAiPreparedDirectory = null;
-    if (storage) {
-      try {
-        storage.removeItem(AI_PREPARED_DIRECTORY_KEY);
-      } catch {
-        // ignore
-      }
-    }
+    clearAiPreparedSmartPracticeDirectory();
     return null;
   }
 
@@ -1436,15 +1541,33 @@ export function consumeAiPreparedSmartPracticeDirectory(
     return null;
   }
 
-  memoryAiPreparedDirectory = null;
-  if (storage) {
-    try {
-      storage.removeItem(AI_PREPARED_DIRECTORY_KEY);
-    } catch {
-      // ignore
-    }
-  }
-  return candidate.questions;
+  return candidate;
+}
+
+export function peekAiPreparedSmartPracticeDirectory(
+  subjectCanonical: string,
+  topicLabel?: string
+): PracticeFeedQuestion[] | null {
+  const candidate = readMatchedAiPreparedDirectory(subjectCanonical, topicLabel);
+  if (!candidate) return null;
+  return candidate.questions.map((q) =>
+    normalizePracticeFeedQuestion({
+      ...q,
+      subjectCanonical: q.subjectCanonical || candidate.subjectCanonical,
+      subjectLabel: q.subjectLabel || candidate.subjectLabel,
+      topicLabel: q.topicLabel || candidate.topicLabel,
+    })
+  );
+}
+
+export function consumeAiPreparedSmartPracticeDirectory(
+  subjectCanonical: string,
+  topicLabel?: string
+): PracticeFeedQuestion[] | null {
+  const questions = peekAiPreparedSmartPracticeDirectory(subjectCanonical, topicLabel);
+  if (!questions) return null;
+  clearAiPreparedSmartPracticeDirectory();
+  return questions;
 }
 
 
