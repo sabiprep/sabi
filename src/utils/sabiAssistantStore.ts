@@ -5,7 +5,11 @@ import { normalizeAlocMathAndMarkup } from './mathNormalization';
 import { getSubjectRatingsSnapshot } from './progressInsightsEngine';
 import { isQuestionMissingRequiredMedia } from './questionFingerprinting';
 import { topicsMatch } from './topicAliasMapper';
-import { getEconomySnapshot, getTodayIsoDate, spendUserDiamonds } from './userProgressStore';
+import {
+  getEconomySnapshot,
+  getTodayIsoDate,
+  spendUserDiamonds,
+} from './userProgressStore';
 import { getWonderlandDashboardState } from './wonderlandStudentState';
 
 export type AssistantLanguage = 'english' | 'pidgin';
@@ -383,13 +387,16 @@ function computeOfficialJambDateAndDays(nowDate = new Date()): {
  * Phase 12: Builds a complete, real-time snapshot of the student's performance,
  * failures/mistakes, daily study activities, and official JAMB date countdown.
  */
-export function buildLearnerCoachTelemetry(nowDate = new Date()): LearnerCoachTelemetry {
+export function buildLearnerCoachTelemetry(nowDate?: Date): LearnerCoachTelemetry {
+  const effectiveNow = nowDate || new Date();
   const dashboard = getWonderlandDashboardState();
   const chosenSubjects = dashboard.subjects.map((s) => s.canonicalName);
-  const adaptiveQueue = buildPostLoginAdaptiveQueue(chosenSubjects, nowDate.toISOString());
+  const adaptiveQueue = buildPostLoginAdaptiveQueue(chosenSubjects, effectiveNow.toISOString());
   const ratings = getSubjectRatingsSnapshot();
-  const todayIso = getTodayIsoDate();
-  const jambCountdown = computeOfficialJambDateAndDays(nowDate);
+  const todayIso = nowDate
+    ? `${effectiveNow.getUTCFullYear()}-${String(effectiveNow.getUTCMonth() + 1).padStart(2, '0')}-${String(effectiveNow.getUTCDate()).padStart(2, '0')}`
+    : getTodayIsoDate();
+  const jambCountdown = computeOfficialJambDateAndDays(effectiveNow);
 
   const subjectSnapshots: LearnerSubjectTelemetry[] = dashboard.subjects.map((subj) => {
     const ratingMatch = ratings.subjects.find(
@@ -989,9 +996,13 @@ export function createAssistantSession(options?: {
 export function ensureActiveAssistantSession(options?: {
   subject?: string;
   topic?: string;
+  includeAutomatedCoach?: boolean;
 }): { sessions: AssistantChatSession[]; activeSession: AssistantChatSession } {
   const activeId = getActiveAssistantSessionId();
-  const { sessions, coachSession } = ensureAutomatedDailyCoachSession();
+  const shouldSeedCoach = options?.includeAutomatedCoach !== false;
+  const { sessions, coachSession } = shouldSeedCoach
+    ? ensureAutomatedDailyCoachSession()
+    : { sessions: loadAssistantSessions(), coachSession: undefined };
   const existing =
     (activeId ? sessions.find((s) => s.id === activeId) : undefined) ||
     coachSession ||
@@ -1188,12 +1199,14 @@ export function saveAssistantSettings(partial: Partial<AssistantSettings>): Assi
 
 // --- Backwards-compatible single-thread wrappers ---
 export function loadAssistantMessages(): AssistantChatMessage[] {
-  const { activeSession } = ensureActiveAssistantSession();
+  const { activeSession } = ensureActiveAssistantSession({ includeAutomatedCoach: false });
   return activeSession.messages;
 }
 
 export function saveAssistantMessages(messages: AssistantChatMessage[]): AssistantChatMessage[] {
-  const { activeSession, sessions } = ensureActiveAssistantSession();
+  const { activeSession, sessions } = ensureActiveAssistantSession({
+    includeAutomatedCoach: false,
+  });
   const trimmed = sanitizeMessages(messages);
   const next = sessions.map((s) =>
     s.id === activeSession.id
@@ -1208,6 +1221,7 @@ export function appendAssistantMessage(message: AssistantChatMessage): Assistant
   const { activeSession } = ensureActiveAssistantSession({
     subject: message.subject,
     topic: message.topic,
+    includeAutomatedCoach: false,
   });
   const updated = appendMessageToSession(activeSession.id, message);
   return updated.find((s) => s.id === activeSession.id)?.messages || [];

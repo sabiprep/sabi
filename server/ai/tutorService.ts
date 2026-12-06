@@ -646,23 +646,51 @@ export function buildSyllabusFallbackChatReply(input: {
   language?: TutorLanguage;
   explanationPreference?: string;
   firstName?: string;
+  learnerTelemetry?: Record<string, unknown>;
 }): { reply: string; topicMemoryUpdate: string; model: string } {
   const lastUserMsg =
     [...input.messages].reverse().find((m) => m.role === 'user')?.text?.trim() ||
     'Help me revise this JAMB topic.';
-  const subject = input.currentSubject || 'JAMB UTME';
-  const topic = input.currentTopic || 'Core Syllabus';
+  const telemetry = input.learnerTelemetry || {};
+  const prioritySubject =
+    typeof telemetry.prioritySubjectCanonical === 'string' && telemetry.prioritySubjectCanonical.trim()
+      ? telemetry.prioritySubjectCanonical.trim()
+      : '';
+  const priorityTopic =
+    typeof telemetry.priorityTopicLabel === 'string' && telemetry.priorityTopicLabel.trim()
+      ? telemetry.priorityTopicLabel.trim()
+      : '';
+  const subject = input.currentSubject || prioritySubject || 'JAMB UTME';
+  const topic = input.currentTopic || priorityTopic || 'Core Syllabus';
   const isPidgin = input.language === 'pidgin';
+  const daysToJamb =
+    typeof telemetry.daysToJamb === 'number' && telemetry.daysToJamb > 0
+      ? telemetry.daysToJamb
+      : null;
+  const accuracyPct =
+    typeof telemetry.overallAccuracyPercent === 'number' ? telemetry.overallAccuracyPercent : null;
+  const activeMistakesCount =
+    typeof telemetry.activeMistakesCount === 'number' ? telemetry.activeMistakesCount : 0;
+  const streakDays = typeof telemetry.streakDays === 'number' ? telemetry.streakDays : 0;
+
   const guide =
     SUBJECT_DEFAULT_FORMULAS[subject.toLowerCase()] || {
       concept: topic,
       rule: 'Identify the governing JAMB syllabus principle and eliminate distractors methodically.',
     };
 
+  const coachContextLine =
+    daysToJamb !== null
+      ? isPidgin
+        ? `> **Measure Point (${daysToJamb} Days to JAMB):** Accuracy na **${accuracyPct ?? 0}%**, active mistakes na **${activeMistakesCount}**, streak na **${streakDays}d**. Focus well on **${subject} — ${topic}**.`
+        : `> **Measure Point (${daysToJamb} Days to JAMB):** Your live accuracy is **${accuracyPct ?? 0}%** with **${activeMistakesCount} active mistake${activeMistakesCount === 1 ? '' : 's'}** and a **${streakDays}-day streak**. Prioritizing **${subject} — ${topic}** gives your fastest score gain.`
+      : '';
+
   const reply = isPidgin
     ? [
         `### ${subject} — ${topic} Breakdown`,
         `Oya ${input.firstName || 'Scholar'}, make we tackle your question: *"${lastUserMsg.slice(0, 140)}"*`,
+        ...(coachContextLine ? ['', coachContextLine] : []),
         '',
         `**1. Key JAMB Concept (${guide.concept}):**`,
         `${guide.rule}`,
@@ -678,6 +706,7 @@ export function buildSyllabusFallbackChatReply(input: {
     : [
         `### ${subject} — ${topic} Breakdown`,
         `Here is a structured JAMB UTME guide for your question: *"${lastUserMsg.slice(0, 140)}"*`,
+        ...(coachContextLine ? ['', coachContextLine] : []),
         '',
         `**1. Core Syllabus Principle (${guide.concept}):**`,
         `${guide.rule}`,

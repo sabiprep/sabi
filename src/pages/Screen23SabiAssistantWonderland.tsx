@@ -41,12 +41,15 @@ import {
 import { isQuestionSaved, toggleQuestionSnapshot } from '../utils/questionSnapshotStore';
 import { apiPostJson } from '../utils/apiClient';
 import {
+  AUTOMATED_COACH_SESSION_ID,
   appendMessageToSession,
+  buildLearnerCoachTelemetry,
   clearAssistantSessionMessages,
   consumeAssistantCredit,
   createAssistantSession,
   deleteAssistantSession,
   ensureActiveAssistantSession,
+  ensureAutomatedDailyCoachSession,
   getAssistantCreditState,
   loadAssistantSettings,
   loadTopicMemory,
@@ -54,6 +57,7 @@ import {
   saveTopicMemory,
   searchAssistantSessions,
   setActiveAssistantSessionId,
+  toggleSaveAssistantSession,
   updateAssistantSessionContext,
   type AssistantChatMessage,
   type AssistantChatSession,
@@ -161,6 +165,7 @@ export function Screen23SabiAssistantWonderland() {
   }, [querySubject, subjectOptions]);
 
   const [settings, setSettings] = useState(() => loadAssistantSettings());
+  const [coachTelemetry, setCoachTelemetry] = useState(() => buildLearnerCoachTelemetry());
   const [sessionsState, setSessionsState] = useState<{
     sessions: AssistantChatSession[];
     activeId: string;
@@ -192,6 +197,7 @@ export function Screen23SabiAssistantWonderland() {
   // Slide-Over Assistant Menu Drawer state
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [drawerTab, setDrawerTab] = useState<DrawerTab>('chats');
+  const [chatFilter, setChatFilter] = useState<'all' | 'saved'>('all');
   const [chatSearchQuery, setChatSearchQuery] = useState('');
   const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
   const [confirmClearCurrent, setConfirmClearCurrent] = useState(false);
@@ -254,11 +260,25 @@ export function Screen23SabiAssistantWonderland() {
     }
   }, [matchedQuerySubject, queryTopic]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Keep live AI Credits synced across tabs/events
+  // Keep live AI Credits & Proactive Coach Telemetry synced when progress updates or app resumes
   useEffect(() => {
-    const syncCredits = () => setCreditState(getAssistantCreditState());
-    window.addEventListener('sabi-progress-updated', syncCredits);
-    return () => window.removeEventListener('sabi-progress-updated', syncCredits);
+    const syncCoachAndCredits = () => {
+      setCreditState(getAssistantCreditState());
+      setCoachTelemetry(buildLearnerCoachTelemetry());
+      const coachSync = ensureAutomatedDailyCoachSession();
+      if (coachSync.wasUpdated) {
+        setSessionsState((prev) => ({
+          ...prev,
+          sessions: coachSync.sessions,
+        }));
+      }
+    };
+    window.addEventListener('sabi-progress-updated', syncCoachAndCredits);
+    window.addEventListener('focus', syncCoachAndCredits);
+    return () => {
+      window.removeEventListener('sabi-progress-updated', syncCoachAndCredits);
+      window.removeEventListener('focus', syncCoachAndCredits);
+    };
   }, []);
 
   // Close drawer on Escape
@@ -277,10 +297,13 @@ export function Screen23SabiAssistantWonderland() {
     threadEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
   }, [activeMessages.length, isSending, activeSession?.id]);
 
-  const filteredSessions = useMemo(
-    () => searchAssistantSessions(sessionsState.sessions, chatSearchQuery),
-    [sessionsState.sessions, chatSearchQuery]
-  );
+  const filteredSessions = useMemo(() => {
+    const searched = searchAssistantSessions(sessionsState.sessions, chatSearchQuery);
+    if (chatFilter === 'saved') {
+      return searched.filter((s) => Boolean(s.isSaved || s.isAutomatedCoach));
+    }
+    return searched;
+  }, [sessionsState.sessions, chatSearchQuery, chatFilter]);
 
   const playTapSafe = () => {
     try {
@@ -306,6 +329,29 @@ export function Screen23SabiAssistantWonderland() {
     setSessionsState({ sessions: latest, activeId: created.id });
     setSelectedSubject(created.subject);
     setActiveTopic(created.topic || '');
+    setErrorBanner(null);
+    setDrawerOpen(false);
+    setSearchParams({});
+  };
+
+  const handleToggleSaveSession = (sessionId: string) => {
+    playTapSafe();
+    const updated = toggleSaveAssistantSession(sessionId);
+    setSessionsState((prev) => ({ ...prev, sessions: updated }));
+  };
+
+  const handleRefreshCoachCheckIn = () => {
+    playTapSafe();
+    const latestTelemetry = buildLearnerCoachTelemetry();
+    setCoachTelemetry(latestTelemetry);
+    const { sessions, coachSession } = ensureAutomatedDailyCoachSession({
+      language: settings.language,
+      forceRefreshToday: true,
+    });
+    setActiveAssistantSessionId(coachSession.id);
+    setSessionsState({ sessions, activeId: coachSession.id });
+    setSelectedSubject(coachSession.subject || 'All Subjects');
+    setActiveTopic(coachSession.topic || '');
     setErrorBanner(null);
     setDrawerOpen(false);
     setSearchParams({});
@@ -355,6 +401,10 @@ export function Screen23SabiAssistantWonderland() {
   const handleLanguageChange = (language: AssistantLanguage) => {
     playTapSafe();
     setSettings(saveAssistantSettings({ language }));
+    const coachSync = ensureAutomatedDailyCoachSession({ language });
+    if (coachSync.wasUpdated) {
+      setSessionsState((prev) => ({ ...prev, sessions: coachSync.sessions }));
+    }
   };
 
   const handleDepthChange = (explanationDepth: AssistantExplanationDepth) => {
@@ -648,6 +698,11 @@ export function Screen23SabiAssistantWonderland() {
     const currentAiTune = buildAiTuneDirective(
       loadPracticeAiConfig(dashboard.subjects.map((s) => s.canonicalName))
     );
+    const liveTelemetry = buildLearnerCoachTelemetry();
+    setCoachTelemetry(liveTelemetry);
+    const isCoachThread = Boolean(
+      updatedSession?.isAutomatedCoach || sessionId === AUTOMATED_COACH_SESSION_ID
+    );
 
     const [result, preparedDirectory] = await Promise.all([
       apiPostJson('/api/chat', {
@@ -660,6 +715,8 @@ export function Screen23SabiAssistantWonderland() {
           languagePreference: settings.language,
           explanationPreference: settings.explanationDepth,
           aiStudioTune: currentAiTune,
+          isAutomatedCoachThread: isCoachThread,
+          learnerTelemetry: liveTelemetry,
           masterySummary: dashboard.subjects.map((s) => ({
             subject: s.canonicalName,
             status: s.masteryStage,
@@ -702,6 +759,7 @@ export function Screen23SabiAssistantWonderland() {
         topic: effectiveTopic || undefined,
         language: settings.language,
         firstName: dashboard.firstName,
+        learnerTelemetry: liveTelemetry,
       });
       replyText = fallback.reply;
       memoryUpdate = fallback.topicMemoryUpdate;
@@ -792,8 +850,32 @@ export function Screen23SabiAssistantWonderland() {
               </span>
             </button>
 
-            {/* RIGHT: Clean Icon-Only Action Buttons (+ New Chat & ☰ Drawer Menu) */}
+            {/* RIGHT: Clean Icon-Only Action Buttons (Save Chat, + New Chat & ☰ Drawer Menu) */}
             <div className="flex items-center gap-1.5 shrink-0">
+              {activeSession && !activeSession.isAutomatedCoach && (
+                <button
+                  type="button"
+                  onClick={() => handleToggleSaveSession(activeSession.id)}
+                  aria-label={activeSession.isSaved ? 'Unsave this chat' : 'Save this chat'}
+                  data-testid="assistant-save-chat-icon-btn"
+                  title={activeSession.isSaved ? 'Saved Chat' : 'Save Chat'}
+                  className={`w-10 h-10 rounded-[14px] flex items-center justify-center cursor-pointer active:translate-y-[1px] ${
+                    activeSession.isSaved
+                      ? 'bg-[#6C19E5] text-[#FFE824]'
+                      : 'bg-white text-[#260559] hover:bg-[#FFFDF5]'
+                  }`}
+                  style={{
+                    boxShadow: activeSession.isSaved ? '0 3px 0 #46099E' : '0 3px 0 #E2C700',
+                  }}
+                >
+                  <Bookmark
+                    size={18}
+                    strokeWidth={2.5}
+                    className={activeSession.isSaved ? 'fill-[#FFE824]' : ''}
+                  />
+                </button>
+              )}
+
               <button
                 type="button"
                 onClick={() => handleStartNewChat()}
@@ -976,23 +1058,87 @@ export function Screen23SabiAssistantWonderland() {
               <div className="flex-1 overflow-y-auto px-4 pb-4 space-y-3">
                 {drawerTab === 'chats' ? (
                   <>
-                    {/* Search Old Chats */}
-                    <div className="relative">
-                      <Search
-                        size={15}
-                        className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#6E5C91]"
-                      />
-                      <input
-                        type="text"
-                        value={chatSearchQuery}
-                        onChange={(e) => setChatSearchQuery(e.target.value)}
-                        placeholder="Search saved chats..."
-                        className="w-full pl-9 pr-3.5 py-2.5 rounded-[14px] bg-white text-[13.5px] font-semibold text-[#260559] placeholder:text-[#8A77AE] focus:outline-none focus:ring-2 focus:ring-[#6C19E5]"
-                        style={{ boxShadow: '0 3px 0 #E2C700' }}
-                      />
+                    {/* Live Performance & Official JAMB Countdown Coach Snapshot inside Drawer */}
+                    <div
+                      data-testid="assistant-drawer-coach-telemetry"
+                      className="rounded-[18px] bg-[#2A085E] text-white p-3.5 space-y-2.5"
+                      style={{ boxShadow: '0 3.5px 0 #170338' }}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="px-2 py-0.5 rounded-full bg-[#FFE824] text-[#260559] text-[10.5px] font-extrabold uppercase tracking-wide">
+                          {coachTelemetry.daysToJamb} Days to JAMB
+                        </span>
+                        <span className="text-[11px] font-bold text-[#D6C7EE]">
+                          {coachTelemetry.overallAccuracyPercent}% acc · {coachTelemetry.activeMistakesCount} mistakes
+                        </span>
+                      </div>
+                      <div className="text-[12.5px] font-semibold text-[#EAE1FA] leading-snug">
+                        Today’s priority fix:{' '}
+                        <strong className="text-[#FFE824]">
+                          {coachTelemetry.prioritySubjectLabel} — {coachTelemetry.priorityTopicLabel}
+                        </strong>
+                      </div>
+                      <button
+                        type="button"
+                        data-testid="assistant-refresh-coach-btn"
+                        onClick={handleRefreshCoachCheckIn}
+                        className="w-full py-2 px-3 rounded-[12px] bg-[#6C19E5] hover:brightness-105 text-white text-[12px] font-extrabold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                      >
+                        <RotateCcw size={13} />
+                        <span>Update Daily Coach Check-In</span>
+                      </button>
                     </div>
 
-                    {/* Saved / Old Chats List */}
+                    {/* All vs Saved Filter + Search Saved Chats */}
+                    <div className="space-y-2">
+                      <div className="grid grid-cols-2 gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => setChatFilter('all')}
+                          className={`py-1.5 px-2.5 rounded-[11px] text-[12px] font-extrabold cursor-pointer ${
+                            chatFilter === 'all'
+                              ? 'bg-[#2A085E] text-[#FFE824]'
+                              : 'bg-white text-[#5A467A]'
+                          }`}
+                        >
+                          All Chats ({sessionsState.sessions.length})
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setChatFilter('saved')}
+                          className={`py-1.5 px-2.5 rounded-[11px] text-[12px] font-extrabold cursor-pointer ${
+                            chatFilter === 'saved'
+                              ? 'bg-[#6C19E5] text-white'
+                              : 'bg-white text-[#5A467A]'
+                          }`}
+                        >
+                          Saved (
+                          {
+                            sessionsState.sessions.filter((s) =>
+                              Boolean(s.isSaved || s.isAutomatedCoach)
+                            ).length
+                          }
+                          )
+                        </button>
+                      </div>
+
+                      <div className="relative">
+                        <Search
+                          size={15}
+                          className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#6E5C91]"
+                        />
+                        <input
+                          type="text"
+                          value={chatSearchQuery}
+                          onChange={(e) => setChatSearchQuery(e.target.value)}
+                          placeholder="Search saved chats..."
+                          className="w-full pl-9 pr-3.5 py-2.5 rounded-[14px] bg-white text-[13.5px] font-semibold text-[#260559] placeholder:text-[#8A77AE] focus:outline-none focus:ring-2 focus:ring-[#6C19E5]"
+                          style={{ boxShadow: '0 3px 0 #E2C700' }}
+                        />
+                      </div>
+                    </div>
+
+                    {/* Saved / Old Chats + Automated Daily Coach List */}
                     <div className="space-y-2">
                       {filteredSessions.length === 0 ? (
                         <div className="rounded-[18px] bg-white p-5 text-center text-[13px] font-bold text-[#5A467A]">
@@ -1001,13 +1147,23 @@ export function Screen23SabiAssistantWonderland() {
                       ) : (
                         filteredSessions.map((session) => {
                           const isCurrent = session.id === activeSession?.id;
+                          const isCoachSession = Boolean(
+                            session.isAutomatedCoach || session.id === AUTOMATED_COACH_SESSION_ID
+                          );
                           const isConfirmingDelete = pendingDeleteId === session.id;
                           return (
                             <div
                               key={session.id}
-                              className={`rounded-[18px] p-3 flex items-center justify-between gap-2.5 transition-colors ${
+                              data-testid={
+                                isCoachSession
+                                  ? 'assistant-drawer-coach-session'
+                                  : 'assistant-drawer-chat-session'
+                              }
+                              className={`rounded-[18px] p-3 flex items-center justify-between gap-2 transition-colors ${
                                 isCurrent
                                   ? 'bg-[#2A085E] text-white'
+                                  : isCoachSession
+                                  ? 'bg-[#F8F3FF] text-[#260559] border-2 border-[#6C19E5]'
                                   : 'bg-white text-[#260559] hover:bg-[#FFFDF5]'
                               }`}
                               style={{
@@ -1019,7 +1175,7 @@ export function Screen23SabiAssistantWonderland() {
                                 onClick={() => handleSelectOldChat(session)}
                                 className="flex-1 min-w-0 text-left cursor-pointer"
                               >
-                                <div className="flex items-center gap-1.5">
+                                <div className="flex items-center gap-1.5 flex-wrap">
                                   <span
                                     className={`text-[14px] font-extrabold truncate ${
                                       isCurrent ? 'text-[#FFE824]' : 'text-[#260559]'
@@ -1027,6 +1183,11 @@ export function Screen23SabiAssistantWonderland() {
                                   >
                                     {session.title}
                                   </span>
+                                  {isCoachSession && (
+                                    <span className="px-1.5 py-0.5 rounded-md bg-[#FFE824] text-[#260559] text-[9.5px] font-extrabold uppercase shrink-0">
+                                      {session.awaitingUserReply ? 'Waiting Reply' : 'Auto Coach'}
+                                    </span>
+                                  )}
                                   {isCurrent && (
                                     <span className="px-1.5 py-0.5 rounded-md bg-[#6C19E5] text-[#FFE824] text-[9.5px] font-extrabold uppercase shrink-0">
                                       Active
@@ -1049,37 +1210,65 @@ export function Screen23SabiAssistantWonderland() {
                                 </div>
                               </button>
 
-                              {isConfirmingDelete ? (
-                                <div className="flex items-center gap-1 shrink-0">
-                                  <button
-                                    type="button"
-                                    onClick={() => handleDeleteChat(session.id)}
-                                    className="px-2.5 py-1.5 rounded-[10px] bg-[#DC2626] text-white text-[11px] font-extrabold cursor-pointer"
-                                  >
-                                    Delete
-                                  </button>
-                                  <button
-                                    type="button"
-                                    onClick={() => setPendingDeleteId(null)}
-                                    className="px-2 py-1.5 rounded-[10px] bg-white/15 text-current text-[11px] font-bold cursor-pointer"
-                                  >
-                                    No
-                                  </button>
-                                </div>
-                              ) : (
+                              {!isCoachSession && (
                                 <button
                                   type="button"
-                                  onClick={() => setPendingDeleteId(session.id)}
-                                  aria-label={`Delete chat ${session.title}`}
+                                  onClick={() => handleToggleSaveSession(session.id)}
+                                  aria-label={
+                                    session.isSaved
+                                      ? `Unsave chat ${session.title}`
+                                      : `Save chat ${session.title}`
+                                  }
+                                  title={session.isSaved ? 'Saved' : 'Save chat'}
                                   className={`w-8 h-8 rounded-[10px] flex items-center justify-center shrink-0 cursor-pointer ${
-                                    isCurrent
-                                      ? 'text-[#D6C7EE] hover:bg-white/10 hover:text-white'
-                                      : 'text-[#8A77AE] hover:bg-[#FEF2F2] hover:text-[#DC2626]'
+                                    session.isSaved
+                                      ? isCurrent
+                                        ? 'text-[#FFE824] bg-white/10'
+                                        : 'text-[#6C19E5] bg-[#F3ECFF]'
+                                      : isCurrent
+                                      ? 'text-[#D6C7EE] hover:bg-white/10'
+                                      : 'text-[#8A77AE] hover:bg-[#F3ECFF]'
                                   }`}
                                 >
-                                  <Trash2 size={15} />
+                                  <Bookmark
+                                    size={14}
+                                    className={session.isSaved ? 'fill-current' : ''}
+                                  />
                                 </button>
                               )}
+
+                              {!isCoachSession &&
+                                (isConfirmingDelete ? (
+                                  <div className="flex items-center gap-1 shrink-0">
+                                    <button
+                                      type="button"
+                                      onClick={() => handleDeleteChat(session.id)}
+                                      className="px-2.5 py-1.5 rounded-[10px] bg-[#DC2626] text-white text-[11px] font-extrabold cursor-pointer"
+                                    >
+                                      Delete
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={() => setPendingDeleteId(null)}
+                                      className="px-2 py-1.5 rounded-[10px] bg-white/15 text-current text-[11px] font-bold cursor-pointer"
+                                    >
+                                      No
+                                    </button>
+                                  </div>
+                                ) : (
+                                  <button
+                                    type="button"
+                                    onClick={() => setPendingDeleteId(session.id)}
+                                    aria-label={`Delete chat ${session.title}`}
+                                    className={`w-8 h-8 rounded-[10px] flex items-center justify-center shrink-0 cursor-pointer ${
+                                      isCurrent
+                                        ? 'text-[#D6C7EE] hover:bg-white/10 hover:text-white'
+                                        : 'text-[#8A77AE] hover:bg-[#FEF2F2] hover:text-[#DC2626]'
+                                    }`}
+                                  >
+                                    <Trash2 size={15} />
+                                  </button>
+                                ))}
                             </div>
                           );
                         })
@@ -1533,6 +1722,24 @@ export function Screen23SabiAssistantWonderland() {
                     <BookOpen size={14} className="text-[#6C19E5]" />
                     <span>{activeSubjectShort}</span>
                   </button>
+
+                  {(() => {
+                    const coachChat = sessionsState.sessions.find(
+                      (s) => s.isAutomatedCoach || s.id === AUTOMATED_COACH_SESSION_ID
+                    );
+                    if (!coachChat || coachChat.id === activeSession?.id) return null;
+                    return (
+                      <button
+                        type="button"
+                        onClick={() => handleSelectOldChat(coachChat)}
+                        className="px-3.5 py-2 rounded-full bg-[#2A085E] text-[#FFE824] text-[12.5px] font-extrabold inline-flex items-center gap-1.5 cursor-pointer active:translate-y-[1px]"
+                        style={{ boxShadow: '0 3px 0 #170338' }}
+                      >
+                        <Target size={14} />
+                        <span>Daily Coach ({coachTelemetry.daysToJamb}d)</span>
+                      </button>
+                    );
+                  })()}
                 </div>
               </div>
             ) : (

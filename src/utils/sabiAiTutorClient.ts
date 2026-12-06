@@ -288,17 +288,36 @@ export function buildClientSyllabusChatReply(input: {
   topic?: string;
   language?: TutorLanguage;
   firstName?: string;
+  learnerTelemetry?: {
+    daysToJamb?: number;
+    overallAccuracyPercent?: number;
+    activeMistakesCount?: number;
+    streakDays?: number;
+    prioritySubjectLabel?: string;
+    priorityTopicLabel?: string;
+  };
 }): { reply: string; topicMemoryUpdate: string } {
-  const subject = input.subject && input.subject !== 'All Subjects' ? input.subject : 'JAMB UTME';
-  const topic = input.topic || 'Core Syllabus';
+  const telemetry = input.learnerTelemetry;
+  const subject =
+    input.subject && input.subject !== 'All Subjects'
+      ? input.subject
+      : telemetry?.prioritySubjectLabel || 'JAMB UTME';
+  const topic = input.topic || telemetry?.priorityTopicLabel || 'Core Syllabus';
   const isPidgin = input.language === 'pidgin';
+
+  const coachNote =
+    telemetry && typeof telemetry.daysToJamb === 'number'
+      ? isPidgin
+        ? ` (${telemetry.daysToJamb} days to JAMB · ${telemetry.overallAccuracyPercent ?? 0}% accuracy · ${telemetry.activeMistakesCount ?? 0} active mistakes)`
+        : ` (${telemetry.daysToJamb} days to JAMB · ${telemetry.overallAccuracyPercent ?? 0}% accuracy · ${telemetry.activeMistakesCount ?? 0} active mistakes)`
+      : '';
 
   const reply = isPidgin
     ? [
         `### ${subject} — ${topic} Step-by-Step Breakdown`,
         `Oya ${input.firstName || 'Scholar'}, make we solve and break down your request: **${input.question.slice(0, 140)}**`,
         '',
-        '> **Measure Point:** Always identify the governing JAMB syllabus formula, unit, or context keyword before comparing Options A–D.',
+        `> **Measure Point:**${coachNote ? ` Live status${coachNote}.` : ''} Always identify the governing JAMB syllabus formula, unit, or context keyword before comparing Options A–D.`,
         '',
         '1. **Step 1 — Extract Given Quantities & Rules:** Write out all known values, signs, and standard SI units (e.g., $n = \\frac{V}{22.4\\text{ dm}^3}$ at STP or $v^2 = u^2 + 2as$).',
         '2. **Step 2 — Apply Core Syllabus Principle:** Substitute values carefully and simplify step by step without skipping intermediate signs.',
@@ -313,7 +332,7 @@ export function buildClientSyllabusChatReply(input: {
         `### ${subject} — ${topic} Step-by-Step Breakdown`,
         `Here is a complete, step-by-step JAMB UTME guide for your request: **${input.question.slice(0, 140)}**`,
         '',
-        '> **Measure Point:** Identify the governing JAMB syllabus principle, unit convention, and boundary conditions before evaluating Options A–D.',
+        `> **Measure Point:**${coachNote ? ` Live status${coachNote}.` : ''} Identify the governing JAMB syllabus principle, unit convention, and boundary conditions before evaluating Options A–D.`,
         '',
         '1. **Step 1 — Identify the Governing Principle:** Extract the exact quantities, chemical species, or grammatical markers tested under **' +
           topic +

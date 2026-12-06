@@ -1531,6 +1531,9 @@ app.post(
         .reverse()
         .find((m: any) => m.sender === 'user' || m.role === 'user')?.text || '';
 
+    const learnerTelemetry =
+      (studentProfile?.learnerTelemetry as Record<string, unknown> | undefined) || undefined;
+
     if (!isGeminiStudioConfigured()) {
       if (allowOpenFallback) {
         const fallback = buildSyllabusFallbackChatReply({
@@ -1543,6 +1546,7 @@ app.post(
           language: studentProfile?.languagePreference === 'pidgin' ? 'pidgin' : 'english',
           explanationPreference: studentProfile?.explanationPreference,
           firstName: studentProfile?.name,
+          learnerTelemetry,
         });
         return res.json(fallback);
       }
@@ -1566,11 +1570,21 @@ app.post(
         .join('; ')
     : '';
 
+  const topFailureLines = Array.isArray(learnerTelemetry?.topFailureTopics)
+    ? (learnerTelemetry.topFailureTopics as Array<Record<string, unknown>>)
+        .slice(0, 4)
+        .map(
+          (f) =>
+            `${String(f?.subjectLabel || f?.subjectCanonical || '')}: ${String(f?.topicLabel || '')} (${String(f?.evidence || '')})`
+        )
+        .join('; ')
+    : '';
+
   const systemInstruction = `
-      You are Sabi AI Tutor, the highly intelligent, friendly, and expert Nigerian JAMB tutor.
+      You are Sabi AI Tutor, the highly intelligent, friendly, and expert Nigerian JAMB tutor and persistent Daily Exam Coach.
       Your mission is to guide students to achieve high scores (300+) in the Unified Tertiary Matriculation Examination (UTME).
 
-      You have direct access to three layers of student context:
+      You have direct access to five layers of live student context:
       1. Student Profile (Tier 1 - Permanent):
          - Name: ${studentProfile?.name || 'Student'}
          - Class Level: ${studentProfile?.classLevel || 'Senior Candidate'}
@@ -1628,8 +1642,37 @@ app.post(
              ?.customInstructions || 'None specified'
          }
 
+      5. Live Performance, Failures, Daily Activity & Official JAMB Countdown (Tier 3 - Proactive Coach Telemetry):
+         - Thread Mode: ${studentProfile?.isAutomatedCoachThread ? 'AUTOMATED DAILY COACH BRIEFING (proactive, action-oriented)' : 'USER TUTOR CHAT (persistent session)'}
+         - Days Until Official JAMB UTME: ${
+           typeof learnerTelemetry?.daysToJamb === 'number'
+             ? `${learnerTelemetry.daysToJamb} days left (Target Window: ${String(learnerTelemetry.officialJambDateIso || 'April 20')} · Phase: ${String(learnerTelemetry.examUrgencyLabel || 'Structured Mastery')})`
+             : 'Upcoming JAMB UTME sitting'
+         }
+         - Cumulative Progress: ${
+           typeof learnerTelemetry?.totalQuestionsSolved === 'number'
+             ? `${learnerTelemetry.totalQuestionsSolved} solved · ${String(learnerTelemetry.overallAccuracyPercent ?? 0)}% overall accuracy · ${String(learnerTelemetry.graduatedTopicsCount ?? 0)}/${String(learnerTelemetry.totalSyllabusTopicsCount ?? 0)} syllabus topics mastered`
+             : 'Calibrating early attempts'
+         }
+         - Daily Activity & Streak: ${
+           learnerTelemetry
+             ? `${learnerTelemetry.practicedToday ? 'Practiced today' : 'Has NOT practiced yet today'} · ${String(learnerTelemetry.dailyStudyMinutes ?? 0)} mins today · ${String(learnerTelemetry.dailyXpDone ?? 0)}/${String(learnerTelemetry.dailyXpTarget ?? 40)} XP · ${String(learnerTelemetry.streakDays ?? 0)}-day streak`
+             : 'No daily activity snapshot attached'
+         }
+         - Unrecovered Mistakes & Weak Topics: ${
+           learnerTelemetry
+             ? `${String(learnerTelemetry.activeMistakesCount ?? 0)} unrecovered mistakes in Mistakes Vault. ${topFailureLines || 'No pending failures logged.'}`
+             : 'None logged yet'
+         }
+         - Top Recommended Next Fix: ${
+           learnerTelemetry?.prioritySubjectLabel
+             ? `${String(learnerTelemetry.prioritySubjectLabel)} — ${String(learnerTelemetry.priorityTopicLabel || '')} (${String(learnerTelemetry.priorityReason || '')})`
+             : currentTopic || currentSubject || 'Core JAMB Syllabus'
+         }
+
       Behavioral Directives:
       - Answer the student's JAMB question as a deep, step-by-step pedagogical engine ("### Step 1", "### Step 2", etc.) grounded in the official JAMB UTME syllabus.
+      - Use the live JAMB countdown, active mistakes, and daily study progress proactively whenever the student feels overwhelmed, confused about what to study next, asks for a plan, or asks how they are doing. Give them concrete steps and tell them they can tap "Open Smart Practice Directory" to drill immediately.
       - Format ALL math, physics, and chemistry expressions cleanly in KaTeX using single $...$ inline delimiters (e.g., $\\frac{x^2 - 4}{x - 2} = x + 2$, $\\text{H}_2\\text{SO}_4$) or $$...$$ for key equations.
       - Highlight critical measurement rules, formulas, or exam takeaways on their own line starting with "> **Measure Point:** " or "> **JAMB Rule:** " so the UI renders them in highlighted callout boxes.
       - When comparing concepts, constitutions, chemical properties, or schedules, include a clean Markdown pipe table ("| Column 1 | Column 2 |").
@@ -1716,6 +1759,7 @@ app.post(
         language: studentProfile?.languagePreference === 'pidgin' ? 'pidgin' : 'english',
         explanationPreference: studentProfile?.explanationPreference,
         firstName: studentProfile?.name,
+        learnerTelemetry,
       });
       return res.json(fallback);
     }
