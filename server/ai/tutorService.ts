@@ -2,6 +2,7 @@ import { Type, type Schema } from '@google/genai';
 import { CURATED_STARTER_QUESTIONS } from '../../src/data/curatedStarterQuestions';
 import { SEED_QUESTIONS } from '../../src/data/questions';
 import { isQuestionMissingRequiredMedia } from '../../src/utils/questionFingerprinting';
+import { classifySabiChatIntent } from '../../src/utils/sabiChatIntent';
 import { resolveCanonicalTopic, topicsMatch } from '../../src/utils/topicAliasMapper';
 import { normalizeMathAndLatex, verifyQuestionWithBlindSolver } from './contentStudio';
 import {
@@ -651,6 +652,7 @@ export function buildSyllabusFallbackChatReply(input: {
   const lastUserMsg =
     [...input.messages].reverse().find((m) => m.role === 'user')?.text?.trim() ||
     'Help me revise this JAMB topic.';
+  const intentResult = classifySabiChatIntent(lastUserMsg, input.messages);
   const telemetry = input.learnerTelemetry || {};
   const prioritySubject =
     typeof telemetry.prioritySubjectCanonical === 'string' && telemetry.prioritySubjectCanonical.trim()
@@ -663,6 +665,7 @@ export function buildSyllabusFallbackChatReply(input: {
   const subject = input.currentSubject || prioritySubject || 'JAMB UTME';
   const topic = input.currentTopic || priorityTopic || 'Core Syllabus';
   const isPidgin = input.language === 'pidgin';
+  const studentName = input.firstName || 'Scholar';
   const daysToJamb =
     typeof telemetry.daysToJamb === 'number' && telemetry.daysToJamb > 0
       ? telemetry.daysToJamb
@@ -679,6 +682,47 @@ export function buildSyllabusFallbackChatReply(input: {
       rule: 'Identify the governing JAMB syllabus principle and eliminate distractors methodically.',
     };
 
+  if (intentResult.intent === 'greeting') {
+    const focusNote =
+      prioritySubject && priorityTopic
+        ? isPidgin
+          ? ` Today we fit start with **${prioritySubject} — ${priorityTopic}**, or any topic wey dey worry you.`
+          : ` Whenever you are ready, we can tackle **${prioritySubject} — ${priorityTopic}** or any JAMB question on your mind.`
+        : isPidgin
+        ? ' Drop any JAMB topic, formula, diagram, or past question make we run am together.'
+        : ' Ask me any JAMB question, paste a problem, or ask for a diagram, graph, or quick practice drill.';
+
+    const reply = isPidgin
+      ? `How far **${studentName}**! Good to see you here.${focusNote}\n\nWhat would you like us to solve or revise first?`
+      : `Hey **${studentName}**! Glad you’re here and ready to prep.${focusNote}\n\nWhat subject, topic, or question should we dive into?`;
+
+    return {
+      reply,
+      topicMemoryUpdate: `Greeted ${studentName} in ${subject}.`,
+      model: 'sabi-syllabus-tutor-v1',
+      isFallback: true,
+      provider: 'fallback',
+    };
+  }
+
+  if (intentResult.intent === 'acknowledgement') {
+    const reply = intentResult.hasPriorAssistantTurn
+      ? isPidgin
+        ? `Sharp **${studentName}**! Make we keep moving — drop your next question or tell me if you wan **diagram**, **worked example**, or **15Q Smart Practice** on **${subject} — ${topic}**.`
+        : `Awesome, **${studentName}**! Would you like another worked example on **${subject} (${topic})**, a visual diagram/table, or should we jump straight into a quick Smart Practice drill?`
+      : isPidgin
+      ? `I dey with you **${studentName}**! Send any JAMB question or topic wey you wan learn for **${subject}** right now.`
+      : `Ready whenever you are, **${studentName}**! Type any JAMB question or topic in **${subject}** and we’ll work through it together.`;
+
+    return {
+      reply,
+      topicMemoryUpdate: `Continued ${subject} (${topic}) conversation.`,
+      model: 'sabi-syllabus-tutor-v1',
+      isFallback: true,
+      provider: 'fallback',
+    };
+  }
+
   const coachContextLine =
     daysToJamb !== null
       ? isPidgin
@@ -686,38 +730,149 @@ export function buildSyllabusFallbackChatReply(input: {
         : `> **Measure Point (${daysToJamb} Days to JAMB):** Your live accuracy is **${accuracyPct ?? 0}%** with **${activeMistakesCount} active mistake${activeMistakesCount === 1 ? '' : 's'}** and a **${streakDays}-day streak**. Prioritizing **${subject} — ${topic}** gives your fastest score gain.`
       : '';
 
+  if (intentResult.intent === 'coaching') {
+    const reply = isPidgin
+      ? [
+          `### Your Live JAMB Study Plan (${daysToJamb ? `${daysToJamb} Days to JAMB` : 'Active Prep'})`,
+          `No worry **${studentName}** — make we break today down sharp-sharp so you know exact thing to read.`,
+          ...(coachContextLine ? ['', coachContextLine] : []),
+          '',
+          '| Priority | Action Plan | Why It Matters |',
+          '| :--- | :--- | :--- |',
+          `| **1. Top Fix** | Drill **${subject} — ${topic}** | Clears your highest-impact JAMB gap first |`,
+          `| **2. Mistakes** | Clear **${activeMistakesCount} active mistake${activeMistakesCount === 1 ? '' : 's'}** | Turns missed points into locked marks |`,
+          '| **3. Next Step** | Tap **Smart Practice** below | Builds CBT speed under real exam timing |',
+        ].join('\n')
+      : [
+          `### Your Live JAMB Study Plan (${daysToJamb ? `${daysToJamb} Days to JAMB` : 'Focused Prep'})`,
+          `Here is your clearest path forward today, **${studentName}**, based on your real practice records:`,
+          ...(coachContextLine ? ['', coachContextLine] : []),
+          '',
+          '| Priority | Recommended Action | Impact |',
+          '| :--- | :--- | :--- |',
+          `| **1. Priority Topic** | Focus on **${subject} — ${topic}** | Highest score lift per study minute |`,
+          `| **2. Mistake Recovery** | Review **${activeMistakesCount} active mistake${activeMistakesCount === 1 ? '' : 's'}** | Prevents repeating past UTME traps |`,
+          '| **3. Quick Practice** | Tap **Smart Practice** below | Builds speed and topic retention |',
+        ].join('\n');
+
+    return {
+      reply,
+      topicMemoryUpdate: `Shared live study coaching for ${subject} (${topic}).`,
+      model: 'sabi-syllabus-tutor-v1',
+      isFallback: true,
+      provider: 'fallback',
+    };
+  }
+
+  if (intentResult.intent === 'visual_request') {
+    const lower = lastUserMsg.toLowerCase();
+    const visualFence =
+      lower.includes('supply') || lower.includes('demand') || lower.includes('equilibrium')
+        ? ['```diagram', 'type: supply-demand', 'title: Market Equilibrium (Demand & Supply)', 'p: P*', 'q: Q*', '```']
+        : lower.includes('venn')
+        ? ['```diagram', 'type: venn', 'title: Two-Set Venn Diagram', 'setA: Set A', 'setB: Set B', 'onlyA: n(A only)', 'both: n(A ∩ B)', 'onlyB: n(B only)', '```']
+        : lower.includes('number line') || lower.includes('inequalit')
+        ? ['```diagram', 'type: number-line', 'title: Solution Set on Number Line', 'expression: -2 <= x < 4', '```']
+        : lower.includes('circle') || lower.includes('sector') || lower.includes('chord')
+        ? ['```diagram', 'type: circle', 'title: Circle & Sector Geometry', 'radius: r', 'angle: θ', 'chord: Chord AB', '```']
+        : lower.includes('triangle') || lower.includes('pythagor') || lower.includes('trig')
+        ? ['```diagram', 'type: right-triangle', 'title: Right-Angled Triangle Reference', 'a: Opposite (a)', 'b: Adjacent (b)', 'c: Hypotenuse (c)', 'angle: θ', '```']
+        : lower.includes('pie')
+        ? ['```pie', `title: ${topic} Composition`, 'Component A: 50', 'Component B: 30', 'Component C: 20', '```']
+        : lower.includes('bar')
+        ? ['```bar', `title: ${topic} Comparison`, 'Group A: 25', 'Group B: 45', 'Group C: 30', '```']
+        : ['```diagram', 'type: coordinate-graph', 'title: Coordinate Function Plot', 'equation: y = x^2 - 4', 'xmin: -4', 'xmax: 4', '```'];
+
+    const reply = [
+      `### ${subject} — Visual Guide: ${topic}`,
+      `Here is a clear diagram and reference summary for **${lastUserMsg.slice(0, 120)}**:`,
+      '',
+      ...visualFence,
+      '',
+      `> **Measure Point:** ${guide.rule}`,
+      '',
+      'Tell me your exact equation, side lengths, or data values if you want me to re-plot it with your exact numbers!',
+    ].join('\n');
+
+    return {
+      reply,
+      topicMemoryUpdate: `Rendered visual guide for ${subject} (${topic}).`,
+      model: 'sabi-syllabus-tutor-v1',
+      isFallback: true,
+      provider: 'fallback',
+    };
+  }
+
+  if (intentResult.intent === 'concept_or_comparison') {
+    const reply = isPidgin
+      ? [
+          `### ${subject}: ${topic}`,
+          `Make we make **${topic}** crystal clear for you, **${studentName}**:`,
+          '',
+          `> **JAMB Rule:** **${guide.concept}** — ${guide.rule}`,
+          ...(coachContextLine ? ['', coachContextLine] : []),
+          '',
+          '| What to Know | Meaning for JAMB UTME | Watch-Out Trap |',
+          '| :--- | :--- | :--- |',
+          `| **Core Rule** | ${guide.rule} | Mixing up units or key qualifiers |`,
+          '| **Exam Application** | Test definitions against Options A–D first | Partial or reversed conditions |',
+          '',
+          `Would you like a worked JAMB example or a diagram on **${topic}**?`,
+        ].join('\n')
+      : [
+          `### ${subject}: ${topic}`,
+          `Here is a crisp JAMB UTME explanation for your question on **${topic}**:`,
+          '',
+          `> **Measure Point:** **${guide.concept}** — ${guide.rule}`,
+          ...(coachContextLine ? ['', coachContextLine] : []),
+          '',
+          '| Aspect | Verified Syllabus Focus | Common Trap |',
+          '| :--- | :--- | :--- |',
+          `| **Governing Principle** | ${guide.rule} | Confusing sign or unit conventions |`,
+          '| **Exam Technique** | Eliminate 2 impossible options before computing | Stopping at an intermediate step |',
+          '',
+          `Want a worked past-question example or visual diagram on **${topic}** next?`,
+        ].join('\n');
+
+    return {
+      reply,
+      topicMemoryUpdate: `Explained concept ${subject} (${topic}): ${lastUserMsg.slice(0, 100)}`,
+      model: 'sabi-syllabus-tutor-v1',
+      isFallback: true,
+      provider: 'fallback',
+    };
+  }
+
   const reply = isPidgin
     ? [
-        `### ${subject} — ${topic} Breakdown`,
-        `Oya ${input.firstName || 'Scholar'}, make we tackle your question: *"${lastUserMsg.slice(0, 140)}"*`,
+        `### ${subject} — ${topic} Solution Guide`,
+        `Oya **${studentName}**, make we tackle your question: *"${lastUserMsg.slice(0, 140)}"*`,
         ...(coachContextLine ? ['', coachContextLine] : []),
         '',
         `**1. Key JAMB Concept (${guide.concept}):**`,
         `${guide.rule}`,
         '',
-        '**2. Step-by-Step Exam Method:**',
-        '- **Step 1:** Underline the exact quantity, keyword, or qualifier inside the question stem.',
-        '- **Step 2:** Apply the governing syllabus rule or formula directly before checking the 4 options.',
-        '- **Step 3:** Eliminate distractors that flip a sign, mismatch SI units, or ignore an exception.',
+        '**2. Exam Method:**',
+        '- **Identify Given Values:** Extract the exact quantities, chemical species, or grammatical qualifiers from the stem.',
+        '- **Apply Governing Rule:** Substitute carefully using consistent SI units and signs.',
+        '- **Eliminate Distractors:** Cross out options from inverted signs or partial steps before locking in your answer.',
         '',
-        '**3. Fast JAMB Trap Alert:**',
-        'JAMB loves setting one option that comes from stopping halfway through the calculation. Always solve to the final unit!',
+        '> **JAMB Trap Alert:** Double-check your final units and qualifiers before selecting from Options A–D!',
       ].join('\n')
     : [
-        `### ${subject} — ${topic} Breakdown`,
+        `### ${subject} — ${topic} Solution Guide`,
         `Here is a structured JAMB UTME guide for your question: *"${lastUserMsg.slice(0, 140)}"*`,
         ...(coachContextLine ? ['', coachContextLine] : []),
         '',
         `**1. Core Syllabus Principle (${guide.concept}):**`,
         `${guide.rule}`,
         '',
-        '**2. Step-by-Step Approach:**',
-        '- **Step 1:** Extract the given values, keywords, or grammatical clues from the stem.',
-        '- **Step 2:** Write down the governing formula or rule and substitute carefully.',
-        '- **Step 3:** Cross-check units and signs against Options A–D to avoid partial-step distractors.',
+        '**2. Solution Strategy:**',
+        '- **Extract Givens:** Identify the exact quantities, keywords, or boundary conditions in the stem.',
+        '- **Apply the Governing Rule:** Substitute values cleanly with consistent units and signs.',
+        '- **Verify Options A–D:** Rule out distractors created by stopping halfway or flipping signs.',
         '',
-        '**3. JAMB Exam Shortcut:**',
-        'Use option elimination first—knocking out two impossible choices doubles your accuracy under time pressure.',
+        '> **JAMB Exam Shortcut:** Eliminating two impossible choices first dramatically boosts accuracy under time pressure.',
       ].join('\n');
 
   return {

@@ -24,6 +24,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import { Capacitor } from '@capacitor/core';
 import { SabiAppChrome } from '../components/common/SabiAppChrome';
 import { SabiBrandEmblem } from '../components/common/SabiBrandEmblem';
 import { AiRichText } from '../components/common/AiRichText';
@@ -52,7 +53,9 @@ import {
   clearAssistantSessionMessages,
   consumeAssistantCredit,
   createAssistantSession,
+  createQuestionHandoffSession,
   deleteAssistantSession,
+  deleteAssistantSessions,
   ensureActiveAssistantSession,
   ensureAutomatedDailyCoachSession,
   getAssistantCreditState,
@@ -206,6 +209,8 @@ export function Screen23SabiAssistantWonderland() {
   const [chatFilter, setChatFilter] = useState<'all' | 'saved'>('all');
   const [chatSearchQuery, setChatSearchQuery] = useState('');
   const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
+  const [selectionMode, setSelectionMode] = useState(false);
+  const [selectedSessionIds, setSelectedSessionIds] = useState<string[]>([]);
   const [confirmClearCurrent, setConfirmClearCurrent] = useState(false);
 
   // Composer & network state
@@ -215,9 +220,37 @@ export function Screen23SabiAssistantWonderland() {
   const [errorBanner, setErrorBanner] = useState<ChatErrorBanner | null>(null);
   const [copiedMsgId, setCopiedMsgId] = useState<string | null>(null);
   const [keyboardOpen, setKeyboardOpen] = useState(false);
+  const [webViewportHeight, setWebViewportHeight] = useState<number | null>(null);
 
   const threadEndRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLTextAreaElement | null>(null);
+  const handledHandoffSigRef = useRef<string | null>(null);
+  const longPressTimerRef = useRef<number | null>(null);
+  const longPressTriggeredRef = useRef(false);
+  const pointerOriginRef = useRef<{ x: number; y: number } | null>(null);
+
+  // Auto-create a fresh dedicated chat session whenever a question is shared to SABI AI,
+  // persisting a full copy of the question + options A–D right inside the thread.
+  useEffect(() => {
+    const incoming =
+      (location.state as { handoffQuestion?: AssistantQuestionHandoff } | null)?.handoffQuestion ||
+      null;
+    if (!incoming) return;
+
+    const sig = `${incoming.questionId}::${incoming.selectedOption ?? 'none'}::${incoming.sourceMode}`;
+    if (handledHandoffSigRef.current === sig) return;
+    handledHandoffSigRef.current = sig;
+
+    ensureAutomatedDailyCoachSession();
+    const { sessions, session } = createQuestionHandoffSession(incoming);
+    setSessionsState({ sessions, activeId: session.id });
+    setSelectedSubject(incoming.subject || settings.defaultSubject || 'All Subjects');
+    setActiveTopic(incoming.topic || '');
+    setHandoffQuestion(incoming);
+    setErrorBanner(null);
+    setDrawerOpen(false);
+    navigate(`${location.pathname}${location.search}`, { replace: true, state: {} });
+  }, [location.pathname, location.search, location.state, navigate, settings.defaultSubject]);
 
   // Auto-balance textarea height (1 to 4 rows) without jumping or interfering with device keyboard
   const syncTextareaHeight = useCallback(() => {
@@ -232,27 +265,56 @@ export function Screen23SabiAssistantWonderland() {
     syncTextareaHeight();
   }, [inputText, syncTextareaHeight]);
 
-  // Track mobile virtual keyboard via visualViewport so chat stays balanced and scrolled
+  // Track mobile virtual keyboard via visualViewport:
+  // - On Android Native Capacitor APK: native adjustResize already handles layout cleanly; leave height untouched.
+  // - On Mobile/Desktop WebApp browsers: clamp container to visualViewport.height when keyboard opens so input never overlaps.
   useEffect(() => {
     if (typeof window === 'undefined' || !window.visualViewport) return;
     const vv = window.visualViewport;
-    const onResize = () => {
+    const isNativeCapacitor =
+      typeof Capacitor !== 'undefined' &&
+      typeof Capacitor.isNativePlatform === 'function' &&
+      Capacitor.isNativePlatform();
+
+    const syncViewportMetrics = () => {
       const heightRatio = vv.height / Math.max(window.innerHeight, 1);
-      const isKbActive = heightRatio < 0.82;
+      const isKbActive = heightRatio < 0.85;
       setKeyboardOpen(isKbActive);
+
+      if (!isNativeCapacitor) {
+        const isMobileWeb = window.innerWidth < 1024;
+        if (isMobileWeb && (isKbActive || vv.height < window.innerHeight - 60)) {
+          setWebViewportHeight(Math.max(280, Math.round(vv.height)));
+          if (window.scrollY !== 0) {
+            window.scrollTo(0, 0);
+          }
+        } else {
+          setWebViewportHeight(null);
+        }
+      }
+
       if (isKbActive) {
         window.requestAnimationFrame(() => {
           threadEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
         });
       }
     };
-    vv.addEventListener('resize', onResize);
-    return () => vv.removeEventListener('resize', onResize);
+
+    syncViewportMetrics();
+    vv.addEventListener('resize', syncViewportMetrics);
+    vv.addEventListener('scroll', syncViewportMetrics);
+    return () => {
+      vv.removeEventListener('resize', syncViewportMetrics);
+      vv.removeEventListener('scroll', syncViewportMetrics);
+    };
   }, []);
 
   // Apply deep-linked ?subject=...&topic=...
   useEffect(() => {
     if (!matchedQuerySubject && !queryTopic.trim()) return;
+    if ((location.state as { handoffQuestion?: AssistantQuestionHandoff } | null)?.handoffQuestion) {
+      return;
+    }
     const nextSubject = matchedQuerySubject || selectedSubject;
     const nextTopic = queryTopic.trim();
     setSelectedSubject(nextSubject);
@@ -291,7 +353,11 @@ export function Screen23SabiAssistantWonderland() {
   useEffect(() => {
     if (!drawerOpen) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setDrawerOpen(false);
+      if (e.key === 'Escape') {
+        setSelectionMode(false);
+        setSelectedSessionIds([]);
+        setDrawerOpen(false);
+      }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
@@ -323,6 +389,8 @@ export function Screen23SabiAssistantWonderland() {
     playTapSafe();
     setDrawerTab(tab);
     setPendingDeleteId(null);
+    setSelectionMode(false);
+    setSelectedSessionIds([]);
     setConfirmClearCurrent(false);
     setDrawerOpen(true);
   };
@@ -335,7 +403,10 @@ export function Screen23SabiAssistantWonderland() {
     setSessionsState({ sessions: latest, activeId: created.id });
     setSelectedSubject(created.subject);
     setActiveTopic(created.topic || '');
+    setHandoffQuestion(null);
     setErrorBanner(null);
+    setSelectionMode(false);
+    setSelectedSessionIds([]);
     setDrawerOpen(false);
     setSearchParams({});
   };
@@ -358,6 +429,7 @@ export function Screen23SabiAssistantWonderland() {
     setSessionsState({ sessions, activeId: coachSession.id });
     setSelectedSubject(coachSession.subject || 'All Subjects');
     setActiveTopic(coachSession.topic || '');
+    setHandoffQuestion(null);
     setErrorBanner(null);
     setDrawerOpen(false);
     setSearchParams({});
@@ -369,7 +441,10 @@ export function Screen23SabiAssistantWonderland() {
     setSessionsState((prev) => ({ ...prev, activeId: session.id }));
     setSelectedSubject(session.subject || 'All Subjects');
     setActiveTopic(session.topic || '');
+    setHandoffQuestion(null);
     setErrorBanner(null);
+    setSelectionMode(false);
+    setSelectedSessionIds([]);
     setDrawerOpen(false);
     setSearchParams({});
   };
@@ -391,6 +466,58 @@ export function Screen23SabiAssistantWonderland() {
       setSelectedSubject(nextActive.subject);
       setActiveTopic(nextActive.topic || '');
     }
+    setPendingDeleteId(null);
+  };
+
+  const clearLongPressTimer = () => {
+    if (longPressTimerRef.current !== null) {
+      window.clearTimeout(longPressTimerRef.current);
+      longPressTimerRef.current = null;
+    }
+    pointerOriginRef.current = null;
+  };
+
+  const toggleSessionSelection = (sessionId: string) => {
+    if (sessionId === AUTOMATED_COACH_SESSION_ID) return;
+    playTapSafe();
+    setSelectedSessionIds((prev) =>
+      prev.includes(sessionId) ? prev.filter((id) => id !== sessionId) : [...prev, sessionId]
+    );
+  };
+
+  const handleMarkAllDeletableSessions = () => {
+    playTapSafe();
+    const deletableIds = filteredSessions
+      .filter((s) => !s.isAutomatedCoach && s.id !== AUTOMATED_COACH_SESSION_ID)
+      .map((s) => s.id);
+    if (deletableIds.length > 0 && selectedSessionIds.length === deletableIds.length) {
+      setSelectedSessionIds([]);
+    } else {
+      setSelectedSessionIds(deletableIds);
+    }
+  };
+
+  const handleBulkDeleteSelected = () => {
+    if (selectedSessionIds.length === 0) return;
+    playTapSafe();
+    const remaining = deleteAssistantSessions(selectedSessionIds);
+    if (remaining.length === 0) {
+      const fresh = createAssistantSession({ subject: settings.defaultSubject });
+      setSessionsState({ sessions: [fresh], activeId: fresh.id });
+      setSelectedSubject(fresh.subject);
+      setActiveTopic('');
+    } else {
+      const currentStillExists = remaining.some((s) => s.id === sessionsState.activeId);
+      const nextActive = currentStillExists
+        ? remaining.find((s) => s.id === sessionsState.activeId)!
+        : remaining[0];
+      setActiveAssistantSessionId(nextActive.id);
+      setSessionsState({ sessions: remaining, activeId: nextActive.id });
+      setSelectedSubject(nextActive.subject);
+      setActiveTopic(nextActive.topic || '');
+    }
+    setSelectedSessionIds([]);
+    setSelectionMode(false);
     setPendingDeleteId(null);
   };
 
@@ -767,6 +894,7 @@ export function Screen23SabiAssistantWonderland() {
         topic: effectiveTopic || undefined,
         language: settings.language,
         firstName: dashboard.firstName,
+        hasPriorAssistantTurn: threadMessages.some((m) => m.role === 'assistant'),
         learnerTelemetry: liveTelemetry,
       });
       replyText = fallback.reply;
@@ -832,6 +960,7 @@ export function Screen23SabiAssistantWonderland() {
       hideMobileBottomNav
       hideStationedMenu
       fullViewport
+      fullViewportHeightPx={webViewportHeight}
       streakDays={dashboard.streakDays}
       xpBalance={dashboard.xpBalance}
     >
@@ -1149,20 +1278,84 @@ export function Screen23SabiAssistantWonderland() {
                         </button>
                       </div>
 
-                      <div className="relative">
-                        <Search
-                          size={15}
-                          className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#6E5C91]"
-                        />
-                        <input
-                          type="text"
-                          value={chatSearchQuery}
-                          onChange={(e) => setChatSearchQuery(e.target.value)}
-                          placeholder="Search saved chats..."
-                          className="w-full pl-9 pr-3.5 py-2.5 rounded-[14px] bg-white text-[13.5px] font-semibold text-[#260559] placeholder:text-[#8A77AE] focus:outline-none focus:ring-2 focus:ring-[#6C19E5]"
-                          style={{ boxShadow: '0 3px 0 #E2C700' }}
-                        />
+                      <div className="flex items-center gap-2">
+                        <div className="relative flex-1">
+                          <Search
+                            size={15}
+                            className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#6E5C91]"
+                          />
+                          <input
+                            type="text"
+                            value={chatSearchQuery}
+                            onChange={(e) => setChatSearchQuery(e.target.value)}
+                            placeholder="Search saved chats..."
+                            className="w-full pl-9 pr-3.5 py-2.5 rounded-[14px] bg-white text-[13.5px] font-semibold text-[#260559] placeholder:text-[#8A77AE] focus:outline-none focus:ring-2 focus:ring-[#6C19E5]"
+                            style={{ boxShadow: '0 3px 0 #E2C700' }}
+                          />
+                        </div>
+                        {filteredSessions.some(
+                          (s) => !s.isAutomatedCoach && s.id !== AUTOMATED_COACH_SESSION_ID
+                        ) && (
+                          <button
+                            type="button"
+                            data-testid="assistant-drawer-mark-toggle-btn"
+                            onClick={() => {
+                              playTapSafe();
+                              setPendingDeleteId(null);
+                              if (selectionMode) {
+                                setSelectionMode(false);
+                                setSelectedSessionIds([]);
+                              } else {
+                                setSelectionMode(true);
+                              }
+                            }}
+                            className={`px-3 py-2.5 rounded-[14px] text-[12px] font-extrabold shrink-0 cursor-pointer ${
+                              selectionMode
+                                ? 'bg-[#2A085E] text-[#FFE824]'
+                                : 'bg-white text-[#260559]'
+                            }`}
+                            style={{ boxShadow: '0 3px 0 #E2C700' }}
+                          >
+                            {selectionMode ? 'Cancel' : 'Mark'}
+                          </button>
+                        )}
                       </div>
+
+                      {selectionMode && (
+                        <div
+                          data-testid="assistant-drawer-bulk-delete-bar"
+                          className="rounded-[15px] bg-[#2A085E] text-white px-3 py-2.5 flex items-center justify-between gap-2"
+                          style={{ boxShadow: '0 3px 0 #170338' }}
+                        >
+                          <div className="flex items-center gap-2 min-w-0">
+                            <button
+                              type="button"
+                              onClick={handleMarkAllDeletableSessions}
+                              className="px-2.5 py-1 rounded-[9px] bg-white/15 hover:bg-white/25 text-[#FFE824] text-[11px] font-extrabold cursor-pointer whitespace-nowrap"
+                            >
+                              {selectedSessionIds.length ===
+                              filteredSessions.filter(
+                                (s) => !s.isAutomatedCoach && s.id !== AUTOMATED_COACH_SESSION_ID
+                              ).length
+                                ? 'Unmark All'
+                                : 'Mark All'}
+                            </button>
+                            <span className="text-[11.5px] font-bold text-[#DCD0F5] truncate tabular-nums">
+                              {selectedSessionIds.length} marked
+                            </span>
+                          </div>
+                          <button
+                            type="button"
+                            disabled={selectedSessionIds.length === 0}
+                            data-testid="assistant-drawer-bulk-delete-btn"
+                            onClick={handleBulkDeleteSelected}
+                            className="px-3 py-1.5 rounded-[10px] bg-[#DC2626] disabled:opacity-40 text-white text-[11.5px] font-extrabold inline-flex items-center gap-1 cursor-pointer shrink-0"
+                          >
+                            <Trash2 size={13} />
+                            <span>Delete ({selectedSessionIds.length})</span>
+                          </button>
+                        </div>
+                      )}
                     </div>
 
                     {/* Saved / Old Chats + Automated Daily Coach List */}
@@ -1178,6 +1371,7 @@ export function Screen23SabiAssistantWonderland() {
                             session.isAutomatedCoach || session.id === AUTOMATED_COACH_SESSION_ID
                           );
                           const isConfirmingDelete = pendingDeleteId === session.id;
+                          const isMarked = selectedSessionIds.includes(session.id);
                           return (
                             <div
                               key={session.id}
@@ -1186,8 +1380,44 @@ export function Screen23SabiAssistantWonderland() {
                                   ? 'assistant-drawer-coach-session'
                                   : 'assistant-drawer-chat-session'
                               }
-                              className={`rounded-[18px] p-3 flex items-center justify-between gap-2 transition-colors ${
-                                isCurrent
+                              onPointerDown={(e) => {
+                                if (isCoachSession || selectionMode) return;
+                                pointerOriginRef.current = { x: e.clientX, y: e.clientY };
+                                longPressTriggeredRef.current = false;
+                                clearLongPressTimer();
+                                longPressTimerRef.current = window.setTimeout(() => {
+                                  longPressTriggeredRef.current = true;
+                                  playTapSafe();
+                                  setPendingDeleteId(null);
+                                  setSelectionMode(true);
+                                  setSelectedSessionIds([session.id]);
+                                }, 420);
+                              }}
+                              onPointerMove={(e) => {
+                                if (!pointerOriginRef.current || longPressTimerRef.current === null) return;
+                                const dx = Math.abs(e.clientX - pointerOriginRef.current.x);
+                                const dy = Math.abs(e.clientY - pointerOriginRef.current.y);
+                                if (dx > 10 || dy > 10) {
+                                  clearLongPressTimer();
+                                }
+                              }}
+                              onPointerUp={clearLongPressTimer}
+                              onPointerCancel={clearLongPressTimer}
+                              onPointerLeave={clearLongPressTimer}
+                              onContextMenu={(e) => {
+                                if (!isCoachSession) {
+                                  e.preventDefault();
+                                  setPendingDeleteId(null);
+                                  setSelectionMode(true);
+                                  setSelectedSessionIds((prev) =>
+                                    prev.includes(session.id) ? prev : [...prev, session.id]
+                                  );
+                                }
+                              }}
+                              className={`rounded-[18px] p-3 flex items-center justify-between gap-2 transition-colors select-none ${
+                                selectionMode && isMarked
+                                  ? 'bg-[#FEF2F2] text-[#260559] border-2 border-[#DC2626]'
+                                  : isCurrent
                                   ? 'bg-[#2A085E] text-white'
                                   : isCoachSession
                                   ? 'bg-[#F8F3FF] text-[#260559] border-2 border-[#6C19E5]'
@@ -1197,15 +1427,42 @@ export function Screen23SabiAssistantWonderland() {
                                 boxShadow: isCurrent ? '0 3.5px 0 #170338' : '0 3.5px 0 #E2C700',
                               }}
                             >
+                              {selectionMode && !isCoachSession && (
+                                <button
+                                  type="button"
+                                  aria-label={`Mark chat ${session.title}`}
+                                  onClick={() => toggleSessionSelection(session.id)}
+                                  className={`w-6 h-6 rounded-[8px] border-2 flex items-center justify-center shrink-0 cursor-pointer ${
+                                    isMarked
+                                      ? 'bg-[#DC2626] border-[#DC2626] text-white'
+                                      : 'bg-white border-[#8A77AE] text-transparent'
+                                  }`}
+                                >
+                                  <Check size={14} strokeWidth={3} />
+                                </button>
+                              )}
+
                               <button
                                 type="button"
-                                onClick={() => handleSelectOldChat(session)}
+                                onClick={() => {
+                                  if (longPressTriggeredRef.current) {
+                                    longPressTriggeredRef.current = false;
+                                    return;
+                                  }
+                                  if (selectionMode && !isCoachSession) {
+                                    toggleSessionSelection(session.id);
+                                    return;
+                                  }
+                                  handleSelectOldChat(session);
+                                }}
                                 className="flex-1 min-w-0 text-left cursor-pointer"
                               >
                                 <div className="flex items-center gap-1.5 flex-wrap">
                                   <span
                                     className={`text-[14px] font-extrabold truncate ${
-                                      isCurrent ? 'text-[#FFE824]' : 'text-[#260559]'
+                                      isCurrent && !(selectionMode && isMarked)
+                                        ? 'text-[#FFE824]'
+                                        : 'text-[#260559]'
                                     }`}
                                   >
                                     {session.title}
@@ -1223,7 +1480,9 @@ export function Screen23SabiAssistantWonderland() {
                                 </div>
                                 <div
                                   className={`mt-1 flex items-center gap-2 text-[11.5px] font-bold ${
-                                    isCurrent ? 'text-[#D6C7EE]' : 'text-[#6E5C91]'
+                                    isCurrent && !(selectionMode && isMarked)
+                                      ? 'text-[#D6C7EE]'
+                                      : 'text-[#6E5C91]'
                                   }`}
                                 >
                                   <span className="truncate">{session.subject}</span>
@@ -1237,7 +1496,7 @@ export function Screen23SabiAssistantWonderland() {
                                 </div>
                               </button>
 
-                              {!isCoachSession && (
+                              {!isCoachSession && !selectionMode && (
                                 <button
                                   type="button"
                                   onClick={() => handleToggleSaveSession(session.id)}
@@ -1265,6 +1524,7 @@ export function Screen23SabiAssistantWonderland() {
                               )}
 
                               {!isCoachSession &&
+                                !selectionMode &&
                                 (isConfirmingDelete ? (
                                   <div className="flex items-center gap-1 shrink-0">
                                     <button
@@ -1644,7 +1904,7 @@ export function Screen23SabiAssistantWonderland() {
               </section>
             )}
 
-            {handoffQuestion && (
+            {handoffQuestion && !activeMessages.some((m) => m.attachedQuestion) && (
               <section
                 className="rounded-[22px] bg-white border-2 border-[#6C19E5]/25 p-4 space-y-3"
                 style={{ boxShadow: '0 4px 0 #E2C700' }}
@@ -1779,6 +2039,97 @@ export function Screen23SabiAssistantWonderland() {
               <>
                 {activeMessages.map((msg) => {
                   const isUser = msg.role === 'user';
+
+                  if (isUser && msg.attachedQuestion) {
+                    const attached = msg.attachedQuestion;
+                    return (
+                      <div key={msg.id} className="flex justify-end">
+                        <article
+                          data-testid="assistant-shared-question-copy"
+                          className="w-full max-w-[94%] sm:max-w-[82%] rounded-[22px] rounded-br-[6px] bg-white border-2 border-[#6C19E5] p-4 space-y-3 text-[#260559]"
+                          style={{ boxShadow: '0 4px 0 #46099E' }}
+                        >
+                          <div className="flex items-center justify-between gap-2 flex-wrap">
+                            <span className="px-2.5 py-0.5 rounded-full bg-[#EFE6FF] text-[#6C19E5] text-[11px] font-extrabold uppercase tracking-wider">
+                              Shared Question · {attached.subject}
+                              {attached.topic ? ` · ${attached.topic}` : ''}
+                            </span>
+                            <span className="text-[11px] font-bold text-[#6E5C91]">
+                              {formatMessageTime(msg.createdAt)}
+                            </span>
+                          </div>
+
+                          <div className="text-[16.5px] sm:text-[18px] font-bold text-[#260559] leading-snug">
+                            <QuestionStemView
+                              question={attached.question}
+                              section={attached.section}
+                              theme="light"
+                              compact
+                            />
+                          </div>
+
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            {(['A', 'B', 'C', 'D'] as const).map((letter) => {
+                              const isPicked = attached.selectedOption === letter;
+                              const isCorrect = attached.correctOption === letter;
+                              return (
+                                <div
+                                  key={letter}
+                                  className={`p-2.5 rounded-[13px] border text-[15px] font-bold flex items-start gap-2 ${
+                                    isCorrect
+                                      ? 'bg-[#ECFDF5] border-[#059669] text-[#065F46]'
+                                      : isPicked
+                                      ? 'bg-[#FEF2F2] border-[#DC2626] text-[#991B1B]'
+                                      : 'bg-[#FAF7FF] border-[#E7DAFB] text-[#260559]'
+                                  }`}
+                                >
+                                  <span className="w-6 h-6 rounded-md bg-[#6C19E5] text-white text-[12px] font-extrabold flex items-center justify-center shrink-0">
+                                    {letter}
+                                  </span>
+                                  <span className="flex-1 leading-snug">
+                                    <QuestionOptionText text={attached.options[letter]} />
+                                  </span>
+                                </div>
+                              );
+                            })}
+                          </div>
+
+                          <div className="flex flex-wrap gap-2 pt-1">
+                            {(
+                              [
+                                {
+                                  id: 'why_wrong',
+                                  label:
+                                    attached.selectedOption &&
+                                    attached.selectedOption !== attached.correctOption
+                                      ? `Why ${attached.selectedOption} failed`
+                                      : 'Step-by-step',
+                                },
+                                { id: 'pidgin', label: 'Pidgin breakdown' },
+                                { id: 'shortcut', label: 'JAMB shortcut' },
+                              ] as const
+                            ).map((chip) => (
+                              <button
+                                key={chip.id}
+                                type="button"
+                                disabled={isSending}
+                                onClick={() => {
+                                  const prompt = buildAskSabiPromptFromHandoff(attached, chip.id);
+                                  if (chip.id === 'pidgin' && settings.language !== 'pidgin') {
+                                    setSettings(saveAssistantSettings({ language: 'pidgin' }));
+                                  }
+                                  void sendQuestion(prompt, attached.subject, attached.topic);
+                                }}
+                                className="px-3 py-1.5 rounded-[12px] bg-[#6C19E5] hover:brightness-105 disabled:opacity-50 text-white text-[12px] font-extrabold cursor-pointer"
+                              >
+                                {chip.label}
+                              </button>
+                            ))}
+                          </div>
+                        </article>
+                      </div>
+                    );
+                  }
 
                   if (isUser) {
                     // USER MESSAGE BUBBLE — CLEAN RIGHT-ANCHORED CARD (NO CLUTTER HEADER)

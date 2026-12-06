@@ -99,6 +99,18 @@ export interface AssistantPreparedPracticeDirectory {
   questions: AssistantPreparedQuestionItem[];
 }
 
+export interface AssistantAttachedQuestion {
+  questionId: string;
+  subject: string;
+  topic: string;
+  question: string;
+  options: Record<'A' | 'B' | 'C' | 'D', string>;
+  correctOption: 'A' | 'B' | 'C' | 'D';
+  selectedOption: 'A' | 'B' | 'C' | 'D' | null;
+  section?: string | null;
+  sourceMode: 'smart' | 'custom' | 'cbt_review' | 'mistakes';
+}
+
 export interface AssistantChatMessage {
   id: string;
   role: 'user' | 'assistant';
@@ -108,6 +120,7 @@ export interface AssistantChatMessage {
   createdAt: string;
   creditSource?: 'assistance' | 'subscription' | 'free_open_ai' | 'free_fallback';
   preparedDirectory?: AssistantPreparedPracticeDirectory;
+  attachedQuestion?: AssistantAttachedQuestion;
   isAutomatedCoachBriefing?: boolean;
   coachBriefingDate?: string;
 }
@@ -290,6 +303,37 @@ const GENERAL_STARTERS: AssistantStarterPrompt[] = [
   },
 ];
 
+function sanitizeAttachedQuestion(raw: unknown): AssistantAttachedQuestion | undefined {
+  if (!raw || typeof raw !== 'object') return undefined;
+  const q = raw as Partial<AssistantAttachedQuestion>;
+  if (typeof q.question !== 'string' || !q.question.trim() || !q.options) return undefined;
+  return {
+    questionId: typeof q.questionId === 'string' ? q.questionId : `q-${Date.now()}`,
+    subject: typeof q.subject === 'string' && q.subject ? q.subject : 'All Subjects',
+    topic: typeof q.topic === 'string' ? q.topic : 'Core Syllabus',
+    question: q.question,
+    options: {
+      A: String(q.options.A ?? ''),
+      B: String(q.options.B ?? ''),
+      C: String(q.options.C ?? ''),
+      D: String(q.options.D ?? ''),
+    },
+    correctOption:
+      q.correctOption === 'A' || q.correctOption === 'B' || q.correctOption === 'C' || q.correctOption === 'D'
+        ? q.correctOption
+        : 'A',
+    selectedOption:
+      q.selectedOption === 'A' || q.selectedOption === 'B' || q.selectedOption === 'C' || q.selectedOption === 'D'
+        ? q.selectedOption
+        : null,
+    ...(typeof q.section === 'string' ? { section: q.section } : {}),
+    sourceMode:
+      q.sourceMode === 'custom' || q.sourceMode === 'cbt_review' || q.sourceMode === 'mistakes'
+        ? q.sourceMode
+        : 'smart',
+  };
+}
+
 function sanitizeMessages(raw: unknown): AssistantChatMessage[] {
   if (!Array.isArray(raw)) return [];
   return raw
@@ -301,6 +345,10 @@ function sanitizeMessages(raw: unknown): AssistantChatMessage[] {
         typeof (m as AssistantChatMessage).text === 'string' &&
         (m as AssistantChatMessage).text.trim().length > 0
     )
+    .map((m) => {
+      const attached = sanitizeAttachedQuestion(m.attachedQuestion);
+      return attached ? { ...m, attachedQuestion: attached } : m;
+    })
     .slice(-MAX_STORED_ASSISTANT_MESSAGES);
 }
 
@@ -993,6 +1041,68 @@ export function createAssistantSession(options?: {
   return session;
 }
 
+export function formatAttachedQuestionCopyText(handoff: AssistantAttachedQuestion): string {
+  const verdict = handoff.selectedOption
+    ? handoff.selectedOption === handoff.correctOption
+      ? `My choice: Option ${handoff.selectedOption} (Correct)`
+      : `My choice: Option ${handoff.selectedOption} (Verified answer: Option ${handoff.correctOption})`
+    : `Skipped (Verified answer: Option ${handoff.correctOption})`;
+
+  return [
+    `Shared JAMB Question (${handoff.subject}${handoff.topic ? ` · ${handoff.topic}` : ''}):`,
+    ...(handoff.section ? [`Context/Passage: ${handoff.section}`] : []),
+    handoff.question,
+    `A) ${handoff.options.A}`,
+    `B) ${handoff.options.B}`,
+    `C) ${handoff.options.C}`,
+    `D) ${handoff.options.D}`,
+    verdict,
+  ].join('\n');
+}
+
+/**
+ * Phase C: Automatically starts a fresh SABI AI chat session when a user shares a question
+ * from Smart Practice, Custom Practice, CBT Review, Solutions, or Mistakes Vault,
+ * persisting a complete copy of the question + options A–D right inside the thread so the AI
+ * and student always retain full context.
+ */
+export function createQuestionHandoffSession(handoff: AssistantAttachedQuestion): {
+  sessions: AssistantChatSession[];
+  session: AssistantChatSession;
+} {
+  const now = new Date().toISOString();
+  const shortSubj = getShortSubjectLabel(handoff.subject);
+  const title = deriveChatTitleFromPrompt(`${shortSubj}: ${handoff.question}`, `${shortSubj} Question`);
+  const copyMsg: AssistantChatMessage = {
+    id: `handoff-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+    role: 'user',
+    text: formatAttachedQuestionCopyText(handoff),
+    subject: handoff.subject,
+    topic: handoff.topic || undefined,
+    createdAt: now,
+    attachedQuestion: handoff,
+  };
+
+  const session: AssistantChatSession = {
+    id: `chat-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+    title,
+    subject: handoff.subject || 'All Subjects',
+    topic: handoff.topic || undefined,
+    createdAt: now,
+    updatedAt: now,
+    messages: [copyMsg],
+    isSaved: false,
+  };
+
+  const existing = loadAssistantSessions();
+  const saved = writeSessions([session, ...existing]);
+  setActiveAssistantSessionId(session.id);
+  return {
+    sessions: saved,
+    session: saved.find((s) => s.id === session.id) || session,
+  };
+}
+
 export function ensureActiveAssistantSession(options?: {
   subject?: string;
   topic?: string;
@@ -1127,6 +1237,31 @@ export function deleteAssistantSession(sessionId: string): AssistantChatSession[
   const remaining = loadAssistantSessions().filter((s) => s.id !== sessionId);
   const saved = writeSessions(remaining);
   if (getActiveAssistantSessionId() === sessionId) {
+    if (saved[0]) {
+      setActiveAssistantSessionId(saved[0].id);
+    } else if (typeof window !== 'undefined') {
+      localStorage.removeItem(ACTIVE_SESSION_KEY);
+    }
+  }
+  return saved;
+}
+
+/**
+ * Bulk deletes multiple selected assistant chat sessions (never deleting the pinned
+ * Automated Daily Coach session) and keeps the active session pointer valid.
+ */
+export function deleteAssistantSessions(sessionIds: string[]): AssistantChatSession[] {
+  const idSet = new Set(
+    sessionIds.filter((id) => typeof id === 'string' && id !== AUTOMATED_COACH_SESSION_ID)
+  );
+  if (idSet.size === 0) return loadAssistantSessions();
+
+  const remaining = loadAssistantSessions().filter(
+    (s) => s.isAutomatedCoach || s.id === AUTOMATED_COACH_SESSION_ID || !idSet.has(s.id)
+  );
+  const saved = writeSessions(remaining);
+  const activeId = getActiveAssistantSessionId();
+  if (!activeId || idSet.has(activeId) || !saved.some((s) => s.id === activeId)) {
     if (saved[0]) {
       setActiveAssistantSessionId(saved[0].id);
     } else if (typeof window !== 'undefined') {

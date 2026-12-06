@@ -116,6 +116,8 @@ interface SabiAppChromeProps {
   hideStationedMenu?: boolean;
   /** Lock main viewport to exact 100dvh with zero outer bottom padding (for full-bleed chat apps) */
   fullViewport?: boolean;
+  /** Optional explicit viewport height in px (used only on non-native WebApp when virtual keyboard is open) */
+  fullViewportHeightPx?: number | null;
   /** Optional desktop sidebar stats */
   streakDays?: number;
   xpBalance?: number;
@@ -208,6 +210,7 @@ export function SabiAppChrome({
   hideMobileBottomNav = false,
   hideStationedMenu = false,
   fullViewport = false,
+  fullViewportHeightPx = null,
   streakDays = 0,
   xpBalance = 0,
 }: SabiAppChromeProps) {
@@ -304,6 +307,12 @@ export function SabiAppChrome({
         style={{
           fontFamily: "'Plus Jakarta Sans', sans-serif",
           background: 'linear-gradient(180deg, #FFEC2E 0%, #FFE61E 60%, #FFE014 100%)',
+          ...(fullViewport && typeof fullViewportHeightPx === 'number' && fullViewportHeightPx > 180
+            ? {
+                height: `${fullViewportHeightPx}px`,
+                maxHeight: `${fullViewportHeightPx}px`,
+              }
+            : {}),
         }}
       >
         {/* ================================================================= */}

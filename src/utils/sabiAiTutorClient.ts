@@ -3,6 +3,7 @@ import { getClientSeedQuestions } from '../data/clientQuestionBank';
 import { apiPostJson } from './apiClient';
 import { normalizeAlocMathAndMarkup } from './mathNormalization';
 import { isQuestionMissingRequiredMedia } from './questionFingerprinting';
+import { classifySabiChatIntent } from './sabiChatIntent';
 import { resolveCanonicalTopic, topicsMatch } from './topicAliasMapper';
 
 /**
@@ -288,6 +289,7 @@ export function buildClientSyllabusChatReply(input: {
   topic?: string;
   language?: TutorLanguage;
   firstName?: string;
+  hasPriorAssistantTurn?: boolean;
   learnerTelemetry?: {
     daysToJamb?: number;
     overallAccuracyPercent?: number;
@@ -304,18 +306,137 @@ export function buildClientSyllabusChatReply(input: {
       : telemetry?.prioritySubjectLabel || 'JAMB UTME';
   const topic = input.topic || telemetry?.priorityTopicLabel || 'Core Syllabus';
   const isPidgin = input.language === 'pidgin';
+  const studentName = input.firstName || 'Scholar';
+  const intentResult = classifySabiChatIntent(
+    input.question,
+    input.hasPriorAssistantTurn
+      ? [
+          { role: 'assistant', text: 'prior' },
+          { role: 'user', text: input.question },
+        ]
+      : [{ role: 'user', text: input.question }]
+  );
+
+  if (intentResult.intent === 'greeting') {
+    const reply = isPidgin
+      ? `How far **${studentName}**! Good to see you here. Drop any **${subject}** question, diagram, or topic wey you wan understand today, or tap **Quick Question** make we warm up!`
+      : `Hey **${studentName}**! Great to see you. Ask me any **${subject}** question, paste a past problem, or ask for a diagram, graph, or study plan whenever you’re ready!`;
+
+    return {
+      reply,
+      topicMemoryUpdate: `Greeted ${studentName} (${subject}).`,
+    };
+  }
+
+  if (intentResult.intent === 'acknowledgement') {
+    const reply = isPidgin
+      ? `Sharp **${studentName}**! What would you like to try next — another worked example, a diagram/table breakdown, or a quick **Smart Practice** drill on **${subject} (${topic})**?`
+      : `Got it, **${studentName}**! Would you like another worked example, a visual diagram or comparison table, or a quick **Smart Practice** drill on **${subject} (${topic})**?`;
+
+    return {
+      reply,
+      topicMemoryUpdate: `Continued ${subject} (${topic}) conversation.`,
+    };
+  }
 
   const coachNote =
     telemetry && typeof telemetry.daysToJamb === 'number'
-      ? isPidgin
-        ? ` (${telemetry.daysToJamb} days to JAMB · ${telemetry.overallAccuracyPercent ?? 0}% accuracy · ${telemetry.activeMistakesCount ?? 0} active mistakes)`
-        : ` (${telemetry.daysToJamb} days to JAMB · ${telemetry.overallAccuracyPercent ?? 0}% accuracy · ${telemetry.activeMistakesCount ?? 0} active mistakes)`
+      ? ` (${telemetry.daysToJamb} days to JAMB · ${telemetry.overallAccuracyPercent ?? 0}% accuracy · ${telemetry.activeMistakesCount ?? 0} active mistakes)`
       : '';
+
+  if (intentResult.intent === 'coaching') {
+    const reply = isPidgin
+      ? [
+          `### Your Live JAMB Focus (${subject} — ${topic})`,
+          `No worry **${studentName}** — I don arrange your live JAMB check-in below.`,
+          '',
+          `> **Measure Point:**${coachNote ? ` Live status${coachNote}.` : ''} Your #1 priority today na **${subject} — ${topic}** so you fit lock fast marks.`,
+          '',
+          '| Study Step | What to Do Now | Target |',
+          '| :--- | :--- | :--- |',
+          `| **1. Priority Drill** | Open **${subject} — ${topic}** Smart Practice | Aim for 75%+ accuracy |`,
+          `| **2. Mistakes Check** | Clear your **${telemetry?.activeMistakesCount ?? 0} active mistakes** | Stop repeating traps |`,
+        ].join('\n')
+      : [
+          `### Your Live JAMB Focus (${subject} — ${topic})`,
+          `Here is your focused study plan today, **${studentName}**, based on your real SABI records:`,
+          '',
+          `> **Measure Point:**${coachNote ? ` Live status${coachNote}.` : ''} Focusing first on **${subject} — ${topic}** will give you the fastest UTME score gain.`,
+          '',
+          '| Priority | Action Plan | Goal |',
+          '| :--- | :--- | :--- |',
+          `| **1. Focus Topic** | Practice **${subject} — ${topic}** | Hit 75%+ accuracy to graduate topic |`,
+          `| **2. Recover Marks** | Fix **${telemetry?.activeMistakesCount ?? 0} active mistakes** | Eliminate repeat exam traps |`,
+        ].join('\n');
+
+    return {
+      reply,
+      topicMemoryUpdate: `Live coaching plan for ${subject} (${topic}).`,
+    };
+  }
+
+  if (intentResult.intent === 'visual_request') {
+    const lower = input.question.toLowerCase();
+    const fence =
+      lower.includes('supply') || lower.includes('demand')
+        ? ['```diagram', 'type: supply-demand', 'title: Supply & Demand Equilibrium', 'p: P*', 'q: Q*', '```']
+        : lower.includes('triangle') || lower.includes('pythagor')
+        ? ['```diagram', 'type: right-triangle', 'title: Right-Angled Triangle Reference', 'a: Opposite (a)', 'b: Adjacent (b)', 'c: Hypotenuse (c)', 'angle: θ', '```']
+        : lower.includes('circle')
+        ? ['```diagram', 'type: circle', 'title: Circle & Sector Reference', 'radius: r', 'angle: θ', '```']
+        : ['```diagram', 'type: coordinate-graph', 'title: Coordinate Plot', 'equation: y = x^2 - 4', 'xmin: -4', 'xmax: 4', '```'];
+
+    return {
+      reply: [
+        `### ${subject} — Visual Overview: ${topic}`,
+        `Here is a visual representation for **${input.question.slice(0, 120)}**:`,
+        '',
+        ...fence,
+        '',
+        `> **Measure Point:**${coachNote ? ` Live status${coachNote}.` : ''} Check the labeled points, axes, and intercepts carefully before picking an option.`,
+      ].join('\n'),
+      topicMemoryUpdate: `Visual breakdown for ${subject} (${topic}).`,
+    };
+  }
+
+  if (intentResult.intent === 'concept_or_comparison') {
+    const reply = isPidgin
+      ? [
+          `### ${subject}: ${topic}`,
+          `Make we break **${topic}** down sharp-sharp for you, **${studentName}**:`,
+          '',
+          `> **Measure Point:**${coachNote ? ` Live status${coachNote}.` : ''} Focus on the core syllabus definition, units, and exceptions under **${topic}**.`,
+          '',
+          '| Syllabus Check | Key Rule | Common JAMB Trap |',
+          '| :--- | :--- | :--- |',
+          `| **${topic}** | Apply verified definition & units consistently | Inverted sign or missing exception |`,
+          '',
+          'Tell me if you want a worked past question or diagram on this!',
+        ].join('\n')
+      : [
+          `### ${subject}: ${topic}`,
+          `Here is a concise JAMB UTME breakdown for **${input.question.slice(0, 120)}**:`,
+          '',
+          `> **Measure Point:**${coachNote ? ` Live status${coachNote}.` : ''} Keep the core syllabus definition, standard units, and boundary conditions clear before checking Options A–D.`,
+          '',
+          '| Syllabus Check | Key Measure | Common JAMB Trap |',
+          '| :--- | :--- | :--- |',
+          `| **${topic} Foundation** | Governing definition & formula | Sign reversal or wrong SI unit |`,
+          '| **Exam Check** | Cross-verify final units | Partial-step distractors |',
+          '',
+          'Share any exact question or equation if you want a worked example!',
+        ].join('\n');
+
+    return {
+      reply,
+      topicMemoryUpdate: `Explained ${subject} (${topic}): ${input.question.slice(0, 120)}`,
+    };
+  }
 
   const reply = isPidgin
     ? [
-        `### ${subject} — ${topic} Step-by-Step Breakdown`,
-        `Oya ${input.firstName || 'Scholar'}, make we solve and break down your request: **${input.question.slice(0, 140)}**`,
+        `### ${subject} — ${topic} Solution Guide`,
+        `Oya **${studentName}**, make we solve your request: **${input.question.slice(0, 140)}**`,
         '',
         `> **Measure Point:**${coachNote ? ` Live status${coachNote}.` : ''} Always identify the governing JAMB syllabus formula, unit, or context keyword before comparing Options A–D.`,
         '',
@@ -329,8 +450,8 @@ export function buildClientSyllabusChatReply(input: {
         '| **Speed Verification** | Dimensional & magnitude check | Picking a partial intermediate step |',
       ].join('\n')
     : [
-        `### ${subject} — ${topic} Step-by-Step Breakdown`,
-        `Here is a complete, step-by-step JAMB UTME guide for your request: **${input.question.slice(0, 140)}**`,
+        `### ${subject} — ${topic} Solution Guide`,
+        `Here is a structured JAMB UTME solution guide for your request: **${input.question.slice(0, 140)}**`,
         '',
         `> **Measure Point:**${coachNote ? ` Live status${coachNote}.` : ''} Identify the governing JAMB syllabus principle, unit convention, and boundary conditions before evaluating Options A–D.`,
         '',

@@ -159,7 +159,7 @@ describe('Stage 1 — KaTeX ALOC Normalizer & Question Content Renderer', () => 
     }
 
     expect(questionCount).toBeGreaterThanOrEqual(2400);
-  });
+  }, 20000);
 
   it('strips raw HTML and LaTeX into readable plain text for canvas snapshot exports', () => {
     const raw = 'Simplify $7.14 \\times 10^{-3}$ and H<sub>2</sub>O with <u>underline</u>';

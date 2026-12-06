@@ -192,9 +192,24 @@ export function QuestionChartView({
         </div>
       )}
 
+      {(chart.xLabel || chart.yLabel) && (
+        <div className="flex flex-wrap items-center justify-center gap-2 mb-2 text-[11.5px] font-extrabold text-[#5A467A]">
+          {chart.yLabel && (
+            <span className="px-2 py-0.5 rounded-full bg-white border border-[#DFCFFA]">
+              Y: {chart.yLabel}
+            </span>
+          )}
+          {chart.xLabel && (
+            <span className="px-2 py-0.5 rounded-full bg-white border border-[#DFCFFA]">
+              X: {chart.xLabel}
+            </span>
+          )}
+        </div>
+      )}
+
       {chart.chartType === 'bar' || chart.chartType === 'line' ? (
         <svg
-          viewBox="0 0 360 190"
+          viewBox="0 0 360 198"
           className="w-full max-w-[420px] mx-auto h-auto overflow-visible"
           role="img"
           aria-label={chart.title || 'Question graph'}
@@ -528,8 +543,10 @@ export function QuestionMediaView({
             dangerouslySetInnerHTML={{
               __html: mediaPayload!.svg!
                 .replace(/<script[\s\S]*?>[\s\S]*?<\/script>/gi, '')
+                .replace(/<(?:foreignObject|iframe|object|embed)[\s\S]*?>[\s\S]*?<\/(?:foreignObject|iframe|object|embed)>/gi, '')
+                .replace(/<(?:foreignObject|iframe|object|embed)[^>]*\/?>/gi, '')
                 .replace(/\son[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '')
-                .replace(/javascript:/gi, ''),
+                .replace(/(?:javascript|data:text\/html)\s*:/gi, ''),
             }}
           />
           {mediaPayload?.caption && (

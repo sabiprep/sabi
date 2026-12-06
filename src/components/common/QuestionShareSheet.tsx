@@ -25,6 +25,7 @@ import {
   type SnapshotSourceMode,
 } from '../../utils/questionSnapshotStore';
 import { QuestionSnapshotCard } from './QuestionSnapshotCard';
+import type { AssistantQuestionHandoff } from '../../utils/sabiAiTutorClient';
 
 interface QuestionShareSheetProps {
   open: boolean;
@@ -188,6 +189,28 @@ export function QuestionShareSheet({
 
   const canonicalId = normalizeCanonicalQuestionId(question.id) || question.id;
   const questionDirectPath = `/q/${encodeURIComponent(canonicalId)}`;
+
+  const handleSendToSabiAiChat = () => {
+    const handoffQuestion: AssistantQuestionHandoff = {
+      questionId: question.id,
+      subject: question.subjectCanonical,
+      topic: question.topicLabel,
+      question: question.question,
+      options: question.options,
+      correctOption: question.answer,
+      selectedOption,
+      section: question.section || null,
+      sourceMode:
+        mode === 'cbt' ? 'cbt_review' : mode === 'custom' ? 'custom' : 'smart',
+    };
+    onClose();
+    navigate(
+      `/assistant?subject=${encodeURIComponent(question.subjectCanonical)}&topic=${encodeURIComponent(
+        question.topicLabel
+      )}`,
+      { state: { handoffQuestion } }
+    );
+  };
 
   return (
     <div
@@ -364,6 +387,16 @@ export function QuestionShareSheet({
                 <span>WhatsApp</span>
               </button>
             </div>
+
+            <button
+              type="button"
+              onClick={handleSendToSabiAiChat}
+              className="w-full py-3 px-4 rounded-[16px] bg-[#2A085E] hover:brightness-110 text-[#FFE824] font-extrabold text-[13.5px] inline-flex items-center justify-center gap-2 cursor-pointer"
+              style={{ boxShadow: '0 3.5px 0 #170338' }}
+            >
+              <MessageCircle size={16} />
+              <span>Ask SABI AI About This Question</span>
+            </button>
           </div>
         </div>
       </div>

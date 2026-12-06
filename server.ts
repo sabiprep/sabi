@@ -40,6 +40,7 @@ import aiKnowledgeRoutes from './server/ai/knowledgeRoutes';
 import contentStudioRoutes from './server/ai/contentStudioRoutes';
 import tutorRoutes, { requireAuthOrOpenAiGuest } from './server/ai/tutorRoutes';
 import { buildSyllabusFallbackChatReply } from './server/ai/tutorService';
+import { classifySabiChatIntent } from './src/utils/sabiChatIntent';
 import {
   generateMultiProviderText,
   generateStructuredJson,
@@ -1584,6 +1585,36 @@ app.post(
         .join('; ')
     : '';
 
+  const chatIntent = classifySabiChatIntent(lastUserMsg, messages || []);
+
+  const intentDirective =
+    chatIntent.intent === 'greeting'
+      ? `ACTIVE TURN INTENT: CASUAL GREETING.
+         - Reply warmly, naturally, and concisely (2–4 friendly sentences) like an encouraging human Nigerian JAMB tutor.
+         - DO NOT start with "### Step 1", numbered breakdowns, formulas, or walls of text.
+         - Greet ${studentProfile?.name || 'the student'} by name, briefly note today's top JAMB focus (${learnerTelemetry?.prioritySubjectLabel ? `${String(learnerTelemetry.prioritySubjectLabel)} — ${String(learnerTelemetry.priorityTopicLabel || '')}` : currentSubject || 'your 4 JAMB subjects'}), and ask what topic or past question they want to tackle right now.`
+      : chatIntent.intent === 'acknowledgement'
+      ? `ACTIVE TURN INTENT: FOLLOW-UP / ACKNOWLEDGEMENT (${chatIntent.hasPriorAssistantTurn ? 'inside an active conversation' : 'standalone'}).
+         - Read the IMMEDIATELY preceding assistant message in the conversation history carefully.
+         - If you just offered practice examples, a diagram, or next steps, fulfill that offer directly right now without repeating a generic "Step 1" template.
+         - If the student simply thanked you or confirmed understanding, respond warmly in 1–3 sentences and suggest one focused next drill or topic.`
+      : chatIntent.intent === 'coaching'
+      ? `ACTIVE TURN INTENT: STUDY COACHING & EXAM READINESS.
+         - Give a clear, encouraging, data-grounded study plan using their real days left to JAMB, accuracy, active mistakes, and daily streak (NEVER fabricate unassessed scores).
+         - Include a compact Markdown summary table of their priority actions and invite them to tap "Open Smart Practice Directory" to start drilling immediately.`
+      : chatIntent.intent === 'visual_request'
+      ? `ACTIVE TURN INTENT: VISUAL DIAGRAM / GRAPH / TABLE EXPLANATION.
+         - Provide a crisp overview followed immediately by the most helpful visual block (\`\`\`diagram, \`\`\`chart / \`\`\`bar / \`\`\`line / \`\`\`pie, or a Markdown pipe table).
+         - Include exact numerical labels, equations (e.g. equation: y = 2x + 1 or equation: y = x^2 - 4), or labeled sides/angles so the student can read the diagram directly.
+         - Explain the key takeaways clearly without unnecessary robotic headers.`
+      : chatIntent.intent === 'concept_or_comparison'
+      ? `ACTIVE TURN INTENT: CONCEPTUAL TEACHING OR COMPARISON.
+         - Start with a clear, intuitive plain-language explanation (no forced "Step 1" template when explaining definitions or differences).
+         - Use a clean Markdown pipe table when comparing items, laws, or periods; add a \`\`\`diagram or \`\`\`chart block when visual relationships make the concept click; include a "> **Measure Point:** " callout for high-yield JAMB rules and end with one quick check question.`
+      : `ACTIVE TURN INTENT: JAMB QUESTION / PROBLEM SOLVING.
+         - Deliver a thorough, authoritative, easy-to-follow worked solution using clean KaTeX math ($...$ inline, $$...$$ display).
+         - Use numbered steps ("### Step 1: ...", "### Step 2: ...") when solving calculations or multi-step derivations, highlight common distractor traps, and include a \`\`\`diagram or \`\`\`chart whenever geometry, graphs, curves, circuits, waves, atomic shells, or tables help visualize the solution.`;
+
   const systemInstruction = `
       You are Sabi AI Tutor, the highly intelligent, friendly, and expert Nigerian JAMB tutor and persistent Daily Exam Coach.
       Your mission is to guide students to achieve high scores (300+) in the Unified Tertiary Matriculation Examination (UTME).
@@ -1674,22 +1705,28 @@ app.post(
              : currentTopic || currentSubject || 'Core JAMB Syllabus'
          }
 
-      Behavioral Directives:
-      - Answer the student's JAMB question as a deep, step-by-step pedagogical engine ("### Step 1", "### Step 2", etc.) grounded in the official JAMB UTME syllabus.
-      - Use the live JAMB countdown, active mistakes, and daily study progress proactively whenever the student feels overwhelmed, confused about what to study next, asks for a plan, or asks how they are doing. Give them concrete steps and tell them they can tap "Open Smart Practice Directory" to drill immediately.
-      - Format ALL math, physics, and chemistry expressions cleanly in KaTeX using single $...$ inline delimiters (e.g., $\\frac{x^2 - 4}{x - 2} = x + 2$, $\\text{H}_2\\text{SO}_4$) or $$...$$ for key equations.
-      - Highlight critical measurement rules, formulas, or exam takeaways on their own line starting with "> **Measure Point:** " or "> **JAMB Rule:** " so the UI renders them in highlighted callout boxes.
+      ${intentDirective}
+
+      Formatting & Visual Capabilities (strictly grounded in the UI renderer):
+      - Format ALL math, physics, and chemistry expressions cleanly in KaTeX using single $...$ inline delimiters (e.g., $\\frac{x^2 - 4}{x - 2} = x + 2$, $\\text{H}_2\\text{SO}_4$) or $$...$$ for key equations. Never double-escape backslashes.
+      - Highlight critical rules, formulas, or exam takeaways on their own line starting with "> **Measure Point:** " or "> **JAMB Rule:** " so the UI renders them in highlighted callout boxes.
       - When comparing concepts, constitutions, chemical properties, or schedules, include a clean Markdown pipe table ("| Column 1 | Column 2 |").
-      - When proportions, distributions, or trends are involved, include a fenced chart block (\`\`\`pie, \`\`\`bar, or \`\`\`line with "title: ..." and "Label: Value" lines).
-      - When geometry, trig, vectors, atomic shells, circuits, waves, or periodic trends are involved, include a fenced diagram block (\`\`\`diagram with "type: right-triangle | triangle | circle | rectangle | coordinate-graph | vectors | bohr-atom | circuit | periodic-trend | wave" and "title: ...").
+      - When proportions, distributions, or numerical trends are involved, include a fenced chart block (\`\`\`pie, \`\`\`bar, or \`\`\`line with "title: ...", optional "xLabel: ...", "yLabel: ...", and "Label: Value" lines).
+      - When geometry, coordinate functions, supply/demand, inequalities, sets, circuits, waves, or atomic shells are involved, include a fenced \`\`\`diagram block using:
+        * type: right-triangle | triangle | circle | rectangle | trapezium | cylinder | cone | coordinate-graph | supply-demand | number-line | venn | vectors | bohr-atom | circuit | periodic-trend | wave
+        * title: ...
+        * For coordinate-graph: include "equation: y = x^2 - 4" (or linear/trig like "equation: y = 2x + 1", "equation: y = sin(x)") and optional "xmin: -5", "xmax: 5", "points: (0,-4); (2,0)".
+        * For supply-demand: include "p: ₦500", "q: 40 units", optional "shift: right".
+        * For number-line: include "expression: -2 <= x < 5" (or "x > 3").
+        * For venn: include "setA: Math", "setB: Physics", "onlyA: 12", "both: 8", "onlyB: 10", "outside: 5".
+        * For circle: include "radius: 7 cm", optional "angle: 60°", "chord: AB".
       - NEVER fabricate student scores, mastery percentages, or performance history for unassessed subjects.
-      - Highlight common JAMB exam traps or shortcuts where helpful, and end with one quick check-in question when appropriate.
       - Match the student's language preference strictly: if language preference is "pidgin", explain warmly and clearly in Nigerian Pidgin English; if "mixed", blend crisp Standard English with warm Naija phrasing; otherwise use crisp Standard English.
       - Reference their chosen subjects or target course naturally without sounding robotic.
 
       Return your outputs strictly as a JSON object adhering to this schema:
       {
-        "reply": "tutor's message supporting the user with clear step-by-step explanations, Measure Point callouts, KaTeX formulas, tables, charts, or diagrams",
+        "reply": "tutor's message formatted appropriately for the student's intent with natural prose, KaTeX math, callout boxes, tables, charts, or diagrams when helpful",
         "topicMemoryUpdate": "re-written, updated single-paragraph rolling summary of the user's progress, strengths, and remaining weak concepts in this specific topic."
       }
     `;
