@@ -1,12 +1,29 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import katex from 'katex';
 import { describe, expect, it } from 'vitest';
 import {
   normalizeAlocMathAndMarkup,
   stripMathToReadableText,
 } from './MathText';
 import {
+  isCurrencyLikeDollarSpan,
+  tokenizeMathDelimiters,
+} from '../utils/mathNormalization';
+import {
   extractInlineMarkdownTable,
   isQuestionMissingRequiredMedia,
 } from './common/QuestionContentRenderer';
+
+function collectQuestionBankFiles(dir: string): string[] {
+  const results: string[] = [];
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) results.push(...collectQuestionBankFiles(full));
+    else if (entry.name.endsWith('.json')) results.push(full);
+  }
+  return results;
+}
 
 describe('Stage 1 — KaTeX ALOC Normalizer & Question Content Renderer', () => {
   it('preserves binary * operators while converting ALOC math and broken HTML tags', () => {
@@ -39,6 +56,109 @@ describe('Stage 1 — KaTeX ALOC Normalizer & Question Content Renderer', () => 
     expect(normalized).toContain('\\int');
     expect(normalized).toContain('\\sqrt{x+1}');
     expect(normalized).toContain('(2x + 1)^{3}');
+  });
+
+  it('merges adjacent electron configuration and organic formula spans without triggering $$ display blocks (Phase B)', () => {
+    const stem =
+      'Elements X and Y have electronic configurations 1s²2s²2p⁴ and 1s²2s²2p⁶3s²3p¹ respectively.';
+    const normStem = normalizeAlocMathAndMarkup(stem);
+    expect(normStem).toContain('$1s^{2}2s^{2}2p^{4}$');
+    expect(normStem).toContain('$1s^{2}2s^{2}2p^{6}3s^{2}3p^{1}$');
+    expect(normStem).not.toContain('$$');
+
+    const tokens = tokenizeMathDelimiters(normStem);
+    expect(tokens.some((t) => t.type === 'block')).toBe(false);
+    expect(tokens.filter((t) => t.type === 'inline').map((t) => t.value)).toEqual([
+      '1s^{2}2s^{2}2p^{4}',
+      '1s^{2}2s^{2}2p^{6}3s^{2}3p^{1}',
+    ]);
+
+    const ester = normalizeAlocMathAndMarkup('The IUPAC name for CH₃CH₂COOCH₂CH₃ is');
+    expect(ester).toContain('$CH_{3}CH_{2}COOCH_{2}CH_{3}$');
+    expect(ester).not.toContain('$$');
+
+    // Even if pre-delimited `$a$$b$` arrives from external AI output, balanced tokenization keeps both inline
+    const preAdjacent = tokenizeMathDelimiters('Compare $x^2$$y^2$');
+    expect(preAdjacent.some((t) => t.type === 'block')).toBe(false);
+    expect(preAdjacent.filter((t) => t.type === 'inline').map((t) => t.value)).toEqual(['x^2', 'y^2']);
+  });
+
+  it('prevents nested $ inside square roots and integrals and handles currency/unmatched $ safely (Phase B)', () => {
+    expect(normalizeAlocMathAndMarkup('If S = √(t^(2)-4t+4), find t')).toBe(
+      'If S = $\\sqrt{t^{2}-4t+4}$, find t'
+    );
+    expect(normalizeAlocMathAndMarkup('(v±√(v²+24k))/2k')).toBe('(v±$\\sqrt{v^{2}+24k}$)/2k');
+    expect(normalizeAlocMathAndMarkup('Integral ∫(5x^(3) + 7x^(2) − 2x +5)\ndx')).toBe(
+      'Integral $\\int (5x^{3} + 7x^{2} - 2x +5)\\,dx$'
+    );
+    expect(normalizeAlocMathAndMarkup('Evaluate ∫\n(sinx - 5x^(2))dx')).toBe(
+      'Evaluate $\\int (\\sin x - 5x^{2})\\,dx$'
+    );
+
+    const mixedCurrencyAndMath = tokenizeMathDelimiters(
+      'She paid $50 today. Solve $x^{2} + 1 = 5$ for $x$.'
+    );
+    expect(mixedCurrencyAndMath.filter((t) => t.type === 'inline').map((t) => t.value)).toEqual([
+      'x^{2} + 1 = 5',
+      'x',
+    ]);
+  });
+
+  it('renders all 2,412 bundled JAMB questions and explanations cleanly through KaTeX with zero regressions (Phase B)', () => {
+    const bankDir = path.resolve(process.cwd(), 'src/data/question-bank');
+    const files = collectQuestionBankFiles(bankDir);
+    let questionCount = 0;
+
+    for (const file of files) {
+      const parsed = JSON.parse(fs.readFileSync(file, 'utf8'));
+      const list = Array.isArray(parsed) ? parsed : parsed.questions || [];
+      for (const q of list) {
+        questionCount += 1;
+        const fields = [
+          q.question,
+          q.options?.A,
+          q.options?.B,
+          q.options?.C,
+          q.options?.D,
+          q.explanation,
+          q.explanation_short,
+          q.explanation_pidgin,
+        ];
+        for (const raw of fields) {
+          if (typeof raw !== 'string' || !raw.trim()) continue;
+          const normalized = normalizeAlocMathAndMarkup(raw);
+          expect(normalized).not.toMatch(/\$[^\n$]+\$\$[^\n$]+\$/);
+          expect(normalized).not.toMatch(/\\\(|\\\)|\\\[|\\\]/);
+          expect(normalized).not.toMatch(/\\\\(?:sin|cos|tan|frac|sqrt|times|div|circ)\b/);
+
+          const tokens = tokenizeMathDelimiters(normalized);
+          for (const tok of tokens) {
+            if (tok.type === 'block') {
+              expect(() =>
+                katex.renderToString(tok.value.trim(), {
+                  displayMode: true,
+                  throwOnError: true,
+                  strict: false,
+                })
+              ).not.toThrow();
+            } else if (tok.type === 'inline' && !isCurrencyLikeDollarSpan(tok.value)) {
+              expect(() =>
+                katex.renderToString(tok.value.replace(/\s*\n\s*/g, ' ').trim(), {
+                  displayMode: false,
+                  throwOnError: true,
+                  strict: false,
+                })
+              ).not.toThrow();
+            } else {
+              expect(tok.value).not.toMatch(/[A-Za-z0-9)\]]\^\{?[A-Za-z0-9+-]|_\{[^}]+\}/);
+              expect(tok.value).not.toMatch(/\\[A-Za-z]+/);
+            }
+          }
+        }
+      }
+    }
+
+    expect(questionCount).toBeGreaterThanOrEqual(2400);
   });
 
   it('strips raw HTML and LaTeX into readable plain text for canvas snapshot exports', () => {

@@ -141,7 +141,7 @@ describe('Stage 1 — Data Authenticity, Topic Aliases, KaTeX Repair & Android S
 
     const hydrocarbon = normalizeAlocMathAndMarkup('Alkanes follow CₙH₂ₙ₊₂ and G = 6.7 × 10⁻¹¹ Nm²/kg²');
     expect(hydrocarbon).toContain('$10^{-11}$');
-    expect(hydrocarbon).toContain('$C_{n}$$H_{2n+2}$');
+    expect(hydrocarbon).toContain('$C_{n}H_{2n+2}$');
   });
 
   it('maps UI syllabus topics and short bank/ALOC labels via the Canonical Topic Alias Mapper', () => {

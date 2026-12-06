@@ -64,6 +64,11 @@ function convertUnicodeSub(seq: string): string {
     .join('');
 }
 
+export type MathDelimiterToken = {
+  type: 'block' | 'inline' | 'text';
+  value: string;
+};
+
 /**
  * Checks whether `$ ... $` looks like plain currency prose rather than a math span
  * (e.g. two currency amounts `$30,000 ... $50,000` on a single line).
@@ -74,7 +79,174 @@ export function isCurrencyLikeDollarSpan(inner: string): boolean {
   if (/^\d[\d,.]*\s+(?:and|or|to|in|for|per|from|at|million|billion|thousand|dollars?|usd)\b/i.test(trimmed)) {
     return true;
   }
+  if (
+    /^\d[\d,.]*\s+[A-Za-z]{3,}/.test(trimmed) &&
+    !/[\\^_{}=<>*/+\-±×÷]/.test(trimmed)
+  ) {
+    return true;
+  }
   return false;
+}
+
+/**
+ * Splits a string left-to-right into display `$$...$$`, inline `$...$`, and plain `'text'` tokens.
+ * Unlike naive regex `$$.*?$$` splitting, a balanced left-to-right scan never misinterprets
+ * touching inline spans like `$1s^{2}$$2s^{2}$` as a centered block equation, and never lets an
+ * unmatched single `$` (like `$50`) swallow the rest of a paragraph.
+ */
+export function tokenizeMathDelimiters(raw: string): MathDelimiterToken[] {
+  if (!raw) return [];
+  const tokens: MathDelimiterToken[] = [];
+  let textStart = 0;
+  let i = 0;
+
+  const flushText = (endIdx: number) => {
+    if (endIdx > textStart) {
+      const slice = raw.slice(textStart, endIdx);
+      const prev = tokens[tokens.length - 1];
+      if (prev && prev.type === 'text') {
+        prev.value += slice;
+      } else {
+        tokens.push({ type: 'text', value: slice });
+      }
+    }
+  };
+
+  while (i < raw.length) {
+    // Preserve escaped `\$` inside plain prose/math scanning
+    if (raw[i] === '\\' && raw[i + 1] === '$') {
+      i += 2;
+      continue;
+    }
+
+    if (raw[i] === '$') {
+      if (raw[i + 1] === '$') {
+        // Potential display block `$$...$$`: scan for closing `$$` without crossing an unmatched single `$`
+        let closeIdx = -1;
+        let scan = i + 2;
+        while (scan < raw.length - 1) {
+          if (raw[scan] === '\\' && raw[scan + 1] === '$') {
+            scan += 2;
+            continue;
+          }
+          if (raw[scan] === '$') {
+            if (raw[scan + 1] === '$') {
+              closeIdx = scan;
+              break;
+            }
+            // Bare single `$` inside candidate block means this is NOT a clean `$$...$$` display block
+            break;
+          }
+          scan += 1;
+        }
+        if (closeIdx > i + 2) {
+          flushText(i);
+          tokens.push({ type: 'block', value: raw.slice(i + 2, closeIdx) });
+          i = closeIdx + 2;
+          textStart = i;
+          continue;
+        }
+        // Unmatched `$$` -> advance past one char safely
+        i += 1;
+        continue;
+      }
+
+      // Single `$` -> scan for matching closing single `$` (do not cross blank lines `\n\n` or `$$`)
+      let closeIdx = -1;
+      const maxEnd = Math.min(raw.length, i + 1200);
+      let scan = i + 1;
+      while (scan < maxEnd) {
+        if (raw[scan] === '\\' && raw[scan + 1] === '$') {
+          scan += 2;
+          continue;
+        }
+        if (raw[scan] === '\n' && raw[scan + 1] === '\n') {
+          break;
+        }
+        if (raw[scan] === '$') {
+          if (scan > i + 1) {
+            closeIdx = scan;
+          }
+          break;
+        }
+        scan += 1;
+      }
+
+      if (closeIdx > i + 1) {
+        const inner = raw.slice(i + 1, closeIdx);
+        if (!isCurrencyLikeDollarSpan(inner)) {
+          flushText(i);
+          tokens.push({ type: 'inline', value: inner });
+          i = closeIdx + 1;
+          textStart = i;
+          continue;
+        }
+      }
+    }
+
+    i += 1;
+  }
+
+  flushText(raw.length);
+  return tokens;
+}
+
+function mergeAdjacentInlineDollars(text: string): string {
+  let prev = '';
+  let cur = text;
+  while (prev !== cur) {
+    prev = cur;
+    cur = cur.replace(/\$([^$\n]+)\$\$([^$\n]+)\$/g, (_, a, b) => `$${a}${b}$`);
+  }
+  return cur;
+}
+
+/**
+ * Applies a plain-text transformation strictly to segments outside `$...$` and `$$...$$`
+ * so later rules never inject nested `$` inside already-wrapped `\int` or `\sqrt` spans.
+ */
+function applyOutsideMath(text: string, transform: (plainSegment: string) => string): string {
+  const tokens = tokenizeMathDelimiters(text);
+  const next = tokens
+    .map((tok) => {
+      if (tok.type === 'block') return `$$${tok.value}$$`;
+      if (tok.type === 'inline') return `$${tok.value}$`;
+      return transform(tok.value);
+    })
+    .join('');
+  return mergeAdjacentInlineDollars(next);
+}
+
+/**
+ * Converts plain-text / Unicode / ALOC caret notation inside an already-delimited
+ * math body (e.g. inside `\int ... dx` or `\sqrt{...}`) into valid KaTeX without `$`.
+ */
+function convertInnerExprToLatex(rawInner: string): string {
+  const supRegex = new RegExp(`(\\([^()]+\\)|[A-Za-z0-9\\]]+)([${SUPERSCRIPT_CHAR_CLASS}]+)`, 'g');
+  const subRegex = new RegExp(`(\\([^()]+\\)|[A-Za-z\\]]+)([${SUBSCRIPT_CHAR_CLASS}]+)`, 'g');
+
+  return String(rawInner)
+    .replace(/\$+/g, '')
+    .replace(/−/g, '-')
+    .replace(supRegex, (_, base, supSeq) => `${base}^{${convertUnicodeSup(supSeq)}}`)
+    .replace(subRegex, (_, base, subSeq) => `${base}_{${convertUnicodeSub(subSeq)}}`)
+    .replace(
+      /(\((?:[^()]|\([^()]*\))+\)|[A-Za-z0-9]+(?:\.[0-9]+)?)\^\(([^()]+)\)/g,
+      (_, base, exp) => `${base}^{${String(exp).trim()}}`
+    )
+    .replace(
+      /\b(\d+(?:\.\d+)?|[A-Za-z])\^([+-]?\d+(?:\.\d+)?|[A-Za-z](?:[+-]\d+)?)\b/g,
+      (_, base, exp) => `${base}^{${exp}}`
+    )
+    .replace(/√\(((?:[^()]|\([^()]*\))+)\)/g, (_, inner) => `\\sqrt{${inner}}`)
+    .replace(/√(\d+|[a-zA-Z])/g, '\\sqrt{$1}')
+    .replace(/\bsqrt\(((?:[^()]|\([^()]*\))+)\)/gi, (_, inner) => `\\sqrt{${inner}}`)
+    .replace(/(?<!\\)\b(sin|cos|tan)([xy]|θ)?\b/g, (_, fn, arg) =>
+      arg ? `\\${fn} ${arg}` : `\\${fn} `
+    )
+    .replace(/π/g, '\\pi ')
+    .replace(/\s+/g, ' ')
+    .trim();
 }
 
 /**
@@ -99,147 +271,140 @@ function normalizeUnprotectedSegment(segment: string): string {
     .replace(/\^\(\(([^()]+)\)\)/g, (_, inner) => `^(${String(inner).trim()})`)
     .replace(/_\(\(([^()]+)\)\)/g, (_, inner) => `_(${String(inner).trim()})`);
 
-  // Convert scientific notation with HTML <sup>: `7.14 x 10<sup>-3</sup>` -> `$7.14 \times 10^{-3}$`
-  out = out.replace(
-    /(\d+(?:\.\d+)?)\s*(?:[xX×])\s*10\s*<sup>\s*([+-−]?\d+)\s*<\/sup>/g,
-    (_, coeff, exp) => {
-      const cleanExp = String(exp).replace(/−/g, '-').trim();
-      return `$${coeff} \\times 10^{${cleanExp}}$`;
-    }
+  // Convert HTML <sup> / <sub> first before compound math delimiters
+  out = applyOutsideMath(out, (plain) =>
+    plain
+      .replace(
+        /(\d+(?:\.\d+)?)\s*(?:[xX×])\s*10\s*<sup>\s*([+-−]?\d+)\s*<\/sup>/g,
+        (_, coeff, exp) => `$${coeff} \\times 10^{${String(exp).replace(/−/g, '-').trim()}}$`
+      )
+      .replace(/(\([^()]+\)|[a-zA-Z0-9\]]+)\s*<sup>(.*?)<\/sup>/gi, (_, base, exp) => {
+        const cleanExp = convertInnerExprToLatex(String(exp));
+        return `$${base}^{${cleanExp}}$`;
+      })
+      .replace(/<sup>(.*?)<\/sup>/gi, (_, exp) => `$^{${convertInnerExprToLatex(String(exp))}}$`)
+      .replace(/([a-zA-Z0-9\)\]]+)\s*<sub>(.*?)<\/sub>/gi, (_, base, sub) => {
+        const cleanSub = String(sub).replace(/\$+/g, '').trim();
+        return `$${base}_{${cleanSub}}$`;
+      })
+      .replace(/<sub>(.*?)<\/sub>/gi, (_, sub) => `$_{${String(sub).replace(/\$+/g, '').trim()}}$`)
   );
 
-  // Convert base<sup>exponent</sup> and standalone <sup>exponent</sup> to KaTeX
-  out = out
-    .replace(/(\([^()]+\)|[a-zA-Z0-9\]]+)\s*<sup>(.*?)<\/sup>/gi, (_, base, exp) => {
-      const cleanExp = String(exp).replace(/−/g, '-').trim();
-      return `$${base}^{${cleanExp}}$`;
-    })
-    .replace(/<sup>(.*?)<\/sup>/gi, (_, exp) => {
-      const cleanExp = String(exp).replace(/−/g, '-').trim();
-      return `$^{${cleanExp}}$`;
-    })
-    // Convert base<sub>subscript</sub> and standalone <sub>subscript</sub> to KaTeX
-    .replace(/([a-zA-Z0-9\)\]]+)\s*<sub>(.*?)<\/sub>/gi, (_, base, sub) => {
-      const cleanSub = String(sub).trim();
-      return `$${base}_{${cleanSub}}$`;
-    })
-    .replace(/<sub>(.*?)<\/sub>/gi, (_, sub) => {
-      const cleanSub = String(sub).trim();
-      return `$_{${cleanSub}}$`;
-    });
+  // Convert definite/indefinite integrals BEFORE base^(exp) / Unicode rules so inner terms stay inside one `$...$`
+  out = applyOutsideMath(out, (plain) =>
+    plain
+      .replace(
+        /∫\s*_\(([^)]+)\)\s*\^\(([^)]+)\)\s*([^\n=]+?)\s*d([a-zA-Z])\b/g,
+        (_, lower, upper, expr, variable) =>
+          `$\\int_{${convertInnerExprToLatex(lower)}}^{${convertInnerExprToLatex(upper)}} ${convertInnerExprToLatex(expr)}\\,d${variable}$`
+      )
+      .replace(
+        /∫\s*((?:\((?:[^()]|\([^()]*\))+\)|[a-zA-Z0-9+\-−\s^()]+?))\s*(?:δ|d)([a-zA-Z])\b/g,
+        (_, expr, variable) => `$\\int ${convertInnerExprToLatex(expr)}\\,d${variable}$`
+      )
+  );
+
+  // Convert square roots BEFORE exponent / Unicode sup rules so radicands like `√(v²+24k)` or `√(t^(2)-4t+4)` stay unified
+  out = applyOutsideMath(out, (plain) =>
+    plain
+      .replace(
+        /√\(((?:[^()]|\([^()]*\))+)\)/g,
+        (_, inner) => `$\\sqrt{${convertInnerExprToLatex(inner)}}$`
+      )
+      .replace(/√(\d+[a-zA-Z]*)/g, '$\\sqrt{$1}$')
+      .replace(
+        /\bsqrt\(((?:[^()]|\([^()]*\))+)\)/gi,
+        (_, inner) => `$\\sqrt{${convertInnerExprToLatex(inner)}}$`
+      )
+  );
 
   // Convert explicit ALOC logarithm base notation: `log_(10) x`, `log_(3)18`, `log_b(x)`
-  out = out.replace(
-    /\blog_\(\s*([A-Za-z0-9]+)\s*\)\s*/g,
-    (_, base) => `$\\log_{${base}}$ `
-  );
-  out = out.replace(
-    /\blog_([A-Za-z0-9]+)\s*\(([^()]+)\)/g,
-    (_, base, arg) => `$\\log_{${base}}(${arg})$`
-  );
-  out = out.replace(
-    /\blog_([A-Za-z0-9]+)(?=\s|$|[.,;:])/g,
-    (_, base) => `$\\log_{${base}}$`
-  );
-
-  // Convert definite/indefinite integrals: `∫_(0)^(π/2) sin x dx` or `∫(sin x + 2)dx`
-  out = out.replace(
-    /∫\s*_\(([^)]+)\)\s*\^\(([^)]+)\)\s*([^\n=]+?)\s*d([a-zA-Z])\b/g,
-    (_, lower, upper, expr, variable) => {
-      const cleanExpr = String(expr)
-        .replace(/−/g, '-')
-        .replace(/\bsin\b/g, '\\sin ')
-        .replace(/\bcos\b/g, '\\cos ')
-        .replace(/\btan\b/g, '\\tan ');
-      return `$\\int_{${lower.trim()}}^{${upper.trim()}} ${cleanExpr.trim()}\\,d${variable}$`;
-    }
-  );
-  out = out.replace(
-    /∫\s*(\([^)]+\)|[a-zA-Z0-9+\-−\s^()]+?)\s*(?:δ|d)([a-zA-Z])\b/g,
-    (_, expr, variable) => {
-      const cleanExpr = String(expr)
-        .replace(/−/g, '-')
-        .replace(/\bsin\s*/g, '\\sin ')
-        .replace(/\bcos\s*/g, '\\cos ')
-        .replace(/\btan\s*/g, '\\tan ');
-      return `$\\int ${cleanExpr.trim()}\\,d${variable}$`;
-    }
+  out = applyOutsideMath(out, (plain) =>
+    plain
+      .replace(/\blog_\(\s*([A-Za-z0-9]+)\s*\)\s*/g, (_, base) => `$\\log_{${base}}$ `)
+      .replace(
+        /\blog_([A-Za-z0-9]+)\s*\(([^()]+)\)/g,
+        (_, base, arg) => `$\\log_{${base}}(${convertInnerExprToLatex(arg)})$`
+      )
+      .replace(/\blog_([A-Za-z0-9]+)(?=\s|$|[.,;:])/g, (_, base) => `$\\log_{${base}}$`)
   );
 
   // Convert Unicode superscripts & subscripts outside `$...$` (e.g. `1s²2s²2p⁴`, `CO₂`, `dm³`, `CₙH₂ₙ₊₂`, `10⁻¹¹`)
   const supRegex = new RegExp(`(\\([^()]+\\)|[A-Za-z0-9\\]]+)([${SUPERSCRIPT_CHAR_CLASS}]+)`, 'g');
   const subRegex = new RegExp(`(\\([^()]+\\)|[A-Za-z\\]]+)([${SUBSCRIPT_CHAR_CLASS}]+)`, 'g');
-  out = out.replace(
-    supRegex,
-    (_, base, supSeq) => `$${base}^{${convertUnicodeSup(supSeq)}}$`
-  );
-  out = out.replace(
-    subRegex,
-    (_, base, subSeq) => `$${base}_{${convertUnicodeSub(subSeq)}}$`
+  out = applyOutsideMath(out, (plain) =>
+    plain
+      .replace(supRegex, (_, base, supSeq) => `$${base}^{${convertUnicodeSup(supSeq)}}$`)
+      .replace(subRegex, (_, base, subSeq) => `$${base}_{${convertUnicodeSub(subSeq)}}$`)
   );
 
   // Convert degree notation typos (`50o` in `angle of 50o` or `27°C`)
-  out = out.replace(/\b(\d+(?:\.\d+)?)o\b/g, '$$$1^\\circ$$');
-  out = out.replace(/(\d+(?:\.\d+)?)\s*°\s*([CFK])\b/g, '$$$1^\\circ\\text{$2}$$');
-  out = out.replace(/(\d+(?:\.\d+)?)\s*°(?!\s*[CFK])/g, '$$$1^\\circ$$');
+  out = applyOutsideMath(out, (plain) =>
+    plain
+      .replace(/\b(\d+(?:\.\d+)?)o\b/g, '$$$1^\\circ$$')
+      .replace(/(\d+(?:\.\d+)?)\s*°\s*([CFK])\b/g, '$$$1^\\circ\\text{$2}$$')
+      .replace(/(\d+(?:\.\d+)?)\s*°(?!\s*[CFK])/g, '$$$1^\\circ$$')
+  );
 
   // Convert compound & simple scientific units (`m/s2`, `ms-2`, `g/cm3`, `mol/dm3`, `kg/m3`, `250cm3`, `89.6 dm3`, `10 cm2`)
-  out = out.replace(
-    /\b(m\/s|km\/h|g\/cm|kg\/m|mol\/dm|J\/kg|N\/m)([23])\b/g,
-    (_, unit, pow) => `$\\text{${unit}}^{${pow}}$`
-  );
-  out = out.replace(
-    /\b(m|cm|mm|dm|km|s)(?:\^?(-[123]))\b/g,
-    (_, unit, pow) => `$\\text{${unit}}^{${pow}}$`
-  );
-  out = out.replace(
-    /\b(\d+(?:\.\d+)?\s*)(cm|mm|dm|km|m)([23])\b/g,
-    (_, num, unit, pow) => `${num}$\\text{${unit}}^{${pow}}$`
+  out = applyOutsideMath(out, (plain) =>
+    plain
+      .replace(
+        /\b(m\/s|km\/h|g\/cm|kg\/m|mol\/dm|J\/kg|N\/m)([23])\b/g,
+        (_, unit, pow) => `$\\text{${unit}}^{${pow}}$`
+      )
+      .replace(
+        /\b(m|cm|mm|dm|km|s)(?:\^?(-[123]))\b/g,
+        (_, unit, pow) => `$\\text{${unit}}^{${pow}}$`
+      )
+      .replace(
+        /\b(\d+(?:\.\d+)?\s*)(cm|mm|dm|km|m)([23])\b/g,
+        (_, num, unit, pow) => `${num}$\\text{${unit}}^{${pow}}$`
+      )
   );
 
   // Convert known chemical formulas (`H2SO4`, `CO2`, `H2O`, `CaCO3`) into crisp upright Roman KaTeX
-  out = out.replace(KNOWN_CHEM_FORMULAS, (formula) => {
-    const tex = formula.replace(/([A-Za-z\)])(\d+)/g, '$1_{$2}');
-    return `$\\mathrm{${tex}}$`;
-  });
+  out = applyOutsideMath(out, (plain) =>
+    plain.replace(KNOWN_CHEM_FORMULAS, (formula) => {
+      const tex = formula.replace(/([A-Za-z\)])(\d+)/g, '$1_{$2}');
+      return `$\\mathrm{${tex}}$`;
+    })
+  );
 
   // Convert parenthesized polynomial exponents like `(2x + 1)3` -> `$(2x + 1)^{3}$`
-  out = out.replace(
-    /\(([0-9a-zA-Z+\-−\s]+)\)([234])\b/g,
-    (_, inner, pow) => `$(${inner})^{${pow}}$`
+  out = applyOutsideMath(out, (plain) =>
+    plain.replace(
+      /\(([0-9a-zA-Z+\-−\s]+)\)([234])\b/g,
+      (_, inner, pow) => `$(${convertInnerExprToLatex(inner)})^{${pow}}$`
+    )
   );
 
-  // Convert plain-text base^(exp) and base^exp expressions: `1.5^x`, `a^m`, `10^-4`, `16^(0.16)`, `((Q(R-T))/15)^(1/3)`
-  out = out.replace(
-    /(\((?:[^()]|\([^()]*\))+\)|[A-Za-z0-9]+(?:\.[0-9]+)?)\^\(([^()]+)\)/g,
-    (_, base, exp) => `$${base}^{${String(exp).replace(/−/g, '-').trim()}}$`
+  // Convert plain-text base^(exp) and base^exp expressions strictly outside already wrapped `$...$`
+  out = applyOutsideMath(out, (plain) =>
+    plain
+      .replace(
+        /(\((?:[^()]|\([^()]*\))+\)|[A-Za-z0-9]+(?:\.[0-9]+)?)\^\(([^()]+)\)/g,
+        (_, base, exp) =>
+          `$${convertInnerExprToLatex(base)}^{${convertInnerExprToLatex(String(exp))}}$`
+      )
+      .replace(
+        /\b(\d+(?:\.\d+)?|[A-Za-z])\^([+-]?\d+(?:\.\d+)?|[A-Za-z](?:[+-]\d+)?)\b/g,
+        (_, base, exp) => `$${base}^{${exp}}$`
+      )
   );
-  out = out.replace(
-    /\b(\d+(?:\.\d+)?|[A-Za-z])\^([+-]?\d+(?:\.\d+)?|[A-Za-z](?:[+-]\d+)?)\b/g,
-    (_, base, exp) => `$${base}^{${exp}}$`
-  );
-
-  // Convert square root notation `√(x+1)`, `√3`, `sqrt(x)`
-  out = out.replace(/√\(([^)]+)\)/g, '$\\sqrt{$1}$');
-  out = out.replace(/√(\d+[a-zA-Z]*)/g, '$\\sqrt{$1}$');
-  out = out.replace(/\bsqrt\(([^)]+)\)/gi, '$\\sqrt{$1}$');
 
   // Wrap remaining raw LaTeX commands outside `$...$` even when `$` exists elsewhere in the string
-  const subParts = out.split(/(\$\$[\s\S]*?\$\$|\$[^$]*\$)/g);
-  out = subParts
-    .map((part, idx) => {
-      if (idx % 2 === 1) return part;
-      return part
-        .replace(
-          /(\\begin\{(?:pmatrix|vmatrix|bmatrix|matrix)\}[\s\S]*?\\end\{(?:pmatrix|vmatrix|bmatrix|matrix)\})/g,
-          '$$$1$$'
-        )
-        .replace(
-          /(\\(?:frac\{[^{}]+\}\{[^{}]+\}|sqrt\{[^{}]+\}|theta|pi|alpha|beta|pm|le|ge|neq|times|div|rightarrow|rightleftharpoons))/g,
-          '$$$1$$'
-        );
-    })
-    .join('');
+  out = applyOutsideMath(out, (plain) =>
+    plain
+      .replace(
+        /(\\begin\{(?:pmatrix|vmatrix|bmatrix|matrix)\}[\s\S]*?\\end\{(?:pmatrix|vmatrix|bmatrix|matrix)\})/g,
+        '$$$1$$'
+      )
+      .replace(
+        /(\\(?:frac\{[^{}]+\}\{[^{}]+\}|sqrt\{[^{}]+\}|theta|pi|alpha|beta|gamma|delta|Delta|lambda|omega|Omega|pm|le|leq|ge|geq|neq|ne|approx|times|div|cdot|circ|infty|rightarrow|leftarrow|rightleftharpoons|therefore|because))/g,
+        '$$$1$$'
+      )
+  );
 
   return out;
 }
@@ -252,7 +417,7 @@ function normalizeUnprotectedSegment(segment: string): string {
 export function normalizeAlocMathAndMarkup(raw: string): string {
   if (!raw) return '';
 
-  let pre = String(raw)
+  const pre = String(raw)
     // Strip invisible Word/OCR equation artifacts
     .replace(/[\u2061\u200B\u200E\u200F\uFEFF]/g, '')
     // Decode common HTML entities found in ALOC harvests
@@ -285,7 +450,7 @@ export function normalizeAlocMathAndMarkup(raw: string): string {
     .replace(/<\/?p[^>]*>/gi, '')
     // Convert double-escaped or single-escaped LaTeX delimiters & commands `\\(...\\)` / `\\frac`
     .replace(
-      /\\\\(frac|sqrt|times|div|pm|le|ge|neq|pi|theta|alpha|beta|sin|cos|tan|log|ln|sum|int|rightarrow|leftarrow|rightleftharpoons|text|mathrm|begin|end)\b/g,
+      /\\\\(frac|sqrt|times|div|cdot|circ|pm|le|leq|ge|geq|neq|ne|approx|infty|pi|theta|alpha|beta|gamma|delta|Delta|lambda|mu|rho|sigma|omega|Omega|phi|sin|cos|tan|log|ln|sum|int|rightarrow|leftarrow|rightleftharpoons|implies|iff|therefore|because|angle|triangle|perp|parallel|left|right|text|mathrm|mathbf|overline|underline|vec|hat|bar|begin|end)\b/g,
       '\\$1'
     )
     .replace(/\\\\\[([\s\S]*?)\\\\\]/g, '$$$$$1$$$$')
@@ -293,28 +458,34 @@ export function normalizeAlocMathAndMarkup(raw: string): string {
     .replace(/\\\\\(([\s\S]*?)\\\\\)/g, '$$$1$$')
     .replace(/\\\(([\s\S]*?)\\\)/g, '$$$1$$');
 
-  // Split by existing $$...$$ and $...$ spans so pre-delimited KaTeX stays intact
-  // while unprotected segments anywhere in a mixed string are still normalized!
-  const tokenPattern = /(\$\$[\s\S]*?\$\$|\$[^$]{1,400}?\$)/g;
-  const segments = pre.split(tokenPattern);
-  const processedSegments = segments.map((seg, idx) => {
-    // Odd indices are captured `$...$` or `$$...$$` tokens
-    if (idx % 2 === 1) {
-      if (seg.startsWith('$$') && seg.endsWith('$$')) {
-        return seg;
-      }
-      if (seg.startsWith('$') && seg.endsWith('$')) {
-        const inner = seg.slice(1, -1);
-        if (isCurrencyLikeDollarSpan(inner)) {
-          return normalizeUnprotectedSegment(seg);
-        }
-        return seg;
-      }
+  // Tokenize balanced $$...$$ and $...$ spans left-to-right so pre-delimited KaTeX stays intact
+  // while unprotected segments anywhere in a mixed string are normalized without adjacent-$$ collisions.
+  const tokens = tokenizeMathDelimiters(pre);
+  const normalizedTokens: MathDelimiterToken[] = tokens.map((tok) => {
+    if (tok.type === 'block' || tok.type === 'inline') {
+      return tok;
     }
-    return normalizeUnprotectedSegment(seg);
+    return { type: 'text', value: normalizeUnprotectedSegment(tok.value) };
   });
 
-  let out = processedSegments.join('');
+  // Collapse consecutive inline tokens with no separating text into a single `$...$` span so `$$` never forms accidentally
+  const mergedTokens: MathDelimiterToken[] = [];
+  for (const tok of normalizedTokens) {
+    const prev = mergedTokens[mergedTokens.length - 1];
+    if (prev && prev.type === 'inline' && tok.type === 'inline') {
+      prev.value = `${prev.value}${tok.value}`;
+    } else {
+      mergedTokens.push({ ...tok });
+    }
+  }
+
+  let out = mergedTokens
+    .map((tok) => {
+      if (tok.type === 'block') return `$$${tok.value}$$`;
+      if (tok.type === 'inline') return `$${tok.value}$`;
+      return tok.value;
+    })
+    .join('');
 
   // Merge chained adjacent KaTeX blocks separated by multiplication/division
   let prevOut = '';

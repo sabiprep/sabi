@@ -5,6 +5,7 @@ import {
   isCurrencyLikeDollarSpan,
   normalizeAlocMathAndMarkup,
   stripMathToReadableText,
+  tokenizeMathDelimiters,
 } from '../utils/mathNormalization';
 
 export { normalizeAlocMathAndMarkup, stripMathToReadableText };
@@ -92,14 +93,13 @@ export default function MathText({ text, className }: MathTextProps) {
   const normalized = normalizeAlocMathAndMarkup(text);
 
   try {
-    // Split by $$ first for block display equations
-    const blockParts = normalized.split(/(\$\$.*?\$\$)/gs);
+    const tokens = tokenizeMathDelimiters(normalized);
 
     return (
       <span className={`math-text-rendered ${className || ''}`.trim()}>
-        {blockParts.map((bPart, bIdx) => {
-          if (bPart.startsWith('$$') && bPart.endsWith('$$') && bPart.length > 4) {
-            const formula = bPart.substring(2, bPart.length - 2).trim();
+        {tokens.map((tok, idx) => {
+          if (tok.type === 'block') {
+            const formula = tok.value.trim();
             try {
               const html = katex.renderToString(formula, {
                 displayMode: true,
@@ -108,59 +108,47 @@ export default function MathText({ text, className }: MathTextProps) {
               });
               return (
                 <span
-                  key={`block-${bIdx}`}
+                  key={`block-${idx}`}
                   dangerouslySetInnerHTML={{ __html: html }}
                   className="my-2.5 py-1 overflow-x-auto max-w-full block text-center"
                 />
               );
             } catch {
               return (
-                <span key={`block-err-${bIdx}`} className="font-mono text-xs opacity-75 my-2 block">
+                <span key={`block-err-${idx}`} className="font-mono text-xs opacity-75 my-2 block">
                   {formula}
                 </span>
               );
             }
           }
 
-          // Parse for inline math $...$ (supports multiline math while preserving prose currency)
-          const inlineParts = bPart.split(/(\$[^$]{1,400}?\$)/g);
+          if (tok.type === 'inline' && !isCurrencyLikeDollarSpan(tok.value)) {
+            const formula = tok.value.replace(/\s*\n\s*/g, ' ').trim();
+            try {
+              const html = katex.renderToString(formula, {
+                displayMode: false,
+                throwOnError: false,
+                strict: false,
+              });
+              return (
+                <span
+                  key={`inline-math-${idx}`}
+                  dangerouslySetInnerHTML={{ __html: html }}
+                  className="inline-block px-0.5 align-middle"
+                />
+              );
+            } catch {
+              return (
+                <span key={`inline-err-${idx}`} className="font-mono text-xs opacity-75">
+                  {formula}
+                </span>
+              );
+            }
+          }
+
           return (
-            <span key={`inline-container-${bIdx}`}>
-              {inlineParts.map((iPart, iIdx) => {
-                if (
-                  iPart.startsWith('$') &&
-                  iPart.endsWith('$') &&
-                  iPart.length > 2 &&
-                  !isCurrencyLikeDollarSpan(iPart.slice(1, -1))
-                ) {
-                  const formula = iPart.substring(1, iPart.length - 1).replace(/\s*\n\s*/g, ' ').trim();
-                  try {
-                    const html = katex.renderToString(formula, {
-                      displayMode: false,
-                      throwOnError: false,
-                      strict: false,
-                    });
-                    return (
-                      <span
-                        key={`inline-math-${iIdx}`}
-                        dangerouslySetInnerHTML={{ __html: html }}
-                        className="inline-block px-0.5 align-middle"
-                      />
-                    );
-                  } catch {
-                    return (
-                      <span key={`inline-err-${iIdx}`} className="font-mono text-xs opacity-75">
-                        {formula}
-                      </span>
-                    );
-                  }
-                }
-                return (
-                  <span key={`inline-text-${iIdx}`} className="whitespace-pre-wrap">
-                    {parseMarkdownFormatting(iPart)}
-                  </span>
-                );
-              })}
+            <span key={`inline-text-${idx}`} className="whitespace-pre-wrap">
+              {parseMarkdownFormatting(tok.value)}
             </span>
           );
         })}
