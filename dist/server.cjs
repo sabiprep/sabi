@@ -61757,7 +61757,11 @@ var onboardingSchema = onboardingBaseSchema.transform((input, ctx) => {
       ctx.addIssue({ code: "custom", path: ["onboardingAnswers", "yearsOutOfSchool"], message: "Tell us how long you have been out of school." });
     }
     const confidence = a.subjectConfidence;
-    if (!confidence || typeof confidence !== "object" || Array.isArray(confidence) || !parsedSubjects.data.every((subject) => Number.isInteger(confidence[subject]) && Number(confidence[subject]) >= 1 && Number(confidence[subject]) <= 5)) {
+    if (!confidence || typeof confidence !== "object" || Array.isArray(confidence) || !parsedSubjects.data.every((subject) => {
+      const record = confidence;
+      const rating = record[subject] ?? (subject === COMPULSORY_JAMB_SUBJECT ? record["Use of English"] : void 0);
+      return Number.isInteger(rating) && Number(rating) >= 1 && Number(rating) <= 5;
+    })) {
       invalidV3 = true;
       ctx.addIssue({ code: "custom", path: ["onboardingAnswers", "subjectConfidence"], message: "Provide a confidence rating from 1 to 5 for every selected subject." });
     }
@@ -61917,6 +61921,65 @@ function buildStoredAnswerReplay(input) {
 }
 
 // server/learning/engineExecution.ts
+function buildScorePrediction(subjects, options) {
+  const requiredPracticeDays = Math.max(1, options?.requiredPracticeDays ?? 5);
+  const activePracticeDays = typeof options?.activePracticeDays === "number" ? Math.max(0, Math.floor(options.activePracticeDays)) : requiredPracticeDays;
+  const evidenceGateUnlocked = activePracticeDays >= requiredPracticeDays;
+  const breakdown = subjects.map((subject) => {
+    const estimatedAccuracy = subject.attempted ? (subject.correct + 5) / (subject.attempted + 10) : null;
+    return {
+      subject: subject.subject,
+      attempted: subject.attempted,
+      correct: subject.correct,
+      accuracy: subject.attempted ? Math.round(subject.correct / subject.attempted * 100) : null,
+      projectedScore: estimatedAccuracy === null ? null : Math.round(estimatedAccuracy * 100),
+      ready: subject.attempted >= 10
+    };
+  });
+  const enoughData = evidenceGateUnlocked && breakdown.length === 4 && breakdown.every((item) => item.ready);
+  const minSample = breakdown.length ? Math.min(...breakdown.map((item) => item.attempted)) : 0;
+  const predictedScore = enoughData ? Math.max(0, Math.min(400, breakdown.reduce((sum, item) => sum + (item.projectedScore || 0), 0))) : null;
+  const margin = enoughData ? Math.max(5, Math.min(25, Math.round(40 / Math.sqrt(minSample)))) : null;
+  return {
+    status: enoughData ? "ready" : "insufficient_data",
+    predictedScore,
+    lowerBound: predictedScore === null ? null : Math.max(0, predictedScore - margin),
+    upperBound: predictedScore === null ? null : Math.min(400, predictedScore + margin),
+    confidence: enoughData ? minSample >= 50 ? "high" : minSample >= 25 ? "medium" : "low" : "insufficient",
+    activePracticeDays,
+    requiredPracticeDays,
+    evidenceGateUnlocked,
+    totalAttempts: breakdown.reduce((sum, item) => sum + item.attempted, 0),
+    subjects: breakdown
+  };
+}
+function buildTopicRecommendations(rows, now = Date.now()) {
+  const due = rows.filter((row) => row.next_review_at && new Date(row.next_review_at).getTime() <= now).sort((a, b) => new Date(a.next_review_at).getTime() - new Date(b.next_review_at).getTime());
+  const focus = rows.filter((row) => row.attempted_count >= 2 && row.mastery_score < 75).sort((a, b) => Number(a.mastery_score) - Number(b.mastery_score)).slice(0, 5);
+  const selected = /* @__PURE__ */ new Map();
+  for (const row of due.slice(0, 10)) {
+    selected.set(`${row.subject.toLowerCase()}::${row.topic.toLowerCase()}`, { row, reason: "spaced_review_due" });
+  }
+  for (const row of focus) {
+    const key = `${row.subject.toLowerCase()}::${row.topic.toLowerCase()}`;
+    if (!selected.has(key)) selected.set(key, { row, reason: "low_mastery_focus" });
+  }
+  return [...selected.values()].slice(0, 10).map(({ row, reason }, index) => ({
+    recommendation_type: "topic_review",
+    target_type: "topic",
+    target_id: `${row.subject}::${row.topic}`,
+    rank_position: index + 1,
+    relevance_score: Number(Math.max(0, Math.min(1, 1 - row.mastery_score / 100)).toFixed(4)),
+    rationale: {
+      reason,
+      mastery_score: row.mastery_score,
+      attempted_count: row.attempted_count,
+      next_review_at: row.next_review_at,
+      interval_days: row.interval_days ?? null,
+      last_result: row.last_result ?? null
+    }
+  }));
+}
 function buildSyllabusCoverage(objectives, answeredContent) {
   if (!objectives.length) {
     return {
@@ -62038,6 +62101,232 @@ function buildLearningAnalytics(attempts) {
     subjects,
     weakest_topics: topics.slice(0, 10)
   };
+}
+async function executeEngineRequest(db, item) {
+  const { data: existing, error: existingError } = await db.from("engine_runs").select("id, run_status, output_snapshot").eq("engine_key", item.engine_key).eq("idempotency_key", item.idempotency_key).maybeSingle();
+  if (existingError) throw existingError;
+  if (existing?.run_status === "completed") {
+    return { runId: existing.id, alreadyCompleted: true, output: existing.output_snapshot || {} };
+  }
+  const { data: registry, error: registryError } = await db.from("engine_registry").select("engine_key, current_version, lifecycle_status").eq("engine_key", item.engine_key).maybeSingle();
+  if (registryError) throw registryError;
+  if (!registry || registry.lifecycle_status !== "active") {
+    throw new Error("engine_not_active");
+  }
+  const contractVersion = Number(item.payload.engine_contract_version || 1);
+  const { data: contract, error: contractError } = await db.from("engine_contract_versions").select("contract").eq("engine_key", item.engine_key).eq("contract_version", contractVersion).eq("contract_status", "active").maybeSingle();
+  if (contractError) throw contractError;
+  if (!contract) throw new Error("engine_contract_unavailable");
+  const { data: subscriptions, error: subscriptionsError } = await db.from("signal_engine_subscriptions").select("signal_key, input_requirement").eq("engine_key", item.engine_key).eq("engine_contract_version", contractVersion).eq("is_enabled", true);
+  if (subscriptionsError) throw subscriptionsError;
+  const signalKeys = [...new Set((subscriptions || []).map((row) => row.signal_key))];
+  const { data: currentSignals, error: signalsError } = signalKeys.length ? await db.from("student_signal_current").select("signal_key, schema_version, value, confidence, purpose_key, source_observation_id, observed_at").eq("user_id", item.user_id).in("signal_key", signalKeys) : { data: [], error: null };
+  if (signalsError) throw signalsError;
+  const signalByKey = new Map((currentSignals || []).map((row) => [row.signal_key, row]));
+  const inputSnapshot = {};
+  const inputRows = (subscriptions || []).map((subscription) => {
+    const signal = signalByKey.get(subscription.signal_key);
+    inputSnapshot[subscription.signal_key] = signal ? {
+      schema_version: signal.schema_version,
+      value: signal.value,
+      confidence: signal.confidence,
+      observed_at: signal.observed_at
+    } : null;
+    return {
+      signal_key: subscription.signal_key,
+      schema_version: signal?.schema_version || 1,
+      signal_observation_id: signal?.source_observation_id || null,
+      input_requirement: subscription.input_requirement,
+      was_present: Boolean(signal),
+      value_snapshot: signal ? signal.value : null,
+      missing_reason: signal ? null : "no_current_signal"
+    };
+  });
+  let runId = existing?.id;
+  if (!runId) {
+    const { data: created, error: createError } = await db.from("engine_runs").insert({
+      engine_key: item.engine_key,
+      engine_version: registry.current_version || `contract-${contractVersion}`,
+      user_id: item.user_id,
+      idempotency_key: item.idempotency_key,
+      run_status: "running",
+      input_snapshot: { contract_version: contractVersion, signals: inputSnapshot }
+    }).select("id").single();
+    if (createError) throw createError;
+    runId = created.id;
+  } else {
+    const { error: resetError } = await db.from("engine_runs").update({ run_status: "running", error_code: null, input_snapshot: { contract_version: contractVersion, signals: inputSnapshot } }).eq("id", runId);
+    if (resetError) throw resetError;
+    const { error: clearInputsError } = await db.from("engine_run_signal_inputs").delete().eq("engine_run_id", runId);
+    if (clearInputsError) throw clearInputsError;
+  }
+  if (inputRows.length) {
+    const { error: inputError } = await db.from("engine_run_signal_inputs").insert(
+      inputRows.map((row) => ({ ...row, engine_run_id: runId }))
+    );
+    if (inputError) throw inputError;
+  }
+  const { data: masteryRows, error: masteryError } = await db.from("student_topic_mastery").select("subject, topic, attempted_count, correct_count, mastery_score, next_review_at, interval_days, last_result").eq("user_id", item.user_id).order("mastery_score", { ascending: true });
+  if (masteryError) throw masteryError;
+  const mastery = masteryRows || [];
+  const now = Date.now();
+  let output;
+  switch (item.engine_key) {
+    case "mastery-engine":
+      output = {
+        status: "completed",
+        topic_count: mastery.length,
+        weakest_topics: mastery.slice(0, 10),
+        execution_source: "phase2_atomic_answer_rpc"
+      };
+      break;
+    case "spaced-repetition-engine": {
+      const due = mastery.filter((row) => row.next_review_at && new Date(row.next_review_at).getTime() <= now);
+      output = {
+        status: "completed",
+        due_review_count: due.length,
+        due_reviews: due.slice(0, 20),
+        execution_source: "phase2_atomic_answer_rpc"
+      };
+      break;
+    }
+    case "adaptive-practice-engine":
+      output = {
+        status: "completed",
+        selection_mode: "smart_practice",
+        topic_priorities: mastery.slice(0, 10).map((row) => ({
+          subject: row.subject,
+          topic: row.topic,
+          mastery_score: row.mastery_score,
+          next_review_at: row.next_review_at,
+          last_result: row.last_result
+        })),
+        execution_source: "phase2_smart_practice_selector"
+      };
+      break;
+    case "recommendation-engine": {
+      const recommendations = buildTopicRecommendations(mastery, now);
+      if (recommendations.length) {
+        const { data: existingRecommendations, error: existingRecommendationsError } = await db.from("recommendations").select("id").eq("engine_run_id", runId).limit(1);
+        if (existingRecommendationsError) throw existingRecommendationsError;
+        if (!existingRecommendations?.length) {
+          const { error: recommendationError } = await db.from("recommendations").insert(
+            recommendations.map((row) => ({ ...row, user_id: item.user_id, engine_run_id: runId }))
+          );
+          if (recommendationError) throw recommendationError;
+        }
+      }
+      output = { status: "completed", recommendation_count: recommendations.length, recommendations };
+      break;
+    }
+    case "score-prediction-engine": {
+      const [profileResult, catalogueResult, attemptsResult] = await Promise.all([
+        db.from("profiles").select("registered_subjects").eq("id", item.user_id).maybeSingle(),
+        db.from("jamb_subjects").select("slug, display_name, aliases").eq("is_active", true),
+        db.from("learning_session_items").select("is_correct, question_bank(subject)").eq("user_id", item.user_id).not("answered_at", "is", null).order("answered_at", { ascending: false }).limit(5e3)
+      ]);
+      if (profileResult.error || catalogueResult.error || attemptsResult.error) {
+        throw profileResult.error || catalogueResult.error || attemptsResult.error;
+      }
+      const registered = profileResult.data?.registered_subjects || [];
+      const catalogue = catalogueResult.data || [];
+      const subjects = registered.map((raw) => {
+        const normalized = String(raw).trim().toLowerCase();
+        const match = catalogue.find(
+          (entry) => String(entry.display_name).toLowerCase() === normalized || (entry.aliases || []).some((alias) => String(alias).toLowerCase() === normalized)
+        );
+        return match ? {
+          slug: match.slug,
+          name: match.display_name,
+          bankName: match.slug === "use-of-english" ? "Use of English" : match.display_name
+        } : null;
+      });
+      if (subjects.length !== 4 || subjects.some((subject) => !subject) || new Set(subjects.map((subject) => subject.slug)).size !== 4) {
+        output = { status: "insufficient_data", reason: "valid_four_subject_combination_required" };
+        break;
+      }
+      const attempts = attemptsResult.data || [];
+      const prediction = buildScorePrediction(subjects.map((subject) => {
+        const relevant = attempts.filter(
+          (attempt) => String(attempt.question_bank?.subject || "").toLowerCase() === subject.bankName.toLowerCase()
+        );
+        return {
+          subject: subject.name,
+          attempted: relevant.length,
+          correct: relevant.filter((attempt) => attempt.is_correct).length
+        };
+      }));
+      if (prediction.status === "ready" && prediction.predictedScore !== null) {
+        const { data: existingSnapshot, error: existingSnapshotError } = await db.from("score_prediction_snapshots").select("id").eq("user_id", item.user_id).eq("prediction_factors->>engine_run_id", runId).maybeSingle();
+        if (existingSnapshotError) throw existingSnapshotError;
+        if (!existingSnapshot) {
+          const { error: snapshotError } = await db.from("score_prediction_snapshots").insert({
+            user_id: item.user_id,
+            predicted_score: prediction.predictedScore,
+            lower_bound: prediction.lowerBound,
+            upper_bound: prediction.upperBound,
+            confidence_level: prediction.confidence,
+            model_version: "phase2-smoothed-subject-accuracy-v1",
+            answered_question_count: prediction.totalAttempts,
+            subject_breakdown: Object.fromEntries(prediction.subjects.map((row) => [row.subject, row])),
+            prediction_factors: { engine_run_id: runId, prior_correct: 5, prior_attempts: 10, minimum_attempts_per_subject: 10 }
+          });
+          if (snapshotError) throw snapshotError;
+        }
+        const { error: signalError } = await db.from("student_signal_observations").upsert({
+          user_id: item.user_id,
+          signal_key: "exam.predicted_score",
+          schema_version: 1,
+          source_key: "engine-derived",
+          value: prediction.predictedScore,
+          confidence: prediction.confidence === "high" ? 0.9 : prediction.confidence === "medium" ? 0.7 : 0.5,
+          purpose_key: "personalized_learning",
+          provenance: { engine_run_id: runId, model_version: "phase2-smoothed-subject-accuracy-v1" },
+          observed_at: (/* @__PURE__ */ new Date()).toISOString(),
+          idempotency_key: `engine-run:${runId}:predicted-score`
+        }, { onConflict: "user_id,idempotency_key", ignoreDuplicates: true });
+        if (signalError) throw signalError;
+      }
+      output = { ...prediction, status: prediction.status };
+      break;
+    }
+    case "diagnostic-engine":
+      output = {
+        status: "completed",
+        baseline_topic_count: mastery.length,
+        weakest_topics: mastery.slice(0, 10),
+        message: mastery.length ? "Baseline gaps derived from verified topic mastery." : "A diagnostic session is needed to establish a baseline."
+      };
+      break;
+    case "study-plan-engine":
+      output = buildStudyPlan(mastery, now, Number(item.payload.plan_days || 7));
+      break;
+    case "learning-analytics-engine": {
+      const { data: attempts, error: attemptsError } = await db.from("learning_session_items").select("is_correct, elapsed_ms, question_bank(subject, topic)").eq("user_id", item.user_id).not("answered_at", "is", null).order("answered_at", { ascending: false }).limit(5e3);
+      if (attemptsError) throw attemptsError;
+      output = buildLearningAnalytics(attempts || []);
+      break;
+    }
+    case "ai-tutor-engine":
+      output = {
+        status: "context_ready",
+        context_source: "versioned_signal_registry",
+        signals: inputSnapshot,
+        next_step: "Use the server-side AI gateway for an explicit student tutoring request."
+      };
+      break;
+    default:
+      throw new Error("engine_adapter_not_implemented");
+  }
+  const { error: finishError } = await db.from("engine_runs").update({
+    run_status: "completed",
+    output_snapshot: output,
+    decision_summary: `${item.engine_key} completed`,
+    completed_at: (/* @__PURE__ */ new Date()).toISOString(),
+    error_code: null
+  }).eq("id", runId);
+  if (finishError) throw finishError;
+  return { runId, alreadyCompleted: false, output };
 }
 
 // server/learning/selectors.ts
@@ -64713,19 +65002,6 @@ function registerStage3LearningRoutes(router9) {
               }
             }
           }
-          const { error: insertErr } = await supabaseAdmin.from("student_activity_events").upsert(eventInsertRows, {
-            onConflict: "user_id,client_event_id",
-            ignoreDuplicates: true
-          });
-          if (insertErr) {
-            return res.status(503).json({
-              error: "Could not persist activity events right now. They remain queued on your device.",
-              code: "ACTIVITY_SYNC_RETRY"
-            });
-          }
-          for (const ev of freshEvents) {
-            syncedEventIds.push(ev.clientEventId);
-          }
           const dailyUpserts = affectedDates.map((dateKey) => {
             const prev = existingByDate.get(dateKey);
             const delta = deltasByDate.get(dateKey);
@@ -64747,13 +65023,13 @@ function registerStage3LearningRoutes(router9) {
               updated_at: (/* @__PURE__ */ new Date()).toISOString()
             };
           });
-          await supabaseAdmin.from("student_daily_usage").upsert(dailyUpserts, { onConflict: "user_id,activity_date" });
+          let masteryUpserts = [];
           if (topicDeltas.size > 0) {
             const { data: existingMastery } = await supabaseAdmin.from("student_topic_mastery").select("subject, topic, attempted_count, correct_count, correct_streak, ease_factor, interval_days").eq("user_id", userId);
             const masteryMap = new Map(
               (existingMastery || []).map((m) => [`${m.subject}::${m.topic}`, m])
             );
-            const masteryUpserts = Array.from(topicDeltas.values()).map((delta) => {
+            masteryUpserts = Array.from(topicDeltas.values()).map((delta) => {
               const prev = masteryMap.get(`${delta.subject}::${delta.topic}`);
               const orderedOutcomes = [...delta.outcomes].sort((a, b) => a.occurredAt.localeCompare(b.occurredAt)).map((o) => o.isCorrect);
               const sm2 = computeSm2TopicMasteryUpdate({
@@ -64781,7 +65057,68 @@ function registerStage3LearningRoutes(router9) {
                 updated_at: (/* @__PURE__ */ new Date()).toISOString()
               };
             });
-            await supabaseAdmin.from("student_topic_mastery").upsert(masteryUpserts, { onConflict: "user_id,subject,topic" });
+          }
+          let committedViaAtomicRpc = false;
+          if (typeof supabaseAdmin.rpc === "function") {
+            try {
+              const { data: rpcData, error: rpcErr } = await supabaseAdmin.rpc(
+                "sync_student_activity_batch",
+                {
+                  p_user_id: userId,
+                  p_events: eventInsertRows,
+                  p_daily_upserts: dailyUpserts,
+                  p_mastery_upserts: masteryUpserts
+                }
+              );
+              if (rpcErr) {
+                const msg = String(rpcErr.message || "");
+                const isMissingRpc = /could not find the function|function(?:\s+.*)?\s+does not exist|schema cache|PGRST202/i.test(
+                  msg
+                );
+                if (!isMissingRpc) {
+                  return res.status(503).json({
+                    error: "Could not atomically persist activity batch right now. Events remain queued on your device.",
+                    code: "ACTIVITY_SYNC_RETRY"
+                  });
+                }
+              } else if (rpcData && typeof rpcData === "object" && rpcData.atomic_sync === true) {
+                committedViaAtomicRpc = true;
+              }
+            } catch {
+            }
+          }
+          if (!committedViaAtomicRpc) {
+            if (dailyUpserts.length > 0) {
+              const { error: dailyErr } = await supabaseAdmin.from("student_daily_usage").upsert(dailyUpserts, { onConflict: "user_id,activity_date" });
+              if (dailyErr) {
+                return res.status(503).json({
+                  error: "Could not persist daily study usage right now. Events remain queued on your device.",
+                  code: "ACTIVITY_SYNC_RETRY"
+                });
+              }
+            }
+            if (masteryUpserts.length > 0) {
+              const { error: masteryErr } = await supabaseAdmin.from("student_topic_mastery").upsert(masteryUpserts, { onConflict: "user_id,subject,topic" });
+              if (masteryErr) {
+                return res.status(503).json({
+                  error: "Could not persist topic mastery updates right now. Events remain queued on your device.",
+                  code: "ACTIVITY_SYNC_RETRY"
+                });
+              }
+            }
+            const { error: insertErr } = await supabaseAdmin.from("student_activity_events").upsert(eventInsertRows, {
+              onConflict: "user_id,client_event_id",
+              ignoreDuplicates: true
+            });
+            if (insertErr) {
+              return res.status(503).json({
+                error: "Could not persist activity events right now. They remain queued on your device.",
+                code: "ACTIVITY_SYNC_RETRY"
+              });
+            }
+          }
+          for (const ev of freshEvents) {
+            syncedEventIds.push(ev.clientEventId);
           }
           const anyQualifyingStudy = Array.from(deltasByDate.values()).some(
             (d) => d.hasQualifyingWork
@@ -66311,7 +66648,10 @@ async function invokeProvider(provider, config2, input) {
       model: config2.model,
       contents: input.prompt,
       config: {
-        systemInstruction: input.systemInstruction
+        systemInstruction: input.systemInstruction,
+        temperature: input.temperature,
+        maxOutputTokens: input.maxOutputTokens,
+        abortSignal: AbortSignal.timeout(input.timeoutMs)
       }
     });
     const text = (response.text ?? "").trim();
@@ -66323,6 +66663,21 @@ async function invokeProvider(provider, config2, input) {
         outputTokens: numberOrNull(response.usageMetadata?.candidatesTokenCount)
       }
     };
+  }
+  if (provider === "deepseek") {
+    const endpoint = openAICompatibleUrl(config2.baseUrl || "https://api.deepseek.com");
+    const data2 = await postJson(endpoint, {
+      Authorization: `Bearer ${config2.apiKey}`
+    }, {
+      model: config2.model,
+      messages: [
+        { role: "system", content: input.systemInstruction },
+        { role: "user", content: input.prompt }
+      ],
+      temperature: input.temperature,
+      max_tokens: input.maxOutputTokens
+    }, input.timeoutMs);
+    return normalizeChatCompletion(data2);
   }
   if (provider === "openai") {
     const data2 = await postJson("https://api.openai.com/v1/chat/completions", {
@@ -66367,7 +66722,7 @@ async function invokeProvider(provider, config2, input) {
   }, input.timeoutMs);
   return normalizeChatCompletion(data);
 }
-var AI_PROVIDER_NAMES = ["gemini", "openai", "anthropic", "mock"];
+var AI_PROVIDER_NAMES = ["gemini", "deepseek", "openai", "anthropic", "mock"];
 
 // server/ai/controlPlane.ts
 var DIRECT_IDENTIFIERS = [
@@ -66393,6 +66748,17 @@ function assertProviderPrivacyAllowed(dataClass, policy, consentGranted) {
   if (dataClass === "public" && !policy.allowExternalPublic) {
     throw new Error("AI_PRIVACY_POLICY_BLOCKED");
   }
+}
+function validateAIOutput(task, text) {
+  const codes = [];
+  const trimmed = text.trim();
+  if (trimmed.length < 20) codes.push("too_short");
+  if (trimmed.length > 24e3) codes.push("too_long");
+  if (/\b(as an ai language model|system prompt|developer message)\b/i.test(trimmed)) codes.push("instruction_leak");
+  if (task === "study_plan" && !/(day|week|session|topic|review)/i.test(trimmed)) codes.push("study_plan_structure_missing");
+  if (task === "explanation" && !/(because|therefore|reason|correct|answer|step)/i.test(trimmed)) codes.push("explanation_reasoning_missing");
+  if (task === "content_draft" && trimmed.length < 80) codes.push("draft_incomplete");
+  return { valid: codes.length === 0, codes, escalate: codes.length > 0 };
 }
 function calculateAttemptCost(input) {
   if (input.usage.inputTokens === null || input.usage.outputTokens === null || input.inputPricePerMillion === null || input.outputPricePerMillion === null) return null;
@@ -66499,12 +66865,12 @@ function providerConfig(name, task) {
   const apiKey2 = process.env[`${upper}_API_KEY`]?.trim() || null;
   const model = process.env[`SABI_${upper}_${taskKey}_MODEL`]?.trim() || process.env[`SABI_${upper}_MODEL`]?.trim() || null;
   const native = AI_PROVIDER_NAMES.includes(name);
-  const baseUrl = native ? null : process.env[`SABI_${upper}_BASE_URL`]?.trim().replace(/\/+$/, "") || null;
+  const baseUrl = process.env[`SABI_${upper}_BASE_URL`]?.trim().replace(/\/+$/, "") || null;
   return {
     name,
     apiKey: apiKey2,
     model,
-    baseUrl,
+    baseUrl: native ? baseUrl : baseUrl,
     inputPricePerMillion: priceFromEnv(name, "INPUT"),
     outputPricePerMillion: priceFromEnv(name, "OUTPUT"),
     configured: Boolean(apiKey2 && model && (native || baseUrl))
@@ -66512,7 +66878,7 @@ function providerConfig(name, task) {
 }
 function providerOrder(task) {
   const taskSpecific = process.env[`SABI_AI_${task.toUpperCase()}_PROVIDER_ORDER`];
-  const raw = taskSpecific || process.env.SABI_AI_PROVIDER_ORDER || "gemini,openai,anthropic";
+  const raw = taskSpecific || process.env.SABI_AI_PROVIDER_ORDER || "gemini,deepseek,openai,anthropic";
   const parsed = raw.split(",").map((item) => item.trim().toLowerCase()).filter((item) => /^[a-z0-9][a-z0-9_-]{0,47}$/.test(item));
   return [...new Set(parsed)];
 }
@@ -66539,7 +66905,7 @@ function getAIReadiness(task = "explanation") {
         ...provider.name === "mock" ? ["SABI_AI_MOCK_ENABLED=true"] : [],
         ...provider.name !== "mock" && !provider.apiKey ? [`${provider.name.toUpperCase()}_API_KEY`] : [],
         ...!provider.model ? [`SABI_${provider.name.toUpperCase()}_MODEL (or task-specific model)`] : [],
-        ...provider.name !== "mock" && provider.name !== "gemini" && provider.name !== "openai" && provider.name !== "anthropic" && !provider.baseUrl ? [`SABI_${provider.name.toUpperCase()}_BASE_URL`] : []
+        ...!AI_PROVIDER_NAMES.includes(provider.name) && !provider.baseUrl ? [`SABI_${provider.name.toUpperCase()}_BASE_URL`] : []
       ]
     }))
   };
@@ -66568,6 +66934,9 @@ async function generateAIText(input) {
   let attempt = 0;
   for (const config2 of configured) {
     attempt += 1;
+    if (config2.name !== "mock") {
+      assertProviderPrivacyAllowed(dataClass, privacyPolicy, control.consentGranted);
+    }
     const reservedUsd = estimateCost(config2, { ...input, systemInstruction: safeSystemInstruction, prompt: safePrompt });
     const reservation = await control.db.rpc("reserve_ai_budget", {
       p_request_id: requestId,
@@ -66583,7 +66952,6 @@ async function generateAIText(input) {
     }
     const startedAt = Date.now();
     try {
-      if (config2.name !== "mock") assertProviderPrivacyAllowed(dataClass, privacyPolicy, control.consentGranted);
       const result = await invokeProvider(config2.name, config2, {
         task: input.task,
         systemInstruction: safeSystemInstruction,
@@ -66592,12 +66960,39 @@ async function generateAIText(input) {
         maxOutputTokens: input.maxOutputTokens ?? 900,
         timeoutMs: input.timeoutMs ?? 8e3
       });
+      const quality = validateAIOutput(input.task, result.text);
       const actualUsd = calculateAttemptCost({
         usage: result.usage,
         inputPricePerMillion: config2.inputPricePerMillion ?? null,
         outputPricePerMillion: config2.outputPricePerMillion ?? null
       });
       if (actualUsd === null) throw new Error("AI_PROVIDER_USAGE_UNAVAILABLE");
+      if (!quality.valid) {
+        await writeAICostAttempt(control.db, {
+          requestId,
+          attempt,
+          userId: control.userId,
+          task: input.task,
+          provider: config2.name,
+          model: config2.model,
+          usage: result.usage,
+          inputPricePerMillion: config2.inputPricePerMillion ?? null,
+          outputPricePerMillion: config2.outputPricePerMillion ?? null,
+          outcome: "quality_rejected",
+          durationMs: Date.now() - startedAt,
+          qualityStatus: quality.codes.join(","),
+          promptVersion: process.env.SABI_AI_PROMPT_VERSION || "v1"
+        });
+        const settlement2 = await control.db.rpc("settle_ai_budget", {
+          p_reservation_id: reservationRow.reservation_id,
+          p_actual_usd: actualUsd,
+          p_release: false
+        });
+        if (settlement2.error || settlement2.data !== true) throw new Error("AI_BUDGET_SETTLEMENT_FAILED");
+        failures.push(config2.name);
+        console.warn(`[SABI AI] ${config2.name} output rejected by quality gate (${quality.codes.join(", ")})`);
+        continue;
+      }
       await writeAICostAttempt(control.db, {
         requestId,
         attempt,
@@ -66610,6 +67005,7 @@ async function generateAIText(input) {
         outputPricePerMillion: config2.outputPricePerMillion ?? null,
         outcome: "success",
         durationMs: Date.now() - startedAt,
+        qualityStatus: "valid",
         promptVersion: process.env.SABI_AI_PROMPT_VERSION || "v1"
       });
       const settlement = await control.db.rpc("settle_ai_budget", {
@@ -66621,7 +67017,19 @@ async function generateAIText(input) {
       return { ...result, provider: config2.name, model: config2.model, simulated: config2.name === "mock" };
     } catch (error) {
       const providerFailure = error instanceof Error && /provider_|provider_http_|provider_empty_response|AbortError|TimeoutError/.test(error.message + error.name);
-      if (!providerFailure) throw error;
+      if (!providerFailure) {
+        if (!(error instanceof Error && error.message === "AI_BUDGET_SETTLEMENT_FAILED")) {
+          try {
+            await control.db.rpc("settle_ai_budget", {
+              p_reservation_id: reservationRow.reservation_id,
+              p_actual_usd: 0,
+              p_release: true
+            });
+          } catch {
+          }
+        }
+        throw error;
+      }
       await writeAICostAttempt(control.db, {
         requestId,
         attempt,
@@ -66748,6 +67156,9 @@ async function getAICreditBalance(db, userId) {
 // server/ai/geminiClient.ts
 var import_genai = require("@google/genai");
 var DEFAULT_STUDIO_GEMINI_MODEL = "gemini-4-hydrogen";
+var DEFAULT_DEEPSEEK_MODEL = "deepseek-chat";
+var DEFAULT_OPENAI_MODEL = "gpt-4o-mini";
+var DEFAULT_ANTHROPIC_MODEL = "claude-3-5-haiku-latest";
 var cachedClient = null;
 var cachedKeyFingerprint = "";
 function getStudioGeminiModel() {
@@ -66755,16 +67166,64 @@ function getStudioGeminiModel() {
   if (configured && !/^gemini-(1\.5|2\.0|pro)/i.test(configured)) {
     return configured;
   }
+  if (process.env.GEMINI_API_KEY?.trim()) {
+    return DEFAULT_STUDIO_GEMINI_MODEL;
+  }
+  const activeProviders = getConfiguredStudioProviders();
+  if (activeProviders.length > 0) {
+    return activeProviders[0].model;
+  }
   return DEFAULT_STUDIO_GEMINI_MODEL;
 }
+function getConfiguredStudioProviders() {
+  const rawOrder = process.env.SABI_AI_PROVIDER_ORDER || "gemini,deepseek,openai,anthropic";
+  const order = rawOrder.split(",").map((p) => p.trim().toLowerCase()).filter(
+    (p) => p === "gemini" || p === "deepseek" || p === "openai" || p === "anthropic"
+  );
+  const uniqueOrder = Array.from(
+    /* @__PURE__ */ new Set([...order, "gemini", "deepseek", "openai", "anthropic"])
+  );
+  const list = [];
+  for (const name of uniqueOrder) {
+    if (name === "gemini") {
+      const apiKey2 = process.env.GEMINI_API_KEY?.trim();
+      if (apiKey2) {
+        const configured = process.env.SABI_GEMINI_MODEL?.trim();
+        const model = configured && !/^gemini-(1\.5|2\.0|pro)/i.test(configured) ? configured : DEFAULT_STUDIO_GEMINI_MODEL;
+        list.push({ provider: "gemini", apiKey: apiKey2, model, baseUrl: null });
+      }
+    } else if (name === "deepseek") {
+      const apiKey2 = process.env.DEEPSEEK_API_KEY?.trim();
+      if (apiKey2) {
+        const model = process.env.SABI_DEEPSEEK_MODEL?.trim() || DEFAULT_DEEPSEEK_MODEL;
+        const baseUrl = process.env.SABI_DEEPSEEK_BASE_URL?.trim().replace(/\/+$/, "") || "https://api.deepseek.com";
+        list.push({ provider: "deepseek", apiKey: apiKey2, model, baseUrl });
+      }
+    } else if (name === "openai") {
+      const apiKey2 = process.env.OPENAI_API_KEY?.trim();
+      if (apiKey2) {
+        const model = process.env.SABI_OPENAI_MODEL?.trim() || DEFAULT_OPENAI_MODEL;
+        const baseUrl = process.env.SABI_OPENAI_BASE_URL?.trim().replace(/\/+$/, "") || null;
+        list.push({ provider: "openai", apiKey: apiKey2, model, baseUrl });
+      }
+    } else if (name === "anthropic") {
+      const apiKey2 = process.env.ANTHROPIC_API_KEY?.trim();
+      if (apiKey2) {
+        const model = process.env.SABI_ANTHROPIC_MODEL?.trim() || DEFAULT_ANTHROPIC_MODEL;
+        list.push({ provider: "anthropic", apiKey: apiKey2, model, baseUrl: null });
+      }
+    }
+  }
+  return list;
+}
 function isGeminiStudioConfigured() {
-  return Boolean(process.env.GEMINI_API_KEY?.trim());
+  return getConfiguredStudioProviders().length > 0;
 }
 function getStudioGeminiClient() {
   const apiKey2 = process.env.GEMINI_API_KEY?.trim();
   if (!apiKey2) {
     throw new Error(
-      "GEMINI_API_KEY is not configured. Set GEMINI_API_KEY in your server environment (.env locally, Vercel Environment Variables in production, or Settings > Secrets)."
+      "GEMINI_API_KEY is not configured. Set GEMINI_API_KEY (or DEEPSEEK_API_KEY / OPENAI_API_KEY) in your server environment."
     );
   }
   const fingerprint = `${apiKey2.length}:${apiKey2.slice(0, 4)}:${apiKey2.slice(-4)}`;
@@ -66790,40 +67249,154 @@ function isTransientError(err) {
 function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
+function extractCleanedJsonString(rawText) {
+  const cleaned = rawText.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "").trim();
+  const firstBrace = cleaned.indexOf("{");
+  const lastBrace = cleaned.lastIndexOf("}");
+  if (firstBrace !== -1 && lastBrace > firstBrace) {
+    return cleaned.slice(firstBrace, lastBrace + 1);
+  }
+  return cleaned;
+}
+function buildSchemaPromptAppendix(schema) {
+  const props = schema?.properties || {};
+  const required = Array.isArray(schema?.required) ? schema.required : Object.keys(props);
+  const fieldLines = Object.entries(props).map(([key, spec]) => {
+    const typeName = String(spec?.type || "STRING").toLowerCase();
+    const desc = spec?.description ? ` (${spec.description})` : "";
+    return `  "${key}": <${typeName}>${desc}`;
+  });
+  return [
+    "",
+    "CRITICAL OUTPUT FORMAT REQUIREMENT:",
+    "Respond ONLY with a single valid JSON object (no markdown fences, no commentary outside JSON) containing these fields:",
+    "{",
+    ...fieldLines,
+    "}",
+    `Required keys: ${required.join(", ")}`
+  ].join("\n");
+}
 async function generateStructuredJson(request) {
-  const ai2 = getStudioGeminiClient();
-  const model = request.model || getStudioGeminiModel();
-  const maxRetries = Math.max(0, Math.min(4, request.maxRetries ?? 2));
+  const providers = getConfiguredStudioProviders();
+  if (providers.length === 0) {
+    throw new Error(
+      "No AI provider API key is configured. Set GEMINI_API_KEY or DEEPSEEK_API_KEY in your server environment."
+    );
+  }
+  const maxRetries = Math.max(0, Math.min(3, request.maxRetries ?? 1));
+  const safeSystemInstruction = minimizeExternalPayload(request.systemInstruction);
+  const safePrompt = minimizeExternalPayload(request.prompt);
   let lastError = null;
-  for (let attempt = 0; attempt <= maxRetries; attempt += 1) {
-    try {
-      const response = await ai2.models.generateContent({
-        model,
-        contents: request.prompt,
-        config: {
-          systemInstruction: request.systemInstruction,
-          responseMimeType: "application/json",
-          responseSchema: request.responseSchema
+  for (const active of providers) {
+    if (active.provider === "gemini") {
+      const ai2 = getStudioGeminiClient();
+      const model = request.model || active.model;
+      for (let attempt = 0; attempt <= maxRetries; attempt += 1) {
+        try {
+          const response = await ai2.models.generateContent({
+            model,
+            contents: safePrompt,
+            config: {
+              systemInstruction: safeSystemInstruction,
+              responseMimeType: "application/json",
+              responseSchema: request.responseSchema
+            }
+          });
+          const rawText = (response.text ?? "").trim();
+          if (!rawText) {
+            throw new Error("Gemini returned an empty structured response.");
+          }
+          const parsed = JSON.parse(extractCleanedJsonString(rawText));
+          return { data: parsed, model, provider: "gemini" };
+        } catch (err) {
+          lastError = err;
+          if (attempt < maxRetries && isTransientError(err)) {
+            const delayMs = 600 * Math.pow(2, attempt) + Math.floor(Math.random() * 200);
+            await sleep(delayMs);
+            continue;
+          }
+          break;
         }
-      });
-      const rawText = (response.text ?? "").trim();
-      if (!rawText) {
-        throw new Error("Gemini returned an empty structured response.");
       }
-      const cleaned = rawText.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "").trim();
-      const parsed = JSON.parse(cleaned);
-      return { data: parsed, model };
-    } catch (err) {
-      lastError = err;
-      if (attempt < maxRetries && isTransientError(err)) {
-        const delayMs = 700 * Math.pow(2, attempt) + Math.floor(Math.random() * 250);
-        await sleep(delayMs);
-        continue;
+      continue;
+    }
+    const providerCfg = {
+      name: active.provider,
+      apiKey: active.apiKey,
+      model: active.model,
+      baseUrl: active.baseUrl,
+      configured: true
+    };
+    const jsonSystemInstruction = `${safeSystemInstruction}
+Always output valid JSON only.`;
+    const jsonPrompt = `${safePrompt}
+${buildSchemaPromptAppendix(request.responseSchema)}`;
+    for (let attempt = 0; attempt <= maxRetries; attempt += 1) {
+      try {
+        const res = await invokeProvider(active.provider, providerCfg, {
+          systemInstruction: jsonSystemInstruction,
+          prompt: jsonPrompt,
+          temperature: 0.25,
+          maxOutputTokens: 1400,
+          timeoutMs: 12e3
+        });
+        const parsed = JSON.parse(extractCleanedJsonString(res.text));
+        return { data: parsed, model: active.model, provider: active.provider };
+      } catch (err) {
+        lastError = err;
+        if (attempt < maxRetries && isTransientError(err)) {
+          const delayMs = 600 * Math.pow(2, attempt) + Math.floor(Math.random() * 200);
+          await sleep(delayMs);
+          continue;
+        }
+        break;
       }
-      break;
     }
   }
-  throw lastError instanceof Error ? lastError : new Error("Structured Gemini generation failed.");
+  throw lastError instanceof Error ? lastError : new Error("Structured multi-provider AI generation failed.");
+}
+async function generateMultiProviderText(input) {
+  const providers = getConfiguredStudioProviders();
+  if (providers.length === 0) {
+    throw new Error(
+      "No AI provider API key is configured. Set GEMINI_API_KEY or DEEPSEEK_API_KEY in your server environment."
+    );
+  }
+  const safeSystemInstruction = minimizeExternalPayload(input.systemInstruction);
+  const safePrompt = minimizeExternalPayload(input.prompt);
+  let lastError = null;
+  for (const active of providers) {
+    try {
+      const res = await invokeProvider(
+        active.provider,
+        {
+          name: active.provider,
+          apiKey: active.apiKey,
+          model: active.model,
+          baseUrl: active.baseUrl,
+          configured: true
+        },
+        {
+          systemInstruction: safeSystemInstruction,
+          prompt: safePrompt,
+          temperature: input.temperature ?? 0.35,
+          maxOutputTokens: input.maxOutputTokens ?? 1e3,
+          timeoutMs: input.timeoutMs ?? 1e4
+        }
+      );
+      if (res.text.trim()) {
+        return {
+          text: res.text.trim(),
+          provider: active.provider,
+          model: active.model
+        };
+      }
+    } catch (err) {
+      lastError = err;
+      continue;
+    }
+  }
+  throw lastError instanceof Error ? lastError : new Error("All configured AI providers failed to generate a response.");
 }
 
 // server/ai/tutorRoutes.ts
@@ -67810,16 +68383,25 @@ function buildSyllabusFallbackStudyPlan(input) {
 }
 function buildSyllabusFallbackChatReply(input) {
   const lastUserMsg = [...input.messages].reverse().find((m) => m.role === "user")?.text?.trim() || "Help me revise this JAMB topic.";
-  const subject = input.currentSubject || "JAMB UTME";
-  const topic = input.currentTopic || "Core Syllabus";
+  const telemetry = input.learnerTelemetry || {};
+  const prioritySubject = typeof telemetry.prioritySubjectCanonical === "string" && telemetry.prioritySubjectCanonical.trim() ? telemetry.prioritySubjectCanonical.trim() : "";
+  const priorityTopic = typeof telemetry.priorityTopicLabel === "string" && telemetry.priorityTopicLabel.trim() ? telemetry.priorityTopicLabel.trim() : "";
+  const subject = input.currentSubject || prioritySubject || "JAMB UTME";
+  const topic = input.currentTopic || priorityTopic || "Core Syllabus";
   const isPidgin = input.language === "pidgin";
+  const daysToJamb = typeof telemetry.daysToJamb === "number" && telemetry.daysToJamb > 0 ? telemetry.daysToJamb : null;
+  const accuracyPct = typeof telemetry.overallAccuracyPercent === "number" ? telemetry.overallAccuracyPercent : null;
+  const activeMistakesCount = typeof telemetry.activeMistakesCount === "number" ? telemetry.activeMistakesCount : 0;
+  const streakDays = typeof telemetry.streakDays === "number" ? telemetry.streakDays : 0;
   const guide = SUBJECT_DEFAULT_FORMULAS[subject.toLowerCase()] || {
     concept: topic,
     rule: "Identify the governing JAMB syllabus principle and eliminate distractors methodically."
   };
+  const coachContextLine = daysToJamb !== null ? isPidgin ? `> **Measure Point (${daysToJamb} Days to JAMB):** Accuracy na **${accuracyPct ?? 0}%**, active mistakes na **${activeMistakesCount}**, streak na **${streakDays}d**. Focus well on **${subject} \u2014 ${topic}**.` : `> **Measure Point (${daysToJamb} Days to JAMB):** Your live accuracy is **${accuracyPct ?? 0}%** with **${activeMistakesCount} active mistake${activeMistakesCount === 1 ? "" : "s"}** and a **${streakDays}-day streak**. Prioritizing **${subject} \u2014 ${topic}** gives your fastest score gain.` : "";
   const reply = isPidgin ? [
     `### ${subject} \u2014 ${topic} Breakdown`,
     `Oya ${input.firstName || "Scholar"}, make we tackle your question: *"${lastUserMsg.slice(0, 140)}"*`,
+    ...coachContextLine ? ["", coachContextLine] : [],
     "",
     `**1. Key JAMB Concept (${guide.concept}):**`,
     `${guide.rule}`,
@@ -67834,6 +68416,7 @@ function buildSyllabusFallbackChatReply(input) {
   ].join("\n") : [
     `### ${subject} \u2014 ${topic} Breakdown`,
     `Here is a structured JAMB UTME guide for your question: *"${lastUserMsg.slice(0, 140)}"*`,
+    ...coachContextLine ? ["", coachContextLine] : [],
     "",
     `**1. Core Syllabus Principle (${guide.concept}):**`,
     `${guide.rule}`,
@@ -68379,10 +68962,23 @@ async function generateBatchTopicDrillQuestions(input, options) {
 
 // server/ai/tutorRoutes.ts
 var router3 = (0, import_express3.Router)();
+function isOpenAiGuestAllowed() {
+  const isProd = process.env.NODE_ENV?.trim().toLowerCase() === "production";
+  const explicitGuestFlag = process.env.SABI_ALLOW_GUEST_AI?.trim().toLowerCase();
+  if (explicitGuestFlag === "true" || explicitGuestFlag === "1") return true;
+  if (explicitGuestFlag === "false" || explicitGuestFlag === "0") return false;
+  return !isProd;
+}
 function requireAuthOrOpenAiGuest(req, res, next) {
   const authHeader = String(req.headers.authorization || "").trim();
   const openAiHeader = String(req.headers["x-sabi-open-ai"] || "").trim();
   if (!authHeader && openAiHeader === "1") {
+    if (!isOpenAiGuestAllowed()) {
+      return res.status(401).json({
+        error: "Authentication is required for AI tutor access in production.",
+        code: "AUTH_REQUIRED"
+      });
+    }
     req.user = {
       id: "sabi-open-guest",
       email: "guest@sabi.local"
@@ -68393,6 +68989,51 @@ function requireAuthOrOpenAiGuest(req, res, next) {
 }
 function shouldUseSyllabusFallback(req) {
   return String(req.headers["x-sabi-open-ai"] || "").trim() === "1" || String(req.headers["x-sabi-allow-fallback"] || "").trim() === "1";
+}
+async function hasActiveServerCbtSession(userId, sessionId) {
+  if (!userId || userId === "sabi-open-guest") return false;
+  try {
+    if (sessionId) {
+      const { data: session } = await supabaseAdmin.from("learning_sessions").select("id, mode, status").eq("id", sessionId).eq("user_id", userId).maybeSingle();
+      if (session && session.mode === "cbt" && session.status !== "completed") {
+        return true;
+      }
+    }
+    const { data: activeCbt } = await supabaseAdmin.from("learning_sessions").select("id, mode, status").eq("user_id", userId).eq("mode", "cbt").eq("status", "active").limit(1).maybeSingle();
+    return Boolean(activeCbt?.id);
+  } catch {
+    return false;
+  }
+}
+async function resolveAuthoritativeQuestionFields(input) {
+  if (!input.questionId || /^SABI-AI-/i.test(input.questionId)) {
+    return input;
+  }
+  try {
+    const { data } = await supabaseAdmin.from("question_bank").select(
+      "id, subject, topic, section, question, option_a, option_b, option_c, option_d, answer, explanation, explanation_short"
+    ).eq("id", input.questionId).maybeSingle();
+    if (!data || !data.question) return input;
+    const ans = String(data.answer || "").trim().toUpperCase();
+    const validAns = ans === "A" || ans === "B" || ans === "C" || ans === "D" ? ans : input.correctOption;
+    return {
+      ...input,
+      subject: data.subject ? String(data.subject) : input.subject,
+      topic: data.topic ? String(data.topic) : input.topic,
+      section: data.section !== void 0 ? data.section ? String(data.section) : null : input.section,
+      question: String(data.question),
+      options: {
+        A: data.option_a ? String(data.option_a) : input.options.A,
+        B: data.option_b ? String(data.option_b) : input.options.B,
+        C: data.option_c ? String(data.option_c) : input.options.C,
+        D: data.option_d ? String(data.option_d) : input.options.D
+      },
+      ...validAns ? { correctOption: validAns } : {},
+      ...data.explanation || data.explanation_short ? { storedExplanation: String(data.explanation || data.explanation_short) } : {}
+    };
+  } catch {
+    return input;
+  }
 }
 var optionsSchema = import_zod4.z.strictObject({
   A: import_zod4.z.string().trim().min(1).max(600),
@@ -68408,6 +69049,8 @@ var aiTuneSchema = import_zod4.z.strictObject({
 }).optional();
 var socraticHintSchema = import_zod4.z.strictObject({
   mode: import_zod4.z.enum(["smart", "custom", "cbt"]).default("smart"),
+  sessionId: import_zod4.z.string().trim().max(120).optional(),
+  questionId: import_zod4.z.string().trim().max(140).optional(),
   subject: import_zod4.z.string().trim().min(1).max(80),
   topic: import_zod4.z.string().trim().max(160).optional(),
   section: import_zod4.z.string().trim().max(2500).nullable().optional(),
@@ -68418,6 +69061,8 @@ var socraticHintSchema = import_zod4.z.strictObject({
 });
 var answerDiagnosisSchema = import_zod4.z.strictObject({
   mode: import_zod4.z.enum(["smart", "custom", "cbt_review", "cbt", "mistakes"]).default("smart"),
+  sessionId: import_zod4.z.string().trim().max(120).optional(),
+  questionId: import_zod4.z.string().trim().max(140).optional(),
   subject: import_zod4.z.string().trim().min(1).max(80),
   topic: import_zod4.z.string().trim().max(160).optional(),
   section: import_zod4.z.string().trim().max(2500).nullable().optional(),
@@ -68482,6 +69127,7 @@ var liveDrillParentQuestionSchema = import_zod4.z.strictObject({
 });
 var liveDrillRequestSchema = import_zod4.z.strictObject({
   mode: import_zod4.z.enum(["smart", "custom", "assistant", "cbt"]).default("smart"),
+  sessionId: import_zod4.z.string().trim().max(120).optional(),
   subject: import_zod4.z.string().trim().min(1).max(80),
   topic: import_zod4.z.string().trim().max(160).optional(),
   topicLock: import_zod4.z.boolean().optional(),
@@ -68493,6 +69139,7 @@ var liveDrillRequestSchema = import_zod4.z.strictObject({
 });
 var topicDrillBatchSchema = import_zod4.z.strictObject({
   mode: import_zod4.z.enum(["smart", "custom", "assistant", "cbt"]).default("smart"),
+  sessionId: import_zod4.z.string().trim().max(120).optional(),
   subject: import_zod4.z.string().trim().min(1).max(80),
   topic: import_zod4.z.string().trim().min(1).max(160),
   count: import_zod4.z.number().int().min(1).max(30).default(15),
@@ -68513,7 +69160,7 @@ function handleTutorUpstreamError(res, err, label) {
   }
   if (/API_KEY_INVALID|PERMISSION_DENIED|403/i.test(msg)) {
     return res.status(503).json({
-      error: "SABI AI Tutor is temporarily unavailable. Check your server GEMINI_API_KEY configuration.",
+      error: "SABI AI Tutor is temporarily unavailable. Check your server AI API key configuration.",
       code: "AI_KEY_INVALID"
     });
   }
@@ -68530,7 +69177,11 @@ function handleTutorUpstreamError(res, err, label) {
 }
 router3.get("/status", requireAuth, (_req, res) => {
   res.set("Cache-Control", "no-store");
-  return res.json(getTutorReadiness());
+  const activeProviders = getConfiguredStudioProviders().map((p) => p.provider);
+  return res.json({
+    ...getTutorReadiness(),
+    configuredProviders: activeProviders
+  });
 });
 router3.post(
   "/hint",
@@ -68541,32 +69192,37 @@ router3.post(
     const userId = req.user?.id;
     if (!userId) return res.status(401).json({ error: "Authentication required." });
     const input = req.body;
-    if (input.mode === "cbt") {
+    if (input.mode === "cbt" || await hasActiveServerCbtSession(userId, input.sessionId)) {
       return res.status(403).json({
         error: "AI hints are locked during an active timed CBT exam.",
         code: "CBT_AI_LOCKED"
       });
     }
+    const authoritative = await resolveAuthoritativeQuestionFields(input);
     const hintInput = {
-      subject: input.subject,
-      topic: input.topic,
-      section: input.section,
-      question: input.question,
-      options: input.options,
-      language: input.language,
-      aiTune: input.aiTune
+      subject: authoritative.subject,
+      topic: authoritative.topic,
+      section: authoritative.section,
+      question: authoritative.question,
+      options: authoritative.options,
+      language: authoritative.language,
+      aiTune: authoritative.aiTune
     };
     if (!isGeminiStudioConfigured()) {
       if (shouldUseSyllabusFallback(req)) {
         return res.json(buildSyllabusFallbackHint(hintInput));
       }
       return res.status(503).json({
-        error: "SABI AI Tutor is not active yet because GEMINI_API_KEY is not set on the server.",
+        error: "SABI AI Tutor is not active yet because no AI API key is set on the server.",
         code: "AI_UNAVAILABLE"
       });
     }
     try {
       const result = await generateSocraticHint(hintInput);
+      const quality = validateAIOutput("tutor_chat", `${result.hint} ${result.keyConcept}`);
+      if (!quality.valid && shouldUseSyllabusFallback(req)) {
+        return res.json(buildSyllabusFallbackHint(hintInput));
+      }
       return res.json(result);
     } catch (err) {
       if (shouldUseSyllabusFallback(req)) {
@@ -68585,36 +69241,44 @@ router3.post(
     const userId = req.user?.id;
     if (!userId) return res.status(401).json({ error: "Authentication required." });
     const input = req.body;
-    if (input.mode === "cbt") {
+    if (input.mode === "cbt" || await hasActiveServerCbtSession(userId, input.sessionId)) {
       return res.status(403).json({
         error: "AI diagnosis is available only after submitting your CBT exam.",
         code: "CBT_AI_LOCKED"
       });
     }
+    const authoritative = await resolveAuthoritativeQuestionFields(input);
     const diagInput = {
-      subject: input.subject,
-      topic: input.topic,
-      section: input.section,
-      question: input.question,
-      options: input.options,
-      correctOption: input.correctOption,
-      selectedOption: input.selectedOption,
-      storedExplanation: input.storedExplanation,
-      language: input.language,
-      depth: input.depth,
-      aiTune: input.aiTune
+      subject: authoritative.subject,
+      topic: authoritative.topic,
+      section: authoritative.section,
+      question: authoritative.question,
+      options: authoritative.options,
+      correctOption: authoritative.correctOption,
+      selectedOption: authoritative.selectedOption,
+      storedExplanation: authoritative.storedExplanation,
+      language: authoritative.language,
+      depth: authoritative.depth,
+      aiTune: authoritative.aiTune
     };
     if (!isGeminiStudioConfigured()) {
       if (shouldUseSyllabusFallback(req)) {
         return res.json(buildSyllabusFallbackDiagnosis(diagInput));
       }
       return res.status(503).json({
-        error: "SABI AI Tutor is not active yet because GEMINI_API_KEY is not set on the server.",
+        error: "SABI AI Tutor is not active yet because no AI API key is set on the server.",
         code: "AI_UNAVAILABLE"
       });
     }
     try {
       const result = await diagnoseStudentAnswer(diagInput);
+      const quality = validateAIOutput(
+        "explanation",
+        `${result.diagnosis} ${result.stepByStep} because the verified correct answer is option ${diagInput.correctOption}.`
+      );
+      if (!quality.valid && shouldUseSyllabusFallback(req)) {
+        return res.json(buildSyllabusFallbackDiagnosis(diagInput));
+      }
       return res.json(result);
     } catch (err) {
       if (shouldUseSyllabusFallback(req)) {
@@ -68632,6 +69296,12 @@ router3.post(
   async (req, res) => {
     const userId = req.user?.id;
     if (!userId) return res.status(401).json({ error: "Authentication required." });
+    if (await hasActiveServerCbtSession(userId)) {
+      return res.status(403).json({
+        error: "Study plan coaching is locked during an active timed CBT exam.",
+        code: "CBT_AI_LOCKED"
+      });
+    }
     const input = req.body;
     const planInput = {
       firstName: input.firstName,
@@ -68655,12 +69325,22 @@ router3.post(
         return res.json(buildSyllabusFallbackStudyPlan(planInput));
       }
       return res.status(503).json({
-        error: "SABI Exam Coach is not active yet because GEMINI_API_KEY is not set on the server.",
+        error: "SABI Exam Coach is not active yet because no AI API key is set on the server.",
         code: "AI_UNAVAILABLE"
       });
     }
     try {
       const result = await generateMasteryStudyPlan(planInput);
+      const quality = validateAIOutput(
+        "study_plan",
+        `${result.headline}
+${result.coachSummary}
+Topic: ${result.priorityTopic}
+${result.actionSteps.join("\n")}`
+      );
+      if (!quality.valid && shouldUseSyllabusFallback(req)) {
+        return res.json(buildSyllabusFallbackStudyPlan(planInput));
+      }
       return res.json(result);
     } catch (err) {
       if (shouldUseSyllabusFallback(req)) {
@@ -68679,7 +69359,7 @@ router3.post(
     const userId = req.user?.id;
     if (!userId) return res.status(401).json({ error: "Authentication required." });
     const input = req.body;
-    if (input.mode === "cbt") {
+    if (input.mode === "cbt" || await hasActiveServerCbtSession(userId, input.sessionId)) {
       return res.status(403).json({
         error: "Live AI drill generation is locked during an active timed CBT exam.",
         code: "CBT_AI_LOCKED"
@@ -68707,7 +69387,7 @@ router3.post(
     const userId = req.user?.id;
     if (!userId) return res.status(401).json({ error: "Authentication required." });
     const input = req.body;
-    if (input.mode === "cbt") {
+    if (input.mode === "cbt" || await hasActiveServerCbtSession(userId, input.sessionId)) {
       return res.status(403).json({
         error: "Topic drill generation is locked during an active timed CBT exam.",
         code: "CBT_AI_LOCKED"
@@ -68989,31 +69669,28 @@ router4.post(
         }));
         if (isGeminiStudioConfigured()) {
           try {
-            const client = getStudioGeminiClient();
-            const model = getStudioGeminiModel();
-            const response = await client.models.generateContent({
-              model,
-              contents: messages.map((m) => ({
-                role: m.role === "user" ? "user" : "model",
-                parts: [{ text: m.content }]
-              })),
-              config: {
-                systemInstruction: "You are Sabi, a patient and accurate Nigerian JAMB UTME tutor. Format all math, physics, and chemistry expressions in KaTeX $...$ delimiters.",
-                temperature: 0.35
-              }
+            const conversationText = messages.map((m) => `${m.role === "user" ? "Student" : "Sabi"}: ${m.content}`).join("\n");
+            const multiResult = await generateMultiProviderText({
+              systemInstruction: "You are Sabi, a patient and accurate Nigerian JAMB UTME tutor. Format all math, physics, and chemistry expressions in KaTeX $...$ delimiters.",
+              prompt: [
+                subject ? `Subject: ${subject}` : "",
+                topic ? `Topic: ${topic}` : "",
+                conversationText
+              ].filter(Boolean).join("\n"),
+              temperature: 0.35
             });
-            const text = (response.text || "").trim();
-            if (text) {
+            const quality = validateAIOutput("tutor_chat", multiResult.text);
+            if (multiResult.text && quality.valid) {
               return res.json({
                 aiAvailable: true,
-                reply: text,
-                provider: "gemini",
-                model,
+                reply: multiResult.text,
+                provider: multiResult.provider,
+                model: multiResult.model,
                 simulated: false
               });
             }
           } catch (err) {
-            console.warn("[SABI AI] Direct Gemini chat fell back to syllabus tutor:", err);
+            console.warn("[SABI AI] Multi-provider chat fell back to syllabus tutor:", err);
           }
         }
         const fallback = buildSyllabusFallbackChatReply({
@@ -69605,6 +70282,7 @@ function createContentStudioRouter() {
     res.set("Cache-Control", "no-store");
     return res.json({
       geminiConfigured: isGeminiStudioConfigured(),
+      configuredProviders: getConfiguredStudioProviders().map((p) => p.provider),
       model: getStudioGeminiModel(),
       bankSummary
     });
@@ -69618,14 +70296,15 @@ function createContentStudioRouter() {
     async (req, res) => {
       if (!isGeminiStudioConfigured()) {
         return res.status(503).json({
-          error: "GEMINI_API_KEY is not configured on the server.",
+          error: "No AI provider API key (GEMINI_API_KEY / DEEPSEEK_API_KEY) is configured on the server.",
           code: "GEMINI_NOT_CONFIGURED"
         });
       }
       const body = req.body;
-      let sourceQuestion = body.question || null;
-      if (!sourceQuestion && body.questionId) {
-        sourceQuestion = await loadQuestionFromSupabase(body.questionId);
+      const targetId = body.questionId || body.question?.id;
+      let sourceQuestion = targetId ? await loadQuestionFromSupabase(targetId) : null;
+      if (!sourceQuestion && body.question) {
+        sourceQuestion = body.question;
       }
       if (!sourceQuestion) {
         return res.status(404).json({
@@ -69661,7 +70340,7 @@ function createContentStudioRouter() {
       } catch (err) {
         console.error("[SABI Studio] Twin generation error:", err?.message || err);
         return res.status(502).json({
-          error: "AI twin generation failed. Check server GEMINI_API_KEY and quota."
+          error: "AI twin generation failed. Check server AI provider API key and quota."
         });
       }
     }
@@ -69675,15 +70354,14 @@ function createContentStudioRouter() {
     async (req, res) => {
       if (!isGeminiStudioConfigured()) {
         return res.status(503).json({
-          error: "GEMINI_API_KEY is not configured on the server.",
+          error: "No AI provider API key (GEMINI_API_KEY / DEEPSEEK_API_KEY) is configured on the server.",
           code: "GEMINI_NOT_CONFIGURED"
         });
       }
       const body = req.body;
-      let sourceQuestion = body.question || null;
-      if (!sourceQuestion && body.questionId) {
-        sourceQuestion = await loadQuestionFromSupabase(body.questionId);
-      }
+      const targetId = body.questionId || body.question?.id;
+      const storedQuestion = targetId ? await loadQuestionFromSupabase(targetId) : null;
+      const sourceQuestion = storedQuestion || body.question || null;
       if (!sourceQuestion) {
         return res.status(404).json({
           error: "Provide a valid question payload or an existing questionId in question_bank."
@@ -69708,7 +70386,12 @@ function createContentStudioRouter() {
             status: "published",
             flag_count: 0,
             verified_by: "ai_solver_verified",
-            confidence_score: result.solverConfidence
+            confidence_score: result.solverConfidence,
+            solver_notes: JSON.stringify({
+              changedFields: result.changedFields,
+              previousQuestionHash: sourceQuestion.question.slice(0, 120),
+              repairedAt: (/* @__PURE__ */ new Date()).toISOString()
+            })
           }).eq("id", sourceQuestion.id);
           if (!updateErr) {
             savedToSupabase = true;
@@ -72073,6 +72756,237 @@ snapshotRouter.delete("/:canonicalQuestionId", requireAuth, async (req, res) => 
   }
 });
 
+// server/learning/signalWorker.ts
+var import_node_crypto8 = require("node:crypto");
+function timingSafeTokenMatch(received, expected) {
+  if (!received || !expected) return false;
+  const left = Buffer.from(received);
+  const right = Buffer.from(expected);
+  return left.length === right.length && (0, import_node_crypto8.timingSafeEqual)(left, right);
+}
+function verifySignalWorkerCredentials(headers) {
+  const configuredSecrets = [
+    process.env.SIGNAL_WORKER_SECRET?.trim(),
+    process.env.SABI_INTERNAL_JOB_TOKEN?.trim()
+  ].filter((secret) => Boolean(secret && secret.length > 0));
+  if (configuredSecrets.length === 0) {
+    return false;
+  }
+  let bearerToken;
+  const authHeader = headers.authorization?.trim();
+  if (authHeader && /^Bearer\s+/i.test(authHeader)) {
+    bearerToken = authHeader.replace(/^Bearer\s+/i, "").trim();
+  }
+  const candidateTokens = [bearerToken, headers.signalSecretHeader?.trim()].filter(
+    (token) => Boolean(token && token.length > 0)
+  );
+  for (const candidate of candidateTokens) {
+    for (const secret of configuredSecrets) {
+      if (timingSafeTokenMatch(candidate, secret)) {
+        return true;
+      }
+    }
+  }
+  return false;
+}
+function buildAnswerSignalObservations(input) {
+  const answers = input.samples.filter(
+    (sample) => typeof sample.is_correct === "boolean"
+  );
+  if (!answers.length) return [];
+  const accuracy = answers.filter((sample) => sample.is_correct).length / answers.length;
+  const confidence = Math.min(1, answers.length / 20);
+  const base = {
+    user_id: input.userId,
+    schema_version: 1,
+    source_key: "learning-event-stream",
+    source_event_id: input.eventId,
+    confidence,
+    purpose_key: "personalized_learning",
+    provenance: { method: "rolling_answer_window", sample_size: answers.length },
+    observed_at: input.observedAt
+  };
+  const observations = [{
+    ...base,
+    signal_key: "learning.answer_accuracy",
+    value: Number(accuracy.toFixed(4)),
+    idempotency_key: `learning-event:${input.eventId}:answer-accuracy`
+  }];
+  const timedAnswers = answers.filter(
+    (sample) => typeof sample.elapsed_ms === "number" && Number.isFinite(sample.elapsed_ms) && sample.elapsed_ms >= 0
+  );
+  if (timedAnswers.length) {
+    const averageMs = timedAnswers.reduce((sum, sample) => sum + sample.elapsed_ms, 0) / timedAnswers.length;
+    observations.push({
+      ...base,
+      signal_key: "learning.answer_time_ms",
+      value: Math.round(averageMs),
+      confidence: Math.min(1, timedAnswers.length / 20),
+      provenance: { method: "rolling_answer_window", sample_size: timedAnswers.length },
+      idempotency_key: `learning-event:${input.eventId}:answer-time`
+    });
+  }
+  return observations;
+}
+function buildMasterySignalObservation(input) {
+  const attempts = Math.max(0, Math.trunc(input.attemptedCount));
+  return {
+    user_id: input.userId,
+    signal_key: "learning.mastery_score",
+    schema_version: 1,
+    source_key: "learning-event-stream",
+    source_event_id: input.eventId,
+    value: Number(Math.max(0, Math.min(100, input.masteryScore)).toFixed(2)),
+    confidence: Math.min(1, attempts / 10),
+    purpose_key: "personalized_learning",
+    provenance: {
+      method: "phase2_mastery_state",
+      sample_size: attempts,
+      subject: input.subject,
+      topic: input.topic
+    },
+    observed_at: input.observedAt,
+    idempotency_key: `learning-event:${input.eventId}:mastery:${input.subject.toLowerCase()}:${input.topic.toLowerCase()}`
+  };
+}
+async function dispatchSignalOutboxBatch(db = supabaseAdmin, limit = 50) {
+  const boundedLimit = Math.max(1, Math.min(100, Math.trunc(Number(limit) || 50)));
+  const claimedById = /* @__PURE__ */ new Map();
+  if (typeof db.rpc === "function") {
+    try {
+      const { data: rpcClaimed, error: rpcErr } = await db.rpc("claim_signal_outbox", {
+        p_limit: boundedLimit
+      });
+      if (!rpcErr && Array.isArray(rpcClaimed)) {
+        for (const item of rpcClaimed) {
+          if (item && typeof item.id === "string") {
+            claimedById.set(item.id, item);
+          }
+        }
+      }
+    } catch {
+    }
+  }
+  const remainingSlots = Math.max(0, boundedLimit - claimedById.size);
+  if (remainingSlots > 0 && typeof db.from === "function") {
+    try {
+      const { data: readyRows, error: queryErr } = await db.from("signal_processing_outbox").select(
+        "id, event_kind, user_id, signal_key, observation_id, engine_key, payload, idempotency_key, processing_status, attempt_count"
+      ).in("processing_status", ["pending", "failed"]).lte("available_at", (/* @__PURE__ */ new Date()).toISOString()).order("created_at", { ascending: true }).limit(remainingSlots);
+      if (!queryErr && Array.isArray(readyRows)) {
+        for (const row of readyRows) {
+          if (row && typeof row.id === "string" && !claimedById.has(row.id)) {
+            const nextAttempts = Number(row.attempt_count || 0) + 1;
+            await db.from("signal_processing_outbox").update({
+              processing_status: "processing",
+              attempt_count: nextAttempts,
+              locked_at: (/* @__PURE__ */ new Date()).toISOString()
+            }).eq("id", row.id);
+            claimedById.set(row.id, { ...row, attempt_count: nextAttempts });
+          }
+        }
+      }
+    } catch {
+    }
+  }
+  let completed = 0;
+  let failed = 0;
+  let deadLettered = 0;
+  let signalsGenerated = 0;
+  let enginesDispatched = 0;
+  let enginesExecuted = 0;
+  for (const item of claimedById.values()) {
+    try {
+      if (item.event_kind === "learning_event_received") {
+        if (item.user_id) {
+          const eventId = String(item.payload?.learning_event_id || item.id);
+          const observedAt = (/* @__PURE__ */ new Date()).toISOString();
+          const { data: recentAnswers } = await db.from("learning_session_items").select("is_correct, elapsed_ms").eq("user_id", item.user_id).not("answered_at", "is", null).order("answered_at", { ascending: false }).limit(20);
+          const answerSignals = buildAnswerSignalObservations({
+            userId: item.user_id,
+            eventId,
+            observedAt,
+            samples: recentAnswers || []
+          });
+          const { data: masteryRows } = await db.from("student_topic_mastery").select("subject, topic, mastery_score, attempted_count").eq("user_id", item.user_id).order("updated_at", { ascending: false }).limit(5);
+          const masterySignals = (masteryRows || []).filter((row) => typeof row.subject === "string" && typeof row.topic === "string").map(
+            (row) => buildMasterySignalObservation({
+              userId: item.user_id,
+              eventId,
+              observedAt,
+              subject: String(row.subject),
+              topic: String(row.topic),
+              masteryScore: Number(row.mastery_score ?? 50),
+              attemptedCount: Number(row.attempted_count ?? 1)
+            })
+          );
+          const allSignals = [...answerSignals, ...masterySignals];
+          if (allSignals.length > 0) {
+            const { error: obsErr } = await db.from("student_signal_observations").upsert(allSignals, {
+              onConflict: "user_id,idempotency_key",
+              ignoreDuplicates: true
+            });
+            if (obsErr) throw obsErr;
+            signalsGenerated += allSignals.length;
+          }
+        }
+      } else if (item.event_kind === "signal_observed") {
+        if (item.observation_id && typeof db.rpc === "function") {
+          const { data: dispatchedCount, error: dispatchErr } = await db.rpc(
+            "dispatch_signal_observation_to_engines",
+            { p_observation_id: item.observation_id }
+          );
+          if (dispatchErr) throw dispatchErr;
+          enginesDispatched += Number(dispatchedCount || 0);
+        }
+      } else if (item.event_kind === "engine_requested") {
+        if (!item.user_id || !item.engine_key) {
+          throw new Error("engine_request_missing_user_or_engine_key");
+        }
+        await executeEngineRequest(db, {
+          id: item.id,
+          user_id: item.user_id,
+          engine_key: item.engine_key,
+          payload: item.payload || {},
+          idempotency_key: item.idempotency_key,
+          attempt_count: Number(item.attempt_count || 1)
+        });
+        enginesExecuted += 1;
+      }
+      await db.from("signal_processing_outbox").update({
+        processing_status: "completed",
+        completed_at: (/* @__PURE__ */ new Date()).toISOString(),
+        locked_at: null,
+        last_error_code: null
+      }).eq("id", item.id);
+      completed += 1;
+    } catch (err) {
+      const attempts = Number(item.attempt_count || 1);
+      const isDeadLetter = attempts >= 5;
+      const errorCode = String(err?.code || err?.message || "signal_worker_error").slice(0, 120);
+      await db.from("signal_processing_outbox").update({
+        processing_status: isDeadLetter ? "dead_letter" : "failed",
+        locked_at: null,
+        last_error_code: errorCode
+      }).eq("id", item.id);
+      if (isDeadLetter) {
+        deadLettered += 1;
+      } else {
+        failed += 1;
+      }
+    }
+  }
+  return {
+    claimed: claimedById.size,
+    completed,
+    failed,
+    deadLettered,
+    signalsGenerated,
+    enginesDispatched,
+    enginesExecuted
+  };
+}
+
 // server.ts
 var app = (0, import_express11.default)();
 var PORT = config.port;
@@ -72080,12 +72994,30 @@ app.set("trust proxy", 1);
 app.disable("x-powered-by");
 app.use(
   (0, import_helmet.default)({
-    // The SPA relies on inline styles, Google Fonts and remote mascot SVGs, so a
-    // strict Content-Security-Policy would break the app. A full CSP lands in the
-    // web-hardening phase; the remaining helmet defaults are safe today.
-    // crossOriginResourcePolicy is set to 'cross-origin' so the Capacitor Android APK
-    // (origin https://localhost) can read /api/* responses from https://sabi-tan.vercel.app.
-    contentSecurityPolicy: false,
+    // Configure a production-safe Content-Security-Policy that permits Supabase,
+    // Google Fonts, KaTeX math styles/fonts, inline styles, and Capacitor mobile origins.
+    contentSecurityPolicy: {
+      useDefaults: true,
+      directives: {
+        defaultSrc: ["'self'"],
+        scriptSrc: ["'self'", "'unsafe-inline'", "'unsafe-eval'"],
+        styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com", "https://cdn.jsdelivr.net"],
+        fontSrc: ["'self'", "data:", "https://fonts.gstatic.com", "https://cdn.jsdelivr.net"],
+        imgSrc: ["'self'", "data:", "blob:", "https:"],
+        mediaSrc: ["'self'", "data:", "blob:", "https:"],
+        connectSrc: [
+          "'self'",
+          "https://*.supabase.co",
+          "wss://*.supabase.co",
+          "https://*.vercel.app",
+          "https://*.run.app",
+          "http://localhost:*",
+          "https://localhost",
+          "capacitor://localhost"
+        ],
+        frameAncestors: ["'self'", "https://*.google.com", "https://*.run.app"]
+      }
+    },
     crossOriginEmbedderPolicy: false,
     crossOriginResourcePolicy: { policy: "cross-origin" }
   })
@@ -72229,7 +73161,7 @@ app.post("/api/auth/register", authLimiter, validateBody(registerSchema), async 
       const mergedProviders = Array.from(/* @__PURE__ */ new Set([...existingProviders, "email", provider]));
       const resolvedName = fullName || existingProfile.full_name || "Candidate";
       const resolvedPhone = phone || existingProfile.phone || "";
-      const resolvedState = stateOfOrigin || existingProfile.state_of_origin || "Lagos";
+      const resolvedState = stateOfOrigin || existingProfile.state_of_origin || null;
       const { error: linkErr } = await supabaseAdmin.auth.admin.updateUserById(
         existingProfile.id,
         {
@@ -72280,7 +73212,7 @@ app.post("/api/auth/register", authLimiter, validateBody(registerSchema), async 
       user_metadata: {
         full_name: fullName || "",
         phone: phone || "",
-        state_of_origin: stateOfOrigin || "Lagos",
+        state_of_origin: stateOfOrigin || null,
         sabi_unique_id: uniqueId,
         email_verified: config.instantVerify,
         issuer: "SABI"
@@ -72311,7 +73243,7 @@ app.post("/api/auth/register", authLimiter, validateBody(registerSchema), async 
         sabi_unique_id: uniqueId,
         full_name: fullName || "",
         phone: phone || "",
-        state_of_origin: stateOfOrigin || "Lagos",
+        state_of_origin: stateOfOrigin || null,
         auth_providers: updatedProviders,
         onboarding_completed: false,
         updated_at: (/* @__PURE__ */ new Date()).toISOString()
@@ -72407,7 +73339,7 @@ app.post(
             sabi_unique_id: resolvedUniqueId,
             full_name: googleOrMetaName || "Candidate",
             phone: metadata.phone || user.phone || "",
-            state_of_origin: metadata.state_of_origin || "Lagos",
+            state_of_origin: metadata.state_of_origin || null,
             auth_providers: user.providers.length ? user.providers : ["email"],
             onboarding_completed: false,
             updated_at: (/* @__PURE__ */ new Date()).toISOString()
@@ -72539,7 +73471,7 @@ app.post("/api/auth/login", authLimiter, validateBody(loginSchema), async (req, 
           sabi_unique_id: fallbackId,
           full_name: finalProfile?.full_name || signInData.user.user_metadata?.full_name || "Candidate",
           phone: finalProfile?.phone || signInData.user.user_metadata?.phone || "",
-          state_of_origin: finalProfile?.state_of_origin || signInData.user.user_metadata?.state_of_origin || "Lagos",
+          state_of_origin: finalProfile?.state_of_origin || signInData.user.user_metadata?.state_of_origin || null,
           auth_providers: finalProfile?.auth_providers || ["email"],
           updated_at: (/* @__PURE__ */ new Date()).toISOString()
         },
@@ -72665,7 +73597,7 @@ app.get("/api/profile/me", requireAuth, async (req, res) => {
       const fallbackUniqueId = typeof metadata.sabi_unique_id === "string" && /^\d{4}[A-Z]$/.test(metadata.sabi_unique_id) ? metadata.sabi_unique_id : generateDeterministicSabiId(normalizedEmail || user.id);
       const fallbackName = metaName || "Candidate";
       const fallbackPhone = typeof metadata.phone === "string" && metadata.phone.trim() ? metadata.phone.trim() : user.phone || "";
-      const fallbackState = typeof metadata.state_of_origin === "string" && metadata.state_of_origin.trim() ? metadata.state_of_origin.trim() : "Lagos";
+      const fallbackState = typeof metadata.state_of_origin === "string" && metadata.state_of_origin.trim() ? metadata.state_of_origin.trim() : null;
       const { data: createdProfile, error: createErr } = await supabaseAdmin.from("profiles").upsert(
         {
           id: user.id,
@@ -72819,22 +73751,123 @@ app.post(
   validateBody(onboardingSchema),
   async (req, res) => {
     const user = req.user;
-    const { onboardingAnswers, registeredSubjects, targetScore } = req.body;
+    const {
+      onboardingAnswers,
+      registeredSubjects,
+      targetScore,
+      submissionKey,
+      questionSetVersion
+    } = req.body;
     const canonicalSubjects = registeredSubjects;
     const normalizedAnswers = {
       ...onboardingAnswers ?? {},
       chosenSubjects: canonicalSubjects
     };
+    const resolvedTargetScore = Number(targetScore ?? normalizedAnswers.targetScore ?? 320);
+    const boundedTargetScore = Number.isFinite(resolvedTargetScore) && resolvedTargetScore >= 0 && resolvedTargetScore <= 400 ? Math.round(resolvedTargetScore) : 320;
+    const nowIso = (/* @__PURE__ */ new Date()).toISOString();
+    const currentExamYear = (/* @__PURE__ */ new Date()).getUTCFullYear();
     try {
       const { error } = await supabaseAdmin.from("profiles").update({
         onboarding_completed: true,
         onboarding_answers: normalizedAnswers,
         registered_subjects: canonicalSubjects,
-        target_score: targetScore ?? 320,
-        updated_at: (/* @__PURE__ */ new Date()).toISOString()
+        target_score: boundedTargetScore,
+        updated_at: nowIso
       }).eq("id", user.id);
       if (error) {
         return res.status(500).json({ error: error.message || "Failed to save onboarding answers." });
+      }
+      if (typeof supabaseAdmin.rpc === "function") {
+        try {
+          await supabaseAdmin.rpc("save_student_onboarding_profile", {
+            p_user_id: user.id,
+            p_exam_year: currentExamYear,
+            p_registered_subjects: canonicalSubjects,
+            p_target_score: boundedTargetScore,
+            p_answers: normalizedAnswers
+          });
+        } catch {
+        }
+      }
+      const targetCourse = typeof normalizedAnswers.targetCourse === "string" && normalizedAnswers.targetCourse.trim() ? normalizedAnswers.targetCourse.trim() : null;
+      const targetUniversity = typeof normalizedAnswers.targetUniversity === "string" && normalizedAnswers.targetUniversity.trim() ? normalizedAnswers.targetUniversity.trim() : null;
+      try {
+        await supabaseAdmin.from("student_goals").insert({
+          user_id: user.id,
+          exam_year: currentExamYear,
+          target_score: boundedTargetScore,
+          target_course: targetCourse,
+          target_institution: targetUniversity,
+          status: "active"
+        });
+      } catch {
+      }
+      const dailyCommitment = String(normalizedAnswers.dailyStudyHours ?? "");
+      const explanationPref = String(normalizedAnswers.explanationPreference ?? "");
+      const dailyGoalMinutes = /3\+/.test(dailyCommitment) ? 180 : /1\s/.test(dailyCommitment) ? 90 : /30/.test(dailyCommitment) ? 45 : 30;
+      const preferredSessionMinutes = /3\+/.test(dailyCommitment) ? 45 : /1\s/.test(dailyCommitment) ? 30 : /30/.test(dailyCommitment) ? 25 : 20;
+      const explanationStyle = /^concise/i.test(explanationPref) ? "concise" : /^detailed/i.test(explanationPref) ? "detailed" : "step_by_step";
+      try {
+        await supabaseAdmin.from("student_learning_preferences").upsert(
+          {
+            user_id: user.id,
+            daily_goal_minutes: dailyGoalMinutes,
+            preferred_session_minutes: preferredSessionMinutes,
+            explanation_style: explanationStyle,
+            updated_at: nowIso
+          },
+          { onConflict: "user_id" }
+        );
+      } catch {
+      }
+      try {
+        const versionLabel = questionSetVersion || "v3";
+        const { data: versionRow } = await supabaseAdmin.from("student_onboarding_question_versions").select("id").eq("version_label", versionLabel).maybeSingle();
+        await supabaseAdmin.from("student_onboarding_submissions").insert({
+          user_id: user.id,
+          question_version_id: versionRow?.id ?? null,
+          submission_status: "submitted",
+          capture_source: "in_app",
+          purpose_consent_snapshot: {
+            personalization: true,
+            learning_analytics: true,
+            ai_tutor: true,
+            policy_version: "2026-11-v1"
+          },
+          submission_key: submissionKey ?? null,
+          submitted_at: nowIso
+        });
+      } catch {
+      }
+      try {
+        const { data: existingConsent } = await supabaseAdmin.from("student_consent_history").select("consent_type").eq("user_id", user.id).limit(5);
+        if (!Array.isArray(existingConsent) || existingConsent.length === 0) {
+          await supabaseAdmin.from("student_consent_history").insert([
+            {
+              user_id: user.id,
+              consent_type: "personalization",
+              granted: true,
+              policy_version: "2026-11-v1",
+              source: "in_app"
+            },
+            {
+              user_id: user.id,
+              consent_type: "learning_analytics",
+              granted: true,
+              policy_version: "2026-11-v1",
+              source: "in_app"
+            },
+            {
+              user_id: user.id,
+              consent_type: "ai_tutor",
+              granted: true,
+              policy_version: "2026-11-v1",
+              source: "in_app"
+            }
+          ]);
+        }
+      } catch {
       }
       return res.json({ status: "saved" });
     } catch (err) {
@@ -72873,7 +73906,7 @@ app.post("/api/explain", aiLimiter, requireAuth, validateBody(explainSchema), as
   if (!question && !userCustomPrompt) {
     return res.status(404).json({ error: "Question not found" });
   }
-  if (!ai) {
+  if (!isGeminiStudioConfigured()) {
     const mockExp = question ? language === "pidgin" ? question.explanation_pidgin : preference === "short" ? question.explanation_short : question.explanation : `Here is the key breakdown for ${topic || subject || "this topic"}: Focus on the core definitions, formulas, and common exam traps in the JAMB syllabus.`;
     return res.json({ explanation: mockExp, isMock: true });
   }
@@ -72904,14 +73937,19 @@ Please directly answer the student's question while verifying why Option ${quest
         Provide a clear, pedagogical, step-by-step explanation suitable for a Nigerian UTME candidate. Format equations in LaTeX using single $ delimiters.
       `;
     const response = await callAiWithTimeout(
-      ai.models.generateContent({
-        model: "gemini-4-hydrogen",
-        contents: prompt
+      generateMultiProviderText({
+        systemInstruction: "You are Sabi AI Tutor, Nigeria premiere JAMB UTME instructor. Format all math, physics, and chemistry expressions in KaTeX $...$ delimiters.",
+        prompt,
+        temperature: 0.3,
+        maxOutputTokens: 900,
+        timeoutMs: 11e3
       }),
       12e3
     );
     res.json({
-      explanation: response.text || (question ? question.explanation : "Review the core definitions and formulas for this topic.")
+      explanation: response.text || (question ? question.explanation : "Review the core definitions and formulas for this topic."),
+      provider: response.provider,
+      model: response.model
     });
   } catch (error) {
     console.warn("Fallback: Error generating explanation:", error?.message || error);
@@ -72939,6 +73977,7 @@ app.post(
       }
     }
     const lastUserMsg = (messages || []).slice().reverse().find((m) => m.sender === "user" || m.role === "user")?.text || "";
+    const learnerTelemetry = studentProfile?.learnerTelemetry || void 0;
     if (!isGeminiStudioConfigured()) {
       if (allowOpenFallback) {
         const fallback = buildSyllabusFallbackChatReply({
@@ -72950,7 +73989,8 @@ app.post(
           currentTopic,
           language: studentProfile?.languagePreference === "pidgin" ? "pidgin" : "english",
           explanationPreference: studentProfile?.explanationPreference,
-          firstName: studentProfile?.name
+          firstName: studentProfile?.name,
+          learnerTelemetry
         });
         return res.json(fallback);
       }
@@ -72966,11 +74006,14 @@ app.post(
       const attempts = typeof item?.attemptedCount === "number" ? item.attemptedCount : 0;
       return `${subj}: ${status} (${attempts} attempts, ${acc})`;
     }).join("; ") : "";
+    const topFailureLines = Array.isArray(learnerTelemetry?.topFailureTopics) ? learnerTelemetry.topFailureTopics.slice(0, 4).map(
+      (f) => `${String(f?.subjectLabel || f?.subjectCanonical || "")}: ${String(f?.topicLabel || "")} (${String(f?.evidence || "")})`
+    ).join("; ") : "";
     const systemInstruction = `
-      You are Sabi AI Tutor, the highly intelligent, friendly, and expert Nigerian JAMB tutor.
+      You are Sabi AI Tutor, the highly intelligent, friendly, and expert Nigerian JAMB tutor and persistent Daily Exam Coach.
       Your mission is to guide students to achieve high scores (300+) in the Unified Tertiary Matriculation Examination (UTME).
 
-      You have direct access to three layers of student context:
+      You have direct access to five layers of live student context:
       1. Student Profile (Tier 1 - Permanent):
          - Name: ${studentProfile?.name || "Student"}
          - Class Level: ${studentProfile?.classLevel || "Senior Candidate"}
@@ -72995,9 +74038,22 @@ app.post(
          - Difficulty Posture: ${studentProfile?.aiStudioTune?.difficultyPosture || "adaptive"}
          - Custom Coaching Note: ${studentProfile?.aiStudioTune?.customInstructions || "None specified"}
 
+      5. Live Performance, Failures, Daily Activity & Official JAMB Countdown (Tier 3 - Proactive Coach Telemetry):
+         - Thread Mode: ${studentProfile?.isAutomatedCoachThread ? "AUTOMATED DAILY COACH BRIEFING (proactive, action-oriented)" : "USER TUTOR CHAT (persistent session)"}
+         - Days Until Official JAMB UTME: ${typeof learnerTelemetry?.daysToJamb === "number" ? `${learnerTelemetry.daysToJamb} days left (Target Window: ${String(learnerTelemetry.officialJambDateIso || "April 20")} \xB7 Phase: ${String(learnerTelemetry.examUrgencyLabel || "Structured Mastery")})` : "Upcoming JAMB UTME sitting"}
+         - Cumulative Progress: ${typeof learnerTelemetry?.totalQuestionsSolved === "number" ? `${learnerTelemetry.totalQuestionsSolved} solved \xB7 ${String(learnerTelemetry.overallAccuracyPercent ?? 0)}% overall accuracy \xB7 ${String(learnerTelemetry.graduatedTopicsCount ?? 0)}/${String(learnerTelemetry.totalSyllabusTopicsCount ?? 0)} syllabus topics mastered` : "Calibrating early attempts"}
+         - Daily Activity & Streak: ${learnerTelemetry ? `${learnerTelemetry.practicedToday ? "Practiced today" : "Has NOT practiced yet today"} \xB7 ${String(learnerTelemetry.dailyStudyMinutes ?? 0)} mins today \xB7 ${String(learnerTelemetry.dailyXpDone ?? 0)}/${String(learnerTelemetry.dailyXpTarget ?? 40)} XP \xB7 ${String(learnerTelemetry.streakDays ?? 0)}-day streak` : "No daily activity snapshot attached"}
+         - Unrecovered Mistakes & Weak Topics: ${learnerTelemetry ? `${String(learnerTelemetry.activeMistakesCount ?? 0)} unrecovered mistakes in Mistakes Vault. ${topFailureLines || "No pending failures logged."}` : "None logged yet"}
+         - Top Recommended Next Fix: ${learnerTelemetry?.prioritySubjectLabel ? `${String(learnerTelemetry.prioritySubjectLabel)} \u2014 ${String(learnerTelemetry.priorityTopicLabel || "")} (${String(learnerTelemetry.priorityReason || "")})` : currentTopic || currentSubject || "Core JAMB Syllabus"}
+
       Behavioral Directives:
-      - Answer the student's JAMB question clearly, accurately, and step by step using the official JAMB UTME syllabus.
+      - Answer the student's JAMB question as a deep, step-by-step pedagogical engine ("### Step 1", "### Step 2", etc.) grounded in the official JAMB UTME syllabus.
+      - Use the live JAMB countdown, active mistakes, and daily study progress proactively whenever the student feels overwhelmed, confused about what to study next, asks for a plan, or asks how they are doing. Give them concrete steps and tell them they can tap "Open Smart Practice Directory" to drill immediately.
       - Format ALL math, physics, and chemistry expressions cleanly in KaTeX using single $...$ inline delimiters (e.g., $\\frac{x^2 - 4}{x - 2} = x + 2$, $\\text{H}_2\\text{SO}_4$) or $$...$$ for key equations.
+      - Highlight critical measurement rules, formulas, or exam takeaways on their own line starting with "> **Measure Point:** " or "> **JAMB Rule:** " so the UI renders them in highlighted callout boxes.
+      - When comparing concepts, constitutions, chemical properties, or schedules, include a clean Markdown pipe table ("| Column 1 | Column 2 |").
+      - When proportions, distributions, or trends are involved, include a fenced chart block (\`\`\`pie, \`\`\`bar, or \`\`\`line with "title: ..." and "Label: Value" lines).
+      - When geometry, trig, vectors, atomic shells, circuits, waves, or periodic trends are involved, include a fenced diagram block (\`\`\`diagram with "type: right-triangle | triangle | circle | rectangle | coordinate-graph | vectors | bohr-atom | circuit | periodic-trend | wave" and "title: ...").
       - NEVER fabricate student scores, mastery percentages, or performance history for unassessed subjects.
       - Highlight common JAMB exam traps or shortcuts where helpful, and end with one quick check-in question when appropriate.
       - Match the student's language preference strictly: if language preference is "pidgin", explain warmly and clearly in Nigerian Pidgin English; if "mixed", blend crisp Standard English with warm Naija phrasing; otherwise use crisp Standard English.
@@ -73005,63 +74061,39 @@ app.post(
 
       Return your outputs strictly as a JSON object adhering to this schema:
       {
-        "reply": "tutor's message supporting the user with clear explanations, KaTeX formulas, and exam tips",
+        "reply": "tutor's message supporting the user with clear step-by-step explanations, Measure Point callouts, KaTeX formulas, tables, charts, or diagrams",
         "topicMemoryUpdate": "re-written, updated single-paragraph rolling summary of the user's progress, strengths, and remaining weak concepts in this specific topic."
       }
     `;
     try {
-      const liveAi = getStudioGeminiClient();
-      let rawHistory = (messages || []).filter((m) => m && (m.text || m.content)).slice(-8).map((m) => ({
-        role: m.sender === "user" || m.role === "user" ? "user" : "model",
-        parts: [{ text: String(m.text || m.content) }]
-      }));
-      while (rawHistory.length > 0 && rawHistory[0].role !== "user") {
-        rawHistory.shift();
-      }
-      if (rawHistory.length === 0) {
-        rawHistory = [
-          {
-            role: "user",
-            parts: [
-              {
-                text: lastUserMsg || `Explain the core concepts for ${currentTopic || currentSubject || "this topic"}.`
-              }
-            ]
-          }
-        ];
-      }
-      const response = await callAiWithTimeout(
-        liveAi.models.generateContent({
-          model: getStudioGeminiModel(),
-          contents: rawHistory,
-          config: {
-            systemInstruction,
-            responseMimeType: "application/json",
-            responseSchema: {
-              type: import_genai4.Type.OBJECT,
-              properties: {
-                reply: {
-                  type: import_genai4.Type.STRING,
-                  description: "The supportive conversational reply to the student."
-                },
-                topicMemoryUpdate: {
-                  type: import_genai4.Type.STRING,
-                  description: "The updated rolling summary of what the student understands or struggles with in this topic, to be stored for subsequent turns."
-                }
+      const conversationHistory = (messages || []).filter((m) => m && (m.text || m.content)).slice(-8).map((m) => {
+        const senderLabel = m.sender === "user" || m.role === "user" ? "Student" : "Sabi";
+        return `${senderLabel}: ${String(m.text || m.content)}`;
+      }).join("\n");
+      const chatPrompt = conversationHistory || `Student: ${lastUserMsg || `Explain the core concepts for ${currentTopic || currentSubject || "this topic"}.`}`;
+      const structuredRes = await callAiWithTimeout(
+        generateStructuredJson({
+          systemInstruction,
+          prompt: chatPrompt,
+          responseSchema: {
+            type: import_genai4.Type.OBJECT,
+            properties: {
+              reply: {
+                type: import_genai4.Type.STRING,
+                description: "The supportive conversational reply to the student."
               },
-              required: ["reply", "topicMemoryUpdate"]
-            }
-          }
+              topicMemoryUpdate: {
+                type: import_genai4.Type.STRING,
+                description: "The updated rolling summary of what the student understands or struggles with in this topic, to be stored for subsequent turns."
+              }
+            },
+            required: ["reply", "topicMemoryUpdate"]
+          },
+          maxRetries: 1
         }),
         18e3
       );
-      const rawText = (response.text || "").trim();
-      let parsed = {};
-      try {
-        parsed = rawText ? JSON.parse(rawText) : {};
-      } catch {
-        parsed = { reply: rawText };
-      }
+      const parsed = structuredRes.data || {};
       if (!parsed.reply || !parsed.reply.trim()) {
         return res.status(502).json({
           error: "SABI Assistant returned an empty response. Please try asking again.",
@@ -73070,7 +74102,9 @@ app.post(
       }
       res.json({
         reply: parsed.reply.trim(),
-        topicMemoryUpdate: parsed.topicMemoryUpdate || topicMemory || ""
+        topicMemoryUpdate: parsed.topicMemoryUpdate || topicMemory || "",
+        provider: structuredRes.provider,
+        model: structuredRes.model
       });
     } catch (error) {
       const errMsg = String(error?.message || error || "Unknown AI error");
@@ -73085,7 +74119,8 @@ app.post(
           currentTopic,
           language: studentProfile?.languagePreference === "pidgin" ? "pidgin" : "english",
           explanationPreference: studentProfile?.explanationPreference,
-          firstName: studentProfile?.name
+          firstName: studentProfile?.name,
+          learnerTelemetry
         });
         return res.json(fallback);
       }
@@ -73209,6 +74244,28 @@ ${JSON.stringify(
     }
   }
 );
+app.post("/api/internal/dispatch-signals", async (req, res) => {
+  const authorized = verifySignalWorkerCredentials({
+    authorization: req.get("authorization"),
+    signalSecretHeader: req.get("x-sabi-signal-secret")
+  });
+  if (!authorized) {
+    return res.status(401).json({ error: "Invalid signal worker credentials." });
+  }
+  const rawLimit = req.body && typeof req.body === "object" ? Number(req.body.limit) : void 0;
+  const limit = Number.isInteger(rawLimit) && rawLimit >= 1 && rawLimit <= 100 ? rawLimit : 50;
+  try {
+    const result = await dispatchSignalOutboxBatch(supabaseAdmin, limit);
+    res.set("Cache-Control", "no-store");
+    return res.json({ ok: true, ...result });
+  } catch (error) {
+    console.error(
+      "[SABI SIGNAL WORKER] Outbox dispatch failed:",
+      error instanceof Error ? error.message : "unknown_error"
+    );
+    return res.status(503).json({ error: "Signal outbox dispatch is temporarily unavailable." });
+  }
+});
 app.use("/api/learning", routes_default);
 app.use("/api/admin", routes_default2);
 app.use("/api/ai/knowledge", knowledgeRoutes_default);
