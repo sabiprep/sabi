@@ -5,6 +5,7 @@ import {
   isStarterPlaceholderQuestionId,
 } from '../data/clientQuestionBank';
 import { CATALOG_SUBJECT_METADATA } from '../data/question-bank/subjectLoaders';
+import { JAMB_SUBJECTS } from '../../shared/jamb';
 import type { Question, QuestionMediaPayload, QuestionMediaType } from '../types';
 import { isQuestionMissingRequiredMedia } from '../components/common/QuestionContentRenderer';
 import {
@@ -140,7 +141,7 @@ const CUSTOM_HISTORY_KEY = 'sabi_custom_practice_history_v1';
 const MISTAKES_VAULT_KEY = 'sabi_mistakes_vault_v1';
 const NOTIFICATIONS_KEY = 'sabi_notifications_v1';
 
-export const ALL_JAMB_SUBJECTS: string[] = [
+export const BANK_BACKED_JAMB_SUBJECTS: string[] = [
   'English Language',
   'Mathematics',
   'Physics',
@@ -156,6 +157,8 @@ export const ALL_JAMB_SUBJECTS: string[] = [
   'Islamic Religious Studies',
   'Agricultural Science',
 ];
+
+export const ALL_JAMB_SUBJECTS: string[] = JAMB_SUBJECTS.map((s) => s.name);
 
 function normalizeQuestion(q: Question): PracticeFeedQuestion & {
   difficulty: 'easy' | 'medium' | 'hard';

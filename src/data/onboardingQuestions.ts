@@ -28,8 +28,9 @@ export const SUBJECTS_POOL: { name: SubjectName; category: string }[] = JAMB_SUB
 );
 
 /**
- * Exact 14-subject 2-column grid order from the uploaded Onboarding Design (Screen 00b)
- * Mapped to canonical SABI JAMB subject names where needed.
+ * Full 23-subject official JAMB UTME grid for Onboarding (Screen 00b) & subject selection.
+ * English Language is compulsory and locked first; the 14 bank-backed core subjects come next,
+ * followed by the remaining 9 official JAMB Arts, Language, and General subjects.
  */
 export const WONDERLAND_ONBOARDING_SUBJECTS: {
   displayLabel: string;
@@ -53,6 +54,15 @@ export const WONDERLAND_ONBOARDING_SUBJECTS: {
   },
   { displayLabel: 'Islamic Studies', canonicalName: 'Islamic Religious Studies' },
   { displayLabel: 'Principles of Accounts', canonicalName: 'Financial Accounting' },
+  { displayLabel: 'History', canonicalName: 'History' },
+  { displayLabel: 'Yoruba', canonicalName: 'Yoruba' },
+  { displayLabel: 'Igbo', canonicalName: 'Igbo' },
+  { displayLabel: 'Hausa', canonicalName: 'Hausa' },
+  { displayLabel: 'Music', canonicalName: 'Music' },
+  { displayLabel: 'Fine Art', canonicalName: 'Fine Art' },
+  { displayLabel: 'French', canonicalName: 'French' },
+  { displayLabel: 'Arabic', canonicalName: 'Arabic' },
+  { displayLabel: 'Home Economics', canonicalName: 'Home Economics' },
 ];
 
 export const CURRENT_CLASS_OPTIONS = [
@@ -163,8 +173,8 @@ export const ONBOARDING_QUESTIONS: OnboardingQuestion[] = [
     fieldName: 'studyStyle',
     options: [
       'I prefer a structured study plan',
-      'I prefer to study flexibly',
-      'I find it difficult to study regularly',
+      'I prefer short, focused daily bursts',
+      'I prefer to study flexibly at my own pace',
     ],
   },
   {

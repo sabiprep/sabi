@@ -153,7 +153,7 @@ export function formatHighYieldYearsBadge(years?: number[] | null): string | nul
 }
 
 /**
- * Canonical slug mapping for all 14 official JAMB subjects.
+ * Canonical slug mapping for all 23 official JAMB subjects.
  */
 export const OFFICIAL_JAMB_SUBJECT_SLUGS: Record<string, string> = {
   'English Language': 'english-language',
@@ -164,14 +164,27 @@ export const OFFICIAL_JAMB_SUBJECT_SLUGS: Record<string, string> = {
   Biology: 'biology',
   Economics: 'economics',
   'Financial Accounting': 'accounting',
+  'Principles of Accounts': 'accounting',
   Accounting: 'accounting',
   Commerce: 'commerce',
   Government: 'government',
   'Literature-in-English': 'literature-in-english',
+  'Literature in English': 'literature-in-english',
   'Christian Religious Studies': 'christian-religious-studies',
   'Islamic Religious Studies': 'islamic-religious-studies',
+  'Islamic Studies': 'islamic-religious-studies',
   Geography: 'geography',
   'Agricultural Science': 'agricultural-science',
+  History: 'history',
+  Yoruba: 'yoruba',
+  Igbo: 'igbo',
+  Hausa: 'hausa',
+  Music: 'music',
+  'Fine Art': 'fine-art',
+  'Visual Arts': 'fine-art',
+  French: 'french',
+  Arabic: 'arabic',
+  'Home Economics': 'home-economics',
 };
 
 export function toSubjectSlug(subjectName: string): string {

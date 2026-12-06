@@ -11,6 +11,7 @@ import {
 import { CURATED_STARTER_QUESTIONS } from '../data/curatedStarterQuestions';
 import {
   ALL_JAMB_SUBJECTS,
+  BANK_BACKED_JAMB_SUBJECTS,
   buildCbtMockDeck,
   getAllNormalizedQuestions,
   getAvailableCbtYearsForSubjects,
@@ -47,7 +48,7 @@ function createMemoryStorage(): Storage {
   };
 }
 
-describe('Stage E — 14-Subject Question Bank, Markup Integrity & Lazy Bundle Split', () => {
+describe('Stage E — 14-Subject Question Bank, 23-Subject JAMB Coverage & Lazy Bundle Split', () => {
   beforeEach(() => {
     const storage = createMemoryStorage();
     vi.stubGlobal('localStorage', storage);
@@ -61,8 +62,9 @@ describe('Stage E — 14-Subject Question Bank, Markup Integrity & Lazy Bundle S
     vi.unstubAllGlobals();
   });
 
-  it('covers all 14 official JAMB subjects in catalog, lazy loaders, and curated starters', () => {
-    expect(ALL_JAMB_SUBJECTS).toHaveLength(14);
+  it('covers all 23 official JAMB subjects in starters and all 14 bank-backed subjects in catalog & lazy loaders', () => {
+    expect(ALL_JAMB_SUBJECTS).toHaveLength(23);
+    expect(BANK_BACKED_JAMB_SUBJECTS).toHaveLength(14);
     expect(catalog.total_subjects).toBe(14);
     expect(CATALOG_SUBJECT_METADATA).toHaveLength(14);
     expect(Object.keys(SUBJECT_QUESTION_PACK_LOADERS)).toHaveLength(14);
@@ -70,8 +72,10 @@ describe('Stage E — 14-Subject Question Bank, Markup Integrity & Lazy Bundle S
     const catalogNames = new Set(catalog.subjects.map((s) => s.subject));
     const starterNames = new Set(CURATED_STARTER_QUESTIONS.map((q) => q.subjectCanonical));
 
-    for (const subject of ALL_JAMB_SUBJECTS) {
+    for (const subject of BANK_BACKED_JAMB_SUBJECTS) {
       expect(catalogNames.has(subject)).toBe(true);
+    }
+    for (const subject of ALL_JAMB_SUBJECTS) {
       expect(starterNames.has(subject)).toBe(true);
     }
 

@@ -1,3 +1,4 @@
+import { canonicalizeJambSubject } from '../../shared/jamb';
 import { getShortSubjectLabel } from '../data/curatedStarterQuestions';
 import { requestStudyPlanCoach, type MasterySnapshotInput } from './sabiAiTutorClient';
 import { getRealUserProgress } from './userProgressStore';
@@ -49,6 +50,9 @@ export const SUBJECT_TOPICS_CATALOG: Record<string, string[]> = {
     'Oral Stress & Intonation',
     'Concord & Sentence Structure',
     'Idioms & Figurative Usage',
+    'Vocabulary & Registers',
+    'Grammar & Mechanics',
+    'Prose & Drama Texts',
   ],
   Mathematics: [
     'Laws of Logarithms',
@@ -56,6 +60,11 @@ export const SUBJECT_TOPICS_CATALOG: Record<string, string[]> = {
     'Trigonometry & Bearings',
     'Differentiation & Integration',
     'Probability & Statistics',
+    'Geometry & Mensuration',
+    'Number Bases & Percentages',
+    'Sequences & Series',
+    'Matrices & Vectors',
+    'Binary Operations & Sets',
   ],
   Physics: [
     'Units & Measurement',
@@ -63,6 +72,8 @@ export const SUBJECT_TOPICS_CATALOG: Record<string, string[]> = {
     'Electricity & Circuits',
     'Waves, Optics & Sound',
     'Nuclear & Modern Physics',
+    'Thermal Physics & Heat',
+    'Magnetism & Electromagnetism',
   ],
   Chemistry: [
     'Periodic Table Trends',
@@ -70,6 +81,10 @@ export const SUBJECT_TOPICS_CATALOG: Record<string, string[]> = {
     'Stoichiometry & Mole Concept',
     'Electrolysis & Redox',
     'Acids, Bases & Salts',
+    'Atomic Structure & Bonding',
+    'States of Matter & Gas Laws',
+    'Energetics & Chemical Equilibrium',
+    'Separation Techniques & Industry',
   ],
   Biology: [
     'Genetics & Heredity',
@@ -77,6 +92,9 @@ export const SUBJECT_TOPICS_CATALOG: Record<string, string[]> = {
     'Ecology & Ecosystems',
     'Human Transport & Respiration',
     'Evolution & Adaptation',
+    'Variety of Organisms',
+    'Plant Biology & Nutrition',
+    'Microbiology & Health',
   ],
   Economics: [
     'Demand, Supply & Elasticity',
@@ -84,6 +102,9 @@ export const SUBJECT_TOPICS_CATALOG: Record<string, string[]> = {
     'Money, Banking & Inflation',
     'International Trade',
     'Market Structures',
+    'Microeconomics & Production',
+    'Macroeconomics & Fiscal Policy',
+    'Development & Financial Economics',
   ],
   Government: [
     'Nigerian Federalism',
@@ -91,6 +112,9 @@ export const SUBJECT_TOPICS_CATALOG: Record<string, string[]> = {
     'Arms of Government',
     'Pre-Colonial Political Systems',
     'International Organizations',
+    'Political Concepts & Ideologies',
+    'Public Service & Electoral Systems',
+    'African Politics & Foreign Policy',
   ],
   'Literature-in-English': [
     'Literary Devices & Figures',
@@ -98,6 +122,7 @@ export const SUBJECT_TOPICS_CATALOG: Record<string, string[]> = {
     'Drama & Characterization',
     'Unseen Poetry Analysis',
     'Literary Appreciation',
+    'Non-African Prose & Drama',
   ],
   Commerce: [
     'Money & Banking Systems',
@@ -105,6 +130,7 @@ export const SUBJECT_TOPICS_CATALOG: Record<string, string[]> = {
     'Foreign Trade & Customs',
     'Insurance & Risk',
     'Consumer Protection',
+    'Warehousing, Transport & Marketing',
   ],
   Geography: [
     'Map Reading & Contours',
@@ -112,6 +138,7 @@ export const SUBJECT_TOPICS_CATALOG: Record<string, string[]> = {
     'Rocks & Landforms',
     'Nigerian Population & Trade',
     'GIS & Remote Sensing',
+    'Regional & Economic Geography',
   ],
   'Agricultural Science': [
     'Soil Fertility & Management',
@@ -119,6 +146,7 @@ export const SUBJECT_TOPICS_CATALOG: Record<string, string[]> = {
     'Animal Nutrition & Health',
     'Agricultural Economics',
     'Farm Mechanization',
+    'Forestry, Genetics & Extension',
   ],
   'Christian Religious Studies': [
     'Synoptic Gospels',
@@ -140,6 +168,78 @@ export const SUBJECT_TOPICS_CATALOG: Record<string, string[]> = {
     'Depreciation & Final Accounts',
     'Partnership Accounts',
     'Incomplete Records',
+    'Double Entry & Ledger Principles',
+    'Cash Book & Bank Transactions',
+    'Departmental, Branch & Cost Accounts',
+    'Not-for-Profit & Sole Trader Accounts',
+  ],
+  History: [
+    'Pre-Colonial Nigerian History',
+    'Colonial Administration in Nigeria',
+    'Nationalism & Independence',
+    'Post-Independence Nigeria',
+    'West African & African History',
+    'ECOWAS, AU & Global Relations',
+  ],
+  Yoruba: [
+    'Yoruba Phonology & Orthography',
+    'Yoruba Grammar & Syntax',
+    'Oral Literature (Ewì & Àlọ́)',
+    'Written Prose & Drama',
+    'Yoruba Culture & Traditions',
+    'Translation & Comprehension',
+  ],
+  Igbo: [
+    'Igbo Phonology & Orthography',
+    'Igbo Grammar & Morphology',
+    'Oral Literature (Ilu & Akụkọ Ifo)',
+    'Written Prose & Drama',
+    'Omenala (Igbo Culture & Institutions)',
+    'Translation & Comprehension',
+  ],
+  Hausa: [
+    'Hausa Phonology & Orthography',
+    'Hausa Grammar & Syntax',
+    'Oral Literature (Wakoki & Tatsuniya)',
+    'Written Prose & Drama',
+    "Al'adun Hausawa (Culture & History)",
+    'Translation & Comprehension',
+  ],
+  Music: [
+    'Rudiments & Music Notation',
+    'Scales, Intervals & Chords',
+    'Harmony & Counterpoint',
+    'African Traditional Music',
+    'Western Music History',
+    'Musical Instruments & Acoustics',
+  ],
+  'Fine Art': [
+    'Elements & Principles of Design',
+    'Drawing, Painting & Colour Theory',
+    'Nigerian Traditional & Contemporary Art',
+    'Graphics, Textiles & Ceramics',
+    'Sculpture & Art Appreciation',
+  ],
+  French: [
+    'French Comprehension & Vocabulary',
+    'French Grammar, Tenses & Agreement',
+    'French Phonetics & Pronunciation',
+    'Translation (French–English)',
+    'Everyday Communication & Francophone Culture',
+  ],
+  Arabic: [
+    'Arabic Comprehension & Vocabulary',
+    'Arabic Grammar (Nahw & Sarf)',
+    'Arabic Literature & Poetry',
+    'Translation (Arabic–English)',
+    'Islamic & Arabic Cultural Texts',
+  ],
+  'Home Economics': [
+    'Food, Nutrition & Meal Planning',
+    'Clothing, Textiles & Garment Care',
+    'Family Living & Child Development',
+    'Home Management & Consumer Education',
+    'Housing, Interior & Sanitation',
   ],
 };
 
@@ -151,7 +251,9 @@ const LEVEL_WEIGHTS: Record<ConcentrationLevel, number> = {
 };
 
 export function getTopicsForSubject(canonical: string): string[] {
+  const resolved = canonicalizeJambSubject(canonical || '') || canonical;
   return (
+    SUBJECT_TOPICS_CATALOG[resolved] ||
     SUBJECT_TOPICS_CATALOG[canonical] || [
       'Core Foundations',
       'High-Yield Past Questions',
@@ -563,6 +665,8 @@ export function buildPracticeAiConfigFromOnboarding(
       struggleLower.includes('concept') ||
       struggleLower.includes('formula')
     ? 'guided_first'
+    : studyStyleLower.includes('burst') || studyStyleLower.includes('short')
+    ? 'blitz_heavy'
     : studyStyleLower.includes('structured')
     ? 'balanced_mix'
     : 'guided_first';

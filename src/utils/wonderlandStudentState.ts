@@ -137,6 +137,15 @@ const SUBJECT_SHORT_CODES: Record<string, { code: string; shortName: string }> =
   'Christian Religious Studies': { code: 'CRS', shortName: 'CRS' },
   'Islamic Religious Studies': { code: 'IRS', shortName: 'IRS' },
   'Financial Accounting': { code: 'ACCT', shortName: 'Accounting' },
+  History: { code: 'HIST', shortName: 'History' },
+  Yoruba: { code: 'YOR', shortName: 'Yoruba' },
+  Igbo: { code: 'IGB', shortName: 'Igbo' },
+  Hausa: { code: 'HAU', shortName: 'Hausa' },
+  Music: { code: 'MUS', shortName: 'Music' },
+  'Fine Art': { code: 'ART', shortName: 'Fine Art' },
+  French: { code: 'FRN', shortName: 'French' },
+  Arabic: { code: 'ARB', shortName: 'Arabic' },
+  'Home Economics': { code: 'HECN', shortName: 'Home Econ' },
 };
 
 const SUBJECT_RING_PALETTE = [
@@ -147,20 +156,29 @@ const SUBJECT_RING_PALETTE = [
 ];
 
 const SUBJECT_TOPIC_DEFAULTS: Record<string, string> = {
-  Chemistry: 'Periodic table trends',
-  Physics: 'Projectile motion & vectors',
-  Mathematics: 'Quadratic equations & roots',
-  'English Language': 'Oral stress & concord',
-  Biology: 'Genetics & variation',
-  Economics: 'Elasticity of demand',
-  Government: 'Nigerian federalism',
-  'Literature-in-English': 'Literary devices & prose',
-  Commerce: 'Money & banking systems',
-  Geography: 'Map reading & climate',
-  'Agricultural Science': 'Soil fertility & crops',
+  Chemistry: 'Periodic Table Trends',
+  Physics: 'Projectile Motion & Vectors',
+  Mathematics: 'Quadratic Equations',
+  'English Language': 'Oral Stress & Intonation',
+  Biology: 'Genetics & Heredity',
+  Economics: 'Demand, Supply & Elasticity',
+  Government: 'Nigerian Federalism',
+  'Literature-in-English': 'Literary Devices & Figures',
+  Commerce: 'Money & Banking Systems',
+  Geography: 'Map Reading & Contours',
+  'Agricultural Science': 'Soil Fertility & Management',
   'Christian Religious Studies': 'Synoptic Gospels',
-  'Islamic Religious Studies': 'Hadith & Fiqh',
-  'Financial Accounting': 'Control accounts',
+  'Islamic Religious Studies': 'Quranic Revelation & Tafsir',
+  'Financial Accounting': 'Control Accounts',
+  History: 'Pre-Colonial Nigerian History',
+  Yoruba: 'Yoruba Phonology & Orthography',
+  Igbo: 'Igbo Phonology & Orthography',
+  Hausa: 'Hausa Phonology & Orthography',
+  Music: 'Rudiments & Music Notation',
+  'Fine Art': 'Elements & Principles of Design',
+  French: 'French Comprehension & Vocabulary',
+  Arabic: 'Arabic Comprehension & Vocabulary',
+  'Home Economics': 'Food, Nutrition & Meal Planning',
 };
 
 function readStoredOnboarding(): Record<string, any> | null {

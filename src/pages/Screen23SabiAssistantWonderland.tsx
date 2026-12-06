@@ -75,6 +75,8 @@ import {
   type AssistantPreparedPracticeDirectory,
 } from '../utils/sabiAssistantStore';
 import { getWonderlandDashboardState } from '../utils/wonderlandStudentState';
+import { ALL_JAMB_SUBJECTS } from '../utils/cbtAndCustomEngine';
+import { getShortSubjectLabel } from '../data/curatedStarterQuestions';
 import {
   buildAiTuneDirective,
   getTopicsForSubject,
@@ -150,28 +152,18 @@ export function Screen23SabiAssistantWonderland() {
   );
 
   const dashboard = useMemo(() => getWonderlandDashboardState(), []);
-  const subjectOptions = useMemo(
-    () => [
-      { canonicalName: 'All Subjects', displayLabel: 'All 4 Subjects', shortCode: 'ALL' },
-      ...dashboard.subjects.map((s) => ({
-        canonicalName: s.canonicalName,
-        displayLabel: s.displayLabel,
-        shortCode: s.shortCode,
-      })),
-    ],
-    [dashboard.subjects]
-  );
+  const [showAllAssistantSubjects, setShowAllAssistantSubjects] = useState(false);
 
   const querySubject = handoffQuestion?.subject || searchParams.get('subject') || '';
   const queryTopic = handoffQuestion?.topic || searchParams.get('topic') || '';
 
   const matchedQuerySubject = useMemo(() => {
     if (!querySubject) return '';
-    const match = subjectOptions.find(
-      (s) => s.canonicalName.toLowerCase() === querySubject.toLowerCase()
+    const match = ALL_JAMB_SUBJECTS.find(
+      (name) => name.toLowerCase() === querySubject.toLowerCase()
     );
-    return match ? match.canonicalName : '';
-  }, [querySubject, subjectOptions]);
+    return match || '';
+  }, [querySubject]);
 
   const [settings, setSettings] = useState(() => loadAssistantSettings());
   const [coachTelemetry, setCoachTelemetry] = useState(() => buildLearnerCoachTelemetry());
@@ -202,6 +194,38 @@ export function Screen23SabiAssistantWonderland() {
   const [activeTopic, setActiveTopic] = useState<string>(
     () => queryTopic.trim() || activeSession?.topic || ''
   );
+
+  const subjectOptions = useMemo(() => {
+    const base = [
+      { canonicalName: 'All Subjects', displayLabel: 'All 4 Subjects', shortCode: 'ALL' },
+      ...dashboard.subjects.map((s) => ({
+        canonicalName: s.canonicalName,
+        displayLabel: s.displayLabel,
+        shortCode: s.shortCode,
+      })),
+    ];
+    if (!showAllAssistantSubjects) {
+      if (
+        selectedSubject &&
+        selectedSubject !== 'All Subjects' &&
+        !base.some((b) => b.canonicalName.toLowerCase() === selectedSubject.toLowerCase())
+      ) {
+        base.push({
+          canonicalName: selectedSubject,
+          displayLabel: getShortSubjectLabel(selectedSubject),
+          shortCode: selectedSubject.slice(0, 4).toUpperCase(),
+        });
+      }
+      return base;
+    }
+    const seen = new Set(base.map((b) => b.canonicalName.toLowerCase()));
+    const extras = ALL_JAMB_SUBJECTS.filter((name) => !seen.has(name.toLowerCase())).map((name) => ({
+      canonicalName: name,
+      displayLabel: getShortSubjectLabel(name),
+      shortCode: name.slice(0, 4).toUpperCase(),
+    }));
+    return [...base, ...extras];
+  }, [dashboard.subjects, showAllAssistantSubjects, selectedSubject]);
 
   // Slide-Over Assistant Menu Drawer state
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -1566,7 +1590,7 @@ export function Screen23SabiAssistantWonderland() {
                   </>
                 ) : (
                   <>
-                    {/* Subject Focus Setting */}
+                    {/* Subject & Topic Focus Setting */}
                     <div
                       className="rounded-[20px] bg-white p-3.5 space-y-2.5"
                       style={{ boxShadow: '0 3.5px 0 #E2C700' }}
@@ -1575,18 +1599,27 @@ export function Screen23SabiAssistantWonderland() {
                         <span className="text-[11.5px] font-extrabold uppercase tracking-[0.06em] text-[#5A467A]">
                           Subject Focus
                         </span>
-                        {activeTopic && (
+                        <div className="flex items-center gap-1.5">
                           <button
                             type="button"
-                            onClick={handleClearTopic}
-                            className="px-2 py-0.5 rounded-full bg-[#FFF0E0] text-[#C2410C] text-[10.5px] font-extrabold inline-flex items-center gap-1 cursor-pointer"
+                            onClick={() => setShowAllAssistantSubjects((prev) => !prev)}
+                            className="text-[11px] font-extrabold text-[#6C19E5] hover:underline cursor-pointer"
                           >
-                            <span className="truncate max-w-[120px]">{activeTopic}</span>
-                            <X size={11} />
+                            {showAllAssistantSubjects ? 'My 4 subjects' : 'All 23 subjects'}
                           </button>
-                        )}
+                          {activeTopic && (
+                            <button
+                              type="button"
+                              onClick={handleClearTopic}
+                              className="px-2 py-0.5 rounded-full bg-[#FFF0E0] text-[#C2410C] text-[10.5px] font-extrabold inline-flex items-center gap-1 cursor-pointer"
+                            >
+                              <span className="truncate max-w-[120px]">{activeTopic}</span>
+                              <X size={11} />
+                            </button>
+                          )}
+                        </div>
                       </div>
-                      <div className="flex flex-wrap gap-1.5">
+                      <div className="flex flex-wrap gap-1.5 max-h-[168px] overflow-y-auto pr-0.5">
                         {subjectOptions.map((subj) => {
                           const isActive = selectedSubject === subj.canonicalName;
                           return (
@@ -1605,6 +1638,50 @@ export function Screen23SabiAssistantWonderland() {
                           );
                         })}
                       </div>
+
+                      {selectedSubject !== 'All Subjects' && (
+                        <div className="pt-2 border-t border-[#F0E8FC] space-y-1.5">
+                          <div className="text-[11px] font-extrabold uppercase tracking-[0.06em] text-[#5A467A]">
+                            Topic Focus ({getShortSubjectLabel(selectedSubject)})
+                          </div>
+                          <div className="flex flex-wrap gap-1.5 max-h-[140px] overflow-y-auto pr-0.5">
+                            {getTopicsForSubject(selectedSubject).map((topicName) => {
+                              const isTopicActive =
+                                activeTopic.trim().toLowerCase() === topicName.toLowerCase();
+                              return (
+                                <button
+                                  key={topicName}
+                                  type="button"
+                                  onClick={() => {
+                                    playTapSafe();
+                                    const nextTopic = isTopicActive ? '' : topicName;
+                                    setActiveTopic(nextTopic);
+                                    if (activeSession) {
+                                      const updated = updateAssistantSessionContext(activeSession.id, {
+                                        subject: selectedSubject,
+                                        topic: nextTopic,
+                                      });
+                                      setSessionsState((prev) => ({ ...prev, sessions: updated }));
+                                    }
+                                    setSearchParams(
+                                      nextTopic
+                                        ? { subject: selectedSubject, topic: nextTopic }
+                                        : { subject: selectedSubject }
+                                    );
+                                  }}
+                                  className={`px-2.5 py-1 rounded-[10px] text-[11.5px] font-bold cursor-pointer transition-colors ${
+                                    isTopicActive
+                                      ? 'bg-[#2A085E] text-[#FFE824]'
+                                      : 'bg-[#FAF7FF] text-[#3C2263] hover:bg-[#EFE6FF]'
+                                  }`}
+                                >
+                                  {topicName}
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      )}
                     </div>
 
                     {/* Language & Depth Toggles */}

@@ -84,6 +84,21 @@ export const CANONICAL_TOPIC_DEFINITIONS: Record<string, CanonicalTopicDefinitio
       ],
       keywords: ['idiom', 'figurative', 'metaphor', 'simile', 'irony', 'hyperbole'],
     },
+    {
+      canonicalTopic: 'Vocabulary & Registers',
+      aliases: ['vocabulary & registers', 'registers', 'register', 'word choice'],
+      keywords: ['register', 'appropriate word', 'meaning in context', 'jargon'],
+    },
+    {
+      canonicalTopic: 'Grammar & Mechanics',
+      aliases: ['grammar & mechanics', 'parts of speech', 'modifiers', 'mechanics'],
+      keywords: ['pronoun', 'adverb', 'adjective', 'conjunction', 'spelling'],
+    },
+    {
+      canonicalTopic: 'Prose & Drama Texts',
+      aliases: ['prose & drama texts', 'prose', 'drama', 'set text', 'life changer'],
+      keywords: ['novel', 'character', 'chapter', 'narrator', 'act', 'scene'],
+    },
   ],
   mathematics: [
     {
@@ -155,6 +170,11 @@ export const CANONICAL_TOPIC_DEFINITIONS: Record<string, CanonicalTopicDefinitio
       aliases: ['matrices', 'determinants', 'vectors'],
       keywords: ['matrix', 'matrices', 'determinant', 'pmatrix', 'vmatrix', 'vector', 'dot product'],
     },
+    {
+      canonicalTopic: 'Binary Operations & Sets',
+      aliases: ['binary operations', 'binary operations & sets', 'sets', 'venn diagram', 'algebra further', 'further topics'],
+      keywords: ['binary operation', 'identity element', 'inverse element', 'union', 'intersection', 'subset'],
+    },
   ],
   physics: [
     {
@@ -206,10 +226,18 @@ export const CANONICAL_TOPIC_DEFINITIONS: Record<string, CanonicalTopicDefinitio
         'nuclear & modern physics',
         'radioactivity',
         'atomic physics',
-        'thermal physics',
-        'heat and temperature',
       ],
-      keywords: ['half-life', 'radioactive', 'isotope', 'alpha', 'beta', 'gamma', 'photoelectric', 'photon', 'expansivity', 'specific heat'],
+      keywords: ['half-life', 'radioactive', 'isotope', 'alpha', 'beta', 'gamma', 'photoelectric', 'photon'],
+    },
+    {
+      canonicalTopic: 'Thermal Physics & Heat',
+      aliases: ['thermal physics & heat', 'thermal physics', 'heat', 'heat and temperature', 'thermodynamics'],
+      keywords: ['expansivity', 'specific heat', 'latent heat', 'calorimeter', 'conduction', 'convection', 'thermometer'],
+    },
+    {
+      canonicalTopic: 'Magnetism & Electromagnetism',
+      aliases: ['magnetism & electromagnetism', 'magnetic fields', 'electromagnetic induction'],
+      keywords: ['magnet', 'magnetic flux', 'faraday', 'lenz', 'solenoid', 'dynamo', 'galvanometer'],
     },
   ],
   chemistry: [
@@ -261,6 +289,26 @@ export const CANONICAL_TOPIC_DEFINITIONS: Record<string, CanonicalTopicDefinitio
       aliases: ['acids', 'bases', 'salts', 'acids, bases & salts', 'ph', 'titration', 'oxides', 'solubility'],
       keywords: ['acid', 'base', 'salt', 'ph', 'alkali', 'neutralization', 'indicator', 'oxide', 'precipitate'],
     },
+    {
+      canonicalTopic: 'Atomic Structure & Bonding',
+      aliases: ['atomic structure & bonding', 'hybridization', 'intermolecular forces'],
+      keywords: ['ionic bond', 'covalent bond', 'metallic bond', 'hydrogen bond', 'quantum number', 'aufbau'],
+    },
+    {
+      canonicalTopic: 'States of Matter & Gas Laws',
+      aliases: ['states of matter', 'states of matter & gas laws', 'kinetic theory'],
+      keywords: ['ideal gas', 'graham', 'dalton', 'vapour pressure', 'diffusion of gases', 'sublimation'],
+    },
+    {
+      canonicalTopic: 'Energetics & Chemical Equilibrium',
+      aliases: ['energetics', 'energetics & chemical equilibrium', 'thermochemistry', 'rates of reaction'],
+      keywords: ['enthalpy', 'entropy', 'le chatelier', 'catalyst', 'activation energy', 'exothermic', 'endothermic'],
+    },
+    {
+      canonicalTopic: 'Separation Techniques & Industry',
+      aliases: ['separation and purification', 'separation techniques & industry', 'chemistry and industry', 'inorganic chemistry'],
+      keywords: ['distillation', 'chromatography', 'filtration', 'crystallization', 'haber process', 'contact process'],
+    },
   ],
   biology: [
     {
@@ -297,6 +345,21 @@ export const CANONICAL_TOPIC_DEFINITIONS: Record<string, CanonicalTopicDefinitio
       aliases: ['evolution', 'adaptation', 'evolution & adaptation', 'darwin', 'classification'],
       keywords: ['darwin', 'natural selection', 'evolution', 'adaptation', 'speciation', 'fossil', 'finches', 'taxonomy'],
     },
+    {
+      canonicalTopic: 'Variety of Organisms',
+      aliases: ['variety of organisms', 'classification of living things', 'monera protista fungi'],
+      keywords: ['phylum', 'arthropoda', 'chordata', 'bryophyte', 'pteridophyte', 'binomial'],
+    },
+    {
+      canonicalTopic: 'Plant Biology & Nutrition',
+      aliases: ['plant biology', 'plant biology & nutrition', 'transpiration', 'tropism'],
+      keywords: ['xylem', 'phloem', 'stomata', 'transpiration', 'auxin', 'phototropism'],
+    },
+    {
+      canonicalTopic: 'Microbiology & Health',
+      aliases: ['microbiology', 'microbiology & health', 'microorganisms', 'diseases and immunity'],
+      keywords: ['bacteria', 'virus', 'malaria', 'plasmodium', 'antibiotic', 'immunization', 'vector'],
+    },
   ],
   economics: [
     {
@@ -324,6 +387,21 @@ export const CANONICAL_TOPIC_DEFINITIONS: Record<string, CanonicalTopicDefinitio
       aliases: ['market structures', 'monopoly', 'perfect competition', 'oligopoly'],
       keywords: ['monopoly', 'oligopoly', 'perfect competition', 'monopolistic', 'marginal cost', 'marginal revenue'],
     },
+    {
+      canonicalTopic: 'Microeconomics & Production',
+      aliases: ['microeconomics', 'microeconomics & production', 'economics as a science', 'theory of production', 'theory of cost'],
+      keywords: ['opportunity cost', 'production possibility', 'diminishing returns', 'division of labour', 'total product'],
+    },
+    {
+      canonicalTopic: 'Macroeconomics & Fiscal Policy',
+      aliases: ['macroeconomics', 'macroeconomics & fiscal policy', 'unemployment', 'business cycle'],
+      keywords: ['unemployment', 'recession', 'aggregate demand', 'government expenditure', 'deficit financing'],
+    },
+    {
+      canonicalTopic: 'Development & Financial Economics',
+      aliases: ['development economics', 'financial economics', 'development & financial economics', 'economic growth'],
+      keywords: ['economic development', 'industrialization', 'stock exchange', 'capital market', 'population growth'],
+    },
   ],
   government: [
     {
@@ -348,8 +426,23 @@ export const CANONICAL_TOPIC_DEFINITIONS: Record<string, CanonicalTopicDefinitio
     },
     {
       canonicalTopic: 'International Organizations',
-      aliases: ['international organizations', 'foreign policy', 'african union', 'united nations'],
+      aliases: ['international organizations', 'international relations', 'foreign policy', 'african union', 'united nations'],
       keywords: ['ecowas', 'african union', 'oau', 'united nations', 'commonwealth', 'opec', 'non-aligned'],
+    },
+    {
+      canonicalTopic: 'Political Concepts & Ideologies',
+      aliases: ['political concepts', 'political thought', 'political concepts & ideologies', 'sovereignty', 'democracy'],
+      keywords: ['sovereignty', 'fascism', 'socialism', 'capitalism', 'communalism', 'feudalism', 'political culture'],
+    },
+    {
+      canonicalTopic: 'Public Service & Electoral Systems',
+      aliases: ['public service', 'public service & electoral systems', 'civil service', 'elections'],
+      keywords: ['civil service', 'ombudsman', 'electoral commission', 'inec', 'proportional representation', 'public corporation'],
+    },
+    {
+      canonicalTopic: 'African Politics & Foreign Policy',
+      aliases: ['african politics', 'african politics & foreign policy', 'nigerian foreign policy', 'military rule'],
+      keywords: ['military intervention', 'nationalism', 'decolonization', 'pan-africanism', 'nepad'],
     },
   ],
   'literature-in-english': [
@@ -378,6 +471,11 @@ export const CANONICAL_TOPIC_DEFINITIONS: Record<string, CanonicalTopicDefinitio
       aliases: ['literary appreciation', 'general literary principles'],
       keywords: ['tone', 'mood', 'theme', 'setting', 'satire', 'foreshadowing'],
     },
+    {
+      canonicalTopic: 'Non-African Prose & Drama',
+      aliases: ['non-african prose', 'non-african drama', 'non-african prose & drama'],
+      keywords: ['shakespeare', 'elizabethan', 'gothic', 'victorian'],
+    },
   ],
   commerce: [
     {
@@ -404,6 +502,11 @@ export const CANONICAL_TOPIC_DEFINITIONS: Record<string, CanonicalTopicDefinitio
       canonicalTopic: 'Consumer Protection',
       aliases: ['consumer protection', 'marketing', 'warehousing'],
       keywords: ['consumer', 'son', 'nafdac', 'hire purchase', 'caveat emptor', 'warehousing', 'advertising'],
+    },
+    {
+      canonicalTopic: 'Warehousing, Transport & Marketing',
+      aliases: ['warehousing, transport & marketing', 'transport', 'communication', 'channels of distribution'],
+      keywords: ['pipeline', 'containerization', 'bonded warehouse', 'wholesaler', 'retailer', 'marketing mix'],
     },
   ],
   geography: [
@@ -432,6 +535,11 @@ export const CANONICAL_TOPIC_DEFINITIONS: Record<string, CanonicalTopicDefinitio
       aliases: ['gis', 'remote sensing', 'gis & remote sensing'],
       keywords: ['gis', 'geographic information system', 'satellite', 'remote sensing', 'gps', 'raster', 'vector data'],
     },
+    {
+      canonicalTopic: 'Regional & Economic Geography',
+      aliases: ['regional & economic geography', 'ecowas geography', 'industrialization'],
+      keywords: ['hydroelectric', 'kainji', 'railway', 'agriculture', 'mining', 'tin', 'coal'],
+    },
   ],
   'agricultural-science': [
     {
@@ -458,6 +566,11 @@ export const CANONICAL_TOPIC_DEFINITIONS: Record<string, CanonicalTopicDefinitio
       canonicalTopic: 'Farm Mechanization',
       aliases: ['farm mechanization', 'farm tools and machinery'],
       keywords: ['tractor', 'plough', 'harrow', 'incubator', 'irrigation', 'mechanization'],
+    },
+    {
+      canonicalTopic: 'Forestry, Genetics & Extension',
+      aliases: ['forestry, genetics & extension', 'agroforestry', 'crop improvement'],
+      keywords: ['taungya', 'afforestation', 'selective breeding', 'hybridization', 'extension agent'],
     },
   ],
   'christian-religious-studies': [
@@ -514,7 +627,7 @@ export const CANONICAL_TOPIC_DEFINITIONS: Record<string, CanonicalTopicDefinitio
       keywords: ['taqwa', 'amanah', 'charity', 'patience', 'sabr', 'brotherhood', 'justice'],
     },
   ],
-  'financial-accounting': [
+  accounting: [
     {
       canonicalTopic: 'Control Accounts',
       aliases: ['control accounts', 'sales ledger control', 'purchases ledger control'],
@@ -539,6 +652,294 @@ export const CANONICAL_TOPIC_DEFINITIONS: Record<string, CanonicalTopicDefinitio
       canonicalTopic: 'Incomplete Records',
       aliases: ['incomplete records', 'single entry', 'non-profit organizations', 'manufacturing accounts'],
       keywords: ['incomplete record', 'single entry', 'statement of affairs', 'receipts and payments', 'subscriptions', 'accumulated fund'],
+    },
+    {
+      canonicalTopic: 'Double Entry & Ledger Principles',
+      aliases: ['double entry principles', 'accounting fundamentals', 'double entry & ledger principles', 'trial balance'],
+      keywords: ['debit', 'credit', 'trial balance', 'suspense account', 'journal', 'error of commission'],
+    },
+    {
+      canonicalTopic: 'Cash Book & Bank Transactions',
+      aliases: ['cash book', 'bank transactions', 'cash book & bank transactions', 'petty cash'],
+      keywords: ['three-column', 'imprest', 'petty cash', 'discount allowed', 'discount received'],
+    },
+    {
+      canonicalTopic: 'Departmental, Branch & Cost Accounts',
+      aliases: ['branch accounts', 'departmental accounts', 'cost accounting', 'departmental, branch & cost accounts'],
+      keywords: ['branch', 'departmental', 'overhead', 'prime cost', 'work in progress'],
+    },
+    {
+      canonicalTopic: 'Not-for-Profit & Sole Trader Accounts',
+      aliases: ['not for profit', 'sole trader accounts', 'not-for-profit & sole trader accounts'],
+      keywords: ['income and expenditure', 'club', 'accumulated fund', 'sole trader'],
+    },
+  ],
+  history: [
+    {
+      canonicalTopic: 'Pre-Colonial Nigerian History',
+      aliases: ['pre-colonial nigeria', 'pre-colonial nigerian history', 'oyo empire', 'kanem bornu', 'benin kingdom'],
+      keywords: ['oyo mesi', 'kanem', 'bornu', 'igbo-ukwu', 'nok', 'hausa states', 'benin'],
+    },
+    {
+      canonicalTopic: 'Colonial Administration in Nigeria',
+      aliases: ['colonial administration', 'colonial rule', 'amalgamation', 'indirect rule'],
+      keywords: ['lugard', '1914 amalgamation', 'indirect rule', 'royal niger company', 'warrant chiefs'],
+    },
+    {
+      canonicalTopic: 'Nationalism & Independence',
+      aliases: ['nationalism', 'nationalism & independence', 'constitutional conferences'],
+      keywords: ['herbert macaulay', 'azikiwe', 'awolowo', 'ahmadu bello', 'nnc', 'action group', 'independence'],
+    },
+    {
+      canonicalTopic: 'Post-Independence Nigeria',
+      aliases: ['post-independence nigeria', 'civil war', 'military regimes', 'first republic'],
+      keywords: ['first republic', 'civil war', 'biafra', 'yakubu gowon', 'state creation'],
+    },
+    {
+      canonicalTopic: 'West African & African History',
+      aliases: ['west african history', 'african history', 'songhai', 'mali empire'],
+      keywords: ['mali', 'songhai', 'ghana empire', 'asante', 'mansa musa', 'askia'],
+    },
+    {
+      canonicalTopic: 'ECOWAS, AU & Global Relations',
+      aliases: ['ecowas, au & global relations', 'oau', 'ecowas', 'african diaspora'],
+      keywords: ['ecowas', 'ecomog', 'oau', 'african union', 'pan-africanism'],
+    },
+  ],
+  yoruba: [
+    {
+      canonicalTopic: 'Yoruba Phonology & Orthography',
+      aliases: ['yoruba phonology', 'fónọ́lọ́jì', 'orthography', 'vowels and tones'],
+      keywords: ['fáwẹ̀lì', 'kọ́ńsónáǹtì', 'àránmúpè', 'ohùn', 'tone mark', 'ami ohun'],
+    },
+    {
+      canonicalTopic: 'Yoruba Grammar & Syntax',
+      aliases: ['yoruba grammar', 'gírámà', 'morphology', 'sentence structure'],
+      keywords: ['ọ̀rọ̀ orúkọ', 'ọ̀rọ̀ ìṣe', 'àpólà', 'gbólóhùn', 'syntax'],
+    },
+    {
+      canonicalTopic: 'Oral Literature (Ewì & Àlọ́)',
+      aliases: ['oral literature', 'ewì', 'àlọ́', 'oríkì', 'òwe'],
+      keywords: ['oríkì', 'ewì', 'àlọ́', 'òwe', 'ijálá', 'rárà'],
+    },
+    {
+      canonicalTopic: 'Written Prose & Drama',
+      aliases: ['written prose', 'yoruba drama', 'ìtàn àròsọ', 'eré oníṣe'],
+      keywords: ['ìtàn àròsọ', 'eré oníṣe', 'fagunwa', 'ògúndè', 'prose'],
+    },
+    {
+      canonicalTopic: 'Yoruba Culture & Traditions',
+      aliases: ['yoruba culture', 'àṣà', 'traditional festivals', 'marriage and naming'],
+      keywords: ['àṣà', 'ìgbéyàwó', 'ìsọmọlórúkọ', 'oyè jíjẹ', 'ọ̀rúnmìlà'],
+    },
+    {
+      canonicalTopic: 'Translation & Comprehension',
+      aliases: ['translation', 'àkàyé', 'ògbufọ̀'],
+      keywords: ['àkàyé', 'ògbufọ̀', 'translation', 'comprehension'],
+    },
+  ],
+  igbo: [
+    {
+      canonicalTopic: 'Igbo Phonology & Orthography',
+      aliases: ['igbo phonology', 'ụdaasụsụ', 'onwu orthography', 'vowel harmony'],
+      keywords: ['ụdaume', 'mgbochiume', 'ndakọrịta ụdaume', 'ọnwụ', 'ụdaolu'],
+    },
+    {
+      canonicalTopic: 'Igbo Grammar & Morphology',
+      aliases: ['igbo grammar', 'ụtọasụsụ', 'syntax'],
+      keywords: ['mkpọaha', 'ngwaa', 'nkejiasụsụ', 'ahịrịokwu', 'mgbakwụnye'],
+    },
+    {
+      canonicalTopic: 'Oral Literature (Ilu & Akụkọ Ifo)',
+      aliases: ['igbo oral literature', 'ilu', 'akụkọ ifo', 'agụmagụ ọnụ'],
+      keywords: ['ilu', 'akụkọ ifo', 'abụ ọnụ', 'egwu', 'atụmatụ okwu'],
+    },
+    {
+      canonicalTopic: 'Written Prose & Drama',
+      aliases: ['igbo prose', 'igbo drama', 'agụmagụ ederede'],
+      keywords: ['iduuazị', 'ejije', 'abụ', 'agụmagụ', 'omenuko'],
+    },
+    {
+      canonicalTopic: 'Omenala (Igbo Culture & Institutions)',
+      aliases: ['omenala', 'igbo culture', 'oji', 'chi'],
+      keywords: ['omenala', 'ọjị', 'ichie', 'ọzọ', 'iriji', 'ekpe'],
+    },
+    {
+      canonicalTopic: 'Translation & Comprehension',
+      aliases: ['igbo translation', 'nghọta', 'ntụgharị'],
+      keywords: ['nghọta', 'ntụgharị', 'comprehension', 'translation'],
+    },
+  ],
+  hausa: [
+    {
+      canonicalTopic: 'Hausa Phonology & Orthography',
+      aliases: ['hausa phonology', 'furucin hausa', 'tsarin rubutu'],
+      keywords: ['wasali', 'baƙi', 'karin sauti', 'ƙ', 'ɓ', 'ɗ'],
+    },
+    {
+      canonicalTopic: 'Hausa Grammar & Syntax',
+      aliases: ['hausa grammar', 'nahawun hausa', 'parts of speech'],
+      keywords: ['suna', 'aikatau', 'siffa', 'wakilin suna', 'jimla'],
+    },
+    {
+      canonicalTopic: 'Oral Literature (Wakoki & Tatsuniya)',
+      aliases: ['hausa oral literature', 'tatsuniya', 'waƙa', 'karin magana'],
+      keywords: ['tatsuniya', 'waƙa', 'karin magana', 'almara', 'kirari'],
+    },
+    {
+      canonicalTopic: 'Written Prose & Drama',
+      aliases: ['hausa prose', 'hausa drama', 'zube', 'wasan kwaikwayo'],
+      keywords: ['zube', 'wasan kwaikwayo', 'rubutacciyar waƙa', 'magana jari ce'],
+    },
+    {
+      canonicalTopic: "Al'adun Hausawa (Culture & History)",
+      aliases: ['hausa culture', "al'adun hausawa", 'sarauta'],
+      keywords: ['sarauta', 'aure', 'sana’a', 'biki', 'al’ada'],
+    },
+    {
+      canonicalTopic: 'Translation & Comprehension',
+      aliases: ['hausa translation', 'fassara', 'auna fahimta'],
+      keywords: ['fassara', 'auna fahimta', 'comprehension', 'translation'],
+    },
+  ],
+  music: [
+    {
+      canonicalTopic: 'Rudiments & Music Notation',
+      aliases: ['rudiments', 'music notation', 'time signatures', 'clefs'],
+      keywords: ['clef', 'treble', 'bass', 'minim', 'crotchet', 'quaver', 'semibreve', 'time signature'],
+    },
+    {
+      canonicalTopic: 'Scales, Intervals & Chords',
+      aliases: ['scales', 'intervals', 'chords', 'triads', 'key signatures'],
+      keywords: ['major scale', 'minor scale', 'pentatonic', 'interval', 'triad', 'inversion', 'key signature'],
+    },
+    {
+      canonicalTopic: 'Harmony & Counterpoint',
+      aliases: ['harmony', 'cadences', 'four-part harmony', 'modulation'],
+      keywords: ['cadence', 'plagal', 'perfect cadence', 'imperfect', 'modulation', 'satb'],
+    },
+    {
+      canonicalTopic: 'African Traditional Music',
+      aliases: ['african music', 'nigerian traditional music', 'folk songs'],
+      keywords: ['talking drum', 'dundun', 'ogen', 'udu', 'call and response', 'polyphony', 'mbira'],
+    },
+    {
+      canonicalTopic: 'Western Music History',
+      aliases: ['western music', 'baroque classical romantic'],
+      keywords: ['baroque', 'classical', 'romantic', 'bach', 'mozart', 'beethoven', 'symphony', 'sonata'],
+    },
+    {
+      canonicalTopic: 'Musical Instruments & Acoustics',
+      aliases: ['musical instruments', 'acoustics', 'hornboestel sachs'],
+      keywords: ['idiophone', 'membranophone', 'chordophone', 'aerophone', 'pitch', 'timbre'],
+    },
+  ],
+  'fine-art': [
+    {
+      canonicalTopic: 'Elements & Principles of Design',
+      aliases: ['elements of design', 'principles of design', 'balance and rhythm'],
+      keywords: ['line', 'shape', 'form', 'texture', 'balance', 'proportion', 'contrast', 'rhythm'],
+    },
+    {
+      canonicalTopic: 'Drawing, Painting & Colour Theory',
+      aliases: ['colour theory', 'painting', 'perspective', 'shading'],
+      keywords: ['primary colour', 'secondary colour', 'complementary', 'chiaroscuro', 'perspective', 'hue', 'tint'],
+    },
+    {
+      canonicalTopic: 'Nigerian Traditional & Contemporary Art',
+      aliases: ['nigerian art', 'nok ife benin', 'contemporary artists'],
+      keywords: ['nok terracotta', 'ife bronze', 'igbo-ukwu', 'benin ivory', 'onabolu', 'enwonwu', 'oshogbo'],
+    },
+    {
+      canonicalTopic: 'Graphics, Textiles & Ceramics',
+      aliases: ['graphics', 'textiles', 'ceramics', 'printmaking'],
+      keywords: ['batik', 'adire', 'kiln', 'glaze', 'typography', 'poster', 'screen printing'],
+    },
+    {
+      canonicalTopic: 'Sculpture & Art Appreciation',
+      aliases: ['sculpture', 'art appreciation', 'modelling and carving'],
+      keywords: ['armature', 'relief', 'terracotta', 'papier mache', 'carving', 'casting'],
+    },
+  ],
+  french: [
+    {
+      canonicalTopic: 'French Comprehension & Vocabulary',
+      aliases: ['french comprehension', 'vocabulaire', 'lexique'],
+      keywords: ['texte', 'passage', 'synonyme', 'antonyme', 'signifie'],
+    },
+    {
+      canonicalTopic: 'French Grammar, Tenses & Agreement',
+      aliases: ['french grammar', 'grammaire', 'conjugaison', 'temps verbaux'],
+      keywords: ['passé composé', 'imparfait', 'futur', 'accord', 'pronom', 'article', 'adjectif'],
+    },
+    {
+      canonicalTopic: 'French Phonetics & Pronunciation',
+      aliases: ['french phonetics', 'phonétique', 'liaison'],
+      keywords: ['son', 'voyelle nasale', 'liaison', 'accent aigu', 'cédille'],
+    },
+    {
+      canonicalTopic: 'Translation (French–English)',
+      aliases: ['french translation', 'traduction'],
+      keywords: ['traduisez', 'translation', 'translate', 'en français', 'in english'],
+    },
+    {
+      canonicalTopic: 'Everyday Communication & Francophone Culture',
+      aliases: ['francophone culture', 'expression écrite', 'situation'],
+      keywords: ['salutation', 'francophonie', 'expression', 'politesse', 'dialogue'],
+    },
+  ],
+  arabic: [
+    {
+      canonicalTopic: 'Arabic Comprehension & Vocabulary',
+      aliases: ['arabic comprehension', 'al-fahm', 'vocabulary'],
+      keywords: ['meaning', 'synonym', 'passage', 'vocabulary'],
+    },
+    {
+      canonicalTopic: 'Arabic Grammar (Nahw & Sarf)',
+      aliases: ['nahw', 'sarf', 'arabic grammar', 'syntax and morphology'],
+      keywords: ['fail', 'mafool', 'mubtada', 'khabar', 'marfu', 'mansub', 'majrur', 'nahw', 'sarf'],
+    },
+    {
+      canonicalTopic: 'Arabic Literature & Poetry',
+      aliases: ['arabic literature', 'jahiliyyah', 'arabic poetry'],
+      keywords: ['qasidah', 'jahili', 'umayyad', 'abbasid', 'al-mutanabbi', 'balaghah'],
+    },
+    {
+      canonicalTopic: 'Translation (Arabic–English)',
+      aliases: ['arabic translation', 'tarjamah'],
+      keywords: ['translate', 'translation', 'tarjamah'],
+    },
+    {
+      canonicalTopic: 'Islamic & Arabic Cultural Texts',
+      aliases: ['arabic culture', 'cultural texts', 'west african arabic'],
+      keywords: ['timbuktu', 'sokoto', 'uthman dan fodio', 'manuscript', 'arab world'],
+    },
+  ],
+  'home-economics': [
+    {
+      canonicalTopic: 'Food, Nutrition & Meal Planning',
+      aliases: ['food and nutrition', 'meal planning', 'nutrients', 'cooking methods'],
+      keywords: ['vitamin', 'protein', 'carbohydrate', 'scurvy', 'kwashiorkor', 'blanching', 'balanced diet'],
+    },
+    {
+      canonicalTopic: 'Clothing, Textiles & Garment Care',
+      aliases: ['clothing and textiles', 'fabrics', 'sewing', 'laundry'],
+      keywords: ['warp', 'weft', 'cotton', 'linen', 'seam', 'dart', 'laundry', 'stain removal'],
+    },
+    {
+      canonicalTopic: 'Family Living & Child Development',
+      aliases: ['family living', 'child development', 'immunization', 'marriage'],
+      keywords: ['weaning', 'antenatal', 'immunization', 'nuclear family', 'extended family', 'adolescence'],
+    },
+    {
+      canonicalTopic: 'Home Management & Consumer Education',
+      aliases: ['home management', 'consumer education', 'budgeting'],
+      keywords: ['budget', 'hire purchase', 'impulse buying', 'consumer rights', 'work simplification'],
+    },
+    {
+      canonicalTopic: 'Housing, Interior & Sanitation',
+      aliases: ['housing', 'interior decoration', 'sanitation', 'refuse disposal'],
+      keywords: ['ventilation', 'lighting', 'colour scheme', 'sanitation', 'drainage', 'ergonomics'],
     },
   ],
 };
