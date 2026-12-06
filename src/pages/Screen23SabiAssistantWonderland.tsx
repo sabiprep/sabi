@@ -27,6 +27,11 @@ import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { SabiAppChrome } from '../components/common/SabiAppChrome';
 import { SabiBrandEmblem } from '../components/common/SabiBrandEmblem';
 import { AiRichText } from '../components/common/AiRichText';
+import {
+  QuestionExplanationText,
+  QuestionOptionText,
+  QuestionStemView,
+} from '../components/common/QuestionContentRenderer';
 import MathText from '../components/MathText';
 import {
   buildAskSabiPromptFromHandoff,
@@ -1516,11 +1521,18 @@ export function Screen23SabiAssistantWonderland() {
                   </div>
                 </div>
 
-                <div className="text-[16px] font-bold text-[#260559] leading-snug">
-                  <MathText text={liveDrillResult.question.question} />
+                <div className="text-[18px] sm:text-[19.5px] font-bold text-[#260559] leading-snug">
+                  <QuestionStemView
+                    question={liveDrillResult.question.question}
+                    section={liveDrillResult.question.section}
+                    mediaType={liveDrillResult.question.mediaType}
+                    mediaPayload={liveDrillResult.question.mediaPayload}
+                    theme="light"
+                    compact
+                  />
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   {(['A', 'B', 'C', 'D'] as const).map((letter) => {
                     const isPicked = liveDrillSelectedOption === letter;
                     const isRight = liveDrillResult.question.answer === letter;
@@ -1535,7 +1547,7 @@ export function Screen23SabiAssistantWonderland() {
                             setLiveDrillSelectedOption(letter);
                           }
                         }}
-                        className={`p-3 rounded-[14px] border-2 text-left text-[14.5px] font-bold flex items-start gap-2.5 cursor-pointer transition-colors ${
+                        className={`p-3.5 rounded-[15px] border-2 text-left text-[16px] sm:text-[17px] font-bold flex items-start gap-2.5 cursor-pointer transition-colors ${
                           !showVerdict
                             ? 'bg-[#FAF7FF] border-[#E7DAFB] hover:border-[#6C19E5] text-[#260559]'
                             : isRight
@@ -1545,11 +1557,11 @@ export function Screen23SabiAssistantWonderland() {
                             : 'bg-white border-[#EEE7FA] text-[#6E5C91]'
                         }`}
                       >
-                        <span className="w-6 h-6 rounded-lg bg-[#6C19E5] text-white text-[12px] font-extrabold flex items-center justify-center shrink-0">
+                        <span className="w-7 h-7 rounded-lg bg-[#6C19E5] text-white text-[13px] font-extrabold flex items-center justify-center shrink-0">
                           {letter}
                         </span>
                         <span className="flex-1 leading-snug">
-                          <MathText text={liveDrillResult.question.options[letter]} />
+                          <QuestionOptionText text={liveDrillResult.question.options[letter]} />
                         </span>
                       </button>
                     );
@@ -1557,23 +1569,22 @@ export function Screen23SabiAssistantWonderland() {
                 </div>
 
                 {liveDrillSelectedOption && (
-                  <div className="rounded-[14px] bg-[#FAF7FF] border border-[#E7DAFB] p-3.5 space-y-2.5">
-                    <div className="text-[14px] font-extrabold text-[#260559]">
+                  <div className="rounded-[15px] bg-[#FAF7FF] border border-[#E7DAFB] p-4 space-y-2.5">
+                    <div className="text-[16px] font-extrabold text-[#260559]">
                       {liveDrillSelectedOption === liveDrillResult.question.answer
                         ? `Correct! Answer: Option ${liveDrillResult.question.answer}`
                         : `Answer: Option ${liveDrillResult.question.answer}`}
                     </div>
-                    <div className="text-[14px] font-semibold text-[#4F3B73] leading-relaxed">
-                      <MathText
-                        text={
-                          settings.language === 'pidgin'
-                            ? liveDrillResult.question.explanationPidgin ||
-                              liveDrillResult.question.explanationFull
-                            : liveDrillResult.question.explanationFull ||
-                              liveDrillResult.question.explanation
-                        }
-                      />
-                    </div>
+                    <AiRichText
+                      text={
+                        settings.language === 'pidgin'
+                          ? liveDrillResult.question.explanationPidgin ||
+                            liveDrillResult.question.explanationFull
+                          : liveDrillResult.question.explanationFull ||
+                            liveDrillResult.question.explanation
+                      }
+                      className="space-y-2 text-[16px] sm:text-[17px] font-semibold text-[#2E1359] leading-relaxed [&_.katex]:text-[1.06em]"
+                    />
                     <div className="flex flex-wrap gap-2 pt-1">
                       <button
                         type="button"
@@ -1815,11 +1826,15 @@ export function Screen23SabiAssistantWonderland() {
                                   <div className="text-[11.5px] font-extrabold uppercase tracking-wider text-[#6C19E5]">
                                     Question 1 Preview (Test Yourself Here or Open Full Directory)
                                   </div>
-                                  <div className="text-[16.5px] sm:text-[17.5px] font-bold text-[#260559] leading-snug">
-                                    <MathText text={previewQuestion.question} />
+                                  <div className="text-[17.5px] sm:text-[19px] font-bold text-[#260559] leading-snug">
+                                    <QuestionStemView
+                                      question={previewQuestion.question}
+                                      theme="light"
+                                      compact
+                                    />
                                   </div>
 
-                                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                                     {(['A', 'B', 'C', 'D'] as const).map((letter) => {
                                       const isPicked = pickedInlineOption === letter;
                                       const isRight = previewQuestion.answer === letter;
@@ -1837,7 +1852,7 @@ export function Screen23SabiAssistantWonderland() {
                                               }));
                                             }
                                           }}
-                                          className={`p-2.5 rounded-[13px] border-2 text-left text-[15px] font-bold flex items-start gap-2 cursor-pointer transition-colors ${
+                                          className={`p-3 rounded-[14px] border-2 text-left text-[16px] sm:text-[17px] font-bold flex items-start gap-2.5 cursor-pointer transition-colors ${
                                             !showVerdict
                                               ? 'bg-[#FAF7FF] border-[#E7DAFB] hover:border-[#6C19E5] text-[#260559]'
                                               : isRight
@@ -1847,11 +1862,11 @@ export function Screen23SabiAssistantWonderland() {
                                               : 'bg-white border-[#EEE7FA] text-[#6E5C91]'
                                           }`}
                                         >
-                                          <span className="w-6 h-6 rounded-lg bg-[#6C19E5] text-white text-[12px] font-extrabold flex items-center justify-center shrink-0">
+                                          <span className="w-7 h-7 rounded-lg bg-[#6C19E5] text-white text-[13px] font-extrabold flex items-center justify-center shrink-0">
                                             {letter}
                                           </span>
                                           <span className="flex-1 leading-snug">
-                                            <MathText text={previewQuestion.options[letter]} />
+                                            <QuestionOptionText text={previewQuestion.options[letter]} />
                                           </span>
                                         </button>
                                       );
@@ -1859,13 +1874,13 @@ export function Screen23SabiAssistantWonderland() {
                                   </div>
 
                                   {pickedInlineOption && (
-                                    <div className="rounded-[12px] bg-[#FAF7FF] border border-[#E2D4FA] p-3 text-[15px] font-semibold text-[#260559] leading-relaxed">
+                                    <div className="rounded-[14px] bg-[#FAF7FF] border border-[#E2D4FA] p-3.5 text-[16px] sm:text-[17px] font-semibold text-[#260559] leading-relaxed">
                                       <strong className="font-extrabold text-[#6C19E5]">
                                         {pickedInlineOption === previewQuestion.answer
                                           ? `Correct (${previewQuestion.answer})! `
                                           : `Verified Answer is ${previewQuestion.answer}: `}
                                       </strong>
-                                      <MathText
+                                      <QuestionExplanationText
                                         text={
                                           settings.language === 'pidgin'
                                             ? previewQuestion.explanationPidgin ||

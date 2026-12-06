@@ -2041,26 +2041,26 @@ export function Screen8SmartPracticeFeedWonderland() {
                 </div>
                 <AiRichText
                   text={activeDiagnosis.diagnosis}
-                  className="text-[13.5px] font-extrabold text-[#260559] leading-snug"
+                  className="text-[16px] sm:text-[17px] font-extrabold text-[#260559] leading-snug [&_.katex]:text-[1.06em]"
                 />
                 {activeDiagnosis.whySelectedFailed && (
-                  <div className="rounded-[12px] bg-[#FEF2F2] border border-[#FECACA] px-3 py-2 text-[13px] font-semibold text-[#991B1B]">
+                  <div className="rounded-[12px] bg-[#FEF2F2] border border-[#FECACA] px-3.5 py-2.5 text-[15px] sm:text-[16px] font-semibold text-[#991B1B]">
                     <AiRichText
                       text={`**Why Option ${selectedOption} missed:** ${activeDiagnosis.whySelectedFailed}`}
-                      className="text-[13px] font-semibold text-[#991B1B] leading-relaxed"
+                      className="text-[15px] sm:text-[16px] font-semibold text-[#991B1B] leading-relaxed [&_.katex]:text-[1.06em]"
                       bulletClassName="bg-[#DC2626]"
                     />
                   </div>
                 )}
                 <AiRichText
                   text={activeDiagnosis.stepByStep}
-                  className="space-y-1.5 text-[13.5px] font-semibold text-[#2E1359] leading-relaxed"
+                  className="space-y-2 text-[16px] sm:text-[17px] font-semibold text-[#2E1359] leading-relaxed [&_.katex]:text-[1.06em]"
                 />
                 {activeDiagnosis.jambExamTip && (
-                  <div className="rounded-[12px] bg-[#F5F0FF] px-3 py-2 text-[12.5px] font-bold text-[#5B14C9]">
+                  <div className="rounded-[12px] bg-[#F5F0FF] px-3.5 py-2.5 text-[15px] sm:text-[16px] font-bold text-[#5B14C9]">
                     <AiRichText
                       text={`**JAMB Tip:** ${activeDiagnosis.jambExamTip}`}
-                      className="text-[12.5px] font-bold text-[#5B14C9]"
+                      className="text-[15px] sm:text-[16px] font-bold text-[#5B14C9] leading-relaxed [&_.katex]:text-[1.06em]"
                     />
                   </div>
                 )}
