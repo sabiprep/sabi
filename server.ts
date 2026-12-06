@@ -130,7 +130,7 @@ app.use((req, res, next) => {
     res.header('Access-Control-Allow-Methods', 'GET, POST, PUT, PATCH, DELETE, OPTIONS');
     res.header(
       'Access-Control-Allow-Headers',
-      'Origin, X-Requested-With, Content-Type, Accept, Authorization'
+      'Origin, X-Requested-With, Content-Type, Accept, Authorization, X-Sabi-Open-Ai, X-Sabi-Allow-Fallback'
     );
     res.header('Access-Control-Max-Age', '600');
   }
@@ -1548,7 +1548,11 @@ app.post(
           firstName: studentProfile?.name,
           learnerTelemetry,
         });
-        return res.json(fallback);
+        return res.json({
+          ...fallback,
+          isFallback: true,
+          provider: 'fallback',
+        });
       }
       return res.status(503).json({
         error:
@@ -1744,6 +1748,7 @@ app.post(
       topicMemoryUpdate: parsed.topicMemoryUpdate || topicMemory || '',
       provider: structuredRes.provider,
       model: structuredRes.model,
+      isFallback: false,
     });
   } catch (error: any) {
     const errMsg = String(error?.message || error || 'Unknown AI error');
@@ -1761,7 +1766,11 @@ app.post(
         firstName: studentProfile?.name,
         learnerTelemetry,
       });
-      return res.json(fallback);
+      return res.json({
+        ...fallback,
+        isFallback: true,
+        provider: 'fallback',
+      });
     }
     const isTimeout = errMsg.toLowerCase().includes('timed out');
     const statusCode = isTimeout ? 504 : Number(error?.status) === 429 ? 429 : 502;

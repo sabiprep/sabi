@@ -391,11 +391,18 @@ describe('deployment self-check', () => {
 });
 
 describe('CORS allow-list and security headers', () => {
-  it('allows the Capacitor WebView origin', async () => {
-    const response = await request(app).options('/api/chat').set('Origin', 'capacitor://localhost');
+  it('allows the Capacitor WebView origin and custom SABI AI headers on preflight', async () => {
+    for (const nativeOrigin of ['capacitor://localhost', 'https://localhost']) {
+      const response = await request(app)
+        .options('/api/chat')
+        .set('Origin', nativeOrigin)
+        .set('Access-Control-Request-Headers', 'authorization,content-type,x-sabi-open-ai');
 
-    expect(response.status).toBe(204);
-    expect(response.headers['access-control-allow-origin']).toBe('capacitor://localhost');
+      expect(response.status).toBe(204);
+      expect(response.headers['access-control-allow-origin']).toBe(nativeOrigin);
+      expect(response.headers['access-control-allow-headers']).toContain('X-Sabi-Open-Ai');
+      expect(response.headers['access-control-allow-headers']).toContain('X-Sabi-Allow-Fallback');
+    }
   });
 
   it('allows localhost during development', async () => {

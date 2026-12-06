@@ -106,7 +106,7 @@ export interface AssistantChatMessage {
   subject: string;
   topic?: string;
   createdAt: string;
-  creditSource?: 'assistance' | 'subscription' | 'free_open_ai';
+  creditSource?: 'assistance' | 'subscription' | 'free_open_ai' | 'free_fallback';
   preparedDirectory?: AssistantPreparedPracticeDirectory;
   isAutomatedCoachBriefing?: boolean;
   coachBriefingDate?: string;
@@ -1293,6 +1293,23 @@ export function getAssistantCreditState(options?: {
     dailyAssistanceDiamondCap: economy.dailyAssistanceDiamondCap,
     subscriptionPlan: economy.subscriptionPlan,
   };
+}
+
+export function shouldChargeAssistantCreditForResponse(result: {
+  ok: boolean;
+  data?: {
+    reply?: unknown;
+    isFallback?: unknown;
+    provider?: unknown;
+    model?: unknown;
+  } | null;
+}): boolean {
+  if (!result.ok || !result.data) return false;
+  if (typeof result.data.reply !== 'string' || !result.data.reply.trim()) return false;
+  if (result.data.isFallback === true) return false;
+  if (result.data.provider === 'fallback') return false;
+  if (result.data.model === 'sabi-syllabus-tutor-v1') return false;
+  return true;
 }
 
 /**

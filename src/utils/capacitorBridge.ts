@@ -2,7 +2,11 @@ import { Capacitor } from '@capacitor/core';
 import { App as CapApp } from '@capacitor/app';
 import { StatusBar, Style } from '@capacitor/status-bar';
 import { SplashScreen } from '@capacitor/splash-screen';
-import { getApiBaseUrl, isPlaceholderOrInvalidApiBase } from './apiClient';
+import {
+  getApiBaseUrl,
+  isPlaceholderOrInvalidApiBase,
+  resolveApiRequestTimeoutMs,
+} from './apiClient';
 
 /**
  * Remote API base URL for the compiled Android APK, which cannot use a relative
@@ -276,15 +280,16 @@ export function initCapacitorAndroidBridge(): void {
     window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
       if (typeof input === 'string' && input.startsWith('/api/')) {
         const resolvedUrl = `${DEFAULT_NATIVE_API_BASE}${input}`;
-        const controller = new AbortController();
-        // Mobile networks can be slow; bound the network budget cleanly without dropping real responses.
-        const timer = setTimeout(() => controller.abort(), 15000);
+        const controller = !init?.signal ? new AbortController() : null;
+        // AI routes (/api/chat, /api/ai/*) use an 18s+ server budget, so allow 30s on mobile networks.
+        const timeoutMs = resolveApiRequestTimeoutMs(input);
+        const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
         try {
           const resp = await originalFetch(resolvedUrl, {
             ...init,
-            signal: init?.signal || controller.signal,
+            signal: init?.signal || controller?.signal,
           });
-          clearTimeout(timer);
+          if (timer !== null) clearTimeout(timer);
           const contentType = (resp.headers.get('content-type') || '').toLowerCase();
           if (!contentType.includes('application/json')) {
             console.warn(
@@ -294,7 +299,7 @@ export function initCapacitorAndroidBridge(): void {
           }
           return resp;
         } catch (err) {
-          clearTimeout(timer);
+          if (timer !== null) clearTimeout(timer);
           throw err;
         }
       }

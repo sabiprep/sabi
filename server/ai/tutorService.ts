@@ -647,7 +647,7 @@ export function buildSyllabusFallbackChatReply(input: {
   explanationPreference?: string;
   firstName?: string;
   learnerTelemetry?: Record<string, unknown>;
-}): { reply: string; topicMemoryUpdate: string; model: string } {
+}): { reply: string; topicMemoryUpdate: string; model: string; isFallback: true; provider: 'fallback' } {
   const lastUserMsg =
     [...input.messages].reverse().find((m) => m.role === 'user')?.text?.trim() ||
     'Help me revise this JAMB topic.';
@@ -724,6 +724,8 @@ export function buildSyllabusFallbackChatReply(input: {
     reply,
     topicMemoryUpdate: `Reviewed ${subject} (${topic}): ${lastUserMsg.slice(0, 120)}`,
     model: 'sabi-syllabus-tutor-v1',
+    isFallback: true,
+    provider: 'fallback',
   };
 }
 

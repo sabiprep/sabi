@@ -62,6 +62,7 @@ import {
   saveTopicMemory,
   searchAssistantSessions,
   setActiveAssistantSessionId,
+  shouldChargeAssistantCreditForResponse,
   toggleSaveAssistantSession,
   updateAssistantSessionContext,
   type AssistantChatMessage,
@@ -757,6 +758,8 @@ export function Screen23SabiAssistantWonderland() {
         ? result.data.topicMemoryUpdate.trim()
         : undefined;
 
+    const usedLiveAi = shouldChargeAssistantCreditForResponse(result);
+
     if (!replyText) {
       const fallback = buildClientSyllabusChatReply({
         question: trimmed,
@@ -768,10 +771,29 @@ export function Screen23SabiAssistantWonderland() {
       });
       replyText = fallback.reply;
       memoryUpdate = fallback.topicMemoryUpdate;
+
+      if (result.status === 401) {
+        setErrorBanner({
+          kind: 'auth',
+          message:
+            'Sign in to unlock live SABI AI tutoring — showing offline syllabus guide (no AI Credit charged).',
+          retryPrompt: trimmed,
+        });
+      } else {
+        setErrorBanner({
+          kind: 'server',
+          message:
+            result.data?.error ||
+            'Live SABI AI could not be reached right now — showing offline syllabus guide (no AI Credit charged).',
+          retryPrompt: trimmed,
+        });
+      }
     }
 
-    const deduction = consumeAssistantCredit();
-    setCreditState(getAssistantCreditState());
+    const deduction = usedLiveAi ? consumeAssistantCredit() : null;
+    if (usedLiveAi) {
+      setCreditState(getAssistantCreditState());
+    }
 
     if (memoryUpdate) {
       saveTopicMemory(scopeKey, memoryUpdate);
@@ -784,7 +806,7 @@ export function Screen23SabiAssistantWonderland() {
       subject: effectiveSubject,
       topic: effectiveTopic || undefined,
       createdAt: new Date().toISOString(),
-      creditSource: deduction.source || undefined,
+      creditSource: usedLiveAi ? (deduction?.source || undefined) : 'free_fallback',
       ...(preparedDirectory && preparedDirectory.questions.length > 0
         ? { preparedDirectory }
         : {}),

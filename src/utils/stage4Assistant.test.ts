@@ -228,4 +228,70 @@ describe('Stage 1 / Stage 4 — SABI Assistant Multi-Chat Store, Settings, AI Cr
     expect(focused[0].label).toBe('Fix Wave Optics');
     expect(focused[0].topic).toBe('Wave Optics');
   });
+
+  it('never charges AI Credits when the assistant reply is offline, failed, or marked fallback', async () => {
+    const { shouldChargeAssistantCreditForResponse } = await import('./sabiAssistantStore');
+
+    expect(
+      shouldChargeAssistantCreditForResponse({
+        ok: true,
+        data: {
+          reply: 'Oxygen electron configuration is 1s2 2s2 2p4.',
+          isFallback: false,
+          provider: 'gemini',
+          model: 'gemini-2.5-flash',
+        },
+      })
+    ).toBe(true);
+
+    expect(
+      shouldChargeAssistantCreditForResponse({
+        ok: true,
+        data: {
+          reply: 'Offline syllabus fallback response.',
+          isFallback: true,
+          provider: 'fallback',
+          model: 'sabi-syllabus-tutor-v1',
+        },
+      })
+    ).toBe(false);
+
+    expect(
+      shouldChargeAssistantCreditForResponse({
+        ok: true,
+        data: {
+          reply: 'Fallback model string only',
+          model: 'sabi-syllabus-tutor-v1',
+        },
+      })
+    ).toBe(false);
+
+    expect(shouldChargeAssistantCreditForResponse({ ok: false, data: { reply: 'error' } })).toBe(false);
+    expect(shouldChargeAssistantCreditForResponse({ ok: true, data: { reply: '   ' } })).toBe(false);
+
+    const base = getRealUserProgress();
+    saveRealUserProgress({
+      ...base,
+      streakBonusDiamonds: 2,
+      mainDiamonds: 4,
+      subscriptionPlan: 'scholar_pass',
+    });
+
+    const failedReply = {
+      ok: true,
+      data: {
+        reply: 'Fallback reply',
+        isFallback: true,
+        provider: 'fallback',
+        model: 'sabi-syllabus-tutor-v1',
+      },
+    };
+    if (shouldChargeAssistantCreditForResponse(failedReply)) {
+      consumeAssistantCredit();
+    }
+
+    const creditsAfterFallback = getAssistantCreditState();
+    expect(creditsAfterFallback.assistanceDiamonds).toBe(2);
+    expect(creditsAfterFallback.subscriptionDiamonds).toBe(4);
+  });
 });

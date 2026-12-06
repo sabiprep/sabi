@@ -39,19 +39,37 @@ const DEFAULT_ALLOWED_ORIGINS = [
   'http://localhost',
   'https://localhost',
   'http://localhost:3000',
+  'http://localhost:4173',
   'http://localhost:5173',
+  'http://127.0.0.1:3000',
+  'http://127.0.0.1:5173',
 ];
+
+const CORS_ALLOW_HEADERS =
+  'Origin, X-Requested-With, Content-Type, Accept, Authorization, X-Sabi-Open-Ai, X-Sabi-Allow-Fallback';
 
 /**
  * Same allow-list the Express CORS layer uses, recomputed here because this
  * response is written when Express never got the chance to run.
  */
 function allowedOrigins(): string[] {
-  const configured = [process.env.SABI_APP_URL ?? '', ...(process.env.ALLOWED_ORIGINS ?? '').split(',')]
+  const configured = [
+    process.env.SABI_APP_URL ?? '',
+    process.env.VITE_PUBLIC_APP_URL ?? '',
+    ...(process.env.ALLOWED_ORIGINS ?? '').split(','),
+  ]
     .map(value => value.trim())
     .filter(Boolean);
 
   return [...new Set([...configured, ...DEFAULT_ALLOWED_ORIGINS])];
+}
+
+function isOriginAllowed(origin: string | null): boolean {
+  if (!origin) return false;
+  if (allowedOrigins().includes(origin)) return true;
+  if (/^https:\/\/sabi[a-z0-9-]*\.vercel\.app$/i.test(origin)) return true;
+  if (/^https:\/\/ais-(dev|pre)-[a-z0-9-]+\.[a-z0-9-]+\.run\.app$/i.test(origin)) return true;
+  return false;
 }
 
 function requestOrigin(req: VercelRequest): string | null {
@@ -65,10 +83,11 @@ function applyCors(req: VercelRequest, res: VercelResponse): void {
 
   res.setHeader('Vary', 'Origin');
 
-  if (origin && allowedOrigins().includes(origin)) {
+  if (isOriginAllowed(origin) && origin) {
     res.setHeader('Access-Control-Allow-Origin', origin);
-    res.setHeader('Access-Control-Allow-Headers', 'Authorization, Content-Type');
+    res.setHeader('Access-Control-Allow-Headers', CORS_ALLOW_HEADERS);
     res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PATCH, PUT, DELETE, OPTIONS');
+    res.setHeader('Access-Control-Max-Age', '600');
   }
 }
 

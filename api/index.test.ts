@@ -128,6 +128,19 @@ describe('api/index boot failure', () => {
     expect(status).toBe(204);
     expect(json).toBeNull();
     expect(headers['access-control-allow-origin']).toBe(APP_ORIGIN);
+    expect(headers['access-control-allow-headers']).toContain('X-Sabi-Open-Ai');
+    expect(headers['access-control-allow-headers']).toContain('X-Sabi-Allow-Fallback');
+  });
+
+  it('grants Android WebView CORS headers on OPTIONS preflight for https://localhost and capacitor://localhost', async () => {
+    for (const nativeOrigin of ['https://localhost', 'capacitor://localhost']) {
+      const { status, headers } = await call('OPTIONS', nativeOrigin);
+      expect(status).toBe(204);
+      expect(headers['access-control-allow-origin']).toBe(nativeOrigin);
+      expect(headers['access-control-allow-headers']).toContain('X-Sabi-Open-Ai');
+      expect(headers['access-control-allow-headers']).toContain('X-Sabi-Allow-Fallback');
+      expect(headers['access-control-max-age']).toBe('600');
+    }
   });
 
   it('works with an Express-style response that has status()/json()', async () => {

@@ -186,3 +186,18 @@ describe('describeApiFailure', () => {
     expect(message).toContain('[SABI]');
   });
 });
+
+describe('resolveApiRequestTimeoutMs', () => {
+  it('grants 30s timeout budget for /api/chat and /api/ai/* routes', async () => {
+    const { resolveApiRequestTimeoutMs } = await import('./apiClient');
+    expect(resolveApiRequestTimeoutMs('/api/chat')).toBe(30000);
+    expect(resolveApiRequestTimeoutMs('/api/ai/tutor/hint')).toBe(30000);
+    expect(resolveApiRequestTimeoutMs('https://sabi-tan.vercel.app/api/ai/tutor/diagnose')).toBe(30000);
+  });
+
+  it('keeps standard 18s timeout budget for non-AI API routes', async () => {
+    const { resolveApiRequestTimeoutMs } = await import('./apiClient');
+    expect(resolveApiRequestTimeoutMs('/api/progress')).toBe(18000);
+    expect(resolveApiRequestTimeoutMs('/api/questions')).toBe(18000);
+  });
+});

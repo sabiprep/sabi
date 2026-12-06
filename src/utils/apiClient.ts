@@ -133,6 +133,13 @@ export async function getAccessToken(): Promise<string | null> {
   }
 }
 
+export function resolveApiRequestTimeoutMs(input: string): number {
+  if (/\/api\/(chat|ai(\/|$))/i.test(input)) {
+    return 30000;
+  }
+  return 18000;
+}
+
 /**
  * `fetch` wrapper that attaches the caller's bearer token and resolves the API
  * base URL. Behaviour is otherwise identical, so existing call sites keep working.
@@ -151,7 +158,21 @@ export async function apiFetch(input: string, init: RequestInit = {}): Promise<R
     headers.set('X-Sabi-Open-Ai', '1');
   }
 
-  return fetch(resolveApiUrl(input), { ...init, headers });
+  const controller = !init.signal && typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const timeoutMs = resolveApiRequestTimeoutMs(input);
+  const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
+
+  try {
+    return await fetch(resolveApiUrl(input), {
+      ...init,
+      headers,
+      signal: init.signal || controller?.signal,
+    });
+  } finally {
+    if (timer !== null) {
+      clearTimeout(timer);
+    }
+  }
 }
 
 /** Outcome of a JSON API call, with enough detail to explain a failure. */
