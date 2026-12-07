@@ -373,9 +373,9 @@ var BASE_SEED_QUESTIONS = [
     question: "Evaluate: $(81)^{3/4}$.",
     options: { A: "27", B: "9", C: "81", D: "3" },
     answer: "A",
-    explanation: "$(81)^{3/4} = (3^4)^{3/4} = 3^{4 	imes \frac{3}{4}} = 3^3 = 27$.",
+    explanation: "$(81)^{3/4} = (3^4)^{3/4} = 3^{4 \\times \\frac{3}{4}} = 3^3 = 27$.",
     explanation_short: "81 is $3^4$. Raised to $3/4$, it becomes $3^3 = 27$.",
-    explanation_pidgin: "81 na $3^4$. When you multiply the powers, $4 	imes 3/4$ gives 3. So $3^3$ is $3 	imes 3 	imes 3 = 27$. Common sense algebra!",
+    explanation_pidgin: "81 na $3^4$. When you multiply the powers, $4 \\times 3/4$ gives 3. So $3^3$ is $3 \\times 3 \\times 3 = 27$. Common sense algebra!",
     difficulty: "easy",
     concepts: ["indices laws"],
     source: "JAMB 2018",
@@ -413,9 +413,9 @@ var BASE_SEED_QUESTIONS = [
     question: "A student measured a length as 8.2 cm instead of 8.0 cm. Find the percentage error.",
     options: { A: "2.5%", B: "2.0%", C: "0.2%", D: "25%" },
     answer: "A",
-    explanation: "Error = $8.2 - 8.0 = 0.2$. Percentage error = $\\frac{\\text{Error}}{\\text{Actual}} 	imes 100 = \\frac{0.2}{8.0} 	imes 100 = 2.5%$.",
-    explanation_short: "Percentage error = $(0.2 / 8.0) * 100 = 2.5%$.",
-    explanation_pidgin: "Actual error na $8.2 - 8.0 = 0.2$. Percentage error na error divided by original correct measurement: $0.2 / 8.0 	imes 100 = 2.5%$. Perfect score!",
+    explanation: "Error = $8.2 - 8.0 = 0.2$. Percentage error = $\\frac{\\text{Error}}{\\text{Actual}} \\times 100 = \\frac{0.2}{8.0} \\times 100 = 2.5\\%$.",
+    explanation_short: "Percentage error = $(0.2 / 8.0) * 100 = 2.5\\%$.",
+    explanation_pidgin: "Actual error na $8.2 - 8.0 = 0.2$. Percentage error na error divided by original correct measurement: $0.2 / 8.0 \\times 100 = 2.5\\%$. Perfect score!",
     difficulty: "easy",
     concepts: ["errors and percentages"],
     source: "JAMB 2021",
@@ -433,9 +433,9 @@ var BASE_SEED_QUESTIONS = [
     question: "Find the 4th term of a G.P. whose first term is 3 and common ratio is 2.",
     options: { A: "24", B: "12", C: "48", D: "16" },
     answer: "A",
-    explanation: "The n-th term of a G.P. is $a_n = a r^{n-1}$. For $n=4, a=3, r=2$, we have $a_4 = 3 	imes 2^{4-1} = 3 	imes 2^3 = 3 	imes 8 = 24$.",
-    explanation_short: "4th term $a_4 = 3 	imes 2^3 = 24$.",
-    explanation_pidgin: "GP formula na $a 	imes r^{n-1}$. Term 4 na $3 	imes 2^{(4-1)} = 3 	imes 2^3 = 3 	imes 8 = 24$. No stress!",
+    explanation: "The n-th term of a G.P. is $a_n = a r^{n-1}$. For $n=4, a=3, r=2$, we have $a_4 = 3 \\times 2^{4-1} = 3 \\times 2^3 = 3 \\times 8 = 24$.",
+    explanation_short: "4th term $a_4 = 3 \\times 2^3 = 24$.",
+    explanation_pidgin: "GP formula na $a \\times r^{n-1}$. Term 4 na $3 \\times 2^{(4-1)} = 3 \\times 2^3 = 3 \\times 8 = 24$. No stress!",
     difficulty: "easy",
     concepts: ["GP terms"],
     source: "JAMB 2022",
@@ -473,7 +473,7 @@ var BASE_SEED_QUESTIONS = [
     question: "Simplify by rationalizing: $\\frac{3}{\\sqrt{5} - \\sqrt{2}}$.",
     options: { A: "$\\sqrt{5} + \\sqrt{2}$", B: "$\\sqrt{5} - \\sqrt{2}$", C: "$3(\\sqrt{5} + \\sqrt{2})$", D: "$\\frac{\\sqrt{5} + \\sqrt{2}}{3}$" },
     answer: "A",
-    explanation: "Multiply numerator and denominator by conjugate $(\\sqrt{5} + \\sqrt{2})$:\n$\\frac{3(\\sqrt{5}+\\sqrt{2})}{(\\sqrt{5}-\\sqrt{2})(\\sqrt{5}+\\sqrt{2})} = \n\\frac{3(\\sqrt{5}+\\sqrt{2})}{5 - 2} = \\frac{3(\\sqrt{5}+\\sqrt{2})}{3} = \\sqrt{5} + \\sqrt{2}$.",
+    explanation: "Multiply numerator and denominator by conjugate $(\\sqrt{5} + \\sqrt{2})$:\n$\\frac{3(\\sqrt{5}+\\sqrt{2})}{(\\sqrt{5}-\\sqrt{2})(\\sqrt{5}+\\sqrt{2})} = \\frac{3(\\sqrt{5}+\\sqrt{2})}{5 - 2} = \\frac{3(\\sqrt{5}+\\sqrt{2})}{3} = \\sqrt{5} + \\sqrt{2}$.",
     explanation_short: "Multiply by conjugate to cancel denominator of 3, leaving $\\sqrt{5} + \\sqrt{2}$.",
     explanation_pidgin: "To clear de square root down, multiply by the conjugate $(\\sqrt{5} + \\sqrt{2})$ top and down. The difference of squares down gives $5-2 = 3$. Which cancel de 3 on top, leaving $\\sqrt{5} + \\sqrt{2}$. Clean arithmetic!",
     difficulty: "medium",
@@ -515,7 +515,7 @@ var BASE_SEED_QUESTIONS = [
     answer: "A",
     explanation: "Using the Pythagorean trig identity: $\\sin^2\\theta + \\cos^2\\theta = 1$. So $\\cos^2\\theta = 1 - (3/5)^2 = 1 - 9/25 = 16/25$.\nSince $\\theta$ is in the second quadrant, cosine is negative, so $\\cos\\theta = -4/5$.",
     explanation_short: "$\\\\cos\\theta = -\\\\sqrt{1 - (3/5)^2} = -4/5$ because $\\\\theta$ is obtuse (second quadrant).",
-    explanation_pidgin: "Trig formula na $\\sin^2\\theta + \\cos^2\\theta = 1$. Substituting $\\sin = 3/5$ gives $\\cos = pm 4/5$. Since the angle dey second quadrant (obtuse), cosine must carry negative sign. So $-4/5$ is choice!",
+    explanation_pidgin: "Trig formula na $\\sin^2\\theta + \\cos^2\\theta = 1$. Substituting $\\sin = 3/5$ gives $\\cos = \\pm 4/5$. Since the angle dey second quadrant (obtuse), cosine must carry negative sign. So $-4/5$ is choice!",
     difficulty: "medium",
     concepts: ["pythagorean identity", "quadrants signs"],
     source: "JAMB 2021",
@@ -533,9 +533,9 @@ var BASE_SEED_QUESTIONS = [
     question: "Find the derivative of $y = (2x - 3)^3$ with respect to x.",
     options: { A: "$6(2x - 3)^2$", B: "$3(2x - 3)^2$", C: "$12(2x - 3)^2$", D: "$(2x - 3)^2$" },
     answer: "A",
-    explanation: "Using the Chain Rule: let $u = 2x - 3 \\implies \\frac{du}{dx} = 2$. $y = u^3 \\implies \\frac{dy}{du} = 3u^2$.\nDerivative $\\frac{dy}{dx} = \\frac{dy}{du} 	imes \\frac{du}{dx} = 3(2x -3)^2 	imes 2 = 6(2x - 3)^2$.",
-    explanation_short: "Chain rule gives $3(2x - 3)^2 	imes 2 = 6(2x - 3)^2$.",
-    explanation_pidgin: "Use Chain Rule. Take derivative of the outer box: $3(2x - 3)^2$, then multiply by the derivative of inside box (derivative of $2x - 3$ is 2). $3 	imes 2$ is 6, so answer is $6(2x - 3)^2$.",
+    explanation: "Using the Chain Rule: let $u = 2x - 3 \\implies \\frac{du}{dx} = 2$. $y = u^3 \\implies \\frac{dy}{du} = 3u^2$.\nDerivative $\\frac{dy}{dx} = \\frac{dy}{du} \\times \\frac{du}{dx} = 3(2x -3)^2 \\times 2 = 6(2x - 3)^2$.",
+    explanation_short: "Chain rule gives $3(2x - 3)^2 \\times 2 = 6(2x - 3)^2$.",
+    explanation_pidgin: "Use Chain Rule. Take derivative of the outer box: $3(2x - 3)^2$, then multiply by the derivative of inside box (derivative of $2x - 3$ is 2). $3 \\times 2$ is 6, so answer is $6(2x - 3)^2$.",
     difficulty: "medium",
     concepts: ["chain rule", "derivatives"],
     source: "JAMB 2022",
@@ -573,9 +573,9 @@ var BASE_SEED_QUESTIONS = [
     question: "Find the value of k if the vectors $\\vec{u} = 3\\vec{i} + 4\\vec{j}$ and $\\vec{v} = k\\vec{i} - 6\\vec{j}$ are perpendicular.",
     options: { A: "8", B: "-8", C: "2", D: "6" },
     answer: "A",
-    explanation: "Perpendicular vectors have a dot product of zero: $\\vec{u} cdot \\vec{v} = 0$.\n$3(k) + 4(-6) = 0 \\implies 3k - 24 = 0 \\implies 3k = 24 \\implies k = 8$.",
+    explanation: "Perpendicular vectors have a dot product of zero: $\\vec{u} \\cdot \\vec{v} = 0$.\n$3(k) + 4(-6) = 0 \\implies 3k - 24 = 0 \\implies 3k = 24 \\implies k = 8$.",
     explanation_short: "Perpendicular vectors dot product $3k - 24 = 0 \\implies k = 8$.",
-    explanation_pidgin: "Two vectors obey perpendicular rules when their dot product (x times x plus y times y) is zero. So $3 	imes k + 4 	imes (-6) = 3k - 24 = 0$. Shift 24 go right division gives $k=8$.",
+    explanation_pidgin: "Two vectors obey perpendicular rules when their dot product (x times x plus y times y) is zero. So $3 \\times k + 4 \\times (-6) = 3k - 24 = 0$. Shift 24 go right division gives $k=8$.",
     difficulty: "hard",
     concepts: ["vector dot product", "orthogonality condition"],
     source: "JAMB 2020",
@@ -656,7 +656,7 @@ var BASE_SEED_QUESTIONS = [
     answer: "A",
     explanation: "Using Newton's second law: $F = ma \\implies a = F/m = 50 / 10 = 5.0\\text{ m/s}^2$.",
     explanation_short: "Acceleration $a = F/m = 50 / 10 = 5.0\\text{ m/s}^2$.",
-    explanation_pidgin: "Force = mass $	imes$ acceleration. Divide Force (50N) by Mass (10kg) to get Acceleration. $50/10 = 5$. Acceleration na $5.0\\text{ m/s}^2$. Super fast!",
+    explanation_pidgin: "Force = mass $\\times$ acceleration. Divide Force (50N) by Mass (10kg) to get Acceleration. $50/10 = 5$. Acceleration na $5.0\\text{ m/s}^2$. Super fast!",
     difficulty: "easy",
     concepts: ["force", "mass", "acceleration"],
     source: "JAMB 2018",
@@ -716,7 +716,7 @@ var BASE_SEED_QUESTIONS = [
     answer: "A",
     explanation: "Ohm's law: $V = IR \\implies R = V/I = 12 / 2 = 6\\text{ ohms}$.",
     explanation_short: "Resistance $R = V/I = 12V / 2A = 6\\text{ ohms}$.",
-    explanation_pidgin: "Formula na Ohm Law: $V = IR$ (Voltage = Current $	imes$ Resistance). Divide Voltage 12 by Current 2 to get Resistance: $12/2 = 6\\text{ ohms}$. Option A.",
+    explanation_pidgin: "Formula na Ohm Law: $V = IR$ (Voltage = Current $\\times$ Resistance). Divide Voltage 12 by Current 2 to get Resistance: $12/2 = 6\\text{ ohms}$. Option A.",
     difficulty: "easy",
     concepts: ["resistance circuits"],
     source: "JAMB 2021",
@@ -756,7 +756,7 @@ var BASE_SEED_QUESTIONS = [
     answer: "A",
     explanation: "The static limiting friction force is $f_s = \\mu_s R$. For a horizontal surface, normal reaction $R = mg = 5 \\times 10 = 50\\text{ N}$.\n$f_s = 0.4 \\times 50\\text{ N} = 20\\text{ N}$. The applied force must exceed this limit.",
     explanation_short: "Static friction limit $f = \\mu_s R = \\mu_s m g = 0.4 \\times 5 \\times 10 = 20\\text{ N}$.",
-    explanation_pidgin: "Limiting friction force = friction coefficient $	imes$ weight. Weight na $5 	imes 10 = 50\\text{ N}$. Limiting friction na $0.4 	imes 50 = 20\\text{ N}$. Minimum push to start waka na 20N.",
+    explanation_pidgin: "Limiting friction force = friction coefficient $\\times$ weight. Weight na $5 \\times 10 = 50\\text{ N}$. Limiting friction na $0.4 \\times 50 = 20\\text{ N}$. Minimum push to start waka na 20N.",
     difficulty: "medium",
     concepts: ["static friction", "normal reaction"],
     source: "JAMB 2020",
@@ -776,7 +776,7 @@ var BASE_SEED_QUESTIONS = [
     answer: "A",
     explanation: "The range formula is $R = \\frac{u^2 \\sin2\\theta}{g}$. Maximum range occurs at launching angle $\\theta = 45^o$, giving $\\sin(90^o) = 1$.\n$R_{max} = u^2 / g = (20)^2 / 10 = 400 / 10 = 40\\text{ m}$.",
     explanation_short: "Max Range $R_{max} = u^2 / g = (20)^2 / 10 = 40\\text{ m}$.",
-    explanation_pidgin: "To get maximum reach for ball wey you throw (projectile), throw angle must be 45 degrees. Formula simplifies to $u^2 / g$. $20 	imes 20 = 400$, divide by 10 to get 40 meters. Correct A range.",
+    explanation_pidgin: "To get maximum reach for ball wey you throw (projectile), throw angle must be 45 degrees. Formula simplifies to $u^2 / g$. $20 \\times 20 = 400$, divide by 10 to get 40 meters. Correct A range.",
     difficulty: "medium",
     concepts: ["projectiles range limit"],
     source: "JAMB 2017",
@@ -795,8 +795,8 @@ var BASE_SEED_QUESTIONS = [
     options: { A: "$2\\mu F$", B: "$9\\mu F$", C: "$4.5\\mu F$", D: "$18\\mu F$" },
     answer: "A",
     explanation: "For capacitors in series, the equivalent capacitance formula is reciprocal:\n$\\frac{1}{C_{eq}} = \\frac{1}{C_1} + \\frac{1}{C_2} = \\frac{1}{3} + \\frac{1}{6} = \\frac{2+1}{6} = \\frac{3}{6} = \\frac{1}{2} \\implies C_{eq} = 2\\mu F$.",
-    explanation_short: "Series reciprocal formula: $C_{eq} = \\frac{C_1 C_2}{C_1 + C_2} = \\frac{3 	imes 6}{3+6} = 2\\mu F$.",
-    explanation_pidgin: "Series capacitors behave like parallel resistors. Formula na product over sum: $(3 	imes 6) / (3 + 6) = 18 / 9 = 2\\mu F$. Option A correct.",
+    explanation_short: "Series reciprocal formula: $C_{eq} = \\frac{C_1 C_2}{C_1 + C_2} = \\frac{3 \\times 6}{3+6} = 2\\mu F$.",
+    explanation_pidgin: "Series capacitors behave like parallel resistors. Formula na product over sum: $(3 \\times 6) / (3 + 6) = 18 / 9 = 2\\mu F$. Option A correct.",
     difficulty: "medium",
     concepts: ["capacitors energy equivalent"],
     source: "JAMB 2018",
@@ -811,12 +811,12 @@ var BASE_SEED_QUESTIONS = [
     topic: "Waves & Optics",
     subtopic: "Refractive Index speeds",
     year: 2019,
-    question: "The refractive index of glass light is 1.5. If the speed of light in vacuum is $3 	imes 10^8$ m/s, evaluate the speed inside the glass.",
-    options: { A: "$2 	imes 10^8$ m/s", B: "$4.5 	imes 10^8$ m/s", C: "$1.5 	imes 10^8$ m/s", D: "$2.5 	imes 10^8$ m/s" },
+    question: "The refractive index of glass light is 1.5. If the speed of light in vacuum is $3 \\times 10^8$ m/s, evaluate the speed inside the glass.",
+    options: { A: "$2 \\times 10^8$ m/s", B: "$4.5 \\times 10^8$ m/s", C: "$1.5 \\times 10^8$ m/s", D: "$2.5 \\times 10^8$ m/s" },
     answer: "A",
-    explanation: "Refractive index $n = c/v \\implies v = c/n = \\frac{3 	imes 10^8}{1.5} = 2 	imes 10^8\\text{ m/s}$.",
-    explanation_short: "Speed in medium $v = c/n = (3 	imes 10^8) / 1.5 = 2 	imes 10^8$ m/s.",
-    explanation_pidgin: "Refractive index is scale of speed slow-down. $v = c/n$. Divide $3 	imes 10^8$ by 1.5, you get $2 	imes 10^8$ m/s inside glass container.",
+    explanation: "Refractive index $n = c/v \\implies v = c/n = \\frac{3 \\times 10^8}{1.5} = 2 \\times 10^8\\text{ m/s}$.",
+    explanation_short: "Speed in medium $v = c/n = (3 \\times 10^8) / 1.5 = 2 \\times 10^8$ m/s.",
+    explanation_pidgin: "Refractive index is scale of speed slow-down. $v = c/n$. Divide $3 \\times 10^8$ by 1.5, you get $2 \\times 10^8$ m/s inside glass container.",
     difficulty: "medium",
     concepts: ["optics indices speeds"],
     source: "JAMB 2019",
@@ -834,9 +834,9 @@ var BASE_SEED_QUESTIONS = [
     question: "A spiral spring is stretched 2 cm by a force of 10 N. Calculate the work done in stretching the spring.",
     options: { A: "0.1 J", B: "0.2 J", C: "20.0 J", D: "1.0 J" },
     answer: "A",
-    explanation: "Work done stretching a spring = $\\frac{1}{2} F e$. Note extension $e$ must be converted to meters: $2\\text{ cm} = 0.02\\text{ m}$.\nWork = $\\frac{1}{2} 	imes 10\\text{ N} 	imes 0.02\\text{ m} = 5 	imes 0.02 = 0.1\\text{ Joules}$.",
-    explanation_short: "Work $W = \\frac{1}{2} F e = 0.5 	imes 10 	imes 0.02 = 0.1\\text{ J}$.",
-    explanation_pidgin: "Work done stretching spring na half force times extension: $0.5 	imes F 	imes e$. Convert 2cm extension to meters: $e = 0.02\\text{ m}$. $0.5 	imes 10 	imes 0.02 = 0.1$ Joules. Careful with units!",
+    explanation: "Work done stretching a spring = $\\frac{1}{2} F e$. Note extension $e$ must be converted to meters: $2\\text{ cm} = 0.02\\text{ m}$.\nWork = $\\frac{1}{2} \\times 10\\text{ N} \\times 0.02\\text{ m} = 5 \\times 0.02 = 0.1\\text{ Joules}$.",
+    explanation_short: "Work $W = \\frac{1}{2} F e = 0.5 \\times 10 \\times 0.02 = 0.1\\text{ J}$.",
+    explanation_pidgin: "Work done stretching spring na half force times extension: $0.5 \\times F \\times e$. Convert 2cm extension to meters: $e = 0.02\\text{ m}$. $0.5 \\times 10 \\times 0.02 = 0.1$ Joules. Careful with units!",
     difficulty: "medium",
     concepts: ["Hooke's law work"],
     source: "JAMB 2021",
@@ -856,7 +856,7 @@ var BASE_SEED_QUESTIONS = [
     answer: "A",
     explanation: "Number of half-lives $n = 12 / 4 = 3$. The fraction of radioactive atoms remaining is $(\\frac{1}{2})^3 = 1/8$.\nTherefore, the fraction of the sample that has decayed is $1 - 1/8 = 7/8$.",
     explanation_short: "Decayed fraction = $1 - (1/2)^3 = 7/8$.",
-    explanation_pidgin: "Half-life cycles na $12/4 = 3$ times. Portion remaining na $(\\frac{1}{2}) 	imes (\\frac{1}{2}) 	imes (\\frac{1}{2}) = 1/8$. Since 1/8 remains, the fraction wey decay waka away is $1 - 1/8 = 7/8$. Common trap!",
+    explanation_pidgin: "Half-life cycles na $12/4 = 3$ times. Portion remaining na $(\\frac{1}{2}) \\times (\\frac{1}{2}) \\times (\\frac{1}{2}) = 1/8$. Since 1/8 remains, the fraction wey decay waka away is $1 - 1/8 = 7/8$. Common trap!",
     difficulty: "hard",
     concepts: ["radioactive half-life decay"],
     source: "JAMB 2022",
@@ -891,12 +891,12 @@ var BASE_SEED_QUESTIONS = [
     topic: "Electricity",
     subtopic: "Electrolysis mass",
     year: 2020,
-    question: "A current of 5 A passed through an copper electrolyte for 32 minutes and 10 seconds deposited k grams of divalent copper of ECE $3.3 	imes 10^{-4}$ g/C. Calculate k.",
+    question: "A current of 5 A passed through an copper electrolyte for 32 minutes and 10 seconds deposited k grams of divalent copper of ECE $3.3 \\times 10^{-4}$ g/C. Calculate k.",
     options: { A: "3.18 g", B: "0.53 g", C: "1.93 g", D: "4.80 g" },
     answer: "A",
-    explanation: "Using Faraday's first law: $m = z I t$. z = $3.3 	imes 10^{-4}$ g/C. I = 5 A. t = 32 mins and 10 secs = $(32 	imes 60) + 10 = 1920 + 10 = 1930\\text{ s}$.\n$m = 3.3 	imes 10^{-4} 	imes 5 	imes 1930 = 1.65 	imes 10^{-3} 	imes 1930 = 3.1845\\text{ g} approx 3.18\\text{ g}$.",
-    explanation_short: "Faraday First Law: $m = zIt = 3.3 	imes 10^{-4} 	imes 5 	imes 1930 = 3.18\\text{ g}$.",
-    explanation_pidgin: "Faraday Electrolysis Law na: mass = electrochemical equivalent ($z$) $	imes$ current ($I$) $	imes$ time ($t$). Convert time to seconds: $32 	imes 60 + 10 = 1930\\text{ seconds}$. Multiply the whole equation: $3.3 	imes 10^{-4} 	imes 5 	imes 1930 = 3.18\\text{ grams}$. Safe copper!",
+    explanation: "Using Faraday's first law: $m = z I t$. z = $3.3 \\times 10^{-4}$ g/C. I = 5 A. t = 32 mins and 10 secs = $(32 \\times 60) + 10 = 1920 + 10 = 1930\\text{ s}$.\n$m = 3.3 \\times 10^{-4} \\times 5 \\times 1930 = 1.65 \\times 10^{-3} \\times 1930 = 3.1845\\text{ g} \\approx 3.18\\text{ g}$.",
+    explanation_short: "Faraday First Law: $m = zIt = 3.3 \\times 10^{-4} \\times 5 \\times 1930 = 3.18\\text{ g}$.",
+    explanation_pidgin: "Faraday Electrolysis Law na: mass = electrochemical equivalent ($z$) $\\times$ current ($I$) $\\times$ time ($t$). Convert time to seconds: $32 \\times 60 + 10 = 1930\\text{ seconds}$. Multiply the whole equation: $3.3 \\times 10^{-4} \\times 5 \\times 1930 = 3.18\\text{ grams}$. Safe copper!",
     difficulty: "hard",
     concepts: ["faraday laws electrochemistry"],
     source: "JAMB 2020",
@@ -931,10 +931,10 @@ var BASE_SEED_QUESTIONS = [
     topic: "Modern Physics",
     subtopic: "Einstein photoelectric",
     year: 2022,
-    question: "The work function of a metal surface is 2.5 eV. If light of frequency $8.0 	imes 10^{14}$ Hz strikes the metal, calculate the maximum kinetic energy of ejected photoelectrons. [Take $h = 6.6 	imes 10^{-34}$ J\xB7s, $1 eV = 1.6 	imes 10^{-19}$ J]",
+    question: "The work function of a metal surface is 2.5 eV. If light of frequency $8.0 \\times 10^{14}$ Hz strikes the metal, calculate the maximum kinetic energy of ejected photoelectrons. [Take $h = 6.6 \\times 10^{-34}$ J\xB7s, $1 eV = 1.6 \\times 10^{-19}$ J]",
     options: { A: "0.8 eV", B: "3.3 eV", C: "0.5 eV", D: "1.2 eV" },
     answer: "A",
-    explanation: "Incident photon energy $E = hf = 6.6 	imes 10^{-34} 	imes 8.0 	imes 10^{14} = 5.28 	imes 10^{-19}$ J.\nConvert photon energy to eV: $E = \\frac{5.28 	imes 10^{-19}}{1.6 	imes 10^{-19}} = 3.3\\text{ eV}$.\nEinstein's photoelectric equation: $K.E._{max} = E - W_0 = 3.3\\text{ eV} - 2.5\\text{ eV} = 0.8\\text{ eV}$.",
+    explanation: "Incident photon energy $E = hf = 6.6 \\times 10^{-34} \\times 8.0 \\times 10^{14} = 5.28 \\times 10^{-19}$ J.\nConvert photon energy to eV: $E = \\frac{5.28 \\times 10^{-19}}{1.6 \\times 10^{-19}} = 3.3\\text{ eV}$.\nEinstein's photoelectric equation: $K.E._{max} = E - W_0 = 3.3\\text{ eV} - 2.5\\text{ eV} = 0.8\\text{ eV}$.",
     explanation_short: "Photon energy = 3.3 eV. Kinetic energy = 3.3 eV - 2.5 eV (work function) = 0.8 eV.",
     explanation_pidgin: "Calculate standard energy for photon: $E = hf$. Converting the output Joules to electronVolts gives $3.3\\text{ eV}$. Free electrons must lose $2.5\\text{ eV}$ (work function cost) to escape metal. Energy left na $3.3 - 2.5 = 0.8$ eV.",
     difficulty: "hard",
@@ -995,8 +995,8 @@ var BASE_SEED_QUESTIONS = [
     question: "The gas law which states that the volume of a given mass of gas is inversely proportional to its pressure at constant temperature is:",
     options: { A: "Boyle's Law", B: "Charles's Law", C: "Avogadro's Law", D: "Graham's Law" },
     answer: "A",
-    explanation: "Boyle's Law states that at constant temperature, volume $V$ is inversely proportional to pressure $P$ ($V propto 1/P$).",
-    explanation_short: "Boyle's law holds $V propto 1/P$.",
+    explanation: "Boyle's Law states that at constant temperature, volume $V$ is inversely proportional to pressure $P$ ($V \\propto 1/P$).",
+    explanation_short: "Boyle's law holds $V \\propto 1/P$.",
     explanation_pidgin: "Constant temperature signals Boyle's Law (pressure times volume is constant). Option A correct.",
     difficulty: "easy",
     concepts: ["gas laws boyles"],
@@ -1155,9 +1155,9 @@ var BASE_SEED_QUESTIONS = [
     question: "Calculate the quantity of electricity required to deposit 1.15g of sodium (atomic weight 23) during electrolysis of molten salt. [1 Faraday = 96,500 C]",
     options: { A: "4825 C", B: "9650 C", C: "19300 C", D: "2412 C" },
     answer: "A",
-    explanation: "Sodium ion is monovalent: $Na^+ + e^- implies Na$. Depositing 1 mole (23g) requires 1 Faraday (96,500 C).\nmoles of Na = $1.15 / 23 = 0.05$ moles.\nQuantity of charge = $0.05 	imes 96,500 = 4825\\text{ C}$.",
-    explanation_short: "Charge $Q = \\text{moles} 	imes F = 0.05 	imes 96,500 = 4825\\text{ C}$.",
-    explanation_pidgin: "Sodium valence na 1. So 1 mole (23g) need exactly 96,500 C. To drop 1.15g (which be $1.15/23 = 0.05$ moles), calculate $0.05 	imes 96500 = 4825$ Coulombs. Option A.",
+    explanation: "Sodium ion is monovalent: $Na^+ + e^- \\implies Na$. Depositing 1 mole (23g) requires 1 Faraday (96,500 C).\nmoles of Na = $1.15 / 23 = 0.05$ moles.\nQuantity of charge = $0.05 \\times 96,500 = 4825\\text{ C}$.",
+    explanation_short: "Charge $Q = \\text{moles} \\times F = 0.05 \\times 96,500 = 4825\\text{ C}$.",
+    explanation_pidgin: "Sodium valence na 1. So 1 mole (23g) need exactly 96,500 C. To drop 1.15g (which be $1.15/23 = 0.05$ moles), calculate $0.05 \\times 96500 = 4825$ Coulombs. Option A.",
     difficulty: "hard",
     concepts: ["electrolysis faraday mole charge"],
     source: "JAMB 2021",
@@ -1172,7 +1172,7 @@ var BASE_SEED_QUESTIONS = [
     topic: "Kinetics & Equilibrium",
     subtopic: "Le Chatelier principle",
     year: 2019,
-    question: "In the exothermic equilibrium reaction: $N_2(g) + 3H_2(g) \rightleftharpoons 2NH_3(g), \\Delta H < 0$. Which conditions maximize yield?",
+    question: "In the exothermic equilibrium reaction: $N_2(g) + 3H_2(g) \\rightleftharpoons 2NH_3(g), \\Delta H < 0$. Which conditions maximize yield?",
     options: { A: "High pressure, low temperature", B: "Low pressure, high temperature", C: "High pressure, high temperature", D: "Low pressure, low temperature" },
     answer: "A",
     explanation: "The forward reaction is exothermic (releases heat), so a low temperature shifts the equilibrium to the right to produce more product. The reactant side has 4 gas moles while the product side has 2 moles; high pressure shifts equilibrium toward the side with fewer gas moles (to the right).",
@@ -1215,7 +1215,7 @@ var BASE_SEED_QUESTIONS = [
     question: "Calculate the volume of 0.1 M $H_2SO_4$ required to neutralize exactly 25.0 cm\xB3 of 0.2 M sodium hydroxide (NaOH) solution.",
     options: { A: "25.0 cm\xB3", B: "12.5 cm\xB3", C: "50.0 cm\xB3", D: "37.5 cm\xB3" },
     answer: "A",
-    explanation: "Reaction: $H_2SO_4 + 2NaOH \rightleftharpoons Na_2SO_4 + 2H_2O$.\nAcid/Base mole ratio $\\frac{C_A V_A}{C_B V_B} = \\frac{n_A}{n_B} \\implies \\frac{0.1 	imes V_A}{0.2 	imes 25} = \\frac{1}{2}$.\n$0.2 	imes V_A = 5.0 \\implies V_A = 25.0\\text{ cm}^3$.",
+    explanation: "Reaction: $H_2SO_4 + 2NaOH \\rightleftharpoons Na_2SO_4 + 2H_2O$.\nAcid/Base mole ratio $\\frac{C_A V_A}{C_B V_B} = \\frac{n_A}{n_B} \\implies \\frac{0.1 \\times V_A}{0.2 \\times 25} = \\frac{1}{2}$.\n$0.2 \\times V_A = 5.0 \\implies V_A = 25.0\\text{ cm}^3$.",
     explanation_short: "Balanced reaction needs 2 moles of NaOH per mole of $H_2SO_4$. Volume required is 25.0 cm\xB3.",
     explanation_pidgin: "Formula na $\\frac{C_A V_A}{n_A} = \\frac{C_B V_B}{n_B}$. Acid value $n_A$ is 1, Base $n_B$ is 2 because sulfuric acid release two $H^+$ ions. Solving for $V_A$ gives 25 cm\xB3.",
     difficulty: "hard",
@@ -1235,7 +1235,7 @@ var BASE_SEED_QUESTIONS = [
     question: "The half-life of a first-order chemical reaction is 20 minutes. What is the rate constant of the reaction?",
     options: { A: "$0.0347\\text{ min}^{-1}$", B: "$0.0150\\text{ min}^{-1}$", C: "$0.693\\text{ min}^{-1}$", D: "$0.1386\\text{ min}^{-1}$" },
     answer: "A",
-    explanation: "For a first-order reaction, rate constant $k = \\frac{\\ln 2}{t_{1/2}} = \\frac{0.69315}{20} = 0.034657\\text{ min}^{-1} approx 0.0347\\text{ min}^{-1}$.",
+    explanation: "For a first-order reaction, rate constant $k = \\frac{\\ln 2}{t_{1/2}} = \\frac{0.69315}{20} = 0.034657\\text{ min}^{-1} \\approx 0.0347\\text{ min}^{-1}$.",
     explanation_short: "$k = 0.693 / 20 = 0.0347\\text{ min}^{-1}$.",
     explanation_pidgin: "First-order decay speed calculation na $k = 0.693 / t_{1/2}$. Divide 0.693 by 20 to get rate constant $0.0347\\text{ min}^{-1}$. Perfect first-order kinetics!",
     difficulty: "hard",
@@ -1625,14 +1625,27 @@ var OFFICIAL_JAMB_SUBJECT_SLUGS = {
   Biology: "biology",
   Economics: "economics",
   "Financial Accounting": "accounting",
+  "Principles of Accounts": "accounting",
   Accounting: "accounting",
   Commerce: "commerce",
   Government: "government",
   "Literature-in-English": "literature-in-english",
+  "Literature in English": "literature-in-english",
   "Christian Religious Studies": "christian-religious-studies",
   "Islamic Religious Studies": "islamic-religious-studies",
+  "Islamic Studies": "islamic-religious-studies",
   Geography: "geography",
-  "Agricultural Science": "agricultural-science"
+  "Agricultural Science": "agricultural-science",
+  History: "history",
+  Yoruba: "yoruba",
+  Igbo: "igbo",
+  Hausa: "hausa",
+  Music: "music",
+  "Fine Art": "fine-art",
+  "Visual Arts": "fine-art",
+  French: "french",
+  Arabic: "arabic",
+  "Home Economics": "home-economics"
 };
 function toSubjectSlug(subjectName) {
   const direct = OFFICIAL_JAMB_SUBJECT_SLUGS[subjectName.trim()];
@@ -62483,7 +62496,16 @@ var SUBJECT_SHORT_LABELS = {
   "Agricultural Science": "Agric Science",
   "Christian Religious Studies": "CRS",
   "Islamic Religious Studies": "IRS",
-  "Financial Accounting": "Accounting"
+  "Financial Accounting": "Accounting",
+  History: "History",
+  Yoruba: "Yoruba",
+  Igbo: "Igbo",
+  Hausa: "Hausa",
+  Music: "Music",
+  "Fine Art": "Fine Art",
+  French: "French",
+  Arabic: "Arabic",
+  "Home Economics": "Home Econ"
 };
 function getShortSubjectLabel(canonical) {
   return SUBJECT_SHORT_LABELS[canonical] || canonical;
@@ -62828,6 +62850,159 @@ var CURATED_STARTER_QUESTIONS = [
     explanationShort: "Clay particles are microscopic and tightly packed, creating high water-holding capacity.",
     explanationFull: "Clay soil has fine mineral particles with micropores that hold water strongly and resist drainage, making it plastic and sticky when wet.",
     explanationPidgin: "Clay soil get very tiny grains wey dey hold water tight pass sand, so e dey gum hand when wet."
+  },
+  {
+    id: "SABI-HIS-PRE-1",
+    subjectCanonical: "History",
+    subjectLabel: "History",
+    topicLabel: "Pre-Colonial Nigerian History",
+    question: "In the pre-colonial Oyo Empire, which council of seven kingmakers acted as a constitutional check on the Alaafin?",
+    options: {
+      A: "The Oyo Mesi",
+      B: "The Ekpe Society",
+      C: "The Council of Emirs",
+      D: "The Aro Confederacy"
+    },
+    answer: "A",
+    explanationShort: "The Oyo Mesi, headed by the Bashorun, checked the Alaafin\u2019s authority.",
+    explanationFull: "In the pre-colonial Oyo political system, the Oyo Mesi (led by the Bashorun) elected the Alaafin and could reject a tyrannical ruler through the symbolic presentation of an empty calabash.",
+    explanationPidgin: "Na Oyo Mesi (under Bashorun) dey balance the power of Alaafin for old Oyo Empire."
+  },
+  {
+    id: "SABI-YOR-PHO-1",
+    subjectCanonical: "Yoruba",
+    subjectLabel: "Yoruba",
+    topicLabel: "Yoruba Phonology & Orthography",
+    question: "M\xE9l\xF2\xF3 ni f\xE1w\u1EB9\u0300l\xEC \xE0r\xE1nm\xFAp\xE8 (nasal vowels) t\xF3 w\xE0 n\xEDn\xFA \xE8d\xE8 Yor\xF9b\xE1?",
+    options: {
+      A: "M\xE1r\xF9n-\xFAn (5)",
+      B: "M\xE9je (7)",
+      C: "M\xE9j\xECl\xE1 (12)",
+      D: "M\u1EB9\u0301ta (3)"
+    },
+    answer: "A",
+    explanationShort: "Standard Yoruba has five nasal vowels: an, \u1EB9n, in, \u1ECDn, and un.",
+    explanationFull: "Yoruba phonology distinguishes seven oral vowels (a, e, \u1EB9, i, o, \u1ECD, u) and five standard nasal vowels (an, \u1EB9n, in, \u1ECDn, un).",
+    explanationPidgin: "Yoruba get five nasal vowels (f\xE1w\u1EB9\u0300l\xEC \xE0r\xE1nm\xFAp\xE8): an, \u1EB9n, in, \u1ECDn, and un."
+  },
+  {
+    id: "SABI-IGB-PHO-1",
+    subjectCanonical: "Igbo",
+    subjectLabel: "Igbo",
+    topicLabel: "Igbo Phonology & Orthography",
+    question: "N\u2019ime mkp\u1EE5r\u1EE5 edemede Igbo (\u1ECCnw\u1EE5 Orthography), \u1EE5daume (vowels) d\u1ECB ole?",
+    options: {
+      A: "Asat\u1ECD (8)",
+      B: "Ise (5)",
+      C: "Iri (10)",
+      D: "Isii (6)"
+    },
+    answer: "A",
+    explanationShort: "The standard \u1ECCnw\u1EE5 Igbo orthography contains 8 vowels divided into two harmony sets.",
+    explanationFull: "Standard Igbo uses 8 vowels (a, e, i, \u1ECB, o, \u1ECD, u, \u1EE5) grouped into two vowel-harmony sets: heavy/light (\u1EE5daume ar\u1ECD na \u1EE5daume mfe).",
+    explanationPidgin: "Standard \u1ECCnw\u1EE5 Igbo alphabet get 8 vowels divided into two harmony groups."
+  },
+  {
+    id: "SABI-HAU-PHO-1",
+    subjectCanonical: "Hausa",
+    subjectLabel: "Hausa",
+    topicLabel: "Hausa Grammar & Syntax",
+    question: "A cikin nahawun Hausa, wane nau\u2019in kalma ne ke bayyana aiki ko yanayi (verb)?",
+    options: {
+      A: "Aikatau",
+      B: "Suna",
+      C: "Siffa",
+      D: "Wakilin Suna"
+    },
+    answer: "A",
+    explanationShort: 'In Hausa grammar, "Aikatau" means verb, while "Suna" is noun.',
+    explanationFull: "In Hausa parts of speech: Aikatau = Verb, Suna = Noun, Wakilin Suna = Pronoun, and Siffa = Adjective.",
+    explanationPidgin: "Inside Hausa grammar, Aikatau mean Verb (action word), while Suna na Noun."
+  },
+  {
+    id: "SABI-MUS-RUD-1",
+    subjectCanonical: "Music",
+    subjectLabel: "Music",
+    topicLabel: "Rudiments & Music Notation",
+    question: "How many quavers are equivalent in duration to one dotted minim?",
+    options: {
+      A: "6 quavers",
+      B: "4 quavers",
+      C: "3 quavers",
+      D: "8 quavers"
+    },
+    answer: "A",
+    explanationShort: "A dotted minim equals 3 crotchets = 6 quavers.",
+    explanationFull: "A minim equals 2 crotchets. Adding a dot increases its value by half (1 crotchet), giving 3 crotchets. Since 1 crotchet = 2 quavers, a dotted minim equals 6 quavers.",
+    explanationPidgin: "Dotted minim carry 3 beats (3 crotchets), and each crotchet na 2 quavers \u2014 so na 6 quavers."
+  },
+  {
+    id: "SABI-ART-DES-1",
+    subjectCanonical: "Fine Art",
+    subjectLabel: "Fine Art",
+    topicLabel: "Drawing, Painting & Colour Theory",
+    question: "Which pair forms the three primary colours in subtractive pigment mixing (painting)?",
+    options: {
+      A: "Red, Yellow, and Blue",
+      B: "Orange, Green, and Violet",
+      C: "Red, Green, and Black",
+      D: "Yellow, Cyan, and White"
+    },
+    answer: "A",
+    explanationShort: "Red, Yellow, and Blue are the traditional primary colours in fine-art painting.",
+    explanationFull: "In traditional pigment colour theory, Red, Yellow, and Blue cannot be mixed from other pigments and serve as the primary base for secondary colours (Orange, Green, Violet).",
+    explanationPidgin: "For painting pigment mixing, Red, Yellow, and Blue na the three primary colours."
+  },
+  {
+    id: "SABI-FRN-GRM-1",
+    subjectCanonical: "French",
+    subjectLabel: "French",
+    topicLabel: "French Grammar, Tenses & Agreement",
+    question: "Choisissez la forme correcte du verbe : \xAB Nous ______ au lyc\xE9e chaque matin. \xBB",
+    options: {
+      A: "allons",
+      B: "allez",
+      C: "vont",
+      D: "vais"
+    },
+    answer: "A",
+    explanationShort: 'With "nous", the present tense conjugation of "aller" is "nous allons".',
+    explanationFull: 'In the present indicative of the irregular verb "aller": je vais, tu vas, il/elle va, nous allons, vous allez, ils/elles vont.',
+    explanationPidgin: 'With "Nous" (we), French verb "aller" dey take "allons" \u2014 "Nous allons".'
+  },
+  {
+    id: "SABI-ARB-GRM-1",
+    subjectCanonical: "Arabic",
+    subjectLabel: "Arabic",
+    topicLabel: "Arabic Grammar (Nahw & Sarf)",
+    question: "In Arabic grammar (\u0627\u0644\u0646\u062D\u0648), what is the default vowel case ending (\u062D\u0631\u0643\u0629) of the subject (\u0627\u0644\u0641\u0627\u0639\u0644)?",
+    options: {
+      A: "Raf\u2018 (\u0627\u0644\u0631\u0641\u0639 / \u1E0Cammah)",
+      B: "Na\u1E63b (\u0627\u0644\u0646\u0635\u0628 / Fat\u1E25ah)",
+      C: "Jarr (\u0627\u0644\u062C\u0631 / Kasrah)",
+      D: "Jazm (\u0627\u0644\u062C\u0632\u0645 / Suk\u016Bn)"
+    },
+    answer: "A",
+    explanationShort: "The grammatical subject (Al-F\u0101\u2018il) is always in the nominative case (Marf\u016B\u2018).",
+    explanationFull: "In classical Arabic syntax (Nahw), the doer of a verb (\u0627\u0644\u0641\u0627\u0639\u0644) takes the nominative case (Raf\u2018), typically marked by \u1E0Cammah on singular nouns.",
+    explanationPidgin: "For Arabic grammar (Nahw), the subject/doer (Al-Fa\u2018il) always dey stay in Raf\u2018 (Marfu\u2018 / Dammah)."
+  },
+  {
+    id: "SABI-HEC-NUT-1",
+    subjectCanonical: "Home Economics",
+    subjectLabel: "Home Economics",
+    topicLabel: "Food, Nutrition & Meal Planning",
+    question: "Which deficiency disease results primarily from severe lack of Vitamin C (ascorbic acid) in the diet?",
+    options: {
+      A: "Scurvy",
+      B: "Rickets",
+      C: "Goitre",
+      D: "Kwashiorkor"
+    },
+    answer: "A",
+    explanationShort: "Vitamin C deficiency causes scurvy (bleeding gums and slow wound healing).",
+    explanationFull: "Scurvy is caused by insufficient Vitamin C, which is essential for collagen synthesis. Rickets is linked to Vitamin D/calcium, goitre to iodine, and kwashiorkor to protein deficiency.",
+    explanationPidgin: "If person no dey chop enough Vitamin C (citrus/fruits), e fit cause Scurvy (bleeding gums)."
   }
 ];
 function getCuratedStarterQuestions() {
@@ -63352,6 +63527,21 @@ var CANONICAL_TOPIC_DEFINITIONS = {
         "idiomatic expressions"
       ],
       keywords: ["idiom", "figurative", "metaphor", "simile", "irony", "hyperbole"]
+    },
+    {
+      canonicalTopic: "Vocabulary & Registers",
+      aliases: ["vocabulary & registers", "registers", "register", "word choice"],
+      keywords: ["register", "appropriate word", "meaning in context", "jargon"]
+    },
+    {
+      canonicalTopic: "Grammar & Mechanics",
+      aliases: ["grammar & mechanics", "parts of speech", "modifiers", "mechanics"],
+      keywords: ["pronoun", "adverb", "adjective", "conjunction", "spelling"]
+    },
+    {
+      canonicalTopic: "Prose & Drama Texts",
+      aliases: ["prose & drama texts", "prose", "drama", "set text", "life changer"],
+      keywords: ["novel", "character", "chapter", "narrator", "act", "scene"]
     }
   ],
   mathematics: [
@@ -63423,6 +63613,11 @@ var CANONICAL_TOPIC_DEFINITIONS = {
       canonicalTopic: "Matrices & Vectors",
       aliases: ["matrices", "determinants", "vectors"],
       keywords: ["matrix", "matrices", "determinant", "pmatrix", "vmatrix", "vector", "dot product"]
+    },
+    {
+      canonicalTopic: "Binary Operations & Sets",
+      aliases: ["binary operations", "binary operations & sets", "sets", "venn diagram", "algebra further", "further topics"],
+      keywords: ["binary operation", "identity element", "inverse element", "union", "intersection", "subset"]
     }
   ],
   physics: [
@@ -63474,11 +63669,19 @@ var CANONICAL_TOPIC_DEFINITIONS = {
         "modern physics",
         "nuclear & modern physics",
         "radioactivity",
-        "atomic physics",
-        "thermal physics",
-        "heat and temperature"
+        "atomic physics"
       ],
-      keywords: ["half-life", "radioactive", "isotope", "alpha", "beta", "gamma", "photoelectric", "photon", "expansivity", "specific heat"]
+      keywords: ["half-life", "radioactive", "radioactivity", "isotope", "alpha", "beta", "gamma", "photoelectric", "photon", "thermionic emission", "cathode ray", "work function", "electron volt"]
+    },
+    {
+      canonicalTopic: "Thermal Physics & Heat",
+      aliases: ["thermal physics & heat", "thermal physics", "heat", "heat and temperature", "thermodynamics"],
+      keywords: ["expansivity", "specific heat", "latent heat", "calorimeter", "conduction", "convection", "thermometer"]
+    },
+    {
+      canonicalTopic: "Magnetism & Electromagnetism",
+      aliases: ["magnetism & electromagnetism", "magnetic fields", "electromagnetic induction"],
+      keywords: ["magnet", "magnetic flux", "faraday", "lenz", "solenoid", "dynamo", "galvanometer"]
     }
   ],
   chemistry: [
@@ -63486,12 +63689,9 @@ var CANONICAL_TOPIC_DEFINITIONS = {
       canonicalTopic: "Periodic Table Trends",
       aliases: [
         "periodic table",
-        "periodic table trends",
-        "atomic structure",
-        "chemical bonding",
-        "electronic configuration"
+        "periodic table trends"
       ],
-      keywords: ["periodic table", "atomic radius", "ionization", "electronegativity", "valence", "orbital", "noble gas", "isotope"]
+      keywords: ["periodic table", "atomic radius", "ionization energy", "electronegativity", "electron affinity", "noble gas", "halogen", "alkali metal", "transition element"]
     },
     {
       canonicalTopic: "Organic Chemistry & Alkanes",
@@ -63529,6 +63729,57 @@ var CANONICAL_TOPIC_DEFINITIONS = {
       canonicalTopic: "Acids, Bases & Salts",
       aliases: ["acids", "bases", "salts", "acids, bases & salts", "ph", "titration", "oxides", "solubility"],
       keywords: ["acid", "base", "salt", "ph", "alkali", "neutralization", "indicator", "oxide", "precipitate"]
+    },
+    {
+      canonicalTopic: "Atomic Structure & Bonding",
+      aliases: [
+        "atomic structure & bonding",
+        "atomic structure",
+        "chemical bonding",
+        "electronic configuration",
+        "electron configuration",
+        "electrons",
+        "hybridization",
+        "intermolecular forces"
+      ],
+      keywords: [
+        "electron",
+        "electrons",
+        "electronic configuration",
+        "electron configuration",
+        "proton",
+        "neutron",
+        "orbital",
+        "orbitals",
+        "subshell",
+        "valence",
+        "shell",
+        "isotope",
+        "ionic bond",
+        "covalent bond",
+        "metallic bond",
+        "hydrogen bond",
+        "quantum number",
+        "aufbau",
+        "hund",
+        "pauli",
+        "bohr"
+      ]
+    },
+    {
+      canonicalTopic: "States of Matter & Gas Laws",
+      aliases: ["states of matter", "states of matter & gas laws", "kinetic theory"],
+      keywords: ["ideal gas", "graham", "dalton", "vapour pressure", "diffusion of gases", "sublimation"]
+    },
+    {
+      canonicalTopic: "Energetics & Chemical Equilibrium",
+      aliases: ["energetics", "energetics & chemical equilibrium", "thermochemistry", "rates of reaction"],
+      keywords: ["enthalpy", "entropy", "le chatelier", "catalyst", "activation energy", "exothermic", "endothermic"]
+    },
+    {
+      canonicalTopic: "Separation Techniques & Industry",
+      aliases: ["separation and purification", "separation techniques & industry", "chemistry and industry", "inorganic chemistry"],
+      keywords: ["distillation", "chromatography", "filtration", "crystallization", "haber process", "contact process"]
     }
   ],
   biology: [
@@ -63565,6 +63816,21 @@ var CANONICAL_TOPIC_DEFINITIONS = {
       canonicalTopic: "Evolution & Adaptation",
       aliases: ["evolution", "adaptation", "evolution & adaptation", "darwin", "classification"],
       keywords: ["darwin", "natural selection", "evolution", "adaptation", "speciation", "fossil", "finches", "taxonomy"]
+    },
+    {
+      canonicalTopic: "Variety of Organisms",
+      aliases: ["variety of organisms", "classification of living things", "monera protista fungi"],
+      keywords: ["phylum", "arthropoda", "chordata", "bryophyte", "pteridophyte", "binomial"]
+    },
+    {
+      canonicalTopic: "Plant Biology & Nutrition",
+      aliases: ["plant biology", "plant biology & nutrition", "transpiration", "tropism"],
+      keywords: ["xylem", "phloem", "stomata", "transpiration", "auxin", "phototropism"]
+    },
+    {
+      canonicalTopic: "Microbiology & Health",
+      aliases: ["microbiology", "microbiology & health", "microorganisms", "diseases and immunity"],
+      keywords: ["bacteria", "virus", "malaria", "plasmodium", "antibiotic", "immunization", "vector"]
     }
   ],
   economics: [
@@ -63592,6 +63858,21 @@ var CANONICAL_TOPIC_DEFINITIONS = {
       canonicalTopic: "Market Structures",
       aliases: ["market structures", "monopoly", "perfect competition", "oligopoly"],
       keywords: ["monopoly", "oligopoly", "perfect competition", "monopolistic", "marginal cost", "marginal revenue"]
+    },
+    {
+      canonicalTopic: "Microeconomics & Production",
+      aliases: ["microeconomics", "microeconomics & production", "economics as a science", "theory of production", "theory of cost"],
+      keywords: ["opportunity cost", "production possibility", "diminishing returns", "division of labour", "total product"]
+    },
+    {
+      canonicalTopic: "Macroeconomics & Fiscal Policy",
+      aliases: ["macroeconomics", "macroeconomics & fiscal policy", "unemployment", "business cycle"],
+      keywords: ["unemployment", "recession", "aggregate demand", "government expenditure", "deficit financing"]
+    },
+    {
+      canonicalTopic: "Development & Financial Economics",
+      aliases: ["development economics", "financial economics", "development & financial economics", "economic growth"],
+      keywords: ["economic development", "industrialization", "stock exchange", "capital market", "population growth"]
     }
   ],
   government: [
@@ -63617,8 +63898,23 @@ var CANONICAL_TOPIC_DEFINITIONS = {
     },
     {
       canonicalTopic: "International Organizations",
-      aliases: ["international organizations", "foreign policy", "african union", "united nations"],
+      aliases: ["international organizations", "international relations", "foreign policy", "african union", "united nations"],
       keywords: ["ecowas", "african union", "oau", "united nations", "commonwealth", "opec", "non-aligned"]
+    },
+    {
+      canonicalTopic: "Political Concepts & Ideologies",
+      aliases: ["political concepts", "political thought", "political concepts & ideologies", "sovereignty", "democracy"],
+      keywords: ["sovereignty", "fascism", "socialism", "capitalism", "communalism", "feudalism", "political culture"]
+    },
+    {
+      canonicalTopic: "Public Service & Electoral Systems",
+      aliases: ["public service", "public service & electoral systems", "civil service", "elections"],
+      keywords: ["civil service", "ombudsman", "electoral commission", "inec", "proportional representation", "public corporation"]
+    },
+    {
+      canonicalTopic: "African Politics & Foreign Policy",
+      aliases: ["african politics", "african politics & foreign policy", "nigerian foreign policy", "military rule"],
+      keywords: ["military intervention", "nationalism", "decolonization", "pan-africanism", "nepad"]
     }
   ],
   "literature-in-english": [
@@ -63646,6 +63942,11 @@ var CANONICAL_TOPIC_DEFINITIONS = {
       canonicalTopic: "Literary Appreciation",
       aliases: ["literary appreciation", "general literary principles"],
       keywords: ["tone", "mood", "theme", "setting", "satire", "foreshadowing"]
+    },
+    {
+      canonicalTopic: "Non-African Prose & Drama",
+      aliases: ["non-african prose", "non-african drama", "non-african prose & drama"],
+      keywords: ["shakespeare", "elizabethan", "gothic", "victorian"]
     }
   ],
   commerce: [
@@ -63673,6 +63974,11 @@ var CANONICAL_TOPIC_DEFINITIONS = {
       canonicalTopic: "Consumer Protection",
       aliases: ["consumer protection", "marketing", "warehousing"],
       keywords: ["consumer", "son", "nafdac", "hire purchase", "caveat emptor", "warehousing", "advertising"]
+    },
+    {
+      canonicalTopic: "Warehousing, Transport & Marketing",
+      aliases: ["warehousing, transport & marketing", "transport", "communication", "channels of distribution"],
+      keywords: ["pipeline", "containerization", "bonded warehouse", "wholesaler", "retailer", "marketing mix"]
     }
   ],
   geography: [
@@ -63700,6 +64006,11 @@ var CANONICAL_TOPIC_DEFINITIONS = {
       canonicalTopic: "GIS & Remote Sensing",
       aliases: ["gis", "remote sensing", "gis & remote sensing"],
       keywords: ["gis", "geographic information system", "satellite", "remote sensing", "gps", "raster", "vector data"]
+    },
+    {
+      canonicalTopic: "Regional & Economic Geography",
+      aliases: ["regional & economic geography", "ecowas geography", "industrialization"],
+      keywords: ["hydroelectric", "kainji", "railway", "agriculture", "mining", "tin", "coal"]
     }
   ],
   "agricultural-science": [
@@ -63727,6 +64038,11 @@ var CANONICAL_TOPIC_DEFINITIONS = {
       canonicalTopic: "Farm Mechanization",
       aliases: ["farm mechanization", "farm tools and machinery"],
       keywords: ["tractor", "plough", "harrow", "incubator", "irrigation", "mechanization"]
+    },
+    {
+      canonicalTopic: "Forestry, Genetics & Extension",
+      aliases: ["forestry, genetics & extension", "agroforestry", "crop improvement"],
+      keywords: ["taungya", "afforestation", "selective breeding", "hybridization", "extension agent"]
     }
   ],
   "christian-religious-studies": [
@@ -63783,7 +64099,7 @@ var CANONICAL_TOPIC_DEFINITIONS = {
       keywords: ["taqwa", "amanah", "charity", "patience", "sabr", "brotherhood", "justice"]
     }
   ],
-  "financial-accounting": [
+  accounting: [
     {
       canonicalTopic: "Control Accounts",
       aliases: ["control accounts", "sales ledger control", "purchases ledger control"],
@@ -63808,6 +64124,294 @@ var CANONICAL_TOPIC_DEFINITIONS = {
       canonicalTopic: "Incomplete Records",
       aliases: ["incomplete records", "single entry", "non-profit organizations", "manufacturing accounts"],
       keywords: ["incomplete record", "single entry", "statement of affairs", "receipts and payments", "subscriptions", "accumulated fund"]
+    },
+    {
+      canonicalTopic: "Double Entry & Ledger Principles",
+      aliases: ["double entry principles", "accounting fundamentals", "double entry & ledger principles", "trial balance"],
+      keywords: ["debit", "credit", "trial balance", "suspense account", "journal", "error of commission"]
+    },
+    {
+      canonicalTopic: "Cash Book & Bank Transactions",
+      aliases: ["cash book", "bank transactions", "cash book & bank transactions", "petty cash"],
+      keywords: ["three-column", "imprest", "petty cash", "discount allowed", "discount received"]
+    },
+    {
+      canonicalTopic: "Departmental, Branch & Cost Accounts",
+      aliases: ["branch accounts", "departmental accounts", "cost accounting", "departmental, branch & cost accounts"],
+      keywords: ["branch", "departmental", "overhead", "prime cost", "work in progress"]
+    },
+    {
+      canonicalTopic: "Not-for-Profit & Sole Trader Accounts",
+      aliases: ["not for profit", "sole trader accounts", "not-for-profit & sole trader accounts"],
+      keywords: ["income and expenditure", "club", "accumulated fund", "sole trader"]
+    }
+  ],
+  history: [
+    {
+      canonicalTopic: "Pre-Colonial Nigerian History",
+      aliases: ["pre-colonial nigeria", "pre-colonial nigerian history", "oyo empire", "kanem bornu", "benin kingdom"],
+      keywords: ["oyo mesi", "kanem", "bornu", "igbo-ukwu", "nok", "hausa states", "benin"]
+    },
+    {
+      canonicalTopic: "Colonial Administration in Nigeria",
+      aliases: ["colonial administration", "colonial rule", "amalgamation", "indirect rule"],
+      keywords: ["lugard", "1914 amalgamation", "indirect rule", "royal niger company", "warrant chiefs"]
+    },
+    {
+      canonicalTopic: "Nationalism & Independence",
+      aliases: ["nationalism", "nationalism & independence", "constitutional conferences"],
+      keywords: ["herbert macaulay", "azikiwe", "awolowo", "ahmadu bello", "nnc", "action group", "independence"]
+    },
+    {
+      canonicalTopic: "Post-Independence Nigeria",
+      aliases: ["post-independence nigeria", "civil war", "military regimes", "first republic"],
+      keywords: ["first republic", "civil war", "biafra", "yakubu gowon", "state creation"]
+    },
+    {
+      canonicalTopic: "West African & African History",
+      aliases: ["west african history", "african history", "songhai", "mali empire"],
+      keywords: ["mali", "songhai", "ghana empire", "asante", "mansa musa", "askia"]
+    },
+    {
+      canonicalTopic: "ECOWAS, AU & Global Relations",
+      aliases: ["ecowas, au & global relations", "oau", "ecowas", "african diaspora"],
+      keywords: ["ecowas", "ecomog", "oau", "african union", "pan-africanism"]
+    }
+  ],
+  yoruba: [
+    {
+      canonicalTopic: "Yoruba Phonology & Orthography",
+      aliases: ["yoruba phonology", "f\xF3n\u1ECD\u0301l\u1ECD\u0301j\xEC", "orthography", "vowels and tones"],
+      keywords: ["f\xE1w\u1EB9\u0300l\xEC", "k\u1ECD\u0301\u0144s\xF3n\xE1\u01F9t\xEC", "\xE0r\xE1nm\xFAp\xE8", "oh\xF9n", "tone mark", "ami ohun"]
+    },
+    {
+      canonicalTopic: "Yoruba Grammar & Syntax",
+      aliases: ["yoruba grammar", "g\xEDr\xE1m\xE0", "morphology", "sentence structure"],
+      keywords: ["\u1ECD\u0300r\u1ECD\u0300 or\xFAk\u1ECD", "\u1ECD\u0300r\u1ECD\u0300 \xEC\u1E63e", "\xE0p\xF3l\xE0", "gb\xF3l\xF3h\xF9n", "syntax"]
+    },
+    {
+      canonicalTopic: "Oral Literature (Ew\xEC & \xC0l\u1ECD\u0301)",
+      aliases: ["oral literature", "ew\xEC", "\xE0l\u1ECD\u0301", "or\xEDk\xEC", "\xF2we"],
+      keywords: ["or\xEDk\xEC", "ew\xEC", "\xE0l\u1ECD\u0301", "\xF2we", "ij\xE1l\xE1", "r\xE1r\xE0"]
+    },
+    {
+      canonicalTopic: "Written Prose & Drama",
+      aliases: ["written prose", "yoruba drama", "\xECt\xE0n \xE0r\xF2s\u1ECD", "er\xE9 on\xED\u1E63e"],
+      keywords: ["\xECt\xE0n \xE0r\xF2s\u1ECD", "er\xE9 on\xED\u1E63e", "fagunwa", "\xF2g\xFAnd\xE8", "prose"]
+    },
+    {
+      canonicalTopic: "Yoruba Culture & Traditions",
+      aliases: ["yoruba culture", "\xE0\u1E63\xE0", "traditional festivals", "marriage and naming"],
+      keywords: ["\xE0\u1E63\xE0", "\xECgb\xE9y\xE0w\xF3", "\xECs\u1ECDm\u1ECDl\xF3r\xFAk\u1ECD", "oy\xE8 j\xEDj\u1EB9", "\u1ECD\u0300r\xFAnm\xECl\xE0"]
+    },
+    {
+      canonicalTopic: "Translation & Comprehension",
+      aliases: ["translation", "\xE0k\xE0y\xE9", "\xF2gbuf\u1ECD\u0300"],
+      keywords: ["\xE0k\xE0y\xE9", "\xF2gbuf\u1ECD\u0300", "translation", "comprehension"]
+    }
+  ],
+  igbo: [
+    {
+      canonicalTopic: "Igbo Phonology & Orthography",
+      aliases: ["igbo phonology", "\u1EE5daas\u1EE5s\u1EE5", "onwu orthography", "vowel harmony"],
+      keywords: ["\u1EE5daume", "mgbochiume", "ndak\u1ECDr\u1ECBta \u1EE5daume", "\u1ECDnw\u1EE5", "\u1EE5daolu"]
+    },
+    {
+      canonicalTopic: "Igbo Grammar & Morphology",
+      aliases: ["igbo grammar", "\u1EE5t\u1ECDas\u1EE5s\u1EE5", "syntax"],
+      keywords: ["mkp\u1ECDaha", "ngwaa", "nkejias\u1EE5s\u1EE5", "ah\u1ECBr\u1ECBokwu", "mgbakw\u1EE5nye"]
+    },
+    {
+      canonicalTopic: "Oral Literature (Ilu & Ak\u1EE5k\u1ECD Ifo)",
+      aliases: ["igbo oral literature", "ilu", "ak\u1EE5k\u1ECD ifo", "ag\u1EE5mag\u1EE5 \u1ECDn\u1EE5"],
+      keywords: ["ilu", "ak\u1EE5k\u1ECD ifo", "ab\u1EE5 \u1ECDn\u1EE5", "egwu", "at\u1EE5mat\u1EE5 okwu"]
+    },
+    {
+      canonicalTopic: "Written Prose & Drama",
+      aliases: ["igbo prose", "igbo drama", "ag\u1EE5mag\u1EE5 ederede"],
+      keywords: ["iduuaz\u1ECB", "ejije", "ab\u1EE5", "ag\u1EE5mag\u1EE5", "omenuko"]
+    },
+    {
+      canonicalTopic: "Omenala (Igbo Culture & Institutions)",
+      aliases: ["omenala", "igbo culture", "oji", "chi"],
+      keywords: ["omenala", "\u1ECDj\u1ECB", "ichie", "\u1ECDz\u1ECD", "iriji", "ekpe"]
+    },
+    {
+      canonicalTopic: "Translation & Comprehension",
+      aliases: ["igbo translation", "ngh\u1ECDta", "nt\u1EE5ghar\u1ECB"],
+      keywords: ["ngh\u1ECDta", "nt\u1EE5ghar\u1ECB", "comprehension", "translation"]
+    }
+  ],
+  hausa: [
+    {
+      canonicalTopic: "Hausa Phonology & Orthography",
+      aliases: ["hausa phonology", "furucin hausa", "tsarin rubutu"],
+      keywords: ["wasali", "ba\u0199i", "karin sauti", "\u0199", "\u0253", "\u0257"]
+    },
+    {
+      canonicalTopic: "Hausa Grammar & Syntax",
+      aliases: ["hausa grammar", "nahawun hausa", "parts of speech"],
+      keywords: ["suna", "aikatau", "siffa", "wakilin suna", "jimla"]
+    },
+    {
+      canonicalTopic: "Oral Literature (Wakoki & Tatsuniya)",
+      aliases: ["hausa oral literature", "tatsuniya", "wa\u0199a", "karin magana"],
+      keywords: ["tatsuniya", "wa\u0199a", "karin magana", "almara", "kirari"]
+    },
+    {
+      canonicalTopic: "Written Prose & Drama",
+      aliases: ["hausa prose", "hausa drama", "zube", "wasan kwaikwayo"],
+      keywords: ["zube", "wasan kwaikwayo", "rubutacciyar wa\u0199a", "magana jari ce"]
+    },
+    {
+      canonicalTopic: "Al'adun Hausawa (Culture & History)",
+      aliases: ["hausa culture", "al'adun hausawa", "sarauta"],
+      keywords: ["sarauta", "aure", "sana\u2019a", "biki", "al\u2019ada"]
+    },
+    {
+      canonicalTopic: "Translation & Comprehension",
+      aliases: ["hausa translation", "fassara", "auna fahimta"],
+      keywords: ["fassara", "auna fahimta", "comprehension", "translation"]
+    }
+  ],
+  music: [
+    {
+      canonicalTopic: "Rudiments & Music Notation",
+      aliases: ["rudiments", "music notation", "time signatures", "clefs"],
+      keywords: ["clef", "treble", "bass", "minim", "crotchet", "quaver", "semibreve", "time signature"]
+    },
+    {
+      canonicalTopic: "Scales, Intervals & Chords",
+      aliases: ["scales", "intervals", "chords", "triads", "key signatures"],
+      keywords: ["major scale", "minor scale", "pentatonic", "interval", "triad", "inversion", "key signature"]
+    },
+    {
+      canonicalTopic: "Harmony & Counterpoint",
+      aliases: ["harmony", "cadences", "four-part harmony", "modulation"],
+      keywords: ["cadence", "plagal", "perfect cadence", "imperfect", "modulation", "satb"]
+    },
+    {
+      canonicalTopic: "African Traditional Music",
+      aliases: ["african music", "nigerian traditional music", "folk songs"],
+      keywords: ["talking drum", "dundun", "ogen", "udu", "call and response", "polyphony", "mbira"]
+    },
+    {
+      canonicalTopic: "Western Music History",
+      aliases: ["western music", "baroque classical romantic"],
+      keywords: ["baroque", "classical", "romantic", "bach", "mozart", "beethoven", "symphony", "sonata"]
+    },
+    {
+      canonicalTopic: "Musical Instruments & Acoustics",
+      aliases: ["musical instruments", "acoustics", "hornboestel sachs"],
+      keywords: ["idiophone", "membranophone", "chordophone", "aerophone", "pitch", "timbre"]
+    }
+  ],
+  "fine-art": [
+    {
+      canonicalTopic: "Elements & Principles of Design",
+      aliases: ["elements of design", "principles of design", "balance and rhythm"],
+      keywords: ["line", "shape", "form", "texture", "balance", "proportion", "contrast", "rhythm"]
+    },
+    {
+      canonicalTopic: "Drawing, Painting & Colour Theory",
+      aliases: ["colour theory", "painting", "perspective", "shading"],
+      keywords: ["primary colour", "secondary colour", "complementary", "chiaroscuro", "perspective", "hue", "tint"]
+    },
+    {
+      canonicalTopic: "Nigerian Traditional & Contemporary Art",
+      aliases: ["nigerian art", "nok ife benin", "contemporary artists"],
+      keywords: ["nok terracotta", "ife bronze", "igbo-ukwu", "benin ivory", "onabolu", "enwonwu", "oshogbo"]
+    },
+    {
+      canonicalTopic: "Graphics, Textiles & Ceramics",
+      aliases: ["graphics", "textiles", "ceramics", "printmaking"],
+      keywords: ["batik", "adire", "kiln", "glaze", "typography", "poster", "screen printing"]
+    },
+    {
+      canonicalTopic: "Sculpture & Art Appreciation",
+      aliases: ["sculpture", "art appreciation", "modelling and carving"],
+      keywords: ["armature", "relief", "terracotta", "papier mache", "carving", "casting"]
+    }
+  ],
+  french: [
+    {
+      canonicalTopic: "French Comprehension & Vocabulary",
+      aliases: ["french comprehension", "vocabulaire", "lexique"],
+      keywords: ["texte", "passage", "synonyme", "antonyme", "signifie"]
+    },
+    {
+      canonicalTopic: "French Grammar, Tenses & Agreement",
+      aliases: ["french grammar", "grammaire", "conjugaison", "temps verbaux"],
+      keywords: ["pass\xE9 compos\xE9", "imparfait", "futur", "accord", "pronom", "article", "adjectif"]
+    },
+    {
+      canonicalTopic: "French Phonetics & Pronunciation",
+      aliases: ["french phonetics", "phon\xE9tique", "liaison"],
+      keywords: ["son", "voyelle nasale", "liaison", "accent aigu", "c\xE9dille"]
+    },
+    {
+      canonicalTopic: "Translation (French\u2013English)",
+      aliases: ["french translation", "traduction"],
+      keywords: ["traduisez", "translation", "translate", "en fran\xE7ais", "in english"]
+    },
+    {
+      canonicalTopic: "Everyday Communication & Francophone Culture",
+      aliases: ["francophone culture", "expression \xE9crite", "situation"],
+      keywords: ["salutation", "francophonie", "expression", "politesse", "dialogue"]
+    }
+  ],
+  arabic: [
+    {
+      canonicalTopic: "Arabic Comprehension & Vocabulary",
+      aliases: ["arabic comprehension", "al-fahm", "vocabulary"],
+      keywords: ["meaning", "synonym", "passage", "vocabulary"]
+    },
+    {
+      canonicalTopic: "Arabic Grammar (Nahw & Sarf)",
+      aliases: ["nahw", "sarf", "arabic grammar", "syntax and morphology"],
+      keywords: ["fail", "mafool", "mubtada", "khabar", "marfu", "mansub", "majrur", "nahw", "sarf"]
+    },
+    {
+      canonicalTopic: "Arabic Literature & Poetry",
+      aliases: ["arabic literature", "jahiliyyah", "arabic poetry"],
+      keywords: ["qasidah", "jahili", "umayyad", "abbasid", "al-mutanabbi", "balaghah"]
+    },
+    {
+      canonicalTopic: "Translation (Arabic\u2013English)",
+      aliases: ["arabic translation", "tarjamah"],
+      keywords: ["translate", "translation", "tarjamah"]
+    },
+    {
+      canonicalTopic: "Islamic & Arabic Cultural Texts",
+      aliases: ["arabic culture", "cultural texts", "west african arabic"],
+      keywords: ["timbuktu", "sokoto", "uthman dan fodio", "manuscript", "arab world"]
+    }
+  ],
+  "home-economics": [
+    {
+      canonicalTopic: "Food, Nutrition & Meal Planning",
+      aliases: ["food and nutrition", "meal planning", "nutrients", "cooking methods"],
+      keywords: ["vitamin", "protein", "carbohydrate", "scurvy", "kwashiorkor", "blanching", "balanced diet"]
+    },
+    {
+      canonicalTopic: "Clothing, Textiles & Garment Care",
+      aliases: ["clothing and textiles", "fabrics", "sewing", "laundry"],
+      keywords: ["warp", "weft", "cotton", "linen", "seam", "dart", "laundry", "stain removal"]
+    },
+    {
+      canonicalTopic: "Family Living & Child Development",
+      aliases: ["family living", "child development", "immunization", "marriage"],
+      keywords: ["weaning", "antenatal", "immunization", "nuclear family", "extended family", "adolescence"]
+    },
+    {
+      canonicalTopic: "Home Management & Consumer Education",
+      aliases: ["home management", "consumer education", "budgeting"],
+      keywords: ["budget", "hire purchase", "impulse buying", "consumer rights", "work simplification"]
+    },
+    {
+      canonicalTopic: "Housing, Interior & Sanitation",
+      aliases: ["housing", "interior decoration", "sanitation", "refuse disposal"],
+      keywords: ["ventilation", "lighting", "colour scheme", "sanitation", "drainage", "ergonomics"]
     }
   ]
 };
@@ -63920,6 +64524,139 @@ function topicsMatch(subject, candidateTopic, targetTopic, candidateQuestionText
     }
   }
   return false;
+}
+function escapeRegExp(raw) {
+  return raw.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+function containsWholeTerm(normalizedHaystack, normalizedTerm) {
+  if (!normalizedHaystack || !normalizedTerm) return false;
+  const regex = new RegExp(`(?:^|\\s)${escapeRegExp(normalizedTerm)}(?:$|\\s)`, "i");
+  return regex.test(normalizedHaystack);
+}
+function extractFocusHintFromText(text) {
+  const cleaned = String(text || "").replace(
+    /\b(?:can\s+you|could\s+you|please|kindly|give\s+me|send\s+me|create|generate|prepare|make|build|set\s*up|setup|ask\s+me|test\s+me|quiz\s+me|practice|drill|smart\s+practice|directory|questions?|examples?|some|more|about|regarding|for|on|this|that|it|a|an|the|15|20|30)\b/gi,
+    " "
+  ).replace(/[^a-zA-Z0-9\s-]/g, " ").replace(/\s+/g, " ").trim();
+  if (!cleaned || cleaned.length < 3) return "";
+  return cleaned.split(" ").slice(0, 4).join(" ");
+}
+function inferSubjectAndTopicFromConversation(params) {
+  const selected = String(params.selectedSubject || "").trim();
+  const hasExplicitSubject = Boolean(selected && selected !== "All Subjects");
+  const activeTopic = String(params.activeTopic || "").trim();
+  const promptText = String(params.prompt || "").trim();
+  const nonCoachMessages = (params.recentMessages || []).filter(
+    (m) => m && !m.isAutomatedCoachBriefing
+  );
+  const recentWindow = nonCoachMessages.slice(-6);
+  const recentUserOrAssistantText = recentWindow.map((m) => String(m.text || m.content || "").trim()).filter(Boolean).join(" \n ");
+  const normPrompt = normalizeTopicToken(promptText);
+  const normRecent = normalizeTopicToken(recentUserOrAssistantText);
+  const chosenSet = new Set(
+    (params.chosenSubjects || []).map((s) => canonicalizeJambSubject(s).toLowerCase())
+  );
+  let resolvedSubject = hasExplicitSubject ? canonicalizeJambSubject(selected) : "";
+  let wasInferred = false;
+  if (!resolvedSubject) {
+    let bestSubject = "";
+    let bestScore = 0;
+    for (const meta of JAMB_SUBJECTS) {
+      const canonical = meta.name;
+      const slug = toSubjectSlug(canonical);
+      const defs = CANONICAL_TOPIC_DEFINITIONS[slug] || [];
+      let score = 0;
+      const isEnglish = canonical === "English Language";
+      const subjectTerms = [canonical, ...meta.aliases || []].map((t) => normalizeTopicToken(t)).filter((t) => t.length >= 3);
+      for (const term of subjectTerms) {
+        if (containsWholeTerm(normPrompt, term)) score += 12;
+        else if (containsWholeTerm(normRecent, term)) score += 5;
+      }
+      if (isEnglish) {
+        const explicitEnglishPrompt = (/\b(?:english\s+(?:language|questions?|practice|drill|quiz|test|past\s+questions?|jamb|topics?)|(?:questions?|practice|drill|quiz|test|topic|topics|study|revise|learn)\s+(?:on|for|about)?\s*english|use\s+of\s+english|oral\s+english)\b/i.test(
+          promptText
+        ) || /^\s*english\s*$/i.test(promptText)) && !/\b(?:in|using|to)\s+(?:plain|simple|clear|easy|normal|standard)?\s*english\b/i.test(
+          promptText
+        );
+        if (explicitEnglishPrompt) {
+          score += 12;
+        }
+        if (/\b(?:antonyms?|synonyms?|emphatic\s+stress|oral\s+stress|concord|lexis\s+and\s+structure)\b/i.test(promptText)) {
+          score += 8;
+        }
+      }
+      for (const def of defs) {
+        const canonNorm = normalizeTopicToken(def.canonicalTopic);
+        if (canonNorm && containsWholeTerm(normPrompt, canonNorm)) score += 8;
+        else if (canonNorm && containsWholeTerm(normRecent, canonNorm)) score += 4;
+        for (const alias of def.aliases) {
+          const aliasNorm = normalizeTopicToken(alias);
+          if (!aliasNorm) continue;
+          if (containsWholeTerm(normPrompt, aliasNorm)) {
+            score += aliasNorm.includes(" ") ? 7 : 5;
+          } else if (containsWholeTerm(normRecent, aliasNorm)) {
+            score += aliasNorm.includes(" ") ? 3.5 : 2.5;
+          }
+        }
+        for (const kw of def.keywords) {
+          const kwNorm = normalizeTopicToken(kw);
+          if (!kwNorm || kwNorm.length < 3) continue;
+          if (containsWholeTerm(normPrompt, kwNorm)) {
+            score += kwNorm.includes(" ") ? 4 : 2.5;
+          } else if (containsWholeTerm(normRecent, kwNorm)) {
+            score += kwNorm.includes(" ") ? 2 : 1.25;
+          }
+        }
+      }
+      if (score > 0 && chosenSet.has(canonical.toLowerCase())) {
+        score += 0.5;
+      }
+      if (score > bestScore) {
+        bestScore = score;
+        bestSubject = canonical;
+      }
+    }
+    if (bestSubject && bestScore >= 1.25) {
+      resolvedSubject = bestSubject;
+      wasInferred = true;
+    }
+  }
+  if (!resolvedSubject) {
+    const lastTaggedMsg = [...nonCoachMessages].reverse().find((m) => m.subject && m.subject !== "All Subjects");
+    if (lastTaggedMsg?.subject) {
+      resolvedSubject = canonicalizeJambSubject(lastTaggedMsg.subject);
+      wasInferred = true;
+    }
+  }
+  if (!resolvedSubject) {
+    resolvedSubject = canonicalizeJambSubject(
+      params.fallbackSubject || params.chosenSubjects?.find((s) => s !== "English Language") || params.chosenSubjects?.[0] || "Chemistry"
+    );
+  }
+  const promptTopic = normPrompt ? resolveCanonicalTopic(resolvedSubject, void 0, promptText) : "Core Syllabus";
+  const recentTopic = promptTopic === "Core Syllabus" && normRecent ? resolveCanonicalTopic(resolvedSubject, void 0, recentUserOrAssistantText) : "Core Syllabus";
+  const msgTopic = [...nonCoachMessages].reverse().find((m) => m.topic && normalizeTopicToken(m.topic) !== "core syllabus")?.topic;
+  let resolvedTopic = "Core Syllabus";
+  if (promptTopic && promptTopic !== "Core Syllabus") {
+    resolvedTopic = promptTopic;
+  } else if (recentTopic && recentTopic !== "Core Syllabus") {
+    resolvedTopic = recentTopic;
+  } else if (activeTopic && normalizeTopicToken(activeTopic) !== "core syllabus") {
+    resolvedTopic = resolveCanonicalTopic(resolvedSubject, activeTopic);
+  } else if (msgTopic) {
+    resolvedTopic = resolveCanonicalTopic(resolvedSubject, msgTopic);
+  }
+  const promptHint = extractFocusHintFromText(promptText);
+  const recentUserHint = extractFocusHintFromText(
+    [...nonCoachMessages].reverse().find((m) => m.role === "user" && extractFocusHintFromText(String(m.text || m.content || "")))?.text || ""
+  );
+  const focusHint = promptHint || recentUserHint || resolvedTopic;
+  return {
+    subjectCanonical: resolvedSubject,
+    topicLabel: resolvedTopic,
+    focusHint,
+    wasInferred
+  };
 }
 
 // server/learning/activitySync.ts
@@ -67406,6 +68143,63 @@ var import_zod4 = require("zod");
 // server/ai/tutorService.ts
 var import_genai3 = require("@google/genai");
 
+// src/utils/sabiChatIntent.ts
+var GREETING_PATTERN = /^(?:hi+|hello+|hey+|yo+|sup+|good\s*(?:morning|afternoon|evening|day)|how\s*far|how\s*are\s*you|how\s*you\s*dey|wetin\s*dey|what'?s\s*up|greetings|sabi)(?:\s+(?:sabi|ai|tutor|bro|boss|there|friend|pal|ma|sir))?[!?.~\s]*$/i;
+var ACKNOWLEDGEMENT_PATTERN = /^(?:yes+|yeah+|yep+|yup+|ok(?:ay)?|sure|alright|fine|cool|nice|great|thanks?(?:\s+you)?|thank\s*you|noted|got\s*it|understood|go\s*ahead|continue|proceed|please\s*do|let'?s\s*go|oya(?:\s+na)?|abeg)[!?.~\s]*$/i;
+var AFFIRMATIVE_FOLLOWUP_PATTERN = /^(?:yes+(?:\s+please)?|yeah+|yep+|yup+|ok(?:ay)?|sure|alright|go\s*ahead|please\s*do|let'?s\s*go|let'?s\s*(?:practice|do\s+it|start)|bring\s+it(?:\s+on)?|start(?:\s+now)?|oya(?:\s+na)?|abeg)[!?.~\s]*$/i;
+var ASSISTANT_OFFERED_PRACTICE_PATTERN = /\b(?:practice\s+(?:a\s+few|some|more)?\s*(?:examples?|questions?|drills?|together)?|try\s+(?:a\s+few|some)\s+(?:more\s+)?examples?|like\s+(?:a\s+)?(?:quiz|practice|drill|questions?)|test\s+yourself|open\s+(?:the\s+)?smart\s+practice|ready\s+for\s+(?:some\s+|a\s+)?(?:practice|questions?|quiz))\b/i;
+var COACHING_PATTERN = /\b(?:confused|don'?t\s+know\s+where\s+to\s+start|where\s+to\s+start|what\s+should\s+i\s+(?:read|study|do)|study\s+plan|revision\s+plan|timetable|schedule|how\s+am\s+i\s+doing|my\s+progress|my\s+(?:weak|mistakes?|score|accuracy)|days?\s+(?:to|left\s+for)\s+jamb|countdown|overwhelmed|ready\s+for\s+jamb)\b/i;
+var PASTED_MCQ_GUARD = /(?:Options?\s*:?\s*A\)|[A-D]\)\s*\S[\s\S]*[B-D]\)\s*\S|\b(?:why\s+is\s+option|explain\s+this\s+question|what\s+is\s+the\s+answer\s+to\s+this)\b)/i;
+var EXPLICIT_PRACTICE_REQUEST_PATTERN = /(?:\b(?:create|generate|prepare|make|set\s*up|setup|build|give|send|bring|drop|ask|need|want|provide|formulate|craft|write)\b[\s\S]{0,65}\b(?:questions?|quiz|quizzes|drills?|practice|tests?|cbt|directory|examples?\s+to\s+solve)\b|\b(?:quiz\s+me|test\s+me|drill\s+me|smart\s+practice|practice\s+directory|practice\s+questions?|jamb\s+questions?|utme\s+questions?|past\s+questions?)\b|\b(?:let'?s|can\s+(?:we|i)|want\s+to|need\s+to|help\s+me|ready\s+to)\s+practice\b|\b\d{1,2}\s*(?:practice\s+)?questions?\s+(?:on|about|for)\b)/i;
+var VISUAL_REQUEST_PATTERN = /\b(?:plot|graph|draw|sketch|chart|pie\s+chart|bar\s+chart|line\s+graph|histogram|diagram|shape|curve|parabola|hyperbola|linear\s+graph|supply\s*(?:and|&)\s*demand|equilibrium|venn\s+diagram|number\s+line|triangle|circle|chord|tangent|sector|cylinder|cone|circuit|wave|bohr|table|compare|comparison|contrast|vs\.?)\b/i;
+var EXPLICIT_VISUAL_VERB = /^(?:please\s+|can\s+you\s+|could\s+you\s+|help\s+me\s+)?(?:plot|graph|draw|sketch|illustrate|compare)\b|\b(?:pie\s+chart|bar\s+chart|line\s+graph|histogram|venn\s+diagram|number\s+line|supply\s*(?:and|&)\s*demand|in\s+a\s+(?:table|chart|graph|diagram))\b/i;
+var PROBLEM_SOLVE_PATTERN = /(?:=|\^|\$\$|\$|Options?\s*:?\s*A\)|[A-D]\)\s*\S|\b(?:solve|calculate|compute|find\s+the\s+(?:value|roots?|area|volume|perimeter|gradient|equation|velocity|acceleration|moles?|mass|ph|concentration|mean|median|mode|probability|equilibrium)|evaluate|simplify|factori[sz]e|differentiate|integrate|balance\s+the\s+equation|derive|proof|prove)\b)/i;
+var CONCEPT_PATTERN = /^\s*(?:what\s+is|what\s+are|define|explain|meaning\s+of|how\s+does|how\s+do|why\s+does|why\s+is|state\s+the|list\s+the|give\s+me\s+examples?\s+of|summarize|summary\s+of|difference\s+between)\b/i;
+function classifySabiChatIntent(lastUserText, messages = []) {
+  const cleaned = String(lastUserText || "").trim();
+  const nonEmptyHistory = messages.filter(
+    (m) => m && String(m.text || m.content || "").trim().length > 0
+  );
+  const lastTurn = nonEmptyHistory[nonEmptyHistory.length - 1];
+  const lastTurnText = lastTurn ? String(lastTurn.text || lastTurn.content || "").trim() : "";
+  const historyBeforeCurrent = lastTurn && (lastTurn.role === "user" || lastTurn.sender === "user") && lastTurnText === cleaned ? nonEmptyHistory.slice(0, -1) : nonEmptyHistory;
+  const lastAssistantTurn = [...historyBeforeCurrent].reverse().find((m) => m.role === "assistant" || m.sender === "sabi" || m.sender === "assistant");
+  const hasPriorAssistantTurn = Boolean(lastAssistantTurn);
+  const priorAssistantFull = lastAssistantTurn ? String(lastAssistantTurn.text || lastAssistantTurn.content || "") : "";
+  const priorAssistantQuestion = priorAssistantFull ? priorAssistantFull.slice(-320) : void 0;
+  if (!cleaned || GREETING_PATTERN.test(cleaned)) {
+    return { intent: "greeting", hasPriorAssistantTurn, priorAssistantQuestion };
+  }
+  if (!PASTED_MCQ_GUARD.test(cleaned) && (EXPLICIT_PRACTICE_REQUEST_PATTERN.test(cleaned) || hasPriorAssistantTurn && AFFIRMATIVE_FOLLOWUP_PATTERN.test(cleaned) && ASSISTANT_OFFERED_PRACTICE_PATTERN.test(priorAssistantFull))) {
+    return { intent: "practice_directory", hasPriorAssistantTurn, priorAssistantQuestion };
+  }
+  if (ACKNOWLEDGEMENT_PATTERN.test(cleaned)) {
+    return { intent: "acknowledgement", hasPriorAssistantTurn, priorAssistantQuestion };
+  }
+  if (COACHING_PATTERN.test(cleaned)) {
+    return { intent: "coaching", hasPriorAssistantTurn, priorAssistantQuestion };
+  }
+  if (EXPLICIT_VISUAL_VERB.test(cleaned)) {
+    return { intent: "visual_request", hasPriorAssistantTurn, priorAssistantQuestion };
+  }
+  if (VISUAL_REQUEST_PATTERN.test(cleaned) && !PROBLEM_SOLVE_PATTERN.test(cleaned)) {
+    return { intent: "visual_request", hasPriorAssistantTurn, priorAssistantQuestion };
+  }
+  if (PROBLEM_SOLVE_PATTERN.test(cleaned)) {
+    return { intent: "problem_solve", hasPriorAssistantTurn, priorAssistantQuestion };
+  }
+  if (CONCEPT_PATTERN.test(cleaned)) {
+    return { intent: "concept_or_comparison", hasPriorAssistantTurn, priorAssistantQuestion };
+  }
+  if (VISUAL_REQUEST_PATTERN.test(cleaned)) {
+    return { intent: "visual_request", hasPriorAssistantTurn, priorAssistantQuestion };
+  }
+  if (cleaned.split(/\s+/).length <= 5 && !/[0-9?=]/.test(cleaned)) {
+    return { intent: "concept_or_comparison", hasPriorAssistantTurn, priorAssistantQuestion };
+  }
+  return { intent: "problem_solve", hasPriorAssistantTurn, priorAssistantQuestion };
+}
+
 // server/ai/contentStudio.ts
 var import_genai2 = require("@google/genai");
 var STEM_SUBJECT_RE = /math|physics|chemistry|economics|account|geography|biology/i;
@@ -68383,12 +69177,14 @@ function buildSyllabusFallbackStudyPlan(input) {
 }
 function buildSyllabusFallbackChatReply(input) {
   const lastUserMsg = [...input.messages].reverse().find((m) => m.role === "user")?.text?.trim() || "Help me revise this JAMB topic.";
+  const intentResult = classifySabiChatIntent(lastUserMsg, input.messages);
   const telemetry = input.learnerTelemetry || {};
   const prioritySubject = typeof telemetry.prioritySubjectCanonical === "string" && telemetry.prioritySubjectCanonical.trim() ? telemetry.prioritySubjectCanonical.trim() : "";
   const priorityTopic = typeof telemetry.priorityTopicLabel === "string" && telemetry.priorityTopicLabel.trim() ? telemetry.priorityTopicLabel.trim() : "";
   const subject = input.currentSubject || prioritySubject || "JAMB UTME";
   const topic = input.currentTopic || priorityTopic || "Core Syllabus";
   const isPidgin = input.language === "pidgin";
+  const studentName = input.firstName || "Scholar";
   const daysToJamb = typeof telemetry.daysToJamb === "number" && telemetry.daysToJamb > 0 ? telemetry.daysToJamb : null;
   const accuracyPct = typeof telemetry.overallAccuracyPercent === "number" ? telemetry.overallAccuracyPercent : null;
   const activeMistakesCount = typeof telemetry.activeMistakesCount === "number" ? telemetry.activeMistakesCount : 0;
@@ -68397,42 +69193,178 @@ function buildSyllabusFallbackChatReply(input) {
     concept: topic,
     rule: "Identify the governing JAMB syllabus principle and eliminate distractors methodically."
   };
+  if (intentResult.intent === "greeting") {
+    const focusNote = prioritySubject && priorityTopic ? isPidgin ? ` Today we fit start with **${prioritySubject} \u2014 ${priorityTopic}**, or any topic wey dey worry you.` : ` Whenever you are ready, we can tackle **${prioritySubject} \u2014 ${priorityTopic}** or any JAMB question on your mind.` : isPidgin ? " Drop any JAMB topic, formula, diagram, or past question make we run am together." : " Ask me any JAMB question, paste a problem, or ask for a diagram, graph, or quick practice drill.";
+    const reply2 = isPidgin ? `How far **${studentName}**! Good to see you here.${focusNote}
+
+What would you like us to solve or revise first?` : `Hey **${studentName}**! Glad you\u2019re here and ready to prep.${focusNote}
+
+What subject, topic, or question should we dive into?`;
+    return {
+      reply: reply2,
+      topicMemoryUpdate: `Greeted ${studentName} in ${subject}.`,
+      model: "sabi-syllabus-tutor-v1",
+      isFallback: true,
+      provider: "fallback"
+    };
+  }
+  if (intentResult.intent === "acknowledgement") {
+    const reply2 = intentResult.hasPriorAssistantTurn ? isPidgin ? `Sharp **${studentName}**! Make we keep moving \u2014 drop your next question or tell me if you wan **diagram**, **worked example**, or **15Q Smart Practice** on **${subject} \u2014 ${topic}**.` : `Awesome, **${studentName}**! Would you like another worked example on **${subject} (${topic})**, a visual diagram/table, or should we jump straight into a quick Smart Practice drill?` : isPidgin ? `I dey with you **${studentName}**! Send any JAMB question or topic wey you wan learn for **${subject}** right now.` : `Ready whenever you are, **${studentName}**! Type any JAMB question or topic in **${subject}** and we\u2019ll work through it together.`;
+    return {
+      reply: reply2,
+      topicMemoryUpdate: `Continued ${subject} (${topic}) conversation.`,
+      model: "sabi-syllabus-tutor-v1",
+      isFallback: true,
+      provider: "fallback"
+    };
+  }
   const coachContextLine = daysToJamb !== null ? isPidgin ? `> **Measure Point (${daysToJamb} Days to JAMB):** Accuracy na **${accuracyPct ?? 0}%**, active mistakes na **${activeMistakesCount}**, streak na **${streakDays}d**. Focus well on **${subject} \u2014 ${topic}**.` : `> **Measure Point (${daysToJamb} Days to JAMB):** Your live accuracy is **${accuracyPct ?? 0}%** with **${activeMistakesCount} active mistake${activeMistakesCount === 1 ? "" : "s"}** and a **${streakDays}-day streak**. Prioritizing **${subject} \u2014 ${topic}** gives your fastest score gain.` : "";
+  if (intentResult.intent === "coaching") {
+    const reply2 = isPidgin ? [
+      `### Your Live JAMB Study Plan (${daysToJamb ? `${daysToJamb} Days to JAMB` : "Active Prep"})`,
+      `No worry **${studentName}** \u2014 make we break today down sharp-sharp so you know exact thing to read.`,
+      ...coachContextLine ? ["", coachContextLine] : [],
+      "",
+      "| Priority | Action Plan | Why It Matters |",
+      "| :--- | :--- | :--- |",
+      `| **1. Top Fix** | Drill **${subject} \u2014 ${topic}** | Clears your highest-impact JAMB gap first |`,
+      `| **2. Mistakes** | Clear **${activeMistakesCount} active mistake${activeMistakesCount === 1 ? "" : "s"}** | Turns missed points into locked marks |`,
+      "| **3. Next Step** | Tap **Smart Practice** below | Builds CBT speed under real exam timing |"
+    ].join("\n") : [
+      `### Your Live JAMB Study Plan (${daysToJamb ? `${daysToJamb} Days to JAMB` : "Focused Prep"})`,
+      `Here is your clearest path forward today, **${studentName}**, based on your real practice records:`,
+      ...coachContextLine ? ["", coachContextLine] : [],
+      "",
+      "| Priority | Recommended Action | Impact |",
+      "| :--- | :--- | :--- |",
+      `| **1. Priority Topic** | Focus on **${subject} \u2014 ${topic}** | Highest score lift per study minute |`,
+      `| **2. Mistake Recovery** | Review **${activeMistakesCount} active mistake${activeMistakesCount === 1 ? "" : "s"}** | Prevents repeating past UTME traps |`,
+      "| **3. Quick Practice** | Tap **Smart Practice** below | Builds speed and topic retention |"
+    ].join("\n");
+    return {
+      reply: reply2,
+      topicMemoryUpdate: `Shared live study coaching for ${subject} (${topic}).`,
+      model: "sabi-syllabus-tutor-v1",
+      isFallback: true,
+      provider: "fallback"
+    };
+  }
+  if (intentResult.intent === "visual_request") {
+    const lower = lastUserMsg.toLowerCase();
+    const visualFence = lower.includes("supply") || lower.includes("demand") || lower.includes("equilibrium") ? ["```diagram", "type: supply-demand", "title: Market Equilibrium (Demand & Supply)", "p: P*", "q: Q*", "```"] : lower.includes("venn") ? ["```diagram", "type: venn", "title: Two-Set Venn Diagram", "setA: Set A", "setB: Set B", "onlyA: n(A only)", "both: n(A \u2229 B)", "onlyB: n(B only)", "```"] : lower.includes("number line") || lower.includes("inequalit") ? ["```diagram", "type: number-line", "title: Solution Set on Number Line", "expression: -2 <= x < 4", "```"] : lower.includes("circle") || lower.includes("sector") || lower.includes("chord") ? ["```diagram", "type: circle", "title: Circle & Sector Geometry", "radius: r", "angle: \u03B8", "chord: Chord AB", "```"] : lower.includes("triangle") || lower.includes("pythagor") || lower.includes("trig") ? ["```diagram", "type: right-triangle", "title: Right-Angled Triangle Reference", "a: Opposite (a)", "b: Adjacent (b)", "c: Hypotenuse (c)", "angle: \u03B8", "```"] : lower.includes("pie") ? ["```pie", `title: ${topic} Composition`, "Component A: 50", "Component B: 30", "Component C: 20", "```"] : lower.includes("bar") ? ["```bar", `title: ${topic} Comparison`, "Group A: 25", "Group B: 45", "Group C: 30", "```"] : ["```diagram", "type: coordinate-graph", "title: Coordinate Function Plot", "equation: y = x^2 - 4", "xmin: -4", "xmax: 4", "```"];
+    const reply2 = [
+      `### ${subject} \u2014 Visual Guide: ${topic}`,
+      `Here is a clear diagram and reference summary for **${lastUserMsg.slice(0, 120)}**:`,
+      "",
+      ...visualFence,
+      "",
+      `> **Measure Point:** ${guide.rule}`,
+      "",
+      "Tell me your exact equation, side lengths, or data values if you want me to re-plot it with your exact numbers!"
+    ].join("\n");
+    return {
+      reply: reply2,
+      topicMemoryUpdate: `Rendered visual guide for ${subject} (${topic}).`,
+      model: "sabi-syllabus-tutor-v1",
+      isFallback: true,
+      provider: "fallback"
+    };
+  }
+  if (intentResult.intent === "practice_directory") {
+    const reply2 = isPidgin ? [
+      `### ${subject} \u2014 ${topic} Smart Practice Directory`,
+      `Oya **${studentName}**! I don prepare your **${subject} (${topic})** Smart Practice Directory inside the interactive card below \u2014 no need to type questions manually.`,
+      "",
+      `> **Measure Point:** ${guide.rule}`,
+      "",
+      "Test **Question 1** inside the card below or tap **Open Smart Practice Directory** to run the full timed session!"
+    ].join("\n") : [
+      `### ${subject} \u2014 ${topic} Smart Practice Directory`,
+      `I have prepared an interactive **${subject} (${topic})** Smart Practice Directory right below, **${studentName}**.`,
+      "",
+      `> **Measure Point:** **${guide.concept}** \u2014 ${guide.rule}`,
+      "",
+      "Try **Question 1** directly in the card below or tap **Open Smart Practice Directory** to launch the full adaptive drill with instant worked explanations."
+    ].join("\n");
+    return {
+      reply: reply2,
+      topicMemoryUpdate: `Prepared ${subject} (${topic}) Smart Practice directory.`,
+      model: "sabi-syllabus-tutor-v1",
+      isFallback: true,
+      provider: "fallback"
+    };
+  }
+  if (intentResult.intent === "concept_or_comparison") {
+    const reply2 = isPidgin ? [
+      `### ${subject}: ${topic}`,
+      `Make we make **${topic}** crystal clear for you, **${studentName}**:`,
+      "",
+      `> **JAMB Rule:** **${guide.concept}** \u2014 ${guide.rule}`,
+      ...coachContextLine ? ["", coachContextLine] : [],
+      "",
+      "| What to Know | Meaning for JAMB UTME | Watch-Out Trap |",
+      "| :--- | :--- | :--- |",
+      `| **Core Rule** | ${guide.rule} | Mixing up units or key qualifiers |`,
+      "| **Exam Application** | Test definitions against Options A\u2013D first | Partial or reversed conditions |",
+      "",
+      `Would you like a worked JAMB example or a diagram on **${topic}**?`
+    ].join("\n") : [
+      `### ${subject}: ${topic}`,
+      `Here is a crisp JAMB UTME explanation for your question on **${topic}**:`,
+      "",
+      `> **Measure Point:** **${guide.concept}** \u2014 ${guide.rule}`,
+      ...coachContextLine ? ["", coachContextLine] : [],
+      "",
+      "| Aspect | Verified Syllabus Focus | Common Trap |",
+      "| :--- | :--- | :--- |",
+      `| **Governing Principle** | ${guide.rule} | Confusing sign or unit conventions |`,
+      "| **Exam Technique** | Eliminate 2 impossible options before computing | Stopping at an intermediate step |",
+      "",
+      `Want a worked past-question example or visual diagram on **${topic}** next?`
+    ].join("\n");
+    return {
+      reply: reply2,
+      topicMemoryUpdate: `Explained concept ${subject} (${topic}): ${lastUserMsg.slice(0, 100)}`,
+      model: "sabi-syllabus-tutor-v1",
+      isFallback: true,
+      provider: "fallback"
+    };
+  }
   const reply = isPidgin ? [
-    `### ${subject} \u2014 ${topic} Breakdown`,
-    `Oya ${input.firstName || "Scholar"}, make we tackle your question: *"${lastUserMsg.slice(0, 140)}"*`,
+    `### ${subject} \u2014 ${topic} Solution Guide`,
+    `Oya **${studentName}**, make we tackle your question: *"${lastUserMsg.slice(0, 140)}"*`,
     ...coachContextLine ? ["", coachContextLine] : [],
     "",
     `**1. Key JAMB Concept (${guide.concept}):**`,
     `${guide.rule}`,
     "",
-    "**2. Step-by-Step Exam Method:**",
-    "- **Step 1:** Underline the exact quantity, keyword, or qualifier inside the question stem.",
-    "- **Step 2:** Apply the governing syllabus rule or formula directly before checking the 4 options.",
-    "- **Step 3:** Eliminate distractors that flip a sign, mismatch SI units, or ignore an exception.",
+    "**2. Exam Method:**",
+    "- **Identify Given Values:** Extract the exact quantities, chemical species, or grammatical qualifiers from the stem.",
+    "- **Apply Governing Rule:** Substitute carefully using consistent SI units and signs.",
+    "- **Eliminate Distractors:** Cross out options from inverted signs or partial steps before locking in your answer.",
     "",
-    "**3. Fast JAMB Trap Alert:**",
-    "JAMB loves setting one option that comes from stopping halfway through the calculation. Always solve to the final unit!"
+    "> **JAMB Trap Alert:** Double-check your final units and qualifiers before selecting from Options A\u2013D!"
   ].join("\n") : [
-    `### ${subject} \u2014 ${topic} Breakdown`,
+    `### ${subject} \u2014 ${topic} Solution Guide`,
     `Here is a structured JAMB UTME guide for your question: *"${lastUserMsg.slice(0, 140)}"*`,
     ...coachContextLine ? ["", coachContextLine] : [],
     "",
     `**1. Core Syllabus Principle (${guide.concept}):**`,
     `${guide.rule}`,
     "",
-    "**2. Step-by-Step Approach:**",
-    "- **Step 1:** Extract the given values, keywords, or grammatical clues from the stem.",
-    "- **Step 2:** Write down the governing formula or rule and substitute carefully.",
-    "- **Step 3:** Cross-check units and signs against Options A\u2013D to avoid partial-step distractors.",
+    "**2. Solution Strategy:**",
+    "- **Extract Givens:** Identify the exact quantities, keywords, or boundary conditions in the stem.",
+    "- **Apply the Governing Rule:** Substitute values cleanly with consistent units and signs.",
+    "- **Verify Options A\u2013D:** Rule out distractors created by stopping halfway or flipping signs.",
     "",
-    "**3. JAMB Exam Shortcut:**",
-    "Use option elimination first\u2014knocking out two impossible choices doubles your accuracy under time pressure."
+    "> **JAMB Exam Shortcut:** Eliminating two impossible choices first dramatically boosts accuracy under time pressure."
   ].join("\n");
   return {
     reply,
     topicMemoryUpdate: `Reviewed ${subject} (${topic}): ${lastUserMsg.slice(0, 120)}`,
-    model: "sabi-syllabus-tutor-v1"
+    model: "sabi-syllabus-tutor-v1",
+    isFallback: true,
+    provider: "fallback"
   };
 }
 var LIVE_DRILL_SCHEMA = {
@@ -73039,7 +73971,7 @@ app.use((req, res, next) => {
     res.header("Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, DELETE, OPTIONS");
     res.header(
       "Access-Control-Allow-Headers",
-      "Origin, X-Requested-With, Content-Type, Accept, Authorization"
+      "Origin, X-Requested-With, Content-Type, Accept, Authorization, X-Sabi-Open-Ai, X-Sabi-Allow-Fallback"
     );
     res.header("Access-Control-Max-Age", "600");
   }
@@ -73965,10 +74897,26 @@ app.post(
   async (req, res) => {
     const { messages, currentTopic, currentSubject, studentProfile, topicMemory } = req.body;
     const allowOpenFallback = String(req.headers["x-sabi-open-ai"] || "").trim() === "1" || String(req.headers["x-sabi-allow-fallback"] || "").trim() === "1";
+    const lastUserMsg = (messages || []).slice().reverse().find((m) => m.sender === "user" || m.role === "user")?.text || "";
+    const normalizedHistory = (messages || []).map((m) => ({
+      role: m.sender === "user" || m.role === "user" ? "user" : "assistant",
+      text: String(m.text || m.content || ""),
+      subject: typeof m.subject === "string" ? m.subject : void 0,
+      topic: typeof m.topic === "string" ? m.topic : void 0
+    }));
+    const inferredContext = inferSubjectAndTopicFromConversation({
+      selectedSubject: currentSubject && currentSubject !== "All Subjects" ? String(currentSubject) : void 0,
+      activeTopic: currentTopic ? String(currentTopic) : void 0,
+      prompt: String(lastUserMsg || ""),
+      recentMessages: normalizedHistory,
+      chosenSubjects: Array.isArray(studentProfile?.chosenSubjects) ? studentProfile.chosenSubjects : void 0
+    });
+    const effectiveSubject = currentSubject && currentSubject !== "All Subjects" ? String(currentSubject) : inferredContext.wasInferred ? inferredContext.subjectCanonical : "";
+    const effectiveTopic = currentTopic && currentTopic.toLowerCase() !== "core syllabus" ? String(currentTopic) : inferredContext.topicLabel !== "Core Syllabus" ? inferredContext.topicLabel : "";
     let retrievedContext = "";
-    if (currentSubject) {
+    if (effectiveSubject) {
       const relatedQuestions = SEED_QUESTIONS.filter(
-        (q) => q.subject.toLowerCase() === currentSubject.toLowerCase() && (!currentTopic || q.topic.toLowerCase().includes(currentTopic.toLowerCase()))
+        (q) => q.subject.toLowerCase() === effectiveSubject.toLowerCase() && (!effectiveTopic || q.topic.toLowerCase().includes(effectiveTopic.toLowerCase()))
       ).slice(0, 2);
       if (relatedQuestions.length > 0) {
         retrievedContext = `Syllabus Exemplars: ` + relatedQuestions.map(
@@ -73976,23 +74924,23 @@ app.post(
         ).join("; ");
       }
     }
-    const lastUserMsg = (messages || []).slice().reverse().find((m) => m.sender === "user" || m.role === "user")?.text || "";
     const learnerTelemetry = studentProfile?.learnerTelemetry || void 0;
     if (!isGeminiStudioConfigured()) {
       if (allowOpenFallback) {
         const fallback = buildSyllabusFallbackChatReply({
-          messages: (messages || []).map((m) => ({
-            role: m.sender === "user" || m.role === "user" ? "user" : "assistant",
-            text: String(m.text || m.content || "")
-          })),
-          currentSubject,
-          currentTopic,
+          messages: normalizedHistory,
+          currentSubject: effectiveSubject || currentSubject,
+          currentTopic: effectiveTopic || currentTopic,
           language: studentProfile?.languagePreference === "pidgin" ? "pidgin" : "english",
           explanationPreference: studentProfile?.explanationPreference,
           firstName: studentProfile?.name,
           learnerTelemetry
         });
-        return res.json(fallback);
+        return res.json({
+          ...fallback,
+          isFallback: true,
+          provider: "fallback"
+        });
       }
       return res.status(503).json({
         error: "SABI AI Assistant is temporarily unavailable because GEMINI_API_KEY is not configured on the server.",
@@ -74009,6 +74957,26 @@ app.post(
     const topFailureLines = Array.isArray(learnerTelemetry?.topFailureTopics) ? learnerTelemetry.topFailureTopics.slice(0, 4).map(
       (f) => `${String(f?.subjectLabel || f?.subjectCanonical || "")}: ${String(f?.topicLabel || "")} (${String(f?.evidence || "")})`
     ).join("; ") : "";
+    const chatIntent = classifySabiChatIntent(lastUserMsg, messages || []);
+    const intentDirective = chatIntent.intent === "greeting" ? `ACTIVE TURN INTENT: CASUAL GREETING.
+         - Reply warmly, naturally, and concisely (2\u20134 friendly sentences) like an encouraging human Nigerian JAMB tutor.
+         - DO NOT start with "### Step 1", numbered breakdowns, formulas, or walls of text.
+         - Greet ${studentProfile?.name || "the student"} by name, briefly note today's top JAMB focus (${learnerTelemetry?.prioritySubjectLabel ? `${String(learnerTelemetry.prioritySubjectLabel)} \u2014 ${String(learnerTelemetry.priorityTopicLabel || "")}` : effectiveSubject || "your 4 JAMB subjects"}), and ask what topic or past question they want to tackle right now.` : chatIntent.intent === "acknowledgement" ? `ACTIVE TURN INTENT: FOLLOW-UP / ACKNOWLEDGEMENT (${chatIntent.hasPriorAssistantTurn ? "inside an active conversation" : "standalone"}).
+         - Read the IMMEDIATELY preceding assistant message in the conversation history carefully.
+         - If you just offered practice examples, a diagram, or next steps, fulfill that offer directly right now without repeating a generic "Step 1" template.
+         - If the student simply thanked you or confirmed understanding, respond warmly in 1\u20133 sentences and suggest one focused next drill or topic.` : chatIntent.intent === "practice_directory" ? `ACTIVE TURN INTENT: SMART PRACTICE DIRECTORY REQUEST.
+         - The SABI app is AUTOMATICALLY attaching an interactive Smart Practice Directory card (15+ verified JAMB questions with Question 1 playable inline + full timed Smart Practice launch) directly inside this reply bubble for **${effectiveSubject || inferredContext.subjectCanonical} \u2014 ${effectiveTopic || inferredContext.topicLabel}**${inferredContext.focusHint ? ` (Focus: ${inferredContext.focusHint})` : ""}.
+         - DO NOT manually write out a list of practice questions or Options A, B, C, D in your text response!
+         - Instead: (1) briefly confirm you have prepared their interactive **${effectiveSubject || inferredContext.subjectCanonical} \u2014 ${effectiveTopic || inferredContext.topicLabel}** Smart Practice Directory right below, (2) share a concise 3\u20134 bullet quick-reference cheat sheet (core formulas/rules with KaTeX, optional compact table or \`\`\`diagram, and 1\u20132 classic JAMB distractor traps on this exact topic), and (3) invite them to answer Question 1 in the card below or tap **Open Smart Practice Directory**.` : chatIntent.intent === "coaching" ? `ACTIVE TURN INTENT: STUDY COACHING & EXAM READINESS.
+         - Give a clear, encouraging, data-grounded study plan using their real days left to JAMB, accuracy, active mistakes, and daily streak (NEVER fabricate unassessed scores).
+         - Include a compact Markdown summary table of their priority actions and invite them to tap "Open Smart Practice Directory" to start drilling immediately.` : chatIntent.intent === "visual_request" ? `ACTIVE TURN INTENT: VISUAL DIAGRAM / GRAPH / TABLE EXPLANATION.
+         - Provide a crisp overview followed immediately by the most helpful visual block (\`\`\`diagram, \`\`\`chart / \`\`\`bar / \`\`\`line / \`\`\`pie, or a Markdown pipe table).
+         - Include exact numerical labels, equations (e.g. equation: y = 2x + 1 or equation: y = x^2 - 4), or labeled sides/angles so the student can read the diagram directly.
+         - Explain the key takeaways clearly without unnecessary robotic headers.` : chatIntent.intent === "concept_or_comparison" ? `ACTIVE TURN INTENT: CONCEPTUAL TEACHING OR COMPARISON.
+         - Start with a clear, intuitive plain-language explanation (no forced "Step 1" template when explaining definitions or differences).
+         - Use a clean Markdown pipe table when comparing items, laws, or periods; add a \`\`\`diagram or \`\`\`chart block when visual relationships make the concept click; include a "> **Measure Point:** " callout for high-yield JAMB rules and end with one quick check question.` : `ACTIVE TURN INTENT: JAMB QUESTION / PROBLEM SOLVING.
+         - Deliver a thorough, authoritative, easy-to-follow worked solution using clean KaTeX math ($...$ inline, $$...$$ display).
+         - Use numbered steps ("### Step 1: ...", "### Step 2: ...") when solving calculations or multi-step derivations, highlight common distractor traps, and include a \`\`\`diagram or \`\`\`chart whenever geometry, graphs, curves, circuits, waves, atomic shells, or tables help visualize the solution.`;
     const systemInstruction = `
       You are Sabi AI Tutor, the highly intelligent, friendly, and expert Nigerian JAMB tutor and persistent Daily Exam Coach.
       Your mission is to guide students to achieve high scores (300+) in the Unified Tertiary Matriculation Examination (UTME).
@@ -74046,22 +75014,28 @@ app.post(
          - Unrecovered Mistakes & Weak Topics: ${learnerTelemetry ? `${String(learnerTelemetry.activeMistakesCount ?? 0)} unrecovered mistakes in Mistakes Vault. ${topFailureLines || "No pending failures logged."}` : "None logged yet"}
          - Top Recommended Next Fix: ${learnerTelemetry?.prioritySubjectLabel ? `${String(learnerTelemetry.prioritySubjectLabel)} \u2014 ${String(learnerTelemetry.priorityTopicLabel || "")} (${String(learnerTelemetry.priorityReason || "")})` : currentTopic || currentSubject || "Core JAMB Syllabus"}
 
-      Behavioral Directives:
-      - Answer the student's JAMB question as a deep, step-by-step pedagogical engine ("### Step 1", "### Step 2", etc.) grounded in the official JAMB UTME syllabus.
-      - Use the live JAMB countdown, active mistakes, and daily study progress proactively whenever the student feels overwhelmed, confused about what to study next, asks for a plan, or asks how they are doing. Give them concrete steps and tell them they can tap "Open Smart Practice Directory" to drill immediately.
-      - Format ALL math, physics, and chemistry expressions cleanly in KaTeX using single $...$ inline delimiters (e.g., $\\frac{x^2 - 4}{x - 2} = x + 2$, $\\text{H}_2\\text{SO}_4$) or $$...$$ for key equations.
-      - Highlight critical measurement rules, formulas, or exam takeaways on their own line starting with "> **Measure Point:** " or "> **JAMB Rule:** " so the UI renders them in highlighted callout boxes.
+      ${intentDirective}
+
+      Formatting & Visual Capabilities (strictly grounded in the UI renderer):
+      - Format ALL math, physics, and chemistry expressions cleanly in KaTeX using single $...$ inline delimiters (e.g., $\\frac{x^2 - 4}{x - 2} = x + 2$, $\\text{H}_2\\text{SO}_4$) or $$...$$ for key equations. Never double-escape backslashes.
+      - Highlight critical rules, formulas, or exam takeaways on their own line starting with "> **Measure Point:** " or "> **JAMB Rule:** " so the UI renders them in highlighted callout boxes.
       - When comparing concepts, constitutions, chemical properties, or schedules, include a clean Markdown pipe table ("| Column 1 | Column 2 |").
-      - When proportions, distributions, or trends are involved, include a fenced chart block (\`\`\`pie, \`\`\`bar, or \`\`\`line with "title: ..." and "Label: Value" lines).
-      - When geometry, trig, vectors, atomic shells, circuits, waves, or periodic trends are involved, include a fenced diagram block (\`\`\`diagram with "type: right-triangle | triangle | circle | rectangle | coordinate-graph | vectors | bohr-atom | circuit | periodic-trend | wave" and "title: ...").
+      - When proportions, distributions, or numerical trends are involved, include a fenced chart block (\`\`\`pie, \`\`\`bar, or \`\`\`line with "title: ...", optional "xLabel: ...", "yLabel: ...", and "Label: Value" lines).
+      - When geometry, coordinate functions, supply/demand, inequalities, sets, circuits, waves, or atomic shells are involved, include a fenced \`\`\`diagram block using:
+        * type: right-triangle | triangle | circle | rectangle | trapezium | cylinder | cone | coordinate-graph | supply-demand | number-line | venn | vectors | bohr-atom | circuit | periodic-trend | wave
+        * title: ...
+        * For coordinate-graph: include "equation: y = x^2 - 4" (or linear/trig like "equation: y = 2x + 1", "equation: y = sin(x)") and optional "xmin: -5", "xmax: 5", "points: (0,-4); (2,0)".
+        * For supply-demand: include "p: \u20A6500", "q: 40 units", optional "shift: right".
+        * For number-line: include "expression: -2 <= x < 5" (or "x > 3").
+        * For venn: include "setA: Math", "setB: Physics", "onlyA: 12", "both: 8", "onlyB: 10", "outside: 5".
+        * For circle: include "radius: 7 cm", optional "angle: 60\xB0", "chord: AB".
       - NEVER fabricate student scores, mastery percentages, or performance history for unassessed subjects.
-      - Highlight common JAMB exam traps or shortcuts where helpful, and end with one quick check-in question when appropriate.
       - Match the student's language preference strictly: if language preference is "pidgin", explain warmly and clearly in Nigerian Pidgin English; if "mixed", blend crisp Standard English with warm Naija phrasing; otherwise use crisp Standard English.
       - Reference their chosen subjects or target course naturally without sounding robotic.
 
       Return your outputs strictly as a JSON object adhering to this schema:
       {
-        "reply": "tutor's message supporting the user with clear step-by-step explanations, Measure Point callouts, KaTeX formulas, tables, charts, or diagrams",
+        "reply": "tutor's message formatted appropriately for the student's intent with natural prose, KaTeX math, callout boxes, tables, charts, or diagrams when helpful",
         "topicMemoryUpdate": "re-written, updated single-paragraph rolling summary of the user's progress, strengths, and remaining weak concepts in this specific topic."
       }
     `;
@@ -74104,7 +75078,8 @@ app.post(
         reply: parsed.reply.trim(),
         topicMemoryUpdate: parsed.topicMemoryUpdate || topicMemory || "",
         provider: structuredRes.provider,
-        model: structuredRes.model
+        model: structuredRes.model,
+        isFallback: false
       });
     } catch (error) {
       const errMsg = String(error?.message || error || "Unknown AI error");
@@ -74122,7 +75097,11 @@ app.post(
           firstName: studentProfile?.name,
           learnerTelemetry
         });
-        return res.json(fallback);
+        return res.json({
+          ...fallback,
+          isFallback: true,
+          provider: "fallback"
+        });
       }
       const isTimeout = errMsg.toLowerCase().includes("timed out");
       const statusCode = isTimeout ? 504 : Number(error?.status) === 429 ? 429 : 502;
