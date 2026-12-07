@@ -803,11 +803,25 @@ export function Screen3AuthWonderland({ mode: initialMode = 'sign-up' }: { mode?
       return;
     }
 
-    const hydratedProfile = await refreshProfile();
-    const effectiveProfile = hydratedProfile || matchedProfile;
+    const trustedMatchedProfile =
+      matchedProfile?.id === activeSessionUser.id ? matchedProfile : null;
+    if (trustedMatchedProfile) {
+      applyProfileToDeviceCache(
+        trustedMatchedProfile,
+        trustedMatchedProfile.email || resolvedEmail,
+        { verified: true }
+      );
+    }
 
-    if (effectiveProfile?.id) {
-      applyProfileToDeviceCache(effectiveProfile, effectiveProfile.email || resolvedEmail);
+    const hydratedProfile = await refreshProfile();
+    const effectiveProfile = hydratedProfile || trustedMatchedProfile;
+
+    if (effectiveProfile?.id === activeSessionUser.id) {
+      applyProfileToDeviceCache(
+        effectiveProfile,
+        effectiveProfile.email || resolvedEmail,
+        { verified: true }
+      );
       applySyncedProfileToLocal(effectiveProfile, effectiveProfile.email || resolvedEmail);
     }
 
@@ -817,12 +831,15 @@ export function Screen3AuthWonderland({ mode: initialMode = 'sign-up' }: { mode?
     setGeneratedUniqueId(resolvedUniqueId);
     setAuthLoading(false);
 
-    if (Boolean(effectiveProfile?.onboarding_completed)) {
-      navigate(safePostAuthRedirect, { replace: true });
+    // Only route to onboarding when the server has explicitly confirmed
+    // onboarding_completed === false. If hydration transiently degraded,
+    // route to the protected target so RequireAuthRoute shows the reconnect screen.
+    if (effectiveProfile && effectiveProfile.onboarding_completed === false) {
+      navigate('/onboarding/1', { replace: true });
       return;
     }
 
-    navigate('/onboarding/1', { replace: true });
+    navigate(safePostAuthRedirect, { replace: true });
   };
 
   // Handle Password Reset Request

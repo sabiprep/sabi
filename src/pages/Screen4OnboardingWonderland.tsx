@@ -441,32 +441,64 @@ export function Screen4OnboardingWonderland() {
         ai_config: configuredAi,
       };
 
-      // 2. Validate and persist to backend for the authenticated Supabase session BEFORE marking complete
-      const { data: authData } = await supabase.auth
+      // 2. Validate and persist to backend for the authenticated Supabase session BEFORE marking complete.
+      // Never mark onboarding completed locally unless the server confirms persistence (2xx).
+      const { data: userLookup } = await supabase.auth
         .getUser()
         .catch(() => ({ data: null }));
-      if (authData?.user) {
-        const submissionKey =
-          localStorage.getItem(SUBMISSION_KEY) || crypto.randomUUID();
-        localStorage.setItem(SUBMISSION_KEY, submissionKey);
-        const saveRes = await apiPostJson('/api/profile/onboarding', {
-          questionSetVersion: 'v3',
-          submissionKey,
-          onboardingAnswers: serverPayload,
-          registeredSubjects: selectedSubjects,
-        });
-        if (!saveRes.ok && saveRes.status >= 400 && saveRes.status < 500) {
-          setSubmitting(false);
-          setSubmitError(
-            saveRes.data?.error || 'Could not validate your onboarding answers. Please check and try again.'
-          );
-          return;
-        }
-        if (saveRes.ok) {
-          localStorage.removeItem(SUBMISSION_KEY);
-        }
+      let activeUser = userLookup?.user ?? null;
+      if (!activeUser?.id) {
+        const { data: sessionLookup } = await supabase.auth
+          .getSession()
+          .catch(() => ({ data: null }));
+        activeUser = sessionLookup?.session?.user ?? null;
       }
 
+      if (!activeUser?.id) {
+        setSubmitting(false);
+        setSubmitError(
+          'Your session expired before we could save your profile. Please sign in again and retry.'
+        );
+        return;
+      }
+
+      const submissionKey =
+        localStorage.getItem(SUBMISSION_KEY) || crypto.randomUUID();
+      localStorage.setItem(SUBMISSION_KEY, submissionKey);
+
+      const saveRes = await apiPostJson('/api/profile/onboarding', {
+        questionSetVersion: 'v3',
+        submissionKey,
+        onboardingAnswers: serverPayload,
+        registeredSubjects: selectedSubjects,
+      });
+
+      if (!saveRes.ok) {
+        setSubmitting(false);
+        if (saveRes.status === 0) {
+          setSubmitError(
+            'Could not reach SABI servers to save your profile. Check your internet connection — your answers are preserved, tap Retry to save.'
+          );
+        } else if (saveRes.status === 401 || saveRes.status === 403) {
+          setSubmitError(
+            saveRes.data?.error ||
+              'Your session expired while saving your profile. Please sign in again or tap Retry.'
+          );
+        } else if (saveRes.status >= 500) {
+          setSubmitError(
+            saveRes.data?.error ||
+              'SABI servers are temporarily busy and could not confirm your profile save. Your answers are safe — please tap Retry.'
+          );
+        } else {
+          setSubmitError(
+            saveRes.data?.error ||
+              'Could not validate your onboarding answers. Please check your entries and try again.'
+          );
+        }
+        return;
+      }
+
+      localStorage.removeItem(SUBMISSION_KEY);
       localStorage.setItem(COMPLETED_STORAGE_KEY, JSON.stringify(finalPayload));
       localStorage.setItem(LEGACY_STORAGE_KEY, JSON.stringify(finalPayload));
       localStorage.setItem('sabi_onboarding_completed', 'true');
@@ -474,7 +506,7 @@ export function Screen4OnboardingWonderland() {
       setGeneratedAiConfig(configuredAi);
 
       markOnboardingCompleted(serverPayload, selectedSubjects);
-      void refreshProfile();
+      await refreshProfile().catch(() => null);
 
       try {
         sound.playSuccess();
@@ -1105,10 +1137,23 @@ export function Screen4OnboardingWonderland() {
               )}
             </section>
 
-            {/* Optional Error Alert */}
+            {/* Optional Error Alert with explicit Retry action */}
             {submitError && (
-              <div className="mt-4 p-3.5 rounded-2xl bg-[#DC2626]/15 border border-[#DC2626]/35 text-xs font-extrabold text-[#7F1D1D]">
-                {submitError}
+              <div
+                role="alert"
+                className="mt-4 p-3.5 rounded-2xl bg-[#DC2626]/15 border border-[#DC2626]/35 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"
+              >
+                <p className="text-xs font-extrabold text-[#7F1D1D] leading-snug">
+                  {submitError}
+                </p>
+                <button
+                  type="button"
+                  disabled={submitting}
+                  onClick={() => void handleCompleteOnboarding()}
+                  className="shrink-0 px-3.5 py-2 rounded-xl bg-[#7F1D1D] text-white text-[11px] font-black uppercase tracking-wide hover:brightness-110 active:translate-y-[1px] disabled:opacity-50 cursor-pointer"
+                >
+                  {submitting ? 'Retrying...' : 'Retry Save'}
+                </button>
               </div>
             )}
 
@@ -1133,10 +1178,12 @@ export function Screen4OnboardingWonderland() {
               >
                 {submitting
                   ? currentStep === totalSteps
-                    ? 'CONFIGURING SABI AI...'
+                    ? 'SAVING & CONFIGURING SABI AI...'
                     : 'SAVING PROFILE...'
                   : currentStep === totalSteps
-                  ? 'FINISH & CONFIGURE SABI AI'
+                  ? submitError
+                    ? 'RETRY & SAVE PROFILE'
+                    : 'FINISH & CONFIGURE SABI AI'
                   : 'CONTINUE'}
               </button>
             </footer>

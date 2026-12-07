@@ -198,4 +198,147 @@ describe('Stage 2 — Client Auth Hydration, Route Guards & Device Cache Isolati
     ).toBe(true);
     expect(isPlaceholderOrInvalidApiBase('https://sabi-tan.vercel.app')).toBe(false);
   });
+
+  it('Stage 1: returns loading/degraded instead of ejecting returning users to /onboarding/1 during transient hydration failure', () => {
+    expect(
+      resolveProtectedRouteTarget({
+        status: 'authenticated',
+        onboardingCompleted: false,
+        requireOnboarding: true,
+        currentPath: '/home',
+        profileHydrationStatus: 'hydrating',
+      })
+    ).toBe('loading');
+
+    expect(
+      resolveProtectedRouteTarget({
+        status: 'authenticated',
+        onboardingCompleted: false,
+        requireOnboarding: true,
+        currentPath: '/home',
+        profileHydrationStatus: 'degraded',
+      })
+    ).toBe('degraded');
+
+    expect(
+      resolveProtectedRouteTarget({
+        status: 'authenticated',
+        onboardingCompleted: false,
+        requireOnboarding: false,
+        currentPath: '/onboarding/1',
+        profileHydrationStatus: 'degraded',
+      })
+    ).toBe('degraded');
+
+    expect(
+      resolveProtectedRouteTarget({
+        status: 'authenticated',
+        onboardingCompleted: false,
+        requireOnboarding: true,
+        currentPath: '/home',
+        profileHydrationStatus: 'verified',
+      })
+    ).toBe('/onboarding/1');
+
+    expect(
+      resolveProtectedRouteTarget({
+        status: 'authenticated',
+        onboardingCompleted: true,
+        requireOnboarding: true,
+        currentPath: '/home',
+        profileHydrationStatus: 'verified',
+      })
+    ).toBe('allow');
+  });
+
+  it('Stage 1: unverified fallback profile never overwrites onboarding_completed to false or wipes returning-user cache', () => {
+    applyProfileToDeviceCache(
+      {
+        id: 'user-returning-1',
+        email: 'ada@sabi.ng',
+        sabi_unique_id: '1234A',
+        full_name: 'Adaobi Nwosu',
+        phone: '+2348011111111',
+        state_of_origin: 'Enugu',
+        auth_providers: ['email'],
+        onboarding_completed: true,
+        registered_subjects: ['English Language', 'Biology', 'Chemistry', 'Physics'],
+        onboarding_answers: { targetCourse: 'Medicine', targetUniversity: 'UNN' },
+      },
+      'ada@sabi.ng',
+      { verified: true }
+    );
+
+    expect(localStorage.getItem('sabi_onboarding_completed')).toBe('true');
+    expect(localStorage.getItem('sabi_onboarding_v3_answers')).toContain('Biology');
+
+    // Simulate a degraded/unverified fallback profile with onboarding_completed: false
+    applyProfileToDeviceCache(
+      {
+        id: 'user-returning-1',
+        email: 'ada@sabi.ng',
+        sabi_unique_id: '1234A',
+        full_name: 'Adaobi Nwosu',
+        phone: '',
+        state_of_origin: null,
+        auth_providers: ['email'],
+        onboarding_completed: false,
+      },
+      'ada@sabi.ng',
+      { verified: false }
+    );
+
+    // Must NOT overwrite or wipe the returning user's verified onboarding state
+    expect(localStorage.getItem('sabi_onboarding_completed')).toBe('true');
+    expect(localStorage.getItem('sabi_onboarding_v3_answers')).toContain('Biology');
+
+    // A server-verified onboarding_completed: false DOES reset stale keys
+    applyProfileToDeviceCache(
+      {
+        id: 'user-returning-1',
+        email: 'ada@sabi.ng',
+        sabi_unique_id: '1234A',
+        full_name: 'Adaobi Nwosu',
+        phone: '',
+        state_of_origin: null,
+        auth_providers: ['email'],
+        onboarding_completed: false,
+      },
+      'ada@sabi.ng',
+      { verified: true }
+    );
+    expect(localStorage.getItem('sabi_onboarding_completed')).toBe('false');
+  });
+
+  it('Stage 1: enforces fail-closed onboarding persistence on Screen4 and /subjects routing on Screen11', async () => {
+    const fs = await import('node:fs');
+    const path = await import('node:path');
+    const rootDir = process.cwd();
+
+    const screen4Src = fs.readFileSync(
+      path.join(rootDir, 'src/pages/Screen4OnboardingWonderland.tsx'),
+      'utf8'
+    );
+    const screen11Src = fs.readFileSync(
+      path.join(rootDir, 'src/pages/Screen11AccountProfileWonderland.tsx'),
+      'utf8'
+    );
+    const screen3Src = fs.readFileSync(
+      path.join(rootDir, 'src/pages/Screen3AuthWonderland.tsx'),
+      'utf8'
+    );
+
+    // Screen4 must block on ANY !saveRes.ok (not only 4xx) and expose a Retry action
+    expect(screen4Src).toContain('if (!saveRes.ok)');
+    expect(screen4Src).not.toContain('if (!saveRes.ok && saveRes.status >= 400 && saveRes.status < 500)');
+    expect(screen4Src).toContain('Retry Save');
+
+    // Screen11 "Change subjects" must route to /subjects, never /onboarding/1
+    expect(screen11Src).toContain("navigate('/subjects')");
+    expect(screen11Src).not.toContain("navigate('/onboarding/1')");
+
+    // Screen3 must only navigate to /onboarding/1 when onboarding_completed === false is verified
+    expect(screen3Src).toContain('effectiveProfile && effectiveProfile.onboarding_completed === false');
+  });
 });
+

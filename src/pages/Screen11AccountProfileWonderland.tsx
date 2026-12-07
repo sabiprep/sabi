@@ -374,7 +374,7 @@ export function Screen11AccountProfileWonderland() {
                 </div>
                 <button
                   type="button"
-                  onClick={() => navigate('/onboarding/1')}
+                  onClick={() => navigate('/subjects')}
                   className="text-[13px] font-extrabold text-[#6C19E5] hover:underline cursor-pointer"
                 >
                   Change subjects

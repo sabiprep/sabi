@@ -1,4 +1,12 @@
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { Capacitor } from '@capacitor/core';
 import { App as CapApp } from '@capacitor/app';
 import type { Session, User } from '@supabase/supabase-js';
@@ -24,9 +32,12 @@ import {
 } from '../utils/sabiAiPracticeConfig';
 
 export type AuthStatus = 'loading' | 'authenticated' | 'unauthenticated';
+export type ProfileHydrationStatus = 'idle' | 'hydrating' | 'verified' | 'degraded';
 
 export interface AuthContextValue {
   status: AuthStatus;
+  profileHydrationStatus: ProfileHydrationStatus;
+  profileSyncError: string | null;
   isConfigured: boolean;
   session: Session | null;
   user: User | null;
@@ -123,14 +134,16 @@ export function clearUserDeviceCache(): void {
  */
 export function applyProfileToDeviceCache(
   profile: SabiCandidateProfile,
-  fallbackEmail?: string
+  fallbackEmail?: string,
+  options?: { verified?: boolean }
 ): void {
   if (typeof window === 'undefined') return;
   try {
+    const isServerVerified = options?.verified !== false;
     const previousUserId = localStorage.getItem('sabi_active_user_id');
     const switchingAccounts = Boolean(profile.id && previousUserId && previousUserId !== profile.id);
     const freshUnonboardedAccount = Boolean(
-      profile.id && previousUserId !== profile.id && !profile.onboarding_completed
+      isServerVerified && profile.id && previousUserId !== profile.id && !profile.onboarding_completed
     );
 
     if (switchingAccounts || freshUnonboardedAccount) {
@@ -148,13 +161,21 @@ export function applyProfileToDeviceCache(
       localStorage.setItem('sabi_auth_provider', profile.auth_providers.join(','));
     }
     localStorage.setItem('sabi_user_signed_in', 'true');
-    localStorage.setItem(
-      'sabi_onboarding_completed',
-      profile.onboarding_completed ? 'true' : 'false'
-    );
+
+    if (isServerVerified) {
+      localStorage.setItem(
+        'sabi_onboarding_completed',
+        profile.onboarding_completed ? 'true' : 'false'
+      );
+    } else if (profile.onboarding_completed) {
+      localStorage.setItem('sabi_onboarding_completed', 'true');
+    }
 
     if (!profile.onboarding_completed) {
-      // Guarantee an un-onboarded account starts cleanly without stale onboarding/AI configs
+      if (!isServerVerified) {
+        return;
+      }
+      // Guarantee a server-verified un-onboarded account starts cleanly without stale onboarding/AI configs
       localStorage.removeItem('sabi_onboarding_v3_answers');
       localStorage.removeItem('sabi_onboarding_v2_answers');
       localStorage.removeItem('sabi_onboarding_v2_10q');
@@ -235,13 +256,20 @@ export function resolveProtectedRouteTarget(params: {
   onboardingCompleted: boolean;
   requireOnboarding: boolean;
   currentPath: string;
-}): 'loading' | 'allow' | string {
+  profileHydrationStatus?: ProfileHydrationStatus;
+}): 'loading' | 'degraded' | 'allow' | string {
   if (params.status === 'loading') return 'loading';
   if (params.status !== 'authenticated') {
     const safeRedirect = sanitizeAuthRedirectPath(params.currentPath, '/home');
     return `/auth/sign-in?redirect=${encodeURIComponent(safeRedirect)}`;
   }
+  if (!params.onboardingCompleted && params.profileHydrationStatus === 'degraded') {
+    return 'degraded';
+  }
   if (params.requireOnboarding && !params.onboardingCompleted) {
+    if (params.profileHydrationStatus === 'hydrating') {
+      return 'loading';
+    }
     return '/onboarding/1';
   }
   return 'allow';
@@ -347,85 +375,207 @@ export function buildFallbackProfileFromUser(user: User): SabiCandidateProfile {
   };
 }
 
+const PROFILE_API_TIMEOUT_MS = 8000;
+const PROFILE_API_RETRY_BACKOFF_MS = 600;
+const PROFILE_RLS_TIMEOUT_MS = 5000;
+
+type ProfileFetchAttemptOutcome =
+  | { kind: 'verified'; profile: SabiCandidateProfile }
+  | { kind: 'conflict'; error: string }
+  | { kind: 'unauthorized'; error: string }
+  | { kind: 'transient'; error: string };
+
+async function fetchProfileMeWithRetry(): Promise<ProfileFetchAttemptOutcome> {
+  const maxAttempts = 2;
+  let lastError = 'Could not reach SABI servers to verify your profile.';
+
+  for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
+    const apiRes = await Promise.race([
+      apiGetJson<{
+        status?: string;
+        profile?: SabiCandidateProfile;
+        error?: string;
+        code?: string;
+      }>('/api/profile/me'),
+      new Promise<{ ok: false; status: number; data?: undefined }>((resolve) =>
+        setTimeout(() => resolve({ ok: false, status: 0 }), PROFILE_API_TIMEOUT_MS)
+      ),
+    ]);
+
+    if (apiRes.ok && apiRes.data?.profile) {
+      return { kind: 'verified', profile: apiRes.data.profile };
+    }
+
+    if (apiRes.status === 409) {
+      return {
+        kind: 'conflict',
+        error:
+          apiRes.data?.error ||
+          'Your sign-in identity and SABI profile need reconciliation. Please contact support.',
+      };
+    }
+
+    if (apiRes.status === 401 || apiRes.status === 403) {
+      return {
+        kind: 'unauthorized',
+        error: apiRes.data?.error || 'Your session expired. Please sign in again.',
+      };
+    }
+
+    lastError =
+      apiRes.data?.error || 'We could not verify your SABI profile right now. Please try again.';
+
+    if (attempt < maxAttempts) {
+      await new Promise((resolve) => setTimeout(resolve, PROFILE_API_RETRY_BACKOFF_MS * attempt));
+    }
+  }
+
+  return { kind: 'transient', error: lastError };
+}
+
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [status, setStatus] = useState<AuthStatus>(() =>
     isSupabaseConfigured ? 'loading' : 'unauthenticated'
   );
+  const [profileHydrationStatus, setProfileHydrationStatus] =
+    useState<ProfileHydrationStatus>('idle');
+  const [profileSyncError, setProfileSyncError] = useState<string | null>(null);
   const [session, setSession] = useState<Session | null>(null);
   const [user, setUser] = useState<User | null>(null);
   const [profile, setProfile] = useState<SabiCandidateProfile | null>(null);
+  const inflightHydrationRef = useRef<{
+    userId: string;
+    promise: Promise<SabiCandidateProfile | null>;
+  } | null>(null);
 
-  const hydrateProfileForUser = useCallback(async (activeUser: User): Promise<SabiCandidateProfile | null> => {
-    const normalizedEmail = (activeUser.email || '').trim().toLowerCase();
-    try {
-      // Bound network startup wait so slow/offline Android launches never freeze on splash
-      const apiRes = await Promise.race([
-        apiGetJson<{
-          status?: string;
-          profile?: SabiCandidateProfile;
-        }>('/api/profile/me'),
-        new Promise<{ ok: false; data?: undefined }>((resolve) =>
-          setTimeout(() => resolve({ ok: false }), 4500)
-        ),
-      ]);
-
-      if (apiRes.ok && apiRes.data?.profile) {
-        applyProfileToDeviceCache(apiRes.data.profile, activeUser.email);
-        setProfile(apiRes.data.profile);
-        void hydrateProgressFromServer();
-        return apiRes.data.profile;
+  const hydrateProfileForUser = useCallback(
+    async (activeUser: User): Promise<SabiCandidateProfile | null> => {
+      if (inflightHydrationRef.current?.userId === activeUser.id) {
+        return inflightHydrationRef.current.promise;
       }
 
-      // Direct RLS-protected fallback if the Express API is unreachable on mobile/web
-      const selectCols =
-        'id, email, sabi_unique_id, full_name, phone, state_of_origin, auth_providers, onboarding_completed, onboarding_answers, registered_subjects, target_score, updated_at';
-      let { data: directProfile } = await supabase
-        .from('profiles')
-        .select(selectCols)
-        .eq('id', activeUser.id)
-        .maybeSingle();
-
-      if (!directProfile && normalizedEmail) {
-        const byEmailRes = await supabase
-          .from('profiles')
-          .select(selectCols)
-          .eq('email', normalizedEmail)
-          .maybeSingle();
-        directProfile = byEmailRes.data;
-      }
-
-      if (directProfile) {
-        const providers = Array.from(
-          new Set([
-            ...(Array.isArray(directProfile.auth_providers) ? directProfile.auth_providers : []),
-            ...extractUserProviders(activeUser),
-          ])
+      const task = (async (): Promise<SabiCandidateProfile | null> => {
+        setProfileHydrationStatus((prev) =>
+          prev === 'verified' &&
+          typeof window !== 'undefined' &&
+          localStorage.getItem('sabi_active_user_id') === activeUser.id
+            ? 'verified'
+            : 'hydrating'
         );
-        const typedProfile: SabiCandidateProfile = {
-          ...(directProfile as SabiCandidateProfile),
-          auth_providers: providers,
-        };
-        applyProfileToDeviceCache(typedProfile, activeUser.email);
-        setProfile(typedProfile);
-        void hydrateProgressFromServer();
-        return typedProfile;
-      }
-    } catch {
-      // Fall through to metadata profile below
-    }
+        setProfileSyncError(null);
 
-    const fallback = buildFallbackProfileFromUser(activeUser);
-    applyProfileToDeviceCache(fallback, activeUser.email);
-    setProfile(fallback);
-    void hydrateProgressFromServer();
-    return fallback;
-  }, []);
+        try {
+          // 1. Authoritative Express API with bounded retry + backoff
+          const apiOutcome = await fetchProfileMeWithRetry();
+          if (apiOutcome.kind === 'verified') {
+            applyProfileToDeviceCache(apiOutcome.profile, activeUser.email, { verified: true });
+            setProfile(apiOutcome.profile);
+            setProfileHydrationStatus('verified');
+            setProfileSyncError(null);
+            void hydrateProgressFromServer();
+            return apiOutcome.profile;
+          }
+
+          if (apiOutcome.kind === 'conflict') {
+            setProfileHydrationStatus('degraded');
+            setProfileSyncError(apiOutcome.error);
+            return null;
+          }
+
+          if (apiOutcome.kind === 'unauthorized') {
+            setProfileHydrationStatus('degraded');
+            setProfileSyncError(apiOutcome.error);
+            return null;
+          }
+
+          // 2. Direct RLS-protected fallback strictly scoped to auth.uid() = activeUser.id
+          const selectCols =
+            'id, email, sabi_unique_id, full_name, phone, state_of_origin, auth_providers, onboarding_completed, onboarding_answers, registered_subjects, target_score, updated_at';
+          const rlsRes = await Promise.race([
+            supabase
+              .from('profiles')
+              .select(selectCols)
+              .eq('id', activeUser.id)
+              .maybeSingle(),
+            new Promise<{ data: null; error: { message: string } }>((resolve) =>
+              setTimeout(
+                () => resolve({ data: null, error: { message: 'Profile lookup timed out.' } }),
+                PROFILE_RLS_TIMEOUT_MS
+              )
+            ),
+          ]);
+
+          const directProfile = rlsRes?.data;
+          if (directProfile && directProfile.id === activeUser.id) {
+            const providers = Array.from(
+              new Set([
+                ...(Array.isArray(directProfile.auth_providers) ? directProfile.auth_providers : []),
+                ...extractUserProviders(activeUser),
+              ])
+            );
+            const typedProfile: SabiCandidateProfile = {
+              ...(directProfile as SabiCandidateProfile),
+              auth_providers: providers,
+            };
+            applyProfileToDeviceCache(typedProfile, activeUser.email, { verified: true });
+            setProfile(typedProfile);
+            setProfileHydrationStatus('verified');
+            setProfileSyncError(null);
+            void hydrateProgressFromServer();
+            return typedProfile;
+          }
+
+          // 3. Both API and direct RLS failed transiently: NEVER fabricate onboarding_completed=false
+          //    for a returning user whose cache was wiped on logout.
+          if (canBootWithOptimisticProfile(activeUser.id)) {
+            const optimistic = buildFallbackProfileFromUser(activeUser);
+            setProfile((prev) => (prev?.id === activeUser.id ? prev : optimistic));
+            if (optimistic.onboarding_completed) {
+              setProfileHydrationStatus('verified');
+              setProfileSyncError(null);
+              void hydrateProgressFromServer();
+              return optimistic;
+            }
+          }
+
+          setProfileHydrationStatus('degraded');
+          setProfileSyncError(apiOutcome.error);
+          return null;
+        } catch {
+          if (canBootWithOptimisticProfile(activeUser.id)) {
+            const optimistic = buildFallbackProfileFromUser(activeUser);
+            setProfile((prev) => (prev?.id === activeUser.id ? prev : optimistic));
+            if (optimistic.onboarding_completed) {
+              setProfileHydrationStatus('verified');
+              setProfileSyncError(null);
+              return optimistic;
+            }
+          }
+          setProfileHydrationStatus('degraded');
+          setProfileSyncError(
+            'We could not verify your SABI profile right now. Check your internet connection and tap Retry.'
+          );
+          return null;
+        } finally {
+          if (inflightHydrationRef.current?.userId === activeUser.id) {
+            inflightHydrationRef.current = null;
+          }
+        }
+      })();
+
+      inflightHydrationRef.current = { userId: activeUser.id, promise: task };
+      return task;
+    },
+    []
+  );
 
   const refreshProfile = useCallback(async (): Promise<SabiCandidateProfile | null> => {
     if (!isSupabaseConfigured) {
       setSession(null);
       setUser(null);
       setProfile(null);
+      setProfileHydrationStatus('idle');
+      setProfileSyncError(null);
       setStatus('unauthenticated');
       return null;
     }
@@ -436,6 +586,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setSession(null);
       setUser(null);
       setProfile(null);
+      setProfileHydrationStatus('idle');
+      setProfileSyncError(null);
       setStatus('unauthenticated');
       return null;
     }
@@ -452,6 +604,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       if (typeof window !== 'undefined') {
         localStorage.setItem('sabi_onboarding_completed', 'true');
       }
+      setProfileHydrationStatus('verified');
+      setProfileSyncError(null);
       setProfile((prev) => {
         if (!prev) return prev;
         return {
@@ -468,6 +622,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   );
 
   const signOut = useCallback(async () => {
+    inflightHydrationRef.current = null;
     try {
       if (isSupabaseConfigured) {
         await supabase.auth.signOut();
@@ -479,6 +634,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setSession(null);
     setUser(null);
     setProfile(null);
+    setProfileHydrationStatus('idle');
+    setProfileSyncError(null);
     setStatus('unauthenticated');
   }, []);
 
@@ -543,9 +700,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             if (event === 'SIGNED_OUT') {
               clearUserDeviceCache();
             }
+            inflightHydrationRef.current = null;
             setSession(null);
             setUser(null);
             setProfile(null);
+            setProfileHydrationStatus('idle');
+            setProfileSyncError(null);
             setStatus('unauthenticated');
             return;
           }
@@ -553,11 +713,22 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           setSession(nextSession);
           setUser(nextSession.user);
           if (canBootWithOptimisticProfile(nextSession.user.id)) {
-            setProfile((prev) => prev || buildFallbackProfileFromUser(nextSession.user));
+            const optimistic = buildFallbackProfileFromUser(nextSession.user);
+            setProfile((prev) => (prev?.id === nextSession.user.id ? prev : optimistic));
+            if (optimistic.onboarding_completed) {
+              setProfileHydrationStatus('verified');
+            } else {
+              setProfileHydrationStatus('hydrating');
+            }
             setStatus('authenticated');
             void hydrateProfileForUser(nextSession.user);
             return;
           }
+
+          // Fresh session on device (e.g. post-logout re-login): hold route guards in
+          // 'hydrating' until server verifies onboarding_completed so returning users
+          // are never flashed or redirected to /onboarding/1.
+          setProfileHydrationStatus('hydrating');
           void (async () => {
             await hydrateProfileForUser(nextSession.user);
             if (!cancelled) {
@@ -574,27 +745,26 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           setSession(activeSession);
           setUser(activeSession.user);
           if (canBootWithOptimisticProfile(activeSession.user.id)) {
-            setProfile(buildFallbackProfileFromUser(activeSession.user));
+            const optimistic = buildFallbackProfileFromUser(activeSession.user);
+            setProfile(optimistic);
+            if (optimistic.onboarding_completed) {
+              setProfileHydrationStatus('verified');
+            } else {
+              setProfileHydrationStatus('hydrating');
+            }
             setStatus('authenticated');
             void hydrateProfileForUser(activeSession.user);
           } else {
-            await Promise.race([
-              hydrateProfileForUser(activeSession.user),
-              new Promise<void>((resolve) =>
-                setTimeout(() => {
-                  if (!cancelled) {
-                    setProfile((prev) => prev || buildFallbackProfileFromUser(activeSession.user));
-                  }
-                  resolve();
-                }, 5000)
-              ),
-            ]);
+            setProfileHydrationStatus('hydrating');
+            await hydrateProfileForUser(activeSession.user);
             if (!cancelled) setStatus('authenticated');
           }
         } else {
           setSession(null);
           setUser(null);
           setProfile(null);
+          setProfileHydrationStatus('idle');
+          setProfileSyncError(null);
           setStatus('unauthenticated');
         }
       } catch {
@@ -602,6 +772,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           setSession(null);
           setUser(null);
           setProfile(null);
+          setProfileHydrationStatus('idle');
+          setProfileSyncError(null);
           setStatus('unauthenticated');
         }
       }
@@ -662,6 +834,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     };
     const handleOnline = () => {
       void hydrateProgressFromServer();
+      if (profileHydrationStatus === 'degraded') {
+        void refreshProfile();
+      }
     };
     const handleVisibility = () => {
       if (typeof document !== 'undefined' && document.visibilityState === 'visible') {
@@ -682,19 +857,24 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         document.removeEventListener('visibilitychange', handleVisibility);
       }
     };
-  }, [status]);
+  }, [status, user?.id, profileHydrationStatus, refreshProfile]);
 
   const onboardingCompleted = useMemo(() => {
     if (profile) return Boolean(profile.onboarding_completed);
-    if (typeof window !== 'undefined') {
-      return localStorage.getItem('sabi_onboarding_completed') === 'true';
+    if (typeof window !== 'undefined' && user?.id) {
+      return (
+        localStorage.getItem('sabi_active_user_id') === user.id &&
+        localStorage.getItem('sabi_onboarding_completed') === 'true'
+      );
     }
     return false;
-  }, [profile]);
+  }, [profile, user?.id]);
 
   const value = useMemo<AuthContextValue>(
     () => ({
       status,
+      profileHydrationStatus,
+      profileSyncError,
       isConfigured: isSupabaseConfigured,
       session,
       user,
@@ -706,6 +886,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }),
     [
       status,
+      profileHydrationStatus,
+      profileSyncError,
       session,
       user,
       profile,
@@ -758,6 +940,77 @@ function SabiAuthLoadingScreen() {
   );
 }
 
+function SabiProfileReconnectScreen() {
+  const { profileSyncError, refreshProfile, signOut } = useAuth();
+  const [retrying, setRetrying] = useState(false);
+
+  const handleRetry = async () => {
+    if (retrying) return;
+    setRetrying(true);
+    try {
+      await refreshProfile();
+    } finally {
+      setRetrying(false);
+    }
+  };
+
+  return (
+    <div
+      className="min-h-[100dvh] w-full flex flex-col items-center justify-center px-5 text-center select-none"
+      style={{
+        fontFamily: "'Plus Jakarta Sans', sans-serif",
+        background: 'linear-gradient(180deg, #FFEC2E 0%, #FFE61E 60%, #FFE014 100%)',
+      }}
+    >
+      <div
+        className="w-full max-w-[420px] rounded-[26px] bg-white p-6 space-y-4"
+        style={{ boxShadow: '0 6px 0 #E2C700' }}
+      >
+        <div
+          className="w-14 h-14 mx-auto rounded-[18px] bg-[#6C19E5] text-[#FFE824] flex items-center justify-center font-extrabold text-[24px]"
+          style={{
+            fontFamily: "'Fredoka', 'Plus Jakarta Sans', sans-serif",
+            boxShadow: '0 4px 0 #46099E',
+          }}
+        >
+          S
+        </div>
+        <h1
+          className="text-[22px] font-bold text-[#260559] leading-snug"
+          style={{ fontFamily: "'Fredoka', 'Plus Jakarta Sans', sans-serif" }}
+        >
+          Reconnecting your profile...
+        </h1>
+        <p className="text-[13.5px] font-semibold text-[#5A467A] leading-relaxed">
+          {profileSyncError ||
+            'We could not verify your SABI profile yet. Your account and progress are safe — check your connection and tap retry.'}
+        </p>
+        <div className="flex flex-col gap-2.5 pt-1">
+          <button
+            type="button"
+            disabled={retrying}
+            onClick={() => void handleRetry()}
+            className="w-full py-3.5 rounded-[16px] bg-[#6C19E5] hover:brightness-105 disabled:opacity-60 text-white font-extrabold text-[15px] uppercase tracking-wide cursor-pointer"
+            style={{
+              fontFamily: "'Fredoka', 'Plus Jakarta Sans', sans-serif",
+              boxShadow: '0 4px 0 #46099E',
+            }}
+          >
+            {retrying ? 'Reconnecting...' : 'Retry Sync'}
+          </button>
+          <button
+            type="button"
+            onClick={() => void signOut()}
+            className="w-full py-3 rounded-[16px] bg-[#F3EEFD] hover:bg-[#E7DCFA] text-[#260559] font-extrabold text-[13.5px] cursor-pointer"
+          >
+            Sign Out
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 /**
  * Protects all authenticated candidate screens. Redirects unauthenticated visitors
  * cleanly to `/auth/sign-in?redirect=<intended-path>` and optionally enforces
@@ -770,7 +1023,7 @@ export function RequireAuthRoute({
   children: React.ReactElement;
   requireOnboarding?: boolean;
 }) {
-  const { status, onboardingCompleted } = useAuth();
+  const { status, onboardingCompleted, profileHydrationStatus } = useAuth();
   const location = useLocation();
   const currentPath = `${location.pathname}${location.search}`;
   const decision = resolveProtectedRouteTarget({
@@ -778,10 +1031,14 @@ export function RequireAuthRoute({
     onboardingCompleted,
     requireOnboarding,
     currentPath,
+    profileHydrationStatus,
   });
 
   if (decision === 'loading') {
     return <SabiAuthLoadingScreen />;
+  }
+  if (decision === 'degraded') {
+    return <SabiProfileReconnectScreen />;
   }
   if (decision !== 'allow') {
     return <Navigate to={decision} replace />;
@@ -794,12 +1051,18 @@ export function RequireAuthRoute({
  * already signed-in candidates skip straight into their real dashboard or onboarding.
  */
 export function PublicOnlyAuthRoute({ children }: { children: React.ReactElement }) {
-  const { status, onboardingCompleted } = useAuth();
+  const { status, onboardingCompleted, profileHydrationStatus } = useAuth();
 
   if (status === 'loading') {
     return <SabiAuthLoadingScreen />;
   }
   if (status === 'authenticated') {
+    if (!onboardingCompleted && profileHydrationStatus === 'hydrating') {
+      return <SabiAuthLoadingScreen />;
+    }
+    if (!onboardingCompleted && profileHydrationStatus === 'degraded') {
+      return <SabiProfileReconnectScreen />;
+    }
     return <Navigate to={onboardingCompleted ? '/home' : '/onboarding/1'} replace />;
   }
   return children;

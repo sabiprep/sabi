@@ -76,8 +76,13 @@ function makeProfilesQuery() {
         const id = String(filters.id || '');
         const existing = mockState.profilesById[id];
         if (!existing) return { data: null, error: null };
-        mockState.profilesById[id] = { ...existing, ...updateData };
-        return { data: mockState.profilesById[id], error: null };
+        const updated = { ...existing, ...updateData };
+        const nextId = String(updated.id || id);
+        if (nextId !== id) {
+          delete mockState.profilesById[id];
+        }
+        mockState.profilesById[nextId] = updated;
+        return { data: mockState.profilesById[nextId], error: null };
       }
       return { data: null, error: null };
     },
@@ -85,6 +90,7 @@ function makeProfilesQuery() {
       const res = await query.maybeSingle();
       return res;
     },
+    then: (resolve: any, reject?: any) => query.maybeSingle().then(resolve, reject),
   };
   return query;
 }
@@ -306,4 +312,101 @@ describe('Stage 2 & Stage A — Real Auth, Google + Email Sync, Profile Hydratio
     expect(supabaseClientTs).not.toContain('DEFAULT_PUBLIC_SUPABASE_URL');
     expect(supabaseClientTs).not.toContain('dnrzixaasphxiswjyglj.supabase.co');
   });
+
+  it('Stage 1: rejects GET /api/profile/me with 409 PROFILE_IDENTITY_CONFLICT when email-matched profile belongs to another active Auth user', async () => {
+    delete mockState.profilesById['user-stage2-001'];
+    mockState.profilesById['other-active-auth-uid'] = {
+      id: 'other-active-auth-uid',
+      email: 'chinedu@sabi.ng',
+      sabi_unique_id: '7391M',
+      full_name: 'Chinedu Okafor',
+      auth_providers: ['email'],
+      onboarding_completed: true,
+    };
+
+    vi.spyOn(supabaseAdminClient.auth.admin, 'getUserById').mockResolvedValue({
+      data: { user: { id: 'other-active-auth-uid', email: 'chinedu@sabi.ng' } },
+      error: null,
+    } as any);
+
+    const res = await request(app)
+      .get('/api/profile/me')
+      .set('Authorization', 'Bearer valid-candidate-token');
+
+    expect(res.status).toBe(409);
+    expect(res.body.code).toBe('PROFILE_IDENTITY_CONFLICT');
+    expect(res.body.profile).toBeUndefined();
+  });
+
+  it('Stage 1: reconciles an orphaned email-matched profile ID cleanly on GET /api/profile/me while preserving onboarding_completed', async () => {
+    delete mockState.profilesById['user-stage2-001'];
+    mockState.profilesById['orphaned-legacy-uid'] = {
+      id: 'orphaned-legacy-uid',
+      email: 'chinedu@sabi.ng',
+      sabi_unique_id: '7391M',
+      full_name: 'Chinedu Okafor',
+      phone: '+2348012345678',
+      state_of_origin: 'Anambra',
+      auth_providers: ['email'],
+      onboarding_completed: true,
+      registered_subjects: ['English Language', 'Mathematics', 'Physics', 'Chemistry'],
+      target_score: 330,
+      onboarding_answers: { targetCourse: 'Mechanical Engineering' },
+    };
+
+    vi.spyOn(supabaseAdminClient.auth.admin, 'getUserById').mockResolvedValue({
+      data: { user: null },
+      error: { message: 'User not found', status: 404 },
+    } as any);
+
+    const res = await request(app)
+      .get('/api/profile/me')
+      .set('Authorization', 'Bearer valid-candidate-token');
+
+    expect(res.status).toBe(200);
+    expect(res.body.profile.id).toBe('user-stage2-001');
+    expect(res.body.onboarding_completed).toBe(true);
+    expect(mockState.profilesById['user-stage2-001']?.onboarding_completed).toBe(true);
+    expect(mockState.profilesById['orphaned-legacy-uid']).toBeUndefined();
+  });
+
+  it('Stage 1: POST /api/profile/onboarding upserts a missing profile row instead of silently succeeding on a 0-row update', async () => {
+    delete mockState.profilesById['user-stage2-001'];
+
+    const res = await request(app)
+      .post('/api/profile/onboarding')
+      .set('Authorization', 'Bearer valid-candidate-token')
+      .send({
+        questionSetVersion: 'v3',
+        registeredSubjects: ['Use of English', 'Mathematics', 'Physics', 'Chemistry'],
+        targetScore: 340,
+        onboardingAnswers: {
+          fullName: 'Chinedu Okafor',
+          currentClass: 'SS3',
+          attempts: 'First time',
+          targetCourse: 'Computer Engineering',
+          targetUniversity: 'University of Lagos (UNILAG)',
+          prioritySubject: 'Physics',
+          struggleType: 'Running out of time',
+          troubleTopic: 'Electromagnetism',
+          studyStyle: 'Practice questions first',
+          dailyStudyHours: '1 - 2 hours daily',
+          explanationPreference: 'Detailed step-by-step breakdown',
+          subjectConfidence: {
+            'Use of English': 4,
+            Mathematics: 4,
+            Physics: 3,
+            Chemistry: 3,
+          },
+        },
+      });
+
+    expect(res.status).toBe(200);
+    expect(res.body.status).toBe('saved');
+    expect(res.body.onboarding_completed).toBe(true);
+    expect(mockState.profilesById['user-stage2-001']).toBeDefined();
+    expect(mockState.profilesById['user-stage2-001'].onboarding_completed).toBe(true);
+    expect(mockState.profilesById['user-stage2-001'].target_score).toBe(340);
+  });
 });
+

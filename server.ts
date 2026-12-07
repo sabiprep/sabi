@@ -735,6 +735,7 @@ app.post('/api/auth/login', authLimiter, validateBody(loginSchema), async (req, 
 
     if (profile && profile.id !== signInData.user.id) {
       return res.status(409).json({
+        code: 'PROFILE_IDENTITY_CONFLICT',
         error:
           'Your sign-in identity and SABI profile need reconciliation. Please contact support.',
       });
@@ -761,7 +762,7 @@ app.post('/api/auth/login', authLimiter, validateBody(loginSchema), async (req, 
             auth_providers: finalProfile?.auth_providers || ['email'],
             updated_at: new Date().toISOString(),
           },
-          { onConflict: 'email' }
+          { onConflict: 'id' }
         )
         .select('*')
         .single();
@@ -906,7 +907,8 @@ app.get('/api/profile/me', requireAuth, async (req, res) => {
       return res.status(500).json({ error: error.message || 'Failed to load candidate profile.' });
     }
 
-    // Reconcile by normalized email if the user previously registered via Email or Google
+    // Reconcile by normalized email if the user previously registered via Email or Google.
+    // Never return a row whose profile.id !== user.id because that breaks RLS and profile updates.
     if (!profile && normalizedEmail) {
       const { data: profileByEmail, error: emailErr } = await supabaseAdmin
         .from('profiles')
@@ -919,7 +921,72 @@ app.get('/api/profile/me', requireAuth, async (req, res) => {
           .status(500)
           .json({ error: emailErr.message || 'Failed to load candidate profile.' });
       }
-      profile = profileByEmail;
+
+      if (profileByEmail) {
+        if (profileByEmail.id === user.id) {
+          profile = profileByEmail;
+        } else {
+          // Only re-key the profile row when we can verify the legacy ID is orphaned
+          // (i.e. not owned by another active Supabase Auth user).
+          const adminApi = (supabaseAdmin.auth as any)?.admin;
+          let canSafelyReconcileOrphan = false;
+
+          if (hasServiceRoleKey && typeof adminApi?.getUserById === 'function') {
+            try {
+              const legacyLookup = await adminApi.getUserById(profileByEmail.id);
+              const legacyAuthUser = legacyLookup?.data?.user;
+              const lookupErrMsg = String(legacyLookup?.error?.message || '').toLowerCase();
+              const isExplicitNotFound =
+                !legacyAuthUser &&
+                (!legacyLookup?.error ||
+                  lookupErrMsg.includes('not found') ||
+                  legacyLookup?.error?.status === 404);
+
+              if (legacyAuthUser && legacyAuthUser.id && legacyAuthUser.id !== user.id) {
+                return res.status(409).json({
+                  code: 'PROFILE_IDENTITY_CONFLICT',
+                  error:
+                    'Your sign-in identity and SABI profile need reconciliation. Please contact support.',
+                });
+              }
+
+              if (isExplicitNotFound) {
+                canSafelyReconcileOrphan = true;
+              }
+            } catch {
+              canSafelyReconcileOrphan = false;
+            }
+          }
+
+          if (!canSafelyReconcileOrphan) {
+            return res.status(409).json({
+              code: 'PROFILE_IDENTITY_CONFLICT',
+              error:
+                'Your sign-in identity and SABI profile need reconciliation. Please contact support.',
+            });
+          }
+
+          const { data: reconciledProfile, error: reconcileErr } = await supabaseAdmin
+            .from('profiles')
+            .update({
+              id: user.id,
+              updated_at: new Date().toISOString(),
+            })
+            .eq('id', profileByEmail.id)
+            .select(profileSelectCols)
+            .maybeSingle();
+
+          if (reconcileErr || !reconciledProfile || reconciledProfile.id !== user.id) {
+            return res.status(409).json({
+              code: 'PROFILE_IDENTITY_CONFLICT',
+              error:
+                'Your sign-in identity and SABI profile need reconciliation. Please contact support.',
+            });
+          }
+
+          profile = reconciledProfile;
+        }
+      }
     }
 
     const metadata = (user.metadata || {}) as Record<string, unknown>;
@@ -957,7 +1024,7 @@ app.get('/api/profile/me', requireAuth, async (req, res) => {
             onboarding_completed: false,
             updated_at: new Date().toISOString(),
           },
-          { onConflict: normalizedEmail ? 'email' : 'id' }
+          { onConflict: 'id' }
         )
         .select(profileSelectCols)
         .maybeSingle();
@@ -1196,7 +1263,7 @@ app.post(
     const currentExamYear = new Date().getUTCFullYear();
 
     try {
-      const { error } = await supabaseAdmin
+      const { data: updatedProfileRow, error } = await supabaseAdmin
         .from('profiles')
         .update({
           onboarding_completed: true,
@@ -1205,12 +1272,56 @@ app.post(
           target_score: boundedTargetScore,
           updated_at: nowIso,
         })
-        .eq('id', user.id);
+        .eq('id', user.id)
+        .select('id')
+        .maybeSingle();
 
       if (error) {
         return res
           .status(500)
           .json({ error: error.message || 'Failed to save onboarding answers.' });
+      }
+
+      // Guard against silent 0-row PostgREST updates when a freshly signed-up user's
+      // profiles row has not been materialized yet.
+      if (!updatedProfileRow) {
+        const normalizedEmail = String(user.email || '').trim().toLowerCase();
+        const userMeta = (user.metadata || {}) as Record<string, unknown>;
+        const fallbackName =
+          (typeof normalizedAnswers.fullName === 'string' && normalizedAnswers.fullName.trim()) ||
+          (typeof userMeta.full_name === 'string' && userMeta.full_name.trim()) ||
+          'Candidate';
+        const fallbackUniqueId =
+          typeof userMeta.sabi_unique_id === 'string' && /^\d{4}[A-Z]$/.test(userMeta.sabi_unique_id)
+            ? userMeta.sabi_unique_id
+            : generateDeterministicSabiId(normalizedEmail || user.id);
+
+        const { error: upsertErr } = await supabaseAdmin
+          .from('profiles')
+          .upsert(
+            {
+              id: user.id,
+              email: normalizedEmail,
+              sabi_unique_id: fallbackUniqueId,
+              full_name: fallbackName,
+              auth_providers:
+                Array.isArray(user.providers) && user.providers.length > 0
+                  ? user.providers
+                  : ['email'],
+              onboarding_completed: true,
+              onboarding_answers: normalizedAnswers,
+              registered_subjects: canonicalSubjects,
+              target_score: boundedTargetScore,
+              updated_at: nowIso,
+            },
+            { onConflict: 'id' }
+          );
+
+        if (upsertErr) {
+          return res
+            .status(500)
+            .json({ error: upsertErr.message || 'Failed to persist onboarding profile.' });
+        }
       }
 
       // Structured onboarding projections (best-effort so minimal unit-test mocks
@@ -1351,7 +1462,7 @@ app.post(
         // Optional structured projection table
       }
 
-      return res.json({ status: 'saved' });
+      return res.json({ status: 'saved', onboarding_completed: true });
     } catch (err: any) {
       return res.status(500).json({ error: err?.message || 'Failed to save onboarding answers.' });
     }
