@@ -33,7 +33,7 @@ __export(server_exports, {
 });
 module.exports = __toCommonJS(server_exports);
 var import_config6 = require("dotenv/config");
-var import_express11 = __toESM(require("express"), 1);
+var import_express12 = __toESM(require("express"), 1);
 var import_fs = __toESM(require("fs"), 1);
 var import_path = __toESM(require("path"), 1);
 var import_helmet = __toESM(require("helmet"), 1);
@@ -61841,15 +61841,48 @@ var learningEventsSchema = import_zod.z.strictObject({
   (event) => new TextEncoder().encode(JSON.stringify(event.eventPayload)).length <= 4096
 ), { message: "Each event payload must be 4 KB or smaller." });
 var progressSchema = import_zod.z.strictObject({ progress: import_zod.z.record(import_zod.z.string(), import_zod.z.unknown()) });
+var aiBlueprintAllocationSchema = import_zod.z.strictObject({
+  subjectCanonical: import_zod.z.string().trim().min(1).max(80),
+  subjectLabel: import_zod.z.string().trim().min(1).max(80),
+  level: import_zod.z.enum(["light", "balanced", "deep", "sprint"]),
+  sharePercent: import_zod.z.number().min(0).max(100)
+});
+var aiBlueprintSchema = import_zod.z.strictObject({
+  headline: import_zod.z.string().trim().min(1).max(200),
+  coachSummary: import_zod.z.string().trim().min(1).max(2500),
+  recommendedSubjectCanonical: import_zod.z.string().trim().min(1).max(80),
+  recommendedSubjectLabel: import_zod.z.string().trim().min(1).max(80),
+  recommendedTopic: import_zod.z.string().trim().min(1).max(160),
+  recommendedPace: import_zod.z.enum(["guided", "blitz"]),
+  recommendedMinutes: import_zod.z.number().int().min(1).max(240),
+  dailyXpGoal: import_zod.z.number().int().min(5).max(500),
+  subjectAllocations: import_zod.z.array(aiBlueprintAllocationSchema).max(6),
+  actionSteps: import_zod.z.array(import_zod.z.string().trim().min(1).max(400)).max(8),
+  generatedAt: import_zod.z.string().trim().max(64),
+  source: import_zod.z.enum(["sabi-ai-api", "sabi-ai-engine"])
+});
+var aiPracticeConfigSchema = import_zod.z.strictObject({
+  focusSubjectCanonical: import_zod.z.string().trim().min(1).max(80),
+  focusTopics: import_zod.z.array(import_zod.z.string().trim().min(1).max(160)).min(1).max(8),
+  subjectLevels: import_zod.z.record(import_zod.z.string().trim().min(1).max(80), import_zod.z.enum(["light", "balanced", "deep", "sprint"])),
+  concentrationMode: import_zod.z.enum(["guided_first", "blitz_heavy", "balanced_mix", "cbt_readiness"]),
+  difficultyPosture: import_zod.z.enum(["confidence", "adaptive", "challenge"]),
+  explanationStyle: import_zod.z.enum(["brief", "step_by_step", "pidgin_friendly"]),
+  dailyMinutes: import_zod.z.number().int().min(5).max(360),
+  customInstructions: import_zod.z.string().max(1e3).default(""),
+  blueprint: aiBlueprintSchema.nullable().optional()
+});
 var profileUpdateSchema = import_zod.z.strictObject({
   fullName: import_zod.z.string().trim().min(2, "Full name must be at least 2 characters.").max(120).optional(),
   phone: phoneSchema.optional(),
   stateOfOrigin: import_zod.z.string().trim().min(2).max(60).optional(),
   targetCourse: import_zod.z.string().trim().min(2).max(120).optional(),
   targetUniversity: import_zod.z.string().trim().min(2).max(120).optional(),
-  targetScore: import_zod.z.number().int().min(100).max(400).optional()
+  targetScore: import_zod.z.number().int().min(100).max(400).optional(),
+  aiConfig: aiPracticeConfigSchema.optional(),
+  ai_config: aiPracticeConfigSchema.optional()
 }).refine(
-  (value) => value.fullName !== void 0 || value.phone !== void 0 || value.stateOfOrigin !== void 0 || value.targetCourse !== void 0 || value.targetUniversity !== void 0 || value.targetScore !== void 0,
+  (value) => value.fullName !== void 0 || value.phone !== void 0 || value.stateOfOrigin !== void 0 || value.targetCourse !== void 0 || value.targetUniversity !== void 0 || value.targetScore !== void 0 || value.aiConfig !== void 0 || value.ai_config !== void 0,
   { message: "Provide at least one profile field to update." }
 );
 var explainSchema = import_zod.z.strictObject({
@@ -61933,26 +61966,43 @@ function buildStoredAnswerReplay(input) {
   };
 }
 
-// server/learning/engineExecution.ts
+// shared/scorePrediction.ts
+var SCORE_PREDICTION_PRIOR_CORRECT = 5;
+var SCORE_PREDICTION_PRIOR_ATTEMPTS = 10;
+var SCORE_PREDICTION_MIN_ATTEMPTS_PER_SUBJECT = 10;
+var SCORE_PREDICTION_REQUIRED_PRACTICE_DAYS = 5;
+var SCORE_PREDICTION_MODEL_VERSION = "stage3-unified-smoothed-accuracy-v2";
 function buildScorePrediction(subjects, options) {
-  const requiredPracticeDays = Math.max(1, options?.requiredPracticeDays ?? 5);
-  const activePracticeDays = typeof options?.activePracticeDays === "number" ? Math.max(0, Math.floor(options.activePracticeDays)) : requiredPracticeDays;
+  const requiredPracticeDays = Math.max(
+    1,
+    Math.floor(options?.requiredPracticeDays ?? SCORE_PREDICTION_REQUIRED_PRACTICE_DAYS)
+  );
+  const activePracticeDays = typeof options?.activePracticeDays === "number" && Number.isFinite(options.activePracticeDays) ? Math.max(0, Math.floor(options.activePracticeDays)) : requiredPracticeDays;
   const evidenceGateUnlocked = activePracticeDays >= requiredPracticeDays;
   const breakdown = subjects.map((subject) => {
-    const estimatedAccuracy = subject.attempted ? (subject.correct + 5) / (subject.attempted + 10) : null;
+    const attempted = Math.max(0, Math.floor(Number(subject.attempted || 0)));
+    const correct = Math.max(0, Math.min(attempted, Math.floor(Number(subject.correct || 0))));
+    const estimatedAccuracy = attempted > 0 ? (correct + SCORE_PREDICTION_PRIOR_CORRECT) / (attempted + SCORE_PREDICTION_PRIOR_ATTEMPTS) : null;
     return {
       subject: subject.subject,
-      attempted: subject.attempted,
-      correct: subject.correct,
-      accuracy: subject.attempted ? Math.round(subject.correct / subject.attempted * 100) : null,
+      attempted,
+      correct,
+      accuracy: attempted > 0 ? Math.round(correct / attempted * 100) : null,
       projectedScore: estimatedAccuracy === null ? null : Math.round(estimatedAccuracy * 100),
-      ready: subject.attempted >= 10
+      ready: attempted >= SCORE_PREDICTION_MIN_ATTEMPTS_PER_SUBJECT
     };
   });
-  const enoughData = evidenceGateUnlocked && breakdown.length === 4 && breakdown.every((item) => item.ready);
+  const readySubjectsCount = breakdown.filter((item) => item.ready).length;
+  const enoughData = evidenceGateUnlocked && breakdown.length === 4 && readySubjectsCount === 4;
   const minSample = breakdown.length ? Math.min(...breakdown.map((item) => item.attempted)) : 0;
-  const predictedScore = enoughData ? Math.max(0, Math.min(400, breakdown.reduce((sum, item) => sum + (item.projectedScore || 0), 0))) : null;
-  const margin = enoughData ? Math.max(5, Math.min(25, Math.round(40 / Math.sqrt(minSample)))) : null;
+  const predictedScore = enoughData ? Math.max(
+    0,
+    Math.min(
+      400,
+      breakdown.reduce((sum, item) => sum + (item.projectedScore || 0), 0)
+    )
+  ) : null;
+  const margin = enoughData ? Math.max(5, Math.min(25, Math.round(40 / Math.sqrt(Math.max(1, minSample))))) : null;
   return {
     status: enoughData ? "ready" : "insufficient_data",
     predictedScore,
@@ -61962,1496 +62012,11 @@ function buildScorePrediction(subjects, options) {
     activePracticeDays,
     requiredPracticeDays,
     evidenceGateUnlocked,
+    readySubjectsCount,
+    minimumAttemptsPerSubject: SCORE_PREDICTION_MIN_ATTEMPTS_PER_SUBJECT,
     totalAttempts: breakdown.reduce((sum, item) => sum + item.attempted, 0),
     subjects: breakdown
   };
-}
-function buildTopicRecommendations(rows, now = Date.now()) {
-  const due = rows.filter((row) => row.next_review_at && new Date(row.next_review_at).getTime() <= now).sort((a, b) => new Date(a.next_review_at).getTime() - new Date(b.next_review_at).getTime());
-  const focus = rows.filter((row) => row.attempted_count >= 2 && row.mastery_score < 75).sort((a, b) => Number(a.mastery_score) - Number(b.mastery_score)).slice(0, 5);
-  const selected = /* @__PURE__ */ new Map();
-  for (const row of due.slice(0, 10)) {
-    selected.set(`${row.subject.toLowerCase()}::${row.topic.toLowerCase()}`, { row, reason: "spaced_review_due" });
-  }
-  for (const row of focus) {
-    const key = `${row.subject.toLowerCase()}::${row.topic.toLowerCase()}`;
-    if (!selected.has(key)) selected.set(key, { row, reason: "low_mastery_focus" });
-  }
-  return [...selected.values()].slice(0, 10).map(({ row, reason }, index) => ({
-    recommendation_type: "topic_review",
-    target_type: "topic",
-    target_id: `${row.subject}::${row.topic}`,
-    rank_position: index + 1,
-    relevance_score: Number(Math.max(0, Math.min(1, 1 - row.mastery_score / 100)).toFixed(4)),
-    rationale: {
-      reason,
-      mastery_score: row.mastery_score,
-      attempted_count: row.attempted_count,
-      next_review_at: row.next_review_at,
-      interval_days: row.interval_days ?? null,
-      last_result: row.last_result ?? null
-    }
-  }));
-}
-function buildSyllabusCoverage(objectives, answeredContent) {
-  if (!objectives.length) {
-    return {
-      status: "syllabus_not_verified",
-      total_objectives: 0,
-      covered_objectives: 0,
-      coverage_percent: null,
-      subjects: []
-    };
-  }
-  const subjectRows = /* @__PURE__ */ new Map();
-  let coveredTotal = 0;
-  for (const objective of objectives) {
-    const covered = answeredContent.some(
-      (attempt) => objective.subtopicId ? attempt.subtopicId === objective.subtopicId : attempt.topicId === objective.topicId
-    );
-    const row = subjectRows.get(objective.subject) || { total: 0, covered: 0 };
-    row.total += 1;
-    if (covered) {
-      row.covered += 1;
-      coveredTotal += 1;
-    }
-    subjectRows.set(objective.subject, row);
-  }
-  const subjects = [...subjectRows.entries()].map(([subject, row]) => ({
-    subject,
-    total_objectives: row.total,
-    covered_objectives: row.covered,
-    coverage_percent: Math.round(row.covered / row.total * 100)
-  })).sort((a, b) => a.subject.localeCompare(b.subject));
-  return {
-    status: "ready",
-    total_objectives: objectives.length,
-    covered_objectives: coveredTotal,
-    coverage_percent: Math.round(coveredTotal / objectives.length * 100),
-    subjects
-  };
-}
-function buildStudyPlan(rows, now = Date.now(), days = 7) {
-  const due = rows.filter((row) => row.next_review_at && new Date(row.next_review_at).getTime() <= now).sort((a, b) => new Date(a.next_review_at).getTime() - new Date(b.next_review_at).getTime());
-  const weak = rows.filter((row) => row.attempted_count >= 2 && row.mastery_score < 75).sort((a, b) => Number(a.mastery_score) - Number(b.mastery_score));
-  const ordered = [...new Map([...due, ...weak].map((row) => [
-    `${row.subject.toLowerCase()}::${row.topic.toLowerCase()}`,
-    row
-  ])).values()];
-  if (!rows.length) {
-    return {
-      status: "diagnostic_required",
-      summary: "Complete a diagnostic session before a personalized study plan can be built.",
-      days: [],
-      evidence_topics: 0
-    };
-  }
-  const planDays = Array.from({ length: Math.max(1, Math.min(14, days)) }, (_, index) => {
-    const first = ordered[index % Math.max(ordered.length, 1)];
-    const second = ordered[(index + 1) % Math.max(ordered.length, 1)];
-    const actions = first ? [{
-      subject: first.subject,
-      topic: first.topic,
-      action: due.some((row) => row.subject === first.subject && row.topic === first.topic) ? "spaced_review" : "targeted_practice",
-      reason: Number(first.mastery_score) < 50 ? "low_mastery_priority" : "reinforcement"
-    }] : [];
-    if (second && second !== first && index % 2 === 0) actions.push({
-      subject: second.subject,
-      topic: second.topic,
-      action: "targeted_practice",
-      reason: "secondary_focus"
-    });
-    return { day: index + 1, actions };
-  });
-  return {
-    status: "ready",
-    summary: ordered.length ? `A ${planDays.length}-day plan prioritizing ${due.length} due reviews and ${weak.length} weak topics.` : "No overdue or low-mastery topics are currently identified. Continue balanced practice.",
-    days: planDays,
-    evidence_topics: rows.length,
-    due_review_topics: due.length,
-    weak_topics: weak.length
-  };
-}
-function buildLearningAnalytics(attempts) {
-  const bySubject = /* @__PURE__ */ new Map();
-  const byTopic = /* @__PURE__ */ new Map();
-  for (const attempt of attempts) {
-    if (typeof attempt.is_correct !== "boolean") continue;
-    const subject = String(attempt.question_bank?.subject || "Unmapped");
-    const topic = String(attempt.question_bank?.topic || "Unmapped");
-    const subjectRow = bySubject.get(subject) || { attempted: 0, correct: 0, elapsed: 0, timed: 0 };
-    subjectRow.attempted += 1;
-    if (attempt.is_correct) subjectRow.correct += 1;
-    if (typeof attempt.elapsed_ms === "number" && attempt.elapsed_ms >= 0) {
-      subjectRow.elapsed += attempt.elapsed_ms;
-      subjectRow.timed += 1;
-    }
-    bySubject.set(subject, subjectRow);
-    const key = `${subject}::${topic}`;
-    const topicRow = byTopic.get(key) || { subject, topic, attempted: 0, correct: 0 };
-    topicRow.attempted += 1;
-    if (attempt.is_correct) topicRow.correct += 1;
-    byTopic.set(key, topicRow);
-  }
-  const subjects = [...bySubject.entries()].map(([subject, row]) => ({
-    subject,
-    attempted: row.attempted,
-    correct: row.correct,
-    accuracy: Math.round(row.correct / row.attempted * 100),
-    average_elapsed_ms: row.timed ? Math.round(row.elapsed / row.timed) : null
-  }));
-  const topics = [...byTopic.values()].map((row) => ({
-    ...row,
-    accuracy: Math.round(row.correct / row.attempted * 100)
-  })).sort((a, b) => a.accuracy - b.accuracy);
-  const total = subjects.reduce((sum, row) => sum + row.attempted, 0);
-  const correct = subjects.reduce((sum, row) => sum + row.correct, 0);
-  return {
-    status: total ? "ready" : "insufficient_data",
-    total_attempts: total,
-    correct_attempts: correct,
-    accuracy: total ? Math.round(correct / total * 100) : null,
-    subjects,
-    weakest_topics: topics.slice(0, 10)
-  };
-}
-async function executeEngineRequest(db, item) {
-  const { data: existing, error: existingError } = await db.from("engine_runs").select("id, run_status, output_snapshot").eq("engine_key", item.engine_key).eq("idempotency_key", item.idempotency_key).maybeSingle();
-  if (existingError) throw existingError;
-  if (existing?.run_status === "completed") {
-    return { runId: existing.id, alreadyCompleted: true, output: existing.output_snapshot || {} };
-  }
-  const { data: registry, error: registryError } = await db.from("engine_registry").select("engine_key, current_version, lifecycle_status").eq("engine_key", item.engine_key).maybeSingle();
-  if (registryError) throw registryError;
-  if (!registry || registry.lifecycle_status !== "active") {
-    throw new Error("engine_not_active");
-  }
-  const contractVersion = Number(item.payload.engine_contract_version || 1);
-  const { data: contract, error: contractError } = await db.from("engine_contract_versions").select("contract").eq("engine_key", item.engine_key).eq("contract_version", contractVersion).eq("contract_status", "active").maybeSingle();
-  if (contractError) throw contractError;
-  if (!contract) throw new Error("engine_contract_unavailable");
-  const { data: subscriptions, error: subscriptionsError } = await db.from("signal_engine_subscriptions").select("signal_key, input_requirement").eq("engine_key", item.engine_key).eq("engine_contract_version", contractVersion).eq("is_enabled", true);
-  if (subscriptionsError) throw subscriptionsError;
-  const signalKeys = [...new Set((subscriptions || []).map((row) => row.signal_key))];
-  const { data: currentSignals, error: signalsError } = signalKeys.length ? await db.from("student_signal_current").select("signal_key, schema_version, value, confidence, purpose_key, source_observation_id, observed_at").eq("user_id", item.user_id).in("signal_key", signalKeys) : { data: [], error: null };
-  if (signalsError) throw signalsError;
-  const signalByKey = new Map((currentSignals || []).map((row) => [row.signal_key, row]));
-  const inputSnapshot = {};
-  const inputRows = (subscriptions || []).map((subscription) => {
-    const signal = signalByKey.get(subscription.signal_key);
-    inputSnapshot[subscription.signal_key] = signal ? {
-      schema_version: signal.schema_version,
-      value: signal.value,
-      confidence: signal.confidence,
-      observed_at: signal.observed_at
-    } : null;
-    return {
-      signal_key: subscription.signal_key,
-      schema_version: signal?.schema_version || 1,
-      signal_observation_id: signal?.source_observation_id || null,
-      input_requirement: subscription.input_requirement,
-      was_present: Boolean(signal),
-      value_snapshot: signal ? signal.value : null,
-      missing_reason: signal ? null : "no_current_signal"
-    };
-  });
-  let runId = existing?.id;
-  if (!runId) {
-    const { data: created, error: createError } = await db.from("engine_runs").insert({
-      engine_key: item.engine_key,
-      engine_version: registry.current_version || `contract-${contractVersion}`,
-      user_id: item.user_id,
-      idempotency_key: item.idempotency_key,
-      run_status: "running",
-      input_snapshot: { contract_version: contractVersion, signals: inputSnapshot }
-    }).select("id").single();
-    if (createError) throw createError;
-    runId = created.id;
-  } else {
-    const { error: resetError } = await db.from("engine_runs").update({ run_status: "running", error_code: null, input_snapshot: { contract_version: contractVersion, signals: inputSnapshot } }).eq("id", runId);
-    if (resetError) throw resetError;
-    const { error: clearInputsError } = await db.from("engine_run_signal_inputs").delete().eq("engine_run_id", runId);
-    if (clearInputsError) throw clearInputsError;
-  }
-  if (inputRows.length) {
-    const { error: inputError } = await db.from("engine_run_signal_inputs").insert(
-      inputRows.map((row) => ({ ...row, engine_run_id: runId }))
-    );
-    if (inputError) throw inputError;
-  }
-  const { data: masteryRows, error: masteryError } = await db.from("student_topic_mastery").select("subject, topic, attempted_count, correct_count, mastery_score, next_review_at, interval_days, last_result").eq("user_id", item.user_id).order("mastery_score", { ascending: true });
-  if (masteryError) throw masteryError;
-  const mastery = masteryRows || [];
-  const now = Date.now();
-  let output;
-  switch (item.engine_key) {
-    case "mastery-engine":
-      output = {
-        status: "completed",
-        topic_count: mastery.length,
-        weakest_topics: mastery.slice(0, 10),
-        execution_source: "phase2_atomic_answer_rpc"
-      };
-      break;
-    case "spaced-repetition-engine": {
-      const due = mastery.filter((row) => row.next_review_at && new Date(row.next_review_at).getTime() <= now);
-      output = {
-        status: "completed",
-        due_review_count: due.length,
-        due_reviews: due.slice(0, 20),
-        execution_source: "phase2_atomic_answer_rpc"
-      };
-      break;
-    }
-    case "adaptive-practice-engine":
-      output = {
-        status: "completed",
-        selection_mode: "smart_practice",
-        topic_priorities: mastery.slice(0, 10).map((row) => ({
-          subject: row.subject,
-          topic: row.topic,
-          mastery_score: row.mastery_score,
-          next_review_at: row.next_review_at,
-          last_result: row.last_result
-        })),
-        execution_source: "phase2_smart_practice_selector"
-      };
-      break;
-    case "recommendation-engine": {
-      const recommendations = buildTopicRecommendations(mastery, now);
-      if (recommendations.length) {
-        const { data: existingRecommendations, error: existingRecommendationsError } = await db.from("recommendations").select("id").eq("engine_run_id", runId).limit(1);
-        if (existingRecommendationsError) throw existingRecommendationsError;
-        if (!existingRecommendations?.length) {
-          const { error: recommendationError } = await db.from("recommendations").insert(
-            recommendations.map((row) => ({ ...row, user_id: item.user_id, engine_run_id: runId }))
-          );
-          if (recommendationError) throw recommendationError;
-        }
-      }
-      output = { status: "completed", recommendation_count: recommendations.length, recommendations };
-      break;
-    }
-    case "score-prediction-engine": {
-      const [profileResult, catalogueResult, attemptsResult] = await Promise.all([
-        db.from("profiles").select("registered_subjects").eq("id", item.user_id).maybeSingle(),
-        db.from("jamb_subjects").select("slug, display_name, aliases").eq("is_active", true),
-        db.from("learning_session_items").select("is_correct, question_bank(subject)").eq("user_id", item.user_id).not("answered_at", "is", null).order("answered_at", { ascending: false }).limit(5e3)
-      ]);
-      if (profileResult.error || catalogueResult.error || attemptsResult.error) {
-        throw profileResult.error || catalogueResult.error || attemptsResult.error;
-      }
-      const registered = profileResult.data?.registered_subjects || [];
-      const catalogue = catalogueResult.data || [];
-      const subjects = registered.map((raw) => {
-        const normalized = String(raw).trim().toLowerCase();
-        const match = catalogue.find(
-          (entry) => String(entry.display_name).toLowerCase() === normalized || (entry.aliases || []).some((alias) => String(alias).toLowerCase() === normalized)
-        );
-        return match ? {
-          slug: match.slug,
-          name: match.display_name,
-          bankName: match.slug === "use-of-english" ? "Use of English" : match.display_name
-        } : null;
-      });
-      if (subjects.length !== 4 || subjects.some((subject) => !subject) || new Set(subjects.map((subject) => subject.slug)).size !== 4) {
-        output = { status: "insufficient_data", reason: "valid_four_subject_combination_required" };
-        break;
-      }
-      const attempts = attemptsResult.data || [];
-      const prediction = buildScorePrediction(subjects.map((subject) => {
-        const relevant = attempts.filter(
-          (attempt) => String(attempt.question_bank?.subject || "").toLowerCase() === subject.bankName.toLowerCase()
-        );
-        return {
-          subject: subject.name,
-          attempted: relevant.length,
-          correct: relevant.filter((attempt) => attempt.is_correct).length
-        };
-      }));
-      if (prediction.status === "ready" && prediction.predictedScore !== null) {
-        const { data: existingSnapshot, error: existingSnapshotError } = await db.from("score_prediction_snapshots").select("id").eq("user_id", item.user_id).eq("prediction_factors->>engine_run_id", runId).maybeSingle();
-        if (existingSnapshotError) throw existingSnapshotError;
-        if (!existingSnapshot) {
-          const { error: snapshotError } = await db.from("score_prediction_snapshots").insert({
-            user_id: item.user_id,
-            predicted_score: prediction.predictedScore,
-            lower_bound: prediction.lowerBound,
-            upper_bound: prediction.upperBound,
-            confidence_level: prediction.confidence,
-            model_version: "phase2-smoothed-subject-accuracy-v1",
-            answered_question_count: prediction.totalAttempts,
-            subject_breakdown: Object.fromEntries(prediction.subjects.map((row) => [row.subject, row])),
-            prediction_factors: { engine_run_id: runId, prior_correct: 5, prior_attempts: 10, minimum_attempts_per_subject: 10 }
-          });
-          if (snapshotError) throw snapshotError;
-        }
-        const { error: signalError } = await db.from("student_signal_observations").upsert({
-          user_id: item.user_id,
-          signal_key: "exam.predicted_score",
-          schema_version: 1,
-          source_key: "engine-derived",
-          value: prediction.predictedScore,
-          confidence: prediction.confidence === "high" ? 0.9 : prediction.confidence === "medium" ? 0.7 : 0.5,
-          purpose_key: "personalized_learning",
-          provenance: { engine_run_id: runId, model_version: "phase2-smoothed-subject-accuracy-v1" },
-          observed_at: (/* @__PURE__ */ new Date()).toISOString(),
-          idempotency_key: `engine-run:${runId}:predicted-score`
-        }, { onConflict: "user_id,idempotency_key", ignoreDuplicates: true });
-        if (signalError) throw signalError;
-      }
-      output = { ...prediction, status: prediction.status };
-      break;
-    }
-    case "diagnostic-engine":
-      output = {
-        status: "completed",
-        baseline_topic_count: mastery.length,
-        weakest_topics: mastery.slice(0, 10),
-        message: mastery.length ? "Baseline gaps derived from verified topic mastery." : "A diagnostic session is needed to establish a baseline."
-      };
-      break;
-    case "study-plan-engine":
-      output = buildStudyPlan(mastery, now, Number(item.payload.plan_days || 7));
-      break;
-    case "learning-analytics-engine": {
-      const { data: attempts, error: attemptsError } = await db.from("learning_session_items").select("is_correct, elapsed_ms, question_bank(subject, topic)").eq("user_id", item.user_id).not("answered_at", "is", null).order("answered_at", { ascending: false }).limit(5e3);
-      if (attemptsError) throw attemptsError;
-      output = buildLearningAnalytics(attempts || []);
-      break;
-    }
-    case "ai-tutor-engine":
-      output = {
-        status: "context_ready",
-        context_source: "versioned_signal_registry",
-        signals: inputSnapshot,
-        next_step: "Use the server-side AI gateway for an explicit student tutoring request."
-      };
-      break;
-    default:
-      throw new Error("engine_adapter_not_implemented");
-  }
-  const { error: finishError } = await db.from("engine_runs").update({
-    run_status: "completed",
-    output_snapshot: output,
-    decision_summary: `${item.engine_key} completed`,
-    completed_at: (/* @__PURE__ */ new Date()).toISOString(),
-    error_code: null
-  }).eq("id", runId);
-  if (finishError) throw finishError;
-  return { runId, alreadyCompleted: false, output };
-}
-
-// server/learning/selectors.ts
-function topicKey(subject, topic) {
-  return `${subject.trim().toLowerCase()}::${String(topic || "unmapped").trim().toLowerCase()}`;
-}
-function selectPersonalizedQuestions(input) {
-  const limit = Math.max(0, Math.min(180, Math.trunc(input.limit)));
-  if (!limit || !input.candidates.length) return [];
-  const now = input.now ?? Date.now();
-  const masteryByTopic = new Map(input.mastery.map((row) => [topicKey(row.subject, row.topic), row]));
-  const recent = new Set(input.recentQuestionIds);
-  const unseen = input.candidates.filter((question) => !recent.has(question.id));
-  const pool = unseen.length >= Math.min(limit, 5) ? unseen : input.candidates;
-  const ranked = pool.map((question, index) => {
-    const state = masteryByTopic.get(topicKey(question.subject, question.topic));
-    const score = Math.max(0, Math.min(100, Number(state?.mastery_score ?? 50)));
-    const due = Boolean(state?.next_review_at && Date.parse(state.next_review_at) <= now);
-    const recentMiss = state?.last_result === "incorrect";
-    const difficulty = String(question.difficulty || "").toLowerCase();
-    const difficultyFit = score < 45 ? difficulty.includes("easy") || difficulty.includes("foundation") ? 18 : difficulty.includes("hard") ? -12 : 6 : score < 72 ? difficulty.includes("medium") || difficulty.includes("standard") ? 18 : 4 : difficulty.includes("hard") || difficulty.includes("challenge") ? 18 : difficulty.includes("easy") ? -8 : 5;
-    const priority = (due ? 1e3 : 0) + (100 - score) * 1.2 + (recentMiss ? 24 : 0) + Math.min(Number(state?.attempted_count || 0), 8) + difficultyFit;
-    const reason = due ? "spaced_review_due" : recentMiss ? "recent_miss" : state && score < 75 ? "weak_topic" : "balanced_practice";
-    return { question, reason, priority, index, hasMastery: Boolean(state) };
-  }).sort((a, b) => b.priority - a.priority || a.index - b.index);
-  if (input.mode === "smart_practice") {
-    return ranked.slice(0, limit).map(({ question, reason }) => ({ question, reason }));
-  }
-  const discoveryCount = Math.min(limit, Math.max(1, Math.floor(limit * 0.3)));
-  const targetedCount = limit - discoveryCount;
-  const targeted = ranked.filter((row) => row.reason !== "balanced_practice").slice(0, targetedCount);
-  const targetedIds = new Set(targeted.map((row) => row.question.id));
-  const targetedTopics = new Set(targeted.map((row) => topicKey(row.question.subject, row.question.topic)));
-  const discovery = ranked.filter(
-    (row) => !targetedIds.has(row.question.id) && (!row.hasMastery || !targetedTopics.has(topicKey(row.question.subject, row.question.topic)))
-  );
-  const selected = [...targeted, ...discovery].slice(0, limit);
-  if (selected.length < limit) {
-    const used = new Set(selected.map((row) => row.question.id));
-    selected.push(...ranked.filter((row) => !used.has(row.question.id)).slice(0, limit - selected.length));
-  }
-  return selected.map((row) => ({
-    question: row.question,
-    reason: targetedIds.has(row.question.id) ? row.reason : "syllabus_discovery"
-  }));
-}
-function buildAdaptiveDecisionRows(input) {
-  return input.selections.map(({ question, reason }) => {
-    const rawDifficulty = String(question.difficulty || "").toLowerCase();
-    const selectedDifficulty = rawDifficulty.includes("easy") || rawDifficulty.includes("beginner") || rawDifficulty.includes("foundation") ? "foundation" : rawDifficulty.includes("hard") || rawDifficulty.includes("advanced") || rawDifficulty.includes("challenge") ? "challenge" : "standard";
-    return {
-      user_id: input.userId,
-      session_id: input.sessionId,
-      selected_difficulty: selectedDifficulty,
-      selected_question_id: question.id,
-      decision_reason: reason,
-      evidence: {
-        mode: input.mode,
-        subject: question.subject,
-        topic: question.topic,
-        year: question.year ?? null,
-        source_difficulty: question.difficulty,
-        policy_version: input.mode === "blitz" ? "hybrid_personalized_discovery_v1" : "mastery_adaptive_v1"
-      },
-      engine_version: "adaptive-selector-v1"
-    };
-  });
-}
-
-// server/notifications/queue.ts
-async function enqueueNotification(db, input) {
-  const { data, error } = await db.from("notification_queue").insert({
-    user_id: input.userId || null,
-    channel: input.channel,
-    template_key: input.templateKey || input.notificationKey,
-    recipient: input.recipient || null,
-    payload: input.payload || {},
-    idempotency_key: input.idempotencyKey,
-    status: "pending",
-    available_at: input.availableAt || (/* @__PURE__ */ new Date()).toISOString()
-  }).select("id").single();
-  if (!error && data?.id) return { id: data.id, reused: false };
-  if (error?.code === "23505") {
-    const { data: existing, error: lookupError } = await db.from("notification_queue").select("id").eq("idempotency_key", input.idempotencyKey).maybeSingle();
-    if (!lookupError && existing?.id) return { id: existing.id, reused: true };
-  }
-  throw new Error("NOTIFICATION_ENQUEUE_FAILED");
-}
-function renderNotificationTemplate(template, payload) {
-  return template.replace(/{{\s*([a-zA-Z0-9_.-]+)\s*}}/g, (_match, path2) => {
-    const value = path2.split(".").reduce((current, key) => {
-      if (!current || typeof current !== "object") return void 0;
-      return current[key];
-    }, payload);
-    return value === null || value === void 0 ? "" : String(value).slice(0, 4e3);
-  });
-}
-
-// server/gamification/service.ts
-async function recordStudyActivity(db, userId, timezone = "UTC") {
-  const { data, error } = await db.rpc("record_student_study_activity", {
-    p_user_id: userId,
-    p_timezone: timezone
-  });
-  if (error) throw new Error("STUDY_STREAK_UPDATE_FAILED");
-  const result = Array.isArray(data) ? data[0] : data;
-  if (!result) throw new Error("STUDY_STREAK_UPDATE_FAILED");
-  return {
-    currentStreak: Number(result.current_streak || 0),
-    longestStreak: Number(result.longest_streak || 0),
-    lastActivityDate: result.last_activity_date || null,
-    timezone: String(result.timezone || timezone),
-    activityRecorded: result.activity_recorded === true
-  };
-}
-async function awardXP(db, input) {
-  const { data, error } = await db.rpc("award_student_xp", {
-    p_user_id: input.userId,
-    p_event_key: input.eventKey,
-    p_reference_type: input.referenceType || null,
-    p_reference_id: input.referenceId || null,
-    p_idempotency_key: input.idempotencyKey
-  });
-  if (error) throw new Error("XP_AWARD_FAILED");
-  const result = Array.isArray(data) ? data[0] : data;
-  if (!result) throw new Error("XP_AWARD_FAILED");
-  return {
-    awarded: result.awarded === true,
-    xpDelta: Number(result.xp_delta || 0),
-    reason: String(result.reason || "unknown")
-  };
-}
-async function getXPBalance(db, userId) {
-  const { data, error } = await db.from("student_xp_ledger").select("xp_delta").eq("user_id", userId);
-  if (error) throw new Error("XP_BALANCE_LOOKUP_FAILED");
-  return (data || []).reduce((sum, row) => sum + Number(row.xp_delta || 0), 0);
-}
-
-// server/learning/activitySync.ts
-var import_zod2 = require("zod");
-
-// src/data/curatedStarterQuestions.ts
-var SUBJECT_SHORT_LABELS = {
-  "English Language": "English",
-  Mathematics: "Mathematics",
-  Physics: "Physics",
-  Chemistry: "Chemistry",
-  Biology: "Biology",
-  Economics: "Economics",
-  Government: "Government",
-  "Literature-in-English": "Literature",
-  Commerce: "Commerce",
-  Geography: "Geography",
-  "Agricultural Science": "Agric Science",
-  "Christian Religious Studies": "CRS",
-  "Islamic Religious Studies": "IRS",
-  "Financial Accounting": "Accounting",
-  History: "History",
-  Yoruba: "Yoruba",
-  Igbo: "Igbo",
-  Hausa: "Hausa",
-  Music: "Music",
-  "Fine Art": "Fine Art",
-  French: "French",
-  Arabic: "Arabic",
-  "Home Economics": "Home Econ"
-};
-function getShortSubjectLabel(canonical) {
-  return SUBJECT_SHORT_LABELS[canonical] || canonical;
-}
-var CURATED_STARTER_QUESTIONS = [
-  {
-    id: "SABI-CHM-PT-1",
-    subjectCanonical: "Chemistry",
-    subjectLabel: "Chemistry",
-    topicLabel: "Periodic table",
-    question: "Which of these elements is a noble gas?",
-    options: {
-      A: "Nitrogen",
-      B: "Argon",
-      C: "Chlorine",
-      D: "Oxygen"
-    },
-    answer: "B",
-    explanationShort: "Argon is in Group 18: a full outer shell of 8 electrons, so it hardly reacts.",
-    explanationFull: "Argon (Ar, atomic number 18) belongs to Group 18 (Group 0) of the periodic table. Because its valence shell already holds 8 electrons (a stable octet), it is chemically inert under normal conditions.",
-    explanationPidgin: "Argon dey Group 18 \u2014 im outer shell full with 8 electrons already, so e no dey rush react with anything."
-  },
-  {
-    id: "SABI-CHM-PT-2",
-    subjectCanonical: "Chemistry",
-    subjectLabel: "Chemistry",
-    topicLabel: "Periodic table",
-    question: "As you move from left to right across Period 3, atomic radius generally:",
-    options: {
-      A: "Decreases",
-      B: "Increases",
-      C: "Remains constant",
-      D: "Doubles at Group 14"
-    },
-    answer: "A",
-    explanationShort: "More protons pull the same electron shell tighter toward the nucleus, shrinking the atom.",
-    explanationFull: "Across a period, electrons are added to the same principal energy level while nuclear charge increases by +1 per step. Stronger electrostatic attraction pulls the outer electrons closer, reducing atomic radius.",
-    explanationPidgin: "As you waka go right across a period, more protons dey pull the same shell closer to the center, so the atom dey small pass."
-  },
-  {
-    id: "SABI-ENG-ANT-1",
-    subjectCanonical: "English Language",
-    subjectLabel: "English",
-    topicLabel: "Antonyms",
-    question: 'Choose the word opposite in meaning to "ephemeral" in: Fame is often ephemeral.',
-    options: {
-      A: "Brief",
-      B: "Permanent",
-      C: "Fragile",
-      D: "Sudden"
-    },
-    answer: "B",
-    explanationShort: '"Ephemeral" means lasting for a very short time, so its exact opposite is "permanent".',
-    explanationFull: '"Ephemeral" describes something short-lived or fleeting (like morning dew). "Brief", "fragile", and "sudden" lean similar, while "permanent" means lasting indefinitely.',
-    explanationPidgin: "Ephemeral mean thing wey no dey last long. The direct opposite na permanent \u2014 thing wey dey stay."
-  },
-  {
-    id: "SABI-PHY-UNI-1",
-    subjectCanonical: "Physics",
-    subjectLabel: "Physics",
-    topicLabel: "Units",
-    question: "Which of the following is the SI derived unit of electrical resistance?",
-    options: {
-      A: "Coulomb",
-      B: "Volt",
-      C: "Ohm",
-      D: "Watt"
-    },
-    answer: "C",
-    explanationShort: "Resistance R = V / I is measured in ohms (\u03A9), equal to one volt per ampere.",
-    explanationFull: "By Ohm\u2019s law (R = V / I), electrical resistance is measured in ohms (\u03A9). Coulomb is charge, Volt is potential difference, and Watt is power.",
-    explanationPidgin: "Na Ohm (\u03A9) dem dey use measure electrical resistance \u2014 Volt divide by Ampere."
-  },
-  {
-    id: "SABI-MTH-LOG-1",
-    subjectCanonical: "Mathematics",
-    subjectLabel: "Mathematics",
-    topicLabel: "Logarithms",
-    question: "Evaluate log\u2081\u2080(1000) + log\u2081\u2080(0.01).",
-    options: {
-      A: "5",
-      B: "1",
-      C: "-1",
-      D: "2"
-    },
-    answer: "B",
-    explanationShort: "log\u2081\u2080(1000) = 3 and log\u2081\u2080(0.01) = -2, so 3 + (-2) = 1.",
-    explanationFull: "Write each term as a power of 10: 1000 = 10\xB3 so log\u2081\u2080(1000) = 3, and 0.01 = 10\u207B\xB2 so log\u2081\u2080(0.01) = -2. Adding them gives 3 + (-2) = 1.",
-    explanationPidgin: "1000 na 10 raise to 3 (so log na 3), 0.01 na 10 raise to minus 2 (so log na -2). 3 plus -2 give you 1."
-  },
-  {
-    id: "SABI-CHM-PT-3",
-    subjectCanonical: "Chemistry",
-    subjectLabel: "Chemistry",
-    topicLabel: "Periodic table",
-    question: "Which halogen is the most electronegative element in the periodic table?",
-    options: {
-      A: "Chlorine",
-      B: "Bromine",
-      C: "Iodine",
-      D: "Fluorine"
-    },
-    answer: "D",
-    explanationShort: "Fluorine has a tiny radius and 7 valence electrons, giving it the strongest pull on bonding electrons.",
-    explanationFull: "Electronegativity increases up a group and across a period toward Group 17. Fluorine sits at the top right of the reactive elements (Pauling value 4.0), making it the most electronegative element.",
-    explanationPidgin: "Fluorine small well-well and e need just one electron to complete im shell, so na im dey drag electron pass every other element."
-  },
-  {
-    id: "SABI-ENG-ANT-2",
-    subjectCanonical: "English Language",
-    subjectLabel: "English",
-    topicLabel: "Antonyms",
-    question: 'Choose the word opposite in meaning to "meticulous" in: She kept meticulous records.',
-    options: {
-      A: "Careless",
-      B: "Detailed",
-      C: "Thorough",
-      D: "Orderly"
-    },
-    answer: "A",
-    explanationShort: '"Meticulous" means showing extreme care for details; its opposite is "careless".',
-    explanationFull: 'A meticulous person checks every tiny detail carefully. "Detailed", "thorough", and "orderly" are near-synonyms, leaving "careless" as the true antonym.',
-    explanationPidgin: "Meticulous person dey check every tiny detail sharply. Opposite of dat one na careless."
-  },
-  {
-    id: "SABI-PHY-UNI-2",
-    subjectCanonical: "Physics",
-    subjectLabel: "Physics",
-    topicLabel: "Units",
-    question: "Which of these physical quantities is a vector quantity?",
-    options: {
-      A: "Mass",
-      B: "Temperature",
-      C: "Displacement",
-      D: "Energy"
-    },
-    answer: "C",
-    explanationShort: "Displacement has both magnitude and a specific direction, making it a vector.",
-    explanationFull: "Scalar quantities (mass, temperature, energy) have magnitude only. Displacement specifies both how far and in which direction an object moved, so it is a vector.",
-    explanationPidgin: "Vector get both size and direction. Displacement dey tell you how far you move AND which side you face."
-  },
-  {
-    id: "SABI-MTH-LOG-2",
-    subjectCanonical: "Mathematics",
-    subjectLabel: "Mathematics",
-    topicLabel: "Logarithms",
-    question: "If log\u2082(x) = 5, what is the value of x?",
-    options: {
-      A: "10",
-      B: "25",
-      C: "32",
-      D: "64"
-    },
-    answer: "C",
-    explanationShort: "Convert log\u2082(x) = 5 to index form: x = 2\u2075 = 32.",
-    explanationFull: "By the definition of a logarithm, log_b(x) = y is equivalent to x = b^y. Here b = 2 and y = 5, so x = 2\u2075 = 32.",
-    explanationPidgin: "Carry the base 2 raise am to power 5: 2 \xD7 2 \xD7 2 \xD7 2 \xD7 2 = 32."
-  },
-  {
-    id: "SABI-CHM-PT-4",
-    subjectCanonical: "Chemistry",
-    subjectLabel: "Chemistry",
-    topicLabel: "Periodic table",
-    question: "Elements in Group 1 of the periodic table are collectively called:",
-    options: {
-      A: "Alkali metals",
-      B: "Alkaline earth metals",
-      C: "Transition metals",
-      D: "Lanthanides"
-    },
-    answer: "A",
-    explanationShort: "Group 1 metals (Li, Na, K...) react vigorously with water to form alkaline hydroxides.",
-    explanationFull: "Group 1 elements (excluding hydrogen) are known as alkali metals because they react rapidly with water to produce strong alkalis (metal hydroxides) and hydrogen gas.",
-    explanationPidgin: "Group 1 metals like Sodium and Potassium na Alkali metals because once dem touch water, dem dey form strong alkali sharp-sharp."
-  },
-  {
-    id: "SABI-BIO-CELL-1",
-    subjectCanonical: "Biology",
-    subjectLabel: "Biology",
-    topicLabel: "Cell biology",
-    question: "Which organelle is primarily responsible for cellular respiration and ATP production?",
-    options: {
-      A: "Mitochondrion",
-      B: "Golgi apparatus",
-      C: "Lysosome",
-      D: "Chloroplast"
-    },
-    answer: "A",
-    explanationShort: "Mitochondria oxidize glucose during aerobic respiration to generate ATP.",
-    explanationFull: "The mitochondrion is the powerhouse of eukaryotic cells because its inner membrane (cristae) houses enzymes for oxidative phosphorylation and ATP synthesis.",
-    explanationPidgin: "Na Mitochondrion be the power station of cell \u2014 na im dey cook ATP energy from food."
-  },
-  {
-    id: "SABI-ECO-DMD-1",
-    subjectCanonical: "Economics",
-    subjectLabel: "Economics",
-    topicLabel: "Demand and supply",
-    question: "When the price of garri falls and the quantity demanded rises, this illustrates:",
-    options: {
-      A: "The law of demand",
-      B: "The law of supply",
-      C: "Diminishing marginal returns",
-      D: "Consumer equilibrium"
-    },
-    answer: "A",
-    explanationShort: "Ceteris paribus, lower price leads to higher quantity demanded (inverse relationship).",
-    explanationFull: "The law of demand states that, holding other factors constant, the lower the price of a commodity, the greater the quantity consumers are willing and able to buy.",
-    explanationPidgin: "Once price drop, people go buy more \u2014 dat inverse movement na the Law of Demand."
-  },
-  {
-    id: "SABI-GOV-FED-1",
-    subjectCanonical: "Government",
-    subjectLabel: "Government",
-    topicLabel: "Nigerian federalism",
-    question: "Which colonial constitution officially introduced federalism into Nigeria in 1954?",
-    options: {
-      A: "Lyttleton Constitution",
-      B: "Clifford Constitution",
-      C: "Richards Constitution",
-      D: "Macpherson Constitution"
-    },
-    answer: "A",
-    explanationShort: "The 1954 Lyttleton Constitution established formal federal division of powers in Nigeria.",
-    explanationFull: "Oliver Lyttleton\u2019s 1954 Constitution separated central and regional legislative lists (Exclusive, Concurrent, Residual), formally making Nigeria a federation.",
-    explanationPidgin: "Na Lyttleton Constitution of 1954 officially share power between central and regional government start federalism for Nigeria."
-  },
-  {
-    id: "SABI-LIT-FIG-1",
-    subjectCanonical: "Literature-in-English",
-    subjectLabel: "Literature",
-    topicLabel: "Literary devices",
-    question: '"The sun smiled down on the village harvest" is an example of:',
-    options: {
-      A: "Personification",
-      B: "Oxymoron",
-      C: "Alliteration",
-      D: "Onomatopoeia"
-    },
-    answer: "A",
-    explanationShort: 'Giving a human quality ("smiled") to the sun is personification.',
-    explanationFull: "Personification attributes human actions, feelings, or qualities to inanimate objects or abstract concepts.",
-    explanationPidgin: "Sun no get mouth to smile \u2014 once dem give non-human thing human action like that, na Personification."
-  },
-  {
-    id: "SABI-COM-TRD-1",
-    subjectCanonical: "Commerce",
-    subjectLabel: "Commerce",
-    topicLabel: "Home and foreign trade",
-    question: "A document issued by a shipmaster acknowledging receipt of goods for shipment is the:",
-    options: {
-      A: "Bill of lading",
-      B: "Pro forma invoice",
-      C: "Credit note",
-      D: "Consular invoice"
-    },
-    answer: "A",
-    explanationShort: "A bill of lading serves as receipt, contract of carriage, and document of title.",
-    explanationFull: "In international sea trade, the carrier issues a Bill of Lading confirming the cargo condition, destination, and ownership title.",
-    explanationPidgin: "For sea shipping, the paper wey ship captain sign to confirm say your goods enter boat safe na Bill of Lading."
-  },
-  {
-    id: "SABI-GEO-CLM-1",
-    subjectCanonical: "Geography",
-    subjectLabel: "Geography",
-    topicLabel: "Weather and climate",
-    question: "Which instrument is used to measure atmospheric pressure?",
-    options: {
-      A: "Barometer",
-      B: "Anemometer",
-      C: "Hygrometer",
-      D: "Rain gauge"
-    },
-    answer: "A",
-    explanationShort: "A barometer measures air pressure (in millibars or hectopascals).",
-    explanationFull: "A barometer measures atmospheric pressure; an anemometer measures wind speed, and a hygrometer measures relative humidity.",
-    explanationPidgin: "Barometer dey measure air pressure, anemometer na wind speed, hygrometer na humidity."
-  },
-  {
-    id: "SABI-ACC-REC-1",
-    subjectCanonical: "Financial Accounting",
-    subjectLabel: "Accounting",
-    topicLabel: "Double entry & ledgers",
-    question: "A cheque received by a firm and deposited, but not yet credited by the bank, is called:",
-    options: {
-      A: "Uncredited cheque",
-      B: "Unpresented cheque",
-      C: "Dishonoured cheque",
-      D: "Standing order"
-    },
-    answer: "A",
-    explanationShort: "Debited in the cash book already, but still awaiting clearing in the bank statement.",
-    explanationFull: "An uncredited cheque has been recorded as a receipt in the business cash book and lodged at the bank, yet has not cleared onto the bank statement by reconciliation date.",
-    explanationPidgin: "You don carry cheque go bank and write am inside your cash book, but bank never add the money enter your account \u2014 na Uncredited cheque."
-  },
-  {
-    id: "SABI-CRS-GOS-1",
-    subjectCanonical: "Christian Religious Studies",
-    subjectLabel: "CRS",
-    topicLabel: "Synoptic Gospels",
-    question: "Which river did John the Baptist baptize Jesus Christ in?",
-    options: {
-      A: "River Jordan",
-      B: "River Nile",
-      C: "River Euphrates",
-      D: "River Kishon"
-    },
-    answer: "A",
-    explanationShort: "According to the Gospels, Jesus came from Galilee to the Jordan to be baptized by John.",
-    explanationFull: "Matthew 3:13\u201317 records that John the Baptist baptized Jesus in the River Jordan, where the Spirit descended like a dove.",
-    explanationPidgin: "Na inside River Jordan John the Baptist baptize Jesus."
-  },
-  {
-    id: "SABI-IRS-QUR-1",
-    subjectCanonical: "Islamic Religious Studies",
-    subjectLabel: "IRS",
-    topicLabel: "Quranic revelation",
-    question: "Through which angel was the Glorious Qur\u2019an revealed to Prophet Muhammad (SAW)?",
-    options: {
-      A: "Angel Jibril (AS)",
-      B: "Angel Mikail (AS)",
-      C: "Angel Israfil (AS)",
-      D: "Angel Izrail (AS)"
-    },
-    answer: "A",
-    explanationShort: "Angel Jibril (Gabriel) delivered the divine revelation (Wahy), starting at Cave Hira.",
-    explanationFull: "Prophet Muhammad (SAW) received the first verses of Surah Al-Alaq through Angel Jibril (AS) in Cave Hira during Ramadan.",
-    explanationPidgin: "Na Angel Jibril (AS) bring the Qur\u2019an revelation come meet Prophet Muhammad (SAW) for Cave Hira."
-  },
-  {
-    id: "SABI-AGR-SOIL-1",
-    subjectCanonical: "Agricultural Science",
-    subjectLabel: "Agric Science",
-    topicLabel: "Soil fertility",
-    question: "Which soil type retains the most water and becomes sticky when wet due to tiny pore spaces?",
-    options: {
-      A: "Clay soil",
-      B: "Sandy soil",
-      C: "Loamy soil",
-      D: "Gravel soil"
-    },
-    answer: "A",
-    explanationShort: "Clay particles are microscopic and tightly packed, creating high water-holding capacity.",
-    explanationFull: "Clay soil has fine mineral particles with micropores that hold water strongly and resist drainage, making it plastic and sticky when wet.",
-    explanationPidgin: "Clay soil get very tiny grains wey dey hold water tight pass sand, so e dey gum hand when wet."
-  },
-  {
-    id: "SABI-HIS-PRE-1",
-    subjectCanonical: "History",
-    subjectLabel: "History",
-    topicLabel: "Pre-Colonial Nigerian History",
-    question: "In the pre-colonial Oyo Empire, which council of seven kingmakers acted as a constitutional check on the Alaafin?",
-    options: {
-      A: "The Oyo Mesi",
-      B: "The Ekpe Society",
-      C: "The Council of Emirs",
-      D: "The Aro Confederacy"
-    },
-    answer: "A",
-    explanationShort: "The Oyo Mesi, headed by the Bashorun, checked the Alaafin\u2019s authority.",
-    explanationFull: "In the pre-colonial Oyo political system, the Oyo Mesi (led by the Bashorun) elected the Alaafin and could reject a tyrannical ruler through the symbolic presentation of an empty calabash.",
-    explanationPidgin: "Na Oyo Mesi (under Bashorun) dey balance the power of Alaafin for old Oyo Empire."
-  },
-  {
-    id: "SABI-YOR-PHO-1",
-    subjectCanonical: "Yoruba",
-    subjectLabel: "Yoruba",
-    topicLabel: "Yoruba Phonology & Orthography",
-    question: "M\xE9l\xF2\xF3 ni f\xE1w\u1EB9\u0300l\xEC \xE0r\xE1nm\xFAp\xE8 (nasal vowels) t\xF3 w\xE0 n\xEDn\xFA \xE8d\xE8 Yor\xF9b\xE1?",
-    options: {
-      A: "M\xE1r\xF9n-\xFAn (5)",
-      B: "M\xE9je (7)",
-      C: "M\xE9j\xECl\xE1 (12)",
-      D: "M\u1EB9\u0301ta (3)"
-    },
-    answer: "A",
-    explanationShort: "Standard Yoruba has five nasal vowels: an, \u1EB9n, in, \u1ECDn, and un.",
-    explanationFull: "Yoruba phonology distinguishes seven oral vowels (a, e, \u1EB9, i, o, \u1ECD, u) and five standard nasal vowels (an, \u1EB9n, in, \u1ECDn, un).",
-    explanationPidgin: "Yoruba get five nasal vowels (f\xE1w\u1EB9\u0300l\xEC \xE0r\xE1nm\xFAp\xE8): an, \u1EB9n, in, \u1ECDn, and un."
-  },
-  {
-    id: "SABI-IGB-PHO-1",
-    subjectCanonical: "Igbo",
-    subjectLabel: "Igbo",
-    topicLabel: "Igbo Phonology & Orthography",
-    question: "N\u2019ime mkp\u1EE5r\u1EE5 edemede Igbo (\u1ECCnw\u1EE5 Orthography), \u1EE5daume (vowels) d\u1ECB ole?",
-    options: {
-      A: "Asat\u1ECD (8)",
-      B: "Ise (5)",
-      C: "Iri (10)",
-      D: "Isii (6)"
-    },
-    answer: "A",
-    explanationShort: "The standard \u1ECCnw\u1EE5 Igbo orthography contains 8 vowels divided into two harmony sets.",
-    explanationFull: "Standard Igbo uses 8 vowels (a, e, i, \u1ECB, o, \u1ECD, u, \u1EE5) grouped into two vowel-harmony sets: heavy/light (\u1EE5daume ar\u1ECD na \u1EE5daume mfe).",
-    explanationPidgin: "Standard \u1ECCnw\u1EE5 Igbo alphabet get 8 vowels divided into two harmony groups."
-  },
-  {
-    id: "SABI-HAU-PHO-1",
-    subjectCanonical: "Hausa",
-    subjectLabel: "Hausa",
-    topicLabel: "Hausa Grammar & Syntax",
-    question: "A cikin nahawun Hausa, wane nau\u2019in kalma ne ke bayyana aiki ko yanayi (verb)?",
-    options: {
-      A: "Aikatau",
-      B: "Suna",
-      C: "Siffa",
-      D: "Wakilin Suna"
-    },
-    answer: "A",
-    explanationShort: 'In Hausa grammar, "Aikatau" means verb, while "Suna" is noun.',
-    explanationFull: "In Hausa parts of speech: Aikatau = Verb, Suna = Noun, Wakilin Suna = Pronoun, and Siffa = Adjective.",
-    explanationPidgin: "Inside Hausa grammar, Aikatau mean Verb (action word), while Suna na Noun."
-  },
-  {
-    id: "SABI-MUS-RUD-1",
-    subjectCanonical: "Music",
-    subjectLabel: "Music",
-    topicLabel: "Rudiments & Music Notation",
-    question: "How many quavers are equivalent in duration to one dotted minim?",
-    options: {
-      A: "6 quavers",
-      B: "4 quavers",
-      C: "3 quavers",
-      D: "8 quavers"
-    },
-    answer: "A",
-    explanationShort: "A dotted minim equals 3 crotchets = 6 quavers.",
-    explanationFull: "A minim equals 2 crotchets. Adding a dot increases its value by half (1 crotchet), giving 3 crotchets. Since 1 crotchet = 2 quavers, a dotted minim equals 6 quavers.",
-    explanationPidgin: "Dotted minim carry 3 beats (3 crotchets), and each crotchet na 2 quavers \u2014 so na 6 quavers."
-  },
-  {
-    id: "SABI-ART-DES-1",
-    subjectCanonical: "Fine Art",
-    subjectLabel: "Fine Art",
-    topicLabel: "Drawing, Painting & Colour Theory",
-    question: "Which pair forms the three primary colours in subtractive pigment mixing (painting)?",
-    options: {
-      A: "Red, Yellow, and Blue",
-      B: "Orange, Green, and Violet",
-      C: "Red, Green, and Black",
-      D: "Yellow, Cyan, and White"
-    },
-    answer: "A",
-    explanationShort: "Red, Yellow, and Blue are the traditional primary colours in fine-art painting.",
-    explanationFull: "In traditional pigment colour theory, Red, Yellow, and Blue cannot be mixed from other pigments and serve as the primary base for secondary colours (Orange, Green, Violet).",
-    explanationPidgin: "For painting pigment mixing, Red, Yellow, and Blue na the three primary colours."
-  },
-  {
-    id: "SABI-FRN-GRM-1",
-    subjectCanonical: "French",
-    subjectLabel: "French",
-    topicLabel: "French Grammar, Tenses & Agreement",
-    question: "Choisissez la forme correcte du verbe : \xAB Nous ______ au lyc\xE9e chaque matin. \xBB",
-    options: {
-      A: "allons",
-      B: "allez",
-      C: "vont",
-      D: "vais"
-    },
-    answer: "A",
-    explanationShort: 'With "nous", the present tense conjugation of "aller" is "nous allons".',
-    explanationFull: 'In the present indicative of the irregular verb "aller": je vais, tu vas, il/elle va, nous allons, vous allez, ils/elles vont.',
-    explanationPidgin: 'With "Nous" (we), French verb "aller" dey take "allons" \u2014 "Nous allons".'
-  },
-  {
-    id: "SABI-ARB-GRM-1",
-    subjectCanonical: "Arabic",
-    subjectLabel: "Arabic",
-    topicLabel: "Arabic Grammar (Nahw & Sarf)",
-    question: "In Arabic grammar (\u0627\u0644\u0646\u062D\u0648), what is the default vowel case ending (\u062D\u0631\u0643\u0629) of the subject (\u0627\u0644\u0641\u0627\u0639\u0644)?",
-    options: {
-      A: "Raf\u2018 (\u0627\u0644\u0631\u0641\u0639 / \u1E0Cammah)",
-      B: "Na\u1E63b (\u0627\u0644\u0646\u0635\u0628 / Fat\u1E25ah)",
-      C: "Jarr (\u0627\u0644\u062C\u0631 / Kasrah)",
-      D: "Jazm (\u0627\u0644\u062C\u0632\u0645 / Suk\u016Bn)"
-    },
-    answer: "A",
-    explanationShort: "The grammatical subject (Al-F\u0101\u2018il) is always in the nominative case (Marf\u016B\u2018).",
-    explanationFull: "In classical Arabic syntax (Nahw), the doer of a verb (\u0627\u0644\u0641\u0627\u0639\u0644) takes the nominative case (Raf\u2018), typically marked by \u1E0Cammah on singular nouns.",
-    explanationPidgin: "For Arabic grammar (Nahw), the subject/doer (Al-Fa\u2018il) always dey stay in Raf\u2018 (Marfu\u2018 / Dammah)."
-  },
-  {
-    id: "SABI-HEC-NUT-1",
-    subjectCanonical: "Home Economics",
-    subjectLabel: "Home Economics",
-    topicLabel: "Food, Nutrition & Meal Planning",
-    question: "Which deficiency disease results primarily from severe lack of Vitamin C (ascorbic acid) in the diet?",
-    options: {
-      A: "Scurvy",
-      B: "Rickets",
-      C: "Goitre",
-      D: "Kwashiorkor"
-    },
-    answer: "A",
-    explanationShort: "Vitamin C deficiency causes scurvy (bleeding gums and slow wound healing).",
-    explanationFull: "Scurvy is caused by insufficient Vitamin C, which is essential for collagen synthesis. Rickets is linked to Vitamin D/calcium, goitre to iodine, and kwashiorkor to protein deficiency.",
-    explanationPidgin: "If person no dey chop enough Vitamin C (citrus/fruits), e fit cause Scurvy (bleeding gums)."
-  }
-];
-function getCuratedStarterQuestions() {
-  return CURATED_STARTER_QUESTIONS;
-}
-
-// server/gamification/leagueService.ts
-var PLACED_LEAGUE_TIERS = [
-  "novice",
-  "challenger",
-  "contender",
-  "master",
-  "legend"
-];
-var LEAGUE_THRESHOLDS = {
-  challengerMinScore: 220,
-  challengerMinAccuracy: 45,
-  contenderMinScore: 550,
-  contenderMinConsistentWeeks: 1,
-  contenderMinAccuracy: 55,
-  masterMinScore: 1e3,
-  masterMinConsistentWeeks: 2,
-  masterMinAccuracy: 65,
-  legendMinScore: 1650,
-  legendMinConsistentWeeks: 3,
-  legendMinAccuracy: 75,
-  /** Hysteresis floors & inactivity rules */
-  challengerDemoteBelowScore: 170,
-  challengerDemoteBelowAccuracy: 40,
-  contenderDemoteBelowScore: 460,
-  contenderDemoteBelowAccuracy: 45,
-  masterDemoteBelowScore: 850,
-  masterDemoteBelowAccuracy: 55,
-  legendDemoteBelowScore: 1450,
-  legendDemoteBelowAccuracy: 65,
-  inactivityDemoteDays: 14,
-  minSampleForAccuracyDemotion: 10
-};
-var LEAGUE_SCORE_WEIGHTS = {
-  pointsPerCorrectAnswer: 10,
-  accuracyBonusMax: 150,
-  pointsPerSessionCompleted: 25,
-  sessionBonusCap: 400,
-  pointsPerStreakDay: 20,
-  pointsPerConsistentWeek: 80,
-  pointsPerActiveDay: 5,
-  consistencyBonusCap: 500
-};
-var TIER_RANK_ORDER = {
-  unranked: 0,
-  novice: 1,
-  challenger: 2,
-  contender: 3,
-  master: 4,
-  legend: 5
-};
-var PEER_AVATAR_PALETTE = [
-  "#2563EB",
-  "#059669",
-  "#EA580C",
-  "#0D9488",
-  "#D97706",
-  "#4F46E5"
-];
-var liveCrossUserLeagueRegistry = /* @__PURE__ */ new Map();
-function normalizeLeagueTier(raw) {
-  const value = String(raw || "").trim().toLowerCase();
-  if (value === "novice" || value === "challenger" || value === "contender" || value === "master" || value === "legend" || value === "unranked") {
-    return value;
-  }
-  if (value === "blue") return "novice";
-  if (value === "silver") return "contender";
-  if (value === "gold") return "legend";
-  return "unranked";
-}
-function normalizePlacedLeagueTier(raw) {
-  const normalized = normalizeLeagueTier(raw);
-  return normalized === "unranked" ? null : normalized;
-}
-function computePerformanceWeightedLeagueScore(params) {
-  const solved = Math.max(0, Math.round(params.questionsSolved || 0));
-  const sessions = Math.max(0, Math.round(params.sessionsCompleted || 0));
-  const xp = Math.max(0, Math.round(params.totalXp || 0));
-  if (solved <= 0 && sessions <= 0 && xp <= 0) {
-    return 0;
-  }
-  const rawCorrect = Math.max(0, Math.round(params.correctCount || 0));
-  const correct = solved > 0 ? Math.min(solved, rawCorrect) : rawCorrect;
-  const accuracy = typeof params.accuracyPercent === "number" && Number.isFinite(params.accuracyPercent) ? Math.max(0, Math.min(100, Math.round(params.accuracyPercent))) : solved > 0 ? Math.max(0, Math.min(100, Math.round(correct / solved * 100))) : 0;
-  const streak = Math.max(0, Math.round(params.streakDays || 0));
-  const weeks = Math.max(0, Math.floor(params.consistentWeeks || 0));
-  const activeDays = Math.max(0, Math.min(30, Math.floor(params.activeDaysCount || 0)));
-  const correctPoints = correct * LEAGUE_SCORE_WEIGHTS.pointsPerCorrectAnswer;
-  const accuracyQualityBonus = solved >= 5 ? Math.round(
-    Math.max(0, accuracy - 35) / 65 * LEAGUE_SCORE_WEIGHTS.accuracyBonusMax * Math.min(1, solved / 20)
-  ) : 0;
-  const examCompletionBonus = Math.min(
-    LEAGUE_SCORE_WEIGHTS.sessionBonusCap,
-    sessions * LEAGUE_SCORE_WEIGHTS.pointsPerSessionCompleted
-  );
-  const consistencyBonus = Math.min(
-    LEAGUE_SCORE_WEIGHTS.consistencyBonusCap,
-    streak * LEAGUE_SCORE_WEIGHTS.pointsPerStreakDay + weeks * LEAGUE_SCORE_WEIGHTS.pointsPerConsistentWeek + activeDays * LEAGUE_SCORE_WEIGHTS.pointsPerActiveDay
-  );
-  return Math.max(
-    1,
-    correctPoints + accuracyQualityBonus + examCompletionBonus + consistencyBonus
-  );
-}
-function pickAvatarColorForUser(userId) {
-  let hash = 0;
-  for (let i = 0; i < userId.length; i += 1) {
-    hash = hash * 31 + userId.charCodeAt(i) >>> 0;
-  }
-  return PEER_AVATAR_PALETTE[hash % PEER_AVATAR_PALETTE.length];
-}
-function getIsoWeekKeyForIsoDate(isoDate) {
-  const [y, m, d] = isoDate.split("-").map(Number);
-  const date = new Date(Date.UTC(y || 2026, (m || 1) - 1, d || 1));
-  const dayNum = date.getUTCDay() || 7;
-  date.setUTCDate(date.getUTCDate() + 4 - dayNum);
-  const yearStart = new Date(Date.UTC(date.getUTCFullYear(), 0, 1));
-  const weekNo = Math.ceil(((date.getTime() - yearStart.getTime()) / 864e5 + 1) / 7);
-  return `${date.getUTCFullYear()}-W${String(weekNo).padStart(2, "0")}`;
-}
-function getCurrentIsoWeekKey(now = /* @__PURE__ */ new Date()) {
-  const date = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
-  const dayNum = date.getUTCDay() || 7;
-  date.setUTCDate(date.getUTCDate() + 4 - dayNum);
-  const yearStart = new Date(Date.UTC(date.getUTCFullYear(), 0, 1));
-  const weekNo = Math.ceil(((date.getTime() - yearStart.getTime()) / 864e5 + 1) / 7);
-  return `${date.getUTCFullYear()}-W${String(weekNo).padStart(2, "0")}`;
-}
-function computeLeagueMetricsFromUsageRows(rows, todayWat) {
-  const weekDates = /* @__PURE__ */ new Map();
-  const activeDates = /* @__PURE__ */ new Set();
-  let latestActiveDate = null;
-  let totalSolved = 0;
-  let totalCorrect = 0;
-  let totalSessionsCompleted = 0;
-  for (const row of rows) {
-    const dateKey = String(row.activityDate || "").slice(0, 10);
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(dateKey)) continue;
-    const solved = Math.max(0, Number(row.questionsPracticed || 0));
-    const correct = Math.max(0, Math.min(solved, Number(row.correctCount || 0)));
-    const studySecs = Math.max(0, Number(row.studySeconds || 0));
-    const sessions = Math.max(0, Number(row.sessionsCompleted || 0));
-    totalSolved += solved;
-    totalCorrect += correct;
-    totalSessionsCompleted += sessions;
-    if (solved > 0 || studySecs >= 60 || sessions > 0) {
-      activeDates.add(dateKey);
-      const wk = getIsoWeekKeyForIsoDate(dateKey);
-      const set = weekDates.get(wk) || /* @__PURE__ */ new Set();
-      set.add(dateKey);
-      weekDates.set(wk, set);
-      if (!latestActiveDate || dateKey > latestActiveDate) {
-        latestActiveDate = dateKey;
-      }
-    }
-  }
-  let consistentWeeks = 0;
-  for (const dates of weekDates.values()) {
-    if (dates.size >= 5) consistentWeeks += 1;
-  }
-  const currentWk = getIsoWeekKeyForIsoDate(todayWat);
-  const activeDaysThisWeek = weekDates.get(currentWk)?.size || 0;
-  let daysSinceLastActive = 0;
-  if (latestActiveDate && /^\d{4}-\d{2}-\d{2}$/.test(todayWat)) {
-    const [ty, tm, td] = todayWat.split("-").map(Number);
-    const [ly, lm, ld] = latestActiveDate.split("-").map(Number);
-    const todayMs = Date.UTC(ty, (tm || 1) - 1, td || 1);
-    const lastMs = Date.UTC(ly, (lm || 1) - 1, ld || 1);
-    daysSinceLastActive = Math.max(0, Math.floor((todayMs - lastMs) / 864e5));
-  }
-  const accuracyPercent = totalSolved > 0 ? Math.max(0, Math.min(100, Math.round(totalCorrect / totalSolved * 100))) : 0;
-  return {
-    consistentWeeks,
-    activeDaysThisWeek,
-    activeDaysCount: activeDates.size,
-    daysSinceLastActive,
-    totalSolved,
-    totalCorrect,
-    totalSessionsCompleted,
-    accuracyPercent
-  };
-}
-function resolveAuthoritativeLeagueTier(params) {
-  const xp = Math.max(0, Math.round(params.totalXp || 0));
-  const solved = Math.max(0, Math.round(params.questionsSolved || 0));
-  const sessions = Math.max(0, Math.round(params.sessionsCompleted || 0));
-  const prev = normalizeLeagueTier(params.previousTier);
-  const consistentWeeks = Math.max(0, Math.floor(params.consistentWeeks ?? 0));
-  const hasAccuracy = typeof params.accuracyPercent === "number" && Number.isFinite(params.accuracyPercent);
-  const accuracy = hasAccuracy ? Math.max(0, Math.min(100, Math.round(params.accuracyPercent))) : solved > 0 && typeof params.correctCount === "number" ? Math.max(0, Math.min(100, Math.round(params.correctCount / solved * 100))) : 0;
-  const correctCount = typeof params.correctCount === "number" ? Math.max(0, Math.min(solved || 1e5, Math.round(params.correctCount))) : Math.round(accuracy / 100 * solved);
-  const daysSinceLastActive = Math.max(0, Math.floor(params.daysSinceLastActive ?? 0));
-  if (xp <= 0 && solved <= 0 && sessions <= 0) {
-    return { tier: "unranked", movement: "stayed", leagueScore: 0 };
-  }
-  const leagueScore = typeof params.leagueScore === "number" && Number.isFinite(params.leagueScore) ? Math.max(1, Math.round(params.leagueScore)) : computePerformanceWeightedLeagueScore({
-    correctCount,
-    questionsSolved: solved,
-    accuracyPercent: accuracy,
-    sessionsCompleted: sessions,
-    streakDays: params.streakDays,
-    consistentWeeks,
-    activeDaysCount: params.activeDaysCount,
-    totalXp: xp
-  });
-  const isInactive = daysSinceLastActive >= LEAGUE_THRESHOLDS.inactivityDemoteDays;
-  const hasAccuracySample = solved >= LEAGUE_THRESHOLDS.minSampleForAccuracyDemotion;
-  const poorLegendAccuracy = hasAccuracy && hasAccuracySample && accuracy < LEAGUE_THRESHOLDS.legendDemoteBelowAccuracy;
-  const poorMasterAccuracy = hasAccuracy && hasAccuracySample && accuracy < LEAGUE_THRESHOLDS.masterDemoteBelowAccuracy;
-  const poorContenderAccuracy = hasAccuracy && hasAccuracySample && accuracy < LEAGUE_THRESHOLDS.contenderDemoteBelowAccuracy;
-  const poorChallengerAccuracy = hasAccuracy && hasAccuracySample && accuracy < LEAGUE_THRESHOLDS.challengerDemoteBelowAccuracy;
-  let nextTier = "novice";
-  if (isInactive) {
-    if (prev === "legend") {
-      nextTier = leagueScore >= LEAGUE_THRESHOLDS.masterDemoteBelowScore && !poorMasterAccuracy ? "master" : "contender";
-    } else if (prev === "master") {
-      nextTier = leagueScore >= LEAGUE_THRESHOLDS.contenderDemoteBelowScore && !poorContenderAccuracy ? "contender" : "challenger";
-    } else if (prev === "contender") {
-      nextTier = leagueScore >= LEAGUE_THRESHOLDS.challengerDemoteBelowScore && !poorChallengerAccuracy ? "challenger" : "novice";
-    } else {
-      nextTier = "novice";
-    }
-  } else {
-    const qualifiesLegend = leagueScore >= LEAGUE_THRESHOLDS.legendMinScore && consistentWeeks >= LEAGUE_THRESHOLDS.legendMinConsistentWeeks && accuracy >= LEAGUE_THRESHOLDS.legendMinAccuracy;
-    const keepsLegend = prev === "legend" && leagueScore >= LEAGUE_THRESHOLDS.legendDemoteBelowScore && !poorLegendAccuracy && consistentWeeks >= 2;
-    const qualifiesMaster = leagueScore >= LEAGUE_THRESHOLDS.masterMinScore && consistentWeeks >= LEAGUE_THRESHOLDS.masterMinConsistentWeeks && accuracy >= LEAGUE_THRESHOLDS.masterMinAccuracy;
-    const keepsMaster = (prev === "master" || prev === "legend") && leagueScore >= LEAGUE_THRESHOLDS.masterDemoteBelowScore && !poorMasterAccuracy && consistentWeeks >= 1;
-    const qualifiesContender = leagueScore >= LEAGUE_THRESHOLDS.contenderMinScore && consistentWeeks >= LEAGUE_THRESHOLDS.contenderMinConsistentWeeks && accuracy >= LEAGUE_THRESHOLDS.contenderMinAccuracy;
-    const keepsContender = (prev === "contender" || prev === "master" || prev === "legend") && leagueScore >= LEAGUE_THRESHOLDS.contenderDemoteBelowScore && !poorContenderAccuracy;
-    const qualifiesChallenger = leagueScore >= LEAGUE_THRESHOLDS.challengerMinScore && (!hasAccuracySample || accuracy >= LEAGUE_THRESHOLDS.challengerMinAccuracy);
-    const keepsChallenger = TIER_RANK_ORDER[prev] >= TIER_RANK_ORDER.challenger && leagueScore >= LEAGUE_THRESHOLDS.challengerDemoteBelowScore && !poorChallengerAccuracy;
-    if (qualifiesLegend || keepsLegend) {
-      nextTier = "legend";
-    } else if (qualifiesMaster || keepsMaster) {
-      nextTier = "master";
-    } else if (qualifiesContender || keepsContender) {
-      nextTier = "contender";
-    } else if (qualifiesChallenger || keepsChallenger) {
-      nextTier = "challenger";
-    } else {
-      nextTier = "novice";
-    }
-  }
-  if (prev === "unranked") {
-    return { tier: nextTier, movement: "entered", leagueScore };
-  }
-  if (TIER_RANK_ORDER[nextTier] > TIER_RANK_ORDER[prev]) {
-    return { tier: nextTier, movement: "promoted", leagueScore };
-  }
-  if (TIER_RANK_ORDER[nextTier] < TIER_RANK_ORDER[prev]) {
-    return { tier: nextTier, movement: "demoted", leagueScore };
-  }
-  return { tier: nextTier, movement: "stayed", leagueScore };
-}
-function sanitizeDisplayFirstName(raw) {
-  const withoutTags = String(raw || "").replace(/<[^>]*>/g, " ");
-  const cleaned = withoutTags.replace(/[^a-zA-Z0-9\s'-]/g, "").trim().split(/\s+/)[0];
-  if (!cleaned || cleaned.toLowerCase() === "candidate") return "Scholar";
-  return cleaned.slice(0, 20);
-}
-function upsertLiveUserLeaguePerformance(params) {
-  const existing = liveCrossUserLeagueRegistry.get(params.userId);
-  const previousTier = normalizeLeagueTier(
-    params.previousTierOverride || existing?.leagueTier || "unranked"
-  );
-  const totalXp = Math.max(0, Math.round(params.totalXp || 0));
-  const questionsSolved = Math.max(0, Math.round(params.questionsSolved || 0));
-  const sessionsCompleted = typeof params.sessionsCompleted === "number" && Number.isFinite(params.sessionsCompleted) ? Math.max(0, Math.round(params.sessionsCompleted)) : existing?.sessionsCompleted || 0;
-  const correctCount = typeof params.correctCount === "number" ? Math.max(0, Math.min(questionsSolved || 1e5, Math.round(params.correctCount))) : existing?.correctCount || 0;
-  const accuracyPercent = typeof params.accuracyPercent === "number" && Number.isFinite(params.accuracyPercent) ? Math.max(0, Math.min(100, Math.round(params.accuracyPercent))) : questionsSolved > 0 ? Math.max(0, Math.min(100, Math.round(correctCount / questionsSolved * 100))) : existing?.accuracyPercent || 0;
-  const consistentWeeks = typeof params.consistentWeeks === "number" && Number.isFinite(params.consistentWeeks) ? Math.max(0, Math.floor(params.consistentWeeks)) : existing?.consistentWeeks || 0;
-  const activeDaysCount = typeof params.activeDaysCount === "number" && Number.isFinite(params.activeDaysCount) ? Math.max(0, Math.floor(params.activeDaysCount)) : existing?.activeDaysCount || (questionsSolved > 0 ? 1 : 0);
-  const daysSinceLastActive = typeof params.daysSinceLastActive === "number" && Number.isFinite(params.daysSinceLastActive) ? Math.max(0, Math.floor(params.daysSinceLastActive)) : existing?.daysSinceLastActive || 0;
-  const derived = resolveAuthoritativeLeagueTier({
-    totalXp,
-    questionsSolved,
-    correctCount,
-    sessionsCompleted,
-    streakDays: Math.max(0, Math.round(params.streakDays || 0)),
-    activeDaysCount,
-    previousTier,
-    consistentWeeks,
-    accuracyPercent,
-    daysSinceLastActive
-  });
-  if (derived.tier === "unranked") {
-    liveCrossUserLeagueRegistry.delete(params.userId);
-    return null;
-  }
-  const safeName = sanitizeDisplayFirstName(
-    params.displayName || existing?.displayName || "Scholar"
-  );
-  const record = {
-    userId: params.userId,
-    displayName: safeName,
-    avatarColor: existing?.avatarColor || pickAvatarColorForUser(params.userId),
-    leagueTier: derived.tier,
-    previousTier,
-    movement: derived.movement,
-    leagueScore: derived.leagueScore,
-    xp: totalXp,
-    weeklyXp: Math.max(0, Math.round(params.weeklyXp ?? totalXp)),
-    streakDays: Math.max(0, Math.round(params.streakDays || 0)),
-    questionsSolved,
-    correctCount,
-    sessionsCompleted,
-    accuracyPercent,
-    consistentWeeks,
-    activeDaysCount,
-    daysSinceLastActive,
-    weekKey: getCurrentIsoWeekKey(),
-    updatedAt: (/* @__PURE__ */ new Date()).toISOString()
-  };
-  liveCrossUserLeagueRegistry.set(params.userId, record);
-  return record;
-}
-function getLiveUserLeagueRecord(userId) {
-  return liveCrossUserLeagueRegistry.get(userId) || null;
-}
-function normalizeStandingRowScore(row) {
-  if (typeof row.leagueScore === "number" && Number.isFinite(row.leagueScore) && row.leagueScore > 0) {
-    return Math.round(row.leagueScore);
-  }
-  const solved = Math.max(0, Math.round(row.questionsSolved || 0));
-  const accuracy = Math.max(0, Math.min(100, Math.round(row.accuracyPercent || 0)));
-  const correct = typeof row.correctCount === "number" ? Math.max(0, Math.min(solved || 1e5, Math.round(row.correctCount))) : Math.round(accuracy / 100 * solved);
-  return computePerformanceWeightedLeagueScore({
-    correctCount: correct,
-    questionsSolved: solved,
-    accuracyPercent: accuracy,
-    sessionsCompleted: row.sessionsCompleted || 0,
-    streakDays: row.streakDays || 0,
-    consistentWeeks: row.consistentWeeks || 0,
-    activeDaysCount: row.activeDaysCount || (solved > 0 ? 1 : 0),
-    totalXp: row.xp || 0
-  });
-}
-function mergeCrossUserLeagueRowsForTier(tier, dbRows) {
-  const byUser = /* @__PURE__ */ new Map();
-  for (const row of dbRows) {
-    if (!row.userId) continue;
-    const rowTier = normalizePlacedLeagueTier(row.leagueTier);
-    if (rowTier !== tier) continue;
-    if ((row.xp || 0) <= 0 && (row.questionsSolved || 0) <= 0 && (row.sessionsCompleted || 0) <= 0) {
-      continue;
-    }
-    const normalizedRow = {
-      userId: row.userId,
-      displayName: sanitizeDisplayFirstName(row.displayName),
-      avatarColor: row.avatarColor || pickAvatarColorForUser(row.userId),
-      leagueTier: tier,
-      xp: Math.max(0, Math.round(row.xp || 0)),
-      streakDays: Math.max(0, Math.round(row.streakDays || 0)),
-      questionsSolved: Math.max(0, Math.round(row.questionsSolved || 0)),
-      correctCount: Math.max(0, Math.round(row.correctCount || 0)),
-      sessionsCompleted: Math.max(0, Math.round(row.sessionsCompleted || 0)),
-      accuracyPercent: Math.max(0, Math.min(100, Math.round(row.accuracyPercent || 0))),
-      consistentWeeks: Math.max(0, Math.floor(row.consistentWeeks || 0)),
-      activeDaysCount: Math.max(0, Math.floor(row.activeDaysCount || 0)),
-      daysSinceLastActive: Math.max(0, Math.floor(row.daysSinceLastActive || 0)),
-      leagueScore: row.leagueScore
-    };
-    normalizedRow.leagueScore = normalizeStandingRowScore(normalizedRow);
-    byUser.set(row.userId, normalizedRow);
-  }
-  for (const live of liveCrossUserLeagueRegistry.values()) {
-    if (live.leagueTier !== tier) {
-      if (byUser.has(live.userId)) {
-        byUser.delete(live.userId);
-      }
-      continue;
-    }
-    const prev = byUser.get(live.userId);
-    const merged = {
-      userId: live.userId,
-      displayName: sanitizeDisplayFirstName(
-        live.displayName !== "Scholar" ? live.displayName : prev?.displayName || live.displayName
-      ),
-      avatarColor: prev?.avatarColor || live.avatarColor,
-      leagueTier: tier,
-      leagueScore: Math.max(prev?.leagueScore || 0, live.leagueScore),
-      xp: Math.max(prev?.xp || 0, live.xp),
-      streakDays: Math.max(prev?.streakDays || 0, live.streakDays),
-      questionsSolved: Math.max(prev?.questionsSolved || 0, live.questionsSolved),
-      correctCount: Math.max(prev?.correctCount || 0, live.correctCount),
-      sessionsCompleted: Math.max(prev?.sessionsCompleted || 0, live.sessionsCompleted),
-      accuracyPercent: live.accuracyPercent > 0 ? live.accuracyPercent : prev?.accuracyPercent || 0,
-      consistentWeeks: Math.max(prev?.consistentWeeks || 0, live.consistentWeeks),
-      activeDaysCount: Math.max(prev?.activeDaysCount || 0, live.activeDaysCount),
-      daysSinceLastActive: Math.min(
-        prev?.daysSinceLastActive ?? live.daysSinceLastActive,
-        live.daysSinceLastActive
-      )
-    };
-    merged.leagueScore = normalizeStandingRowScore(merged);
-    byUser.set(live.userId, merged);
-  }
-  return Array.from(byUser.values());
-}
-function annotateStandingsWithZones(rows, tier, currentUserId) {
-  const withScores = rows.map((row) => ({
-    row,
-    leagueScore: normalizeStandingRowScore(row)
-  }));
-  const sorted = withScores.sort(
-    (a, b) => b.leagueScore - a.leagueScore || (b.row.accuracyPercent || 0) - (a.row.accuracyPercent || 0) || (b.row.correctCount || 0) - (a.row.correctCount || 0) || b.row.xp - a.row.xp || b.row.streakDays - a.row.streakDays
-  );
-  const total = sorted.length;
-  const promoteSlots = tier === "legend" ? 0 : Math.min(5, Math.max(1, Math.ceil(total * 0.35)));
-  const demoteSlots = tier === "novice" || total < 4 ? 0 : Math.min(3, Math.floor(total * 0.25));
-  return sorted.map(({ row, leagueScore }, idx) => {
-    const rank = idx + 1;
-    let zone = "safe";
-    if (promoteSlots > 0 && rank <= promoteSlots) {
-      zone = "promote";
-    } else if (demoteSlots > 0 && rank > total - demoteSlots) {
-      zone = "demote";
-    }
-    const safeName = sanitizeDisplayFirstName(row.displayName);
-    const isCurrentUser = row.userId === currentUserId;
-    const solved = Math.max(0, Math.round(row.questionsSolved || 0));
-    const accuracy = Math.max(0, Math.min(100, Math.round(row.accuracyPercent || 0)));
-    const correctCount = typeof row.correctCount === "number" ? Math.max(0, Math.min(solved || 1e5, Math.round(row.correctCount))) : Math.round(accuracy / 100 * solved);
-    return {
-      userId: isCurrentUser ? row.userId : `peer_${idx + 1}`,
-      displayName: isCurrentUser ? `${safeName} (You)` : safeName,
-      initial: safeName.charAt(0).toUpperCase() || "S",
-      avatarColor: isCurrentUser ? "#711AE3" : row.avatarColor || pickAvatarColorForUser(row.userId),
-      leagueTier: tier,
-      leagueScore,
-      xp: Math.max(0, Math.round(row.xp || 0)),
-      streakDays: Math.max(0, Math.round(row.streakDays || 0)),
-      questionsSolved: solved,
-      correctCount,
-      sessionsCompleted: Math.max(0, Math.round(row.sessionsCompleted || 0)),
-      accuracyPercent: accuracy,
-      consistentWeeks: Math.max(0, Math.floor(row.consistentWeeks || 0)),
-      activeDaysCount: Math.max(0, Math.floor(row.activeDaysCount || 0)),
-      daysSinceLastActive: Math.max(0, Math.floor(row.daysSinceLastActive || 0)),
-      rank,
-      zone,
-      isCurrentUser
-    };
-  });
 }
 
 // src/utils/topicAliasMapper.ts
@@ -64659,6 +63224,1134 @@ function inferSubjectAndTopicFromConversation(params) {
   };
 }
 
+// server/learning/masteryPolicy.ts
+var TOPIC_GRADUATION_MIN_ATTEMPTS = 3;
+var TOPIC_GRADUATION_MIN_STREAK = 2;
+var TOPIC_MASTERY_ACCURACY_THRESHOLD = 75;
+function canonicalSubjectName(raw) {
+  const trimmed = String(raw || "").trim();
+  if (!trimmed) return "JAMB UTME";
+  if (/^(use of english|english)$/i.test(trimmed)) return "English Language";
+  const mapped = canonicalizeJambSubject(trimmed);
+  if (mapped) {
+    return /^use of english$/i.test(mapped) ? "English Language" : mapped;
+  }
+  return trimmed;
+}
+function canonicalTopicKey(subject, topic) {
+  const subj = canonicalSubjectName(subject);
+  const slug = toSubjectSlug(subj);
+  const resolved = resolveCanonicalTopic(subj, topic || "Core Syllabus");
+  const normTopic = normalizeTopicToken(resolved) || "core syllabus";
+  return `${slug}::${normTopic}`;
+}
+function resolveEffectiveTopicAccuracy(row) {
+  const hasCounts = typeof row.attempted_count === "number" && Number.isFinite(row.attempted_count) && row.attempted_count > 0 && typeof row.correct_count === "number" && Number.isFinite(row.correct_count);
+  if (hasCounts) {
+    return Math.round(
+      Math.max(0, Math.min(row.attempted_count, row.correct_count)) / row.attempted_count * 100
+    );
+  }
+  const score = Number(row.mastery_score ?? 50);
+  return Number.isFinite(score) ? Math.max(0, Math.min(100, Math.round(score))) : 50;
+}
+function isTopicMasteryGraduated(row) {
+  const attempted = Math.max(0, Number(row.attempted_count || 0));
+  if (attempted < TOPIC_GRADUATION_MIN_ATTEMPTS) return false;
+  if (row.last_result === "incorrect") return false;
+  const accuracy = resolveEffectiveTopicAccuracy(row);
+  if (accuracy < TOPIC_MASTERY_ACCURACY_THRESHOLD) return false;
+  if (typeof row.correct_streak === "number" && Number.isFinite(row.correct_streak)) {
+    return row.correct_streak >= TOPIC_GRADUATION_MIN_STREAK;
+  }
+  const interval = Number(row.interval_days ?? 0);
+  if (Number.isFinite(interval) && interval > 0) {
+    return interval >= 3;
+  }
+  return true;
+}
+function isTopicMasteryWeak(row, options) {
+  if (isTopicMasteryGraduated(row)) return false;
+  if (row.last_result === "incorrect") return true;
+  const minAttempts = options?.minAttempts ?? 2;
+  const hasAttemptCount = typeof row.attempted_count === "number" && Number.isFinite(row.attempted_count);
+  const attempted = hasAttemptCount ? Math.max(0, row.attempted_count) : 0;
+  if (hasAttemptCount) {
+    if (attempted < minAttempts) return false;
+    return resolveEffectiveTopicAccuracy(row) < TOPIC_MASTERY_ACCURACY_THRESHOLD;
+  }
+  const score = Number(row.mastery_score ?? 50);
+  return Number.isFinite(score) && score < TOPIC_MASTERY_ACCURACY_THRESHOLD;
+}
+function aggregateMasteryRowsByCanonicalTopic(rows) {
+  if (!Array.isArray(rows) || rows.length === 0) return [];
+  const buckets = /* @__PURE__ */ new Map();
+  for (const row of rows) {
+    const key = canonicalTopicKey(row.subject, row.topic);
+    const hasAttempted = typeof row.attempted_count === "number" && Number.isFinite(row.attempted_count);
+    const hasCorrect = typeof row.correct_count === "number" && Number.isFinite(row.correct_count);
+    const attempted = hasAttempted ? Math.max(0, Math.floor(row.attempted_count)) : void 0;
+    const correct = hasCorrect ? Math.max(
+      0,
+      attempted !== void 0 ? Math.min(attempted, Math.floor(row.correct_count)) : Math.floor(row.correct_count)
+    ) : void 0;
+    const existing = buckets.get(key);
+    if (!existing) {
+      buckets.set(key, {
+        ...row,
+        ...attempted !== void 0 ? { attempted_count: attempted } : {},
+        ...correct !== void 0 ? { correct_count: correct } : {},
+        mastery_score: Number(row.mastery_score ?? 50),
+        canonicalKey: key
+      });
+      continue;
+    }
+    const existingHasAttempted = typeof existing.attempted_count === "number" && Number.isFinite(existing.attempted_count);
+    const existingHasCorrect = typeof existing.correct_count === "number" && Number.isFinite(existing.correct_count);
+    const totalAttempted = existingHasAttempted || hasAttempted ? Math.max(0, Math.floor(Number(existing.attempted_count || 0))) + (attempted ?? 0) : void 0;
+    const totalCorrect = existingHasCorrect && hasCorrect ? Math.max(0, Math.floor(Number(existing.correct_count || 0))) + (correct ?? 0) : existingHasCorrect && !hasAttempted ? Math.max(0, Math.floor(Number(existing.correct_count || 0))) : !existingHasAttempted && hasCorrect ? correct : void 0;
+    const recomputedMastery = totalAttempted !== void 0 && totalAttempted > 0 && totalCorrect !== void 0 ? Math.round((totalCorrect + 2) / (totalAttempted + 4) * 100) : Math.round((existing.mastery_score + Number(row.mastery_score ?? 50)) / 2);
+    const existingTs = existing.last_attempt_at ? Date.parse(existing.last_attempt_at) : 0;
+    const incomingTs = row.last_attempt_at ? Date.parse(row.last_attempt_at) : 0;
+    const incomingIsNewer = incomingTs >= existingTs;
+    const existingReviewMs = existing.next_review_at ? Date.parse(existing.next_review_at) : Number.POSITIVE_INFINITY;
+    const incomingReviewMs = row.next_review_at ? Date.parse(row.next_review_at) : Number.POSITIVE_INFINITY;
+    const nextReviewAt = incomingReviewMs < existingReviewMs ? row.next_review_at ?? null : existing.next_review_at ?? row.next_review_at ?? null;
+    buckets.set(key, {
+      ...incomingIsNewer ? row : existing,
+      subject: existing.subject,
+      topic: existing.topic,
+      ...totalAttempted !== void 0 ? { attempted_count: totalAttempted } : {},
+      ...totalCorrect !== void 0 ? { correct_count: totalCorrect } : {},
+      mastery_score: recomputedMastery,
+      correct_streak: incomingIsNewer ? row.correct_streak ?? existing.correct_streak : existing.correct_streak ?? row.correct_streak,
+      interval_days: incomingIsNewer ? row.interval_days ?? existing.interval_days : existing.interval_days ?? row.interval_days,
+      ease_factor: incomingIsNewer ? row.ease_factor ?? existing.ease_factor : existing.ease_factor ?? row.ease_factor,
+      last_result: incomingIsNewer ? row.last_result ?? existing.last_result : existing.last_result ?? row.last_result,
+      last_attempt_at: incomingIsNewer ? row.last_attempt_at ?? existing.last_attempt_at : existing.last_attempt_at ?? row.last_attempt_at,
+      next_review_at: nextReviewAt,
+      canonicalKey: key
+    });
+  }
+  return Array.from(buckets.values());
+}
+
+// server/learning/activitySync.ts
+var import_zod2 = require("zod");
+
+// src/data/curatedStarterQuestions.ts
+var SUBJECT_SHORT_LABELS = {
+  "English Language": "English",
+  Mathematics: "Mathematics",
+  Physics: "Physics",
+  Chemistry: "Chemistry",
+  Biology: "Biology",
+  Economics: "Economics",
+  Government: "Government",
+  "Literature-in-English": "Literature",
+  Commerce: "Commerce",
+  Geography: "Geography",
+  "Agricultural Science": "Agric Science",
+  "Christian Religious Studies": "CRS",
+  "Islamic Religious Studies": "IRS",
+  "Financial Accounting": "Accounting",
+  History: "History",
+  Yoruba: "Yoruba",
+  Igbo: "Igbo",
+  Hausa: "Hausa",
+  Music: "Music",
+  "Fine Art": "Fine Art",
+  French: "French",
+  Arabic: "Arabic",
+  "Home Economics": "Home Econ"
+};
+function getShortSubjectLabel(canonical) {
+  return SUBJECT_SHORT_LABELS[canonical] || canonical;
+}
+var CURATED_STARTER_QUESTIONS = [
+  {
+    id: "SABI-CHM-PT-1",
+    subjectCanonical: "Chemistry",
+    subjectLabel: "Chemistry",
+    topicLabel: "Periodic table",
+    question: "Which of these elements is a noble gas?",
+    options: {
+      A: "Nitrogen",
+      B: "Argon",
+      C: "Chlorine",
+      D: "Oxygen"
+    },
+    answer: "B",
+    explanationShort: "Argon is in Group 18: a full outer shell of 8 electrons, so it hardly reacts.",
+    explanationFull: "Argon (Ar, atomic number 18) belongs to Group 18 (Group 0) of the periodic table. Because its valence shell already holds 8 electrons (a stable octet), it is chemically inert under normal conditions.",
+    explanationPidgin: "Argon dey Group 18 \u2014 im outer shell full with 8 electrons already, so e no dey rush react with anything."
+  },
+  {
+    id: "SABI-CHM-PT-2",
+    subjectCanonical: "Chemistry",
+    subjectLabel: "Chemistry",
+    topicLabel: "Periodic table",
+    question: "As you move from left to right across Period 3, atomic radius generally:",
+    options: {
+      A: "Decreases",
+      B: "Increases",
+      C: "Remains constant",
+      D: "Doubles at Group 14"
+    },
+    answer: "A",
+    explanationShort: "More protons pull the same electron shell tighter toward the nucleus, shrinking the atom.",
+    explanationFull: "Across a period, electrons are added to the same principal energy level while nuclear charge increases by +1 per step. Stronger electrostatic attraction pulls the outer electrons closer, reducing atomic radius.",
+    explanationPidgin: "As you waka go right across a period, more protons dey pull the same shell closer to the center, so the atom dey small pass."
+  },
+  {
+    id: "SABI-ENG-ANT-1",
+    subjectCanonical: "English Language",
+    subjectLabel: "English",
+    topicLabel: "Antonyms",
+    question: 'Choose the word opposite in meaning to "ephemeral" in: Fame is often ephemeral.',
+    options: {
+      A: "Brief",
+      B: "Permanent",
+      C: "Fragile",
+      D: "Sudden"
+    },
+    answer: "B",
+    explanationShort: '"Ephemeral" means lasting for a very short time, so its exact opposite is "permanent".',
+    explanationFull: '"Ephemeral" describes something short-lived or fleeting (like morning dew). "Brief", "fragile", and "sudden" lean similar, while "permanent" means lasting indefinitely.',
+    explanationPidgin: "Ephemeral mean thing wey no dey last long. The direct opposite na permanent \u2014 thing wey dey stay."
+  },
+  {
+    id: "SABI-PHY-UNI-1",
+    subjectCanonical: "Physics",
+    subjectLabel: "Physics",
+    topicLabel: "Units",
+    question: "Which of the following is the SI derived unit of electrical resistance?",
+    options: {
+      A: "Coulomb",
+      B: "Volt",
+      C: "Ohm",
+      D: "Watt"
+    },
+    answer: "C",
+    explanationShort: "Resistance R = V / I is measured in ohms (\u03A9), equal to one volt per ampere.",
+    explanationFull: "By Ohm\u2019s law (R = V / I), electrical resistance is measured in ohms (\u03A9). Coulomb is charge, Volt is potential difference, and Watt is power.",
+    explanationPidgin: "Na Ohm (\u03A9) dem dey use measure electrical resistance \u2014 Volt divide by Ampere."
+  },
+  {
+    id: "SABI-MTH-LOG-1",
+    subjectCanonical: "Mathematics",
+    subjectLabel: "Mathematics",
+    topicLabel: "Logarithms",
+    question: "Evaluate log\u2081\u2080(1000) + log\u2081\u2080(0.01).",
+    options: {
+      A: "5",
+      B: "1",
+      C: "-1",
+      D: "2"
+    },
+    answer: "B",
+    explanationShort: "log\u2081\u2080(1000) = 3 and log\u2081\u2080(0.01) = -2, so 3 + (-2) = 1.",
+    explanationFull: "Write each term as a power of 10: 1000 = 10\xB3 so log\u2081\u2080(1000) = 3, and 0.01 = 10\u207B\xB2 so log\u2081\u2080(0.01) = -2. Adding them gives 3 + (-2) = 1.",
+    explanationPidgin: "1000 na 10 raise to 3 (so log na 3), 0.01 na 10 raise to minus 2 (so log na -2). 3 plus -2 give you 1."
+  },
+  {
+    id: "SABI-CHM-PT-3",
+    subjectCanonical: "Chemistry",
+    subjectLabel: "Chemistry",
+    topicLabel: "Periodic table",
+    question: "Which halogen is the most electronegative element in the periodic table?",
+    options: {
+      A: "Chlorine",
+      B: "Bromine",
+      C: "Iodine",
+      D: "Fluorine"
+    },
+    answer: "D",
+    explanationShort: "Fluorine has a tiny radius and 7 valence electrons, giving it the strongest pull on bonding electrons.",
+    explanationFull: "Electronegativity increases up a group and across a period toward Group 17. Fluorine sits at the top right of the reactive elements (Pauling value 4.0), making it the most electronegative element.",
+    explanationPidgin: "Fluorine small well-well and e need just one electron to complete im shell, so na im dey drag electron pass every other element."
+  },
+  {
+    id: "SABI-ENG-ANT-2",
+    subjectCanonical: "English Language",
+    subjectLabel: "English",
+    topicLabel: "Antonyms",
+    question: 'Choose the word opposite in meaning to "meticulous" in: She kept meticulous records.',
+    options: {
+      A: "Careless",
+      B: "Detailed",
+      C: "Thorough",
+      D: "Orderly"
+    },
+    answer: "A",
+    explanationShort: '"Meticulous" means showing extreme care for details; its opposite is "careless".',
+    explanationFull: 'A meticulous person checks every tiny detail carefully. "Detailed", "thorough", and "orderly" are near-synonyms, leaving "careless" as the true antonym.',
+    explanationPidgin: "Meticulous person dey check every tiny detail sharply. Opposite of dat one na careless."
+  },
+  {
+    id: "SABI-PHY-UNI-2",
+    subjectCanonical: "Physics",
+    subjectLabel: "Physics",
+    topicLabel: "Units",
+    question: "Which of these physical quantities is a vector quantity?",
+    options: {
+      A: "Mass",
+      B: "Temperature",
+      C: "Displacement",
+      D: "Energy"
+    },
+    answer: "C",
+    explanationShort: "Displacement has both magnitude and a specific direction, making it a vector.",
+    explanationFull: "Scalar quantities (mass, temperature, energy) have magnitude only. Displacement specifies both how far and in which direction an object moved, so it is a vector.",
+    explanationPidgin: "Vector get both size and direction. Displacement dey tell you how far you move AND which side you face."
+  },
+  {
+    id: "SABI-MTH-LOG-2",
+    subjectCanonical: "Mathematics",
+    subjectLabel: "Mathematics",
+    topicLabel: "Logarithms",
+    question: "If log\u2082(x) = 5, what is the value of x?",
+    options: {
+      A: "10",
+      B: "25",
+      C: "32",
+      D: "64"
+    },
+    answer: "C",
+    explanationShort: "Convert log\u2082(x) = 5 to index form: x = 2\u2075 = 32.",
+    explanationFull: "By the definition of a logarithm, log_b(x) = y is equivalent to x = b^y. Here b = 2 and y = 5, so x = 2\u2075 = 32.",
+    explanationPidgin: "Carry the base 2 raise am to power 5: 2 \xD7 2 \xD7 2 \xD7 2 \xD7 2 = 32."
+  },
+  {
+    id: "SABI-CHM-PT-4",
+    subjectCanonical: "Chemistry",
+    subjectLabel: "Chemistry",
+    topicLabel: "Periodic table",
+    question: "Elements in Group 1 of the periodic table are collectively called:",
+    options: {
+      A: "Alkali metals",
+      B: "Alkaline earth metals",
+      C: "Transition metals",
+      D: "Lanthanides"
+    },
+    answer: "A",
+    explanationShort: "Group 1 metals (Li, Na, K...) react vigorously with water to form alkaline hydroxides.",
+    explanationFull: "Group 1 elements (excluding hydrogen) are known as alkali metals because they react rapidly with water to produce strong alkalis (metal hydroxides) and hydrogen gas.",
+    explanationPidgin: "Group 1 metals like Sodium and Potassium na Alkali metals because once dem touch water, dem dey form strong alkali sharp-sharp."
+  },
+  {
+    id: "SABI-BIO-CELL-1",
+    subjectCanonical: "Biology",
+    subjectLabel: "Biology",
+    topicLabel: "Cell biology",
+    question: "Which organelle is primarily responsible for cellular respiration and ATP production?",
+    options: {
+      A: "Mitochondrion",
+      B: "Golgi apparatus",
+      C: "Lysosome",
+      D: "Chloroplast"
+    },
+    answer: "A",
+    explanationShort: "Mitochondria oxidize glucose during aerobic respiration to generate ATP.",
+    explanationFull: "The mitochondrion is the powerhouse of eukaryotic cells because its inner membrane (cristae) houses enzymes for oxidative phosphorylation and ATP synthesis.",
+    explanationPidgin: "Na Mitochondrion be the power station of cell \u2014 na im dey cook ATP energy from food."
+  },
+  {
+    id: "SABI-ECO-DMD-1",
+    subjectCanonical: "Economics",
+    subjectLabel: "Economics",
+    topicLabel: "Demand and supply",
+    question: "When the price of garri falls and the quantity demanded rises, this illustrates:",
+    options: {
+      A: "The law of demand",
+      B: "The law of supply",
+      C: "Diminishing marginal returns",
+      D: "Consumer equilibrium"
+    },
+    answer: "A",
+    explanationShort: "Ceteris paribus, lower price leads to higher quantity demanded (inverse relationship).",
+    explanationFull: "The law of demand states that, holding other factors constant, the lower the price of a commodity, the greater the quantity consumers are willing and able to buy.",
+    explanationPidgin: "Once price drop, people go buy more \u2014 dat inverse movement na the Law of Demand."
+  },
+  {
+    id: "SABI-GOV-FED-1",
+    subjectCanonical: "Government",
+    subjectLabel: "Government",
+    topicLabel: "Nigerian federalism",
+    question: "Which colonial constitution officially introduced federalism into Nigeria in 1954?",
+    options: {
+      A: "Lyttleton Constitution",
+      B: "Clifford Constitution",
+      C: "Richards Constitution",
+      D: "Macpherson Constitution"
+    },
+    answer: "A",
+    explanationShort: "The 1954 Lyttleton Constitution established formal federal division of powers in Nigeria.",
+    explanationFull: "Oliver Lyttleton\u2019s 1954 Constitution separated central and regional legislative lists (Exclusive, Concurrent, Residual), formally making Nigeria a federation.",
+    explanationPidgin: "Na Lyttleton Constitution of 1954 officially share power between central and regional government start federalism for Nigeria."
+  },
+  {
+    id: "SABI-LIT-FIG-1",
+    subjectCanonical: "Literature-in-English",
+    subjectLabel: "Literature",
+    topicLabel: "Literary devices",
+    question: '"The sun smiled down on the village harvest" is an example of:',
+    options: {
+      A: "Personification",
+      B: "Oxymoron",
+      C: "Alliteration",
+      D: "Onomatopoeia"
+    },
+    answer: "A",
+    explanationShort: 'Giving a human quality ("smiled") to the sun is personification.',
+    explanationFull: "Personification attributes human actions, feelings, or qualities to inanimate objects or abstract concepts.",
+    explanationPidgin: "Sun no get mouth to smile \u2014 once dem give non-human thing human action like that, na Personification."
+  },
+  {
+    id: "SABI-COM-TRD-1",
+    subjectCanonical: "Commerce",
+    subjectLabel: "Commerce",
+    topicLabel: "Home and foreign trade",
+    question: "A document issued by a shipmaster acknowledging receipt of goods for shipment is the:",
+    options: {
+      A: "Bill of lading",
+      B: "Pro forma invoice",
+      C: "Credit note",
+      D: "Consular invoice"
+    },
+    answer: "A",
+    explanationShort: "A bill of lading serves as receipt, contract of carriage, and document of title.",
+    explanationFull: "In international sea trade, the carrier issues a Bill of Lading confirming the cargo condition, destination, and ownership title.",
+    explanationPidgin: "For sea shipping, the paper wey ship captain sign to confirm say your goods enter boat safe na Bill of Lading."
+  },
+  {
+    id: "SABI-GEO-CLM-1",
+    subjectCanonical: "Geography",
+    subjectLabel: "Geography",
+    topicLabel: "Weather and climate",
+    question: "Which instrument is used to measure atmospheric pressure?",
+    options: {
+      A: "Barometer",
+      B: "Anemometer",
+      C: "Hygrometer",
+      D: "Rain gauge"
+    },
+    answer: "A",
+    explanationShort: "A barometer measures air pressure (in millibars or hectopascals).",
+    explanationFull: "A barometer measures atmospheric pressure; an anemometer measures wind speed, and a hygrometer measures relative humidity.",
+    explanationPidgin: "Barometer dey measure air pressure, anemometer na wind speed, hygrometer na humidity."
+  },
+  {
+    id: "SABI-ACC-REC-1",
+    subjectCanonical: "Financial Accounting",
+    subjectLabel: "Accounting",
+    topicLabel: "Double entry & ledgers",
+    question: "A cheque received by a firm and deposited, but not yet credited by the bank, is called:",
+    options: {
+      A: "Uncredited cheque",
+      B: "Unpresented cheque",
+      C: "Dishonoured cheque",
+      D: "Standing order"
+    },
+    answer: "A",
+    explanationShort: "Debited in the cash book already, but still awaiting clearing in the bank statement.",
+    explanationFull: "An uncredited cheque has been recorded as a receipt in the business cash book and lodged at the bank, yet has not cleared onto the bank statement by reconciliation date.",
+    explanationPidgin: "You don carry cheque go bank and write am inside your cash book, but bank never add the money enter your account \u2014 na Uncredited cheque."
+  },
+  {
+    id: "SABI-CRS-GOS-1",
+    subjectCanonical: "Christian Religious Studies",
+    subjectLabel: "CRS",
+    topicLabel: "Synoptic Gospels",
+    question: "Which river did John the Baptist baptize Jesus Christ in?",
+    options: {
+      A: "River Jordan",
+      B: "River Nile",
+      C: "River Euphrates",
+      D: "River Kishon"
+    },
+    answer: "A",
+    explanationShort: "According to the Gospels, Jesus came from Galilee to the Jordan to be baptized by John.",
+    explanationFull: "Matthew 3:13\u201317 records that John the Baptist baptized Jesus in the River Jordan, where the Spirit descended like a dove.",
+    explanationPidgin: "Na inside River Jordan John the Baptist baptize Jesus."
+  },
+  {
+    id: "SABI-IRS-QUR-1",
+    subjectCanonical: "Islamic Religious Studies",
+    subjectLabel: "IRS",
+    topicLabel: "Quranic revelation",
+    question: "Through which angel was the Glorious Qur\u2019an revealed to Prophet Muhammad (SAW)?",
+    options: {
+      A: "Angel Jibril (AS)",
+      B: "Angel Mikail (AS)",
+      C: "Angel Israfil (AS)",
+      D: "Angel Izrail (AS)"
+    },
+    answer: "A",
+    explanationShort: "Angel Jibril (Gabriel) delivered the divine revelation (Wahy), starting at Cave Hira.",
+    explanationFull: "Prophet Muhammad (SAW) received the first verses of Surah Al-Alaq through Angel Jibril (AS) in Cave Hira during Ramadan.",
+    explanationPidgin: "Na Angel Jibril (AS) bring the Qur\u2019an revelation come meet Prophet Muhammad (SAW) for Cave Hira."
+  },
+  {
+    id: "SABI-AGR-SOIL-1",
+    subjectCanonical: "Agricultural Science",
+    subjectLabel: "Agric Science",
+    topicLabel: "Soil fertility",
+    question: "Which soil type retains the most water and becomes sticky when wet due to tiny pore spaces?",
+    options: {
+      A: "Clay soil",
+      B: "Sandy soil",
+      C: "Loamy soil",
+      D: "Gravel soil"
+    },
+    answer: "A",
+    explanationShort: "Clay particles are microscopic and tightly packed, creating high water-holding capacity.",
+    explanationFull: "Clay soil has fine mineral particles with micropores that hold water strongly and resist drainage, making it plastic and sticky when wet.",
+    explanationPidgin: "Clay soil get very tiny grains wey dey hold water tight pass sand, so e dey gum hand when wet."
+  },
+  {
+    id: "SABI-HIS-PRE-1",
+    subjectCanonical: "History",
+    subjectLabel: "History",
+    topicLabel: "Pre-Colonial Nigerian History",
+    question: "In the pre-colonial Oyo Empire, which council of seven kingmakers acted as a constitutional check on the Alaafin?",
+    options: {
+      A: "The Oyo Mesi",
+      B: "The Ekpe Society",
+      C: "The Council of Emirs",
+      D: "The Aro Confederacy"
+    },
+    answer: "A",
+    explanationShort: "The Oyo Mesi, headed by the Bashorun, checked the Alaafin\u2019s authority.",
+    explanationFull: "In the pre-colonial Oyo political system, the Oyo Mesi (led by the Bashorun) elected the Alaafin and could reject a tyrannical ruler through the symbolic presentation of an empty calabash.",
+    explanationPidgin: "Na Oyo Mesi (under Bashorun) dey balance the power of Alaafin for old Oyo Empire."
+  },
+  {
+    id: "SABI-YOR-PHO-1",
+    subjectCanonical: "Yoruba",
+    subjectLabel: "Yoruba",
+    topicLabel: "Yoruba Phonology & Orthography",
+    question: "M\xE9l\xF2\xF3 ni f\xE1w\u1EB9\u0300l\xEC \xE0r\xE1nm\xFAp\xE8 (nasal vowels) t\xF3 w\xE0 n\xEDn\xFA \xE8d\xE8 Yor\xF9b\xE1?",
+    options: {
+      A: "M\xE1r\xF9n-\xFAn (5)",
+      B: "M\xE9je (7)",
+      C: "M\xE9j\xECl\xE1 (12)",
+      D: "M\u1EB9\u0301ta (3)"
+    },
+    answer: "A",
+    explanationShort: "Standard Yoruba has five nasal vowels: an, \u1EB9n, in, \u1ECDn, and un.",
+    explanationFull: "Yoruba phonology distinguishes seven oral vowels (a, e, \u1EB9, i, o, \u1ECD, u) and five standard nasal vowels (an, \u1EB9n, in, \u1ECDn, un).",
+    explanationPidgin: "Yoruba get five nasal vowels (f\xE1w\u1EB9\u0300l\xEC \xE0r\xE1nm\xFAp\xE8): an, \u1EB9n, in, \u1ECDn, and un."
+  },
+  {
+    id: "SABI-IGB-PHO-1",
+    subjectCanonical: "Igbo",
+    subjectLabel: "Igbo",
+    topicLabel: "Igbo Phonology & Orthography",
+    question: "N\u2019ime mkp\u1EE5r\u1EE5 edemede Igbo (\u1ECCnw\u1EE5 Orthography), \u1EE5daume (vowels) d\u1ECB ole?",
+    options: {
+      A: "Asat\u1ECD (8)",
+      B: "Ise (5)",
+      C: "Iri (10)",
+      D: "Isii (6)"
+    },
+    answer: "A",
+    explanationShort: "The standard \u1ECCnw\u1EE5 Igbo orthography contains 8 vowels divided into two harmony sets.",
+    explanationFull: "Standard Igbo uses 8 vowels (a, e, i, \u1ECB, o, \u1ECD, u, \u1EE5) grouped into two vowel-harmony sets: heavy/light (\u1EE5daume ar\u1ECD na \u1EE5daume mfe).",
+    explanationPidgin: "Standard \u1ECCnw\u1EE5 Igbo alphabet get 8 vowels divided into two harmony groups."
+  },
+  {
+    id: "SABI-HAU-PHO-1",
+    subjectCanonical: "Hausa",
+    subjectLabel: "Hausa",
+    topicLabel: "Hausa Grammar & Syntax",
+    question: "A cikin nahawun Hausa, wane nau\u2019in kalma ne ke bayyana aiki ko yanayi (verb)?",
+    options: {
+      A: "Aikatau",
+      B: "Suna",
+      C: "Siffa",
+      D: "Wakilin Suna"
+    },
+    answer: "A",
+    explanationShort: 'In Hausa grammar, "Aikatau" means verb, while "Suna" is noun.',
+    explanationFull: "In Hausa parts of speech: Aikatau = Verb, Suna = Noun, Wakilin Suna = Pronoun, and Siffa = Adjective.",
+    explanationPidgin: "Inside Hausa grammar, Aikatau mean Verb (action word), while Suna na Noun."
+  },
+  {
+    id: "SABI-MUS-RUD-1",
+    subjectCanonical: "Music",
+    subjectLabel: "Music",
+    topicLabel: "Rudiments & Music Notation",
+    question: "How many quavers are equivalent in duration to one dotted minim?",
+    options: {
+      A: "6 quavers",
+      B: "4 quavers",
+      C: "3 quavers",
+      D: "8 quavers"
+    },
+    answer: "A",
+    explanationShort: "A dotted minim equals 3 crotchets = 6 quavers.",
+    explanationFull: "A minim equals 2 crotchets. Adding a dot increases its value by half (1 crotchet), giving 3 crotchets. Since 1 crotchet = 2 quavers, a dotted minim equals 6 quavers.",
+    explanationPidgin: "Dotted minim carry 3 beats (3 crotchets), and each crotchet na 2 quavers \u2014 so na 6 quavers."
+  },
+  {
+    id: "SABI-ART-DES-1",
+    subjectCanonical: "Fine Art",
+    subjectLabel: "Fine Art",
+    topicLabel: "Drawing, Painting & Colour Theory",
+    question: "Which pair forms the three primary colours in subtractive pigment mixing (painting)?",
+    options: {
+      A: "Red, Yellow, and Blue",
+      B: "Orange, Green, and Violet",
+      C: "Red, Green, and Black",
+      D: "Yellow, Cyan, and White"
+    },
+    answer: "A",
+    explanationShort: "Red, Yellow, and Blue are the traditional primary colours in fine-art painting.",
+    explanationFull: "In traditional pigment colour theory, Red, Yellow, and Blue cannot be mixed from other pigments and serve as the primary base for secondary colours (Orange, Green, Violet).",
+    explanationPidgin: "For painting pigment mixing, Red, Yellow, and Blue na the three primary colours."
+  },
+  {
+    id: "SABI-FRN-GRM-1",
+    subjectCanonical: "French",
+    subjectLabel: "French",
+    topicLabel: "French Grammar, Tenses & Agreement",
+    question: "Choisissez la forme correcte du verbe : \xAB Nous ______ au lyc\xE9e chaque matin. \xBB",
+    options: {
+      A: "allons",
+      B: "allez",
+      C: "vont",
+      D: "vais"
+    },
+    answer: "A",
+    explanationShort: 'With "nous", the present tense conjugation of "aller" is "nous allons".',
+    explanationFull: 'In the present indicative of the irregular verb "aller": je vais, tu vas, il/elle va, nous allons, vous allez, ils/elles vont.',
+    explanationPidgin: 'With "Nous" (we), French verb "aller" dey take "allons" \u2014 "Nous allons".'
+  },
+  {
+    id: "SABI-ARB-GRM-1",
+    subjectCanonical: "Arabic",
+    subjectLabel: "Arabic",
+    topicLabel: "Arabic Grammar (Nahw & Sarf)",
+    question: "In Arabic grammar (\u0627\u0644\u0646\u062D\u0648), what is the default vowel case ending (\u062D\u0631\u0643\u0629) of the subject (\u0627\u0644\u0641\u0627\u0639\u0644)?",
+    options: {
+      A: "Raf\u2018 (\u0627\u0644\u0631\u0641\u0639 / \u1E0Cammah)",
+      B: "Na\u1E63b (\u0627\u0644\u0646\u0635\u0628 / Fat\u1E25ah)",
+      C: "Jarr (\u0627\u0644\u062C\u0631 / Kasrah)",
+      D: "Jazm (\u0627\u0644\u062C\u0632\u0645 / Suk\u016Bn)"
+    },
+    answer: "A",
+    explanationShort: "The grammatical subject (Al-F\u0101\u2018il) is always in the nominative case (Marf\u016B\u2018).",
+    explanationFull: "In classical Arabic syntax (Nahw), the doer of a verb (\u0627\u0644\u0641\u0627\u0639\u0644) takes the nominative case (Raf\u2018), typically marked by \u1E0Cammah on singular nouns.",
+    explanationPidgin: "For Arabic grammar (Nahw), the subject/doer (Al-Fa\u2018il) always dey stay in Raf\u2018 (Marfu\u2018 / Dammah)."
+  },
+  {
+    id: "SABI-HEC-NUT-1",
+    subjectCanonical: "Home Economics",
+    subjectLabel: "Home Economics",
+    topicLabel: "Food, Nutrition & Meal Planning",
+    question: "Which deficiency disease results primarily from severe lack of Vitamin C (ascorbic acid) in the diet?",
+    options: {
+      A: "Scurvy",
+      B: "Rickets",
+      C: "Goitre",
+      D: "Kwashiorkor"
+    },
+    answer: "A",
+    explanationShort: "Vitamin C deficiency causes scurvy (bleeding gums and slow wound healing).",
+    explanationFull: "Scurvy is caused by insufficient Vitamin C, which is essential for collagen synthesis. Rickets is linked to Vitamin D/calcium, goitre to iodine, and kwashiorkor to protein deficiency.",
+    explanationPidgin: "If person no dey chop enough Vitamin C (citrus/fruits), e fit cause Scurvy (bleeding gums)."
+  }
+];
+function getCuratedStarterQuestions() {
+  return CURATED_STARTER_QUESTIONS;
+}
+
+// server/gamification/service.ts
+async function recordStudyActivity(db, userId, timezone = "UTC") {
+  const { data, error } = await db.rpc("record_student_study_activity", {
+    p_user_id: userId,
+    p_timezone: timezone
+  });
+  if (error) throw new Error("STUDY_STREAK_UPDATE_FAILED");
+  const result = Array.isArray(data) ? data[0] : data;
+  if (!result) throw new Error("STUDY_STREAK_UPDATE_FAILED");
+  return {
+    currentStreak: Number(result.current_streak || 0),
+    longestStreak: Number(result.longest_streak || 0),
+    lastActivityDate: result.last_activity_date || null,
+    timezone: String(result.timezone || timezone),
+    activityRecorded: result.activity_recorded === true
+  };
+}
+async function awardXP(db, input) {
+  const { data, error } = await db.rpc("award_student_xp", {
+    p_user_id: input.userId,
+    p_event_key: input.eventKey,
+    p_reference_type: input.referenceType || null,
+    p_reference_id: input.referenceId || null,
+    p_idempotency_key: input.idempotencyKey
+  });
+  if (error) throw new Error("XP_AWARD_FAILED");
+  const result = Array.isArray(data) ? data[0] : data;
+  if (!result) throw new Error("XP_AWARD_FAILED");
+  return {
+    awarded: result.awarded === true,
+    xpDelta: Number(result.xp_delta || 0),
+    reason: String(result.reason || "unknown")
+  };
+}
+async function getXPBalance(db, userId) {
+  const { data, error } = await db.from("student_xp_ledger").select("xp_delta").eq("user_id", userId);
+  if (error) throw new Error("XP_BALANCE_LOOKUP_FAILED");
+  return (data || []).reduce((sum, row) => sum + Number(row.xp_delta || 0), 0);
+}
+
+// server/gamification/leagueService.ts
+var PLACED_LEAGUE_TIERS = [
+  "novice",
+  "challenger",
+  "contender",
+  "master",
+  "legend"
+];
+var LEAGUE_THRESHOLDS = {
+  challengerMinScore: 220,
+  challengerMinAccuracy: 45,
+  contenderMinScore: 550,
+  contenderMinConsistentWeeks: 1,
+  contenderMinAccuracy: 55,
+  masterMinScore: 1e3,
+  masterMinConsistentWeeks: 2,
+  masterMinAccuracy: 65,
+  legendMinScore: 1650,
+  legendMinConsistentWeeks: 3,
+  legendMinAccuracy: 75,
+  /** Hysteresis floors & inactivity rules */
+  challengerDemoteBelowScore: 170,
+  challengerDemoteBelowAccuracy: 40,
+  contenderDemoteBelowScore: 460,
+  contenderDemoteBelowAccuracy: 45,
+  masterDemoteBelowScore: 850,
+  masterDemoteBelowAccuracy: 55,
+  legendDemoteBelowScore: 1450,
+  legendDemoteBelowAccuracy: 65,
+  inactivityDemoteDays: 14,
+  minSampleForAccuracyDemotion: 10
+};
+var LEAGUE_SCORE_WEIGHTS = {
+  pointsPerCorrectAnswer: 10,
+  accuracyBonusMax: 150,
+  pointsPerSessionCompleted: 25,
+  sessionBonusCap: 400,
+  pointsPerStreakDay: 20,
+  pointsPerConsistentWeek: 80,
+  pointsPerActiveDay: 5,
+  consistencyBonusCap: 500
+};
+var TIER_RANK_ORDER = {
+  unranked: 0,
+  novice: 1,
+  challenger: 2,
+  contender: 3,
+  master: 4,
+  legend: 5
+};
+var PEER_AVATAR_PALETTE = [
+  "#2563EB",
+  "#059669",
+  "#EA580C",
+  "#0D9488",
+  "#D97706",
+  "#4F46E5"
+];
+var liveCrossUserLeagueRegistry = /* @__PURE__ */ new Map();
+function normalizeLeagueTier(raw) {
+  const value = String(raw || "").trim().toLowerCase();
+  if (value === "novice" || value === "challenger" || value === "contender" || value === "master" || value === "legend" || value === "unranked") {
+    return value;
+  }
+  if (value === "blue") return "novice";
+  if (value === "silver") return "contender";
+  if (value === "gold") return "legend";
+  return "unranked";
+}
+function normalizePlacedLeagueTier(raw) {
+  const normalized = normalizeLeagueTier(raw);
+  return normalized === "unranked" ? null : normalized;
+}
+function computePerformanceWeightedLeagueScore(params) {
+  const solved = Math.max(0, Math.round(params.questionsSolved || 0));
+  const sessions = Math.max(0, Math.round(params.sessionsCompleted || 0));
+  const xp = Math.max(0, Math.round(params.totalXp || 0));
+  if (solved <= 0 && sessions <= 0 && xp <= 0) {
+    return 0;
+  }
+  const rawCorrect = Math.max(0, Math.round(params.correctCount || 0));
+  const correct = solved > 0 ? Math.min(solved, rawCorrect) : rawCorrect;
+  const accuracy = typeof params.accuracyPercent === "number" && Number.isFinite(params.accuracyPercent) ? Math.max(0, Math.min(100, Math.round(params.accuracyPercent))) : solved > 0 ? Math.max(0, Math.min(100, Math.round(correct / solved * 100))) : 0;
+  const streak = Math.max(0, Math.round(params.streakDays || 0));
+  const weeks = Math.max(0, Math.floor(params.consistentWeeks || 0));
+  const activeDays = Math.max(0, Math.min(30, Math.floor(params.activeDaysCount || 0)));
+  const correctPoints = correct * LEAGUE_SCORE_WEIGHTS.pointsPerCorrectAnswer;
+  const accuracyQualityBonus = solved >= 5 ? Math.round(
+    Math.max(0, accuracy - 35) / 65 * LEAGUE_SCORE_WEIGHTS.accuracyBonusMax * Math.min(1, solved / 20)
+  ) : 0;
+  const examCompletionBonus = Math.min(
+    LEAGUE_SCORE_WEIGHTS.sessionBonusCap,
+    sessions * LEAGUE_SCORE_WEIGHTS.pointsPerSessionCompleted
+  );
+  const consistencyBonus = Math.min(
+    LEAGUE_SCORE_WEIGHTS.consistencyBonusCap,
+    streak * LEAGUE_SCORE_WEIGHTS.pointsPerStreakDay + weeks * LEAGUE_SCORE_WEIGHTS.pointsPerConsistentWeek + activeDays * LEAGUE_SCORE_WEIGHTS.pointsPerActiveDay
+  );
+  return Math.max(
+    1,
+    correctPoints + accuracyQualityBonus + examCompletionBonus + consistencyBonus
+  );
+}
+function pickAvatarColorForUser(userId) {
+  let hash = 0;
+  for (let i = 0; i < userId.length; i += 1) {
+    hash = hash * 31 + userId.charCodeAt(i) >>> 0;
+  }
+  return PEER_AVATAR_PALETTE[hash % PEER_AVATAR_PALETTE.length];
+}
+function getIsoWeekKeyForIsoDate(isoDate) {
+  const [y, m, d] = isoDate.split("-").map(Number);
+  const date = new Date(Date.UTC(y || 2026, (m || 1) - 1, d || 1));
+  const dayNum = date.getUTCDay() || 7;
+  date.setUTCDate(date.getUTCDate() + 4 - dayNum);
+  const yearStart = new Date(Date.UTC(date.getUTCFullYear(), 0, 1));
+  const weekNo = Math.ceil(((date.getTime() - yearStart.getTime()) / 864e5 + 1) / 7);
+  return `${date.getUTCFullYear()}-W${String(weekNo).padStart(2, "0")}`;
+}
+function getCurrentIsoWeekKey(now = /* @__PURE__ */ new Date()) {
+  const date = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+  const dayNum = date.getUTCDay() || 7;
+  date.setUTCDate(date.getUTCDate() + 4 - dayNum);
+  const yearStart = new Date(Date.UTC(date.getUTCFullYear(), 0, 1));
+  const weekNo = Math.ceil(((date.getTime() - yearStart.getTime()) / 864e5 + 1) / 7);
+  return `${date.getUTCFullYear()}-W${String(weekNo).padStart(2, "0")}`;
+}
+function computeLeagueMetricsFromUsageRows(rows, todayWat) {
+  const weekDates = /* @__PURE__ */ new Map();
+  const activeDates = /* @__PURE__ */ new Set();
+  let latestActiveDate = null;
+  let totalSolved = 0;
+  let totalCorrect = 0;
+  let totalSessionsCompleted = 0;
+  for (const row of rows) {
+    const dateKey = String(row.activityDate || "").slice(0, 10);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(dateKey)) continue;
+    const solved = Math.max(0, Number(row.questionsPracticed || 0));
+    const correct = Math.max(0, Math.min(solved, Number(row.correctCount || 0)));
+    const studySecs = Math.max(0, Number(row.studySeconds || 0));
+    const sessions = Math.max(0, Number(row.sessionsCompleted || 0));
+    totalSolved += solved;
+    totalCorrect += correct;
+    totalSessionsCompleted += sessions;
+    if (solved > 0 || studySecs >= 60 || sessions > 0) {
+      activeDates.add(dateKey);
+      const wk = getIsoWeekKeyForIsoDate(dateKey);
+      const set = weekDates.get(wk) || /* @__PURE__ */ new Set();
+      set.add(dateKey);
+      weekDates.set(wk, set);
+      if (!latestActiveDate || dateKey > latestActiveDate) {
+        latestActiveDate = dateKey;
+      }
+    }
+  }
+  let consistentWeeks = 0;
+  for (const dates of weekDates.values()) {
+    if (dates.size >= 5) consistentWeeks += 1;
+  }
+  const currentWk = getIsoWeekKeyForIsoDate(todayWat);
+  const activeDaysThisWeek = weekDates.get(currentWk)?.size || 0;
+  let daysSinceLastActive = 0;
+  if (latestActiveDate && /^\d{4}-\d{2}-\d{2}$/.test(todayWat)) {
+    const [ty, tm, td] = todayWat.split("-").map(Number);
+    const [ly, lm, ld] = latestActiveDate.split("-").map(Number);
+    const todayMs = Date.UTC(ty, (tm || 1) - 1, td || 1);
+    const lastMs = Date.UTC(ly, (lm || 1) - 1, ld || 1);
+    daysSinceLastActive = Math.max(0, Math.floor((todayMs - lastMs) / 864e5));
+  }
+  const accuracyPercent = totalSolved > 0 ? Math.max(0, Math.min(100, Math.round(totalCorrect / totalSolved * 100))) : 0;
+  return {
+    consistentWeeks,
+    activeDaysThisWeek,
+    activeDaysCount: activeDates.size,
+    daysSinceLastActive,
+    totalSolved,
+    totalCorrect,
+    totalSessionsCompleted,
+    accuracyPercent
+  };
+}
+function resolveAuthoritativeLeagueTier(params) {
+  const xp = Math.max(0, Math.round(params.totalXp || 0));
+  const solved = Math.max(0, Math.round(params.questionsSolved || 0));
+  const sessions = Math.max(0, Math.round(params.sessionsCompleted || 0));
+  const prev = normalizeLeagueTier(params.previousTier);
+  const consistentWeeks = Math.max(0, Math.floor(params.consistentWeeks ?? 0));
+  const hasAccuracy = typeof params.accuracyPercent === "number" && Number.isFinite(params.accuracyPercent);
+  const accuracy = hasAccuracy ? Math.max(0, Math.min(100, Math.round(params.accuracyPercent))) : solved > 0 && typeof params.correctCount === "number" ? Math.max(0, Math.min(100, Math.round(params.correctCount / solved * 100))) : 0;
+  const correctCount = typeof params.correctCount === "number" ? Math.max(0, Math.min(solved || 1e5, Math.round(params.correctCount))) : Math.round(accuracy / 100 * solved);
+  const daysSinceLastActive = Math.max(0, Math.floor(params.daysSinceLastActive ?? 0));
+  if (xp <= 0 && solved <= 0 && sessions <= 0) {
+    return { tier: "unranked", movement: "stayed", leagueScore: 0 };
+  }
+  const leagueScore = typeof params.leagueScore === "number" && Number.isFinite(params.leagueScore) ? Math.max(1, Math.round(params.leagueScore)) : computePerformanceWeightedLeagueScore({
+    correctCount,
+    questionsSolved: solved,
+    accuracyPercent: accuracy,
+    sessionsCompleted: sessions,
+    streakDays: params.streakDays,
+    consistentWeeks,
+    activeDaysCount: params.activeDaysCount,
+    totalXp: xp
+  });
+  const isInactive = daysSinceLastActive >= LEAGUE_THRESHOLDS.inactivityDemoteDays;
+  const hasAccuracySample = solved >= LEAGUE_THRESHOLDS.minSampleForAccuracyDemotion;
+  const poorLegendAccuracy = hasAccuracy && hasAccuracySample && accuracy < LEAGUE_THRESHOLDS.legendDemoteBelowAccuracy;
+  const poorMasterAccuracy = hasAccuracy && hasAccuracySample && accuracy < LEAGUE_THRESHOLDS.masterDemoteBelowAccuracy;
+  const poorContenderAccuracy = hasAccuracy && hasAccuracySample && accuracy < LEAGUE_THRESHOLDS.contenderDemoteBelowAccuracy;
+  const poorChallengerAccuracy = hasAccuracy && hasAccuracySample && accuracy < LEAGUE_THRESHOLDS.challengerDemoteBelowAccuracy;
+  let nextTier = "novice";
+  if (isInactive) {
+    if (prev === "legend") {
+      nextTier = leagueScore >= LEAGUE_THRESHOLDS.masterDemoteBelowScore && !poorMasterAccuracy ? "master" : "contender";
+    } else if (prev === "master") {
+      nextTier = leagueScore >= LEAGUE_THRESHOLDS.contenderDemoteBelowScore && !poorContenderAccuracy ? "contender" : "challenger";
+    } else if (prev === "contender") {
+      nextTier = leagueScore >= LEAGUE_THRESHOLDS.challengerDemoteBelowScore && !poorChallengerAccuracy ? "challenger" : "novice";
+    } else {
+      nextTier = "novice";
+    }
+  } else {
+    const qualifiesLegend = leagueScore >= LEAGUE_THRESHOLDS.legendMinScore && consistentWeeks >= LEAGUE_THRESHOLDS.legendMinConsistentWeeks && accuracy >= LEAGUE_THRESHOLDS.legendMinAccuracy;
+    const keepsLegend = prev === "legend" && leagueScore >= LEAGUE_THRESHOLDS.legendDemoteBelowScore && !poorLegendAccuracy && consistentWeeks >= 2;
+    const qualifiesMaster = leagueScore >= LEAGUE_THRESHOLDS.masterMinScore && consistentWeeks >= LEAGUE_THRESHOLDS.masterMinConsistentWeeks && accuracy >= LEAGUE_THRESHOLDS.masterMinAccuracy;
+    const keepsMaster = (prev === "master" || prev === "legend") && leagueScore >= LEAGUE_THRESHOLDS.masterDemoteBelowScore && !poorMasterAccuracy && consistentWeeks >= 1;
+    const qualifiesContender = leagueScore >= LEAGUE_THRESHOLDS.contenderMinScore && consistentWeeks >= LEAGUE_THRESHOLDS.contenderMinConsistentWeeks && accuracy >= LEAGUE_THRESHOLDS.contenderMinAccuracy;
+    const keepsContender = (prev === "contender" || prev === "master" || prev === "legend") && leagueScore >= LEAGUE_THRESHOLDS.contenderDemoteBelowScore && !poorContenderAccuracy;
+    const qualifiesChallenger = leagueScore >= LEAGUE_THRESHOLDS.challengerMinScore && (!hasAccuracySample || accuracy >= LEAGUE_THRESHOLDS.challengerMinAccuracy);
+    const keepsChallenger = TIER_RANK_ORDER[prev] >= TIER_RANK_ORDER.challenger && leagueScore >= LEAGUE_THRESHOLDS.challengerDemoteBelowScore && !poorChallengerAccuracy;
+    if (qualifiesLegend || keepsLegend) {
+      nextTier = "legend";
+    } else if (qualifiesMaster || keepsMaster) {
+      nextTier = "master";
+    } else if (qualifiesContender || keepsContender) {
+      nextTier = "contender";
+    } else if (qualifiesChallenger || keepsChallenger) {
+      nextTier = "challenger";
+    } else {
+      nextTier = "novice";
+    }
+  }
+  if (prev === "unranked") {
+    return { tier: nextTier, movement: "entered", leagueScore };
+  }
+  if (TIER_RANK_ORDER[nextTier] > TIER_RANK_ORDER[prev]) {
+    return { tier: nextTier, movement: "promoted", leagueScore };
+  }
+  if (TIER_RANK_ORDER[nextTier] < TIER_RANK_ORDER[prev]) {
+    return { tier: nextTier, movement: "demoted", leagueScore };
+  }
+  return { tier: nextTier, movement: "stayed", leagueScore };
+}
+function sanitizeDisplayFirstName(raw) {
+  const withoutTags = String(raw || "").replace(/<[^>]*>/g, " ");
+  const cleaned = withoutTags.replace(/[^a-zA-Z0-9\s'-]/g, "").trim().split(/\s+/)[0];
+  if (!cleaned || cleaned.toLowerCase() === "candidate") return "Scholar";
+  return cleaned.slice(0, 20);
+}
+function upsertLiveUserLeaguePerformance(params) {
+  const existing = liveCrossUserLeagueRegistry.get(params.userId);
+  const previousTier = normalizeLeagueTier(
+    params.previousTierOverride || existing?.leagueTier || "unranked"
+  );
+  const totalXp = Math.max(0, Math.round(params.totalXp || 0));
+  const questionsSolved = Math.max(0, Math.round(params.questionsSolved || 0));
+  const sessionsCompleted = typeof params.sessionsCompleted === "number" && Number.isFinite(params.sessionsCompleted) ? Math.max(0, Math.round(params.sessionsCompleted)) : existing?.sessionsCompleted || 0;
+  const correctCount = typeof params.correctCount === "number" ? Math.max(0, Math.min(questionsSolved || 1e5, Math.round(params.correctCount))) : existing?.correctCount || 0;
+  const accuracyPercent = typeof params.accuracyPercent === "number" && Number.isFinite(params.accuracyPercent) ? Math.max(0, Math.min(100, Math.round(params.accuracyPercent))) : questionsSolved > 0 ? Math.max(0, Math.min(100, Math.round(correctCount / questionsSolved * 100))) : existing?.accuracyPercent || 0;
+  const consistentWeeks = typeof params.consistentWeeks === "number" && Number.isFinite(params.consistentWeeks) ? Math.max(0, Math.floor(params.consistentWeeks)) : existing?.consistentWeeks || 0;
+  const activeDaysCount = typeof params.activeDaysCount === "number" && Number.isFinite(params.activeDaysCount) ? Math.max(0, Math.floor(params.activeDaysCount)) : existing?.activeDaysCount || (questionsSolved > 0 ? 1 : 0);
+  const daysSinceLastActive = typeof params.daysSinceLastActive === "number" && Number.isFinite(params.daysSinceLastActive) ? Math.max(0, Math.floor(params.daysSinceLastActive)) : existing?.daysSinceLastActive || 0;
+  const derived = resolveAuthoritativeLeagueTier({
+    totalXp,
+    questionsSolved,
+    correctCount,
+    sessionsCompleted,
+    streakDays: Math.max(0, Math.round(params.streakDays || 0)),
+    activeDaysCount,
+    previousTier,
+    consistentWeeks,
+    accuracyPercent,
+    daysSinceLastActive
+  });
+  if (derived.tier === "unranked") {
+    liveCrossUserLeagueRegistry.delete(params.userId);
+    return null;
+  }
+  const safeName = sanitizeDisplayFirstName(
+    params.displayName || existing?.displayName || "Scholar"
+  );
+  const record = {
+    userId: params.userId,
+    displayName: safeName,
+    avatarColor: existing?.avatarColor || pickAvatarColorForUser(params.userId),
+    leagueTier: derived.tier,
+    previousTier,
+    movement: derived.movement,
+    leagueScore: derived.leagueScore,
+    xp: totalXp,
+    weeklyXp: Math.max(0, Math.round(params.weeklyXp ?? totalXp)),
+    streakDays: Math.max(0, Math.round(params.streakDays || 0)),
+    questionsSolved,
+    correctCount,
+    sessionsCompleted,
+    accuracyPercent,
+    consistentWeeks,
+    activeDaysCount,
+    daysSinceLastActive,
+    weekKey: getCurrentIsoWeekKey(),
+    updatedAt: (/* @__PURE__ */ new Date()).toISOString()
+  };
+  liveCrossUserLeagueRegistry.set(params.userId, record);
+  return record;
+}
+function getLiveUserLeagueRecord(userId) {
+  return liveCrossUserLeagueRegistry.get(userId) || null;
+}
+function normalizeStandingRowScore(row) {
+  if (typeof row.leagueScore === "number" && Number.isFinite(row.leagueScore) && row.leagueScore > 0) {
+    return Math.round(row.leagueScore);
+  }
+  const solved = Math.max(0, Math.round(row.questionsSolved || 0));
+  const accuracy = Math.max(0, Math.min(100, Math.round(row.accuracyPercent || 0)));
+  const correct = typeof row.correctCount === "number" ? Math.max(0, Math.min(solved || 1e5, Math.round(row.correctCount))) : Math.round(accuracy / 100 * solved);
+  return computePerformanceWeightedLeagueScore({
+    correctCount: correct,
+    questionsSolved: solved,
+    accuracyPercent: accuracy,
+    sessionsCompleted: row.sessionsCompleted || 0,
+    streakDays: row.streakDays || 0,
+    consistentWeeks: row.consistentWeeks || 0,
+    activeDaysCount: row.activeDaysCount || (solved > 0 ? 1 : 0),
+    totalXp: row.xp || 0
+  });
+}
+function mergeCrossUserLeagueRowsForTier(tier, dbRows) {
+  const byUser = /* @__PURE__ */ new Map();
+  for (const row of dbRows) {
+    if (!row.userId) continue;
+    const rowTier = normalizePlacedLeagueTier(row.leagueTier);
+    if (rowTier !== tier) continue;
+    if ((row.xp || 0) <= 0 && (row.questionsSolved || 0) <= 0 && (row.sessionsCompleted || 0) <= 0) {
+      continue;
+    }
+    const normalizedRow = {
+      userId: row.userId,
+      displayName: sanitizeDisplayFirstName(row.displayName),
+      avatarColor: row.avatarColor || pickAvatarColorForUser(row.userId),
+      leagueTier: tier,
+      xp: Math.max(0, Math.round(row.xp || 0)),
+      streakDays: Math.max(0, Math.round(row.streakDays || 0)),
+      questionsSolved: Math.max(0, Math.round(row.questionsSolved || 0)),
+      correctCount: Math.max(0, Math.round(row.correctCount || 0)),
+      sessionsCompleted: Math.max(0, Math.round(row.sessionsCompleted || 0)),
+      accuracyPercent: Math.max(0, Math.min(100, Math.round(row.accuracyPercent || 0))),
+      consistentWeeks: Math.max(0, Math.floor(row.consistentWeeks || 0)),
+      activeDaysCount: Math.max(0, Math.floor(row.activeDaysCount || 0)),
+      daysSinceLastActive: Math.max(0, Math.floor(row.daysSinceLastActive || 0)),
+      leagueScore: row.leagueScore
+    };
+    normalizedRow.leagueScore = normalizeStandingRowScore(normalizedRow);
+    byUser.set(row.userId, normalizedRow);
+  }
+  for (const live of liveCrossUserLeagueRegistry.values()) {
+    if (live.leagueTier !== tier) {
+      if (byUser.has(live.userId)) {
+        byUser.delete(live.userId);
+      }
+      continue;
+    }
+    const prev = byUser.get(live.userId);
+    const merged = {
+      userId: live.userId,
+      displayName: sanitizeDisplayFirstName(
+        live.displayName !== "Scholar" ? live.displayName : prev?.displayName || live.displayName
+      ),
+      avatarColor: prev?.avatarColor || live.avatarColor,
+      leagueTier: tier,
+      leagueScore: Math.max(prev?.leagueScore || 0, live.leagueScore),
+      xp: Math.max(prev?.xp || 0, live.xp),
+      streakDays: Math.max(prev?.streakDays || 0, live.streakDays),
+      questionsSolved: Math.max(prev?.questionsSolved || 0, live.questionsSolved),
+      correctCount: Math.max(prev?.correctCount || 0, live.correctCount),
+      sessionsCompleted: Math.max(prev?.sessionsCompleted || 0, live.sessionsCompleted),
+      accuracyPercent: live.accuracyPercent > 0 ? live.accuracyPercent : prev?.accuracyPercent || 0,
+      consistentWeeks: Math.max(prev?.consistentWeeks || 0, live.consistentWeeks),
+      activeDaysCount: Math.max(prev?.activeDaysCount || 0, live.activeDaysCount),
+      daysSinceLastActive: Math.min(
+        prev?.daysSinceLastActive ?? live.daysSinceLastActive,
+        live.daysSinceLastActive
+      )
+    };
+    merged.leagueScore = normalizeStandingRowScore(merged);
+    byUser.set(live.userId, merged);
+  }
+  return Array.from(byUser.values());
+}
+function annotateStandingsWithZones(rows, tier, currentUserId) {
+  const withScores = rows.map((row) => ({
+    row,
+    leagueScore: normalizeStandingRowScore(row)
+  }));
+  const sorted = withScores.sort(
+    (a, b) => b.leagueScore - a.leagueScore || (b.row.accuracyPercent || 0) - (a.row.accuracyPercent || 0) || (b.row.correctCount || 0) - (a.row.correctCount || 0) || b.row.xp - a.row.xp || b.row.streakDays - a.row.streakDays
+  );
+  const total = sorted.length;
+  const promoteSlots = tier === "legend" ? 0 : Math.min(5, Math.max(1, Math.ceil(total * 0.35)));
+  const demoteSlots = tier === "novice" || total < 4 ? 0 : Math.min(3, Math.floor(total * 0.25));
+  return sorted.map(({ row, leagueScore }, idx) => {
+    const rank = idx + 1;
+    let zone = "safe";
+    if (promoteSlots > 0 && rank <= promoteSlots) {
+      zone = "promote";
+    } else if (demoteSlots > 0 && rank > total - demoteSlots) {
+      zone = "demote";
+    }
+    const safeName = sanitizeDisplayFirstName(row.displayName);
+    const isCurrentUser = row.userId === currentUserId;
+    const solved = Math.max(0, Math.round(row.questionsSolved || 0));
+    const accuracy = Math.max(0, Math.min(100, Math.round(row.accuracyPercent || 0)));
+    const correctCount = typeof row.correctCount === "number" ? Math.max(0, Math.min(solved || 1e5, Math.round(row.correctCount))) : Math.round(accuracy / 100 * solved);
+    return {
+      userId: isCurrentUser ? row.userId : `peer_${idx + 1}`,
+      displayName: isCurrentUser ? `${safeName} (You)` : safeName,
+      initial: safeName.charAt(0).toUpperCase() || "S",
+      avatarColor: isCurrentUser ? "#711AE3" : row.avatarColor || pickAvatarColorForUser(row.userId),
+      leagueTier: tier,
+      leagueScore,
+      xp: Math.max(0, Math.round(row.xp || 0)),
+      streakDays: Math.max(0, Math.round(row.streakDays || 0)),
+      questionsSolved: solved,
+      correctCount,
+      sessionsCompleted: Math.max(0, Math.round(row.sessionsCompleted || 0)),
+      accuracyPercent: accuracy,
+      consistentWeeks: Math.max(0, Math.floor(row.consistentWeeks || 0)),
+      activeDaysCount: Math.max(0, Math.floor(row.activeDaysCount || 0)),
+      daysSinceLastActive: Math.max(0, Math.floor(row.daysSinceLastActive || 0)),
+      rank,
+      zone,
+      isCurrentUser
+    };
+  });
+}
+
 // server/learning/activitySync.ts
 var LAGOS_TIMEZONE = "Africa/Lagos";
 var XP_PER_ACTIVE_MINUTE = 6;
@@ -64959,7 +64652,7 @@ async function buildAuthoritativeSummaryForUser(userId) {
     supabaseAdmin.from("student_daily_usage").select(
       "activity_date, questions_practiced, correct_count, xp_earned, study_seconds, sessions_completed, subjects_practiced"
     ).eq("user_id", userId).order("activity_date", { ascending: false }).limit(90),
-    supabaseAdmin.from("student_topic_mastery").select("subject, topic, attempted_count, correct_count, last_attempt_at, last_result, correct_streak, interval_days, ease_factor, next_review_at").eq("user_id", userId).limit(500),
+    supabaseAdmin.from("student_topic_mastery").select("subject, topic, attempted_count, correct_count, mastery_score, last_attempt_at, last_result, correct_streak, interval_days, ease_factor, next_review_at").eq("user_id", userId).limit(500),
     supabaseAdmin.from("student_streak_state").select("current_streak, longest_streak, last_activity_date").eq("user_id", userId).maybeSingle()
   ]);
   if (usageRes.error) {
@@ -65019,8 +64712,11 @@ async function buildAuthoritativeSummaryForUser(userId) {
   const rpcLongest = Number(streakRes.data?.longest_streak || 0);
   const subjectStats = {};
   const topicStats = {};
-  for (const m of masteryRes.data || []) {
-    const subj = normalizeSubjectNameForQuery(String(m.subject || "JAMB UTME"));
+  const aggregatedMastery = aggregateMasteryRowsByCanonicalTopic(
+    masteryRes.data || []
+  );
+  for (const m of aggregatedMastery) {
+    const subj = canonicalSubjectName(String(m.subject || "JAMB UTME"));
     const topic = String(m.topic || "Core Syllabus").trim() || "Core Syllabus";
     const solved = Number(m.attempted_count || 0);
     const correct = Number(m.correct_count || 0);
@@ -65038,8 +64734,7 @@ async function buildAuthoritativeSummaryForUser(userId) {
     const streak = Number(m.correct_streak || 0);
     const intervalDays = Number(m.interval_days || 1);
     const easeFactor = Number(m.ease_factor || 2.3);
-    const accuracy = correct / Math.max(1, solved);
-    const graduatedAt = solved >= 3 && streak >= 2 && accuracy >= 0.75 && m.last_result !== "incorrect" ? lastAttemptAt : null;
+    const graduatedAt = isTopicMasteryGraduated(m) ? lastAttemptAt : null;
     topicStats[subj][topic] = {
       solved,
       correct,
@@ -65197,7 +64892,7 @@ function registerStage3LearningRoutes(router9) {
       )
     );
     const dbSubjectsLower = new Set(dbSubjects.map((s) => s.toLowerCase()));
-    const buildTopicSqlOrFilter = (topicQuery) => {
+    const buildTopicSearchTerms = (topicQuery) => {
       const slug = toSubjectSlug(focusSubject || targetSubjects[0] || "");
       const canonical = resolveCanonicalTopic(focusSubject || targetSubjects[0] || "", topicQuery);
       const defs = CANONICAL_TOPIC_DEFINITIONS[slug] || [];
@@ -65211,7 +64906,7 @@ function registerStage3LearningRoutes(router9) {
         ...matchedDef ? matchedDef.keywords.slice(0, 4) : []
       ];
       const stopWords = /* @__PURE__ */ new Set(["and", "the", "of", "in", "core", "syllabus"]);
-      const cleanTerms = Array.from(
+      return Array.from(
         new Set(
           rawTerms.flatMap((entry) => {
             const sanitized = String(entry || "").replace(/[^a-zA-Z0-9\s-]/g, " ").replace(/\s+/g, " ").trim();
@@ -65222,21 +64917,20 @@ function registerStage3LearningRoutes(router9) {
           })
         )
       ).slice(0, 8);
-      if (cleanTerms.length === 0) return null;
-      const clauses = [];
-      for (const term of cleanTerms) {
-        clauses.push(`topic.ilike.%${term}%`, `subtopic.ilike.%${term}%`);
-      }
-      const primaryKeywords = cleanTerms.slice(0, 3);
-      for (const term of primaryKeywords) {
-        clauses.push(`question.ilike.%${term}%`);
-      }
-      return clauses.join(",");
     };
-    const topicOrFilter = topicLock && requestedTopic ? buildTopicSqlOrFilter(requestedTopic) : null;
+    const topicSearchTerms = topicLock && requestedTopic ? buildTopicSearchTerms(requestedTopic) : [];
+    const topicOrFilter = topicSearchTerms.length > 0 ? [
+      ...topicSearchTerms.flatMap((term) => [
+        `topic.ilike.%${term}%`,
+        `subtopic.ilike.%${term}%`
+      ]),
+      ...topicSearchTerms.slice(0, 3).map((term) => `question.ilike.%${term}%`)
+    ].join(",") : null;
     const supabaseQuestions = [];
     const weakTopicsSet = /* @__PURE__ */ new Set();
     const dueTopicsSet = /* @__PURE__ */ new Set();
+    let weakTopicsCanonicalCount = 0;
+    let dueTopicsCanonicalCount = 0;
     const previouslyAttemptedIds = new Set(rawExcludeIds);
     let poolFallbackUsed = false;
     let inferredTargetTier = requestedTargetTier || "twin2";
@@ -65244,51 +64938,16 @@ function registerStage3LearningRoutes(router9) {
     try {
       const v2Columns = "id, subject, subject_slug, topic, subtopic, year, variant_type, parent_question_id, section, passage_group_id, image_url, media_type, media_payload, difficulty, question, option_a, option_b, option_c, option_d, answer, explanation, explanation_short, explanation_pidgin, content_hash, appeared_years, flag_count";
       const v1Columns = "id, subject, topic, subtopic, year, difficulty, question, option_a, option_b, option_c, option_d, answer, explanation, explanation_short";
-      const buildV2Query = (overridePool) => {
-        let q = supabaseAdmin.from("question_bank").select(v2Columns).eq("status", "published").lt("flag_count", 3).in("subject", dbSubjects);
-        if (overridePool === "original") q = q.eq("variant_type", "original");
-        else if (overridePool === "twin") q = q.in("variant_type", ["twin1", "twin2", "twin3"]);
-        if (yearFilter) q = q.eq("year", yearFilter);
-        if (difficultyFilter && !requestedTargetTier) q = q.ilike("difficulty", difficultyFilter);
-        if (topicOrFilter && typeof q.or === "function") {
-          q = q.or(topicOrFilter);
-        }
-        return q.limit(topicLock ? 320 : 240);
-      };
-      const [v2BankRes, masteryRes, attemptsRes] = await Promise.all([
-        buildV2Query(poolFilter),
-        supabaseAdmin.from("student_topic_mastery").select("subject, topic, attempted_count, correct_count, mastery_score, next_review_at").eq("user_id", userId).limit(250),
+      const [masteryRes, unifiedRecentIds] = await Promise.all([
         Promise.resolve(
-          supabaseAdmin.from("student_activity_events").select("question_id").eq("user_id", userId).eq("event_type", "question_attempt").order("occurred_at", { ascending: false }).limit(500)
-        ).catch(() => ({ data: null, error: null }))
+          supabaseAdmin.from("student_topic_mastery").select(
+            "subject, topic, attempted_count, correct_count, mastery_score, correct_streak, interval_days, last_result, next_review_at"
+          ).eq("user_id", userId).limit(250)
+        ).catch(() => ({ data: null, error: null })),
+        fetchUnifiedRecentQuestionIds(supabaseAdmin, userId, 1500)
       ]);
-      if (!attemptsRes.error && Array.isArray(attemptsRes.data)) {
-        for (const row of attemptsRes.data) {
-          if (row.question_id) {
-            const rawId = String(row.question_id).trim();
-            previouslyAttemptedIds.add(rawId);
-            previouslyAttemptedIds.add(rawId.replace(/-cbt-\d+$/, ""));
-          }
-        }
-      }
-      let bankRes = v2BankRes;
-      if (bankRes.error && /column|schema cache/i.test(bankRes.error.message || "")) {
-        let fallbackQ = supabaseAdmin.from("question_bank").select(v1Columns).eq("status", "published").in("subject", dbSubjects);
-        if (yearFilter) fallbackQ = fallbackQ.eq("year", yearFilter);
-        if (difficultyFilter && !requestedTargetTier) fallbackQ = fallbackQ.ilike("difficulty", difficultyFilter);
-        if (topicOrFilter && typeof fallbackQ.or === "function") {
-          fallbackQ = fallbackQ.or(topicOrFilter);
-        }
-        bankRes = await fallbackQ.limit(topicLock ? 300 : 200);
-      } else if (!bankRes.error && poolFilter === "twin" && (!Array.isArray(bankRes.data) || bankRes.data.length < Math.min(limit, 10))) {
-        const fallbackAllRes = await buildV2Query("original");
-        if (!fallbackAllRes.error && Array.isArray(fallbackAllRes.data)) {
-          poolFallbackUsed = true;
-          bankRes = {
-            data: [...bankRes.data || [], ...fallbackAllRes.data],
-            error: null
-          };
-        }
+      for (const recentId of unifiedRecentIds) {
+        previouslyAttemptedIds.add(recentId);
       }
       if (!masteryRes.error && Array.isArray(masteryRes.data)) {
         const nowMs = Date.now();
@@ -65296,17 +64955,24 @@ function registerStage3LearningRoutes(router9) {
         let focusCorrect = 0;
         let focusScoreSum = 0;
         let focusScoreCount = 0;
-        for (const m of masteryRes.data) {
+        const aggregatedMastery = aggregateMasteryRowsByCanonicalTopic(
+          masteryRes.data
+        );
+        for (const m of aggregatedMastery) {
           const score = Number(m.mastery_score ?? 50);
           const attempts = Number(m.attempted_count ?? 0);
           const correct = Number(m.correct_count ?? 0);
-          if (m.topic && score < 75) {
+          if (m.topic && isTopicMasteryWeak(m)) {
+            weakTopicsSet.add(m.canonicalKey);
             weakTopicsSet.add(String(m.topic).toLowerCase());
+            weakTopicsCanonicalCount += 1;
           }
           if (m.topic && m.next_review_at && Date.parse(String(m.next_review_at)) <= nowMs) {
+            dueTopicsSet.add(m.canonicalKey);
             dueTopicsSet.add(String(m.topic).toLowerCase());
+            dueTopicsCanonicalCount += 1;
           }
-          if (dbSubjectsLower.has(normalizeSubjectNameForQuery(String(m.subject || "")).toLowerCase())) {
+          if (dbSubjectsLower.has(canonicalSubjectName(String(m.subject || "")).toLowerCase())) {
             focusAttempted += attempts;
             focusCorrect += correct;
             focusScoreSum += score;
@@ -65328,6 +64994,94 @@ function registerStage3LearningRoutes(router9) {
             inferredTargetTier = derived.targetTier;
             adaptiveReason = `server_topic_mastery_${derived.label.toLowerCase()}`;
           }
+        }
+      }
+      let bankRes = {
+        data: null,
+        error: null
+      };
+      let loadedFromRpc = false;
+      if (typeof supabaseAdmin.rpc === "function") {
+        try {
+          const rpcRes = await supabaseAdmin.rpc("fetch_unseen_question_feed", {
+            p_user_id: userId,
+            p_subjects: dbSubjects,
+            p_pool: poolFilter,
+            p_year: yearFilter ?? null,
+            p_difficulty: difficultyFilter && !requestedTargetTier ? difficultyFilter : null,
+            p_target_tier: inferredTargetTier,
+            p_topic_terms: topicLock && topicSearchTerms.length > 0 ? topicSearchTerms : null,
+            p_exclude_ids: rawExcludeIds,
+            p_limit: topicLock ? 320 : 240
+          });
+          if (!rpcRes.error && Array.isArray(rpcRes.data) && rpcRes.data.length > 0) {
+            bankRes = { data: rpcRes.data, error: null };
+            loadedFromRpc = true;
+          }
+        } catch {
+        }
+      }
+      const safePostgrestExcludeIds = Array.from(previouslyAttemptedIds).filter((id) => id.length > 0 && id.length <= 120 && /^[a-zA-Z0-9_.:-]+$/.test(id)).slice(0, 150);
+      const buildV2Query = (overridePool, opts) => {
+        let q = supabaseAdmin.from("question_bank").select(v2Columns).eq("status", "published").lt("flag_count", 3).in("subject", dbSubjects);
+        if (overridePool === "original") q = q.eq("variant_type", "original");
+        else if (overridePool === "twin") q = q.in("variant_type", ["twin1", "twin2", "twin3"]);
+        if (yearFilter) q = q.eq("year", yearFilter);
+        if (difficultyFilter && !requestedTargetTier) q = q.ilike("difficulty", difficultyFilter);
+        if (topicOrFilter && typeof q.or === "function") {
+          q = q.or(topicOrFilter);
+        }
+        if (opts?.excludeSeen && !topicLock && safePostgrestExcludeIds.length > 0 && typeof q.not === "function") {
+          q = q.not("id", "in", `(${safePostgrestExcludeIds.join(",")})`);
+        }
+        if (typeof opts?.rangeFrom === "number" && typeof opts?.rangeTo === "number" && typeof q.range === "function") {
+          return q.range(opts.rangeFrom, opts.rangeTo);
+        }
+        return q.limit(topicLock ? 400 : 600);
+      };
+      if (!loadedFromRpc) {
+        const v2BankRes = await buildV2Query(poolFilter, { excludeSeen: true });
+        bankRes = v2BankRes;
+        if (!bankRes.error && Array.isArray(bankRes.data) && bankRes.data.length < limit && safePostgrestExcludeIds.length > 0 && !topicLock) {
+          const fallbackUnfiltered = await buildV2Query(poolFilter, { excludeSeen: false });
+          if (!fallbackUnfiltered.error && Array.isArray(fallbackUnfiltered.data)) {
+            const seenRowIds = new Set(bankRes.data.map((r) => String(r.id)));
+            const mergedRows = [...bankRes.data];
+            for (const row of fallbackUnfiltered.data) {
+              if (!seenRowIds.has(String(row.id))) {
+                seenRowIds.add(String(row.id));
+                mergedRows.push(row);
+              }
+            }
+            bankRes = { data: mergedRows, error: null };
+          }
+        } else if (!bankRes.error && Array.isArray(bankRes.data) && bankRes.data.length >= 240 && bankRes.data.every((r) => previouslyAttemptedIds.has(String(r.id)))) {
+          const secondPage = await buildV2Query(poolFilter, {
+            rangeFrom: 600,
+            rangeTo: 1199,
+            excludeSeen: false
+          });
+          if (!secondPage.error && Array.isArray(secondPage.data) && secondPage.data.length > 0) {
+            bankRes = { data: [...bankRes.data, ...secondPage.data], error: null };
+          }
+        }
+      }
+      if (bankRes.error && /column|schema cache/i.test(bankRes.error.message || "")) {
+        let fallbackQ = supabaseAdmin.from("question_bank").select(v1Columns).eq("status", "published").in("subject", dbSubjects);
+        if (yearFilter) fallbackQ = fallbackQ.eq("year", yearFilter);
+        if (difficultyFilter && !requestedTargetTier) fallbackQ = fallbackQ.ilike("difficulty", difficultyFilter);
+        if (topicOrFilter && typeof fallbackQ.or === "function") {
+          fallbackQ = fallbackQ.or(topicOrFilter);
+        }
+        bankRes = await fallbackQ.limit(topicLock ? 400 : 600);
+      } else if (!bankRes.error && poolFilter === "twin" && (!Array.isArray(bankRes.data) || bankRes.data.length < Math.min(limit, 10))) {
+        const fallbackAllRes = await buildV2Query("original");
+        if (!fallbackAllRes.error && Array.isArray(fallbackAllRes.data)) {
+          poolFallbackUsed = true;
+          bankRes = {
+            data: [...bankRes.data || [], ...fallbackAllRes.data],
+            error: null
+          };
         }
       }
       if (!bankRes.error && Array.isArray(bankRes.data)) {
@@ -65352,9 +65106,10 @@ function registerStage3LearningRoutes(router9) {
       if (requestedTopic && topicsMatch(q.subjectCanonical, q.topicLabel, requestedTopic, q.question)) {
         return 0;
       }
+      const cKey = canonicalTopicKey(q.subjectCanonical, q.topicLabel);
       const t = q.topicLabel.toLowerCase();
-      if (dueTopicsSet.has(t)) return 1;
-      if (weakTopicsSet.has(t)) return 2;
+      if (dueTopicsSet.has(cKey) || dueTopicsSet.has(t)) return 1;
+      if (weakTopicsSet.has(cKey) || weakTopicsSet.has(t)) return 2;
       return 3;
     };
     const getTierFitRank = (q) => {
@@ -65461,8 +65216,8 @@ function registerStage3LearningRoutes(router9) {
         targetTier: inferredTargetTier,
         targetDifficulty: effectiveTargetDifficulty,
         reason: adaptiveReason,
-        dueTopicsCount: dueTopicsSet.size,
-        weakTopicsCount: weakTopicsSet.size,
+        dueTopicsCount: dueTopicsCanonicalCount,
+        weakTopicsCount: weakTopicsCanonicalCount,
         requestedTopic: requestedTopic || null,
         topicLock
       },
@@ -65621,7 +65376,7 @@ function registerStage3LearningRoutes(router9) {
               if (ev.isCorrect) bucket.correctCount += 1;
               if (ev.subject) bucket.subjects.add(normalizedSubj);
               bucket.hasQualifyingWork = true;
-              const tKey = `${normalizedSubj}::${dbTopic}`;
+              const tKey = canonicalTopicKey(normalizedSubj, dbTopic);
               const tBucket = topicDeltas.get(tKey) || {
                 subject: normalizedSubj,
                 topic: dbTopic,
@@ -65762,12 +65517,15 @@ function registerStage3LearningRoutes(router9) {
           });
           let masteryUpserts = [];
           if (topicDeltas.size > 0) {
-            const { data: existingMastery } = await supabaseAdmin.from("student_topic_mastery").select("subject, topic, attempted_count, correct_count, correct_streak, ease_factor, interval_days").eq("user_id", userId);
-            const masteryMap = new Map(
-              (existingMastery || []).map((m) => [`${m.subject}::${m.topic}`, m])
+            const { data: existingMastery } = await supabaseAdmin.from("student_topic_mastery").select("subject, topic, attempted_count, correct_count, mastery_score, correct_streak, ease_factor, interval_days, last_attempt_at, last_result, next_review_at").eq("user_id", userId);
+            const aggregatedExisting = aggregateMasteryRowsByCanonicalTopic(
+              existingMastery || []
             );
-            masteryUpserts = Array.from(topicDeltas.values()).map((delta) => {
-              const prev = masteryMap.get(`${delta.subject}::${delta.topic}`);
+            const masteryMap = new Map(
+              aggregatedExisting.map((m) => [m.canonicalKey, m])
+            );
+            masteryUpserts = Array.from(topicDeltas.entries()).map(([canonKey, delta]) => {
+              const prev = masteryMap.get(canonKey);
               const orderedOutcomes = [...delta.outcomes].sort((a, b) => a.occurredAt.localeCompare(b.occurredAt)).map((o) => o.isCorrect);
               const sm2 = computeSm2TopicMasteryUpdate({
                 prevAttempted: prev?.attempted_count,
@@ -65780,8 +65538,8 @@ function registerStage3LearningRoutes(router9) {
               });
               return {
                 user_id: userId,
-                subject: delta.subject,
-                topic: delta.topic,
+                subject: prev?.subject ? String(prev.subject) : delta.subject,
+                topic: prev?.topic ? String(prev.topic) : delta.topic,
                 attempted_count: sm2.attemptedCount,
                 correct_count: sm2.correctCount,
                 mastery_score: sm2.masteryScore,
@@ -65863,6 +65621,41 @@ function registerStage3LearningRoutes(router9) {
           if (anyQualifyingStudy) {
             try {
               await recordStudyActivity(supabaseAdmin, userId, LAGOS_TIMEZONE);
+            } catch {
+            }
+          }
+          const freshQuestionAttempts = freshEvents.filter(
+            (ev) => ev.eventType === "question_attempt"
+          );
+          if (freshQuestionAttempts.length > 0) {
+            try {
+              const outboxTable = supabaseAdmin.from("signal_processing_outbox");
+              if (outboxTable && typeof outboxTable.upsert === "function") {
+                await Promise.resolve(
+                  outboxTable.upsert(
+                    {
+                      user_id: userId,
+                      event_kind: "learning_event_received",
+                      idempotency_key: `activity-sync:${userId}:${freshQuestionAttempts[0].clientEventId}`,
+                      payload: {
+                        source: "activity_sync",
+                        learning_event_id: freshQuestionAttempts[0].clientEventId,
+                        attempts_count: freshQuestionAttempts.length,
+                        subjects: Array.from(
+                          new Set(
+                            freshQuestionAttempts.map(
+                              (e) => canonicalSubjectName(e.subject || "JAMB UTME")
+                            )
+                          )
+                        )
+                      },
+                      processing_status: "pending"
+                    },
+                    { onConflict: "idempotency_key", ignoreDuplicates: true }
+                  )
+                ).catch(() => {
+                });
+              }
             } catch {
             }
           }
@@ -65964,6 +65757,729 @@ function registerStage3LearningRoutes(router9) {
       }
     }
   );
+}
+
+// server/learning/unifiedEvidence.ts
+function normalizeQuestionIdForDedup(raw) {
+  const s = String(raw || "").trim();
+  if (!s) return null;
+  return s.replace(/-cbt-\d+$/, "");
+}
+function unwrapRelation(value) {
+  if (Array.isArray(value)) return value[0] || null;
+  return value || null;
+}
+async function fetchUnifiedAttemptHistory(db, userId, options) {
+  const limit = Math.max(1, Math.min(5e3, Math.floor(options?.limit ?? 5e3)));
+  const onlyIncorrect = Boolean(options?.onlyIncorrect);
+  const runSessionQuery = async () => {
+    try {
+      let sessionQuery = db.from("learning_session_items").select("id, session_id, question_id, selected_option, is_correct, elapsed_ms, answered_at, question_bank(subject, topic)").eq("user_id", userId);
+      if (typeof sessionQuery.not === "function") {
+        sessionQuery = sessionQuery.not("answered_at", "is", null);
+      }
+      if (onlyIncorrect && typeof sessionQuery.eq === "function") {
+        sessionQuery = sessionQuery.eq("is_correct", false);
+      }
+      if (typeof sessionQuery.order === "function") {
+        sessionQuery = sessionQuery.order("answered_at", { ascending: false });
+      }
+      if (typeof sessionQuery.limit === "function") {
+        sessionQuery = sessionQuery.limit(limit);
+      }
+      return await Promise.resolve(sessionQuery);
+    } catch (err) {
+      return { data: null, error: { message: err?.message || "session_items_lookup_failed" } };
+    }
+  };
+  const runActivityQuery = async () => {
+    try {
+      let activityQuery = db.from("student_activity_events").select("id, client_event_id, question_id, subject, topic, selected_option, is_correct, elapsed_seconds, occurred_at").eq("user_id", userId).eq("event_type", "question_attempt");
+      if (onlyIncorrect && typeof activityQuery.eq === "function") {
+        activityQuery = activityQuery.eq("is_correct", false);
+      }
+      if (typeof activityQuery.order === "function") {
+        activityQuery = activityQuery.order("occurred_at", { ascending: false });
+      }
+      if (typeof activityQuery.limit === "function") {
+        activityQuery = activityQuery.limit(limit);
+      }
+      return await Promise.resolve(activityQuery);
+    } catch {
+      return { data: null, error: null };
+    }
+  };
+  const [sessionRes, activityRes] = await Promise.all([
+    runSessionQuery(),
+    runActivityQuery()
+  ]);
+  if (sessionRes?.error && activityRes?.error) {
+    return {
+      attempts: [],
+      sessionItemsCount: 0,
+      activityEventsCount: 0,
+      error: sessionRes.error
+    };
+  }
+  const sessionRows = Array.isArray(sessionRes?.data) ? sessionRes.data : [];
+  const activityRows = !activityRes?.error && Array.isArray(activityRes?.data) ? activityRes.data : [];
+  const merged = [];
+  const seenKey = /* @__PURE__ */ new Set();
+  for (const row of sessionRows) {
+    if (typeof row?.is_correct !== "boolean") continue;
+    if (onlyIncorrect && row.is_correct !== false) continue;
+    const qb = unwrapRelation(row.question_bank);
+    const subject = canonicalSubjectName(qb?.subject || "Unmapped");
+    const topic = String(qb?.topic || "Core Syllabus").trim() || "Core Syllabus";
+    const answeredAt = String(row.answered_at || (/* @__PURE__ */ new Date()).toISOString());
+    const qId = row.question_id ? String(row.question_id).trim() : null;
+    const dedupKey = qId ? `${qId}::${answeredAt.slice(0, 19)}` : `lsi:${row.id}`;
+    seenKey.add(dedupKey);
+    merged.push({
+      id: String(row.id || dedupKey),
+      sessionId: row.session_id ? String(row.session_id) : null,
+      questionId: qId,
+      subject,
+      topic,
+      selectedOption: row.selected_option ? String(row.selected_option).trim().toUpperCase() : null,
+      isCorrect: row.is_correct,
+      elapsedMs: typeof row.elapsed_ms === "number" && Number.isFinite(row.elapsed_ms) && row.elapsed_ms >= 0 ? row.elapsed_ms : null,
+      answeredAt,
+      source: "learning_session_items"
+    });
+  }
+  for (const row of activityRows) {
+    if (typeof row?.is_correct !== "boolean") continue;
+    if (onlyIncorrect && row.is_correct !== false) continue;
+    const answeredAt = String(row.occurred_at || (/* @__PURE__ */ new Date()).toISOString());
+    const qId = row.question_id ? String(row.question_id).trim() : null;
+    const dedupKey = qId ? `${qId}::${answeredAt.slice(0, 19)}` : `sae:${row.id || row.client_event_id}`;
+    if (seenKey.has(dedupKey)) continue;
+    seenKey.add(dedupKey);
+    const elapsedSec = Number(row.elapsed_seconds);
+    merged.push({
+      id: String(row.id || row.client_event_id || dedupKey),
+      sessionId: null,
+      questionId: qId,
+      subject: canonicalSubjectName(row.subject || "JAMB UTME"),
+      topic: String(row.topic || "Core Syllabus").trim() || "Core Syllabus",
+      selectedOption: row.selected_option ? String(row.selected_option).trim().toUpperCase() : null,
+      isCorrect: row.is_correct,
+      elapsedMs: Number.isFinite(elapsedSec) && elapsedSec >= 0 ? Math.round(elapsedSec * 1e3) : null,
+      answeredAt,
+      source: "student_activity_events"
+    });
+  }
+  merged.sort((a, b) => b.answeredAt.localeCompare(a.answeredAt));
+  return {
+    attempts: merged.slice(0, limit),
+    sessionItemsCount: sessionRows.length,
+    activityEventsCount: activityRows.length,
+    error: null
+  };
+}
+async function fetchUnifiedRecentQuestionIds(db, userId, limit = 1e3) {
+  const boundedLimit = Math.max(1, Math.min(2e3, Math.floor(limit)));
+  const runActivityIds = async () => {
+    try {
+      let q = db.from("student_activity_events").select("question_id").eq("user_id", userId).eq("event_type", "question_attempt");
+      if (typeof q.order === "function") q = q.order("occurred_at", { ascending: false });
+      if (typeof q.limit === "function") q = q.limit(boundedLimit);
+      return await Promise.resolve(q);
+    } catch {
+      return { data: null, error: null };
+    }
+  };
+  const runSessionIds = async () => {
+    try {
+      let q = db.from("learning_session_items").select("question_id").eq("user_id", userId);
+      if (typeof q.not === "function") q = q.not("answered_at", "is", null);
+      if (typeof q.order === "function") q = q.order("answered_at", { ascending: false });
+      if (typeof q.limit === "function") q = q.limit(boundedLimit);
+      return await Promise.resolve(q);
+    } catch {
+      return { data: null, error: null };
+    }
+  };
+  const [activityRes, sessionRes] = await Promise.all([runActivityIds(), runSessionIds()]);
+  const ids = /* @__PURE__ */ new Set();
+  const addId = (raw) => {
+    const clean = String(raw || "").trim();
+    if (!clean) return;
+    ids.add(clean);
+    const stripped = normalizeQuestionIdForDedup(clean);
+    if (stripped) ids.add(stripped);
+  };
+  if (!activityRes?.error && Array.isArray(activityRes?.data)) {
+    for (const row of activityRes.data) addId(row?.question_id);
+  }
+  if (!sessionRes?.error && Array.isArray(sessionRes?.data)) {
+    for (const row of sessionRes.data) addId(row?.question_id);
+  }
+  return Array.from(ids);
+}
+async function fetchUnifiedActivePracticeDays(db, userId, options) {
+  const [usageRes, activityDatesRes] = await Promise.all([
+    Promise.resolve(
+      db.from("student_daily_usage").select("activity_date, questions_practiced, study_seconds, sessions_completed").eq("user_id", userId).order("activity_date", { ascending: false }).limit(365)
+    ).catch(() => ({ data: null, error: null })),
+    Promise.resolve(
+      db.from("student_activity_events").select("activity_date_wat, occurred_at").eq("user_id", userId).eq("event_type", "question_attempt").order("occurred_at", { ascending: false }).limit(1e3)
+    ).catch(() => ({ data: null, error: null }))
+  ]);
+  const qualifyingDates = /* @__PURE__ */ new Set();
+  const usageRows = !usageRes?.error && Array.isArray(usageRes?.data) ? usageRes.data : [];
+  for (const row of usageRows) {
+    const dateKey = String(row?.activity_date || "").slice(0, 10);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(dateKey)) continue;
+    const q = Number(row?.questions_practiced || 0);
+    const s = Number(row?.study_seconds || 0);
+    const sess = Number(row?.sessions_completed || 0);
+    if (q > 0 || s >= 60 || sess > 0) {
+      qualifyingDates.add(dateKey);
+    }
+  }
+  if (!activityDatesRes?.error && Array.isArray(activityDatesRes?.data)) {
+    for (const row of activityDatesRes.data) {
+      const rawDate = row?.activity_date_wat ? String(row.activity_date_wat).slice(0, 10) : row?.occurred_at ? getLagosIsoDate(String(row.occurred_at)) : "";
+      if (/^\d{4}-\d{2}-\d{2}$/.test(rawDate)) {
+        qualifyingDates.add(rawDate);
+      }
+    }
+  }
+  for (const ts of options?.sessionAttemptTimestamps || []) {
+    if (typeof ts === "string" && ts.trim()) {
+      const dateKey = getLagosIsoDate(ts);
+      if (/^\d{4}-\d{2}-\d{2}$/.test(dateKey)) {
+        qualifyingDates.add(dateKey);
+      }
+    }
+  }
+  const hasDailyUsageTableData = usageRows.length > 0;
+  let activePracticeDays = qualifyingDates.size;
+  if (!hasDailyUsageTableData && activePracticeDays < 5 && Number(options?.maxMasteryIntervalDays || 0) >= 5) {
+    activePracticeDays = 5;
+  }
+  return {
+    activePracticeDays,
+    qualifyingDates: Array.from(qualifyingDates).sort(),
+    hasDailyUsageTableData
+  };
+}
+
+// server/learning/engineExecution.ts
+function buildTopicRecommendations(rows, now = Date.now()) {
+  const consolidated = aggregateMasteryRowsByCanonicalTopic(rows);
+  const due = consolidated.filter((row) => row.next_review_at && new Date(row.next_review_at).getTime() <= now).sort((a, b) => new Date(a.next_review_at).getTime() - new Date(b.next_review_at).getTime());
+  const focus = consolidated.filter((row) => isTopicMasteryWeak(row, { minAttempts: 2 })).sort((a, b) => Number(a.mastery_score) - Number(b.mastery_score)).slice(0, 5);
+  const selected = /* @__PURE__ */ new Map();
+  for (const row of due.slice(0, 10)) {
+    selected.set(canonicalTopicKey(row.subject, row.topic), { row, reason: "spaced_review_due" });
+  }
+  for (const row of focus) {
+    const key = canonicalTopicKey(row.subject, row.topic);
+    if (!selected.has(key)) selected.set(key, { row, reason: "low_mastery_focus" });
+  }
+  return [...selected.values()].slice(0, 10).map(({ row, reason }, index) => ({
+    recommendation_type: "topic_review",
+    target_type: "topic",
+    target_id: `${row.subject}::${row.topic}`,
+    rank_position: index + 1,
+    relevance_score: Number(Math.max(0, Math.min(1, 1 - row.mastery_score / 100)).toFixed(4)),
+    rationale: {
+      reason,
+      mastery_score: row.mastery_score,
+      attempted_count: row.attempted_count,
+      next_review_at: row.next_review_at,
+      interval_days: row.interval_days ?? null,
+      last_result: row.last_result ?? null
+    }
+  }));
+}
+function buildSyllabusCoverage(objectives, answeredContent) {
+  if (!objectives.length) {
+    return {
+      status: "syllabus_not_verified",
+      total_objectives: 0,
+      covered_objectives: 0,
+      coverage_percent: null,
+      subjects: []
+    };
+  }
+  const subjectRows = /* @__PURE__ */ new Map();
+  let coveredTotal = 0;
+  for (const objective of objectives) {
+    const covered = answeredContent.some(
+      (attempt) => objective.subtopicId ? attempt.subtopicId === objective.subtopicId : attempt.topicId === objective.topicId
+    );
+    const row = subjectRows.get(objective.subject) || { total: 0, covered: 0 };
+    row.total += 1;
+    if (covered) {
+      row.covered += 1;
+      coveredTotal += 1;
+    }
+    subjectRows.set(objective.subject, row);
+  }
+  const subjects = [...subjectRows.entries()].map(([subject, row]) => ({
+    subject,
+    total_objectives: row.total,
+    covered_objectives: row.covered,
+    coverage_percent: Math.round(row.covered / row.total * 100)
+  })).sort((a, b) => a.subject.localeCompare(b.subject));
+  return {
+    status: "ready",
+    total_objectives: objectives.length,
+    covered_objectives: coveredTotal,
+    coverage_percent: Math.round(coveredTotal / objectives.length * 100),
+    subjects
+  };
+}
+function buildStudyPlan(rows, now = Date.now(), days = 7) {
+  const consolidated = aggregateMasteryRowsByCanonicalTopic(rows);
+  const due = consolidated.filter((row) => row.next_review_at && new Date(row.next_review_at).getTime() <= now).sort((a, b) => new Date(a.next_review_at).getTime() - new Date(b.next_review_at).getTime());
+  const weak = consolidated.filter((row) => isTopicMasteryWeak(row, { minAttempts: 2 })).sort((a, b) => Number(a.mastery_score) - Number(b.mastery_score));
+  const ordered = [...new Map([...due, ...weak].map((row) => [
+    canonicalTopicKey(row.subject, row.topic),
+    row
+  ])).values()];
+  if (!consolidated.length) {
+    return {
+      status: "diagnostic_required",
+      summary: "Complete a diagnostic session before a personalized study plan can be built.",
+      days: [],
+      evidence_topics: 0
+    };
+  }
+  const planDays = Array.from({ length: Math.max(1, Math.min(14, days)) }, (_, index) => {
+    const first = ordered[index % Math.max(ordered.length, 1)];
+    const second = ordered[(index + 1) % Math.max(ordered.length, 1)];
+    const actions = first ? [{
+      subject: first.subject,
+      topic: first.topic,
+      action: due.some((row) => canonicalTopicKey(row.subject, row.topic) === canonicalTopicKey(first.subject, first.topic)) ? "spaced_review" : "targeted_practice",
+      reason: Number(first.mastery_score) < 50 ? "low_mastery_priority" : "reinforcement"
+    }] : [];
+    if (second && second !== first && index % 2 === 0) actions.push({
+      subject: second.subject,
+      topic: second.topic,
+      action: "targeted_practice",
+      reason: "secondary_focus"
+    });
+    return { day: index + 1, actions };
+  });
+  return {
+    status: "ready",
+    summary: ordered.length ? `A ${planDays.length}-day plan prioritizing ${due.length} due reviews and ${weak.length} weak topics.` : "No overdue or low-mastery topics are currently identified. Continue balanced practice.",
+    days: planDays,
+    evidence_topics: consolidated.length,
+    due_review_topics: due.length,
+    weak_topics: weak.length
+  };
+}
+function buildLearningAnalytics(attempts) {
+  const bySubject = /* @__PURE__ */ new Map();
+  const byTopic = /* @__PURE__ */ new Map();
+  for (const attempt of attempts) {
+    if (typeof attempt.is_correct !== "boolean") continue;
+    const subject = String(attempt.question_bank?.subject || "Unmapped");
+    const topic = String(attempt.question_bank?.topic || "Unmapped");
+    const subjectRow = bySubject.get(subject) || { attempted: 0, correct: 0, elapsed: 0, timed: 0 };
+    subjectRow.attempted += 1;
+    if (attempt.is_correct) subjectRow.correct += 1;
+    if (typeof attempt.elapsed_ms === "number" && attempt.elapsed_ms >= 0) {
+      subjectRow.elapsed += attempt.elapsed_ms;
+      subjectRow.timed += 1;
+    }
+    bySubject.set(subject, subjectRow);
+    const key = `${subject}::${topic}`;
+    const topicRow = byTopic.get(key) || { subject, topic, attempted: 0, correct: 0 };
+    topicRow.attempted += 1;
+    if (attempt.is_correct) topicRow.correct += 1;
+    byTopic.set(key, topicRow);
+  }
+  const subjects = [...bySubject.entries()].map(([subject, row]) => ({
+    subject,
+    attempted: row.attempted,
+    correct: row.correct,
+    accuracy: Math.round(row.correct / row.attempted * 100),
+    average_elapsed_ms: row.timed ? Math.round(row.elapsed / row.timed) : null
+  }));
+  const topics = [...byTopic.values()].map((row) => ({
+    ...row,
+    accuracy: Math.round(row.correct / row.attempted * 100)
+  })).sort((a, b) => a.accuracy - b.accuracy);
+  const total = subjects.reduce((sum, row) => sum + row.attempted, 0);
+  const correct = subjects.reduce((sum, row) => sum + row.correct, 0);
+  return {
+    status: total ? "ready" : "insufficient_data",
+    total_attempts: total,
+    correct_attempts: correct,
+    accuracy: total ? Math.round(correct / total * 100) : null,
+    subjects,
+    weakest_topics: topics.slice(0, 10)
+  };
+}
+async function executeEngineRequest(db, item) {
+  const { data: existing, error: existingError } = await db.from("engine_runs").select("id, run_status, output_snapshot").eq("engine_key", item.engine_key).eq("idempotency_key", item.idempotency_key).maybeSingle();
+  if (existingError) throw existingError;
+  if (existing?.run_status === "completed") {
+    return { runId: existing.id, alreadyCompleted: true, output: existing.output_snapshot || {} };
+  }
+  const { data: registry, error: registryError } = await db.from("engine_registry").select("engine_key, current_version, lifecycle_status").eq("engine_key", item.engine_key).maybeSingle();
+  if (registryError) throw registryError;
+  if (!registry || registry.lifecycle_status !== "active") {
+    throw new Error("engine_not_active");
+  }
+  const contractVersion = Number(item.payload.engine_contract_version || 1);
+  const { data: contract, error: contractError } = await db.from("engine_contract_versions").select("contract").eq("engine_key", item.engine_key).eq("contract_version", contractVersion).eq("contract_status", "active").maybeSingle();
+  if (contractError) throw contractError;
+  if (!contract) throw new Error("engine_contract_unavailable");
+  const { data: subscriptions, error: subscriptionsError } = await db.from("signal_engine_subscriptions").select("signal_key, input_requirement").eq("engine_key", item.engine_key).eq("engine_contract_version", contractVersion).eq("is_enabled", true);
+  if (subscriptionsError) throw subscriptionsError;
+  const signalKeys = [...new Set((subscriptions || []).map((row) => row.signal_key))];
+  const { data: currentSignals, error: signalsError } = signalKeys.length ? await db.from("student_signal_current").select("signal_key, schema_version, value, confidence, purpose_key, source_observation_id, observed_at").eq("user_id", item.user_id).in("signal_key", signalKeys) : { data: [], error: null };
+  if (signalsError) throw signalsError;
+  const signalByKey = new Map((currentSignals || []).map((row) => [row.signal_key, row]));
+  const inputSnapshot = {};
+  const inputRows = (subscriptions || []).map((subscription) => {
+    const signal = signalByKey.get(subscription.signal_key);
+    inputSnapshot[subscription.signal_key] = signal ? {
+      schema_version: signal.schema_version,
+      value: signal.value,
+      confidence: signal.confidence,
+      observed_at: signal.observed_at
+    } : null;
+    return {
+      signal_key: subscription.signal_key,
+      schema_version: signal?.schema_version || 1,
+      signal_observation_id: signal?.source_observation_id || null,
+      input_requirement: subscription.input_requirement,
+      was_present: Boolean(signal),
+      value_snapshot: signal ? signal.value : null,
+      missing_reason: signal ? null : "no_current_signal"
+    };
+  });
+  let runId = existing?.id;
+  if (!runId) {
+    const { data: created, error: createError } = await db.from("engine_runs").insert({
+      engine_key: item.engine_key,
+      engine_version: registry.current_version || `contract-${contractVersion}`,
+      user_id: item.user_id,
+      idempotency_key: item.idempotency_key,
+      run_status: "running",
+      input_snapshot: { contract_version: contractVersion, signals: inputSnapshot }
+    }).select("id").single();
+    if (createError) throw createError;
+    runId = created.id;
+  } else {
+    const { error: resetError } = await db.from("engine_runs").update({ run_status: "running", error_code: null, input_snapshot: { contract_version: contractVersion, signals: inputSnapshot } }).eq("id", runId);
+    if (resetError) throw resetError;
+    const { error: clearInputsError } = await db.from("engine_run_signal_inputs").delete().eq("engine_run_id", runId);
+    if (clearInputsError) throw clearInputsError;
+  }
+  if (inputRows.length) {
+    const { error: inputError } = await db.from("engine_run_signal_inputs").insert(
+      inputRows.map((row) => ({ ...row, engine_run_id: runId }))
+    );
+    if (inputError) throw inputError;
+  }
+  const { data: masteryRows, error: masteryError } = await db.from("student_topic_mastery").select("subject, topic, attempted_count, correct_count, mastery_score, next_review_at, interval_days, correct_streak, last_attempt_at, last_result").eq("user_id", item.user_id).order("mastery_score", { ascending: true });
+  if (masteryError) throw masteryError;
+  const mastery = aggregateMasteryRowsByCanonicalTopic(masteryRows || []);
+  const now = Date.now();
+  let output;
+  switch (item.engine_key) {
+    case "mastery-engine":
+      output = {
+        status: "completed",
+        topic_count: mastery.length,
+        weakest_topics: mastery.slice(0, 10),
+        execution_source: "phase2_atomic_answer_rpc"
+      };
+      break;
+    case "spaced-repetition-engine": {
+      const due = mastery.filter((row) => row.next_review_at && new Date(row.next_review_at).getTime() <= now);
+      output = {
+        status: "completed",
+        due_review_count: due.length,
+        due_reviews: due.slice(0, 20),
+        execution_source: "phase2_atomic_answer_rpc"
+      };
+      break;
+    }
+    case "adaptive-practice-engine":
+      output = {
+        status: "completed",
+        selection_mode: "smart_practice",
+        topic_priorities: mastery.slice(0, 10).map((row) => ({
+          subject: row.subject,
+          topic: row.topic,
+          mastery_score: row.mastery_score,
+          next_review_at: row.next_review_at,
+          last_result: row.last_result
+        })),
+        execution_source: "phase2_smart_practice_selector"
+      };
+      break;
+    case "recommendation-engine": {
+      const recommendations = buildTopicRecommendations(mastery, now);
+      if (recommendations.length) {
+        const { data: existingRecommendations, error: existingRecommendationsError } = await db.from("recommendations").select("id").eq("engine_run_id", runId).limit(1);
+        if (existingRecommendationsError) throw existingRecommendationsError;
+        if (!existingRecommendations?.length) {
+          const { error: recommendationError } = await db.from("recommendations").insert(
+            recommendations.map((row) => ({ ...row, user_id: item.user_id, engine_run_id: runId }))
+          );
+          if (recommendationError) throw recommendationError;
+        }
+      }
+      output = { status: "completed", recommendation_count: recommendations.length, recommendations };
+      break;
+    }
+    case "score-prediction-engine": {
+      const [profileResult, catalogueResult, unifiedAttempts] = await Promise.all([
+        db.from("profiles").select("registered_subjects").eq("id", item.user_id).maybeSingle(),
+        db.from("jamb_subjects").select("slug, display_name, aliases").eq("is_active", true),
+        fetchUnifiedAttemptHistory(db, item.user_id, { limit: 5e3 })
+      ]);
+      if (profileResult.error || catalogueResult.error || unifiedAttempts.error) {
+        throw profileResult.error || catalogueResult.error || unifiedAttempts.error;
+      }
+      const registered = profileResult.data?.registered_subjects || [];
+      const catalogue = catalogueResult.data || [];
+      const subjects = registered.map((raw) => {
+        const normalized = String(raw).trim().toLowerCase();
+        const match = catalogue.find(
+          (entry) => String(entry.display_name).toLowerCase() === normalized || (entry.aliases || []).some((alias) => String(alias).toLowerCase() === normalized)
+        );
+        return match ? {
+          slug: match.slug,
+          name: match.display_name,
+          canonicalName: canonicalSubjectName(match.display_name)
+        } : null;
+      });
+      if (subjects.length !== 4 || subjects.some((subject) => !subject) || new Set(subjects.map((subject) => subject.slug)).size !== 4) {
+        output = { status: "insufficient_data", reason: "valid_four_subject_combination_required" };
+        break;
+      }
+      const masteryBySubj = /* @__PURE__ */ new Map();
+      let maxMasteryIntervalDays = 0;
+      for (const row of mastery) {
+        const key = canonicalSubjectName(row.subject).toLowerCase();
+        const curr = masteryBySubj.get(key) || { attempted: 0, correct: 0 };
+        curr.attempted += Number(row.attempted_count || 0);
+        curr.correct += Number(row.correct_count || 0);
+        masteryBySubj.set(key, curr);
+        if (typeof row.interval_days === "number") {
+          maxMasteryIntervalDays = Math.max(maxMasteryIntervalDays, row.interval_days);
+        }
+      }
+      const attempts = unifiedAttempts.attempts;
+      const activeDaysMeta = await fetchUnifiedActivePracticeDays(db, item.user_id, {
+        sessionAttemptTimestamps: attempts.map((a) => a.answeredAt),
+        maxMasteryIntervalDays
+      });
+      const prediction = buildScorePrediction(
+        subjects.map((subject) => {
+          const targetKey = subject.canonicalName.toLowerCase();
+          const relevant = attempts.filter(
+            (attempt) => canonicalSubjectName(attempt.subject).toLowerCase() === targetKey
+          );
+          const attemptCount = relevant.length;
+          const attemptCorrect = relevant.filter((attempt) => attempt.isCorrect).length;
+          const masteryStat = masteryBySubj.get(targetKey) || { attempted: 0, correct: 0 };
+          const useMastery = masteryStat.attempted > attemptCount;
+          return {
+            subject: subject.name,
+            attempted: useMastery ? masteryStat.attempted : attemptCount,
+            correct: useMastery ? masteryStat.correct : attemptCorrect
+          };
+        }),
+        { activePracticeDays: activeDaysMeta.activePracticeDays }
+      );
+      if (prediction.status === "ready" && prediction.predictedScore !== null) {
+        const { data: existingSnapshot, error: existingSnapshotError } = await db.from("score_prediction_snapshots").select("id").eq("user_id", item.user_id).eq("prediction_factors->>engine_run_id", runId).maybeSingle();
+        if (existingSnapshotError) throw existingSnapshotError;
+        if (!existingSnapshot) {
+          const { error: snapshotError } = await db.from("score_prediction_snapshots").insert({
+            user_id: item.user_id,
+            predicted_score: prediction.predictedScore,
+            lower_bound: prediction.lowerBound,
+            upper_bound: prediction.upperBound,
+            confidence_level: prediction.confidence,
+            model_version: SCORE_PREDICTION_MODEL_VERSION,
+            answered_question_count: prediction.totalAttempts,
+            subject_breakdown: Object.fromEntries(prediction.subjects.map((row) => [row.subject, row])),
+            prediction_factors: {
+              engine_run_id: runId,
+              prior_correct: SCORE_PREDICTION_PRIOR_CORRECT,
+              prior_attempts: SCORE_PREDICTION_PRIOR_ATTEMPTS,
+              minimum_attempts_per_subject: SCORE_PREDICTION_MIN_ATTEMPTS_PER_SUBJECT,
+              active_practice_days: prediction.activePracticeDays
+            }
+          });
+          if (snapshotError) throw snapshotError;
+        }
+        const { error: signalError } = await db.from("student_signal_observations").upsert({
+          user_id: item.user_id,
+          signal_key: "exam.predicted_score",
+          schema_version: 1,
+          source_key: "engine-derived",
+          value: prediction.predictedScore,
+          confidence: prediction.confidence === "high" ? 0.9 : prediction.confidence === "medium" ? 0.7 : 0.5,
+          purpose_key: "personalized_learning",
+          provenance: { engine_run_id: runId, model_version: SCORE_PREDICTION_MODEL_VERSION },
+          observed_at: (/* @__PURE__ */ new Date()).toISOString(),
+          idempotency_key: `engine-run:${runId}:predicted-score`
+        }, { onConflict: "user_id,idempotency_key", ignoreDuplicates: true });
+        if (signalError) throw signalError;
+      }
+      output = { ...prediction, status: prediction.status };
+      break;
+    }
+    case "diagnostic-engine":
+      output = {
+        status: "completed",
+        baseline_topic_count: mastery.length,
+        weakest_topics: mastery.slice(0, 10),
+        message: mastery.length ? "Baseline gaps derived from verified topic mastery." : "A diagnostic session is needed to establish a baseline."
+      };
+      break;
+    case "study-plan-engine":
+      output = buildStudyPlan(mastery, now, Number(item.payload.plan_days || 7));
+      break;
+    case "learning-analytics-engine": {
+      const unified = await fetchUnifiedAttemptHistory(db, item.user_id, { limit: 5e3 });
+      if (unified.error) throw unified.error;
+      output = buildLearningAnalytics(
+        unified.attempts.map((attempt) => ({
+          is_correct: attempt.isCorrect,
+          elapsed_ms: attempt.elapsedMs,
+          question_bank: { subject: attempt.subject, topic: attempt.topic }
+        }))
+      );
+      break;
+    }
+    case "ai-tutor-engine":
+      output = {
+        status: "context_ready",
+        context_source: "versioned_signal_registry",
+        signals: inputSnapshot,
+        next_step: "Use the server-side AI gateway for an explicit student tutoring request."
+      };
+      break;
+    default:
+      throw new Error("engine_adapter_not_implemented");
+  }
+  const { error: finishError } = await db.from("engine_runs").update({
+    run_status: "completed",
+    output_snapshot: output,
+    decision_summary: `${item.engine_key} completed`,
+    completed_at: (/* @__PURE__ */ new Date()).toISOString(),
+    error_code: null
+  }).eq("id", runId);
+  if (finishError) throw finishError;
+  return { runId, alreadyCompleted: false, output };
+}
+
+// server/learning/selectors.ts
+function topicKey(subject, topic) {
+  return canonicalTopicKey(subject, topic || "unmapped");
+}
+function selectPersonalizedQuestions(input) {
+  const limit = Math.max(0, Math.min(180, Math.trunc(input.limit)));
+  if (!limit || !input.candidates.length) return [];
+  const now = input.now ?? Date.now();
+  const consolidatedMastery = aggregateMasteryRowsByCanonicalTopic(input.mastery);
+  const masteryByTopic = new Map(
+    consolidatedMastery.map((row) => [topicKey(row.subject, row.topic), row])
+  );
+  const recent = new Set(input.recentQuestionIds);
+  const unseen = input.candidates.filter((question) => !recent.has(question.id));
+  const pool = unseen.length >= Math.min(limit, 5) ? unseen : input.candidates;
+  const ranked = pool.map((question, index) => {
+    const state = masteryByTopic.get(topicKey(question.subject, question.topic));
+    const score = state ? Math.max(0, Math.min(100, resolveEffectiveTopicAccuracy(state))) : 50;
+    const due = Boolean(state?.next_review_at && Date.parse(state.next_review_at) <= now);
+    const recentMiss = state?.last_result === "incorrect";
+    const isWeak = Boolean(state && isTopicMasteryWeak(state, { minAttempts: 2 }));
+    const difficulty = String(question.difficulty || "").toLowerCase();
+    const difficultyFit = score < 45 ? difficulty.includes("easy") || difficulty.includes("foundation") ? 18 : difficulty.includes("hard") ? -12 : 6 : score < 72 ? difficulty.includes("medium") || difficulty.includes("standard") ? 18 : 4 : difficulty.includes("hard") || difficulty.includes("challenge") ? 18 : difficulty.includes("easy") ? -8 : 5;
+    const priority = (due ? 1e3 : 0) + (100 - score) * 1.2 + (recentMiss ? 24 : 0) + Math.min(Number(state?.attempted_count || 0), 8) + difficultyFit;
+    const reason = due ? "spaced_review_due" : recentMiss ? "recent_miss" : isWeak ? "weak_topic" : "balanced_practice";
+    return { question, reason, priority, index, hasMastery: Boolean(state) };
+  }).sort((a, b) => b.priority - a.priority || a.index - b.index);
+  if (input.mode === "smart_practice") {
+    return ranked.slice(0, limit).map(({ question, reason }) => ({ question, reason }));
+  }
+  const discoveryCount = Math.min(limit, Math.max(1, Math.floor(limit * 0.3)));
+  const targetedCount = limit - discoveryCount;
+  const targeted = ranked.filter((row) => row.reason !== "balanced_practice").slice(0, targetedCount);
+  const targetedIds = new Set(targeted.map((row) => row.question.id));
+  const targetedTopics = new Set(targeted.map((row) => topicKey(row.question.subject, row.question.topic)));
+  const discovery = ranked.filter(
+    (row) => !targetedIds.has(row.question.id) && (!row.hasMastery || !targetedTopics.has(topicKey(row.question.subject, row.question.topic)))
+  );
+  const selected = [...targeted, ...discovery].slice(0, limit);
+  if (selected.length < limit) {
+    const used = new Set(selected.map((row) => row.question.id));
+    selected.push(...ranked.filter((row) => !used.has(row.question.id)).slice(0, limit - selected.length));
+  }
+  return selected.map((row) => ({
+    question: row.question,
+    reason: targetedIds.has(row.question.id) ? row.reason : "syllabus_discovery"
+  }));
+}
+function buildAdaptiveDecisionRows(input) {
+  return input.selections.map(({ question, reason }) => {
+    const rawDifficulty = String(question.difficulty || "").toLowerCase();
+    const selectedDifficulty = rawDifficulty.includes("easy") || rawDifficulty.includes("beginner") || rawDifficulty.includes("foundation") ? "foundation" : rawDifficulty.includes("hard") || rawDifficulty.includes("advanced") || rawDifficulty.includes("challenge") ? "challenge" : "standard";
+    return {
+      user_id: input.userId,
+      session_id: input.sessionId,
+      selected_difficulty: selectedDifficulty,
+      selected_question_id: question.id,
+      decision_reason: reason,
+      evidence: {
+        mode: input.mode,
+        subject: question.subject,
+        topic: question.topic,
+        year: question.year ?? null,
+        source_difficulty: question.difficulty,
+        policy_version: input.mode === "blitz" ? "hybrid_personalized_discovery_v1" : "mastery_adaptive_v1"
+      },
+      engine_version: "adaptive-selector-v1"
+    };
+  });
+}
+
+// server/notifications/queue.ts
+async function enqueueNotification(db, input) {
+  const { data, error } = await db.from("notification_queue").insert({
+    user_id: input.userId || null,
+    channel: input.channel,
+    template_key: input.templateKey || input.notificationKey,
+    recipient: input.recipient || null,
+    payload: input.payload || {},
+    idempotency_key: input.idempotencyKey,
+    status: "pending",
+    available_at: input.availableAt || (/* @__PURE__ */ new Date()).toISOString()
+  }).select("id").single();
+  if (!error && data?.id) return { id: data.id, reused: false };
+  if (error?.code === "23505") {
+    const { data: existing, error: lookupError } = await db.from("notification_queue").select("id").eq("idempotency_key", input.idempotencyKey).maybeSingle();
+    if (!lookupError && existing?.id) return { id: existing.id, reused: true };
+  }
+  throw new Error("NOTIFICATION_ENQUEUE_FAILED");
+}
+function renderNotificationTemplate(template, payload) {
+  return template.replace(/{{\s*([a-zA-Z0-9_.-]+)\s*}}/g, (_match, path2) => {
+    const value = path2.split(".").reduce((current, key) => {
+      if (!current || typeof current !== "object") return void 0;
+      return current[key];
+    }, payload);
+    return value === null || value === void 0 ? "" : String(value).slice(0, 4e3);
+  });
 }
 
 // server/learning/routes.ts
@@ -66442,18 +66958,18 @@ router.post("/sessions", requireAuth, validateBody(createSessionSchema), async (
       }
       const orderedCandidates = shuffle(candidates || []);
       if (mode === "smart_practice" || mode === "blitz") {
-        const [masteryResult, recentResult] = await Promise.all([
-          supabaseAdmin.from("student_topic_mastery").select("subject, topic, mastery_score, next_review_at, attempted_count, correct_streak, interval_days, last_result").eq("user_id", userId),
-          supabaseAdmin.from("learning_session_items").select("question_id").eq("user_id", userId).not("answered_at", "is", null).order("answered_at", { ascending: false }).limit(120)
+        const [masteryResult, recentQuestionIds] = await Promise.all([
+          supabaseAdmin.from("student_topic_mastery").select("subject, topic, mastery_score, next_review_at, attempted_count, correct_count, correct_streak, interval_days, last_result").eq("user_id", userId),
+          fetchUnifiedRecentQuestionIds(supabaseAdmin, userId, 300)
         ]);
-        if (masteryResult.error || recentResult.error) {
-          console.error("[SABI] Adaptive practice lookup failed:", masteryResult.error?.message || recentResult.error?.message);
+        if (masteryResult.error) {
+          console.error("[SABI] Adaptive practice lookup failed:", masteryResult.error?.message);
           return res.status(503).json({ error: "Personalized practice is temporarily unavailable." });
         }
         const ranked = selectPersonalizedQuestions({
           candidates: orderedCandidates,
           mastery: masteryResult.data || [],
-          recentQuestionIds: (recentResult.data || []).map((row) => row.question_id),
+          recentQuestionIds,
           limit,
           mode
         });
@@ -66869,12 +67385,20 @@ router.get("/coverage", requireAuth, async (req, res) => {
       }];
     });
     if (!objectives.length) return res.json(buildSyllabusCoverage([], []));
-    const { data: answeredItems, error: answeredError } = await supabaseAdmin.from("learning_session_items").select("question_id").eq("user_id", userId).not("answered_at", "is", null).limit(1e4);
-    if (answeredError) {
-      console.error("[SABI] Answered learning evidence lookup failed:", answeredError.message);
+    const [answeredItemsRes, activityItemsRes] = await Promise.all([
+      supabaseAdmin.from("learning_session_items").select("question_id").eq("user_id", userId).not("answered_at", "is", null).limit(1e4),
+      Promise.resolve(
+        supabaseAdmin.from("student_activity_events").select("question_id").eq("user_id", userId).eq("event_type", "question_attempt").limit(1e4)
+      ).catch(() => ({ data: [], error: null }))
+    ]);
+    if (answeredItemsRes.error && activityItemsRes?.error) {
+      console.error("[SABI] Answered learning evidence lookup failed:", answeredItemsRes.error.message);
       return res.status(503).json({ error: "Syllabus coverage is temporarily unavailable." });
     }
-    const questionIds = [...new Set((answeredItems || []).map((item) => item.question_id))];
+    const questionIds = [...new Set([
+      ...(answeredItemsRes.data || []).map((item) => String(item.question_id || "").trim()),
+      ...(!activityItemsRes?.error && Array.isArray(activityItemsRes?.data) ? activityItemsRes.data : []).map((item) => String(item.question_id || "").trim().replace(/-cbt-\d+$/, ""))
+    ].filter(Boolean))];
     let answeredContent = [];
     if (questionIds.length) {
       const { data: questionRows, error: questionError } = await supabaseAdmin.from("question_bank").select("topic_id, subtopic_id").in("id", questionIds).eq("status", "published").limit(1e4);
@@ -66906,44 +67430,37 @@ router.get("/recommendations", requireAuth, async (req, res) => {
       console.error("[SABI] Recommendation lookup failed:", error.message);
       return res.status(503).json({ error: "Recommendations are temporarily unavailable." });
     }
-    const mastery = data || [];
+    const mastery = aggregateMasteryRowsByCanonicalTopic(data || []);
     const now = Date.now();
-    const isTopicRowGraduated = (item) => {
-      const attempted = Number(item.attempted_count || 0);
-      const streak = Number(item.correct_streak || 0);
-      const score = Number(item.mastery_score || 0);
-      return attempted >= 3 && streak >= 2 && score >= 75 && item.last_result !== "incorrect";
-    };
-    const graduatedTopics = mastery.filter(isTopicRowGraduated).map((item) => ({
+    const graduatedTopics = mastery.filter((item) => isTopicMasteryGraduated(item)).map((item) => ({
       subject: item.subject,
       topic: item.topic,
       intervalDays: Number(item.interval_days || 1),
       nextReviewAt: item.next_review_at || null,
-      masteryScore: Number(item.mastery_score || 0)
+      masteryScore: resolveEffectiveTopicAccuracy(item)
     }));
-    const focusTopics = mastery.filter(
-      (item) => !isTopicRowGraduated(item) && (item.attempted_count >= 2 && item.mastery_score < 75 || item.last_result === "incorrect")
-    ).sort((a, b) => Number(a.mastery_score) - Number(b.mastery_score)).slice(0, 5);
+    const focusTopics = mastery.filter((item) => isTopicMasteryWeak(item, { minAttempts: 2 })).sort((a, b) => resolveEffectiveTopicAccuracy(a) - resolveEffectiveTopicAccuracy(b)).slice(0, 5);
     const dueReviews = mastery.filter((item) => item.next_review_at && new Date(item.next_review_at).getTime() <= now).sort((a, b) => {
-      const aUnrecovered = !isTopicRowGraduated(a) ? 0 : 1;
-      const bUnrecovered = !isTopicRowGraduated(b) ? 0 : 1;
+      const aUnrecovered = !isTopicMasteryGraduated(a) ? 0 : 1;
+      const bUnrecovered = !isTopicMasteryGraduated(b) ? 0 : 1;
       if (aUnrecovered !== bUnrecovered) return aUnrecovered - bUnrecovered;
       const timeDiff = new Date(a.next_review_at).getTime() - new Date(b.next_review_at).getTime();
       if (timeDiff !== 0) return timeDiff;
-      return Number(a.mastery_score) - Number(b.mastery_score);
+      return resolveEffectiveTopicAccuracy(a) - resolveEffectiveTopicAccuracy(b);
     });
-    const weakestTopic = focusTopics[0] || mastery.find((m) => !isTopicRowGraduated(m)) || mastery[0] || null;
+    const weakestTopic = focusTopics[0] || mastery.find((m) => !isTopicMasteryGraduated(m)) || mastery[0] || null;
     const reviewPlan = dueReviews.slice(0, 10).map((item) => {
-      const tier = deriveTargetTwinTierFromScore(Number(item.mastery_score), Number(item.attempted_count || 0));
+      const effectiveScore = resolveEffectiveTopicAccuracy(item);
+      const tier = deriveTargetTwinTierFromScore(effectiveScore, Number(item.attempted_count || 0));
       return {
         subject: item.subject,
         topic: item.topic,
-        masteryScore: Number(item.mastery_score),
+        masteryScore: effectiveScore,
         attemptedCount: Number(item.attempted_count || 0),
         intervalDays: item.interval_days || 1,
         nextReviewAt: item.next_review_at || null,
         lastResult: item.last_result || null,
-        graduated: isTopicRowGraduated(item),
+        graduated: isTopicMasteryGraduated(item),
         targetTier: tier.targetTier,
         targetDifficulty: tier.targetDifficulty,
         tierLabel: tier.label,
@@ -66954,8 +67471,7 @@ router.get("/recommendations", requireAuth, async (req, res) => {
     let totalAttempted = 0;
     let totalCorrect = 0;
     for (const item of mastery) {
-      const rawSubj = String(item.subject || "").trim();
-      const canonicalSubj = /^use of english$/i.test(rawSubj) ? "English Language" : rawSubj || "General";
+      const canonicalSubj = canonicalSubjectName(item.subject);
       const entry = subjectTotals.get(canonicalSubj) || { attempted: 0, correct: 0 };
       const a = Number(item.attempted_count || 0);
       const c = Number(item.correct_count || 0);
@@ -67006,16 +67522,16 @@ router.get("/score-prediction", requireAuth, async (req, res) => {
   const userId = authenticatedUser(req);
   if (!userId) return res.status(401).json({ error: "Authentication required." });
   try {
-    const [profileResult, catalogueResult, attemptsResult, masteryResult] = await Promise.all([
+    const [profileResult, catalogueResult, unifiedAttempts, masteryResult] = await Promise.all([
       supabaseAdmin.from("profiles").select("registered_subjects").eq("id", userId).maybeSingle(),
       supabaseAdmin.from("jamb_subjects").select("slug, display_name, aliases").eq("is_active", true),
-      supabaseAdmin.from("learning_session_items").select("question_id, is_correct, answered_at, question_bank(subject)").eq("user_id", userId).not("answered_at", "is", null).order("answered_at", { ascending: false }).limit(5e3),
-      supabaseAdmin.from("student_topic_mastery").select("subject, attempted_count, correct_count, interval_days, last_attempt_at").eq("user_id", userId).limit(500)
+      fetchUnifiedAttemptHistory(supabaseAdmin, userId, { limit: 5e3 }),
+      supabaseAdmin.from("student_topic_mastery").select("subject, topic, attempted_count, correct_count, interval_days, last_attempt_at").eq("user_id", userId).limit(500)
     ]);
-    if (profileResult.error || catalogueResult.error || attemptsResult.error) {
+    if (profileResult.error || catalogueResult.error || unifiedAttempts.error) {
       console.error(
         "[SABI] Score prediction data lookup failed:",
-        profileResult.error?.message || catalogueResult.error?.message || attemptsResult.error?.message
+        profileResult.error?.message || catalogueResult.error?.message || unifiedAttempts.error?.message
       );
       return res.status(503).json({ error: "Your score prediction is temporarily unavailable." });
     }
@@ -67035,22 +67551,17 @@ router.get("/score-prediction", requireAuth, async (req, res) => {
       return match ? {
         slug: match.slug,
         name: match.display_name,
-        bankName: match.slug === "use-of-english" ? "Use of English" : match.display_name
+        canonicalName: canonicalSubjectName(match.display_name)
       } : null;
     });
     if (subjects.some((item) => !item) || new Set(subjects.map((item) => item.slug)).size !== 4) {
       return res.status(400).json({ error: "Your saved UTME subject combination is invalid. Update your subjects first." });
     }
-    const normalizeSubjMatch = (s) => {
-      const lower = String(s || "").trim().toLowerCase();
-      return lower === "use of english" || lower === "english" ? "english language" : lower;
-    };
     const masteryBySubject = /* @__PURE__ */ new Map();
     let maxMasteryIntervalDays = 0;
-    const distinctPracticeDates = /* @__PURE__ */ new Set();
     if (!masteryResult.error && Array.isArray(masteryResult.data)) {
       for (const row of masteryResult.data) {
-        const key = normalizeSubjMatch(row.subject);
+        const key = canonicalSubjectName(row.subject).toLowerCase();
         const curr = masteryBySubject.get(key) || { attempted: 0, correct: 0 };
         curr.attempted += Number(row.attempted_count || 0);
         curr.correct += Number(row.correct_count || 0);
@@ -67058,72 +67569,52 @@ router.get("/score-prediction", requireAuth, async (req, res) => {
         if (typeof row.interval_days === "number") {
           maxMasteryIntervalDays = Math.max(maxMasteryIntervalDays, Number(row.interval_days));
         }
-        if (typeof row.last_attempt_at === "string" && row.last_attempt_at.length >= 10) {
-          distinctPracticeDates.add(row.last_attempt_at.slice(0, 10));
-        }
       }
     }
-    const attempts = attemptsResult.data || [];
-    for (const attempt of attempts) {
-      if (typeof attempt?.answered_at === "string" && attempt.answered_at.length >= 10) {
-        distinctPracticeDates.add(attempt.answered_at.slice(0, 10));
-      }
-    }
-    let combinedTotalAttempts = 0;
-    const breakdown = subjects.map((subject) => {
-      const targetNorm = normalizeSubjMatch(subject.bankName);
+    const attempts = unifiedAttempts.attempts;
+    const activeDaysMeta = await fetchUnifiedActivePracticeDays(supabaseAdmin, userId, {
+      sessionAttemptTimestamps: attempts.map((a) => a.answeredAt),
+      maxMasteryIntervalDays
+    });
+    const subjectInputs = subjects.map((subject) => {
+      const targetNorm = subject.canonicalName.toLowerCase();
       const relevant = attempts.filter(
-        (attempt) => normalizeSubjMatch(String(attempt.question_bank?.subject || "")) === targetNorm
+        (attempt) => canonicalSubjectName(attempt.subject).toLowerCase() === targetNorm
       );
-      const sessionAttempted = relevant.length;
-      const sessionCorrect = relevant.filter((attempt) => attempt.is_correct).length;
-      const masteryStat = masteryBySubject.get(normalizeSubjMatch(subject.name)) || masteryBySubject.get(targetNorm) || { attempted: 0, correct: 0 };
-      const useMastery = masteryStat.attempted > sessionAttempted;
-      const attempted = useMastery ? masteryStat.attempted : sessionAttempted;
-      const correct = useMastery ? masteryStat.correct : sessionCorrect;
-      combinedTotalAttempts += attempted;
-      const estimatedAccuracy = attempted ? correct / attempted : null;
-      const projectedSubjectScore = estimatedAccuracy === null ? null : Math.round(estimatedAccuracy * 100);
+      const attemptCount = relevant.length;
+      const attemptCorrect = relevant.filter((attempt) => attempt.isCorrect).length;
+      const masteryStat = masteryBySubject.get(targetNorm) || { attempted: 0, correct: 0 };
+      const useMastery = masteryStat.attempted > attemptCount;
       return {
         subject: subject.name,
-        attempted,
-        correct,
-        accuracy: attempted ? Math.round(correct / attempted * 100) : null,
-        projectedScore: projectedSubjectScore,
-        ready: attempted >= 10
+        attempted: useMastery ? masteryStat.attempted : attemptCount,
+        correct: useMastery ? masteryStat.correct : attemptCorrect
       };
     });
-    const queryActiveDays = typeof req.query.activeDays === "string" && req.query.activeDays.trim() !== "" ? Number(req.query.activeDays) : null;
-    const inferredServerDays = Math.max(
-      distinctPracticeDates.size,
-      maxMasteryIntervalDays >= 5 ? 5 : 0,
-      distinctPracticeDates.size === 0 && combinedTotalAttempts >= 40 && queryActiveDays === null ? 5 : combinedTotalAttempts > 0 ? 1 : 0
+    const prediction = buildScorePrediction(subjectInputs, {
+      activePracticeDays: activeDaysMeta.activePracticeDays
+    });
+    const daysRemaining = Math.max(
+      0,
+      prediction.requiredPracticeDays - prediction.activePracticeDays
     );
-    const activePracticeDays = queryActiveDays !== null && Number.isFinite(queryActiveDays) ? Math.max(0, Math.floor(queryActiveDays)) : inferredServerDays;
-    const requiredPracticeDays = 5;
-    const evidenceGateUnlocked = activePracticeDays >= requiredPracticeDays;
-    const readySubjects = breakdown.filter((item) => item.ready);
-    const enoughData = evidenceGateUnlocked && readySubjects.length === 4;
-    const minSample = Math.min(...breakdown.map((item) => item.attempted));
-    const projectedScore = enoughData ? Math.max(0, Math.min(400, breakdown.reduce((sum, item) => sum + (item.projectedScore || 0), 0))) : null;
-    const margin = enoughData ? Math.max(5, Math.min(25, Math.round(40 / Math.sqrt(minSample)))) : null;
-    const daysRemaining = Math.max(0, requiredPracticeDays - activePracticeDays);
     res.set("Cache-Control", "no-store");
     return res.json({
-      status: enoughData ? "ready" : "insufficient_data",
-      predictedScore: projectedScore,
-      scoreRange: projectedScore === null ? null : {
-        lower: Math.max(0, projectedScore - margin),
-        upper: Math.min(400, projectedScore + margin)
+      status: prediction.status,
+      modelVersion: SCORE_PREDICTION_MODEL_VERSION,
+      predictedScore: prediction.predictedScore,
+      scoreRange: prediction.predictedScore === null ? null : {
+        lower: prediction.lowerBound,
+        upper: prediction.upperBound
       },
-      confidence: enoughData ? minSample >= 50 ? "high" : minSample >= 25 ? "medium" : "low" : "insufficient",
-      minimumAttemptsPerSubject: 10,
-      activePracticeDays,
-      requiredPracticeDays,
-      evidenceGateUnlocked,
-      totalAttempts: Math.max(attempts.length, combinedTotalAttempts),
-      subjects: breakdown,
-      message: !evidenceGateUnlocked ? `5-Day Evidence Gate: You have practised on ${activePracticeDays} of ${requiredPracticeDays} active days (${daysRemaining} more day${daysRemaining === 1 ? "" : "s"} needed). Keep making good use of SABI across ${requiredPracticeDays} active days so SABI can gather real multi-day evidence before estimating your 0\u2013400 UTME score.` : enoughData ? "This is an estimate from your 5+ days of answered UTME practice questions, not a guaranteed examination result." : "5-Day Evidence Unlocked! Complete at least 10 answered questions in each of your four UTME subjects to unlock a meaningful 0\u2013400 score estimate."
+      confidence: prediction.confidence,
+      minimumAttemptsPerSubject: prediction.minimumAttemptsPerSubject,
+      activePracticeDays: prediction.activePracticeDays,
+      requiredPracticeDays: prediction.requiredPracticeDays,
+      evidenceGateUnlocked: prediction.evidenceGateUnlocked,
+      totalAttempts: Math.max(attempts.length, prediction.totalAttempts),
+      subjects: prediction.subjects,
+      message: !prediction.evidenceGateUnlocked ? `5-Day Evidence Gate: You have practised on ${prediction.activePracticeDays} of ${prediction.requiredPracticeDays} active days (${daysRemaining} more day${daysRemaining === 1 ? "" : "s"} needed). Keep making good use of SABI across ${prediction.requiredPracticeDays} active days so SABI can gather real multi-day evidence before estimating your 0\u2013400 UTME score.` : prediction.status === "ready" ? "This is an estimate from your 5+ days of answered UTME practice questions, not a guaranteed examination result." : "5-Day Evidence Unlocked! Complete at least 10 answered questions in each of your four UTME subjects to unlock a meaningful 0\u2013400 score estimate."
     });
   } catch (error) {
     console.error("[SABI] Unexpected score prediction error:", error);
@@ -67161,34 +67652,61 @@ router.get("/mistakes", requireAuth, async (req, res) => {
     return res.status(400).json({ error: "Mistake limit must be an integer between 1 and 200." });
   }
   try {
-    const { data: attempts, error: attemptsError } = await supabaseAdmin.from("learning_session_items").select("id, session_id, question_id, selected_option, is_correct, answered_at").eq("user_id", userId).eq("is_correct", false).not("answered_at", "is", null).order("answered_at", { ascending: false }).limit(requestedLimit);
-    if (attemptsError) {
-      console.error("[SABI] Mistake notebook lookup failed:", attemptsError.message);
+    const unified = await fetchUnifiedAttemptHistory(supabaseAdmin, userId, {
+      limit: requestedLimit,
+      onlyIncorrect: true
+    });
+    if (unified.error) {
+      console.error("[SABI] Mistake notebook lookup failed:", unified.error.message);
       return res.status(503).json({ error: "Your mistake notebook is temporarily unavailable." });
     }
-    const questionIds = [...new Set((attempts || []).map((item) => item.question_id))];
+    const attempts = unified.attempts;
+    const questionIds = [
+      ...new Set(
+        attempts.map((item) => item.questionId ? item.questionId.replace(/-cbt-\d+$/, "") : "").filter(Boolean)
+      )
+    ];
     const { data: questions, error: questionsError } = questionIds.length ? await supabaseAdmin.from("question_bank").select("id, subject, topic, subtopic, question, option_a, option_b, option_c, option_d, answer, explanation_short, explanation").in("id", questionIds).eq("status", "published") : { data: [], error: null };
     if (questionsError) {
       console.error("[SABI] Mistake notebook question lookup failed:", questionsError.message);
       return res.status(503).json({ error: "Mistake explanations are temporarily unavailable." });
     }
     const byId = new Map((questions || []).map((question) => [question.id, question]));
-    const mistakes = (attempts || []).flatMap((attempt) => {
-      const question = byId.get(attempt.question_id);
-      if (!question) return [];
+    const mistakes = attempts.flatMap((attempt) => {
+      const lookupId = attempt.questionId ? attempt.questionId.replace(/-cbt-\d+$/, "") : "";
+      const question = lookupId ? byId.get(lookupId) : void 0;
+      if (!question) {
+        if (attempt.source !== "student_activity_events") return [];
+        return [{
+          id: attempt.id,
+          sessionId: attempt.sessionId,
+          questionId: attempt.questionId || attempt.id,
+          subject: attempt.subject,
+          topic: attempt.topic,
+          subtopic: null,
+          question: null,
+          options: null,
+          selectedOption: attempt.selectedOption,
+          correctOption: null,
+          explanation: "",
+          answeredAt: attempt.answeredAt,
+          source: attempt.source
+        }];
+      }
       return [{
         id: attempt.id,
-        sessionId: attempt.session_id,
+        sessionId: attempt.sessionId,
         questionId: question.id,
         subject: question.subject,
         topic: question.topic,
         subtopic: question.subtopic,
         question: question.question,
         options: { A: question.option_a, B: question.option_b, C: question.option_c, D: question.option_d },
-        selectedOption: attempt.selected_option,
+        selectedOption: attempt.selectedOption,
         correctOption: String(question.answer || "").trim().toUpperCase(),
         explanation: question.explanation_short || question.explanation || "",
-        answeredAt: attempt.answered_at
+        answeredAt: attempt.answeredAt,
+        source: attempt.source
       }];
     });
     res.set("Cache-Control", "no-store");
@@ -67202,22 +67720,25 @@ router.get("/analytics", requireAuth, async (req, res) => {
   const userId = authenticatedUser(req);
   if (!userId) return res.status(401).json({ error: "Authentication required." });
   try {
-    const { data, error } = await supabaseAdmin.from("learning_session_items").select("is_correct, elapsed_ms, question_bank(subject, topic)").eq("user_id", userId).not("answered_at", "is", null).order("answered_at", { ascending: false }).limit(5e3);
-    if (error) {
-      console.error("[SABI] Learning analytics lookup failed:", error.message);
+    const unified = await fetchUnifiedAttemptHistory(supabaseAdmin, userId, { limit: 5e3 });
+    if (unified.error) {
+      console.error("[SABI] Learning analytics lookup failed:", unified.error.message);
       return res.status(503).json({ error: "Learning analytics are temporarily unavailable." });
     }
-    const attempts = (data || []).map((item) => ({
-      ...item,
-      question_bank: Array.isArray(item.question_bank) ? item.question_bank[0] || null : item.question_bank
+    const attempts = unified.attempts.map((item) => ({
+      is_correct: item.isCorrect,
+      elapsed_ms: item.elapsedMs,
+      question_bank: { subject: item.subject, topic: item.topic }
     }));
     const analytics = buildLearningAnalytics(attempts);
     res.set("Cache-Control", "no-store");
     return res.json({
       ...analytics,
       sample: {
-        basis: "server_recorded_answered_attempts",
+        basis: "unified_server_recorded_attempts",
         returned_attempts: attempts.length,
+        session_items_count: unified.sessionItemsCount,
+        activity_events_count: unified.activityEventsCount,
         capped: attempts.length === 5e3
       }
     });
@@ -71675,6 +72196,18 @@ async function initializeProviderPayment(provider, input) {
   }
   return { checkoutUrl, providerReference: input.reference };
 }
+function isValidPaymentCallbackUrl(rawUrl) {
+  const value = String(rawUrl || "").trim();
+  if (!value) return false;
+  try {
+    const parsed = new URL(value);
+    if (parsed.protocol === "https:") return true;
+    const isLocalHost = parsed.hostname === "localhost" || parsed.hostname === "127.0.0.1";
+    return parsed.protocol === "http:" && isLocalHost && process.env.NODE_ENV !== "production";
+  } catch {
+    return false;
+  }
+}
 async function verifyProviderPayment(provider, input) {
   if (provider === "paystack") {
     const secret2 = process.env.PAYSTACK_SECRET_KEY?.trim();
@@ -71694,11 +72227,11 @@ async function verifyProviderPayment(provider, input) {
   }
   const secret = process.env.FLUTTERWAVE_SECRET_KEY?.trim();
   if (!secret) throw new Error("PAYMENT_PROVIDER_NOT_CONFIGURED");
-  if (!input.providerTransactionId) throw new Error("PAYMENT_PROVIDER_TRANSACTION_ID_REQUIRED");
-  const data = await readProviderJson(await fetch(
-    `https://api.flutterwave.com/v3/transactions/${encodeURIComponent(input.providerTransactionId)}/verify`,
-    { headers: { Authorization: `Bearer ${secret}` }, signal: AbortSignal.timeout(1e4) }
-  ));
+  const verifyUrl = input.providerTransactionId ? `https://api.flutterwave.com/v3/transactions/${encodeURIComponent(input.providerTransactionId)}/verify` : `https://api.flutterwave.com/v3/transactions/verify_by_reference?tx_ref=${encodeURIComponent(input.reference)}`;
+  const data = await readProviderJson(await fetch(verifyUrl, {
+    headers: { Authorization: `Bearer ${secret}` },
+    signal: AbortSignal.timeout(1e4)
+  }));
   const transaction = data?.data;
   return {
     successful: transaction?.status === "successful",
@@ -71739,6 +72272,294 @@ function addBillingPeriod(start, interval) {
   return end;
 }
 
+// server/billing/fulfillment.ts
+function roundMoney(value) {
+  return Math.round((value + Number.EPSILON) * 100) / 100;
+}
+function isCreditPackPlan(plan) {
+  const limits = plan.limits && typeof plan.limits === "object" && !Array.isArray(plan.limits) ? plan.limits : null;
+  if (limits?.kind === "credit_pack") return true;
+  return String(plan.plan_key || "").trim().toLowerCase().startsWith("pack_");
+}
+async function fulfillVerifiedPaymentTransaction(db, params) {
+  const { provider, transaction, verified } = params;
+  if (transaction.status === "successful") {
+    const txMeta = transaction.metadata && typeof transaction.metadata === "object" ? transaction.metadata : {};
+    const planKey = typeof txMeta.plan_key === "string" ? txMeta.plan_key : null;
+    return {
+      ok: true,
+      alreadyProcessed: true,
+      kind: planKey?.startsWith("pack_") ? "credit_pack" : "subscription",
+      planKey,
+      creditsGranted: 0,
+      subscriptionId: transaction.subscription_id ?? null,
+      periodEnd: null
+    };
+  }
+  if (!verified.successful) {
+    return { ok: false, reason: "not_yet_successful" };
+  }
+  const expectedCurrency = String(transaction.currency || "").trim().toUpperCase();
+  const verifiedCurrency = String(verified.currency || "").trim().toUpperCase();
+  if (verified.reference !== transaction.reference || roundMoney(verified.amount) !== roundMoney(Number(transaction.amount)) || verifiedCurrency !== expectedCurrency) {
+    return { ok: false, reason: "provider_verification_mismatch" };
+  }
+  const { data: plan, error: planError } = await db.from("subscription_plans").select("id, plan_key, display_name, billing_interval, features, limits, ai_credit_allowance").eq("id", transaction.plan_id).maybeSingle();
+  if (planError || !plan) throw new Error("PAYMENT_PLAN_LOOKUP_FAILED");
+  const now = /* @__PURE__ */ new Date();
+  const creditAllowance = Math.max(0, Number(plan.ai_credit_allowance || 0));
+  if (isCreditPackPlan(plan)) {
+    if (creditAllowance > 0) {
+      const { error: creditError } = await db.from("ai_credit_ledger").upsert(
+        {
+          user_id: transaction.user_id,
+          entry_type: "grant",
+          credits_delta: creditAllowance,
+          reason: "credit_pack_purchase",
+          reference_type: "payment_transactions",
+          reference_id: transaction.id,
+          idempotency_key: `payment:${transaction.reference}:ai-credit-grant`,
+          metadata: {
+            plan_id: plan.id,
+            plan_key: plan.plan_key,
+            kind: "credit_pack"
+          }
+        },
+        { onConflict: "user_id,idempotency_key", ignoreDuplicates: true }
+      );
+      if (creditError) throw new Error("AI_CREDIT_GRANT_FAILED");
+    }
+    const { error: txUpdateError } = await db.from("payment_transactions").update({
+      status: "successful",
+      provider_reference: verified.providerReference,
+      verified_at: now.toISOString(),
+      updated_at: now.toISOString()
+    }).eq("id", transaction.id);
+    if (txUpdateError) throw new Error("PAYMENT_TRANSACTION_FINALIZE_FAILED");
+    await recordPaymentVerifiedInAppNotification(db, {
+      userId: transaction.user_id,
+      reference: transaction.reference,
+      planName: String(plan.display_name || "AI Credit Pack"),
+      creditsGranted: creditAllowance,
+      kind: "credit_pack"
+    });
+    return {
+      ok: true,
+      alreadyProcessed: false,
+      kind: "credit_pack",
+      planKey: String(plan.plan_key || ""),
+      creditsGranted: creditAllowance,
+      subscriptionId: null,
+      periodEnd: null
+    };
+  }
+  const { data: existingSubscription, error: subscriptionLookupError } = await db.from("student_subscriptions").select("id, current_period_end").eq("user_id", transaction.user_id).eq("plan_id", plan.id).eq("status", "active").maybeSingle();
+  if (subscriptionLookupError) throw new Error("SUBSCRIPTION_LOOKUP_FAILED");
+  const transactionMetadata = transaction.metadata && typeof transaction.metadata === "object" ? transaction.metadata : {};
+  let periodStart;
+  let periodEnd;
+  const savedPeriod = transactionMetadata.activationPeriod;
+  if (savedPeriod?.start) {
+    periodStart = new Date(savedPeriod.start);
+    periodEnd = savedPeriod.end ? new Date(savedPeriod.end) : null;
+  } else {
+    periodStart = existingSubscription?.current_period_end && new Date(existingSubscription.current_period_end) > now ? new Date(existingSubscription.current_period_end) : now;
+    periodEnd = addBillingPeriod(periodStart, plan.billing_interval);
+    const { error: periodPersistError } = await db.from("payment_transactions").update({
+      metadata: {
+        ...transactionMetadata,
+        plan_key: plan.plan_key,
+        plan_name: plan.display_name,
+        activationPeriod: {
+          start: periodStart.toISOString(),
+          end: periodEnd?.toISOString() || null
+        }
+      },
+      updated_at: now.toISOString()
+    }).eq("id", transaction.id);
+    if (periodPersistError) throw new Error("PAYMENT_PERIOD_PERSIST_FAILED");
+  }
+  if (!Number.isFinite(periodStart.getTime()) || periodEnd && !Number.isFinite(periodEnd.getTime())) {
+    throw new Error("PAYMENT_PERIOD_INVALID");
+  }
+  let subscriptionId = existingSubscription?.id || null;
+  if (subscriptionId) {
+    const { error } = await db.from("student_subscriptions").update({
+      provider,
+      status: "active",
+      current_period_start: periodStart.toISOString(),
+      current_period_end: periodEnd?.toISOString() || null,
+      updated_at: now.toISOString()
+    }).eq("id", subscriptionId);
+    if (error) throw new Error("SUBSCRIPTION_UPDATE_FAILED");
+  } else {
+    const { data: subscription, error } = await db.from("student_subscriptions").insert({
+      user_id: transaction.user_id,
+      plan_id: plan.id,
+      provider,
+      status: "active",
+      current_period_start: periodStart.toISOString(),
+      current_period_end: periodEnd?.toISOString() || null
+    }).select("id").single();
+    if (error || !subscription) throw new Error("SUBSCRIPTION_CREATE_FAILED");
+    subscriptionId = subscription.id;
+  }
+  const featureMap = plan.features && typeof plan.features === "object" && !Array.isArray(plan.features) ? plan.features : {};
+  const featureKeys = Object.entries(featureMap).filter(([, value]) => value !== false && value !== null && value !== void 0).map(([key]) => key);
+  if (featureKeys.length) {
+    const { data: catalogue, error: catalogueError } = await db.from("entitlement_catalogue").select("entitlement_key").in("entitlement_key", featureKeys).eq("is_active", true);
+    if (catalogueError) throw new Error("ENTITLEMENT_CATALOGUE_LOOKUP_FAILED");
+    const activeKeys = new Set((catalogue || []).map((row) => row.entitlement_key));
+    if (featureKeys.some((key) => !activeKeys.has(key))) {
+      throw new Error("PLAN_ENTITLEMENTS_NOT_ACTIVE");
+    }
+    const entitlementRows = featureKeys.map((key) => ({
+      user_id: transaction.user_id,
+      entitlement_key: key,
+      source_type: "subscription",
+      source_id: subscriptionId,
+      status: "active",
+      starts_at: periodStart.toISOString(),
+      expires_at: periodEnd?.toISOString() || null,
+      entitlement_value: featureMap[key]
+    }));
+    if (entitlementRows.length) {
+      const { error } = await db.from("student_entitlements").upsert(entitlementRows, { onConflict: "user_id,entitlement_key,source_type,source_id" });
+      if (error) throw new Error("ENTITLEMENT_GRANT_FAILED");
+    }
+  }
+  if (creditAllowance > 0) {
+    const { error } = await db.from("ai_credit_ledger").upsert(
+      {
+        user_id: transaction.user_id,
+        entry_type: "grant",
+        credits_delta: creditAllowance,
+        reason: "subscription_period_allowance",
+        reference_type: "student_subscriptions",
+        reference_id: subscriptionId,
+        idempotency_key: `payment:${transaction.reference}:ai-credit-grant`,
+        metadata: {
+          plan_id: plan.id,
+          plan_key: plan.plan_key,
+          period_end: periodEnd?.toISOString() || null
+        }
+      },
+      { onConflict: "user_id,idempotency_key", ignoreDuplicates: true }
+    );
+    if (error) throw new Error("AI_CREDIT_GRANT_FAILED");
+  }
+  const { error: transactionUpdateError } = await db.from("payment_transactions").update({
+    status: "successful",
+    subscription_id: subscriptionId,
+    provider_reference: verified.providerReference,
+    verified_at: now.toISOString(),
+    updated_at: now.toISOString()
+  }).eq("id", transaction.id);
+  if (transactionUpdateError) throw new Error("PAYMENT_TRANSACTION_FINALIZE_FAILED");
+  await recordPaymentVerifiedInAppNotification(db, {
+    userId: transaction.user_id,
+    reference: transaction.reference,
+    planName: String(plan.display_name || "SABI Subscription"),
+    creditsGranted: creditAllowance,
+    kind: "subscription"
+  });
+  return {
+    ok: true,
+    alreadyProcessed: false,
+    kind: "subscription",
+    planKey: String(plan.plan_key || ""),
+    creditsGranted: creditAllowance,
+    subscriptionId,
+    periodEnd: periodEnd?.toISOString() || null
+  };
+}
+async function recordPaymentVerifiedInAppNotification(db, params) {
+  try {
+    const nowIso = (/* @__PURE__ */ new Date()).toISOString();
+    const title = params.kind === "credit_pack" ? `+${params.creditsGranted} AI Credits Added` : `${params.planName} Activated`;
+    const body = params.kind === "credit_pack" ? `Payment ${params.reference.slice(0, 14)} verified. +${params.creditsGranted} AI Coach credits are ready in your wallet.` : `Payment ${params.reference.slice(0, 14)} verified. Your ${params.planName} entitlements${params.creditsGranted > 0 ? ` and ${params.creditsGranted} AI credits` : ""} are now active across Web and Android.`;
+    const { data: queueRow } = await db.from("notification_queue").upsert(
+      {
+        user_id: params.userId,
+        channel: "in_app",
+        template_key: "payment_verified",
+        payload: {
+          planName: params.planName,
+          reference: params.reference,
+          creditsGranted: params.creditsGranted
+        },
+        idempotency_key: `payment:${params.reference}:in_app_receipt`,
+        status: "sent",
+        sent_at: nowIso,
+        updated_at: nowIso
+      },
+      { onConflict: "idempotency_key" }
+    ).select("id").maybeSingle();
+    if (!queueRow?.id) return;
+    await db.from("in_app_notifications").upsert(
+      {
+        user_id: params.userId,
+        queue_id: queueRow.id,
+        notification_key: "payment_verified",
+        title,
+        body,
+        data: {
+          category: "coach",
+          actionPath: "/subscriptions",
+          actionLabel: "View Plan & Credits",
+          reference: params.reference
+        }
+      },
+      { onConflict: "queue_id", ignoreDuplicates: true }
+    );
+  } catch {
+  }
+}
+function unwrapJoinedPlan(raw) {
+  if (!raw) return null;
+  if (Array.isArray(raw)) return raw[0] || null;
+  if (typeof raw === "object") return raw;
+  return null;
+}
+async function buildBillingAccountSummary(db, userId) {
+  const [subscriptionsResult, entitlements, aiCredits] = await Promise.all([
+    db.from("student_subscriptions").select(
+      "id, status, current_period_start, current_period_end, cancel_at_period_end, subscription_plans(plan_key, display_name, billing_interval, limits)"
+    ).eq("user_id", userId).in("status", ["active", "past_due", "pending"]).order("created_at", { ascending: false }),
+    listActiveEntitlements(db, userId),
+    getAICreditBalance(db, userId)
+  ]);
+  if (subscriptionsResult.error) {
+    throw new Error("SUBSCRIPTION_SUMMARY_FAILED");
+  }
+  const subscriptions = subscriptionsResult.data || [];
+  const nowMs = Date.now();
+  const liveActiveSubscriptions = subscriptions.filter((sub) => {
+    if (sub.status !== "active") return false;
+    const plan = unwrapJoinedPlan(sub.subscription_plans);
+    if (plan && isCreditPackPlan(plan)) return false;
+    if (!sub.current_period_end) return true;
+    const endMs = Date.parse(sub.current_period_end);
+    return Number.isFinite(endMs) && endMs > nowMs;
+  });
+  const primaryActive = liveActiveSubscriptions.find(
+    (sub) => unwrapJoinedPlan(sub.subscription_plans)?.plan_key === "season_unlock"
+  ) || liveActiveSubscriptions[0] || null;
+  const primaryPlan = primaryActive ? unwrapJoinedPlan(primaryActive.subscription_plans) : null;
+  return {
+    activePlanKey: primaryPlan?.plan_key || "free",
+    activePlanName: primaryPlan?.display_name || "Free Scholar",
+    activePeriodEnd: primaryActive?.current_period_end || null,
+    subscriptions,
+    entitlements: entitlements.map((item) => ({
+      key: item.entitlement_key,
+      value: item.entitlement_value,
+      expiresAt: item.expires_at
+    })),
+    aiCredits: Math.max(0, aiCredits)
+  };
+}
+
 // server/billing/routes.ts
 var router6 = (0, import_express7.Router)();
 var planSchema = import_zod8.z.strictObject({
@@ -71773,11 +72594,11 @@ var checkoutSchema = import_zod8.z.strictObject({
   planKey: import_zod8.z.string().trim().min(1).max(80),
   idempotencyKey: import_zod8.z.string().trim().min(12).max(128)
 });
+var verifyPaymentSchema = import_zod8.z.strictObject({
+  providerTransactionId: import_zod8.z.string().trim().min(1).max(120).optional()
+});
 function authenticatedUser2(req) {
   return req.user?.id || null;
-}
-function roundMoney(value) {
-  return Math.round((value + Number.EPSILON) * 100) / 100;
 }
 router6.get("/admin/plans", requireAuth, requireRole("ADMIN", "MASTER_ADMIN"), async (_req, res) => {
   const { data, error } = await supabaseAdmin.from("subscription_plans").select("*").order("display_order", { ascending: true });
@@ -71921,21 +72742,8 @@ router6.get("/me", requireAuth, async (req, res) => {
   const userId = authenticatedUser2(req);
   if (!userId) return res.status(401).json({ error: "Authentication required." });
   try {
-    const [subscriptionsResult, entitlements, aiCredits] = await Promise.all([
-      supabaseAdmin.from("student_subscriptions").select("id, status, current_period_start, current_period_end, cancel_at_period_end, subscription_plans(plan_key, display_name, billing_interval)").eq("user_id", userId).in("status", ["active", "past_due", "pending"]).order("created_at", { ascending: false }),
-      listActiveEntitlements(supabaseAdmin, userId),
-      getAICreditBalance(supabaseAdmin, userId)
-    ]);
-    if (subscriptionsResult.error) return res.status(503).json({ error: "Your subscription status is temporarily unavailable." });
-    return res.json({
-      subscriptions: subscriptionsResult.data || [],
-      entitlements: entitlements.map((item) => ({
-        key: item.entitlement_key,
-        value: item.entitlement_value,
-        expiresAt: item.expires_at
-      })),
-      aiCredits: Math.max(0, aiCredits)
-    });
+    const summary = await buildBillingAccountSummary(supabaseAdmin, userId);
+    return res.json(summary);
   } catch (error) {
     console.error("[SABI BILLING] Account billing summary failed:", error instanceof Error ? error.name : "unknown_error");
     return res.status(503).json({ error: "Your billing summary is temporarily unavailable." });
@@ -71949,9 +72757,23 @@ router6.get("/transactions", requireAuth, async (req, res) => {
   if (!Number.isInteger(limit) || limit < 1 || limit > 100 || !Number.isInteger(offset) || offset < 0) {
     return res.status(400).json({ error: "Invalid payment history pagination." });
   }
-  const { data, error, count } = await supabaseAdmin.from("payment_transactions").select("reference, amount, currency, status, checkout_url, created_at, verified_at", { count: "exact" }).eq("user_id", userId).order("created_at", { ascending: false }).range(offset, offset + limit - 1);
+  const { data, error, count } = await supabaseAdmin.from("payment_transactions").select("reference, amount, currency, status, checkout_url, metadata, created_at, verified_at", { count: "exact" }).eq("user_id", userId).order("created_at", { ascending: false }).range(offset, offset + limit - 1);
   if (error) return res.status(503).json({ error: "Payment history is temporarily unavailable." });
-  return res.json({ transactions: data || [], total: count || 0, limit, offset });
+  const sanitized = (data || []).map((row) => {
+    const meta = row.metadata && typeof row.metadata === "object" ? row.metadata : {};
+    return {
+      reference: row.reference,
+      amount: Number(row.amount || 0),
+      currency: String(row.currency || "NGN").trim().toUpperCase(),
+      status: row.status,
+      checkout_url: row.checkout_url,
+      plan_key: typeof meta.plan_key === "string" ? meta.plan_key : null,
+      plan_name: typeof meta.plan_name === "string" ? meta.plan_name : null,
+      created_at: row.created_at,
+      verified_at: row.verified_at
+    };
+  });
+  return res.json({ transactions: sanitized, total: count || 0, limit, offset });
 });
 router6.get("/transactions/:reference", requireAuth, async (req, res) => {
   const userId = authenticatedUser2(req);
@@ -71962,6 +72784,80 @@ router6.get("/transactions/:reference", requireAuth, async (req, res) => {
   if (error) return res.status(503).json({ error: "Payment status is temporarily unavailable." });
   if (!data) return res.status(404).json({ error: "Payment transaction not found." });
   return res.json({ transaction: data });
+});
+router6.post("/verify/:reference", requireAuth, async (req, res) => {
+  const userId = authenticatedUser2(req);
+  if (!userId) return res.status(401).json({ error: "Authentication required." });
+  const reference = String(req.params.reference || "").trim();
+  if (!/^SABI-[A-F0-9]{32}$/.test(reference)) {
+    return res.status(400).json({ error: "Invalid payment reference." });
+  }
+  const parsedBody = verifyPaymentSchema.safeParse(req.body ?? {});
+  if (!parsedBody.success) {
+    return res.status(400).json({ error: "Invalid verification payload." });
+  }
+  try {
+    const { data: transaction, error: txError } = await supabaseAdmin.from("payment_transactions").select("id, user_id, plan_id, subscription_id, provider, amount, currency, status, reference, metadata").eq("reference", reference).eq("user_id", userId).maybeSingle();
+    if (txError) return res.status(503).json({ error: "Payment status could not be loaded." });
+    if (!transaction) return res.status(404).json({ error: "Payment transaction not found." });
+    if (transaction.status === "successful") {
+      const summary2 = await buildBillingAccountSummary(supabaseAdmin, userId);
+      return res.json({
+        verified: true,
+        alreadyProcessed: true,
+        status: "successful",
+        reference: transaction.reference,
+        summary: summary2
+      });
+    }
+    const txProvider = String(transaction.provider || "").toLowerCase();
+    if (txProvider !== "paystack" && txProvider !== "flutterwave") {
+      return res.status(400).json({ error: "Unsupported payment provider for this transaction." });
+    }
+    const readiness = getPaymentProviderReadiness();
+    if (!readiness.configured || readiness.provider !== txProvider) {
+      return res.status(503).json({
+        error: "Payment verification is not configured on the server.",
+        code: "PAYMENTS_NOT_CONFIGURED"
+      });
+    }
+    const verified = await verifyProviderPayment(txProvider, {
+      reference: transaction.reference,
+      providerTransactionId: parsedBody.data.providerTransactionId || null
+    });
+    const outcome = await fulfillVerifiedPaymentTransaction(supabaseAdmin, {
+      provider: txProvider,
+      transaction,
+      verified
+    });
+    if ("reason" in outcome) {
+      if (outcome.reason === "not_yet_successful") {
+        return res.json({
+          verified: false,
+          status: transaction.status,
+          reference: transaction.reference,
+          message: "Payment has not been confirmed by the provider yet. If you just paid, tap refresh shortly."
+        });
+      }
+      return res.status(400).json({
+        error: "Provider verification did not match the expected transaction."
+      });
+    }
+    const summary = await buildBillingAccountSummary(supabaseAdmin, userId);
+    return res.json({
+      verified: true,
+      alreadyProcessed: outcome.alreadyProcessed,
+      status: "successful",
+      reference: transaction.reference,
+      kind: outcome.kind,
+      planKey: outcome.planKey,
+      creditsGranted: outcome.creditsGranted,
+      summary
+    });
+  } catch (error) {
+    console.error("[SABI PAYMENTS] Callback verification failed:", error instanceof Error ? error.name : "unknown_error");
+    return res.status(503).json({ error: "Could not verify payment with provider right now. Please try again." });
+  }
 });
 router6.get("/plans", requireAuth, async (_req, res) => {
   const { data, error } = await supabaseAdmin.from("subscription_plans").select("plan_key, display_name, description, price_amount, currency, billing_interval, features, limits, ai_credit_allowance").eq("is_active", true).order("display_order", { ascending: true });
@@ -71991,7 +72887,14 @@ router6.post("/checkout", requireAuth, validateBody(checkoutSchema), async (req,
     });
   }
   try {
-    const { data: plan, error: planError } = await supabaseAdmin.from("subscription_plans").select("id, plan_key, price_amount, currency, billing_interval").eq("plan_key", planKey).eq("is_active", true).maybeSingle();
+    const callbackUrl = process.env.SABI_PAYMENT_CALLBACK_URL?.trim() || "";
+    if (!isValidPaymentCallbackUrl(callbackUrl)) {
+      return res.status(503).json({
+        error: "Payment callback URL is not configured securely.",
+        code: "PAYMENTS_NOT_CONFIGURED"
+      });
+    }
+    const { data: plan, error: planError } = await supabaseAdmin.from("subscription_plans").select("id, plan_key, display_name, price_amount, currency, billing_interval").eq("plan_key", planKey).eq("is_active", true).maybeSingle();
     if (planError) return res.status(503).json({ error: "The selected plan could not be loaded." });
     if (!plan) return res.status(404).json({ error: "This subscription plan is not available." });
     const { data: existing, error: existingError } = await supabaseAdmin.from("payment_transactions").select("id, reference, status, checkout_url").eq("user_id", userId).eq("idempotency_key", idempotencyKey).maybeSingle();
@@ -72022,9 +72925,13 @@ router6.post("/checkout", requireAuth, validateBody(checkoutSchema), async (req,
       reference,
       idempotency_key: idempotencyKey,
       amount,
-      currency: String(plan.currency || "NGN").toUpperCase(),
+      currency: String(plan.currency || "NGN").trim().toUpperCase(),
       status: "pending",
-      metadata: { plan_key: plan.plan_key, billing_interval: plan.billing_interval }
+      metadata: {
+        plan_key: plan.plan_key,
+        plan_name: plan.display_name,
+        billing_interval: plan.billing_interval
+      }
     }).select("id, reference").single();
     if (insertError || !transaction) {
       if (insertError?.code === "23505") {
@@ -72037,9 +72944,9 @@ router6.post("/checkout", requireAuth, validateBody(checkoutSchema), async (req,
       const initialized = await initializeProviderPayment(readiness.provider, {
         email: authResult.user.email,
         amount,
-        currency: String(plan.currency || "NGN").toUpperCase(),
+        currency: String(plan.currency || "NGN").trim().toUpperCase(),
         reference,
-        callbackUrl: process.env.SABI_PAYMENT_CALLBACK_URL.trim(),
+        callbackUrl,
         metadata: { user_id: userId, plan_key: plan.plan_key, transaction_id: transaction.id }
       });
       const { error: updateError } = await supabaseAdmin.from("payment_transactions").update({
@@ -72054,7 +72961,15 @@ router6.post("/checkout", requireAuth, validateBody(checkoutSchema), async (req,
         provider: readiness.provider
       });
     } catch (providerError) {
-      await supabaseAdmin.from("payment_transactions").update({ status: "failed", updated_at: (/* @__PURE__ */ new Date()).toISOString(), metadata: { plan_key: plan.plan_key, failure: "provider_initialization_failed" } }).eq("id", transaction.id);
+      await supabaseAdmin.from("payment_transactions").update({
+        status: "failed",
+        updated_at: (/* @__PURE__ */ new Date()).toISOString(),
+        metadata: {
+          plan_key: plan.plan_key,
+          plan_name: plan.display_name,
+          failure: "provider_initialization_failed"
+        }
+      }).eq("id", transaction.id);
       console.error("[SABI PAYMENTS] Checkout initialization failed:", providerError instanceof Error ? providerError.name : "unknown_error");
       return res.status(503).json({ error: "The payment provider could not initialize checkout." });
     }
@@ -72109,11 +73024,18 @@ router6.post("/webhooks/:provider", async (req, res) => {
       return res.status(503).json({ error: "Webhook event could not be recorded." });
     }
     const isSuccessEvent = provider === "paystack" ? event.eventType === "charge.success" : event.eventType === "charge.completed" && String(payload?.data?.status || "").toLowerCase() === "successful";
+    const isRefundOrReversalEvent = event.eventType === "refund.processed" || event.eventType === "charge.reversed" || event.eventType === "charge.dispute.create";
+    if (isRefundOrReversalEvent) {
+      const nextStatus = event.eventType === "refund.processed" ? "refunded" : "reversed";
+      await supabaseAdmin.from("payment_transactions").update({ status: nextStatus, updated_at: (/* @__PURE__ */ new Date()).toISOString() }).eq("reference", event.reference).eq("provider", provider);
+      await supabaseAdmin.from("payment_webhook_events").update({ processing_status: "processed", processed_at: (/* @__PURE__ */ new Date()).toISOString(), failure_reason: null }).eq("id", webhookEvent.id);
+      return res.json({ received: true, processed: true, status: nextStatus });
+    }
     if (!isSuccessEvent) {
       await supabaseAdmin.from("payment_webhook_events").update({ processing_status: "ignored", processed_at: (/* @__PURE__ */ new Date()).toISOString() }).eq("id", webhookEvent.id);
       return res.json({ received: true, ignored: true });
     }
-    const { data: transaction, error: transactionError } = await supabaseAdmin.from("payment_transactions").select("id, user_id, plan_id, amount, currency, status, reference, metadata").eq("reference", event.reference).eq("provider", provider).maybeSingle();
+    const { data: transaction, error: transactionError } = await supabaseAdmin.from("payment_transactions").select("id, user_id, plan_id, subscription_id, amount, currency, status, reference, metadata").eq("reference", event.reference).eq("provider", provider).maybeSingle();
     if (transactionError) throw new Error("PAYMENT_TRANSACTION_LOOKUP_FAILED");
     if (!transaction) {
       await supabaseAdmin.from("payment_webhook_events").update({ processing_status: "ignored", processed_at: (/* @__PURE__ */ new Date()).toISOString(), failure_reason: "transaction_not_found" }).eq("id", webhookEvent.id);
@@ -72127,108 +73049,23 @@ router6.post("/webhooks/:provider", async (req, res) => {
       reference: transaction.reference,
       providerTransactionId: event.providerTransactionId
     });
-    if (!verified.successful || verified.reference !== transaction.reference || roundMoney(verified.amount) !== roundMoney(Number(transaction.amount)) || verified.currency !== String(transaction.currency).toUpperCase()) {
-      await supabaseAdmin.from("payment_webhook_events").update({ processing_status: "failed", failure_reason: "provider_verification_mismatch" }).eq("id", webhookEvent.id);
+    const outcome = await fulfillVerifiedPaymentTransaction(supabaseAdmin, {
+      provider,
+      transaction,
+      verified
+    });
+    if ("reason" in outcome) {
+      await supabaseAdmin.from("payment_webhook_events").update({ processing_status: "failed", failure_reason: outcome.reason }).eq("id", webhookEvent.id);
       return res.status(400).json({ error: "Provider verification did not match the expected transaction." });
     }
-    const { data: plan, error: planError } = await supabaseAdmin.from("subscription_plans").select("id, billing_interval, features, ai_credit_allowance").eq("id", transaction.plan_id).maybeSingle();
-    if (planError || !plan) throw new Error("PAYMENT_PLAN_LOOKUP_FAILED");
-    const now = /* @__PURE__ */ new Date();
-    const { data: existingSubscription, error: subscriptionLookupError } = await supabaseAdmin.from("student_subscriptions").select("id, current_period_end").eq("user_id", transaction.user_id).eq("plan_id", plan.id).eq("status", "active").maybeSingle();
-    if (subscriptionLookupError) throw new Error("SUBSCRIPTION_LOOKUP_FAILED");
-    const transactionMetadata = transaction.metadata && typeof transaction.metadata === "object" ? transaction.metadata : {};
-    let periodStart;
-    let periodEnd;
-    const savedPeriod = transactionMetadata.activationPeriod;
-    if (savedPeriod?.start) {
-      periodStart = new Date(savedPeriod.start);
-      periodEnd = savedPeriod.end ? new Date(savedPeriod.end) : null;
-    } else {
-      periodStart = existingSubscription?.current_period_end && new Date(existingSubscription.current_period_end) > now ? new Date(existingSubscription.current_period_end) : now;
-      periodEnd = addBillingPeriod(periodStart, plan.billing_interval);
-      const { error: periodPersistError } = await supabaseAdmin.from("payment_transactions").update({
-        metadata: {
-          ...transactionMetadata,
-          activationPeriod: { start: periodStart.toISOString(), end: periodEnd?.toISOString() || null }
-        },
-        updated_at: now.toISOString()
-      }).eq("id", transaction.id);
-      if (periodPersistError) throw new Error("PAYMENT_PERIOD_PERSIST_FAILED");
-    }
-    if (!Number.isFinite(periodStart.getTime()) || periodEnd && !Number.isFinite(periodEnd.getTime())) {
-      throw new Error("PAYMENT_PERIOD_INVALID");
-    }
-    let subscriptionId = existingSubscription?.id || null;
-    if (subscriptionId) {
-      const { error } = await supabaseAdmin.from("student_subscriptions").update({
-        provider,
-        status: "active",
-        current_period_start: periodStart.toISOString(),
-        current_period_end: periodEnd?.toISOString() || null,
-        updated_at: now.toISOString()
-      }).eq("id", subscriptionId);
-      if (error) throw new Error("SUBSCRIPTION_UPDATE_FAILED");
-    } else {
-      const { data: subscription, error } = await supabaseAdmin.from("student_subscriptions").insert({
-        user_id: transaction.user_id,
-        plan_id: plan.id,
-        provider,
-        status: "active",
-        current_period_start: periodStart.toISOString(),
-        current_period_end: periodEnd?.toISOString() || null
-      }).select("id").single();
-      if (error || !subscription) throw new Error("SUBSCRIPTION_CREATE_FAILED");
-      subscriptionId = subscription.id;
-    }
-    const featureMap = plan.features && typeof plan.features === "object" && !Array.isArray(plan.features) ? plan.features : {};
-    const featureKeys = Object.entries(featureMap).filter(([, value]) => value !== false && value !== null && value !== void 0).map(([key]) => key);
-    if (featureKeys.length) {
-      const { data: catalogue, error: catalogueError } = await supabaseAdmin.from("entitlement_catalogue").select("entitlement_key").in("entitlement_key", featureKeys).eq("is_active", true);
-      if (catalogueError) throw new Error("ENTITLEMENT_CATALOGUE_LOOKUP_FAILED");
-      const activeKeys = new Set((catalogue || []).map((row) => row.entitlement_key));
-      if (featureKeys.some((key) => !activeKeys.has(key))) {
-        throw new Error("PLAN_ENTITLEMENTS_NOT_ACTIVE");
-      }
-      const entitlementRows = featureKeys.map((key) => ({
-        user_id: transaction.user_id,
-        entitlement_key: key,
-        source_type: "subscription",
-        source_id: subscriptionId,
-        status: "active",
-        starts_at: periodStart.toISOString(),
-        expires_at: periodEnd?.toISOString() || null,
-        entitlement_value: featureMap[key]
-      }));
-      if (entitlementRows.length) {
-        const { error } = await supabaseAdmin.from("student_entitlements").upsert(entitlementRows, { onConflict: "user_id,entitlement_key,source_type,source_id" });
-        if (error) throw new Error("ENTITLEMENT_GRANT_FAILED");
-      }
-    }
-    const creditAllowance = Number(plan.ai_credit_allowance || 0);
-    if (creditAllowance > 0) {
-      const { error } = await supabaseAdmin.from("ai_credit_ledger").upsert({
-        user_id: transaction.user_id,
-        entry_type: "grant",
-        credits_delta: creditAllowance,
-        reason: "subscription_period_allowance",
-        reference_type: "student_subscriptions",
-        reference_id: subscriptionId,
-        idempotency_key: `payment:${transaction.reference}:ai-credit-grant`,
-        metadata: { plan_id: plan.id, period_end: periodEnd?.toISOString() || null }
-      }, { onConflict: "user_id,idempotency_key", ignoreDuplicates: true });
-      if (error) throw new Error("AI_CREDIT_GRANT_FAILED");
-    }
-    const { error: transactionUpdateError } = await supabaseAdmin.from("payment_transactions").update({
-      status: "successful",
-      subscription_id: subscriptionId,
-      provider_reference: verified.providerReference,
-      verified_at: now.toISOString(),
-      updated_at: now.toISOString()
-    }).eq("id", transaction.id);
-    if (transactionUpdateError) throw new Error("PAYMENT_TRANSACTION_FINALIZE_FAILED");
     const { error: eventFinalizeError } = await supabaseAdmin.from("payment_webhook_events").update({ processing_status: "processed", processed_at: (/* @__PURE__ */ new Date()).toISOString(), failure_reason: null }).eq("id", webhookEvent.id);
     if (eventFinalizeError) throw new Error("PAYMENT_WEBHOOK_FINALIZE_FAILED");
-    return res.json({ received: true, processed: true });
+    return res.json({
+      received: true,
+      processed: true,
+      alreadyProcessed: outcome.alreadyProcessed,
+      kind: outcome.kind
+    });
   } catch (error) {
     console.error("[SABI PAYMENTS] Webhook processing failed:", error instanceof Error ? error.name : "unknown_error");
     return res.status(503).json({ error: "Payment webhook processing will be retried." });
@@ -73833,12 +74670,31 @@ async function dispatchSignalOutboxBatch(db = supabaseAdmin, limit = 50) {
         if (item.user_id) {
           const eventId = String(item.payload?.learning_event_id || item.id);
           const observedAt = (/* @__PURE__ */ new Date()).toISOString();
-          const { data: recentAnswers } = await db.from("learning_session_items").select("is_correct, elapsed_ms").eq("user_id", item.user_id).not("answered_at", "is", null).order("answered_at", { ascending: false }).limit(20);
+          const [sessionAnswersRes, activityAnswersRes] = await Promise.all([
+            Promise.resolve(
+              db.from("learning_session_items").select("is_correct, elapsed_ms, answered_at").eq("user_id", item.user_id).not("answered_at", "is", null).order("answered_at", { ascending: false }).limit(20)
+            ).catch(() => ({ data: [], error: null })),
+            Promise.resolve(
+              db.from("student_activity_events").select("is_correct, elapsed_seconds, occurred_at").eq("user_id", item.user_id).eq("event_type", "question_attempt").order("occurred_at", { ascending: false }).limit(20)
+            ).catch(() => ({ data: [], error: null }))
+          ]);
+          const combinedSamples = [
+            ...(sessionAnswersRes?.data || []).map((row) => ({
+              is_correct: typeof row?.is_correct === "boolean" ? row.is_correct : null,
+              elapsed_ms: typeof row?.elapsed_ms === "number" ? row.elapsed_ms : null,
+              ts: String(row?.answered_at || "")
+            })),
+            ...(activityAnswersRes?.data || []).map((row) => ({
+              is_correct: typeof row?.is_correct === "boolean" ? row.is_correct : null,
+              elapsed_ms: typeof row?.elapsed_seconds === "number" && Number.isFinite(row.elapsed_seconds) ? Math.round(row.elapsed_seconds * 1e3) : null,
+              ts: String(row?.occurred_at || "")
+            }))
+          ].sort((a, b) => b.ts.localeCompare(a.ts)).slice(0, 20);
           const answerSignals = buildAnswerSignalObservations({
             userId: item.user_id,
             eventId,
             observedAt,
-            samples: recentAnswers || []
+            samples: combinedSamples
           });
           const { data: masteryRows } = await db.from("student_topic_mastery").select("subject, topic, mastery_score, attempted_count").eq("user_id", item.user_id).order("updated_at", { ascending: false }).limit(5);
           const masterySignals = (masteryRows || []).filter((row) => typeof row.subject === "string" && typeof row.topic === "string").map(
@@ -73919,8 +74775,686 @@ async function dispatchSignalOutboxBatch(db = supabaseAdmin, limit = 50) {
   };
 }
 
+// server/cloudSync/routes.ts
+var import_express11 = require("express");
+var import_zod12 = require("zod");
+var AUTOMATED_COACH_SESSION_ID = "sabi-automated-daily-coach";
+var MAX_STORED_SESSIONS = 25;
+var MAX_STORED_MESSAGES = 40;
+var optionKeySchema = import_zod12.z.enum(["A", "B", "C", "D"]);
+var optionsRecordSchema = import_zod12.z.strictObject({
+  A: import_zod12.z.string().max(1200),
+  B: import_zod12.z.string().max(1200),
+  C: import_zod12.z.string().max(1200),
+  D: import_zod12.z.string().max(1200)
+});
+var preparedQuestionItemSchema = import_zod12.z.strictObject({
+  id: import_zod12.z.string().trim().min(1).max(140),
+  subjectCanonical: import_zod12.z.string().trim().min(1).max(80),
+  subjectLabel: import_zod12.z.string().trim().min(1).max(80),
+  topicLabel: import_zod12.z.string().trim().min(1).max(180),
+  question: import_zod12.z.string().min(1).max(4e3),
+  options: optionsRecordSchema,
+  answer: optionKeySchema,
+  explanationShort: import_zod12.z.string().max(2500).default(""),
+  explanationFull: import_zod12.z.string().max(6e3).default(""),
+  explanationPidgin: import_zod12.z.string().max(6e3).default(""),
+  year: import_zod12.z.number().int().min(1970).max(2100).optional(),
+  difficulty: import_zod12.z.enum(["easy", "medium", "hard"]).optional()
+});
+var preparedDirectorySchema = import_zod12.z.strictObject({
+  directoryId: import_zod12.z.string().trim().min(1).max(160),
+  subjectCanonical: import_zod12.z.string().trim().min(1).max(80),
+  subjectLabel: import_zod12.z.string().trim().min(1).max(80),
+  topicLabel: import_zod12.z.string().trim().min(1).max(180),
+  targetCount: import_zod12.z.union([import_zod12.z.literal(15), import_zod12.z.literal(20), import_zod12.z.literal(30)]),
+  questions: import_zod12.z.array(preparedQuestionItemSchema).max(30)
+});
+var attachedQuestionSchema = import_zod12.z.strictObject({
+  questionId: import_zod12.z.string().trim().min(1).max(140),
+  subject: import_zod12.z.string().trim().min(1).max(80),
+  topic: import_zod12.z.string().trim().max(180),
+  question: import_zod12.z.string().min(1).max(4e3),
+  options: optionsRecordSchema,
+  correctOption: optionKeySchema,
+  selectedOption: optionKeySchema.nullable(),
+  section: import_zod12.z.string().max(4e3).nullable().optional(),
+  sourceMode: import_zod12.z.enum(["smart", "custom", "cbt_review", "mistakes"])
+});
+var assistantMessageSchema = import_zod12.z.strictObject({
+  id: import_zod12.z.string().trim().min(1).max(160),
+  role: import_zod12.z.enum(["user", "assistant"]),
+  text: import_zod12.z.string().min(1).max(24e3),
+  subject: import_zod12.z.string().trim().min(1).max(80).default("All Subjects"),
+  topic: import_zod12.z.string().trim().max(180).nullable().optional(),
+  createdAt: import_zod12.z.string().trim().max(64).optional(),
+  creditSource: import_zod12.z.enum(["assistance", "subscription", "free_open_ai", "free_fallback"]).nullable().optional(),
+  preparedDirectory: preparedDirectorySchema.nullable().optional(),
+  attachedQuestion: attachedQuestionSchema.nullable().optional(),
+  isAutomatedCoachBriefing: import_zod12.z.boolean().optional(),
+  coachBriefingDate: import_zod12.z.string().trim().max(32).nullable().optional()
+});
+var assistantSessionSchema = import_zod12.z.strictObject({
+  id: import_zod12.z.string().trim().min(1).max(140),
+  title: import_zod12.z.string().trim().min(1).max(200),
+  subject: import_zod12.z.string().trim().min(1).max(80).default("All Subjects"),
+  topic: import_zod12.z.string().trim().max(180).nullable().optional(),
+  createdAt: import_zod12.z.string().trim().max(64).optional(),
+  updatedAt: import_zod12.z.string().trim().max(64).optional(),
+  messages: import_zod12.z.array(assistantMessageSchema).max(MAX_STORED_MESSAGES).default([]),
+  topicMemory: import_zod12.z.string().max(4e3).nullable().optional(),
+  isAutomatedCoach: import_zod12.z.boolean().optional(),
+  isSaved: import_zod12.z.boolean().optional(),
+  lastCoachBriefingDate: import_zod12.z.string().trim().max(32).nullable().optional(),
+  awaitingUserReply: import_zod12.z.boolean().nullable().optional(),
+  coachDayIndex: import_zod12.z.number().int().min(1).max(3650).nullable().optional()
+});
+var upsertAssistantSessionsBodySchema = import_zod12.z.union([
+  import_zod12.z.strictObject({
+    sessions: import_zod12.z.array(assistantSessionSchema).min(1).max(MAX_STORED_SESSIONS)
+  }),
+  import_zod12.z.strictObject({
+    session: assistantSessionSchema
+  }),
+  assistantSessionSchema
+]);
+var patchAssistantSessionBodySchema = import_zod12.z.strictObject({
+  title: import_zod12.z.string().trim().min(1).max(200).optional(),
+  subject: import_zod12.z.string().trim().min(1).max(80).optional(),
+  topic: import_zod12.z.string().trim().max(180).nullable().optional(),
+  topicMemory: import_zod12.z.string().max(4e3).nullable().optional(),
+  isSaved: import_zod12.z.boolean().optional(),
+  isAutomatedCoach: import_zod12.z.boolean().optional(),
+  lastCoachBriefingDate: import_zod12.z.string().trim().max(32).nullable().optional(),
+  awaitingUserReply: import_zod12.z.boolean().nullable().optional(),
+  coachDayIndex: import_zod12.z.number().int().min(1).max(3650).nullable().optional(),
+  updatedAt: import_zod12.z.string().trim().max(64).optional(),
+  messages: import_zod12.z.array(assistantMessageSchema).max(MAX_STORED_MESSAGES).optional(),
+  appendMessage: assistantMessageSchema.optional()
+}).refine(
+  (v) => v.title !== void 0 || v.subject !== void 0 || v.topic !== void 0 || v.topicMemory !== void 0 || v.isSaved !== void 0 || v.lastCoachBriefingDate !== void 0 || v.awaitingUserReply !== void 0 || v.coachDayIndex !== void 0 || v.messages !== void 0 || v.appendMessage !== void 0,
+  { message: "Provide at least one session field or message update." }
+);
+var bulkDeleteSessionsSchema = import_zod12.z.strictObject({
+  sessionIds: import_zod12.z.array(import_zod12.z.string().trim().min(1).max(140)).min(1).max(50)
+});
+var mistakeVaultEntrySchema = import_zod12.z.object({
+  questionId: import_zod12.z.string().trim().min(1).max(140),
+  subjectCanonical: import_zod12.z.string().trim().min(1).max(80),
+  subjectLabel: import_zod12.z.string().trim().min(1).max(80),
+  topicLabel: import_zod12.z.string().trim().min(1).max(180),
+  section: import_zod12.z.string().max(4e3).nullable().optional(),
+  imageUrl: import_zod12.z.string().max(2e3).nullable().optional(),
+  mediaType: import_zod12.z.enum(["none", "table", "chart", "svg", "image"]).optional(),
+  mediaPayload: import_zod12.z.record(import_zod12.z.string(), import_zod12.z.unknown()).nullable().optional(),
+  question: import_zod12.z.string().min(1).max(4e3),
+  options: optionsRecordSchema,
+  answer: optionKeySchema,
+  lastSelectedOption: optionKeySchema.optional(),
+  explanationShort: import_zod12.z.string().max(2500).default(""),
+  explanationFull: import_zod12.z.string().max(6e3).default(""),
+  explanationPidgin: import_zod12.z.string().max(6e3).default(""),
+  missedCount: import_zod12.z.number().int().min(1).max(1e3),
+  lastMissedAt: import_zod12.z.string().trim().max(64)
+});
+var cbtSubjectScoreSchema = import_zod12.z.object({
+  subjectCanonical: import_zod12.z.string().trim().min(1).max(80),
+  subjectLabel: import_zod12.z.string().trim().min(1).max(80),
+  correct: import_zod12.z.number().int().min(0).max(200),
+  total: import_zod12.z.number().int().min(0).max(200),
+  answered: import_zod12.z.number().int().min(0).max(200),
+  scaledScore100: import_zod12.z.number().min(0).max(100)
+});
+var cbtMockResultSchema = import_zod12.z.object({
+  id: import_zod12.z.string().trim().min(1).max(140),
+  preset: import_zod12.z.enum(["full_180", "quick_40"]),
+  sourceMode: import_zod12.z.enum(["shuffle", "year"]).optional(),
+  selectedYear: import_zod12.z.number().int().min(1970).max(2100).nullable().optional(),
+  title: import_zod12.z.string().trim().min(1).max(200),
+  completedAt: import_zod12.z.string().trim().max(64),
+  totalQuestions: import_zod12.z.number().int().min(1).max(250),
+  answeredCount: import_zod12.z.number().int().min(0).max(250),
+  correctCount: import_zod12.z.number().int().min(0).max(250),
+  accuracyPercent: import_zod12.z.number().min(0).max(100),
+  scaledUtme400: import_zod12.z.number().min(0).max(400),
+  durationUsedSeconds: import_zod12.z.number().int().min(0).max(86400),
+  timeLimitSeconds: import_zod12.z.number().int().min(0).max(86400),
+  subjectScores: import_zod12.z.array(cbtSubjectScoreSchema).max(6),
+  weakestSubjectCanonical: import_zod12.z.string().trim().min(1).max(80),
+  weakestSubjectLabel: import_zod12.z.string().trim().min(1).max(80),
+  reviewItems: import_zod12.z.array(import_zod12.z.record(import_zod12.z.string(), import_zod12.z.unknown())).max(180).default([])
+});
+var customPracticeConfigSchema = import_zod12.z.object({
+  subjects: import_zod12.z.array(import_zod12.z.string().trim().min(1).max(80)).max(6),
+  topics: import_zod12.z.array(import_zod12.z.string().trim().min(1).max(180)).max(30),
+  questionCount: import_zod12.z.number().int().min(1).max(180),
+  difficulty: import_zod12.z.enum(["mix", "easy", "medium", "hard"]),
+  sourcePool: import_zod12.z.enum(["adaptive_twins", "original_past_years"]).optional(),
+  feedbackTiming: import_zod12.z.enum(["instant", "end"]),
+  timerMinutes: import_zod12.z.number().int().min(1).max(240).nullable(),
+  onlyMistakesOrSaved: import_zod12.z.boolean().optional()
+});
+var customRunSummarySchema = import_zod12.z.object({
+  id: import_zod12.z.string().trim().min(1).max(140),
+  completedAt: import_zod12.z.string().trim().max(64),
+  subjectsLabel: import_zod12.z.string().trim().min(1).max(200),
+  correctCount: import_zod12.z.number().int().min(0).max(250),
+  totalQuestions: import_zod12.z.number().int().min(1).max(250),
+  accuracyPercent: import_zod12.z.number().min(0).max(100)
+});
+var diagnosticBaselineSchema = import_zod12.z.object({
+  completedAt: import_zod12.z.string().trim().max(64),
+  overallPercent: import_zod12.z.number().min(0).max(100),
+  subjectMastery: import_zod12.z.record(import_zod12.z.string().trim().min(1).max(80), import_zod12.z.number().min(0).max(100)),
+  weakestSubjectCanonical: import_zod12.z.string().trim().min(1).max(80),
+  weakestSubjectLabel: import_zod12.z.string().trim().min(1).max(80),
+  totalQuestions: import_zod12.z.number().int().min(1).max(100),
+  correctCount: import_zod12.z.number().int().min(0).max(100)
+});
+var assistantSettingsSchema = import_zod12.z.strictObject({
+  language: import_zod12.z.enum(["english", "pidgin"]),
+  explanationDepth: import_zod12.z.enum(["detailed", "short"]),
+  defaultSubject: import_zod12.z.string().trim().min(1).max(80)
+});
+var studyVaultUpdateSchema = import_zod12.z.strictObject({
+  mistakesVault: import_zod12.z.array(mistakeVaultEntrySchema).max(60).optional(),
+  cbtHistory: import_zod12.z.array(cbtMockResultSchema).max(12).optional(),
+  cbtLastResult: cbtMockResultSchema.nullable().optional(),
+  customPracticeConfig: customPracticeConfigSchema.nullable().optional(),
+  customPracticeHistory: import_zod12.z.array(customRunSummarySchema).max(8).optional(),
+  diagnosticBaseline: diagnosticBaselineSchema.nullable().optional(),
+  assistantSettings: assistantSettingsSchema.nullable().optional()
+}).refine(
+  (v) => v.mistakesVault !== void 0 || v.cbtHistory !== void 0 || v.cbtLastResult !== void 0 || v.customPracticeConfig !== void 0 || v.customPracticeHistory !== void 0 || v.diagnosticBaseline !== void 0 || v.assistantSettings !== void 0,
+  { message: "Provide at least one study vault section to sync." }
+);
+function isMissingCloudSyncTableError(err) {
+  if (!err) return false;
+  if (err.code === "42P01" || err.code === "PGRST205") return true;
+  return /relation .* does not exist|could not find the table .* in the schema cache/i.test(
+    String(err.message || "")
+  );
+}
+function normalizeIsoTimestamp(value) {
+  if (value && !Number.isNaN(Date.parse(value))) {
+    return new Date(value).toISOString();
+  }
+  return (/* @__PURE__ */ new Date()).toISOString();
+}
+function mapMessageRowToClient(row) {
+  return {
+    id: String(row.client_message_id || row.id),
+    role: row.role === "user" ? "user" : "assistant",
+    text: String(row.message_text || ""),
+    subject: String(row.subject || "All Subjects"),
+    ...row.topic ? { topic: String(row.topic) } : {},
+    createdAt: normalizeIsoTimestamp(row.created_at),
+    ...row.credit_source ? { creditSource: row.credit_source } : {},
+    ...row.prepared_directory ? { preparedDirectory: row.prepared_directory } : {},
+    ...row.attached_question ? { attachedQuestion: row.attached_question } : {},
+    ...row.is_automated_coach_briefing ? { isAutomatedCoachBriefing: true } : {},
+    ...row.coach_briefing_date ? { coachBriefingDate: String(row.coach_briefing_date) } : {}
+  };
+}
+function mapConversationRowToClient(row, messages) {
+  const clientId = String(row.client_session_id || row.id);
+  const isCoach = Boolean(row.is_automated_coach || clientId === AUTOMATED_COACH_SESSION_ID);
+  return {
+    id: clientId,
+    title: String(row.title || "New SABI Chat"),
+    subject: String(row.subject || "All Subjects"),
+    ...row.topic ? { topic: String(row.topic) } : {},
+    createdAt: normalizeIsoTimestamp(row.created_at),
+    updatedAt: normalizeIsoTimestamp(row.updated_at),
+    messages: messages.map(mapMessageRowToClient),
+    ...row.topic_memory ? { topicMemory: String(row.topic_memory) } : {},
+    isAutomatedCoach: isCoach,
+    isSaved: Boolean(row.is_saved || isCoach),
+    ...row.last_coach_briefing_date ? { lastCoachBriefingDate: String(row.last_coach_briefing_date) } : {},
+    ...typeof row.awaiting_user_reply === "boolean" ? { awaitingUserReply: row.awaiting_user_reply } : {},
+    ...typeof row.coach_day_index === "number" ? { coachDayIndex: row.coach_day_index } : {}
+  };
+}
+function sortSessionsForClient(sessions) {
+  return [...sessions].sort((a, b) => {
+    const aCoach = Boolean(a.isAutomatedCoach || a.id === AUTOMATED_COACH_SESSION_ID);
+    const bCoach = Boolean(b.isAutomatedCoach || b.id === AUTOMATED_COACH_SESSION_ID);
+    if (aCoach !== bCoach) return aCoach ? -1 : 1;
+    const aSaved = Boolean(a.isSaved);
+    const bSaved = Boolean(b.isSaved);
+    if (aSaved !== bSaved) return aSaved ? -1 : 1;
+    return new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime();
+  });
+}
+async function syncConversationMessages(userId, conversationUuid, messages) {
+  const trimmed = messages.slice(-MAX_STORED_MESSAGES);
+  if (trimmed.length === 0) {
+    const { error: clearErr } = await supabaseAdmin.from("assistant_messages").delete().eq("user_id", userId).eq("conversation_id", conversationUuid);
+    return { error: clearErr };
+  }
+  const rows = trimmed.map((msg, idx) => ({
+    conversation_id: conversationUuid,
+    user_id: userId,
+    client_message_id: msg.id,
+    role: msg.role,
+    message_text: msg.text,
+    subject: msg.subject || "All Subjects",
+    topic: msg.topic ?? null,
+    credit_source: msg.creditSource ?? null,
+    prepared_directory: msg.preparedDirectory ?? null,
+    attached_question: msg.attachedQuestion ?? null,
+    is_automated_coach_briefing: Boolean(msg.isAutomatedCoachBriefing),
+    coach_briefing_date: msg.coachBriefingDate ?? null,
+    sequence_no: idx,
+    created_at: normalizeIsoTimestamp(msg.createdAt)
+  }));
+  const { error: upsertErr } = await supabaseAdmin.from("assistant_messages").upsert(rows, { onConflict: "user_id,conversation_id,client_message_id" });
+  return { error: upsertErr };
+}
+async function upsertSingleAssistantSession(userId, session) {
+  const isCoach = Boolean(session.isAutomatedCoach || session.id === AUTOMATED_COACH_SESSION_ID);
+  const convRow = {
+    user_id: userId,
+    client_session_id: session.id,
+    title: session.title,
+    subject: session.subject || "All Subjects",
+    topic: session.topic ?? null,
+    topic_memory: session.topicMemory ?? null,
+    is_automated_coach: isCoach,
+    is_saved: Boolean(session.isSaved || isCoach),
+    last_coach_briefing_date: session.lastCoachBriefingDate ?? null,
+    awaiting_user_reply: typeof session.awaitingUserReply === "boolean" ? session.awaitingUserReply : null,
+    coach_day_index: typeof session.coachDayIndex === "number" ? session.coachDayIndex : null,
+    created_at: normalizeIsoTimestamp(session.createdAt),
+    updated_at: normalizeIsoTimestamp(session.updatedAt)
+  };
+  const { data: upsertedConv, error: convErr } = await supabaseAdmin.from("assistant_conversations").upsert(convRow, { onConflict: "user_id,client_session_id" }).select("id, client_session_id").maybeSingle();
+  if (convErr || !upsertedConv?.id) {
+    return { conversationId: null, error: convErr || new Error("Failed to save assistant conversation.") };
+  }
+  const { error: msgErr } = await syncConversationMessages(
+    userId,
+    String(upsertedConv.id),
+    session.messages || []
+  );
+  if (msgErr) {
+    return { conversationId: String(upsertedConv.id), error: msgErr };
+  }
+  return { conversationId: String(upsertedConv.id), error: null };
+}
+function mapVaultRowToClient(row) {
+  if (!row) {
+    return {
+      mistakesVault: [],
+      cbtHistory: [],
+      cbtLastResult: null,
+      customPracticeConfig: null,
+      customPracticeHistory: [],
+      diagnosticBaseline: null,
+      assistantSettings: null,
+      updatedAt: null
+    };
+  }
+  return {
+    mistakesVault: Array.isArray(row.mistakes_vault) ? row.mistakes_vault : [],
+    cbtHistory: Array.isArray(row.cbt_history) ? row.cbt_history : [],
+    cbtLastResult: row.cbt_last_result && typeof row.cbt_last_result === "object" ? row.cbt_last_result : null,
+    customPracticeConfig: row.custom_practice_config && typeof row.custom_practice_config === "object" ? row.custom_practice_config : null,
+    customPracticeHistory: Array.isArray(row.custom_practice_history) ? row.custom_practice_history : [],
+    diagnosticBaseline: row.diagnostic_baseline && typeof row.diagnostic_baseline === "object" ? row.diagnostic_baseline : null,
+    assistantSettings: row.assistant_settings && typeof row.assistant_settings === "object" ? row.assistant_settings : null,
+    updatedAt: row.updated_at ? normalizeIsoTimestamp(row.updated_at) : null
+  };
+}
+var assistantSessionsRouter = (0, import_express11.Router)();
+assistantSessionsRouter.get("/", requireAuth, async (req, res) => {
+  const user = req.user;
+  try {
+    const { data: conversations, error: convErr } = await supabaseAdmin.from("assistant_conversations").select(
+      "id, client_session_id, title, subject, topic, topic_memory, is_automated_coach, is_saved, last_coach_briefing_date, awaiting_user_reply, coach_day_index, created_at, updated_at"
+    ).eq("user_id", user.id).order("updated_at", { ascending: false }).limit(MAX_STORED_SESSIONS);
+    if (convErr) {
+      if (isMissingCloudSyncTableError(convErr)) {
+        res.set("Cache-Control", "no-store");
+        return res.json({ status: "ok", synced: false, sessions: [] });
+      }
+      return res.status(500).json({ error: convErr.message || "Failed to load assistant sessions." });
+    }
+    const convList = Array.isArray(conversations) ? conversations : [];
+    if (convList.length === 0) {
+      res.set("Cache-Control", "no-store");
+      return res.json({ status: "ok", synced: true, sessions: [] });
+    }
+    const convIds = convList.map((c) => String(c.id));
+    const { data: messages, error: msgErr } = await supabaseAdmin.from("assistant_messages").select(
+      "id, conversation_id, client_message_id, role, message_text, subject, topic, credit_source, prepared_directory, attached_question, is_automated_coach_briefing, coach_briefing_date, sequence_no, created_at"
+    ).eq("user_id", user.id).in("conversation_id", convIds).order("sequence_no", { ascending: true }).order("created_at", { ascending: true });
+    if (msgErr) {
+      if (isMissingCloudSyncTableError(msgErr)) {
+        res.set("Cache-Control", "no-store");
+        return res.json({ status: "ok", synced: false, sessions: [] });
+      }
+      return res.status(500).json({ error: msgErr.message || "Failed to load assistant messages." });
+    }
+    const byConvId = /* @__PURE__ */ new Map();
+    for (const msg of Array.isArray(messages) ? messages : []) {
+      const cid = String(msg.conversation_id);
+      const list = byConvId.get(cid) || [];
+      list.push(msg);
+      byConvId.set(cid, list);
+    }
+    const hydrated = sortSessionsForClient(
+      convList.map(
+        (conv) => mapConversationRowToClient(conv, byConvId.get(String(conv.id)) || [])
+      )
+    );
+    res.set("Cache-Control", "no-store");
+    return res.json({ status: "ok", synced: true, sessions: hydrated });
+  } catch (err) {
+    return res.status(500).json({ error: err?.message || "Failed to load assistant sessions." });
+  }
+});
+assistantSessionsRouter.post(
+  "/",
+  requireAuth,
+  validateBody(upsertAssistantSessionsBodySchema),
+  async (req, res) => {
+    const user = req.user;
+    const body = req.body;
+    const sessionsToSave = "sessions" in body ? body.sessions : "session" in body ? [body.session] : [body];
+    try {
+      const savedIds = [];
+      for (const session of sessionsToSave.slice(0, MAX_STORED_SESSIONS)) {
+        const { error } = await upsertSingleAssistantSession(user.id, session);
+        if (error) {
+          if (isMissingCloudSyncTableError(error)) {
+            res.set("Cache-Control", "no-store");
+            return res.status(503).json({
+              code: "CLOUD_SYNC_SCHEMA_PENDING",
+              error: "Cloud chat sync tables are pending database migration."
+            });
+          }
+          return res.status(500).json({ error: error.message || "Failed to save assistant session." });
+        }
+        savedIds.push(session.id);
+      }
+      res.set("Cache-Control", "no-store");
+      return res.json({
+        status: "saved",
+        synced: true,
+        savedSessionIds: savedIds
+      });
+    } catch (err) {
+      return res.status(500).json({ error: err?.message || "Failed to save assistant session." });
+    }
+  }
+);
+assistantSessionsRouter.post(
+  "/bulk-delete",
+  requireAuth,
+  validateBody(bulkDeleteSessionsSchema),
+  async (req, res) => {
+    const user = req.user;
+    const rawIds = req.body.sessionIds;
+    const deletableIds = rawIds.filter((id) => id !== AUTOMATED_COACH_SESSION_ID);
+    if (deletableIds.length === 0) {
+      res.set("Cache-Control", "no-store");
+      return res.json({ status: "deleted", deletedSessionIds: [] });
+    }
+    try {
+      const { error } = await supabaseAdmin.from("assistant_conversations").delete().eq("user_id", user.id).in("client_session_id", deletableIds);
+      if (error) {
+        if (isMissingCloudSyncTableError(error)) {
+          res.set("Cache-Control", "no-store");
+          return res.json({ status: "deleted", synced: false, deletedSessionIds: [] });
+        }
+        return res.status(500).json({ error: error.message || "Failed to delete assistant sessions." });
+      }
+      res.set("Cache-Control", "no-store");
+      return res.json({ status: "deleted", synced: true, deletedSessionIds: deletableIds });
+    } catch (err) {
+      return res.status(500).json({ error: err?.message || "Failed to delete assistant sessions." });
+    }
+  }
+);
+assistantSessionsRouter.patch(
+  "/:sessionId",
+  requireAuth,
+  validateBody(patchAssistantSessionBodySchema),
+  async (req, res) => {
+    const user = req.user;
+    const sessionId = String(req.params.sessionId || "").trim().slice(0, 140);
+    if (!sessionId) {
+      return res.status(400).json({ error: "A valid sessionId is required." });
+    }
+    const patch = req.body;
+    const nowIso = normalizeIsoTimestamp(patch.updatedAt);
+    try {
+      const { data: existingConv, error: lookupErr } = await supabaseAdmin.from("assistant_conversations").select("id, client_session_id, is_automated_coach").eq("user_id", user.id).eq("client_session_id", sessionId).maybeSingle();
+      if (lookupErr) {
+        if (isMissingCloudSyncTableError(lookupErr)) {
+          res.set("Cache-Control", "no-store");
+          return res.status(503).json({
+            code: "CLOUD_SYNC_SCHEMA_PENDING",
+            error: "Cloud chat sync tables are pending database migration."
+          });
+        }
+        return res.status(500).json({ error: lookupErr.message || "Failed to locate assistant session." });
+      }
+      let conversationUuid = existingConv?.id ? String(existingConv.id) : null;
+      const isCoach = Boolean(
+        existingConv?.is_automated_coach || patch.isAutomatedCoach || sessionId === AUTOMATED_COACH_SESSION_ID
+      );
+      if (!conversationUuid) {
+        const { data: created, error: createErr } = await supabaseAdmin.from("assistant_conversations").upsert(
+          {
+            user_id: user.id,
+            client_session_id: sessionId,
+            title: patch.title || (isCoach ? "SABI AI Daily Coach" : "New SABI Chat"),
+            subject: patch.subject || "All Subjects",
+            topic: patch.topic ?? null,
+            topic_memory: patch.topicMemory ?? null,
+            is_automated_coach: isCoach,
+            is_saved: Boolean(patch.isSaved || isCoach),
+            last_coach_briefing_date: patch.lastCoachBriefingDate ?? null,
+            awaiting_user_reply: typeof patch.awaitingUserReply === "boolean" ? patch.awaitingUserReply : null,
+            coach_day_index: typeof patch.coachDayIndex === "number" ? patch.coachDayIndex : null,
+            created_at: nowIso,
+            updated_at: nowIso
+          },
+          { onConflict: "user_id,client_session_id" }
+        ).select("id").maybeSingle();
+        if (createErr || !created?.id) {
+          return res.status(500).json({ error: createErr?.message || "Failed to create assistant session." });
+        }
+        conversationUuid = String(created.id);
+      } else {
+        const updateFields = {
+          updated_at: nowIso
+        };
+        if (patch.title !== void 0) updateFields.title = patch.title;
+        if (patch.subject !== void 0) updateFields.subject = patch.subject;
+        if (patch.topic !== void 0) updateFields.topic = patch.topic;
+        if (patch.topicMemory !== void 0) updateFields.topic_memory = patch.topicMemory;
+        if (patch.isSaved !== void 0) updateFields.is_saved = isCoach ? true : patch.isSaved;
+        if (patch.lastCoachBriefingDate !== void 0) {
+          updateFields.last_coach_briefing_date = patch.lastCoachBriefingDate;
+        }
+        if (patch.awaitingUserReply !== void 0) {
+          updateFields.awaiting_user_reply = patch.awaitingUserReply;
+        }
+        if (patch.coachDayIndex !== void 0) {
+          updateFields.coach_day_index = patch.coachDayIndex;
+        }
+        const { error: updateErr } = await supabaseAdmin.from("assistant_conversations").update(updateFields).eq("user_id", user.id).eq("id", conversationUuid);
+        if (updateErr) {
+          return res.status(500).json({ error: updateErr.message || "Failed to update assistant session." });
+        }
+      }
+      if (patch.messages !== void 0) {
+        const { error: syncErr } = await syncConversationMessages(
+          user.id,
+          conversationUuid,
+          patch.messages
+        );
+        if (syncErr) {
+          return res.status(500).json({ error: syncErr.message || "Failed to sync session messages." });
+        }
+      } else if (patch.appendMessage) {
+        const msg = patch.appendMessage;
+        const { error: appendErr } = await supabaseAdmin.from("assistant_messages").upsert(
+          {
+            conversation_id: conversationUuid,
+            user_id: user.id,
+            client_message_id: msg.id,
+            role: msg.role,
+            message_text: msg.text,
+            subject: msg.subject || "All Subjects",
+            topic: msg.topic ?? null,
+            credit_source: msg.creditSource ?? null,
+            prepared_directory: msg.preparedDirectory ?? null,
+            attached_question: msg.attachedQuestion ?? null,
+            is_automated_coach_briefing: Boolean(msg.isAutomatedCoachBriefing),
+            coach_briefing_date: msg.coachBriefingDate ?? null,
+            sequence_no: Math.floor(Date.now() / 1e3) % 2147483647,
+            created_at: normalizeIsoTimestamp(msg.createdAt)
+          },
+          { onConflict: "user_id,conversation_id,client_message_id" }
+        );
+        if (appendErr) {
+          return res.status(500).json({ error: appendErr.message || "Failed to append assistant message." });
+        }
+      }
+      res.set("Cache-Control", "no-store");
+      return res.json({ status: "updated", synced: true, sessionId });
+    } catch (err) {
+      return res.status(500).json({ error: err?.message || "Failed to update assistant session." });
+    }
+  }
+);
+assistantSessionsRouter.delete("/:sessionId", requireAuth, async (req, res) => {
+  const user = req.user;
+  const sessionId = String(req.params.sessionId || "").trim().slice(0, 140);
+  if (!sessionId) {
+    return res.status(400).json({ error: "A valid sessionId is required." });
+  }
+  try {
+    if (sessionId === AUTOMATED_COACH_SESSION_ID) {
+      const { data: coachConv, error: lookupErr } = await supabaseAdmin.from("assistant_conversations").select("id").eq("user_id", user.id).eq("client_session_id", AUTOMATED_COACH_SESSION_ID).maybeSingle();
+      if (lookupErr) {
+        if (isMissingCloudSyncTableError(lookupErr)) {
+          res.set("Cache-Control", "no-store");
+          return res.json({ status: "cleared", synced: false, sessionId });
+        }
+        return res.status(500).json({ error: lookupErr.message || "Failed to clear coach session." });
+      }
+      if (coachConv?.id) {
+        await supabaseAdmin.from("assistant_messages").delete().eq("user_id", user.id).eq("conversation_id", coachConv.id);
+      }
+      res.set("Cache-Control", "no-store");
+      return res.json({ status: "cleared", synced: true, sessionId });
+    }
+    const { error } = await supabaseAdmin.from("assistant_conversations").delete().eq("user_id", user.id).eq("client_session_id", sessionId);
+    if (error) {
+      if (isMissingCloudSyncTableError(error)) {
+        res.set("Cache-Control", "no-store");
+        return res.json({ status: "deleted", synced: false, sessionId });
+      }
+      return res.status(500).json({ error: error.message || "Failed to delete assistant session." });
+    }
+    res.set("Cache-Control", "no-store");
+    return res.json({ status: "deleted", synced: true, sessionId });
+  } catch (err) {
+    return res.status(500).json({ error: err?.message || "Failed to delete assistant session." });
+  }
+});
+var studyVaultRouter = (0, import_express11.Router)();
+studyVaultRouter.get("/", requireAuth, async (req, res) => {
+  const user = req.user;
+  try {
+    const { data, error } = await supabaseAdmin.from("user_study_vault_state").select(
+      "user_id, mistakes_vault, cbt_history, cbt_last_result, custom_practice_config, custom_practice_history, diagnostic_baseline, assistant_settings, updated_at"
+    ).eq("user_id", user.id).maybeSingle();
+    if (error) {
+      if (isMissingCloudSyncTableError(error)) {
+        res.set("Cache-Control", "no-store");
+        return res.json({ status: "ok", synced: false, vault: mapVaultRowToClient(null) });
+      }
+      return res.status(500).json({ error: error.message || "Failed to load study vault state." });
+    }
+    res.set("Cache-Control", "no-store");
+    return res.json({
+      status: "ok",
+      synced: true,
+      vault: mapVaultRowToClient(data)
+    });
+  } catch (err) {
+    return res.status(500).json({ error: err?.message || "Failed to load study vault state." });
+  }
+});
+async function handleUpsertStudyVault(req, res) {
+  const user = req.user;
+  const body = req.body;
+  try {
+    const { data: existing, error: fetchErr } = await supabaseAdmin.from("user_study_vault_state").select(
+      "user_id, mistakes_vault, cbt_history, cbt_last_result, custom_practice_config, custom_practice_history, diagnostic_baseline, assistant_settings"
+    ).eq("user_id", user.id).maybeSingle();
+    if (fetchErr) {
+      if (isMissingCloudSyncTableError(fetchErr)) {
+        res.set("Cache-Control", "no-store");
+        return res.status(503).json({
+          code: "CLOUD_SYNC_SCHEMA_PENDING",
+          error: "Study vault cloud sync table is pending database migration."
+        });
+      }
+      return res.status(500).json({ error: fetchErr.message || "Failed to read existing study vault state." });
+    }
+    const base = existing || {};
+    const nowIso = (/* @__PURE__ */ new Date()).toISOString();
+    const upsertRow = {
+      user_id: user.id,
+      mistakes_vault: body.mistakesVault !== void 0 ? body.mistakesVault : Array.isArray(base.mistakes_vault) ? base.mistakes_vault : [],
+      cbt_history: body.cbtHistory !== void 0 ? body.cbtHistory : Array.isArray(base.cbt_history) ? base.cbt_history : [],
+      cbt_last_result: body.cbtLastResult !== void 0 ? body.cbtLastResult : base.cbt_last_result ?? null,
+      custom_practice_config: body.customPracticeConfig !== void 0 ? body.customPracticeConfig : base.custom_practice_config ?? null,
+      custom_practice_history: body.customPracticeHistory !== void 0 ? body.customPracticeHistory : Array.isArray(base.custom_practice_history) ? base.custom_practice_history : [],
+      diagnostic_baseline: body.diagnosticBaseline !== void 0 ? body.diagnosticBaseline : base.diagnostic_baseline ?? null,
+      assistant_settings: body.assistantSettings !== void 0 ? body.assistantSettings : base.assistant_settings ?? null,
+      updated_at: nowIso
+    };
+    const { data: saved, error: saveErr } = await supabaseAdmin.from("user_study_vault_state").upsert(upsertRow, { onConflict: "user_id" }).select(
+      "user_id, mistakes_vault, cbt_history, cbt_last_result, custom_practice_config, custom_practice_history, diagnostic_baseline, assistant_settings, updated_at"
+    ).maybeSingle();
+    if (saveErr) {
+      if (isMissingCloudSyncTableError(saveErr)) {
+        res.set("Cache-Control", "no-store");
+        return res.status(503).json({
+          code: "CLOUD_SYNC_SCHEMA_PENDING",
+          error: "Study vault cloud sync table is pending database migration."
+        });
+      }
+      return res.status(500).json({ error: saveErr.message || "Failed to persist study vault state." });
+    }
+    res.set("Cache-Control", "no-store");
+    return res.json({
+      status: "saved",
+      synced: true,
+      vault: mapVaultRowToClient(saved || upsertRow)
+    });
+  } catch (err) {
+    return res.status(500).json({ error: err?.message || "Failed to persist study vault state." });
+  }
+}
+studyVaultRouter.put("/", requireAuth, validateBody(studyVaultUpdateSchema), handleUpsertStudyVault);
+studyVaultRouter.patch(
+  "/",
+  requireAuth,
+  validateBody(studyVaultUpdateSchema),
+  handleUpsertStudyVault
+);
+
 // server.ts
-var app = (0, import_express11.default)();
+var app = (0, import_express12.default)();
 var PORT = config.port;
 app.set("trust proxy", 1);
 app.disable("x-powered-by");
@@ -73954,7 +75488,16 @@ app.use(
     crossOriginResourcePolicy: { policy: "cross-origin" }
   })
 );
-app.use(import_express11.default.json({ limit: config.maxJsonBody }));
+app.use(
+  import_express12.default.json({
+    limit: config.maxJsonBody,
+    verify: (req, _res, buf) => {
+      if (buf && buf.length > 0) {
+        req.rawBody = Buffer.from(buf);
+      }
+    }
+  })
+);
 app.use((req, res, next) => {
   if (!req.path.startsWith("/api")) {
     res.removeHeader("X-Frame-Options");
@@ -74023,6 +75566,8 @@ async function callAiWithTimeout(promise, timeoutMs = 8e3) {
 }
 app.get("/api/health", (_req, res) => {
   res.set("Cache-Control", "no-store");
+  const configuredAiProviders = getConfiguredStudioProviders();
+  const billingReadiness = getPaymentProviderReadiness();
   res.json({
     status: "ok",
     phase: "phase0",
@@ -74034,13 +75579,15 @@ app.get("/api/health", (_req, res) => {
     admin_configured: !SUPABASE_ADMIN_ERROR,
     configuration_error: SUPABASE_ADMIN_ERROR,
     instant_verify: config.instantVerify,
-    ai_configured: Boolean(process.env.GEMINI_API_KEY),
+    ai_configured: configuredAiProviders.length > 0,
+    active_ai_providers_count: configuredAiProviders.length,
     public_web_url_configured: Boolean(
       process.env.SABI_APP_URL || process.env.VITE_PUBLIC_WEB_URL || process.env.VITE_PUBLIC_APP_URL
     ),
     billing_configured: Boolean(
       process.env.PAYSTACK_SECRET_KEY || process.env.FLUTTERWAVE_SECRET_KEY
     ),
+    billing_checkout_ready: billingReadiness.enabled && billingReadiness.checkoutConfigured,
     email_notifications_configured: Boolean(
       process.env.BREVO_API_KEY || process.env.TERMII_API_KEY
     ),
@@ -74390,6 +75937,7 @@ app.post("/api/auth/login", authLimiter, validateBody(loginSchema), async (req, 
     }
     if (profile && profile.id !== signInData.user.id) {
       return res.status(409).json({
+        code: "PROFILE_IDENTITY_CONFLICT",
         error: "Your sign-in identity and SABI profile need reconciliation. Please contact support."
       });
     }
@@ -74407,7 +75955,7 @@ app.post("/api/auth/login", authLimiter, validateBody(loginSchema), async (req, 
           auth_providers: finalProfile?.auth_providers || ["email"],
           updated_at: (/* @__PURE__ */ new Date()).toISOString()
         },
-        { onConflict: "email" }
+        { onConflict: "id" }
       ).select("*").single();
       if (syncError || !syncedProfile) {
         console.error(
@@ -74521,7 +76069,50 @@ app.get("/api/profile/me", requireAuth, async (req, res) => {
       if (emailErr) {
         return res.status(500).json({ error: emailErr.message || "Failed to load candidate profile." });
       }
-      profile = profileByEmail;
+      if (profileByEmail) {
+        if (profileByEmail.id === user.id) {
+          profile = profileByEmail;
+        } else {
+          const adminApi = supabaseAdmin.auth?.admin;
+          let canSafelyReconcileOrphan = false;
+          if (hasServiceRoleKey && typeof adminApi?.getUserById === "function") {
+            try {
+              const legacyLookup = await adminApi.getUserById(profileByEmail.id);
+              const legacyAuthUser = legacyLookup?.data?.user;
+              const lookupErrMsg = String(legacyLookup?.error?.message || "").toLowerCase();
+              const isExplicitNotFound = !legacyAuthUser && (!legacyLookup?.error || lookupErrMsg.includes("not found") || legacyLookup?.error?.status === 404);
+              if (legacyAuthUser && legacyAuthUser.id && legacyAuthUser.id !== user.id) {
+                return res.status(409).json({
+                  code: "PROFILE_IDENTITY_CONFLICT",
+                  error: "Your sign-in identity and SABI profile need reconciliation. Please contact support."
+                });
+              }
+              if (isExplicitNotFound) {
+                canSafelyReconcileOrphan = true;
+              }
+            } catch {
+              canSafelyReconcileOrphan = false;
+            }
+          }
+          if (!canSafelyReconcileOrphan) {
+            return res.status(409).json({
+              code: "PROFILE_IDENTITY_CONFLICT",
+              error: "Your sign-in identity and SABI profile need reconciliation. Please contact support."
+            });
+          }
+          const { data: reconciledProfile, error: reconcileErr } = await supabaseAdmin.from("profiles").update({
+            id: user.id,
+            updated_at: (/* @__PURE__ */ new Date()).toISOString()
+          }).eq("id", profileByEmail.id).select(profileSelectCols).maybeSingle();
+          if (reconcileErr || !reconciledProfile || reconciledProfile.id !== user.id) {
+            return res.status(409).json({
+              code: "PROFILE_IDENTITY_CONFLICT",
+              error: "Your sign-in identity and SABI profile need reconciliation. Please contact support."
+            });
+          }
+          profile = reconciledProfile;
+        }
+      }
     }
     const metadata = user.metadata || {};
     const metaName = typeof metadata.full_name === "string" && metadata.full_name.trim() || typeof metadata.name === "string" && metadata.name.trim() || "";
@@ -74542,7 +76133,7 @@ app.get("/api/profile/me", requireAuth, async (req, res) => {
           onboarding_completed: false,
           updated_at: (/* @__PURE__ */ new Date()).toISOString()
         },
-        { onConflict: normalizedEmail ? "email" : "id" }
+        { onConflict: "id" }
       ).select(profileSelectCols).maybeSingle();
       if (createErr || !createdProfile) {
         return res.status(500).json({ error: createErr?.message || "Could not initialize candidate profile." });
@@ -74583,62 +76174,83 @@ app.get("/api/profile/me", requireAuth, async (req, res) => {
     return res.status(500).json({ error: err?.message || "Failed to load candidate profile." });
   }
 });
-app.patch(
-  "/api/profile/me",
-  requireAuth,
-  validateBody(profileUpdateSchema),
-  async (req, res) => {
-    const user = req.user;
-    const { fullName, phone, stateOfOrigin, targetCourse, targetUniversity, targetScore } = req.body;
-    try {
-      const { data: existing, error: fetchErr } = await supabaseAdmin.from("profiles").select("id, onboarding_answers").eq("id", user.id).maybeSingle();
-      if (fetchErr) {
-        return res.status(500).json({ error: fetchErr.message || "Failed to load existing profile." });
-      }
-      if (!existing) {
-        return res.status(404).json({ error: "Candidate profile not found." });
-      }
-      const updatePayload = {
-        updated_at: (/* @__PURE__ */ new Date()).toISOString()
-      };
-      if (fullName !== void 0) updatePayload.full_name = fullName;
-      if (phone !== void 0) updatePayload.phone = phone;
-      if (stateOfOrigin !== void 0) updatePayload.state_of_origin = stateOfOrigin;
-      if (targetScore !== void 0) updatePayload.target_score = targetScore;
-      if (fullName !== void 0 || targetCourse !== void 0 || targetUniversity !== void 0) {
-        const currentAnswers = existing.onboarding_answers && typeof existing.onboarding_answers === "object" ? existing.onboarding_answers : {};
-        updatePayload.onboarding_answers = {
-          ...currentAnswers,
-          ...fullName !== void 0 ? { fullName } : {},
-          ...targetCourse !== void 0 ? { targetCourse } : {},
-          ...targetUniversity !== void 0 ? { targetUniversity } : {}
-        };
-      }
-      const { data: updatedProfile, error: updateErr } = await supabaseAdmin.from("profiles").update(updatePayload).eq("id", user.id).select(
-        "id, email, sabi_unique_id, full_name, phone, state_of_origin, auth_providers, onboarding_completed, onboarding_answers, registered_subjects, target_score, updated_at"
-      ).maybeSingle();
-      if (updateErr || !updatedProfile) {
-        return res.status(500).json({ error: updateErr?.message || "Failed to update candidate profile." });
-      }
-      res.set("Cache-Control", "no-store");
-      return res.json({ status: "updated", profile: updatedProfile });
-    } catch (err) {
-      return res.status(500).json({ error: err?.message || "Failed to update candidate profile." });
+async function handleProfileMeUpdate(req, res) {
+  const user = req.user;
+  const {
+    fullName,
+    phone,
+    stateOfOrigin,
+    targetCourse,
+    targetUniversity,
+    targetScore,
+    aiConfig,
+    ai_config
+  } = req.body;
+  const resolvedAiConfig = aiConfig ?? ai_config;
+  try {
+    const { data: existing, error: fetchErr } = await supabaseAdmin.from("profiles").select("id, onboarding_answers").eq("id", user.id).maybeSingle();
+    if (fetchErr) {
+      return res.status(500).json({ error: fetchErr.message || "Failed to load existing profile." });
     }
+    if (!existing) {
+      return res.status(404).json({ error: "Candidate profile not found." });
+    }
+    const updatePayload = {
+      updated_at: (/* @__PURE__ */ new Date()).toISOString()
+    };
+    if (fullName !== void 0) updatePayload.full_name = fullName;
+    if (phone !== void 0) updatePayload.phone = phone;
+    if (stateOfOrigin !== void 0) updatePayload.state_of_origin = stateOfOrigin;
+    if (targetScore !== void 0) updatePayload.target_score = targetScore;
+    if (fullName !== void 0 || targetCourse !== void 0 || targetUniversity !== void 0 || resolvedAiConfig !== void 0) {
+      const currentAnswers = existing.onboarding_answers && typeof existing.onboarding_answers === "object" ? existing.onboarding_answers : {};
+      updatePayload.onboarding_answers = {
+        ...currentAnswers,
+        ...fullName !== void 0 ? { fullName } : {},
+        ...targetCourse !== void 0 ? { targetCourse } : {},
+        ...targetUniversity !== void 0 ? { targetUniversity } : {},
+        ...resolvedAiConfig !== void 0 ? { ai_config: resolvedAiConfig } : {}
+      };
+    }
+    const { data: updatedProfile, error: updateErr } = await supabaseAdmin.from("profiles").update(updatePayload).eq("id", user.id).select(
+      "id, email, sabi_unique_id, full_name, phone, state_of_origin, auth_providers, onboarding_completed, onboarding_answers, registered_subjects, target_score, updated_at"
+    ).maybeSingle();
+    if (updateErr || !updatedProfile) {
+      return res.status(500).json({ error: updateErr?.message || "Failed to update candidate profile." });
+    }
+    res.set("Cache-Control", "no-store");
+    return res.json({ status: "updated", profile: updatedProfile });
+  } catch (err) {
+    return res.status(500).json({ error: err?.message || "Failed to update candidate profile." });
   }
-);
+}
+app.patch("/api/profile/me", requireAuth, validateBody(profileUpdateSchema), handleProfileMeUpdate);
+app.put("/api/profile/me", requireAuth, validateBody(profileUpdateSchema), handleProfileMeUpdate);
 app.delete("/api/profile/me", authLimiter, requireAuth, async (req, res) => {
   const user = req.user;
   if (!user?.id) {
     return res.status(401).json({ error: "Authentication required." });
   }
   const userOwnedTables = [
+    "assistant_messages",
+    "assistant_conversations",
+    "user_study_vault_state",
+    "saved_question_snapshots",
+    "in_app_notifications",
+    "notification_preferences",
+    "notification_queue",
+    "student_entitlements",
+    "student_subscriptions",
+    "ai_credit_ledger",
+    "ai_usage_events",
+    "student_consent_history",
     "student_league_standings",
     "student_activity_events",
     "student_daily_usage",
     "student_topic_mastery",
     "student_streak_state",
     "student_xp_ledger",
+    "learning_sessions",
     "learning_events",
     "student_signal_current",
     "score_prediction_snapshots",
@@ -74647,6 +76259,14 @@ app.delete("/api/profile/me", authLimiter, requireAuth, async (req, res) => {
     "question_reports"
   ];
   try {
+    try {
+      await supabaseAdmin.from("payment_transactions").update({
+        user_id: null,
+        subscription_id: null,
+        updated_at: (/* @__PURE__ */ new Date()).toISOString()
+      }).eq("user_id", user.id);
+    } catch {
+    }
     await Promise.all(
       userOwnedTables.map(
         (table) => Promise.resolve(supabaseAdmin.from(table).delete().eq("user_id", user.id)).catch(() => {
@@ -74700,15 +76320,39 @@ app.post(
     const nowIso = (/* @__PURE__ */ new Date()).toISOString();
     const currentExamYear = (/* @__PURE__ */ new Date()).getUTCFullYear();
     try {
-      const { error } = await supabaseAdmin.from("profiles").update({
+      const { data: updatedProfileRow, error } = await supabaseAdmin.from("profiles").update({
         onboarding_completed: true,
         onboarding_answers: normalizedAnswers,
         registered_subjects: canonicalSubjects,
         target_score: boundedTargetScore,
         updated_at: nowIso
-      }).eq("id", user.id);
+      }).eq("id", user.id).select("id").maybeSingle();
       if (error) {
         return res.status(500).json({ error: error.message || "Failed to save onboarding answers." });
+      }
+      if (!updatedProfileRow) {
+        const normalizedEmail = String(user.email || "").trim().toLowerCase();
+        const userMeta = user.metadata || {};
+        const fallbackName = typeof normalizedAnswers.fullName === "string" && normalizedAnswers.fullName.trim() || typeof userMeta.full_name === "string" && userMeta.full_name.trim() || "Candidate";
+        const fallbackUniqueId = typeof userMeta.sabi_unique_id === "string" && /^\d{4}[A-Z]$/.test(userMeta.sabi_unique_id) ? userMeta.sabi_unique_id : generateDeterministicSabiId(normalizedEmail || user.id);
+        const { error: upsertErr } = await supabaseAdmin.from("profiles").upsert(
+          {
+            id: user.id,
+            email: normalizedEmail,
+            sabi_unique_id: fallbackUniqueId,
+            full_name: fallbackName,
+            auth_providers: Array.isArray(user.providers) && user.providers.length > 0 ? user.providers : ["email"],
+            onboarding_completed: true,
+            onboarding_answers: normalizedAnswers,
+            registered_subjects: canonicalSubjects,
+            target_score: boundedTargetScore,
+            updated_at: nowIso
+          },
+          { onConflict: "id" }
+        );
+        if (upsertErr) {
+          return res.status(500).json({ error: upsertErr.message || "Failed to persist onboarding profile." });
+        }
       }
       if (typeof supabaseAdmin.rpc === "function") {
         try {
@@ -74801,7 +76445,7 @@ app.post(
         }
       } catch {
       }
-      return res.json({ status: "saved" });
+      return res.json({ status: "saved", onboarding_completed: true });
     } catch (err) {
       return res.status(500).json({ error: err?.message || "Failed to save onboarding answers." });
     }
@@ -75254,8 +76898,14 @@ app.use("/api/ai", routes_default3);
 app.use("/api/billing", routes_default4);
 app.use("/api/gamification", routes_default5);
 app.use("/api/notifications", routes_default6);
+app.use("/api/internal/notifications", (req, res, next) => {
+  if (req.method !== "POST" || req.path !== "/dispatch") return next("route");
+  return routes_default6(req, res, next);
+});
 app.use("/api/public/questions", publicQuestionRouter);
 app.use("/api/snapshots", snapshotRouter);
+app.use("/api/assistant/sessions", assistantSessionsRouter);
+app.use("/api/study-vault", studyVaultRouter);
 app.use(apiNotFoundHandler);
 app.use(errorHandler);
 async function startServer() {
@@ -75278,7 +76928,7 @@ async function startServer() {
     const distPath = import_path.default.join(process.cwd(), "dist");
     const distIndexPath = import_path.default.join(distPath, "index.html");
     app.use(
-      import_express11.default.static(distPath, {
+      import_express12.default.static(distPath, {
         etag: false,
         lastModified: false,
         setHeaders: (res) => {
@@ -75312,7 +76962,7 @@ async function startServer() {
     console.log(`[Sabi Server] Running on http://localhost:${PORT}`);
   });
 }
-if (!process.env.VERCEL) {
+if (!process.env.VERCEL && !process.env.VITEST && process.env.NODE_ENV !== "test") {
   startServer();
 }
 // Annotate the CommonJS export names for ESM import in node:
@@ -75418,6 +77068,17 @@ if (!process.env.VERCEL) {
  *
  * Zod schemas for every API route that accepts a body.
  * Unknown keys are rejected, strings are length-capped, and email values are normalized.
+ */
+/**
+ * @license
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * Stage 2 Cloud Sync Routes:
+ * - /api/assistant/sessions (GET, POST, PATCH /:sessionId, DELETE /:sessionId, POST /bulk-delete)
+ * - /api/study-vault (GET, PUT, PATCH)
+ *
+ * Every endpoint requires a verified Supabase Bearer token (`requireAuth`) and strictly
+ * scopes all reads and writes to `req.user.id`.
  */
 /**
  * @license
