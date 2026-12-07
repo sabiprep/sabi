@@ -36,6 +36,7 @@ import {
   hydrateStudyVaultFromServer,
 } from '../utils/studyVaultSync';
 import { hydrateSavedSnapshotsFromServer } from '../utils/questionSnapshotStore';
+import { hydrateBillingFromServer } from '../utils/billingClient';
 
 export type AuthStatus = 'loading' | 'authenticated' | 'unauthenticated';
 export type ProfileHydrationStatus = 'idle' | 'hydrating' | 'verified' | 'degraded';
@@ -478,6 +479,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             void hydrateStudyVaultFromServer();
             void hydrateAssistantSessionsFromServer();
             void hydrateSavedSnapshotsFromServer().catch(() => {});
+            void hydrateBillingFromServer();
           };
 
           if (apiOutcome.kind === 'verified') {

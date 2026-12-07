@@ -141,6 +141,19 @@ export async function initializeProviderPayment(
   return { checkoutUrl, providerReference: input.reference };
 }
 
+export function isValidPaymentCallbackUrl(rawUrl: string | undefined): boolean {
+  const value = String(rawUrl || '').trim();
+  if (!value) return false;
+  try {
+    const parsed = new URL(value);
+    if (parsed.protocol === 'https:') return true;
+    const isLocalHost = parsed.hostname === 'localhost' || parsed.hostname === '127.0.0.1';
+    return parsed.protocol === 'http:' && isLocalHost && process.env.NODE_ENV !== 'production';
+  } catch {
+    return false;
+  }
+}
+
 export async function verifyProviderPayment(
   provider: PaymentProviderName,
   input: { reference: string; providerTransactionId?: string | null },
@@ -164,11 +177,13 @@ export async function verifyProviderPayment(
 
   const secret = process.env.FLUTTERWAVE_SECRET_KEY?.trim();
   if (!secret) throw new Error('PAYMENT_PROVIDER_NOT_CONFIGURED');
-  if (!input.providerTransactionId) throw new Error('PAYMENT_PROVIDER_TRANSACTION_ID_REQUIRED');
-  const data = await readProviderJson(await fetch(
-    `https://api.flutterwave.com/v3/transactions/${encodeURIComponent(input.providerTransactionId)}/verify`,
-    { headers: { Authorization: `Bearer ${secret}` }, signal: AbortSignal.timeout(10000) },
-  ));
+  const verifyUrl = input.providerTransactionId
+    ? `https://api.flutterwave.com/v3/transactions/${encodeURIComponent(input.providerTransactionId)}/verify`
+    : `https://api.flutterwave.com/v3/transactions/verify_by_reference?tx_ref=${encodeURIComponent(input.reference)}`;
+  const data = await readProviderJson(await fetch(verifyUrl, {
+    headers: { Authorization: `Bearer ${secret}` },
+    signal: AbortSignal.timeout(10000),
+  }));
   const transaction = data?.data;
   return {
     successful: transaction?.status === 'successful',

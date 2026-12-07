@@ -9,12 +9,16 @@ import {
   extractPaymentWebhook,
   getPaymentProviderReadiness,
   initializeProviderPayment,
+  isValidPaymentCallbackUrl,
   verifyPaymentWebhookSignature,
   verifyProviderPayment,
   type PaymentProviderName,
 } from './providers';
-import { addBillingPeriod } from './period';
-import { getAICreditBalance, listActiveEntitlements } from './entitlements';
+import {
+  buildBillingAccountSummary,
+  fulfillVerifiedPaymentTransaction,
+  roundMoney,
+} from './fulfillment';
 
 const router = Router();
 
@@ -58,12 +62,12 @@ const checkoutSchema = z.strictObject({
   idempotencyKey: z.string().trim().min(12).max(128),
 });
 
+const verifyPaymentSchema = z.strictObject({
+  providerTransactionId: z.string().trim().min(1).max(120).optional(),
+});
+
 function authenticatedUser(req: AuthenticatedRequest): string | null {
   return req.user?.id || null;
-}
-
-function roundMoney(value: number): number {
-  return Math.round((value + Number.EPSILON) * 100) / 100;
 }
 
 
@@ -223,25 +227,8 @@ router.get('/me', requireAuth, async (req, res) => {
   const userId = authenticatedUser(req as AuthenticatedRequest);
   if (!userId) return res.status(401).json({ error: 'Authentication required.' });
   try {
-    const [subscriptionsResult, entitlements, aiCredits] = await Promise.all([
-      supabaseAdmin.from('student_subscriptions')
-        .select('id, status, current_period_start, current_period_end, cancel_at_period_end, subscription_plans(plan_key, display_name, billing_interval)')
-        .eq('user_id', userId)
-        .in('status', ['active', 'past_due', 'pending'])
-        .order('created_at', { ascending: false }),
-      listActiveEntitlements(supabaseAdmin, userId),
-      getAICreditBalance(supabaseAdmin, userId),
-    ]);
-    if (subscriptionsResult.error) return res.status(503).json({ error: 'Your subscription status is temporarily unavailable.' });
-    return res.json({
-      subscriptions: subscriptionsResult.data || [],
-      entitlements: entitlements.map((item) => ({
-        key: item.entitlement_key,
-        value: item.entitlement_value,
-        expiresAt: item.expires_at,
-      })),
-      aiCredits: Math.max(0, aiCredits),
-    });
+    const summary = await buildBillingAccountSummary(supabaseAdmin, userId);
+    return res.json(summary);
   } catch (error) {
     console.error('[SABI BILLING] Account billing summary failed:', error instanceof Error ? error.name : 'unknown_error');
     return res.status(503).json({ error: 'Your billing summary is temporarily unavailable.' });
@@ -258,12 +245,26 @@ router.get('/transactions', requireAuth, async (req, res) => {
     return res.status(400).json({ error: 'Invalid payment history pagination.' });
   }
   const { data, error, count } = await supabaseAdmin.from('payment_transactions')
-    .select('reference, amount, currency, status, checkout_url, created_at, verified_at', { count: 'exact' })
+    .select('reference, amount, currency, status, checkout_url, metadata, created_at, verified_at', { count: 'exact' })
     .eq('user_id', userId)
     .order('created_at', { ascending: false })
     .range(offset, offset + limit - 1);
   if (error) return res.status(503).json({ error: 'Payment history is temporarily unavailable.' });
-  return res.json({ transactions: data || [], total: count || 0, limit, offset });
+  const sanitized = (data || []).map((row: any) => {
+    const meta = row.metadata && typeof row.metadata === 'object' ? row.metadata : {};
+    return {
+      reference: row.reference,
+      amount: Number(row.amount || 0),
+      currency: String(row.currency || 'NGN').trim().toUpperCase(),
+      status: row.status,
+      checkout_url: row.checkout_url,
+      plan_key: typeof meta.plan_key === 'string' ? meta.plan_key : null,
+      plan_name: typeof meta.plan_name === 'string' ? meta.plan_name : null,
+      created_at: row.created_at,
+      verified_at: row.verified_at,
+    };
+  });
+  return res.json({ transactions: sanitized, total: count || 0, limit, offset });
 });
 
 router.get('/transactions/:reference', requireAuth, async (req, res) => {
@@ -279,6 +280,95 @@ router.get('/transactions/:reference', requireAuth, async (req, res) => {
   if (error) return res.status(503).json({ error: 'Payment status is temporarily unavailable.' });
   if (!data) return res.status(404).json({ error: 'Payment transaction not found.' });
   return res.json({ transaction: data });
+});
+
+router.post('/verify/:reference', requireAuth, async (req, res) => {
+  const userId = authenticatedUser(req as AuthenticatedRequest);
+  if (!userId) return res.status(401).json({ error: 'Authentication required.' });
+  const reference = String(req.params.reference || '').trim();
+  if (!/^SABI-[A-F0-9]{32}$/.test(reference)) {
+    return res.status(400).json({ error: 'Invalid payment reference.' });
+  }
+
+  const parsedBody = verifyPaymentSchema.safeParse(req.body ?? {});
+  if (!parsedBody.success) {
+    return res.status(400).json({ error: 'Invalid verification payload.' });
+  }
+
+  try {
+    const { data: transaction, error: txError } = await supabaseAdmin
+      .from('payment_transactions')
+      .select('id, user_id, plan_id, subscription_id, provider, amount, currency, status, reference, metadata')
+      .eq('reference', reference)
+      .eq('user_id', userId)
+      .maybeSingle();
+    if (txError) return res.status(503).json({ error: 'Payment status could not be loaded.' });
+    if (!transaction) return res.status(404).json({ error: 'Payment transaction not found.' });
+
+    if (transaction.status === 'successful') {
+      const summary = await buildBillingAccountSummary(supabaseAdmin, userId);
+      return res.json({
+        verified: true,
+        alreadyProcessed: true,
+        status: 'successful',
+        reference: transaction.reference,
+        summary,
+      });
+    }
+
+    const txProvider = String(transaction.provider || '').toLowerCase();
+    if (txProvider !== 'paystack' && txProvider !== 'flutterwave') {
+      return res.status(400).json({ error: 'Unsupported payment provider for this transaction.' });
+    }
+
+    const readiness = getPaymentProviderReadiness();
+    if (!readiness.configured || readiness.provider !== txProvider) {
+      return res.status(503).json({
+        error: 'Payment verification is not configured on the server.',
+        code: 'PAYMENTS_NOT_CONFIGURED',
+      });
+    }
+
+    const verified = await verifyProviderPayment(txProvider as PaymentProviderName, {
+      reference: transaction.reference,
+      providerTransactionId: parsedBody.data.providerTransactionId || null,
+    });
+
+    const outcome = await fulfillVerifiedPaymentTransaction(supabaseAdmin, {
+      provider: txProvider as PaymentProviderName,
+      transaction,
+      verified,
+    });
+
+    if ('reason' in outcome) {
+      if (outcome.reason === 'not_yet_successful') {
+        return res.json({
+          verified: false,
+          status: transaction.status,
+          reference: transaction.reference,
+          message: 'Payment has not been confirmed by the provider yet. If you just paid, tap refresh shortly.',
+        });
+      }
+      return res.status(400).json({
+        error: 'Provider verification did not match the expected transaction.',
+      });
+    }
+
+    const summary = await buildBillingAccountSummary(supabaseAdmin, userId);
+    return res.json({
+      verified: true,
+      alreadyProcessed: outcome.alreadyProcessed,
+      status: 'successful',
+      reference: transaction.reference,
+      kind: outcome.kind,
+      planKey: outcome.planKey,
+      creditsGranted: outcome.creditsGranted,
+      summary,
+    });
+  } catch (error) {
+    console.error('[SABI PAYMENTS] Callback verification failed:', error instanceof Error ? error.name : 'unknown_error');
+    return res.status(503).json({ error: 'Could not verify payment with provider right now. Please try again.' });
+  }
 });
 
 router.get('/plans', requireAuth, async (_req, res) => {
@@ -316,9 +406,17 @@ router.post('/checkout', requireAuth, validateBody(checkoutSchema), async (req, 
   }
 
   try {
+    const callbackUrl = process.env.SABI_PAYMENT_CALLBACK_URL?.trim() || '';
+    if (!isValidPaymentCallbackUrl(callbackUrl)) {
+      return res.status(503).json({
+        error: 'Payment callback URL is not configured securely.',
+        code: 'PAYMENTS_NOT_CONFIGURED',
+      });
+    }
+
     const { data: plan, error: planError } = await supabaseAdmin
       .from('subscription_plans')
-      .select('id, plan_key, price_amount, currency, billing_interval')
+      .select('id, plan_key, display_name, price_amount, currency, billing_interval')
       .eq('plan_key', planKey)
       .eq('is_active', true)
       .maybeSingle();
@@ -365,9 +463,13 @@ router.post('/checkout', requireAuth, validateBody(checkoutSchema), async (req, 
         reference,
         idempotency_key: idempotencyKey,
         amount,
-        currency: String(plan.currency || 'NGN').toUpperCase(),
+        currency: String(plan.currency || 'NGN').trim().toUpperCase(),
         status: 'pending',
-        metadata: { plan_key: plan.plan_key, billing_interval: plan.billing_interval },
+        metadata: {
+          plan_key: plan.plan_key,
+          plan_name: plan.display_name,
+          billing_interval: plan.billing_interval,
+        },
       })
       .select('id, reference')
       .single();
@@ -383,9 +485,9 @@ router.post('/checkout', requireAuth, validateBody(checkoutSchema), async (req, 
       const initialized = await initializeProviderPayment(readiness.provider, {
         email: authResult.user.email,
         amount,
-        currency: String(plan.currency || 'NGN').toUpperCase(),
+        currency: String(plan.currency || 'NGN').trim().toUpperCase(),
         reference,
-        callbackUrl: process.env.SABI_PAYMENT_CALLBACK_URL!.trim(),
+        callbackUrl,
         metadata: { user_id: userId, plan_key: plan.plan_key, transaction_id: transaction.id },
       });
       const { error: updateError } = await supabaseAdmin.from('payment_transactions')
@@ -403,7 +505,15 @@ router.post('/checkout', requireAuth, validateBody(checkoutSchema), async (req, 
       });
     } catch (providerError) {
       await supabaseAdmin.from('payment_transactions')
-        .update({ status: 'failed', updated_at: new Date().toISOString(), metadata: { plan_key: plan.plan_key, failure: 'provider_initialization_failed' } })
+        .update({
+          status: 'failed',
+          updated_at: new Date().toISOString(),
+          metadata: {
+            plan_key: plan.plan_key,
+            plan_name: plan.display_name,
+            failure: 'provider_initialization_failed',
+          },
+        })
         .eq('id', transaction.id);
       console.error('[SABI PAYMENTS] Checkout initialization failed:', providerError instanceof Error ? providerError.name : 'unknown_error');
       return res.status(503).json({ error: 'The payment provider could not initialize checkout.' });
@@ -476,6 +586,26 @@ router.post('/webhooks/:provider', async (req, res) => {
     const isSuccessEvent = provider === 'paystack'
       ? event.eventType === 'charge.success'
       : event.eventType === 'charge.completed' && String(payload?.data?.status || '').toLowerCase() === 'successful';
+
+    const isRefundOrReversalEvent =
+      event.eventType === 'refund.processed' ||
+      event.eventType === 'charge.reversed' ||
+      event.eventType === 'charge.dispute.create';
+
+    if (isRefundOrReversalEvent) {
+      const nextStatus = event.eventType === 'refund.processed' ? 'refunded' : 'reversed';
+      await supabaseAdmin
+        .from('payment_transactions')
+        .update({ status: nextStatus, updated_at: new Date().toISOString() })
+        .eq('reference', event.reference)
+        .eq('provider', provider);
+      await supabaseAdmin
+        .from('payment_webhook_events')
+        .update({ processing_status: 'processed', processed_at: new Date().toISOString(), failure_reason: null })
+        .eq('id', webhookEvent.id);
+      return res.json({ received: true, processed: true, status: nextStatus });
+    }
+
     if (!isSuccessEvent) {
       await supabaseAdmin.from('payment_webhook_events')
         .update({ processing_status: 'ignored', processed_at: new Date().toISOString() })
@@ -485,7 +615,7 @@ router.post('/webhooks/:provider', async (req, res) => {
 
     const { data: transaction, error: transactionError } = await supabaseAdmin
       .from('payment_transactions')
-      .select('id, user_id, plan_id, amount, currency, status, reference, metadata')
+      .select('id, user_id, plan_id, subscription_id, amount, currency, status, reference, metadata')
       .eq('reference', event.reference)
       .eq('provider', provider)
       .maybeSingle();
@@ -507,154 +637,29 @@ router.post('/webhooks/:provider', async (req, res) => {
       reference: transaction.reference,
       providerTransactionId: event.providerTransactionId,
     });
-    if (!verified.successful || verified.reference !== transaction.reference ||
-        roundMoney(verified.amount) !== roundMoney(Number(transaction.amount)) ||
-        verified.currency !== String(transaction.currency).toUpperCase()) {
+
+    const outcome = await fulfillVerifiedPaymentTransaction(supabaseAdmin, {
+      provider,
+      transaction,
+      verified,
+    });
+    if ('reason' in outcome) {
       await supabaseAdmin.from('payment_webhook_events')
-        .update({ processing_status: 'failed', failure_reason: 'provider_verification_mismatch' })
+        .update({ processing_status: 'failed', failure_reason: outcome.reason })
         .eq('id', webhookEvent.id);
       return res.status(400).json({ error: 'Provider verification did not match the expected transaction.' });
     }
-
-    const { data: plan, error: planError } = await supabaseAdmin
-      .from('subscription_plans')
-      .select('id, billing_interval, features, ai_credit_allowance')
-      .eq('id', transaction.plan_id)
-      .maybeSingle();
-    if (planError || !plan) throw new Error('PAYMENT_PLAN_LOOKUP_FAILED');
-
-    const now = new Date();
-    const { data: existingSubscription, error: subscriptionLookupError } = await supabaseAdmin
-      .from('student_subscriptions')
-      .select('id, current_period_end')
-      .eq('user_id', transaction.user_id)
-      .eq('plan_id', plan.id)
-      .eq('status', 'active')
-      .maybeSingle();
-    if (subscriptionLookupError) throw new Error('SUBSCRIPTION_LOOKUP_FAILED');
-
-    // Persist the billing period on the payment before entitlement writes. A
-    // retried webhook must reuse the exact same period, never extend it twice.
-    const transactionMetadata = transaction.metadata && typeof transaction.metadata === 'object'
-      ? transaction.metadata as Record<string, any>
-      : {};
-    let periodStart: Date;
-    let periodEnd: Date | null;
-    const savedPeriod = transactionMetadata.activationPeriod;
-    if (savedPeriod?.start) {
-      periodStart = new Date(savedPeriod.start);
-      periodEnd = savedPeriod.end ? new Date(savedPeriod.end) : null;
-    } else {
-      periodStart = existingSubscription?.current_period_end && new Date(existingSubscription.current_period_end) > now
-        ? new Date(existingSubscription.current_period_end)
-        : now;
-      periodEnd = addBillingPeriod(periodStart, plan.billing_interval);
-      const { error: periodPersistError } = await supabaseAdmin.from('payment_transactions')
-        .update({
-          metadata: {
-            ...transactionMetadata,
-            activationPeriod: { start: periodStart.toISOString(), end: periodEnd?.toISOString() || null },
-          },
-          updated_at: now.toISOString(),
-        })
-        .eq('id', transaction.id);
-      if (periodPersistError) throw new Error('PAYMENT_PERIOD_PERSIST_FAILED');
-    }
-    if (!Number.isFinite(periodStart.getTime()) || (periodEnd && !Number.isFinite(periodEnd.getTime()))) {
-      throw new Error('PAYMENT_PERIOD_INVALID');
-    }
-    let subscriptionId = existingSubscription?.id || null;
-
-    if (subscriptionId) {
-      const { error } = await supabaseAdmin.from('student_subscriptions')
-        .update({
-          provider,
-          status: 'active',
-          current_period_start: periodStart.toISOString(),
-          current_period_end: periodEnd?.toISOString() || null,
-          updated_at: now.toISOString(),
-        })
-        .eq('id', subscriptionId);
-      if (error) throw new Error('SUBSCRIPTION_UPDATE_FAILED');
-    } else {
-      const { data: subscription, error } = await supabaseAdmin.from('student_subscriptions')
-        .insert({
-          user_id: transaction.user_id,
-          plan_id: plan.id,
-          provider,
-          status: 'active',
-          current_period_start: periodStart.toISOString(),
-          current_period_end: periodEnd?.toISOString() || null,
-        })
-        .select('id')
-        .single();
-      if (error || !subscription) throw new Error('SUBSCRIPTION_CREATE_FAILED');
-      subscriptionId = subscription.id;
-    }
-
-    const featureMap = plan.features && typeof plan.features === 'object' && !Array.isArray(plan.features)
-      ? plan.features as Record<string, unknown>
-      : {};
-    const featureKeys = Object.entries(featureMap).filter(([, value]) => value !== false && value !== null && value !== undefined).map(([key]) => key);
-    if (featureKeys.length) {
-      const { data: catalogue, error: catalogueError } = await supabaseAdmin
-        .from('entitlement_catalogue')
-        .select('entitlement_key')
-        .in('entitlement_key', featureKeys)
-        .eq('is_active', true);
-      if (catalogueError) throw new Error('ENTITLEMENT_CATALOGUE_LOOKUP_FAILED');
-      const activeKeys = new Set((catalogue || []).map((row) => row.entitlement_key));
-      if (featureKeys.some((key) => !activeKeys.has(key))) {
-        throw new Error('PLAN_ENTITLEMENTS_NOT_ACTIVE');
-      }
-      const entitlementRows = featureKeys.map((key) => ({
-        user_id: transaction.user_id,
-        entitlement_key: key,
-        source_type: 'subscription',
-        source_id: subscriptionId,
-        status: 'active',
-        starts_at: periodStart.toISOString(),
-        expires_at: periodEnd?.toISOString() || null,
-        entitlement_value: featureMap[key],
-      }));
-      if (entitlementRows.length) {
-        const { error } = await supabaseAdmin.from('student_entitlements')
-          .upsert(entitlementRows, { onConflict: 'user_id,entitlement_key,source_type,source_id' });
-        if (error) throw new Error('ENTITLEMENT_GRANT_FAILED');
-      }
-    }
-
-    const creditAllowance = Number(plan.ai_credit_allowance || 0);
-    if (creditAllowance > 0) {
-      const { error } = await supabaseAdmin.from('ai_credit_ledger').upsert({
-        user_id: transaction.user_id,
-        entry_type: 'grant',
-        credits_delta: creditAllowance,
-        reason: 'subscription_period_allowance',
-        reference_type: 'student_subscriptions',
-        reference_id: subscriptionId,
-        idempotency_key: `payment:${transaction.reference}:ai-credit-grant`,
-        metadata: { plan_id: plan.id, period_end: periodEnd?.toISOString() || null },
-      }, { onConflict: 'user_id,idempotency_key', ignoreDuplicates: true });
-      if (error) throw new Error('AI_CREDIT_GRANT_FAILED');
-    }
-
-    const { error: transactionUpdateError } = await supabaseAdmin.from('payment_transactions')
-      .update({
-        status: 'successful',
-        subscription_id: subscriptionId,
-        provider_reference: verified.providerReference,
-        verified_at: now.toISOString(),
-        updated_at: now.toISOString(),
-      })
-      .eq('id', transaction.id);
-    if (transactionUpdateError) throw new Error('PAYMENT_TRANSACTION_FINALIZE_FAILED');
 
     const { error: eventFinalizeError } = await supabaseAdmin.from('payment_webhook_events')
       .update({ processing_status: 'processed', processed_at: new Date().toISOString(), failure_reason: null })
       .eq('id', webhookEvent.id);
     if (eventFinalizeError) throw new Error('PAYMENT_WEBHOOK_FINALIZE_FAILED');
-    return res.json({ received: true, processed: true });
+    return res.json({
+      received: true,
+      processed: true,
+      alreadyProcessed: outcome.alreadyProcessed,
+      kind: outcome.kind,
+    });
   } catch (error) {
     console.error('[SABI PAYMENTS] Webhook processing failed:', error instanceof Error ? error.name : 'unknown_error');
     return res.status(503).json({ error: 'Payment webhook processing will be retried.' });

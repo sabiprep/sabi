@@ -160,6 +160,12 @@ function loadServer(): Promise<LoadedServer> {
   return pendingServer;
 }
 
+export const config = {
+  api: {
+    bodyParser: false,
+  },
+};
+
 export default async function handler(req: VercelRequest, res: VercelResponse): Promise<void> {
   applyCors(req, res);
 

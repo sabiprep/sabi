@@ -105,7 +105,16 @@ app.use(
   })
 );
 
-app.use(express.json({ limit: config.maxJsonBody }));
+app.use(
+  express.json({
+    limit: config.maxJsonBody,
+    verify: (req, _res, buf) => {
+      if (buf && buf.length > 0) {
+        (req as any).rawBody = Buffer.from(buf);
+      }
+    },
+  })
+);
 
 // CORS: an explicit allow-list (local development, the Capacitor Android WebView
 // and any origin configured through ALLOWED_ORIGINS / SABI_APP_URL) instead of a

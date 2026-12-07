@@ -1,6 +1,6 @@
 # Supabase Migration History and Production Catalog
 
-## Canonical Timestamped Migration Ledger (44 Migrations)
+## Canonical Timestamped Migration Ledger (45 Migrations)
 
 Every schema, RLS, index, and RPC change is captured as an idempotent timestamped migration in `supabase/migrations/` and verified against disposable PostgreSQL 17 in `.github/workflows/backend-ci.yml`:
 
@@ -50,6 +50,7 @@ Every schema, RLS, index, and RPC change is captured as an idempotent timestampe
 | 42 | `20261205160000` | `20261205160000_phase_c_atomic_activity_sync_rpc.sql` | Phase C transactional `sync_student_activity_batch` RPC |
 | 43 | `20261207120000` | `20261207120000_stage2_assistant_and_study_vault_sync.sql` | Stage 2 cloud sync tables (`assistant_conversations`, `assistant_messages`, `user_study_vault_state`) with RLS and indexes |
 | 44 | `20261207140000` | `20261207140000_stage3_learning_consolidation_and_feed_rpc.sql` | Stage 3 unified evidence indexes and scalable `fetch_unseen_question_feed` RPC |
+| 45 | `20261207160000` | `20261207160000_stage4_billing_catalog_and_verification.sql` | Stage 4 active billing catalog (entitlements, subscription plans, AI credit packs, task pricing) and verification indexes |
 
 The Phase 0 security reference is preserved at `supabase/reference/phase0_security.sql`.
 
@@ -61,4 +62,4 @@ The Phase 0 security reference is preserved at `supabase/reference/phase0_securi
 - **Signal Registry**: `supabase/seeds/phase1_6_signal_registry.sql` (13 signal definitions and 9 versioned engine contracts).
 - **QA Personas (CI only)**: `supabase/seeds/simulation_personas.sql`.
 
-All 44 migrations above are replayed in order and verified against PostgreSQL 17 in `.github/workflows/backend-ci.yml`.
+All 45 migrations above are replayed in order and verified against PostgreSQL 17 in `.github/workflows/backend-ci.yml`.
