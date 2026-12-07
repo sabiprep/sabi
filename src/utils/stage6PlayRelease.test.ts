@@ -148,6 +148,9 @@ describe('Stage 6 — Google Play Store Release Hardening', () => {
           },
         },
         from: () => ({
+          update: () => ({
+            eq: vi.fn().mockResolvedValue({ error: null }),
+          }),
           delete: () => ({
             eq: deleteEqSpy,
           }),

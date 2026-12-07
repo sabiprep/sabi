@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ArrowRight,
   Bell,
@@ -7,6 +7,7 @@ import {
   Flame,
   Monitor,
   Moon,
+  RefreshCw,
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { SabiAppChrome } from '../components/common/SabiAppChrome';
@@ -17,10 +18,17 @@ import {
   saveNotifications,
   type SabiNotificationItem,
 } from '../utils/cbtAndCustomEngine';
+import {
+  fetchNotificationPreferencesFromServer,
+  fetchNotificationsFromServer,
+  markAllNotificationsReadOnServer,
+  markNotificationReadOnServer,
+  saveNotificationPreferencesToServer,
+} from '../utils/notificationsClient';
 
 /**
  * SCREEN 22 (`/notifications`): NOTIFICATIONS & STUDY REMINDERS
- * Streak alerts, SABI Coach nudges, CBT reminders, and quiet-hours controls.
+ * Streak alerts, SABI Coach nudges, CBT reminders, payment receipts, and quiet-hours controls.
  */
 export function Screen22NotificationsWonderland() {
   const navigate = useNavigate();
@@ -32,6 +40,52 @@ export function Screen22NotificationsWonderland() {
   const [streakAlerts, setStreakAlerts] = useState(
     () => localStorage.getItem('sabi_streak_alerts_v1') !== 'false'
   );
+  const [refreshing, setRefreshing] = useState(false);
+  const [prefsNotice, setPrefsNotice] = useState('');
+
+  const syncFromServer = useCallback(async () => {
+    setRefreshing(true);
+    try {
+      const [feedResult, serverPrefs] = await Promise.all([
+        fetchNotificationsFromServer(30),
+        fetchNotificationPreferencesFromServer(),
+      ]);
+      if (feedResult.items.length > 0) {
+        setItems(feedResult.items);
+      }
+      if (serverPrefs) {
+        setStreakAlerts(serverPrefs.dailyStreakReminders);
+        setQuietHours(serverPrefs.quietHoursEnabled);
+      }
+    } finally {
+      setRefreshing(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    setRefreshing(true);
+    Promise.all([
+      fetchNotificationsFromServer(30),
+      fetchNotificationPreferencesFromServer(),
+    ])
+      .then(([feedResult, serverPrefs]) => {
+        if (!active) return;
+        if (feedResult.items.length > 0) {
+          setItems(feedResult.items);
+        }
+        if (serverPrefs) {
+          setStreakAlerts(serverPrefs.dailyStreakReminders);
+          setQuietHours(serverPrefs.quietHoursEnabled);
+        }
+      })
+      .finally(() => {
+        if (active) setRefreshing(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const unreadCount = items.filter(i => !i.read).length;
 
@@ -39,15 +93,35 @@ export function Screen22NotificationsWonderland() {
     const next = items.map(i => ({ ...i, read: true }));
     setItems(next);
     saveNotifications(next);
+    void markAllNotificationsReadOnServer();
   };
 
-  const openNotification = (item: SabiNotificationItem) => {
+  const markSingleRead = (item: SabiNotificationItem) => {
+    if (item.read) return;
     const next = items.map(i => (i.id === item.id ? { ...i, read: true } : i));
     setItems(next);
     saveNotifications(next);
+    void markNotificationReadOnServer(item.id);
+  };
+
+  const openNotification = (item: SabiNotificationItem) => {
+    markSingleRead(item);
     if (item.actionPath) {
       navigate(item.actionPath);
     }
+  };
+
+  const handlePreferenceUpdate = (nextStreakAlerts: boolean, nextQuietHours: boolean) => {
+    setStreakAlerts(nextStreakAlerts);
+    setQuietHours(nextQuietHours);
+    setPrefsNotice('');
+    void saveNotificationPreferencesToServer({
+      dailyStreakReminders: nextStreakAlerts,
+      quietHoursEnabled: nextQuietHours,
+    }).then((synced) => {
+      setPrefsNotice(synced ? 'Preferences synced' : 'Saved on this device');
+      window.setTimeout(() => setPrefsNotice(''), 2200);
+    });
   };
 
   return (
@@ -83,17 +157,30 @@ export function Screen22NotificationsWonderland() {
             </div>
           </div>
 
-          {unreadCount > 0 && (
+          <div className="flex items-center gap-2 shrink-0">
             <button
               type="button"
-              onClick={markAllRead}
-              className="px-3.5 py-2.5 rounded-[14px] bg-white text-[#6C19E5] font-extrabold text-[12.5px] inline-flex items-center gap-1.5 cursor-pointer shrink-0"
+              onClick={() => void syncFromServer()}
+              disabled={refreshing}
+              aria-label="Refresh notifications"
+              className="w-[42px] h-[42px] rounded-[14px] bg-white text-[#260559] flex items-center justify-center cursor-pointer disabled:opacity-60"
               style={{ boxShadow: '0 3px 0 #E2C700' }}
             >
-              <CheckCheck size={15} />
-              <span className="hidden sm:inline">Mark all read</span>
+              <RefreshCw size={16} className={refreshing ? 'animate-spin' : ''} />
             </button>
-          )}
+
+            {unreadCount > 0 && (
+              <button
+                type="button"
+                onClick={markAllRead}
+                className="px-3.5 py-2.5 rounded-[14px] bg-white text-[#6C19E5] font-extrabold text-[12.5px] inline-flex items-center gap-1.5 cursor-pointer shrink-0"
+                style={{ boxShadow: '0 3px 0 #E2C700' }}
+              >
+                <CheckCheck size={15} />
+                <span className="hidden sm:inline">Mark all read</span>
+              </button>
+            )}
+          </div>
         </header>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6 items-start">
@@ -116,9 +203,14 @@ export function Screen22NotificationsWonderland() {
               return (
                 <article
                   key={item.id}
+                  onClick={() => {
+                    if (!item.read && !item.actionPath) {
+                      markSingleRead(item);
+                    }
+                  }}
                   className={`bg-white rounded-[22px] p-4 sm:p-5 border-[2px] transition-colors ${
                     item.read ? 'border-transparent' : 'border-[#6C19E5]'
-                  }`}
+                  } ${!item.read && !item.actionPath ? 'cursor-pointer' : ''}`}
                   style={{ boxShadow: '0 4px 0 #E2C700' }}
                 >
                   <div className="flex items-start gap-3.5">
@@ -147,7 +239,10 @@ export function Screen22NotificationsWonderland() {
                       {item.actionPath && (
                         <button
                           type="button"
-                          onClick={() => openNotification(item)}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            openNotification(item);
+                          }}
                           className="mt-2.5 inline-flex items-center gap-1 text-[13px] font-extrabold text-[#6C19E5] hover:underline cursor-pointer"
                         >
                           <span>{item.actionLabel || 'Open'}</span>
@@ -166,7 +261,12 @@ export function Screen22NotificationsWonderland() {
             className="lg:col-span-4 bg-white rounded-[24px] p-4 sm:p-5 space-y-4"
             style={{ boxShadow: '0 4px 0 #E2C700' }}
           >
-            <h2 className="text-[17px] font-extrabold text-[#260559]">Reminder Controls</h2>
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="text-[17px] font-extrabold text-[#260559]">Reminder Controls</h2>
+              {prefsNotice && (
+                <span className="text-[11.5px] font-bold text-[#059669]">{prefsNotice}</span>
+              )}
+            </div>
 
             <div className="flex items-center justify-between gap-3">
               <div>
@@ -181,11 +281,7 @@ export function Screen22NotificationsWonderland() {
                 type="button"
                 role="switch"
                 aria-checked={streakAlerts}
-                onClick={() => {
-                  const next = !streakAlerts;
-                  setStreakAlerts(next);
-                  localStorage.setItem('sabi_streak_alerts_v1', String(next));
-                }}
+                onClick={() => handlePreferenceUpdate(!streakAlerts, quietHours)}
                 className={`w-12 h-7 rounded-full p-1 transition-colors cursor-pointer shrink-0 ${
                   streakAlerts ? 'bg-[#6C19E5]' : 'bg-[#DDD5EE]'
                 }`}
@@ -214,11 +310,7 @@ export function Screen22NotificationsWonderland() {
                 type="button"
                 role="switch"
                 aria-checked={quietHours}
-                onClick={() => {
-                  const next = !quietHours;
-                  setQuietHours(next);
-                  localStorage.setItem('sabi_quiet_hours_v1', String(next));
-                }}
+                onClick={() => handlePreferenceUpdate(streakAlerts, !quietHours)}
                 className={`w-12 h-7 rounded-full p-1 transition-colors cursor-pointer shrink-0 ${
                   quietHours ? 'bg-[#6C19E5]' : 'bg-[#DDD5EE]'
                 }`}

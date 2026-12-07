@@ -29,6 +29,7 @@ import { SabiPurpleBookLogo } from './SabiWonderlandShell';
 import { SabiBrandEmblem } from './SabiBrandEmblem';
 import { useAuth } from '../../context/AuthContext';
 import { sound } from '../../utils/soundEffects';
+import { BILLING_UPDATED_EVENT } from '../../utils/billingClient';
 import {
   loadDesktopSidebarCollapsed,
   resolveDesktopSectionTitle,
@@ -234,9 +235,26 @@ export function SabiAppChrome({
     profile?.sabi_unique_id ||
     (typeof window !== 'undefined' && localStorage.getItem('sabi_unique_id')) ||
     'PENDING';
-  const currentPlanLabel =
-    (typeof window !== 'undefined' && localStorage.getItem('sabi_plan_label')) || 'Free Scholar';
+  const [currentPlanLabel, setCurrentPlanLabel] = useState<string>(
+    () =>
+      (typeof window !== 'undefined' && localStorage.getItem('sabi_plan_label')) || 'Free Scholar'
+  );
   const sectionTitle = resolveDesktopSectionTitle(activeTab, location.pathname);
+
+  // Keep plan label live when AuthContext hydrates /api/billing/me or checkout completes
+  useEffect(() => {
+    const syncPlanLabel = () => {
+      if (typeof window === 'undefined') return;
+      setCurrentPlanLabel(localStorage.getItem('sabi_plan_label') || 'Free Scholar');
+    };
+    syncPlanLabel();
+    window.addEventListener(BILLING_UPDATED_EVENT, syncPlanLabel);
+    window.addEventListener('sabi-progress-updated', syncPlanLabel);
+    return () => {
+      window.removeEventListener(BILLING_UPDATED_EVENT, syncPlanLabel);
+      window.removeEventListener('sabi-progress-updated', syncPlanLabel);
+    };
+  }, [profile]);
 
   // Close drawer automatically on route changes
   useEffect(() => {

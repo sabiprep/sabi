@@ -140,6 +140,8 @@ export function generateBillingIdempotencyKey(planKey: string): string {
   return `sabi-chk-${safePlan || 'plan'}-${rand}`.slice(0, 120);
 }
 
+export const BILLING_UPDATED_EVENT = 'sabi-billing-updated';
+
 /**
  * Mirrors server-verified subscription tier and paid AI credit balance into the
  * device's fast local progress snapshot while preserving earned XP Assistance Diamonds.
@@ -165,6 +167,10 @@ export function syncBillingSummaryToLocalProgress(summary: BillingAccountSummary
       },
       { skipRemoteSync: true },
     );
+
+    if (typeof window.dispatchEvent === 'function' && typeof Event !== 'undefined') {
+      window.dispatchEvent(new Event(BILLING_UPDATED_EVENT));
+    }
   } catch {
     // Ignore storage quota errors
   }

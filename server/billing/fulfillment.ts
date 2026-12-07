@@ -141,6 +141,14 @@ export async function fulfillVerifiedPaymentTransaction(
       .eq('id', transaction.id);
     if (txUpdateError) throw new Error('PAYMENT_TRANSACTION_FINALIZE_FAILED');
 
+    await recordPaymentVerifiedInAppNotification(db, {
+      userId: transaction.user_id,
+      reference: transaction.reference,
+      planName: String(plan.display_name || 'AI Credit Pack'),
+      creditsGranted: creditAllowance,
+      kind: 'credit_pack',
+    });
+
     return {
       ok: true,
       alreadyProcessed: false,
@@ -306,6 +314,14 @@ export async function fulfillVerifiedPaymentTransaction(
     .eq('id', transaction.id);
   if (transactionUpdateError) throw new Error('PAYMENT_TRANSACTION_FINALIZE_FAILED');
 
+  await recordPaymentVerifiedInAppNotification(db, {
+    userId: transaction.user_id,
+    reference: transaction.reference,
+    planName: String(plan.display_name || 'SABI Subscription'),
+    creditsGranted: creditAllowance,
+    kind: 'subscription',
+  });
+
   return {
     ok: true,
     alreadyProcessed: false,
@@ -315,6 +331,78 @@ export async function fulfillVerifiedPaymentTransaction(
     subscriptionId,
     periodEnd: periodEnd?.toISOString() || null,
   };
+}
+
+/**
+ * Best-effort, idempotent in-app receipt notification written after payment verification.
+ * Never fails or rolls back a verified payment if notification tables are unavailable.
+ */
+async function recordPaymentVerifiedInAppNotification(
+  db: any,
+  params: {
+    userId: string;
+    reference: string;
+    planName: string;
+    creditsGranted: number;
+    kind: 'credit_pack' | 'subscription';
+  },
+): Promise<void> {
+  try {
+    const nowIso = new Date().toISOString();
+    const title =
+      params.kind === 'credit_pack'
+        ? `+${params.creditsGranted} AI Credits Added`
+        : `${params.planName} Activated`;
+    const body =
+      params.kind === 'credit_pack'
+        ? `Payment ${params.reference.slice(0, 14)} verified. +${params.creditsGranted} AI Coach credits are ready in your wallet.`
+        : `Payment ${params.reference.slice(0, 14)} verified. Your ${params.planName} entitlements${
+            params.creditsGranted > 0 ? ` and ${params.creditsGranted} AI credits` : ''
+          } are now active across Web and Android.`;
+
+    const { data: queueRow } = await db
+      .from('notification_queue')
+      .upsert(
+        {
+          user_id: params.userId,
+          channel: 'in_app',
+          template_key: 'payment_verified',
+          payload: {
+            planName: params.planName,
+            reference: params.reference,
+            creditsGranted: params.creditsGranted,
+          },
+          idempotency_key: `payment:${params.reference}:in_app_receipt`,
+          status: 'sent',
+          sent_at: nowIso,
+          updated_at: nowIso,
+        },
+        { onConflict: 'idempotency_key' },
+      )
+      .select('id')
+      .maybeSingle();
+
+    if (!queueRow?.id) return;
+
+    await db.from('in_app_notifications').upsert(
+      {
+        user_id: params.userId,
+        queue_id: queueRow.id,
+        notification_key: 'payment_verified',
+        title,
+        body,
+        data: {
+          category: 'coach',
+          actionPath: '/subscriptions',
+          actionLabel: 'View Plan & Credits',
+          reference: params.reference,
+        },
+      },
+      { onConflict: 'queue_id', ignoreDuplicates: true },
+    );
+  } catch {
+    // Non-blocking: verified payment fulfillment must never fail due to notification side-effects
+  }
 }
 
 export interface BillingAccountSummary {

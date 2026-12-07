@@ -19,6 +19,13 @@ import { SabiAppChrome } from '../components/common/SabiAppChrome';
 import { SabiBrandEmblem } from '../components/common/SabiBrandEmblem';
 import { useAuth } from '../context/AuthContext';
 import { apiDeleteJson, apiPatchJson, describeApiFailure } from '../utils/apiClient';
+import { BILLING_UPDATED_EVENT } from '../utils/billingClient';
+import {
+  fetchAiConsentFromServer,
+  fetchNotificationPreferencesFromServer,
+  saveAiConsentToServer,
+  saveNotificationPreferencesToServer,
+} from '../utils/notificationsClient';
 import { getWonderlandDashboardState } from '../utils/wonderlandStudentState';
 import { loadPracticeAiConfig } from '../utils/sabiAiPracticeConfig';
 import { sound } from '../utils/soundEffects';
@@ -56,10 +63,16 @@ export function Screen11AccountProfileWonderland() {
   const navigate = useNavigate();
   const { profile, user, signOut, refreshProfile } = useAuth();
   const [progressRev, setProgressRev] = useState(0);
+  const [planRev, setPlanRev] = useState(0);
   useEffect(() => {
     const onUpdated = () => setProgressRev((r) => r + 1);
+    const onBillingUpdated = () => setPlanRev((r) => r + 1);
     window.addEventListener('sabi-progress-updated', onUpdated);
-    return () => window.removeEventListener('sabi-progress-updated', onUpdated);
+    window.addEventListener(BILLING_UPDATED_EVENT, onBillingUpdated);
+    return () => {
+      window.removeEventListener('sabi-progress-updated', onUpdated);
+      window.removeEventListener(BILLING_UPDATED_EVENT, onBillingUpdated);
+    };
   }, []);
   const data = useMemo(() => getWonderlandDashboardState(), [profile, progressRev]);
   const aiConfig = useMemo(
@@ -119,8 +132,44 @@ export function Screen11AccountProfileWonderland() {
     }
   }, [profile]);
 
-  const currentPlanLabel =
-    (typeof window !== 'undefined' && localStorage.getItem('sabi_plan_label')) || 'Free Scholar';
+  const [prefsSyncNotice, setPrefsSyncNotice] = useState('');
+
+  useEffect(() => {
+    let active = true;
+    Promise.all([
+      fetchNotificationPreferencesFromServer(),
+      fetchAiConsentFromServer(),
+    ]).then(([serverNotifPrefs, aiConsent]) => {
+      if (!active) return;
+      setPrefs((prev) => {
+        const next: AppPreferencesState = {
+          ...prev,
+          ...(serverNotifPrefs
+            ? {
+                dailyReminder: serverNotifPrefs.dailyStreakReminders,
+                quietHours: serverNotifPrefs.quietHoursEnabled,
+              }
+            : {}),
+          ...(aiConsent.granted !== null
+            ? { aiExplanationsConsent: aiConsent.granted }
+            : {}),
+        };
+        if (typeof window !== 'undefined') {
+          localStorage.setItem(PREFS_STORAGE_KEY, JSON.stringify(next));
+        }
+        return next;
+      });
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const currentPlanLabel = useMemo(
+    () =>
+      (typeof window !== 'undefined' && localStorage.getItem('sabi_plan_label')) || 'Free Scholar',
+    [planRev, progressRev, profile]
+  );
 
   const handleTogglePref = (key: keyof AppPreferencesState) => {
     setPrefs(prev => {
@@ -130,6 +179,25 @@ export function Screen11AccountProfileWonderland() {
       }
       if (typeof window !== 'undefined') {
         localStorage.setItem(PREFS_STORAGE_KEY, JSON.stringify(next));
+      }
+      if (key === 'dailyReminder' || key === 'quietHours') {
+        void saveNotificationPreferencesToServer({
+          dailyStreakReminders: next.dailyReminder,
+          quietHoursEnabled: next.quietHours,
+        }).then((synced) => {
+          if (synced) {
+            setPrefsSyncNotice('Synced to account');
+            window.setTimeout(() => setPrefsSyncNotice(''), 2000);
+          }
+        });
+      }
+      if (key === 'aiExplanationsConsent') {
+        void saveAiConsentToServer(next.aiExplanationsConsent).then((synced) => {
+          if (synced) {
+            setPrefsSyncNotice('AI consent updated');
+            window.setTimeout(() => setPrefsSyncNotice(''), 2000);
+          }
+        });
       }
       if (next.soundEnabled) {
         try {
@@ -465,9 +533,14 @@ export function Screen11AccountProfileWonderland() {
               className="bg-white rounded-[24px] p-4 sm:p-5 space-y-3"
               style={{ boxShadow: '0 4px 0 #E2C700' }}
             >
-              <h2 className="text-[16.5px] font-extrabold text-[#260559] mb-1">
-                Preferences & Privacy
-              </h2>
+              <div className="flex items-center justify-between gap-2 mb-1">
+                <h2 className="text-[16.5px] font-extrabold text-[#260559]">
+                  Preferences & Privacy
+                </h2>
+                {prefsSyncNotice && (
+                  <span className="text-[11.5px] font-bold text-[#059669]">{prefsSyncNotice}</span>
+                )}
+              </div>
 
               {[
                 {

@@ -45,11 +45,13 @@ import { inferSubjectAndTopicFromConversation } from './src/utils/topicAliasMapp
 import {
   generateMultiProviderText,
   generateStructuredJson,
+  getConfiguredStudioProviders,
   getStudioGeminiClient,
   getStudioGeminiModel,
   isGeminiStudioConfigured,
 } from './server/ai/geminiClient';
 import billingRoutes from './server/billing/routes';
+import { getPaymentProviderReadiness } from './server/billing/providers';
 import gamificationRoutes from './server/gamification/routes';
 import notificationRoutes from './server/notifications/routes';
 import {
@@ -216,6 +218,8 @@ async function callAiWithTimeout<T>(promise: Promise<T>, timeoutMs = 8000): Prom
 //    configured — the fastest way to diagnose "sign-up fails on the deployed app".
 app.get('/api/health', (_req, res) => {
   res.set('Cache-Control', 'no-store');
+  const configuredAiProviders = getConfiguredStudioProviders();
+  const billingReadiness = getPaymentProviderReadiness();
   res.json({
     status: 'ok',
     phase: 'phase0',
@@ -227,13 +231,15 @@ app.get('/api/health', (_req, res) => {
     admin_configured: !SUPABASE_ADMIN_ERROR,
     configuration_error: SUPABASE_ADMIN_ERROR,
     instant_verify: config.instantVerify,
-    ai_configured: Boolean(process.env.GEMINI_API_KEY),
+    ai_configured: configuredAiProviders.length > 0,
+    active_ai_providers_count: configuredAiProviders.length,
     public_web_url_configured: Boolean(
       process.env.SABI_APP_URL || process.env.VITE_PUBLIC_WEB_URL || process.env.VITE_PUBLIC_APP_URL
     ),
     billing_configured: Boolean(
       process.env.PAYSTACK_SECRET_KEY || process.env.FLUTTERWAVE_SECRET_KEY
     ),
+    billing_checkout_ready: billingReadiness.enabled && billingReadiness.checkoutConfigured,
     email_notifications_configured: Boolean(
       process.env.BREVO_API_KEY || process.env.TERMII_API_KEY
     ),
@@ -1210,12 +1216,21 @@ app.delete('/api/profile/me', authLimiter, requireAuth, async (req, res) => {
     'assistant_conversations',
     'user_study_vault_state',
     'saved_question_snapshots',
+    'in_app_notifications',
+    'notification_preferences',
+    'notification_queue',
+    'student_entitlements',
+    'student_subscriptions',
+    'ai_credit_ledger',
+    'ai_usage_events',
+    'student_consent_history',
     'student_league_standings',
     'student_activity_events',
     'student_daily_usage',
     'student_topic_mastery',
     'student_streak_state',
     'student_xp_ledger',
+    'learning_sessions',
     'learning_events',
     'student_signal_current',
     'score_prediction_snapshots',
@@ -1225,6 +1240,21 @@ app.delete('/api/profile/me', authLimiter, requireAuth, async (req, res) => {
   ];
 
   try {
+    // Anonymize payment_transactions before auth user deletion so accounting records stay intact
+    // while removing personal identity links (Google Play Data Safety / NDPR compliance).
+    try {
+      await supabaseAdmin
+        .from('payment_transactions')
+        .update({
+          user_id: null,
+          subscription_id: null,
+          updated_at: new Date().toISOString(),
+        })
+        .eq('user_id', user.id);
+    } catch {
+      // Non-blocking if payment_transactions table is unavailable in minimal environments
+    }
+
     await Promise.all(
       userOwnedTables.map((table) =>
         Promise.resolve(supabaseAdmin.from(table).delete().eq('user_id', user.id)).catch(() => {})

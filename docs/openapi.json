@@ -181,6 +181,34 @@
         }
       }
     },
+    "/api/notifications": {
+      "get": {
+        "summary": "List authenticated student in-app notifications",
+        "operationId": "listInAppNotifications",
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": { "description": "Paginated in-app notifications" }
+        }
+      }
+    },
+    "/api/notifications/preferences": {
+      "get": {
+        "summary": "Get student notification reminder and quiet-hours preferences",
+        "operationId": "getNotificationPreferences",
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": { "description": "Notification channel preferences" }
+        }
+      },
+      "put": {
+        "summary": "Save student notification reminder and quiet-hours preferences",
+        "operationId": "upsertNotificationPreference",
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": { "description": "Updated preference record" }
+        }
+      }
+    },
     "/api/notifications/dispatch": {
       "post": {
         "summary": "Internal scheduled worker endpoint to dispatch queued email, SMS, push, and in-app notifications",
@@ -188,6 +216,110 @@
         "responses": {
           "200": { "description": "Notification worker batch result" },
           "401": { "description": "Invalid notification worker credentials" }
+        }
+      }
+    },
+    "/api/assistant/sessions": {
+      "get": {
+        "summary": "List cloud-synced SABI Assistant conversations and messages",
+        "operationId": "listAssistantSessions",
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": { "description": "Cloud-synced SABI Assistant threads" }
+        }
+      },
+      "post": {
+        "summary": "Create or upsert a cloud-synced SABI Assistant conversation",
+        "operationId": "upsertAssistantSession",
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": { "description": "Conversation synced" }
+        }
+      }
+    },
+    "/api/study-vault": {
+      "get": {
+        "summary": "Fetch cloud-synced Mistakes Vault, CBT history, Custom drills, and Diagnostic baseline",
+        "operationId": "getStudyVaultState",
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": { "description": "Study vault snapshot" }
+        }
+      },
+      "put": {
+        "summary": "Persist cloud-synced study vault snapshot",
+        "operationId": "putStudyVaultState",
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": { "description": "Study vault updated" }
+        }
+      }
+    },
+    "/api/billing/me": {
+      "get": {
+        "summary": "Get authoritative active subscription tier, entitlements, and AI credit wallet balance",
+        "operationId": "getBillingSummary",
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": { "description": "Authoritative billing summary" }
+        }
+      }
+    },
+    "/api/billing/plans": {
+      "get": {
+        "summary": "List active SABI subscription plans and AI credit packs",
+        "operationId": "listBillingPlans",
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": { "description": "Active payable plan catalogue" }
+        }
+      }
+    },
+    "/api/billing/checkout": {
+      "post": {
+        "summary": "Initialize an idempotent Paystack or Flutterwave checkout session",
+        "operationId": "initializeBillingCheckout",
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "201": { "description": "Checkout URL and transaction reference created" }
+        }
+      }
+    },
+    "/api/billing/verify/{reference}": {
+      "post": {
+        "summary": "Verify a completed Paystack or Flutterwave payment reference and idempotently activate entitlements/credits",
+        "operationId": "verifyBillingPayment",
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": { "description": "Verification status and refreshed billing summary" }
+        }
+      }
+    },
+    "/api/billing/webhooks/{provider}": {
+      "post": {
+        "summary": "Receive raw-body HMAC-verified Paystack or Flutterwave payment webhooks",
+        "operationId": "receiveBillingWebhook",
+        "responses": {
+          "200": { "description": "Webhook processed idempotently" },
+          "401": { "description": "Invalid webhook signature" }
+        }
+      }
+    },
+    "/api/ai/consent": {
+      "get": {
+        "summary": "Check authenticated student AI tutor consent status",
+        "operationId": "getAiConsent",
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": { "description": "Current AI consent record" }
+        }
+      },
+      "post": {
+        "summary": "Record updated AI tutor consent preference in student_consent_history",
+        "operationId": "recordAiConsent",
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "201": { "description": "Consent decision recorded" }
         }
       }
     }
