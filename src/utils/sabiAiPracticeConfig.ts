@@ -1,5 +1,6 @@
 import { canonicalizeJambSubject } from '../../shared/jamb';
 import { getShortSubjectLabel } from '../data/curatedStarterQuestions';
+import { apiPutJson, getAccessToken } from './apiClient';
 import { requestStudyPlanCoach, type MasterySnapshotInput } from './sabiAiTutorClient';
 import { getRealUserProgress } from './userProgressStore';
 import { classifyMasteryStage, computeBayesianSubjectMastery } from './adaptiveTwinEngine';
@@ -357,6 +358,25 @@ export function savePracticeAiConfig(config: SabiPracticeAiConfig): void {
     }
   } catch {
     // ignore quota errors
+  }
+}
+
+/**
+ * Persists the student's SABI AI Practice Studio config to Supabase via `PUT /api/profile/me`
+ * so custom focus topics, concentration weights, explanation style, and blueprint survive
+ * logout, cache clear, and Web <-> Android switches.
+ */
+export async function persistPracticeAiConfigToServer(
+  config: SabiPracticeAiConfig
+): Promise<boolean> {
+  if (typeof window === 'undefined') return false;
+  try {
+    const token = await getAccessToken();
+    if (!token) return false;
+    const res = await apiPutJson('/api/profile/me', { aiConfig: config });
+    return res.ok;
+  } catch {
+    return false;
   }
 }
 
@@ -825,6 +845,7 @@ export async function submitPracticeConfigToSabiAi(params: {
     blueprint,
   };
   savePracticeAiConfig(nextConfig);
+  await persistPracticeAiConfigToServer(nextConfig).catch(() => false);
   return nextConfig;
 }
 

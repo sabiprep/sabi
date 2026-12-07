@@ -62,6 +62,7 @@ import {
   dispatchSignalOutboxBatch,
   verifySignalWorkerCredentials,
 } from './server/learning/signalWorker';
+import { assistantSessionsRouter, studyVaultRouter } from './server/cloudSync/routes';
 
 const app = express();
 const PORT = config.port;
@@ -1096,82 +1097,95 @@ app.get('/api/profile/me', requireAuth, async (req, res) => {
   }
 });
 
-// 0c-1. Update safe identity fields on the authenticated candidate's Supabase profile.
-app.patch(
-  '/api/profile/me',
-  requireAuth,
-  validateBody(profileUpdateSchema),
-  async (req, res) => {
-    const user = (req as AuthenticatedRequest).user!;
-    const { fullName, phone, stateOfOrigin, targetCourse, targetUniversity, targetScore } =
-      req.body;
+// 0c-1. Update safe identity fields and/or SABI AI Practice Studio config on the
+//       authenticated candidate's Supabase profile (supports both PATCH and PUT).
+async function handleProfileMeUpdate(
+  req: express.Request,
+  res: express.Response
+) {
+  const user = (req as AuthenticatedRequest).user!;
+  const {
+    fullName,
+    phone,
+    stateOfOrigin,
+    targetCourse,
+    targetUniversity,
+    targetScore,
+    aiConfig,
+    ai_config,
+  } = req.body;
+  const resolvedAiConfig = aiConfig ?? ai_config;
 
-    try {
-      const { data: existing, error: fetchErr } = await supabaseAdmin
-        .from('profiles')
-        .select('id, onboarding_answers')
-        .eq('id', user.id)
-        .maybeSingle();
+  try {
+    const { data: existing, error: fetchErr } = await supabaseAdmin
+      .from('profiles')
+      .select('id, onboarding_answers')
+      .eq('id', user.id)
+      .maybeSingle();
 
-      if (fetchErr) {
-        return res
-          .status(500)
-          .json({ error: fetchErr.message || 'Failed to load existing profile.' });
-      }
-
-      if (!existing) {
-        return res.status(404).json({ error: 'Candidate profile not found.' });
-      }
-
-      const updatePayload: Record<string, unknown> = {
-        updated_at: new Date().toISOString(),
-      };
-      if (fullName !== undefined) updatePayload.full_name = fullName;
-      if (phone !== undefined) updatePayload.phone = phone;
-      if (stateOfOrigin !== undefined) updatePayload.state_of_origin = stateOfOrigin;
-      if (targetScore !== undefined) updatePayload.target_score = targetScore;
-
-      if (
-        fullName !== undefined ||
-        targetCourse !== undefined ||
-        targetUniversity !== undefined
-      ) {
-        const currentAnswers =
-          existing.onboarding_answers && typeof existing.onboarding_answers === 'object'
-            ? (existing.onboarding_answers as Record<string, unknown>)
-            : {};
-        updatePayload.onboarding_answers = {
-          ...currentAnswers,
-          ...(fullName !== undefined ? { fullName } : {}),
-          ...(targetCourse !== undefined ? { targetCourse } : {}),
-          ...(targetUniversity !== undefined ? { targetUniversity } : {}),
-        };
-      }
-
-      const { data: updatedProfile, error: updateErr } = await supabaseAdmin
-        .from('profiles')
-        .update(updatePayload)
-        .eq('id', user.id)
-        .select(
-          'id, email, sabi_unique_id, full_name, phone, state_of_origin, auth_providers, onboarding_completed, onboarding_answers, registered_subjects, target_score, updated_at'
-        )
-        .maybeSingle();
-
-      if (updateErr || !updatedProfile) {
-        return res
-          .status(500)
-          .json({ error: updateErr?.message || 'Failed to update candidate profile.' });
-      }
-
-      res.set('Cache-Control', 'no-store');
-      return res.json({ status: 'updated', profile: updatedProfile });
-    } catch (err: any) {
+    if (fetchErr) {
       return res
         .status(500)
-        .json({ error: err?.message || 'Failed to update candidate profile.' });
+        .json({ error: fetchErr.message || 'Failed to load existing profile.' });
     }
+
+    if (!existing) {
+      return res.status(404).json({ error: 'Candidate profile not found.' });
+    }
+
+    const updatePayload: Record<string, unknown> = {
+      updated_at: new Date().toISOString(),
+    };
+    if (fullName !== undefined) updatePayload.full_name = fullName;
+    if (phone !== undefined) updatePayload.phone = phone;
+    if (stateOfOrigin !== undefined) updatePayload.state_of_origin = stateOfOrigin;
+    if (targetScore !== undefined) updatePayload.target_score = targetScore;
+
+    if (
+      fullName !== undefined ||
+      targetCourse !== undefined ||
+      targetUniversity !== undefined ||
+      resolvedAiConfig !== undefined
+    ) {
+      const currentAnswers =
+        existing.onboarding_answers && typeof existing.onboarding_answers === 'object'
+          ? (existing.onboarding_answers as Record<string, unknown>)
+          : {};
+      updatePayload.onboarding_answers = {
+        ...currentAnswers,
+        ...(fullName !== undefined ? { fullName } : {}),
+        ...(targetCourse !== undefined ? { targetCourse } : {}),
+        ...(targetUniversity !== undefined ? { targetUniversity } : {}),
+        ...(resolvedAiConfig !== undefined ? { ai_config: resolvedAiConfig } : {}),
+      };
+    }
+
+    const { data: updatedProfile, error: updateErr } = await supabaseAdmin
+      .from('profiles')
+      .update(updatePayload)
+      .eq('id', user.id)
+      .select(
+        'id, email, sabi_unique_id, full_name, phone, state_of_origin, auth_providers, onboarding_completed, onboarding_answers, registered_subjects, target_score, updated_at'
+      )
+      .maybeSingle();
+
+    if (updateErr || !updatedProfile) {
+      return res
+        .status(500)
+        .json({ error: updateErr?.message || 'Failed to update candidate profile.' });
+    }
+
+    res.set('Cache-Control', 'no-store');
+    return res.json({ status: 'updated', profile: updatedProfile });
+  } catch (err: any) {
+    return res
+      .status(500)
+      .json({ error: err?.message || 'Failed to update candidate profile.' });
   }
-);
+}
+
+app.patch('/api/profile/me', requireAuth, validateBody(profileUpdateSchema), handleProfileMeUpdate);
+app.put('/api/profile/me', requireAuth, validateBody(profileUpdateSchema), handleProfileMeUpdate);
 
 // 0c-2. Self-service account & data deletion (Google Play Data Safety requirement).
 //       Deletes authenticated student's records across user-owned tables and removes
@@ -1183,6 +1197,10 @@ app.delete('/api/profile/me', authLimiter, requireAuth, async (req, res) => {
   }
 
   const userOwnedTables = [
+    'assistant_messages',
+    'assistant_conversations',
+    'user_study_vault_state',
+    'saved_question_snapshots',
     'student_league_standings',
     'student_activity_events',
     'student_daily_usage',
@@ -2133,6 +2151,8 @@ app.use('/api/gamification', gamificationRoutes);
 app.use('/api/notifications', notificationRoutes);
 app.use('/api/public/questions', publicQuestionRouter);
 app.use('/api/snapshots', snapshotRouter);
+app.use('/api/assistant/sessions', assistantSessionsRouter);
+app.use('/api/study-vault', studyVaultRouter);
 
 // -------------------------------------------------------------
 // API fallbacks: JSON 404s for unknown API routes, then structured errors.

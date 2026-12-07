@@ -196,7 +196,7 @@ function summarizeSnippet(raw: string): string {
 
 async function apiRequestJson<T = any>(
   input: string,
-  method: 'GET' | 'POST' | 'PATCH' | 'DELETE',
+  method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE',
   payload?: unknown
 ): Promise<ApiResult<T>> {
   const url = resolveApiUrl(input);
@@ -254,6 +254,13 @@ export function apiGetJson<T = any>(input: string): Promise<ApiResult<T>> {
  */
 export function apiPostJson<T = any>(input: string, payload: unknown): Promise<ApiResult<T>> {
   return apiRequestJson<T>(input, 'POST', payload);
+}
+
+/**
+ * Sends an authenticated PUT JSON request and returns a structured result.
+ */
+export function apiPutJson<T = any>(input: string, payload: unknown): Promise<ApiResult<T>> {
+  return apiRequestJson<T>(input, 'PUT', payload);
 }
 
 /**

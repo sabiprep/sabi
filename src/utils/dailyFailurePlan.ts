@@ -2,6 +2,7 @@ import { getShortSubjectLabel } from '../data/curatedStarterQuestions';
 import { toSubjectSlug } from './questionFingerprinting';
 import { CANONICAL_TOPIC_DEFINITIONS, topicsMatch } from './topicAliasMapper';
 import { getRealUserProgress, isTopicGraduated, type TopicProgressStat } from './userProgressStore';
+import { scheduleStudyVaultCloudSync } from './studyVaultSync';
 
 export type AdaptiveQueueStage = 'failure_recovery' | 'spaced_review' | 'syllabus_advance';
 
@@ -118,6 +119,7 @@ export function saveDiagnosticBaseline(result: DiagnosticBaselineResult): void {
   if (typeof window === 'undefined') return;
   try {
     localStorage.setItem(DIAGNOSTIC_RESULT_KEY, JSON.stringify(result));
+    scheduleStudyVaultCloudSync({ diagnosticBaseline: result });
   } catch {
     // ignore storage errors
   }

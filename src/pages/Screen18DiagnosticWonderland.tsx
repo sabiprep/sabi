@@ -18,6 +18,10 @@ import {
   saveDiagnosticBaseline,
   type DiagnosticBaselineResult,
 } from '../utils/cbtAndCustomEngine';
+import {
+  hydrateStudyVaultFromServer,
+  STUDY_VAULT_UPDATED_EVENT,
+} from '../utils/studyVaultSync';
 import { getShortSubjectLabel } from '../data/curatedStarterQuestions';
 import { flushOfflineActivityQueue } from '../utils/activitySyncEngine';
 import {
@@ -54,6 +58,26 @@ export function Screen18DiagnosticWonderland() {
   answersCountRef.current = Object.keys(answers).length;
   const [report, setReport] = useState<DiagnosticBaselineResult | null>(existingBaseline);
   const startedAtRef = useRef<number>(Date.now());
+
+  useEffect(() => {
+    let active = true;
+    const syncBaseline = () => {
+      if (!active) return;
+      const hydrated = loadDiagnosticBaseline();
+      if (hydrated && answersCountRef.current === 0) {
+        setReport((prev) => prev || hydrated);
+        setPhase((prev) => (prev === 'intro' ? 'report' : prev));
+      }
+    };
+    void hydrateStudyVaultFromServer().then((ok) => {
+      if (ok) syncBaseline();
+    });
+    window.addEventListener(STUDY_VAULT_UPDATED_EVENT, syncBaseline);
+    return () => {
+      active = false;
+      window.removeEventListener(STUDY_VAULT_UPDATED_EVENT, syncBaseline);
+    };
+  }, []);
 
   const mySubjectsKey = mySubjects.join('|');
   useEffect(() => {

@@ -33,6 +33,7 @@ import {
   saveDiagnosticBaseline,
   type DiagnosticBaselineResult,
 } from './dailyFailurePlan';
+import { scheduleStudyVaultCloudSync } from './studyVaultSync';
 
 export { loadDiagnosticBaseline, saveDiagnosticBaseline };
 export type { DiagnosticBaselineResult };
@@ -657,7 +658,12 @@ export function saveCbtMockResult(result: CbtMockResult): void {
       ...result,
       reviewItems: result.reviewItems.slice(0, 40),
     };
-    localStorage.setItem(CBT_HISTORY_KEY, JSON.stringify([compact, ...existing].slice(0, 12)));
+    const nextHistory = [compact, ...existing].slice(0, 12);
+    localStorage.setItem(CBT_HISTORY_KEY, JSON.stringify(nextHistory));
+    scheduleStudyVaultCloudSync({
+      cbtHistory: nextHistory,
+      cbtLastResult: compact,
+    });
 
     // Credit CBT completion bonus XP without double-counting active foreground study seconds
     recordSessionDurationBonus({
@@ -700,6 +706,7 @@ export function saveCustomPracticeConfig(config: CustomPracticeConfig): void {
   if (typeof window === 'undefined') return;
   try {
     localStorage.setItem(CUSTOM_CONFIG_KEY, JSON.stringify(config));
+    scheduleStudyVaultCloudSync({ customPracticeConfig: config });
   } catch {
     // ignore
   }
@@ -917,7 +924,9 @@ export function recordCustomRunSummary(summary: CustomRunSummary): void {
   if (typeof window === 'undefined') return;
   try {
     const prev = loadCustomRunHistory();
-    localStorage.setItem(CUSTOM_HISTORY_KEY, JSON.stringify([summary, ...prev].slice(0, 8)));
+    const next = [summary, ...prev].slice(0, 8);
+    localStorage.setItem(CUSTOM_HISTORY_KEY, JSON.stringify(next));
+    scheduleStudyVaultCloudSync({ customPracticeHistory: next });
   } catch {
     // ignore
   }
@@ -983,7 +992,9 @@ export function recordMistakeInVault(
         lastMissedAt: new Date().toISOString(),
       });
     }
-    localStorage.setItem(MISTAKES_VAULT_KEY, JSON.stringify(current.slice(0, 60)));
+    const nextVault = current.slice(0, 60);
+    localStorage.setItem(MISTAKES_VAULT_KEY, JSON.stringify(nextVault));
+    scheduleStudyVaultCloudSync({ mistakesVault: nextVault });
   } catch {
     // ignore
   }
@@ -994,6 +1005,7 @@ export function removeMistakeFromVault(questionId: string): MistakeVaultEntry[] 
   if (typeof window !== 'undefined') {
     try {
       localStorage.setItem(MISTAKES_VAULT_KEY, JSON.stringify(next));
+      scheduleStudyVaultCloudSync({ mistakesVault: next });
     } catch {
       // ignore
     }

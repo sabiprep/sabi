@@ -11,6 +11,16 @@ import {
   spendUserDiamonds,
 } from './userProgressStore';
 import { getWonderlandDashboardState } from './wonderlandStudentState';
+import {
+  bulkDeleteAssistantSessionsOnServer,
+  deleteAssistantSessionOnServer,
+  hydrateAssistantSessionsFromServer,
+  patchAssistantSessionOnServer,
+  scheduleStudyVaultCloudSync,
+  syncAssistantSessionToServer,
+} from './studyVaultSync';
+
+export { hydrateAssistantSessionsFromServer };
 
 export type AssistantLanguage = 'english' | 'pidgin';
 export type AssistantExplanationDepth = 'detailed' | 'short';
@@ -820,17 +830,29 @@ export function setActiveAssistantSessionId(sessionId: string): void {
  */
 export function toggleSaveAssistantSession(sessionId: string): AssistantChatSession[] {
   const sessions = loadAssistantSessions();
+  let nextSavedFlag: boolean | null = null;
   const next = sessions.map((s) => {
     if (s.id !== sessionId) return s;
     if (s.isAutomatedCoach || s.id === AUTOMATED_COACH_SESSION_ID) {
+      nextSavedFlag = true;
       return { ...s, isSaved: true };
     }
+    nextSavedFlag = !s.isSaved;
     return {
       ...s,
-      isSaved: !s.isSaved,
+      isSaved: nextSavedFlag,
     };
   });
-  return writeSessions(next);
+  const saved = writeSessions(next);
+  const updatedTarget = saved.find((s) => s.id === sessionId);
+  if (updatedTarget && nextSavedFlag !== null) {
+    patchAssistantSessionOnServer(sessionId, {
+      isSaved: nextSavedFlag,
+      title: updatedTarget.title,
+      subject: updatedTarget.subject,
+    });
+  }
+  return saved;
 }
 
 /**
@@ -1038,6 +1060,7 @@ export function createAssistantSession(options?: {
   const existing = loadAssistantSessions();
   writeSessions([session, ...existing]);
   setActiveAssistantSessionId(session.id);
+  syncAssistantSessionToServer(session);
   return session;
 }
 
@@ -1097,9 +1120,11 @@ export function createQuestionHandoffSession(handoff: AssistantAttachedQuestion)
   const existing = loadAssistantSessions();
   const saved = writeSessions([session, ...existing]);
   setActiveAssistantSessionId(session.id);
+  const storedSession = saved.find((s) => s.id === session.id) || session;
+  syncAssistantSessionToServer(storedSession);
   return {
     sessions: saved,
-    session: saved.find((s) => s.id === session.id) || session,
+    session: storedSession,
   };
 }
 
@@ -1155,7 +1180,9 @@ export function appendMessageToSession(
       isSaved: isCoach,
       awaitingUserReply: isCoach ? message.role !== 'user' : undefined,
     };
-    return writeSessions([fresh, ...sessions]);
+    const savedFresh = writeSessions([fresh, ...sessions]);
+    syncAssistantSessionToServer(fresh);
+    return savedFresh;
   }
 
   const target = sessions[idx];
@@ -1186,7 +1213,9 @@ export function appendMessageToSession(
   };
 
   const others = sessions.filter((s) => s.id !== sessionId);
-  return writeSessions([updated, ...others]);
+  const savedUpdated = writeSessions([updated, ...others]);
+  syncAssistantSessionToServer(updated);
+  return savedUpdated;
 }
 
 export function updateAssistantSessionContext(
@@ -1203,7 +1232,12 @@ export function updateAssistantSessionContext(
         }
       : s
   );
-  return writeSessions(next);
+  const saved = writeSessions(next);
+  patchAssistantSessionOnServer(sessionId, {
+    ...(updates.subject !== undefined ? { subject: updates.subject } : {}),
+    ...(updates.topic !== undefined ? { topic: updates.topic || null } : {}),
+  });
+  return saved;
 }
 
 export function clearAssistantSessionMessages(sessionId: string): AssistantChatSession[] {
@@ -1212,22 +1246,33 @@ export function clearAssistantSessionMessages(sessionId: string): AssistantChatS
       (s) => s.id !== AUTOMATED_COACH_SESSION_ID && !s.isAutomatedCoach
     );
     writeSessions(others);
-    return ensureAutomatedDailyCoachSession({ forceRefreshToday: true }).sessions;
+    const refreshed = ensureAutomatedDailyCoachSession({ forceRefreshToday: true });
+    syncAssistantSessionToServer(refreshed.coachSession);
+    return refreshed.sessions;
   }
   const sessions = loadAssistantSessions();
-  const next = sessions.map((s) =>
-    s.id === sessionId
-      ? {
-          ...s,
-          title:
-            s.subject !== 'All Subjects' ? `${s.subject} Chat` : 'New SABI Chat',
-          messages: [],
-          topicMemory: undefined,
-          updatedAt: new Date().toISOString(),
-        }
-      : s
-  );
-  return writeSessions(next);
+  let clearedSession: AssistantChatSession | null = null;
+  const next = sessions.map((s) => {
+    if (s.id !== sessionId) return s;
+    clearedSession = {
+      ...s,
+      title: s.subject !== 'All Subjects' ? `${s.subject} Chat` : 'New SABI Chat',
+      messages: [],
+      topicMemory: undefined,
+      updatedAt: new Date().toISOString(),
+    };
+    return clearedSession;
+  });
+  const saved = writeSessions(next);
+  if (clearedSession) {
+    patchAssistantSessionOnServer(sessionId, {
+      title: (clearedSession as AssistantChatSession).title,
+      messages: [],
+      topicMemory: null,
+      updatedAt: (clearedSession as AssistantChatSession).updatedAt,
+    });
+  }
+  return saved;
 }
 
 export function deleteAssistantSession(sessionId: string): AssistantChatSession[] {
@@ -1243,6 +1288,7 @@ export function deleteAssistantSession(sessionId: string): AssistantChatSession[
       localStorage.removeItem(ACTIVE_SESSION_KEY);
     }
   }
+  deleteAssistantSessionOnServer(sessionId);
   return saved;
 }
 
@@ -1268,6 +1314,7 @@ export function deleteAssistantSessions(sessionIds: string[]): AssistantChatSess
       localStorage.removeItem(ACTIVE_SESSION_KEY);
     }
   }
+  bulkDeleteAssistantSessionsOnServer(Array.from(idSet));
   return saved;
 }
 
@@ -1328,6 +1375,7 @@ export function saveAssistantSettings(partial: Partial<AssistantSettings>): Assi
     } catch {
       // ignore
     }
+    scheduleStudyVaultCloudSync({ assistantSettings: next });
   }
   return next;
 }

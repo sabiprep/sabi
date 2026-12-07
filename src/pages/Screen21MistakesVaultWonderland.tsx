@@ -30,6 +30,10 @@ import {
   type CustomPracticeConfig,
 } from '../utils/cbtAndCustomEngine';
 import {
+  hydrateStudyVaultFromServer,
+  STUDY_VAULT_UPDATED_EVENT,
+} from '../utils/studyVaultSync';
+import {
   hydrateSavedSnapshotsFromServer,
   loadSavedQuestionSnapshots,
   recordSnapshotAttempt,
@@ -83,8 +87,20 @@ export function Screen21MistakesVaultWonderland() {
         setExpandedId((prev) => prev || res.snapshots[0].snapshotId);
       }
     });
+    void hydrateStudyVaultFromServer().then((hydrated) => {
+      if (active && hydrated) {
+        setMistakes(loadMistakesVault());
+      }
+    });
+    const handleVaultUpdated = () => {
+      if (active) {
+        setMistakes(loadMistakesVault());
+      }
+    };
+    window.addEventListener(STUDY_VAULT_UPDATED_EVENT, handleVaultUpdated);
     return () => {
       active = false;
+      window.removeEventListener(STUDY_VAULT_UPDATED_EVENT, handleVaultUpdated);
     };
   }, [requestedTab]);
 

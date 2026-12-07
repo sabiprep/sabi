@@ -30,6 +30,12 @@ import {
   savePracticeAiConfig,
   type SabiPracticeAiConfig,
 } from '../utils/sabiAiPracticeConfig';
+import {
+  flushStudyVaultCloudSync,
+  hydrateAssistantSessionsFromServer,
+  hydrateStudyVaultFromServer,
+} from '../utils/studyVaultSync';
+import { hydrateSavedSnapshotsFromServer } from '../utils/questionSnapshotStore';
 
 export type AuthStatus = 'loading' | 'authenticated' | 'unauthenticated';
 export type ProfileHydrationStatus = 'idle' | 'hydrating' | 'verified' | 'degraded';
@@ -467,12 +473,19 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         try {
           // 1. Authoritative Express API with bounded retry + backoff
           const apiOutcome = await fetchProfileMeWithRetry();
+          const hydrateCloudWorkspaces = () => {
+            void hydrateProgressFromServer();
+            void hydrateStudyVaultFromServer();
+            void hydrateAssistantSessionsFromServer();
+            void hydrateSavedSnapshotsFromServer().catch(() => {});
+          };
+
           if (apiOutcome.kind === 'verified') {
             applyProfileToDeviceCache(apiOutcome.profile, activeUser.email, { verified: true });
             setProfile(apiOutcome.profile);
             setProfileHydrationStatus('verified');
             setProfileSyncError(null);
-            void hydrateProgressFromServer();
+            hydrateCloudWorkspaces();
             return apiOutcome.profile;
           }
 
@@ -521,7 +534,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             setProfile(typedProfile);
             setProfileHydrationStatus('verified');
             setProfileSyncError(null);
-            void hydrateProgressFromServer();
+            hydrateCloudWorkspaces();
             return typedProfile;
           }
 
@@ -533,7 +546,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             if (optimistic.onboarding_completed) {
               setProfileHydrationStatus('verified');
               setProfileSyncError(null);
-              void hydrateProgressFromServer();
+              hydrateCloudWorkspaces();
               return optimistic;
             }
           }
@@ -624,6 +637,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const signOut = useCallback(async () => {
     inflightHydrationRef.current = null;
     try {
+      await Promise.race([
+        flushStudyVaultCloudSync().catch(() => false),
+        new Promise((resolve) => setTimeout(resolve, 1500)),
+      ]);
       if (isSupabaseConfigured) {
         await supabase.auth.signOut();
       }

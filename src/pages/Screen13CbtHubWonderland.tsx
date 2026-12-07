@@ -24,6 +24,10 @@ import {
   type CbtMockPreset,
   type CbtSourceMode,
 } from '../utils/cbtAndCustomEngine';
+import {
+  hydrateStudyVaultFromServer,
+  STUDY_VAULT_UPDATED_EVENT,
+} from '../utils/studyVaultSync';
 import { sound } from '../utils/soundEffects';
 
 /**
@@ -34,9 +38,25 @@ import { sound } from '../utils/soundEffects';
 export function Screen13CbtHubWonderland() {
   const navigate = useNavigate();
   const data = useMemo(() => getWonderlandDashboardState(), []);
-  const history = useMemo(() => loadCbtMockHistory(), []);
+  const [vaultRev, setVaultRev] = useState(0);
+  const history = useMemo(() => loadCbtMockHistory(), [vaultRev]);
   const [preset, setPreset] = useState<CbtMockPreset>('quick_40');
   const [bankRev, setBankRev] = useState(0);
+
+  useEffect(() => {
+    let active = true;
+    void hydrateStudyVaultFromServer().then((hydrated) => {
+      if (active && hydrated) setVaultRev((v) => v + 1);
+    });
+    const handleVaultUpdated = () => {
+      if (active) setVaultRev((v) => v + 1);
+    };
+    window.addEventListener(STUDY_VAULT_UPDATED_EVENT, handleVaultUpdated);
+    return () => {
+      active = false;
+      window.removeEventListener(STUDY_VAULT_UPDATED_EVENT, handleVaultUpdated);
+    };
+  }, []);
   const subjectNames = useMemo(
     () => data.subjects.map(s => s.canonicalName),
     [data.subjects]

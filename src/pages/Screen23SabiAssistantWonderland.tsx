@@ -59,6 +59,8 @@ import {
   ensureActiveAssistantSession,
   ensureAutomatedDailyCoachSession,
   getAssistantCreditState,
+  hydrateAssistantSessionsFromServer,
+  loadAssistantSessions,
   loadAssistantSettings,
   loadTopicMemory,
   saveAssistantSettings,
@@ -74,6 +76,10 @@ import {
   type AssistantLanguage,
   type AssistantPreparedPracticeDirectory,
 } from '../utils/sabiAssistantStore';
+import {
+  ASSISTANT_SESSIONS_UPDATED_EVENT,
+  STUDY_VAULT_UPDATED_EVENT,
+} from '../utils/studyVaultSync';
 import { getWonderlandDashboardState } from '../utils/wonderlandStudentState';
 import { ALL_JAMB_SUBJECTS } from '../utils/cbtAndCustomEngine';
 import { getShortSubjectLabel } from '../data/curatedStarterQuestions';
@@ -253,6 +259,57 @@ export function Screen23SabiAssistantWonderland() {
   const longPressTimerRef = useRef<number | null>(null);
   const longPressTriggeredRef = useRef(false);
   const pointerOriginRef = useRef<{ x: number; y: number } | null>(null);
+
+  // Stage 2: Hydrate cloud-persisted SABI AI chat threads & settings on mount
+  // so chats survive logout, cache clear, and Web <-> Android switches.
+  useEffect(() => {
+    let active = true;
+    const syncLocalFromCloud = () => {
+      if (!active) return;
+      const refreshed = ensureActiveAssistantSession({
+        subject: matchedQuerySubject || loadAssistantSettings().defaultSubject,
+        topic: queryTopic.trim() || undefined,
+      });
+      setSessionsState((prev) => {
+        const keepCurrentId = refreshed.sessions.some((s) => s.id === prev.activeId)
+          ? prev.activeId
+          : refreshed.activeSession.id;
+        return {
+          sessions: refreshed.sessions,
+          activeId: keepCurrentId,
+        };
+      });
+      setSettings(loadAssistantSettings());
+    };
+
+    void hydrateAssistantSessionsFromServer().then((merged) => {
+      if (active && merged) {
+        syncLocalFromCloud();
+      }
+    });
+
+    const handleSessionsUpdated = () => {
+      const latest = loadAssistantSessions();
+      if (!active || latest.length === 0) return;
+      setSessionsState((prev) => ({
+        sessions: latest,
+        activeId: latest.some((s) => s.id === prev.activeId) ? prev.activeId : latest[0].id,
+      }));
+    };
+    const handleVaultUpdated = () => {
+      if (active) {
+        setSettings(loadAssistantSettings());
+      }
+    };
+
+    window.addEventListener(ASSISTANT_SESSIONS_UPDATED_EVENT, handleSessionsUpdated);
+    window.addEventListener(STUDY_VAULT_UPDATED_EVENT, handleVaultUpdated);
+    return () => {
+      active = false;
+      window.removeEventListener(ASSISTANT_SESSIONS_UPDATED_EVENT, handleSessionsUpdated);
+      window.removeEventListener(STUDY_VAULT_UPDATED_EVENT, handleVaultUpdated);
+    };
+  }, [matchedQuerySubject, queryTopic]);
 
   // Auto-create a fresh dedicated chat session whenever a question is shared to SABI AI,
   // persisting a full copy of the question + options A–D right inside the thread.

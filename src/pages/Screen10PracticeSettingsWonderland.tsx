@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   ArrowRight,
   Check,
@@ -98,6 +98,17 @@ export function Screen10PracticeSettingsWonderland() {
   const [customTopicInput, setCustomTopicInput] = useState('');
   const [isStructuring, setIsStructuring] = useState(false);
   const [justStructured, setJustStructured] = useState(false);
+
+  const chosenSubjectsKey = chosenSubjectNames.join('|');
+  useEffect(() => {
+    const handleAiConfigUpdated = () => {
+      setConfig(loadPracticeAiConfig(chosenSubjectNames));
+    };
+    window.addEventListener('sabi-ai-config-updated', handleAiConfigUpdated);
+    return () => {
+      window.removeEventListener('sabi-ai-config-updated', handleAiConfigUpdated);
+    };
+  }, [chosenSubjectsKey]);
 
   const availableTopics = useMemo(() => {
     const base = getTopicsForSubject(config.focusSubjectCanonical);

@@ -159,6 +159,40 @@ export const learningEventsSchema = z.strictObject({
 ), { message: 'Each event payload must be 4 KB or smaller.' });
 
 export const progressSchema = z.strictObject({ progress: z.record(z.string(), z.unknown()) });
+const aiBlueprintAllocationSchema = z.strictObject({
+  subjectCanonical: z.string().trim().min(1).max(80),
+  subjectLabel: z.string().trim().min(1).max(80),
+  level: z.enum(['light', 'balanced', 'deep', 'sprint']),
+  sharePercent: z.number().min(0).max(100),
+});
+
+const aiBlueprintSchema = z.strictObject({
+  headline: z.string().trim().min(1).max(200),
+  coachSummary: z.string().trim().min(1).max(2500),
+  recommendedSubjectCanonical: z.string().trim().min(1).max(80),
+  recommendedSubjectLabel: z.string().trim().min(1).max(80),
+  recommendedTopic: z.string().trim().min(1).max(160),
+  recommendedPace: z.enum(['guided', 'blitz']),
+  recommendedMinutes: z.number().int().min(1).max(240),
+  dailyXpGoal: z.number().int().min(5).max(500),
+  subjectAllocations: z.array(aiBlueprintAllocationSchema).max(6),
+  actionSteps: z.array(z.string().trim().min(1).max(400)).max(8),
+  generatedAt: z.string().trim().max(64),
+  source: z.enum(['sabi-ai-api', 'sabi-ai-engine']),
+});
+
+export const aiPracticeConfigSchema = z.strictObject({
+  focusSubjectCanonical: z.string().trim().min(1).max(80),
+  focusTopics: z.array(z.string().trim().min(1).max(160)).min(1).max(8),
+  subjectLevels: z.record(z.string().trim().min(1).max(80), z.enum(['light', 'balanced', 'deep', 'sprint'])),
+  concentrationMode: z.enum(['guided_first', 'blitz_heavy', 'balanced_mix', 'cbt_readiness']),
+  difficultyPosture: z.enum(['confidence', 'adaptive', 'challenge']),
+  explanationStyle: z.enum(['brief', 'step_by_step', 'pidgin_friendly']),
+  dailyMinutes: z.number().int().min(5).max(360),
+  customInstructions: z.string().max(1000).default(''),
+  blueprint: aiBlueprintSchema.nullable().optional(),
+});
+
 export const profileUpdateSchema = z.strictObject({
   fullName: z.string().trim().min(2, 'Full name must be at least 2 characters.').max(120).optional(),
   phone: phoneSchema.optional(),
@@ -166,6 +200,8 @@ export const profileUpdateSchema = z.strictObject({
   targetCourse: z.string().trim().min(2).max(120).optional(),
   targetUniversity: z.string().trim().min(2).max(120).optional(),
   targetScore: z.number().int().min(100).max(400).optional(),
+  aiConfig: aiPracticeConfigSchema.optional(),
+  ai_config: aiPracticeConfigSchema.optional(),
 }).refine(
   (value) =>
     value.fullName !== undefined ||
@@ -173,7 +209,9 @@ export const profileUpdateSchema = z.strictObject({
     value.stateOfOrigin !== undefined ||
     value.targetCourse !== undefined ||
     value.targetUniversity !== undefined ||
-    value.targetScore !== undefined,
+    value.targetScore !== undefined ||
+    value.aiConfig !== undefined ||
+    value.ai_config !== undefined,
   { message: 'Provide at least one profile field to update.' }
 );
 export const explainSchema = z.strictObject({
