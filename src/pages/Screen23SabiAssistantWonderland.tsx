@@ -82,6 +82,7 @@ import {
   getTopicsForSubject,
   loadPracticeAiConfig,
 } from '../utils/sabiAiPracticeConfig';
+import { inferSubjectAndTopicFromConversation } from '../utils/topicAliasMapper';
 import {
   queueAiPreparedSmartPracticeDirectory,
   type TopicDrillQuestionCount,
@@ -616,10 +617,31 @@ export function Screen23SabiAssistantWonderland() {
     [dashboard.subjects]
   );
 
+  const conversationContext = useMemo(() => {
+    const msgs = activeSession?.messages || [];
+    const lastNonCoachUser = [...msgs]
+      .reverse()
+      .find((m) => m.role === 'user' && !m.isAutomatedCoachBriefing);
+    const hasConversationSignal =
+      selectedSubject !== 'All Subjects' ||
+      Boolean(activeTopic) ||
+      Boolean(lastNonCoachUser) ||
+      msgs.some((m) => !m.isAutomatedCoachBriefing && m.subject && m.subject !== 'All Subjects');
+    if (!hasConversationSignal) return null;
+    return inferSubjectAndTopicFromConversation({
+      selectedSubject,
+      activeTopic,
+      prompt: lastNonCoachUser?.text || '',
+      recentMessages: msgs,
+      chosenSubjects: dashboard.subjects.map((s) => s.canonicalName),
+    });
+  }, [activeSession?.messages, activeTopic, dashboard.subjects, selectedSubject]);
+
   const practiceLaunchSubject =
     selectedSubject !== 'All Subjects'
       ? selectedSubject
-      : handoffQuestion?.subject ||
+      : conversationContext?.subjectCanonical ||
+        handoffQuestion?.subject ||
         aiPracticeConfig.focusSubjectCanonical ||
         dashboard.recommendedSubjectCanonical ||
         dashboard.subjects[0]?.canonicalName ||
@@ -627,6 +649,11 @@ export function Screen23SabiAssistantWonderland() {
 
   const practiceLaunchTopic =
     activeTopic ||
+    (conversationContext &&
+    conversationContext.topicLabel &&
+    conversationContext.topicLabel !== 'Core Syllabus'
+      ? conversationContext.topicLabel
+      : '') ||
     handoffQuestion?.topic ||
     (practiceLaunchSubject === aiPracticeConfig.focusSubjectCanonical
       ? aiPracticeConfig.focusTopics[0]
@@ -714,11 +741,16 @@ export function Screen23SabiAssistantWonderland() {
     setLiveDrillLoading(true);
     setLiveDrillSelectedOption(null);
 
-    const drillSubject =
-      selectedSubject !== 'All Subjects'
-        ? selectedSubject
-        : handoffQuestion?.subject || dashboard.subjects[0]?.canonicalName || 'English Language';
-    const drillTopic = activeTopic || handoffQuestion?.topic || undefined;
+    const drillSubject = practiceLaunchSubject;
+    const drillTopic =
+      activeTopic ||
+      (conversationContext &&
+      conversationContext.topicLabel &&
+      conversationContext.topicLabel !== 'Core Syllabus'
+        ? conversationContext.topicLabel
+        : undefined) ||
+      handoffQuestion?.topic ||
+      undefined;
     const currentAiTune = buildAiTuneDirective(
       loadPracticeAiConfig(dashboard.subjects.map((s) => s.canonicalName))
     );
@@ -851,12 +883,31 @@ export function Screen23SabiAssistantWonderland() {
     const payloadMessages = threadMessages.slice(-12).map((m) => ({
       role: m.role,
       text: m.text,
+      subject: m.subject,
+      topic: m.topic,
     }));
 
-    const directoryIntent = detectPracticeDirectoryIntent(trimmed);
-    const currentAiTune = buildAiTuneDirective(
-      loadPracticeAiConfig(dashboard.subjects.map((s) => s.canonicalName))
-    );
+    const directoryIntent = detectPracticeDirectoryIntent(trimmed, threadMessages);
+    const chosenSubjectsList = dashboard.subjects.map((s) => s.canonicalName);
+    const resolvedTurnContext = inferSubjectAndTopicFromConversation({
+      selectedSubject: effectiveSubject,
+      activeTopic: effectiveTopic,
+      prompt: trimmed,
+      recentMessages: threadMessages,
+      chosenSubjects: chosenSubjectsList,
+    });
+    const resolvedSubjectForTurn =
+      effectiveSubject !== 'All Subjects'
+        ? effectiveSubject
+        : resolvedTurnContext.wasInferred
+        ? resolvedTurnContext.subjectCanonical
+        : effectiveSubject;
+    const resolvedTopicForTurn =
+      resolvedTurnContext.topicLabel !== 'Core Syllabus'
+        ? resolvedTurnContext.topicLabel
+        : effectiveTopic || undefined;
+
+    const currentAiTune = buildAiTuneDirective(loadPracticeAiConfig(chosenSubjectsList));
     const liveTelemetry = buildLearnerCoachTelemetry();
     setCoachTelemetry(liveTelemetry);
     const isCoachThread = Boolean(
@@ -866,11 +917,13 @@ export function Screen23SabiAssistantWonderland() {
     const [result, preparedDirectory] = await Promise.all([
       apiPostJson('/api/chat', {
         messages: payloadMessages,
-        ...(effectiveSubject !== 'All Subjects' ? { currentSubject: effectiveSubject } : {}),
-        ...(effectiveTopic ? { currentTopic: effectiveTopic } : {}),
+        ...(resolvedSubjectForTurn && resolvedSubjectForTurn !== 'All Subjects'
+          ? { currentSubject: resolvedSubjectForTurn }
+          : {}),
+        ...(resolvedTopicForTurn ? { currentTopic: resolvedTopicForTurn } : {}),
         studentProfile: {
           name: dashboard.firstName,
-          chosenSubjects: dashboard.subjects.map((s) => s.canonicalName),
+          chosenSubjects: chosenSubjectsList,
           languagePreference: settings.language,
           explanationPreference: settings.explanationDepth,
           aiStudioTune: currentAiTune,
@@ -888,11 +941,12 @@ export function Screen23SabiAssistantWonderland() {
       directoryIntent.wantsPracticeDirectory
         ? prepareAssistantPracticeDirectory({
             prompt: trimmed,
-            subject: effectiveSubject,
-            topic: effectiveTopic || undefined,
+            subject: resolvedSubjectForTurn || effectiveSubject,
+            topic: resolvedTopicForTurn,
+            recentMessages: threadMessages,
             language: settings.language,
             count: directoryIntent.requestedCount,
-            chosenSubjects: dashboard.subjects.map((s) => s.canonicalName),
+            chosenSubjects: chosenSubjectsList,
             aiTune: currentAiTune,
           })
         : Promise.resolve(undefined),
@@ -914,13 +968,19 @@ export function Screen23SabiAssistantWonderland() {
     const usedLiveAi = shouldChargeAssistantCreditForResponse(result);
 
     if (!replyText) {
+      const priorAssistantMsg = [...threadMessages]
+        .reverse()
+        .find((m) => m.role === 'assistant');
       const fallback = buildClientSyllabusChatReply({
         question: trimmed,
-        subject: effectiveSubject,
-        topic: effectiveTopic || undefined,
+        subject:
+          preparedDirectory?.subjectCanonical || resolvedSubjectForTurn || effectiveSubject,
+        topic: preparedDirectory?.topicLabel || resolvedTopicForTurn,
         language: settings.language,
         firstName: dashboard.firstName,
-        hasPriorAssistantTurn: threadMessages.some((m) => m.role === 'assistant'),
+        hasPriorAssistantTurn: Boolean(priorAssistantMsg),
+        priorAssistantText: priorAssistantMsg?.text,
+        hasPreparedDirectory: Boolean(preparedDirectory && preparedDirectory.questions.length > 0),
         learnerTelemetry: liveTelemetry,
       });
       replyText = fallback.reply;
@@ -953,12 +1013,19 @@ export function Screen23SabiAssistantWonderland() {
       saveTopicMemory(scopeKey, memoryUpdate);
     }
 
+    const finalMsgSubject =
+      preparedDirectory?.subjectCanonical ||
+      (resolvedSubjectForTurn && resolvedSubjectForTurn !== 'All Subjects'
+        ? resolvedSubjectForTurn
+        : effectiveSubject);
+    const finalMsgTopic = preparedDirectory?.topicLabel || resolvedTopicForTurn;
+
     const assistantMsg: AssistantChatMessage = {
       id: `assistant-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
       role: 'assistant',
       text: replyText,
-      subject: effectiveSubject,
-      topic: effectiveTopic || undefined,
+      subject: finalMsgSubject,
+      topic: finalMsgTopic,
       createdAt: new Date().toISOString(),
       creditSource: usedLiveAi ? (deduction?.source || undefined) : 'free_fallback',
       ...(preparedDirectory && preparedDirectory.questions.length > 0

@@ -803,6 +803,34 @@ export function buildSyllabusFallbackChatReply(input: {
     };
   }
 
+  if (intentResult.intent === 'practice_directory') {
+    const reply = isPidgin
+      ? [
+          `### ${subject} — ${topic} Smart Practice Directory`,
+          `Oya **${studentName}**! I don prepare your **${subject} (${topic})** Smart Practice Directory inside the interactive card below — no need to type questions manually.`,
+          '',
+          `> **Measure Point:** ${guide.rule}`,
+          '',
+          'Test **Question 1** inside the card below or tap **Open Smart Practice Directory** to run the full timed session!',
+        ].join('\n')
+      : [
+          `### ${subject} — ${topic} Smart Practice Directory`,
+          `I have prepared an interactive **${subject} (${topic})** Smart Practice Directory right below, **${studentName}**.`,
+          '',
+          `> **Measure Point:** **${guide.concept}** — ${guide.rule}`,
+          '',
+          'Try **Question 1** directly in the card below or tap **Open Smart Practice Directory** to launch the full adaptive drill with instant worked explanations.',
+        ].join('\n');
+
+    return {
+      reply,
+      topicMemoryUpdate: `Prepared ${subject} (${topic}) Smart Practice directory.`,
+      model: 'sabi-syllabus-tutor-v1',
+      isFallback: true,
+      provider: 'fallback',
+    };
+  }
+
   if (intentResult.intent === 'concept_or_comparison') {
     const reply = isPidgin
       ? [

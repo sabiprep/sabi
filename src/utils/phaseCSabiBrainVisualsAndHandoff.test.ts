@@ -68,11 +68,18 @@ describe('Phase C — SABI AI Brain, Visual Engine, Keyboard, Drawer Bulk Delete
     expect(ackNoHistory.hasPriorAssistantTurn).toBe(false);
 
     const ackWithHistory = classifySabiChatIntent('Yes', [
-      { role: 'assistant', text: 'Would you like to practice another electron configuration question?' },
+      { role: 'assistant', text: 'Did that explanation of electron configuration make sense?' },
       { role: 'user', text: 'Yes' },
     ]);
     expect(ackWithHistory.intent).toBe('acknowledgement');
     expect(ackWithHistory.hasPriorAssistantTurn).toBe(true);
+
+    const practiceConfirm = classifySabiChatIntent('Yes', [
+      { role: 'assistant', text: 'Would you like to practice a few more examples together?' },
+      { role: 'user', text: 'Yes' },
+    ]);
+    expect(practiceConfirm.intent).toBe('practice_directory');
+    expect(practiceConfirm.hasPriorAssistantTurn).toBe(true);
 
     expect(classifySabiChatIntent('Plot the graph of y = x^2 - 4').intent).toBe('visual_request');
     expect(classifySabiChatIntent('Compare mitosis and meiosis in a table').intent).toBe('visual_request');

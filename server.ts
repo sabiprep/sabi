@@ -41,6 +41,7 @@ import contentStudioRoutes from './server/ai/contentStudioRoutes';
 import tutorRoutes, { requireAuthOrOpenAiGuest } from './server/ai/tutorRoutes';
 import { buildSyllabusFallbackChatReply } from './server/ai/tutorService';
 import { classifySabiChatIntent } from './src/utils/sabiChatIntent';
+import { inferSubjectAndTopicFromConversation } from './src/utils/topicAliasMapper';
 import {
   generateMultiProviderText,
   generateStructuredJson,
@@ -1507,12 +1508,49 @@ app.post(
       String(req.headers['x-sabi-open-ai'] || '').trim() === '1' ||
       String(req.headers['x-sabi-allow-fallback'] || '').trim() === '1';
 
+    const lastUserMsg =
+      (messages || [])
+        .slice()
+        .reverse()
+        .find((m: any) => m.sender === 'user' || m.role === 'user')?.text || '';
+
+    const normalizedHistory = (messages || []).map((m: any) => ({
+      role: m.sender === 'user' || m.role === 'user' ? 'user' : 'assistant',
+      text: String(m.text || m.content || ''),
+      subject: typeof m.subject === 'string' ? m.subject : undefined,
+      topic: typeof m.topic === 'string' ? m.topic : undefined,
+    }));
+
+    const inferredContext = inferSubjectAndTopicFromConversation({
+      selectedSubject:
+        currentSubject && currentSubject !== 'All Subjects' ? String(currentSubject) : undefined,
+      activeTopic: currentTopic ? String(currentTopic) : undefined,
+      prompt: String(lastUserMsg || ''),
+      recentMessages: normalizedHistory,
+      chosenSubjects: Array.isArray(studentProfile?.chosenSubjects)
+        ? (studentProfile.chosenSubjects as string[])
+        : undefined,
+    });
+
+    const effectiveSubject =
+      currentSubject && currentSubject !== 'All Subjects'
+        ? String(currentSubject)
+        : inferredContext.wasInferred
+        ? inferredContext.subjectCanonical
+        : '';
+    const effectiveTopic =
+      currentTopic && currentTopic.toLowerCase() !== 'core syllabus'
+        ? String(currentTopic)
+        : inferredContext.topicLabel !== 'Core Syllabus'
+        ? inferredContext.topicLabel
+        : '';
+
     let retrievedContext = '';
-    if (currentSubject) {
+    if (effectiveSubject) {
       const relatedQuestions = SEED_QUESTIONS.filter(
         (q) =>
-          q.subject.toLowerCase() === currentSubject.toLowerCase() &&
-          (!currentTopic || q.topic.toLowerCase().includes(currentTopic.toLowerCase()))
+          q.subject.toLowerCase() === effectiveSubject.toLowerCase() &&
+          (!effectiveTopic || q.topic.toLowerCase().includes(effectiveTopic.toLowerCase()))
       ).slice(0, 2);
       if (relatedQuestions.length > 0) {
         retrievedContext =
@@ -1526,24 +1564,15 @@ app.post(
       }
     }
 
-    const lastUserMsg =
-      (messages || [])
-        .slice()
-        .reverse()
-        .find((m: any) => m.sender === 'user' || m.role === 'user')?.text || '';
-
     const learnerTelemetry =
       (studentProfile?.learnerTelemetry as Record<string, unknown> | undefined) || undefined;
 
     if (!isGeminiStudioConfigured()) {
       if (allowOpenFallback) {
         const fallback = buildSyllabusFallbackChatReply({
-          messages: (messages || []).map((m: any) => ({
-            role: m.sender === 'user' || m.role === 'user' ? 'user' : 'assistant',
-            text: String(m.text || m.content || ''),
-          })),
-          currentSubject,
-          currentTopic,
+          messages: normalizedHistory,
+          currentSubject: effectiveSubject || currentSubject,
+          currentTopic: effectiveTopic || currentTopic,
           language: studentProfile?.languagePreference === 'pidgin' ? 'pidgin' : 'english',
           explanationPreference: studentProfile?.explanationPreference,
           firstName: studentProfile?.name,
@@ -1592,12 +1621,17 @@ app.post(
       ? `ACTIVE TURN INTENT: CASUAL GREETING.
          - Reply warmly, naturally, and concisely (2–4 friendly sentences) like an encouraging human Nigerian JAMB tutor.
          - DO NOT start with "### Step 1", numbered breakdowns, formulas, or walls of text.
-         - Greet ${studentProfile?.name || 'the student'} by name, briefly note today's top JAMB focus (${learnerTelemetry?.prioritySubjectLabel ? `${String(learnerTelemetry.prioritySubjectLabel)} — ${String(learnerTelemetry.priorityTopicLabel || '')}` : currentSubject || 'your 4 JAMB subjects'}), and ask what topic or past question they want to tackle right now.`
+         - Greet ${studentProfile?.name || 'the student'} by name, briefly note today's top JAMB focus (${learnerTelemetry?.prioritySubjectLabel ? `${String(learnerTelemetry.prioritySubjectLabel)} — ${String(learnerTelemetry.priorityTopicLabel || '')}` : effectiveSubject || 'your 4 JAMB subjects'}), and ask what topic or past question they want to tackle right now.`
       : chatIntent.intent === 'acknowledgement'
       ? `ACTIVE TURN INTENT: FOLLOW-UP / ACKNOWLEDGEMENT (${chatIntent.hasPriorAssistantTurn ? 'inside an active conversation' : 'standalone'}).
          - Read the IMMEDIATELY preceding assistant message in the conversation history carefully.
          - If you just offered practice examples, a diagram, or next steps, fulfill that offer directly right now without repeating a generic "Step 1" template.
          - If the student simply thanked you or confirmed understanding, respond warmly in 1–3 sentences and suggest one focused next drill or topic.`
+      : chatIntent.intent === 'practice_directory'
+      ? `ACTIVE TURN INTENT: SMART PRACTICE DIRECTORY REQUEST.
+         - The SABI app is AUTOMATICALLY attaching an interactive Smart Practice Directory card (15+ verified JAMB questions with Question 1 playable inline + full timed Smart Practice launch) directly inside this reply bubble for **${effectiveSubject || inferredContext.subjectCanonical} — ${effectiveTopic || inferredContext.topicLabel}**${inferredContext.focusHint ? ` (Focus: ${inferredContext.focusHint})` : ''}.
+         - DO NOT manually write out a list of practice questions or Options A, B, C, D in your text response!
+         - Instead: (1) briefly confirm you have prepared their interactive **${effectiveSubject || inferredContext.subjectCanonical} — ${effectiveTopic || inferredContext.topicLabel}** Smart Practice Directory right below, (2) share a concise 3–4 bullet quick-reference cheat sheet (core formulas/rules with KaTeX, optional compact table or \`\`\`diagram, and 1–2 classic JAMB distractor traps on this exact topic), and (3) invite them to answer Question 1 in the card below or tap **Open Smart Practice Directory**.`
       : chatIntent.intent === 'coaching'
       ? `ACTIVE TURN INTENT: STUDY COACHING & EXAM READINESS.
          - Give a clear, encouraging, data-grounded study plan using their real days left to JAMB, accuracy, active mistakes, and daily streak (NEVER fabricate unassessed scores).

@@ -1,3 +1,4 @@
+import { JAMB_SUBJECTS, canonicalizeJambSubject } from '../../shared/jamb';
 import { toSubjectSlug } from './questionFingerprinting';
 
 export interface CanonicalTopicDefinition {
@@ -227,7 +228,7 @@ export const CANONICAL_TOPIC_DEFINITIONS: Record<string, CanonicalTopicDefinitio
         'radioactivity',
         'atomic physics',
       ],
-      keywords: ['half-life', 'radioactive', 'isotope', 'alpha', 'beta', 'gamma', 'photoelectric', 'photon'],
+      keywords: ['half-life', 'radioactive', 'radioactivity', 'isotope', 'alpha', 'beta', 'gamma', 'photoelectric', 'photon', 'thermionic emission', 'cathode ray', 'work function', 'electron volt'],
     },
     {
       canonicalTopic: 'Thermal Physics & Heat',
@@ -246,11 +247,8 @@ export const CANONICAL_TOPIC_DEFINITIONS: Record<string, CanonicalTopicDefinitio
       aliases: [
         'periodic table',
         'periodic table trends',
-        'atomic structure',
-        'chemical bonding',
-        'electronic configuration',
       ],
-      keywords: ['periodic table', 'atomic radius', 'ionization', 'electronegativity', 'valence', 'orbital', 'noble gas', 'isotope'],
+      keywords: ['periodic table', 'atomic radius', 'ionization energy', 'electronegativity', 'electron affinity', 'noble gas', 'halogen', 'alkali metal', 'transition element'],
     },
     {
       canonicalTopic: 'Organic Chemistry & Alkanes',
@@ -291,8 +289,39 @@ export const CANONICAL_TOPIC_DEFINITIONS: Record<string, CanonicalTopicDefinitio
     },
     {
       canonicalTopic: 'Atomic Structure & Bonding',
-      aliases: ['atomic structure & bonding', 'hybridization', 'intermolecular forces'],
-      keywords: ['ionic bond', 'covalent bond', 'metallic bond', 'hydrogen bond', 'quantum number', 'aufbau'],
+      aliases: [
+        'atomic structure & bonding',
+        'atomic structure',
+        'chemical bonding',
+        'electronic configuration',
+        'electron configuration',
+        'electrons',
+        'hybridization',
+        'intermolecular forces',
+      ],
+      keywords: [
+        'electron',
+        'electrons',
+        'electronic configuration',
+        'electron configuration',
+        'proton',
+        'neutron',
+        'orbital',
+        'orbitals',
+        'subshell',
+        'valence',
+        'shell',
+        'isotope',
+        'ionic bond',
+        'covalent bond',
+        'metallic bond',
+        'hydrogen bond',
+        'quantum number',
+        'aufbau',
+        'hund',
+        'pauli',
+        'bohr',
+      ],
     },
     {
       canonicalTopic: 'States of Matter & Gas Laws',
@@ -1122,4 +1151,216 @@ export function inferQuestionTopicFromContent(
   existingTopic?: string | null
 ): string {
   return resolveCanonicalTopic(subject, existingTopic, questionText);
+}
+
+function escapeRegExp(raw: string): string {
+  return raw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function containsWholeTerm(normalizedHaystack: string, normalizedTerm: string): boolean {
+  if (!normalizedHaystack || !normalizedTerm) return false;
+  const regex = new RegExp(`(?:^|\\s)${escapeRegExp(normalizedTerm)}(?:$|\\s)`, 'i');
+  return regex.test(normalizedHaystack);
+}
+
+function extractFocusHintFromText(text: string): string {
+  const cleaned = String(text || '')
+    .replace(
+      /\b(?:can\s+you|could\s+you|please|kindly|give\s+me|send\s+me|create|generate|prepare|make|build|set\s*up|setup|ask\s+me|test\s+me|quiz\s+me|practice|drill|smart\s+practice|directory|questions?|examples?|some|more|about|regarding|for|on|this|that|it|a|an|the|15|20|30)\b/gi,
+      ' '
+    )
+    .replace(/[^a-zA-Z0-9\s-]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (!cleaned || cleaned.length < 3) return '';
+  return cleaned.split(' ').slice(0, 4).join(' ');
+}
+
+/**
+ * Infers the exact JAMB subject and canonical topic from the active prompt and recent
+ * chat messages so SABI AI never defaults to English Language when the student is asking
+ * about electrons, Stoichiometry, Quadratic Equations, Demand & Supply, etc.
+ */
+export function inferSubjectAndTopicFromConversation(params: {
+  selectedSubject?: string;
+  activeTopic?: string;
+  prompt: string;
+  recentMessages?: Array<{
+    role?: string;
+    sender?: string;
+    text?: string;
+    content?: string;
+    subject?: string;
+    topic?: string;
+    isAutomatedCoachBriefing?: boolean;
+  }>;
+  chosenSubjects?: string[];
+  fallbackSubject?: string;
+}): {
+  subjectCanonical: string;
+  topicLabel: string;
+  focusHint: string;
+  wasInferred: boolean;
+} {
+  const selected = String(params.selectedSubject || '').trim();
+  const hasExplicitSubject = Boolean(selected && selected !== 'All Subjects');
+  const activeTopic = String(params.activeTopic || '').trim();
+  const promptText = String(params.prompt || '').trim();
+
+  const nonCoachMessages = (params.recentMessages || []).filter(
+    (m) => m && !m.isAutomatedCoachBriefing
+  );
+  const recentWindow = nonCoachMessages.slice(-6);
+  const recentUserOrAssistantText = recentWindow
+    .map((m) => String(m.text || m.content || '').trim())
+    .filter(Boolean)
+    .join(' \n ');
+
+  const normPrompt = normalizeTopicToken(promptText);
+  const normRecent = normalizeTopicToken(recentUserOrAssistantText);
+  const chosenSet = new Set(
+    (params.chosenSubjects || []).map((s) => canonicalizeJambSubject(s).toLowerCase())
+  );
+
+  let resolvedSubject = hasExplicitSubject ? canonicalizeJambSubject(selected) : '';
+  let wasInferred = false;
+
+  if (!resolvedSubject) {
+    let bestSubject = '';
+    let bestScore = 0;
+
+    for (const meta of JAMB_SUBJECTS) {
+      const canonical = meta.name;
+      const slug = toSubjectSlug(canonical);
+      const defs = CANONICAL_TOPIC_DEFINITIONS[slug] || [];
+      let score = 0;
+
+      const isEnglish = canonical === 'English Language';
+      const subjectTerms = [canonical, ...(meta.aliases || [])]
+        .map((t) => normalizeTopicToken(t))
+        .filter((t) => t.length >= 3);
+
+      for (const term of subjectTerms) {
+        if (containsWholeTerm(normPrompt, term)) score += 12;
+        else if (containsWholeTerm(normRecent, term)) score += 5;
+      }
+
+      if (isEnglish) {
+        const explicitEnglishPrompt =
+          (/\b(?:english\s+(?:language|questions?|practice|drill|quiz|test|past\s+questions?|jamb|topics?)|(?:questions?|practice|drill|quiz|test|topic|topics|study|revise|learn)\s+(?:on|for|about)?\s*english|use\s+of\s+english|oral\s+english)\b/i.test(
+            promptText
+          ) ||
+            /^\s*english\s*$/i.test(promptText)) &&
+          !/\b(?:in|using|to)\s+(?:plain|simple|clear|easy|normal|standard)?\s*english\b/i.test(
+            promptText
+          );
+        if (explicitEnglishPrompt) {
+          score += 12;
+        }
+        // Explicit English-subject markers only when phrasing truly pertains to JAMB Use of English
+        if (/\b(?:antonyms?|synonyms?|emphatic\s+stress|oral\s+stress|concord|lexis\s+and\s+structure)\b/i.test(promptText)) {
+          score += 8;
+        }
+      }
+
+      for (const def of defs) {
+        const canonNorm = normalizeTopicToken(def.canonicalTopic);
+        if (canonNorm && containsWholeTerm(normPrompt, canonNorm)) score += 8;
+        else if (canonNorm && containsWholeTerm(normRecent, canonNorm)) score += 4;
+
+        for (const alias of def.aliases) {
+          const aliasNorm = normalizeTopicToken(alias);
+          if (!aliasNorm) continue;
+          if (containsWholeTerm(normPrompt, aliasNorm)) {
+            score += aliasNorm.includes(' ') ? 7 : 5;
+          } else if (containsWholeTerm(normRecent, aliasNorm)) {
+            score += aliasNorm.includes(' ') ? 3.5 : 2.5;
+          }
+        }
+
+        for (const kw of def.keywords) {
+          const kwNorm = normalizeTopicToken(kw);
+          if (!kwNorm || kwNorm.length < 3) continue;
+          if (containsWholeTerm(normPrompt, kwNorm)) {
+            score += kwNorm.includes(' ') ? 4 : 2.5;
+          } else if (containsWholeTerm(normRecent, kwNorm)) {
+            score += kwNorm.includes(' ') ? 2 : 1.25;
+          }
+        }
+      }
+
+      if (score > 0 && chosenSet.has(canonical.toLowerCase())) {
+        score += 0.5;
+      }
+
+      if (score > bestScore) {
+        bestScore = score;
+        bestSubject = canonical;
+      }
+    }
+
+    if (bestSubject && bestScore >= 1.25) {
+      resolvedSubject = bestSubject;
+      wasInferred = true;
+    }
+  }
+
+  if (!resolvedSubject) {
+    // Check explicit subject saved on most recent non-coach message in this thread
+    const lastTaggedMsg = [...nonCoachMessages]
+      .reverse()
+      .find((m) => m.subject && m.subject !== 'All Subjects');
+    if (lastTaggedMsg?.subject) {
+      resolvedSubject = canonicalizeJambSubject(lastTaggedMsg.subject);
+      wasInferred = true;
+    }
+  }
+
+  if (!resolvedSubject) {
+    resolvedSubject = canonicalizeJambSubject(
+      params.fallbackSubject ||
+        params.chosenSubjects?.find((s) => s !== 'English Language') ||
+        params.chosenSubjects?.[0] ||
+        'Chemistry'
+    );
+  }
+
+  // Resolve the tightest canonical topic inside resolvedSubject
+  const promptTopic = normPrompt
+    ? resolveCanonicalTopic(resolvedSubject, undefined, promptText)
+    : 'Core Syllabus';
+  const recentTopic =
+    promptTopic === 'Core Syllabus' && normRecent
+      ? resolveCanonicalTopic(resolvedSubject, undefined, recentUserOrAssistantText)
+      : 'Core Syllabus';
+  const msgTopic = [...nonCoachMessages]
+    .reverse()
+    .find((m) => m.topic && normalizeTopicToken(m.topic) !== 'core syllabus')?.topic;
+
+  let resolvedTopic = 'Core Syllabus';
+  if (promptTopic && promptTopic !== 'Core Syllabus') {
+    resolvedTopic = promptTopic;
+  } else if (recentTopic && recentTopic !== 'Core Syllabus') {
+    resolvedTopic = recentTopic;
+  } else if (activeTopic && normalizeTopicToken(activeTopic) !== 'core syllabus') {
+    resolvedTopic = resolveCanonicalTopic(resolvedSubject, activeTopic);
+  } else if (msgTopic) {
+    resolvedTopic = resolveCanonicalTopic(resolvedSubject, msgTopic);
+  }
+
+  const promptHint = extractFocusHintFromText(promptText);
+  const recentUserHint = extractFocusHintFromText(
+    [...nonCoachMessages]
+      .reverse()
+      .find((m) => m.role === 'user' && extractFocusHintFromText(String(m.text || m.content || '')))
+      ?.text || ''
+  );
+  const focusHint = promptHint || recentUserHint || resolvedTopic;
+
+  return {
+    subjectCanonical: resolvedSubject,
+    topicLabel: resolvedTopic,
+    focusHint,
+    wasInferred,
+  };
 }

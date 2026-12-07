@@ -2,6 +2,7 @@ export type SabiChatIntent =
   | 'greeting'
   | 'acknowledgement'
   | 'coaching'
+  | 'practice_directory'
   | 'visual_request'
   | 'concept_or_comparison'
   | 'problem_solve';
@@ -18,8 +19,20 @@ const GREETING_PATTERN =
 const ACKNOWLEDGEMENT_PATTERN =
   /^(?:yes+|yeah+|yep+|yup+|ok(?:ay)?|sure|alright|fine|cool|nice|great|thanks?(?:\s+you)?|thank\s*you|noted|got\s*it|understood|go\s*ahead|continue|proceed|please\s*do|let'?s\s*go|oya(?:\s+na)?|abeg)[!?.~\s]*$/i;
 
+const AFFIRMATIVE_FOLLOWUP_PATTERN =
+  /^(?:yes+(?:\s+please)?|yeah+|yep+|yup+|ok(?:ay)?|sure|alright|go\s*ahead|please\s*do|let'?s\s*go|let'?s\s*(?:practice|do\s+it|start)|bring\s+it(?:\s+on)?|start(?:\s+now)?|oya(?:\s+na)?|abeg)[!?.~\s]*$/i;
+
+const ASSISTANT_OFFERED_PRACTICE_PATTERN =
+  /\b(?:practice\s+(?:a\s+few|some|more)?\s*(?:examples?|questions?|drills?|together)?|try\s+(?:a\s+few|some)\s+(?:more\s+)?examples?|like\s+(?:a\s+)?(?:quiz|practice|drill|questions?)|test\s+yourself|open\s+(?:the\s+)?smart\s+practice|ready\s+for\s+(?:some\s+|a\s+)?(?:practice|questions?|quiz))\b/i;
+
 const COACHING_PATTERN =
   /\b(?:confused|don'?t\s+know\s+where\s+to\s+start|where\s+to\s+start|what\s+should\s+i\s+(?:read|study|do)|study\s+plan|revision\s+plan|timetable|schedule|how\s+am\s+i\s+doing|my\s+progress|my\s+(?:weak|mistakes?|score|accuracy)|days?\s+(?:to|left\s+for)\s+jamb|countdown|overwhelmed|ready\s+for\s+jamb)\b/i;
+
+const PASTED_MCQ_GUARD =
+  /(?:Options?\s*:?\s*A\)|[A-D]\)\s*\S[\s\S]*[B-D]\)\s*\S|\b(?:why\s+is\s+option|explain\s+this\s+question|what\s+is\s+the\s+answer\s+to\s+this)\b)/i;
+
+const EXPLICIT_PRACTICE_REQUEST_PATTERN =
+  /(?:\b(?:create|generate|prepare|make|set\s*up|setup|build|give|send|bring|drop|ask|need|want|provide|formulate|craft|write)\b[\s\S]{0,65}\b(?:questions?|quiz|quizzes|drills?|practice|tests?|cbt|directory|examples?\s+to\s+solve)\b|\b(?:quiz\s+me|test\s+me|drill\s+me|smart\s+practice|practice\s+directory|practice\s+questions?|jamb\s+questions?|utme\s+questions?|past\s+questions?)\b|\b(?:let'?s|can\s+(?:we|i)|want\s+to|need\s+to|help\s+me|ready\s+to)\s+practice\b|\b\d{1,2}\s*(?:practice\s+)?questions?\s+(?:on|about|for)\b)/i;
 
 const VISUAL_REQUEST_PATTERN =
   /\b(?:plot|graph|draw|sketch|chart|pie\s+chart|bar\s+chart|line\s+graph|histogram|diagram|shape|curve|parabola|hyperbola|linear\s+graph|supply\s*(?:and|&)\s*demand|equilibrium|venn\s+diagram|number\s+line|triangle|circle|chord|tangent|sector|cylinder|cone|circuit|wave|bohr|table|compare|comparison|contrast|vs\.?)\b/i;
@@ -35,8 +48,9 @@ const CONCEPT_PATTERN =
 
 /**
  * Classifies an incoming SABI Assistant chat turn so conversational greetings,
- * quick confirmations, study coaching, visual requests, conceptual questions,
- * and full step-by-step problem solving each receive an appropriate response format.
+ * quick confirmations, practice directory generation requests, study coaching,
+ * visual requests, conceptual questions, and full step-by-step problem solving
+ * each receive an appropriate response format.
  */
 export function classifySabiChatIntent(
   lastUserText: string,
@@ -46,17 +60,38 @@ export function classifySabiChatIntent(
   const nonEmptyHistory = messages.filter(
     (m) => m && String(m.text || m.content || '').trim().length > 0
   );
-  const previousTurns = nonEmptyHistory.slice(0, -1);
-  const lastAssistantTurn = [...previousTurns]
+  const lastTurn = nonEmptyHistory[nonEmptyHistory.length - 1];
+  const lastTurnText = lastTurn ? String(lastTurn.text || lastTurn.content || '').trim() : '';
+  const historyBeforeCurrent =
+    lastTurn &&
+    (lastTurn.role === 'user' || lastTurn.sender === 'user') &&
+    lastTurnText === cleaned
+      ? nonEmptyHistory.slice(0, -1)
+      : nonEmptyHistory;
+
+  const lastAssistantTurn = [...historyBeforeCurrent]
     .reverse()
     .find((m) => m.role === 'assistant' || m.sender === 'sabi' || m.sender === 'assistant');
   const hasPriorAssistantTurn = Boolean(lastAssistantTurn);
-  const priorAssistantQuestion = lastAssistantTurn
-    ? String(lastAssistantTurn.text || lastAssistantTurn.content || '').slice(-320)
+  const priorAssistantFull = lastAssistantTurn
+    ? String(lastAssistantTurn.text || lastAssistantTurn.content || '')
+    : '';
+  const priorAssistantQuestion = priorAssistantFull
+    ? priorAssistantFull.slice(-320)
     : undefined;
 
   if (!cleaned || GREETING_PATTERN.test(cleaned)) {
     return { intent: 'greeting', hasPriorAssistantTurn, priorAssistantQuestion };
+  }
+
+  if (
+    !PASTED_MCQ_GUARD.test(cleaned) &&
+    (EXPLICIT_PRACTICE_REQUEST_PATTERN.test(cleaned) ||
+      (hasPriorAssistantTurn &&
+        AFFIRMATIVE_FOLLOWUP_PATTERN.test(cleaned) &&
+        ASSISTANT_OFFERED_PRACTICE_PATTERN.test(priorAssistantFull)))
+  ) {
+    return { intent: 'practice_directory', hasPriorAssistantTurn, priorAssistantQuestion };
   }
 
   if (ACKNOWLEDGEMENT_PATTERN.test(cleaned)) {

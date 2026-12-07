@@ -112,10 +112,15 @@ describe('Stage 3 / Stage B Progress Hub — Real Leagues & Honest Bayesian Cali
     const twoWeekLog: Record<string, any> = { ...cur.dailyActivityLog };
     const [ty, tm, td] = todayIso.split('-').map(Number);
     const todayUtc = new Date(Date.UTC(ty, tm - 1, td));
-    for (let wk = 0; wk < 2; wk += 1) {
+    const jsDay = todayUtc.getUTCDay();
+    const currentWeekMondayOffset = jsDay === 0 ? -6 : 1 - jsDay;
+    const currentWeekMonday = new Date(todayUtc.getTime());
+    currentWeekMonday.setUTCDate(todayUtc.getUTCDate() + currentWeekMondayOffset);
+
+    for (let wk = 1; wk <= 2; wk += 1) {
       for (let dOffset = 0; dOffset < 5; dOffset += 1) {
-        const dt = new Date(todayUtc.getTime());
-        dt.setUTCDate(todayUtc.getUTCDate() - (wk * 7 + dOffset));
+        const dt = new Date(currentWeekMonday.getTime());
+        dt.setUTCDate(currentWeekMonday.getUTCDate() - wk * 7 + dOffset);
         const iso = `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(
           2,
           '0'
@@ -147,8 +152,8 @@ describe('Stage 3 / Stage B Progress Hub — Real Leagues & Honest Bayesian Cali
     // Add 3rd consistent week and push solved correct answers higher so score >= 1,650 -> Legend
     const threeWeekLog: Record<string, any> = { ...twoWeekLog };
     for (let dOffset = 0; dOffset < 5; dOffset += 1) {
-      const dt = new Date(todayUtc.getTime());
-      dt.setUTCDate(todayUtc.getUTCDate() - (2 * 7 + dOffset));
+      const dt = new Date(currentWeekMonday.getTime());
+      dt.setUTCDate(currentWeekMonday.getUTCDate() - 3 * 7 + dOffset);
       const iso = `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(
         2,
         '0'

@@ -4,7 +4,12 @@ import { apiPostJson } from './apiClient';
 import { normalizeAlocMathAndMarkup } from './mathNormalization';
 import { isQuestionMissingRequiredMedia } from './questionFingerprinting';
 import { classifySabiChatIntent } from './sabiChatIntent';
-import { resolveCanonicalTopic, topicsMatch } from './topicAliasMapper';
+import {
+  inferSubjectAndTopicFromConversation,
+  normalizeTopicToken,
+  resolveCanonicalTopic,
+  topicsMatch,
+} from './topicAliasMapper';
 
 /**
  * SABI Stage 1 & Stage 5: Client helper for Live AI Tutor, Exam Coach & Live Drill endpoints (`/api/ai/tutor/*`)
@@ -290,6 +295,8 @@ export function buildClientSyllabusChatReply(input: {
   language?: TutorLanguage;
   firstName?: string;
   hasPriorAssistantTurn?: boolean;
+  priorAssistantText?: string;
+  hasPreparedDirectory?: boolean;
   learnerTelemetry?: {
     daysToJamb?: number;
     overallAccuracyPercent?: number;
@@ -307,15 +314,18 @@ export function buildClientSyllabusChatReply(input: {
   const topic = input.topic || telemetry?.priorityTopicLabel || 'Core Syllabus';
   const isPidgin = input.language === 'pidgin';
   const studentName = input.firstName || 'Scholar';
-  const intentResult = classifySabiChatIntent(
+  const rawIntent = classifySabiChatIntent(
     input.question,
-    input.hasPriorAssistantTurn
+    input.hasPriorAssistantTurn || input.priorAssistantText
       ? [
-          { role: 'assistant', text: 'prior' },
+          { role: 'assistant', text: input.priorAssistantText || 'prior' },
           { role: 'user', text: input.question },
         ]
       : [{ role: 'user', text: input.question }]
   );
+  const intentResult = input.hasPreparedDirectory
+    ? { ...rawIntent, intent: 'practice_directory' as const }
+    : rawIntent;
 
   if (intentResult.intent === 'greeting') {
     const reply = isPidgin
@@ -336,6 +346,27 @@ export function buildClientSyllabusChatReply(input: {
     return {
       reply,
       topicMemoryUpdate: `Continued ${subject} (${topic}) conversation.`,
+    };
+  }
+
+  if (intentResult.intent === 'practice_directory') {
+    const reply = isPidgin
+      ? [
+          `### ${subject} — ${topic} Smart Practice Directory`,
+          `Oya **${studentName}**! I don arrange your **${subject} (${topic})** Smart Practice Directory right inside the card below so you fit test Question 1 sharp-sharp or open the full set.`,
+          '',
+          `> **Measure Point:** Read the exact rule, units, and question stem carefully before picking Options A–D.`,
+        ].join('\n')
+      : [
+          `### ${subject} — ${topic} Smart Practice Directory`,
+          `I have prepared an interactive **${subject} (${topic})** Smart Practice Directory for you right below, **${studentName}**.`,
+          '',
+          `> **Measure Point:** Try **Question 1** directly in the card below or tap **Open Smart Practice Directory** to run the full adaptive timed session with step-by-step solutions.`,
+        ].join('\n');
+
+    return {
+      reply,
+      topicMemoryUpdate: `Prepared ${subject} (${topic}) Smart Practice directory.`,
     };
   }
 
@@ -876,10 +907,13 @@ export function buildAskSabiPromptFromHandoff(
 }
 
 /**
- * Phase 9: Detects when a student asks SABI AI to create questions, quiz them,
- * generate a practice drill, or set up a Smart Practice directory.
+ * Phase 9 / Phase F+: Detects when a student asks SABI AI to create questions, quiz them,
+ * generate a practice drill, set up a Smart Practice directory, or confirms an AI offer to practice.
  */
-export function detectPracticeDirectoryIntent(rawPrompt: string): {
+export function detectPracticeDirectoryIntent(
+  rawPrompt: string,
+  recentMessages: Array<{ role?: string; sender?: string; text?: string; content?: string }> = []
+): {
   wantsPracticeDirectory: boolean;
   requestedCount: 15 | 20 | 30;
 } {
@@ -892,29 +926,32 @@ export function detectPracticeDirectoryIntent(rawPrompt: string): {
       ? 20
       : 15;
 
-  const wantsPracticeDirectory =
-    /\b(?:create|generate|prepare|make|set\s*up|setup|build|give\s+me|test\s+me|quiz\s+me|practice|drill|smart\s+practice|directory)\b[\s\S]{0,65}\b(?:questions?|quiz|drill|practice|test|directory|cbt)\b/i.test(
-      lower
-    ) ||
-    /\b(?:quiz\s+me|test\s+me\s+on|set\s*up\s+smart\s+practice|prepare\s+smart\s+practice|create\s+questions)\b/i.test(
-      lower
-    );
+  const intentResult = classifySabiChatIntent(rawPrompt, recentMessages);
 
   return {
-    wantsPracticeDirectory,
+    wantsPracticeDirectory: intentResult.intent === 'practice_directory',
     requestedCount,
   };
 }
 
 /**
- * Phase 9: Builds a verified Smart Practice Directory deck directly from SABI AI chat
- * (combining live AI topic-drill questions with verified syllabus bank items so the student
- * always gets a complete, ready-to-launch Smart Practice directory).
+ * Phase 9 / Phase F+: Builds a verified Smart Practice Directory deck directly from SABI AI chat
+ * grounded in the conversation's inferred subject, canonical topic, and specific concept focus
+ * (never defaulting blindly to English Language when the student is discussing Science/Math/etc.).
  */
 export async function prepareAssistantPracticeDirectory(params: {
   prompt: string;
   subject: string;
   topic?: string;
+  recentMessages?: Array<{
+    role?: string;
+    sender?: string;
+    text?: string;
+    content?: string;
+    subject?: string;
+    topic?: string;
+    isAutomatedCoachBriefing?: boolean;
+  }>;
   language?: TutorLanguage;
   count?: 15 | 20 | 30;
   chosenSubjects?: string[];
@@ -941,21 +978,30 @@ export async function prepareAssistantPracticeDirectory(params: {
   }>;
 }> {
   const targetCount: 15 | 20 | 30 = params.count === 30 ? 30 : params.count === 20 ? 20 : 15;
-  const fallbackSubj =
-    params.chosenSubjects && params.chosenSubjects.length > 0
-      ? params.chosenSubjects[0]
-      : 'Chemistry';
-  const effectiveSubject =
-    params.subject && params.subject !== 'All Subjects' ? params.subject : fallbackSubj;
-  const inferredTopic =
-    params.topic?.trim() ||
-    resolveCanonicalTopic(effectiveSubject, undefined, params.prompt) ||
-    'Core Syllabus';
+  const inferred = inferSubjectAndTopicFromConversation({
+    selectedSubject: params.subject,
+    activeTopic: params.topic,
+    prompt: params.prompt,
+    recentMessages: params.recentMessages,
+    chosenSubjects: params.chosenSubjects,
+  });
+
+  const effectiveSubject = inferred.subjectCanonical;
+  const inferredTopic = inferred.topicLabel;
+  const focusHint = inferred.focusHint;
+  const batchTopicLabel =
+    focusHint &&
+    normalizeTopicToken(focusHint) !== normalizeTopicToken(inferredTopic) &&
+    normalizeTopicToken(inferredTopic) !== 'core syllabus'
+      ? `${inferredTopic} (${focusHint})`
+      : focusHint && normalizeTopicToken(inferredTopic) === 'core syllabus'
+      ? focusHint
+      : inferredTopic;
 
   const batchRes = await requestTopicDrillBatch({
     mode: 'assistant',
     subject: effectiveSubject,
-    topic: inferredTopic,
+    topic: batchTopicLabel,
     count: targetCount,
     language: params.language || 'english',
     aiTune: params.aiTune,
@@ -966,8 +1012,8 @@ export async function prepareAssistantPracticeDirectory(params: {
     return {
       id: normalized.id,
       subjectCanonical: normalized.subject,
-      subjectLabel: normalized.subject,
-      topicLabel: normalized.topic,
+      subjectLabel: normalized.subject === 'English Language' ? 'English' : normalized.subject,
+      topicLabel: normalized.topic || inferredTopic,
       question: normalized.question,
       options: { ...normalized.options },
       answer: normalized.answer,
@@ -981,21 +1027,45 @@ export async function prepareAssistantPracticeDirectory(params: {
 
   const seenIds = new Set(batchItems.map((q) => q.id));
   const localPool = getAllNormalizedClientBankForSubject(effectiveSubject);
+  const hintTokens = normalizeTopicToken(focusHint)
+    .split(' ')
+    .filter((w) => w.length >= 4);
+
+  const matchesFocusHint = (q: (typeof localPool)[number]) => {
+    if (hintTokens.length === 0) return false;
+    const haystack = normalizeTopicToken(`${q.topicLabel} ${q.question}`);
+    return hintTokens.some((tok) => haystack.includes(tok));
+  };
+
+  const hintAndTopicMatched = localPool.filter(
+    (q) =>
+      !seenIds.has(q.id) &&
+      matchesFocusHint(q) &&
+      (normalizeTopicToken(inferredTopic) === 'core syllabus' ||
+        topicsMatch(effectiveSubject, q.topicLabel, inferredTopic, q.question))
+  );
   const topicMatched = localPool.filter(
     (q) =>
       !seenIds.has(q.id) &&
+      !matchesFocusHint(q) &&
       topicsMatch(effectiveSubject, q.topicLabel, inferredTopic, q.question)
+  );
+  const hintOnlyMatched = localPool.filter(
+    (q) => !seenIds.has(q.id) && matchesFocusHint(q)
   );
   const generalMatched = localPool.filter((q) => !seenIds.has(q.id));
 
-  for (const item of [...topicMatched, ...generalMatched]) {
+  for (const item of [...hintAndTopicMatched, ...hintOnlyMatched, ...topicMatched, ...generalMatched]) {
     if (batchItems.length >= targetCount) break;
     if (seenIds.has(item.id)) continue;
     seenIds.add(item.id);
     batchItems.push({
       id: item.id,
       subjectCanonical: item.subjectCanonical || effectiveSubject,
-      subjectLabel: item.subjectCanonical || effectiveSubject,
+      subjectLabel:
+        (item.subjectCanonical || effectiveSubject) === 'English Language'
+          ? 'English'
+          : item.subjectCanonical || effectiveSubject,
       topicLabel: item.topicLabel || inferredTopic,
       question: item.question,
       options: { ...item.options },
@@ -1013,7 +1083,7 @@ export async function prepareAssistantPracticeDirectory(params: {
     subjectCanonical: effectiveSubject,
     subjectLabel:
       effectiveSubject === 'English Language' ? 'English' : effectiveSubject,
-    topicLabel: inferredTopic,
+    topicLabel: inferredTopic !== 'Core Syllabus' ? inferredTopic : focusHint || inferredTopic,
     targetCount,
     questions: batchItems.slice(0, targetCount),
   };
