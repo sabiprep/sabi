@@ -2188,6 +2188,10 @@ app.use('/api/ai', aiRoutes);
 app.use('/api/billing', billingRoutes);
 app.use('/api/gamification', gamificationRoutes);
 app.use('/api/notifications', notificationRoutes);
+app.use('/api/internal/notifications', (req, res, next) => {
+  if (req.method !== 'POST' || req.path !== '/dispatch') return next('route');
+  return notificationRoutes(req, res, next);
+});
 app.use('/api/public/questions', publicQuestionRouter);
 app.use('/api/snapshots', snapshotRouter);
 app.use('/api/assistant/sessions', assistantSessionsRouter);
