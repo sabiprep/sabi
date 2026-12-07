@@ -8,7 +8,9 @@ import {
   type AdaptiveTwinTier,
   type MasteryStage,
 } from './adaptiveTwinEngine';
+import { buildScorePrediction } from '../../shared/scorePrediction';
 import { buildPostLoginAdaptiveQueue } from './dailyFailurePlan';
+import { topicsMatch } from './topicAliasMapper';
 import { getEvidenceGateState, getRealUserProgress, isTopicGraduated } from './userProgressStore';
 
 export const LEARNING_BOOST_CACHE_KEY = 'sabi_learning_boost_cache_v1';
@@ -145,8 +147,6 @@ export function buildLocalBoostSnapshot(chosenSubjects: string[]): UnifiedBoostS
   const focusCandidates: BoostFocusTopicItem[] = [];
   let totalSolved = 0;
   let totalCorrect = 0;
-  let readySubjectsCount = 0;
-  let sumProjected = 0;
 
   for (const subj of subjects) {
     const stat = progress.subjectStats[subj] || { solved: 0, correct: 0 };
@@ -163,11 +163,6 @@ export function buildLocalBoostSnapshot(chosenSubjects: string[]): UnifiedBoostS
     );
     const tierRes = resolveAdaptiveTargetTier({ subjectCanonical: subj, progress });
 
-    if (solved >= 10) {
-      readySubjectsCount += 1;
-      sumProjected += bayesian.smoothedPercent;
-    }
-
     subjectPostures[subj] = {
       subject: subj,
       attempted: solved,
@@ -183,21 +178,17 @@ export function buildLocalBoostSnapshot(chosenSubjects: string[]): UnifiedBoostS
     for (const [topic, tStat] of Object.entries(topicMap)) {
       if ((tStat.solved || 0) < 2) continue;
       if (isTopicGraduated(tStat)) continue;
-      const tBay = computeBayesianSubjectMastery(
-        tStat.correct || 0,
-        tStat.solved || 0,
-        undefined,
-        evidenceGate.activePracticeDays
-      );
-      if (tBay.smoothedPercent < 75) {
-        const tier = deriveTierFromSmoothedScore(tBay.smoothedPercent, tStat.solved || 0);
+      const empiricalPct = Math.round(((tStat.correct || 0) / Math.max(1, tStat.solved || 0)) * 100);
+      const lastWasIncorrect = Boolean(tStat.lastMissedAt && tStat.lastMissedAt >= tStat.lastPracticedAt);
+      if (empiricalPct < 75 || lastWasIncorrect) {
+        const tier = deriveTierFromSmoothedScore(empiricalPct, tStat.solved || 0);
         focusCandidates.push({
           subject: subj,
           topic,
-          masteryScore: tBay.smoothedPercent,
+          masteryScore: empiricalPct,
           attemptedCount: tStat.solved || 0,
           correctCount: tStat.correct || 0,
-          lastResult: tStat.lastMissedAt && tStat.lastMissedAt >= tStat.lastPracticedAt ? 'incorrect' : 'correct',
+          lastResult: lastWasIncorrect ? 'incorrect' : 'correct',
           targetTier: tier.targetTier,
           tierLabel: tier.tierLabel,
         });
@@ -234,13 +225,19 @@ export function buildLocalBoostSnapshot(chosenSubjects: string[]): UnifiedBoostS
   );
   const overallTier = deriveTierFromSmoothedScore(overallBayesian.smoothedPercent, totalSolved);
 
-  const enoughForScore =
-    evidenceGate.isEvidenceUnlocked && subjects.length === 4 && readySubjectsCount === 4;
-  const minSubjSample = Math.min(...subjects.map((s) => subjectPostures[s]?.attempted || 0));
-  const predictedScore = enoughForScore ? Math.max(0, Math.min(400, sumProjected)) : null;
-  const margin = enoughForScore
-    ? Math.max(5, Math.min(25, Math.round(40 / Math.sqrt(Math.max(1, minSubjSample)))))
-    : null;
+  const unifiedPrediction = buildScorePrediction(
+    subjects.map((subj) => ({
+      subject: subj,
+      attempted: subjectPostures[subj]?.attempted || 0,
+      correct: subjectPostures[subj]?.correct || 0,
+    })),
+    {
+      activePracticeDays: evidenceGate.activePracticeDays,
+      requiredPracticeDays: evidenceGate.requiredPracticeDays,
+    }
+  );
+  const enoughForScore = unifiedPrediction.status === 'ready';
+  const readySubjectsCount = unifiedPrediction.readySubjectsCount;
 
   const topFocus = focusCandidates[0] || null;
   const topDue = localDueReviews[0] || null;
@@ -284,28 +281,22 @@ export function buildLocalBoostSnapshot(chosenSubjects: string[]): UnifiedBoostS
         : null,
     studyPlanDays: [],
     scorePrediction: {
-      status: enoughForScore ? 'ready' : 'insufficient_data',
-      predictedScore,
-      lowerBound: predictedScore === null ? null : Math.max(0, predictedScore - margin!),
-      upperBound: predictedScore === null ? null : Math.min(400, predictedScore + margin!),
-      confidence: enoughForScore
-        ? minSubjSample >= 50
-          ? 'high'
-          : minSubjSample >= 25
-          ? 'medium'
-          : 'low'
-        : 'insufficient',
+      status: unifiedPrediction.status,
+      predictedScore: unifiedPrediction.predictedScore,
+      lowerBound: unifiedPrediction.lowerBound,
+      upperBound: unifiedPrediction.upperBound,
+      confidence: unifiedPrediction.confidence,
       readySubjectsCount,
-      totalAttempts: totalSolved,
-      activePracticeDays: evidenceGate.activePracticeDays,
-      requiredPracticeDays: evidenceGate.requiredPracticeDays,
-      evidenceGateUnlocked: evidenceGate.isEvidenceUnlocked,
-      message: !evidenceGate.isEvidenceUnlocked
+      totalAttempts: unifiedPrediction.totalAttempts,
+      activePracticeDays: unifiedPrediction.activePracticeDays,
+      requiredPracticeDays: unifiedPrediction.requiredPracticeDays,
+      evidenceGateUnlocked: unifiedPrediction.evidenceGateUnlocked,
+      message: !unifiedPrediction.evidenceGateUnlocked
         ? evidenceGate.promptMessage
         : enoughForScore
         ? 'Estimated UTME projection from your 5+ days of verified subject accuracy.'
-        : `5-Day Evidence Unlocked! Calibrate ${4 - readySubjectsCount} more subject${
-            4 - readySubjectsCount === 1 ? '' : 's'
+        : `5-Day Evidence Unlocked! Calibrate ${Math.max(0, 4 - readySubjectsCount)} more subject${
+            Math.max(0, 4 - readySubjectsCount) === 1 ? '' : 's'
           } (${CALIBRATION_MIN_SOLVED} Qs target, min 10) for 0–400 projection.`,
     },
     nextAction: topFocus
@@ -333,6 +324,12 @@ export function getCachedLearningBoostSnapshot(chosenSubjects: string[]): Unifie
     const cached = JSON.parse(raw) as UnifiedBoostSnapshot;
     if (!cached || cached.source !== 'supabase') return local;
 
+    const cachedScoreReady =
+      cached.scorePrediction?.status === 'ready' &&
+      cached.scorePrediction?.evidenceGateUnlocked === true &&
+      Number(cached.scorePrediction?.activePracticeDays ?? 0) >=
+        Number(cached.scorePrediction?.requiredPracticeDays ?? 5);
+
     return {
       ...local,
       ...cached,
@@ -340,12 +337,14 @@ export function getCachedLearningBoostSnapshot(chosenSubjects: string[]): Unifie
         ...local.subjectPostures,
         ...cached.subjectPostures,
       },
-      scorePrediction:
-        cached.scorePrediction?.status === 'ready'
-          ? cached.scorePrediction
-          : local.scorePrediction.status === 'ready'
-          ? local.scorePrediction
-          : cached.scorePrediction || local.scorePrediction,
+      scorePrediction: cachedScoreReady
+        ? cached.scorePrediction
+        : local.scorePrediction.status === 'ready'
+        ? local.scorePrediction
+        : !local.scorePrediction.evidenceGateUnlocked &&
+          cached.scorePrediction?.evidenceGateUnlocked !== true
+        ? local.scorePrediction
+        : cached.scorePrediction || local.scorePrediction,
     };
   } catch {
     return local;
@@ -457,8 +456,16 @@ export async function refreshLearningBoostFromServer(
           };
         })
         .filter((ft: BoostFocusTopicItem) => {
-          const localStat = progressForMerge.topicStats[ft.subject]?.[ft.topic];
-          return !localStat || !isTopicGraduated(localStat);
+          const subjectTopics = progressForMerge.topicStats[ft.subject];
+          if (!subjectTopics) return true;
+          const exactStat = subjectTopics[ft.topic];
+          if (exactStat && isTopicGraduated(exactStat)) return false;
+          for (const [existingTopic, stat] of Object.entries(subjectTopics)) {
+            if (isTopicGraduated(stat) && topicsMatch(ft.subject, existingTopic, ft.topic)) {
+              return false;
+            }
+          }
+          return true;
         })
     : base.focusTopics;
 

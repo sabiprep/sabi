@@ -255,19 +255,50 @@ export async function dispatchSignalOutboxBatch(
           const eventId = String(item.payload?.learning_event_id || item.id);
           const observedAt = new Date().toISOString();
 
-          const { data: recentAnswers } = await db
-            .from('learning_session_items')
-            .select('is_correct, elapsed_ms')
-            .eq('user_id', item.user_id)
-            .not('answered_at', 'is', null)
-            .order('answered_at', { ascending: false })
-            .limit(20);
+          const [sessionAnswersRes, activityAnswersRes] = await Promise.all([
+            Promise.resolve(
+              db
+                .from('learning_session_items')
+                .select('is_correct, elapsed_ms, answered_at')
+                .eq('user_id', item.user_id)
+                .not('answered_at', 'is', null)
+                .order('answered_at', { ascending: false })
+                .limit(20)
+            ).catch(() => ({ data: [], error: null })),
+            Promise.resolve(
+              db
+                .from('student_activity_events')
+                .select('is_correct, elapsed_seconds, occurred_at')
+                .eq('user_id', item.user_id)
+                .eq('event_type', 'question_attempt')
+                .order('occurred_at', { ascending: false })
+                .limit(20)
+            ).catch(() => ({ data: [], error: null })),
+          ]);
+
+          const combinedSamples: Array<AnswerSample & { ts: string }> = [
+            ...((sessionAnswersRes?.data || []) as Array<any>).map((row) => ({
+              is_correct: typeof row?.is_correct === 'boolean' ? row.is_correct : null,
+              elapsed_ms: typeof row?.elapsed_ms === 'number' ? row.elapsed_ms : null,
+              ts: String(row?.answered_at || ''),
+            })),
+            ...((activityAnswersRes?.data || []) as Array<any>).map((row) => ({
+              is_correct: typeof row?.is_correct === 'boolean' ? row.is_correct : null,
+              elapsed_ms:
+                typeof row?.elapsed_seconds === 'number' && Number.isFinite(row.elapsed_seconds)
+                  ? Math.round(row.elapsed_seconds * 1000)
+                  : null,
+              ts: String(row?.occurred_at || ''),
+            })),
+          ]
+            .sort((a, b) => b.ts.localeCompare(a.ts))
+            .slice(0, 20);
 
           const answerSignals = buildAnswerSignalObservations({
             userId: item.user_id,
             eventId,
             observedAt,
-            samples: (recentAnswers || []) as AnswerSample[],
+            samples: combinedSamples,
           });
 
           const { data: masteryRows } = await db

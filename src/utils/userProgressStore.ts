@@ -1,5 +1,6 @@
 import type { SubjectName } from '../types';
 import { apiFetch } from './apiClient';
+import { topicsMatch } from './topicAliasMapper';
 
 export interface SubjectProgressStat {
   solved: number;
@@ -44,6 +45,28 @@ export function isTopicGraduated(stat?: TopicProgressStat | null): boolean {
     return streak >= 3 && (accuracy >= 0.75 || streak >= 4);
   }
   return streak >= 2 && accuracy >= 0.75;
+}
+
+function findExistingTopicBucketKey(
+  subjectKey: string,
+  subjectTopics: Record<string, TopicProgressStat>,
+  incomingTopic: string
+): string {
+  if (Object.prototype.hasOwnProperty.call(subjectTopics, incomingTopic)) {
+    return incomingTopic;
+  }
+  const lower = incomingTopic.toLowerCase();
+  for (const existingKey of Object.keys(subjectTopics)) {
+    if (existingKey.toLowerCase() === lower) {
+      return existingKey;
+    }
+  }
+  for (const existingKey of Object.keys(subjectTopics)) {
+    if (topicsMatch(subjectKey, existingKey, incomingTopic)) {
+      return existingKey;
+    }
+  }
+  return incomingTopic;
 }
 
 export interface DailyActivityEntry {
@@ -630,7 +653,8 @@ export function reconcileServerProgressSummary(
   for (const [subj, topics] of Object.entries(server.topicStats || {})) {
     const currentSubjTopics = { ...(mergedTopicStats[subj] || {}) };
     for (const [topicName, tStat] of Object.entries(topics)) {
-      const prev = currentSubjTopics[topicName];
+      const resolvedKey = findExistingTopicBucketKey(subj, currentSubjTopics, topicName);
+      const prev = currentSubjTopics[resolvedKey];
       if (!prev || tStat.solved >= prev.solved) {
         const candidate: TopicProgressStat = {
           solved: tStat.solved,
@@ -646,7 +670,7 @@ export function reconcileServerProgressSummary(
         if (candidate.graduatedAt === undefined && isTopicGraduated(candidate)) {
           candidate.graduatedAt = tStat.lastPracticedAt;
         }
-        currentSubjTopics[topicName] = candidate;
+        currentSubjTopics[resolvedKey] = candidate;
       }
     }
     mergedTopicStats[subj] = currentSubjTopics;
@@ -1077,9 +1101,10 @@ export function recordStudyActivity(params: {
     rating: realRating,
   };
 
-  // Topic-level real mastery + SM-2 graduation tracking
-  const topicName = (params.topic || 'Core Syllabus').trim() || 'Core Syllabus';
+  // Topic-level real mastery + SM-2 graduation tracking (collapse canonical alias variants)
+  const rawTopicName = (params.topic || 'Core Syllabus').trim() || 'Core Syllabus';
   const prevSubjectTopics = current.topicStats[subjectKey] || {};
+  const topicName = findExistingTopicBucketKey(subjectKey, prevSubjectTopics, rawTopicName);
   const nowIso = new Date().toISOString();
   const prevTopic: TopicProgressStat = prevSubjectTopics[topicName] || {
     solved: 0,

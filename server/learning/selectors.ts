@@ -1,3 +1,10 @@
+import {
+  aggregateMasteryRowsByCanonicalTopic,
+  canonicalTopicKey,
+  isTopicMasteryWeak,
+  resolveEffectiveTopicAccuracy,
+} from './masteryPolicy';
+
 export type LearningCandidate = {
   id: string;
   subject: string;
@@ -12,6 +19,9 @@ export type LearningMastery = {
   mastery_score: number;
   next_review_at: string | null;
   attempted_count: number;
+  correct_count?: number | null;
+  correct_streak?: number | null;
+  interval_days?: number | null;
   last_result?: string | null;
 };
 
@@ -21,7 +31,7 @@ export type PersonalizedSelection<T extends LearningCandidate> = {
 };
 
 function topicKey(subject: string, topic: string | null | undefined) {
-  return `${subject.trim().toLowerCase()}::${String(topic || 'unmapped').trim().toLowerCase()}`;
+  return canonicalTopicKey(subject, topic || 'unmapped');
 }
 
 /** Shared, deterministic selector for Smart Practice and the hybrid Blitz feed. */
@@ -36,16 +46,22 @@ export function selectPersonalizedQuestions<T extends LearningCandidate>(input: 
   const limit = Math.max(0, Math.min(180, Math.trunc(input.limit)));
   if (!limit || !input.candidates.length) return [];
   const now = input.now ?? Date.now();
-  const masteryByTopic = new Map(input.mastery.map((row) => [topicKey(row.subject, row.topic), row]));
+  const consolidatedMastery = aggregateMasteryRowsByCanonicalTopic(input.mastery);
+  const masteryByTopic = new Map(
+    consolidatedMastery.map((row) => [topicKey(row.subject, row.topic), row])
+  );
   const recent = new Set(input.recentQuestionIds);
   const unseen = input.candidates.filter((question) => !recent.has(question.id));
   const pool = unseen.length >= Math.min(limit, 5) ? unseen : input.candidates;
 
   const ranked = pool.map((question, index) => {
     const state = masteryByTopic.get(topicKey(question.subject, question.topic));
-    const score = Math.max(0, Math.min(100, Number(state?.mastery_score ?? 50)));
+    const score = state
+      ? Math.max(0, Math.min(100, resolveEffectiveTopicAccuracy(state)))
+      : 50;
     const due = Boolean(state?.next_review_at && Date.parse(state.next_review_at) <= now);
     const recentMiss = state?.last_result === 'incorrect';
+    const isWeak = Boolean(state && isTopicMasteryWeak(state, { minAttempts: 2 }));
     const difficulty = String(question.difficulty || '').toLowerCase();
     const difficultyFit = score < 45
       ? (difficulty.includes('easy') || difficulty.includes('foundation') ? 18 : difficulty.includes('hard') ? -12 : 6)
@@ -56,7 +72,7 @@ export function selectPersonalizedQuestions<T extends LearningCandidate>(input: 
       (recentMiss ? 24 : 0) + Math.min(Number(state?.attempted_count || 0), 8) + difficultyFit;
     const reason: PersonalizedSelection<T>['reason'] = due ? 'spaced_review_due'
       : recentMiss ? 'recent_miss'
-        : state && score < 75 ? 'weak_topic' : 'balanced_practice';
+        : isWeak ? 'weak_topic' : 'balanced_practice';
     return { question, reason, priority, index, hasMastery: Boolean(state) };
   }).sort((a, b) => b.priority - a.priority || a.index - b.index);
 

@@ -34,6 +34,15 @@ import {
   resolveCanonicalTopic,
   topicsMatch,
 } from '../../src/utils/topicAliasMapper';
+import {
+  aggregateMasteryRowsByCanonicalTopic,
+  canonicalSubjectName,
+  canonicalTopicKey,
+  isTopicMasteryGraduated,
+  isTopicMasteryWeak,
+  type MasteryPolicyRow,
+} from './masteryPolicy';
+import { fetchUnifiedRecentQuestionIds } from './unifiedEvidence';
 
 export const LAGOS_TIMEZONE = 'Africa/Lagos';
 const XP_PER_ACTIVE_MINUTE = 6;
@@ -556,7 +565,7 @@ async function buildAuthoritativeSummaryForUser(userId: string): Promise<ServerA
       .limit(90),
     supabaseAdmin
       .from('student_topic_mastery')
-      .select('subject, topic, attempted_count, correct_count, last_attempt_at, last_result, correct_streak, interval_days, ease_factor, next_review_at')
+      .select('subject, topic, attempted_count, correct_count, mastery_score, last_attempt_at, last_result, correct_streak, interval_days, ease_factor, next_review_at')
       .eq('user_id', userId)
       .limit(500),
     supabaseAdmin
@@ -634,9 +643,12 @@ async function buildAuthoritativeSummaryForUser(userId: string): Promise<ServerA
 
   const subjectStats: Record<string, { solved: number; correct: number; rating: number }> = {};
   const topicStats: ServerActivitySummary['topicStats'] = {};
+  const aggregatedMastery = aggregateMasteryRowsByCanonicalTopic(
+    (masteryRes.data || []) as MasteryPolicyRow[]
+  );
 
-  for (const m of masteryRes.data || []) {
-    const subj = normalizeSubjectNameForQuery(String(m.subject || 'JAMB UTME'));
+  for (const m of aggregatedMastery) {
+    const subj = canonicalSubjectName(String(m.subject || 'JAMB UTME'));
     const topic = String(m.topic || 'Core Syllabus').trim() || 'Core Syllabus';
     const solved = Number(m.attempted_count || 0);
     const correct = Number(m.correct_count || 0);
@@ -656,11 +668,7 @@ async function buildAuthoritativeSummaryForUser(userId: string): Promise<ServerA
     const streak = Number(m.correct_streak || 0);
     const intervalDays = Number(m.interval_days || 1);
     const easeFactor = Number(m.ease_factor || 2.3);
-    const accuracy = correct / Math.max(1, solved);
-    const graduatedAt =
-      solved >= 3 && streak >= 2 && accuracy >= 0.75 && m.last_result !== 'incorrect'
-        ? lastAttemptAt
-        : null;
+    const graduatedAt = isTopicMasteryGraduated(m) ? lastAttemptAt : null;
     topicStats[subj][topic] = {
       solved,
       correct,
@@ -912,7 +920,7 @@ export function registerStage3LearningRoutes(router: Router): void {
     );
     const dbSubjectsLower = new Set(dbSubjects.map((s) => s.toLowerCase()));
 
-    const buildTopicSqlOrFilter = (topicQuery: string): string | null => {
+    const buildTopicSearchTerms = (topicQuery: string): string[] => {
       const slug = toSubjectSlug(focusSubject || targetSubjects[0] || '');
       const canonical = resolveCanonicalTopic(focusSubject || targetSubjects[0] || '', topicQuery);
       const defs = CANONICAL_TOPIC_DEFINITIONS[slug] || [];
@@ -926,37 +934,40 @@ export function registerStage3LearningRoutes(router: Router): void {
         ...(matchedDef ? matchedDef.keywords.slice(0, 4) : []),
       ];
       const stopWords = new Set(['and', 'the', 'of', 'in', 'core', 'syllabus']);
-      const cleanTerms = Array.from(
+      return Array.from(
         new Set(
-          rawTerms
-            .flatMap((entry) => {
-              const sanitized = String(entry || '')
-                .replace(/[^a-zA-Z0-9\s-]/g, ' ')
-                .replace(/\s+/g, ' ')
-                .trim();
-              if (!sanitized || sanitized.length < 3 || stopWords.has(sanitized.toLowerCase())) {
-                return [];
-              }
-              return [sanitized];
-            })
+          rawTerms.flatMap((entry) => {
+            const sanitized = String(entry || '')
+              .replace(/[^a-zA-Z0-9\s-]/g, ' ')
+              .replace(/\s+/g, ' ')
+              .trim();
+            if (!sanitized || sanitized.length < 3 || stopWords.has(sanitized.toLowerCase())) {
+              return [];
+            }
+            return [sanitized];
+          })
         )
       ).slice(0, 8);
-      if (cleanTerms.length === 0) return null;
-      const clauses: string[] = [];
-      for (const term of cleanTerms) {
-        clauses.push(`topic.ilike.%${term}%`, `subtopic.ilike.%${term}%`);
-      }
-      const primaryKeywords = cleanTerms.slice(0, 3);
-      for (const term of primaryKeywords) {
-        clauses.push(`question.ilike.%${term}%`);
-      }
-      return clauses.join(',');
     };
-    const topicOrFilter = topicLock && requestedTopic ? buildTopicSqlOrFilter(requestedTopic) : null;
+
+    const topicSearchTerms =
+      topicLock && requestedTopic ? buildTopicSearchTerms(requestedTopic) : [];
+    const topicOrFilter =
+      topicSearchTerms.length > 0
+        ? [
+            ...topicSearchTerms.flatMap((term) => [
+              `topic.ilike.%${term}%`,
+              `subtopic.ilike.%${term}%`,
+            ]),
+            ...topicSearchTerms.slice(0, 3).map((term) => `question.ilike.%${term}%`),
+          ].join(',')
+        : null;
 
     const supabaseQuestions: LiveFeedQuestionDto[] = [];
     const weakTopicsSet = new Set<string>();
     const dueTopicsSet = new Set<string>();
+    let weakTopicsCanonicalCount = 0;
+    let dueTopicsCanonicalCount = 0;
     const previouslyAttemptedIds = new Set<string>(rawExcludeIds);
     let poolFallbackUsed = false;
     let inferredTargetTier: ServerAdaptiveTwinTier = requestedTargetTier || 'twin2';
@@ -970,80 +981,23 @@ export function registerStage3LearningRoutes(router: Router): void {
       const v1Columns =
         'id, subject, topic, subtopic, year, difficulty, question, option_a, option_b, option_c, option_d, answer, explanation, explanation_short';
 
-      const buildV2Query = (overridePool: 'original' | 'twin' | 'all') => {
-        let q = supabaseAdmin
-          .from('question_bank')
-          .select(v2Columns)
-          .eq('status', 'published')
-          .lt('flag_count', 3)
-          .in('subject', dbSubjects);
-        if (overridePool === 'original') q = q.eq('variant_type', 'original');
-        else if (overridePool === 'twin') q = q.in('variant_type', ['twin1', 'twin2', 'twin3']);
-        if (yearFilter) q = q.eq('year', yearFilter);
-        if (difficultyFilter && !requestedTargetTier) q = q.ilike('difficulty', difficultyFilter);
-        if (topicOrFilter && typeof (q as any).or === 'function') {
-          q = (q as any).or(topicOrFilter);
-        }
-        return q.limit(topicLock ? 320 : 240);
-      };
-
-      const [v2BankRes, masteryRes, attemptsRes] = await Promise.all([
-        buildV2Query(poolFilter),
-        supabaseAdmin
-          .from('student_topic_mastery')
-          .select('subject, topic, attempted_count, correct_count, mastery_score, next_review_at')
-          .eq('user_id', userId)
-          .limit(250),
+      // 1. Hydrate authoritative topic mastery + unified recently-answered IDs across BOTH
+      // `student_activity_events` and `learning_session_items` before fetching the question pool.
+      const [masteryRes, unifiedRecentIds] = await Promise.all([
         Promise.resolve(
           supabaseAdmin
-            .from('student_activity_events')
-            .select('question_id')
+            .from('student_topic_mastery')
+            .select(
+              'subject, topic, attempted_count, correct_count, mastery_score, correct_streak, interval_days, last_result, next_review_at'
+            )
             .eq('user_id', userId)
-            .eq('event_type', 'question_attempt')
-            .order('occurred_at', { ascending: false })
-            .limit(500)
+            .limit(250)
         ).catch(() => ({ data: null, error: null })),
+        fetchUnifiedRecentQuestionIds(supabaseAdmin, userId, 1500),
       ]);
 
-      if (!attemptsRes.error && Array.isArray(attemptsRes.data)) {
-        for (const row of attemptsRes.data) {
-          if (row.question_id) {
-            const rawId = String(row.question_id).trim();
-            previouslyAttemptedIds.add(rawId);
-            // Also normalize CBT suffix so CBT-answered questions are recognized
-            previouslyAttemptedIds.add(rawId.replace(/-cbt-\d+$/, ''));
-          }
-        }
-      }
-
-      let bankRes: { data: any[] | null; error: { message?: string } | null } = v2BankRes;
-      if (bankRes.error && /column|schema cache/i.test(bankRes.error.message || '')) {
-        // Graceful fallback if Question Bank v2 migration has not been applied on this environment yet
-        let fallbackQ = supabaseAdmin
-          .from('question_bank')
-          .select(v1Columns)
-          .eq('status', 'published')
-          .in('subject', dbSubjects);
-        if (yearFilter) fallbackQ = fallbackQ.eq('year', yearFilter);
-        if (difficultyFilter && !requestedTargetTier) fallbackQ = fallbackQ.ilike('difficulty', difficultyFilter);
-        if (topicOrFilter && typeof (fallbackQ as any).or === 'function') {
-          fallbackQ = (fallbackQ as any).or(topicOrFilter);
-        }
-        bankRes = await fallbackQ.limit(topicLock ? 300 : 200);
-      } else if (
-        !bankRes.error &&
-        poolFilter === 'twin' &&
-        (!Array.isArray(bankRes.data) || bankRes.data.length < Math.min(limit, 10))
-      ) {
-        // Transparent fallback to originals if twin variants have not yet been generated for these subjects
-        const fallbackAllRes = await buildV2Query('original');
-        if (!fallbackAllRes.error && Array.isArray(fallbackAllRes.data)) {
-          poolFallbackUsed = true;
-          bankRes = {
-            data: [...(bankRes.data || []), ...fallbackAllRes.data],
-            error: null,
-          };
-        }
+      for (const recentId of unifiedRecentIds) {
+        previouslyAttemptedIds.add(recentId);
       }
 
       if (!masteryRes.error && Array.isArray(masteryRes.data)) {
@@ -1052,18 +1006,25 @@ export function registerStage3LearningRoutes(router: Router): void {
         let focusCorrect = 0;
         let focusScoreSum = 0;
         let focusScoreCount = 0;
+        const aggregatedMastery = aggregateMasteryRowsByCanonicalTopic(
+          masteryRes.data as MasteryPolicyRow[]
+        );
 
-        for (const m of masteryRes.data) {
+        for (const m of aggregatedMastery) {
           const score = Number(m.mastery_score ?? 50);
           const attempts = Number(m.attempted_count ?? 0);
           const correct = Number(m.correct_count ?? 0);
-          if (m.topic && score < 75) {
+          if (m.topic && isTopicMasteryWeak(m)) {
+            weakTopicsSet.add(m.canonicalKey);
             weakTopicsSet.add(String(m.topic).toLowerCase());
+            weakTopicsCanonicalCount += 1;
           }
           if (m.topic && m.next_review_at && Date.parse(String(m.next_review_at)) <= nowMs) {
+            dueTopicsSet.add(m.canonicalKey);
             dueTopicsSet.add(String(m.topic).toLowerCase());
+            dueTopicsCanonicalCount += 1;
           }
-          if (dbSubjectsLower.has(normalizeSubjectNameForQuery(String(m.subject || '')).toLowerCase())) {
+          if (dbSubjectsLower.has(canonicalSubjectName(String(m.subject || '')).toLowerCase())) {
             focusAttempted += attempts;
             focusCorrect += correct;
             focusScoreSum += score;
@@ -1091,6 +1052,146 @@ export function registerStage3LearningRoutes(router: Router): void {
             inferredTargetTier = derived.targetTier;
             adaptiveReason = `server_topic_mastery_${derived.label.toLowerCase()}`;
           }
+        }
+      }
+
+      // 2. Prefer server-side `fetch_unseen_question_feed` Postgres RPC (Stage 3 migration) so
+      // unseen rows across large question banks are selected directly in SQL without heap-order starvation.
+      let bankRes: { data: any[] | null; error: { message?: string } | null } = {
+        data: null,
+        error: null,
+      };
+      let loadedFromRpc = false;
+
+      if (typeof (supabaseAdmin as any).rpc === 'function') {
+        try {
+          const rpcRes = await supabaseAdmin.rpc('fetch_unseen_question_feed', {
+            p_user_id: userId,
+            p_subjects: dbSubjects,
+            p_pool: poolFilter,
+            p_year: yearFilter ?? null,
+            p_difficulty: difficultyFilter && !requestedTargetTier ? difficultyFilter : null,
+            p_target_tier: inferredTargetTier,
+            p_topic_terms: topicLock && topicSearchTerms.length > 0 ? topicSearchTerms : null,
+            p_exclude_ids: rawExcludeIds,
+            p_limit: topicLock ? 320 : 240,
+          });
+          if (!rpcRes.error && Array.isArray(rpcRes.data) && rpcRes.data.length > 0) {
+            bankRes = { data: rpcRes.data, error: null };
+            loadedFromRpc = true;
+          }
+        } catch {
+          // Fall back cleanly to PostgREST query below if RPC is not yet deployed or mocked
+        }
+      }
+
+      const safePostgrestExcludeIds = Array.from(previouslyAttemptedIds)
+        .filter((id) => id.length > 0 && id.length <= 120 && /^[a-zA-Z0-9_.:-]+$/.test(id))
+        .slice(0, 150);
+
+      const buildV2Query = (
+        overridePool: 'original' | 'twin' | 'all',
+        opts?: { rangeFrom?: number; rangeTo?: number; excludeSeen?: boolean }
+      ) => {
+        let q: any = supabaseAdmin
+          .from('question_bank')
+          .select(v2Columns)
+          .eq('status', 'published')
+          .lt('flag_count', 3)
+          .in('subject', dbSubjects);
+        if (overridePool === 'original') q = q.eq('variant_type', 'original');
+        else if (overridePool === 'twin') q = q.in('variant_type', ['twin1', 'twin2', 'twin3']);
+        if (yearFilter) q = q.eq('year', yearFilter);
+        if (difficultyFilter && !requestedTargetTier) q = q.ilike('difficulty', difficultyFilter);
+        if (topicOrFilter && typeof q.or === 'function') {
+          q = q.or(topicOrFilter);
+        }
+        if (
+          opts?.excludeSeen &&
+          !topicLock &&
+          safePostgrestExcludeIds.length > 0 &&
+          typeof q.not === 'function'
+        ) {
+          q = q.not('id', 'in', `(${safePostgrestExcludeIds.join(',')})`);
+        }
+        if (
+          typeof opts?.rangeFrom === 'number' &&
+          typeof opts?.rangeTo === 'number' &&
+          typeof q.range === 'function'
+        ) {
+          return q.range(opts.rangeFrom, opts.rangeTo);
+        }
+        return q.limit(topicLock ? 400 : 600);
+      };
+
+      if (!loadedFromRpc) {
+        const v2BankRes = await buildV2Query(poolFilter, { excludeSeen: true });
+        bankRes = v2BankRes;
+
+        // If unseen-filtered query returned fewer rows than requested, also pull a broader window
+        // (and one overflow page when range() is available) so repeat-review fallback still works.
+        if (
+          !bankRes.error &&
+          Array.isArray(bankRes.data) &&
+          bankRes.data.length < limit &&
+          safePostgrestExcludeIds.length > 0 &&
+          !topicLock
+        ) {
+          const fallbackUnfiltered = await buildV2Query(poolFilter, { excludeSeen: false });
+          if (!fallbackUnfiltered.error && Array.isArray(fallbackUnfiltered.data)) {
+            const seenRowIds = new Set(bankRes.data.map((r: any) => String(r.id)));
+            const mergedRows = [...bankRes.data];
+            for (const row of fallbackUnfiltered.data) {
+              if (!seenRowIds.has(String(row.id))) {
+                seenRowIds.add(String(row.id));
+                mergedRows.push(row);
+              }
+            }
+            bankRes = { data: mergedRows, error: null };
+          }
+        } else if (
+          !bankRes.error &&
+          Array.isArray(bankRes.data) &&
+          bankRes.data.length >= 240 &&
+          bankRes.data.every((r: any) => previouslyAttemptedIds.has(String(r.id)))
+        ) {
+          const secondPage = await buildV2Query(poolFilter, {
+            rangeFrom: 600,
+            rangeTo: 1199,
+            excludeSeen: false,
+          });
+          if (!secondPage.error && Array.isArray(secondPage.data) && secondPage.data.length > 0) {
+            bankRes = { data: [...bankRes.data, ...secondPage.data], error: null };
+          }
+        }
+      }
+
+      if (bankRes.error && /column|schema cache/i.test(bankRes.error.message || '')) {
+        // Graceful fallback if Question Bank v2 migration has not been applied on this environment yet
+        let fallbackQ = supabaseAdmin
+          .from('question_bank')
+          .select(v1Columns)
+          .eq('status', 'published')
+          .in('subject', dbSubjects);
+        if (yearFilter) fallbackQ = fallbackQ.eq('year', yearFilter);
+        if (difficultyFilter && !requestedTargetTier) fallbackQ = fallbackQ.ilike('difficulty', difficultyFilter);
+        if (topicOrFilter && typeof (fallbackQ as any).or === 'function') {
+          fallbackQ = (fallbackQ as any).or(topicOrFilter);
+        }
+        bankRes = await fallbackQ.limit(topicLock ? 400 : 600);
+      } else if (
+        !bankRes.error &&
+        poolFilter === 'twin' &&
+        (!Array.isArray(bankRes.data) || bankRes.data.length < Math.min(limit, 10))
+      ) {
+        // Transparent fallback to originals if twin variants have not yet been generated for these subjects
+        const fallbackAllRes = await buildV2Query('original');
+        if (!fallbackAllRes.error && Array.isArray(fallbackAllRes.data)) {
+          poolFallbackUsed = true;
+          bankRes = {
+            data: [...(bankRes.data || []), ...fallbackAllRes.data],
+            error: null,
+          };
         }
       }
 
@@ -1133,9 +1234,10 @@ export function registerStage3LearningRoutes(router: Router): void {
       if (requestedTopic && topicsMatch(q.subjectCanonical, q.topicLabel, requestedTopic, q.question)) {
         return 0;
       }
+      const cKey = canonicalTopicKey(q.subjectCanonical, q.topicLabel);
       const t = q.topicLabel.toLowerCase();
-      if (dueTopicsSet.has(t)) return 1;
-      if (weakTopicsSet.has(t)) return 2;
+      if (dueTopicsSet.has(cKey) || dueTopicsSet.has(t)) return 1;
+      if (weakTopicsSet.has(cKey) || weakTopicsSet.has(t)) return 2;
       return 3;
     };
 
@@ -1267,8 +1369,8 @@ export function registerStage3LearningRoutes(router: Router): void {
         targetTier: inferredTargetTier,
         targetDifficulty: effectiveTargetDifficulty,
         reason: adaptiveReason,
-        dueTopicsCount: dueTopicsSet.size,
-        weakTopicsCount: weakTopicsSet.size,
+        dueTopicsCount: dueTopicsCanonicalCount,
+        weakTopicsCount: weakTopicsCanonicalCount,
         requestedTopic: requestedTopic || null,
         topicLock,
       },
@@ -1515,7 +1617,7 @@ export function registerStage3LearningRoutes(router: Router): void {
               if (ev.subject) bucket.subjects.add(normalizedSubj);
               bucket.hasQualifyingWork = true;
 
-              const tKey = `${normalizedSubj}::${dbTopic}`;
+              const tKey = canonicalTopicKey(normalizedSubj, dbTopic);
               const tBucket = topicDeltas.get(tKey) || {
                 subject: normalizedSubj,
                 topic: dbTopic,
@@ -1680,15 +1782,18 @@ export function registerStage3LearningRoutes(router: Router): void {
           if (topicDeltas.size > 0) {
             const { data: existingMastery } = await supabaseAdmin
               .from('student_topic_mastery')
-              .select('subject, topic, attempted_count, correct_count, correct_streak, ease_factor, interval_days')
+              .select('subject, topic, attempted_count, correct_count, mastery_score, correct_streak, ease_factor, interval_days, last_attempt_at, last_result, next_review_at')
               .eq('user_id', userId);
 
+            const aggregatedExisting = aggregateMasteryRowsByCanonicalTopic(
+              (existingMastery || []) as MasteryPolicyRow[]
+            );
             const masteryMap = new Map(
-              (existingMastery || []).map((m: any) => [`${m.subject}::${m.topic}`, m])
+              aggregatedExisting.map((m) => [m.canonicalKey, m])
             );
 
-            masteryUpserts = Array.from(topicDeltas.values()).map((delta) => {
-              const prev = masteryMap.get(`${delta.subject}::${delta.topic}`);
+            masteryUpserts = Array.from(topicDeltas.entries()).map(([canonKey, delta]) => {
+              const prev = masteryMap.get(canonKey);
               const orderedOutcomes = [...delta.outcomes]
                 .sort((a, b) => a.occurredAt.localeCompare(b.occurredAt))
                 .map((o) => o.isCorrect);
@@ -1702,10 +1807,12 @@ export function registerStage3LearningRoutes(router: Router): void {
                 lastAttemptAt: delta.lastAttemptAt,
               });
 
+              // Reuse existing stored (subject, topic) key when a canonical alias already exists
+              // so alias variants converge into a single row; otherwise preserve incoming label.
               return {
                 user_id: userId,
-                subject: delta.subject,
-                topic: delta.topic,
+                subject: prev?.subject ? String(prev.subject) : delta.subject,
+                topic: prev?.topic ? String(prev.topic) : delta.topic,
                 attempted_count: sm2.attemptedCount,
                 correct_count: sm2.correctCount,
                 mastery_score: sm2.masteryScore,
@@ -1818,6 +1925,44 @@ export function registerStage3LearningRoutes(router: Router): void {
               await recordServerStreakRpc(supabaseAdmin, userId, LAGOS_TIMEZONE);
             } catch {
               // Summary also derives streak deterministically from student_daily_usage
+            }
+          }
+
+          // 5. Enqueue a non-blocking signal outbox event so background adaptive workers
+          // (`signalWorker.ts`) also process Smart Practice / Blitz / CBT attempts.
+          const freshQuestionAttempts = freshEvents.filter(
+            (ev) => ev.eventType === 'question_attempt'
+          );
+          if (freshQuestionAttempts.length > 0) {
+            try {
+              const outboxTable = supabaseAdmin.from('signal_processing_outbox') as any;
+              if (outboxTable && typeof outboxTable.upsert === 'function') {
+                await Promise.resolve(
+                  outboxTable.upsert(
+                    {
+                      user_id: userId,
+                      event_kind: 'learning_event_received',
+                      idempotency_key: `activity-sync:${userId}:${freshQuestionAttempts[0].clientEventId}`,
+                      payload: {
+                        source: 'activity_sync',
+                        learning_event_id: freshQuestionAttempts[0].clientEventId,
+                        attempts_count: freshQuestionAttempts.length,
+                        subjects: Array.from(
+                          new Set(
+                            freshQuestionAttempts.map((e) =>
+                              canonicalSubjectName(e.subject || 'JAMB UTME')
+                            )
+                          )
+                        ),
+                      },
+                      processing_status: 'pending',
+                    },
+                    { onConflict: 'idempotency_key', ignoreDuplicates: true }
+                  )
+                ).catch(() => {});
+              }
+            } catch {
+              // Non-blocking: signal outbox table is optional in minimal mock environments
             }
           }
         }

@@ -1,3 +1,24 @@
+import {
+  buildScorePrediction,
+  SCORE_PREDICTION_MIN_ATTEMPTS_PER_SUBJECT,
+  SCORE_PREDICTION_MODEL_VERSION,
+  SCORE_PREDICTION_PRIOR_ATTEMPTS,
+  SCORE_PREDICTION_PRIOR_CORRECT,
+  type ScoreSubjectInput,
+} from '../../shared/scorePrediction';
+import {
+  aggregateMasteryRowsByCanonicalTopic,
+  canonicalSubjectName,
+  canonicalTopicKey,
+  isTopicMasteryWeak,
+} from './masteryPolicy';
+import {
+  fetchUnifiedActivePracticeDays,
+  fetchUnifiedAttemptHistory,
+} from './unifiedEvidence';
+
+export { buildScorePrediction, type ScoreSubjectInput };
+
 export type MasteryRow = {
   subject: string;
   topic: string;
@@ -6,83 +27,26 @@ export type MasteryRow = {
   mastery_score: number;
   next_review_at: string | null;
   interval_days?: number | null;
+  correct_streak?: number | null;
+  last_attempt_at?: string | null;
   last_result?: string | null;
 };
 
-export type ScoreSubjectInput = {
-  subject: string;
-  attempted: number;
-  correct: number;
-};
-
-export function buildScorePrediction(
-  subjects: ScoreSubjectInput[],
-  options?: {
-    activePracticeDays?: number;
-    requiredPracticeDays?: number;
-  }
-) {
-  const requiredPracticeDays = Math.max(1, options?.requiredPracticeDays ?? 5);
-  const activePracticeDays =
-    typeof options?.activePracticeDays === 'number'
-      ? Math.max(0, Math.floor(options.activePracticeDays))
-      : requiredPracticeDays;
-  const evidenceGateUnlocked = activePracticeDays >= requiredPracticeDays;
-
-  const breakdown = subjects.map((subject) => {
-    const estimatedAccuracy = subject.attempted
-      ? (subject.correct + 5) / (subject.attempted + 10)
-      : null;
-    return {
-      subject: subject.subject,
-      attempted: subject.attempted,
-      correct: subject.correct,
-      accuracy: subject.attempted ? Math.round((subject.correct / subject.attempted) * 100) : null,
-      projectedScore: estimatedAccuracy === null ? null : Math.round(estimatedAccuracy * 100),
-      ready: subject.attempted >= 10,
-    };
-  });
-  const enoughData =
-    evidenceGateUnlocked && breakdown.length === 4 && breakdown.every((item) => item.ready);
-  const minSample = breakdown.length ? Math.min(...breakdown.map((item) => item.attempted)) : 0;
-  const predictedScore = enoughData
-    ? Math.max(0, Math.min(400, breakdown.reduce((sum, item) => sum + (item.projectedScore || 0), 0)))
-    : null;
-  const margin = enoughData ? Math.max(5, Math.min(25, Math.round(40 / Math.sqrt(minSample)))) : null;
-  return {
-    status: enoughData ? ('ready' as const) : ('insufficient_data' as const),
-    predictedScore,
-    lowerBound: predictedScore === null ? null : Math.max(0, predictedScore - margin!),
-    upperBound: predictedScore === null ? null : Math.min(400, predictedScore + margin!),
-    confidence: enoughData
-      ? minSample >= 50
-        ? ('high' as const)
-        : minSample >= 25
-        ? ('medium' as const)
-        : ('low' as const)
-      : ('insufficient' as const),
-    activePracticeDays,
-    requiredPracticeDays,
-    evidenceGateUnlocked,
-    totalAttempts: breakdown.reduce((sum, item) => sum + item.attempted, 0),
-    subjects: breakdown,
-  };
-}
-
 export function buildTopicRecommendations(rows: MasteryRow[], now = Date.now()) {
-  const due = rows
+  const consolidated = aggregateMasteryRowsByCanonicalTopic(rows);
+  const due = consolidated
     .filter((row) => row.next_review_at && new Date(row.next_review_at).getTime() <= now)
     .sort((a, b) => new Date(a.next_review_at!).getTime() - new Date(b.next_review_at!).getTime());
-  const focus = rows
-    .filter((row) => row.attempted_count >= 2 && row.mastery_score < 75)
+  const focus = consolidated
+    .filter((row) => isTopicMasteryWeak(row, { minAttempts: 2 }))
     .sort((a, b) => Number(a.mastery_score) - Number(b.mastery_score))
     .slice(0, 5);
   const selected = new Map<string, { row: MasteryRow; reason: string }>();
   for (const row of due.slice(0, 10)) {
-    selected.set(`${row.subject.toLowerCase()}::${row.topic.toLowerCase()}`, { row, reason: 'spaced_review_due' });
+    selected.set(canonicalTopicKey(row.subject, row.topic), { row, reason: 'spaced_review_due' });
   }
   for (const row of focus) {
-    const key = `${row.subject.toLowerCase()}::${row.topic.toLowerCase()}`;
+    const key = canonicalTopicKey(row.subject, row.topic);
     if (!selected.has(key)) selected.set(key, { row, reason: 'low_mastery_focus' });
   }
   return [...selected.values()].slice(0, 10).map(({ row, reason }, index) => ({
@@ -149,16 +113,17 @@ export function buildSyllabusCoverage(
 }
 
 export function buildStudyPlan(rows: MasteryRow[], now = Date.now(), days = 7) {
-  const due = rows
+  const consolidated = aggregateMasteryRowsByCanonicalTopic(rows);
+  const due = consolidated
     .filter((row) => row.next_review_at && new Date(row.next_review_at).getTime() <= now)
     .sort((a, b) => new Date(a.next_review_at!).getTime() - new Date(b.next_review_at!).getTime());
-  const weak = rows
-    .filter((row) => row.attempted_count >= 2 && row.mastery_score < 75)
+  const weak = consolidated
+    .filter((row) => isTopicMasteryWeak(row, { minAttempts: 2 }))
     .sort((a, b) => Number(a.mastery_score) - Number(b.mastery_score));
   const ordered = [...new Map([...due, ...weak].map((row) => [
-    `${row.subject.toLowerCase()}::${row.topic.toLowerCase()}`, row,
+    canonicalTopicKey(row.subject, row.topic), row,
   ])).values()];
-  if (!rows.length) {
+  if (!consolidated.length) {
     return {
       status: 'diagnostic_required' as const,
       summary: 'Complete a diagnostic session before a personalized study plan can be built.',
@@ -171,7 +136,7 @@ export function buildStudyPlan(rows: MasteryRow[], now = Date.now(), days = 7) {
     const second = ordered[(index + 1) % Math.max(ordered.length, 1)];
     const actions = first ? [{
       subject: first.subject, topic: first.topic,
-      action: due.some((row) => row.subject === first.subject && row.topic === first.topic) ? 'spaced_review' : 'targeted_practice',
+      action: due.some((row) => canonicalTopicKey(row.subject, row.topic) === canonicalTopicKey(first.subject, first.topic)) ? 'spaced_review' : 'targeted_practice',
       reason: Number(first.mastery_score) < 50 ? 'low_mastery_priority' : 'reinforcement',
     }] : [];
     if (second && second !== first && (index % 2 === 0)) actions.push({
@@ -185,7 +150,7 @@ export function buildStudyPlan(rows: MasteryRow[], now = Date.now(), days = 7) {
       ? `A ${planDays.length}-day plan prioritizing ${due.length} due reviews and ${weak.length} weak topics.`
       : 'No overdue or low-mastery topics are currently identified. Continue balanced practice.',
     days: planDays,
-    evidence_topics: rows.length,
+    evidence_topics: consolidated.length,
     due_review_topics: due.length,
     weak_topics: weak.length,
   };
@@ -354,11 +319,11 @@ export async function executeEngineRequest(db: any, item: EngineRequest) {
 
   const { data: masteryRows, error: masteryError } = await db
     .from('student_topic_mastery')
-    .select('subject, topic, attempted_count, correct_count, mastery_score, next_review_at, interval_days, last_result')
+    .select('subject, topic, attempted_count, correct_count, mastery_score, next_review_at, interval_days, correct_streak, last_attempt_at, last_result')
     .eq('user_id', item.user_id)
     .order('mastery_score', { ascending: true });
   if (masteryError) throw masteryError;
-  const mastery = (masteryRows || []) as MasteryRow[];
+  const mastery = aggregateMasteryRowsByCanonicalTopic((masteryRows || []) as MasteryRow[]);
   const now = Date.now();
   let output: Record<string, any>;
 
@@ -409,15 +374,13 @@ export async function executeEngineRequest(db: any, item: EngineRequest) {
       break;
     }
     case 'score-prediction-engine': {
-      const [profileResult, catalogueResult, attemptsResult] = await Promise.all([
+      const [profileResult, catalogueResult, unifiedAttempts] = await Promise.all([
         db.from('profiles').select('registered_subjects').eq('id', item.user_id).maybeSingle(),
         db.from('jamb_subjects').select('slug, display_name, aliases').eq('is_active', true),
-        db.from('learning_session_items').select('is_correct, question_bank(subject)')
-          .eq('user_id', item.user_id).not('answered_at', 'is', null)
-          .order('answered_at', { ascending: false }).limit(5000),
+        fetchUnifiedAttemptHistory(db, item.user_id, { limit: 5000 }),
       ]);
-      if (profileResult.error || catalogueResult.error || attemptsResult.error) {
-        throw profileResult.error || catalogueResult.error || attemptsResult.error;
+      if (profileResult.error || catalogueResult.error || unifiedAttempts.error) {
+        throw profileResult.error || catalogueResult.error || unifiedAttempts.error;
       }
       const registered = profileResult.data?.registered_subjects || [];
       const catalogue = catalogueResult.data || [];
@@ -429,7 +392,7 @@ export async function executeEngineRequest(db: any, item: EngineRequest) {
         );
         return match ? {
           slug: match.slug, name: match.display_name,
-          bankName: match.slug === 'use-of-english' ? 'Use of English' : match.display_name,
+          canonicalName: canonicalSubjectName(match.display_name),
         } : null;
       });
       if (subjects.length !== 4 || subjects.some((subject: any) => !subject) ||
@@ -437,17 +400,44 @@ export async function executeEngineRequest(db: any, item: EngineRequest) {
         output = { status: 'insufficient_data', reason: 'valid_four_subject_combination_required' };
         break;
       }
-      const attempts = attemptsResult.data || [];
-      const prediction = buildScorePrediction(subjects.map((subject: any) => {
-        const relevant = attempts.filter((attempt: any) =>
-          String(attempt.question_bank?.subject || '').toLowerCase() === subject.bankName.toLowerCase()
-        );
-        return {
-          subject: subject.name,
-          attempted: relevant.length,
-          correct: relevant.filter((attempt: any) => attempt.is_correct).length,
-        };
-      }));
+
+      const masteryBySubj = new Map<string, { attempted: number; correct: number }>();
+      let maxMasteryIntervalDays = 0;
+      for (const row of mastery) {
+        const key = canonicalSubjectName(row.subject).toLowerCase();
+        const curr = masteryBySubj.get(key) || { attempted: 0, correct: 0 };
+        curr.attempted += Number(row.attempted_count || 0);
+        curr.correct += Number(row.correct_count || 0);
+        masteryBySubj.set(key, curr);
+        if (typeof row.interval_days === 'number') {
+          maxMasteryIntervalDays = Math.max(maxMasteryIntervalDays, row.interval_days);
+        }
+      }
+
+      const attempts = unifiedAttempts.attempts;
+      const activeDaysMeta = await fetchUnifiedActivePracticeDays(db, item.user_id, {
+        sessionAttemptTimestamps: attempts.map((a) => a.answeredAt),
+        maxMasteryIntervalDays,
+      });
+
+      const prediction = buildScorePrediction(
+        subjects.map((subject: any) => {
+          const targetKey = subject.canonicalName.toLowerCase();
+          const relevant = attempts.filter(
+            (attempt) => canonicalSubjectName(attempt.subject).toLowerCase() === targetKey
+          );
+          const attemptCount = relevant.length;
+          const attemptCorrect = relevant.filter((attempt) => attempt.isCorrect).length;
+          const masteryStat = masteryBySubj.get(targetKey) || { attempted: 0, correct: 0 };
+          const useMastery = masteryStat.attempted > attemptCount;
+          return {
+            subject: subject.name,
+            attempted: useMastery ? masteryStat.attempted : attemptCount,
+            correct: useMastery ? masteryStat.correct : attemptCorrect,
+          };
+        }),
+        { activePracticeDays: activeDaysMeta.activePracticeDays }
+      );
       if (prediction.status === 'ready' && prediction.predictedScore !== null) {
         const { data: existingSnapshot, error: existingSnapshotError } = await db
           .from('score_prediction_snapshots')
@@ -463,10 +453,16 @@ export async function executeEngineRequest(db: any, item: EngineRequest) {
             lower_bound: prediction.lowerBound,
             upper_bound: prediction.upperBound,
             confidence_level: prediction.confidence,
-            model_version: 'phase2-smoothed-subject-accuracy-v1',
+            model_version: SCORE_PREDICTION_MODEL_VERSION,
             answered_question_count: prediction.totalAttempts,
             subject_breakdown: Object.fromEntries(prediction.subjects.map((row) => [row.subject, row])),
-            prediction_factors: { engine_run_id: runId, prior_correct: 5, prior_attempts: 10, minimum_attempts_per_subject: 10 },
+            prediction_factors: {
+              engine_run_id: runId,
+              prior_correct: SCORE_PREDICTION_PRIOR_CORRECT,
+              prior_attempts: SCORE_PREDICTION_PRIOR_ATTEMPTS,
+              minimum_attempts_per_subject: SCORE_PREDICTION_MIN_ATTEMPTS_PER_SUBJECT,
+              active_practice_days: prediction.activePracticeDays,
+            },
           });
           if (snapshotError) throw snapshotError;
         }
@@ -479,7 +475,7 @@ export async function executeEngineRequest(db: any, item: EngineRequest) {
           value: prediction.predictedScore,
           confidence: prediction.confidence === 'high' ? 0.9 : prediction.confidence === 'medium' ? 0.7 : 0.5,
           purpose_key: 'personalized_learning',
-          provenance: { engine_run_id: runId, model_version: 'phase2-smoothed-subject-accuracy-v1' },
+          provenance: { engine_run_id: runId, model_version: SCORE_PREDICTION_MODEL_VERSION },
           observed_at: new Date().toISOString(),
           idempotency_key: `engine-run:${runId}:predicted-score`,
         }, { onConflict: 'user_id,idempotency_key', ignoreDuplicates: true });
@@ -500,15 +496,15 @@ export async function executeEngineRequest(db: any, item: EngineRequest) {
       output = buildStudyPlan(mastery, now, Number(item.payload.plan_days || 7));
       break;
     case 'learning-analytics-engine': {
-      const { data: attempts, error: attemptsError } = await db
-        .from('learning_session_items')
-        .select('is_correct, elapsed_ms, question_bank(subject, topic)')
-        .eq('user_id', item.user_id)
-        .not('answered_at', 'is', null)
-        .order('answered_at', { ascending: false })
-        .limit(5000);
-      if (attemptsError) throw attemptsError;
-      output = buildLearningAnalytics(attempts || []);
+      const unified = await fetchUnifiedAttemptHistory(db, item.user_id, { limit: 5000 });
+      if (unified.error) throw unified.error;
+      output = buildLearningAnalytics(
+        unified.attempts.map((attempt) => ({
+          is_correct: attempt.isCorrect,
+          elapsed_ms: attempt.elapsedMs,
+          question_bank: { subject: attempt.subject, topic: attempt.topic },
+        }))
+      );
       break;
     }
     case 'ai-tutor-engine':

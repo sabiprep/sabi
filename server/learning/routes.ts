@@ -18,6 +18,22 @@ import { buildAdaptiveDecisionRows, selectPersonalizedQuestions, type Personaliz
 import { enqueueNotification } from '../notifications/queue';
 import { awardXP, recordStudyActivity } from '../gamification/service';
 import { deriveTargetTwinTierFromScore, registerStage3LearningRoutes } from './activitySync';
+import {
+  buildScorePrediction,
+  SCORE_PREDICTION_MODEL_VERSION,
+} from '../../shared/scorePrediction';
+import {
+  aggregateMasteryRowsByCanonicalTopic,
+  canonicalSubjectName,
+  isTopicMasteryGraduated,
+  isTopicMasteryWeak,
+  resolveEffectiveTopicAccuracy,
+} from './masteryPolicy';
+import {
+  fetchUnifiedActivePracticeDays,
+  fetchUnifiedAttemptHistory,
+  fetchUnifiedRecentQuestionIds,
+} from './unifiedEvidence';
 
 const router = Router();
 registerStage3LearningRoutes(router);
@@ -645,25 +661,20 @@ router.post('/sessions', requireAuth, validateBody(createSessionSchema), async (
       const orderedCandidates = shuffle(candidates || []);
 
       if (mode === 'smart_practice' || mode === 'blitz') {
-        const [masteryResult, recentResult] = await Promise.all([
+        const [masteryResult, recentQuestionIds] = await Promise.all([
           supabaseAdmin.from('student_topic_mastery')
-            .select('subject, topic, mastery_score, next_review_at, attempted_count, correct_streak, interval_days, last_result')
+            .select('subject, topic, mastery_score, next_review_at, attempted_count, correct_count, correct_streak, interval_days, last_result')
             .eq('user_id', userId),
-          supabaseAdmin.from('learning_session_items')
-            .select('question_id')
-            .eq('user_id', userId)
-            .not('answered_at', 'is', null)
-            .order('answered_at', { ascending: false })
-            .limit(120),
+          fetchUnifiedRecentQuestionIds(supabaseAdmin, userId, 300),
         ]);
-        if (masteryResult.error || recentResult.error) {
-          console.error('[SABI] Adaptive practice lookup failed:', masteryResult.error?.message || recentResult.error?.message);
+        if (masteryResult.error) {
+          console.error('[SABI] Adaptive practice lookup failed:', masteryResult.error?.message);
           return res.status(503).json({ error: 'Personalized practice is temporarily unavailable.' });
         }
         const ranked = selectPersonalizedQuestions({
           candidates: orderedCandidates,
           mastery: masteryResult.data || [],
-          recentQuestionIds: (recentResult.data || []).map((row) => row.question_id),
+          recentQuestionIds,
           limit,
           mode,
         });
@@ -1210,17 +1221,31 @@ router.get('/coverage', requireAuth, async (req, res) => {
     });
     if (!objectives.length) return res.json(buildSyllabusCoverage([], []));
 
-    const { data: answeredItems, error: answeredError } = await supabaseAdmin
-      .from('learning_session_items')
-      .select('question_id')
-      .eq('user_id', userId)
-      .not('answered_at', 'is', null)
-      .limit(10000);
-    if (answeredError) {
-      console.error('[SABI] Answered learning evidence lookup failed:', answeredError.message);
+    const [answeredItemsRes, activityItemsRes] = await Promise.all([
+      supabaseAdmin
+        .from('learning_session_items')
+        .select('question_id')
+        .eq('user_id', userId)
+        .not('answered_at', 'is', null)
+        .limit(10000),
+      Promise.resolve(
+        supabaseAdmin
+          .from('student_activity_events')
+          .select('question_id')
+          .eq('user_id', userId)
+          .eq('event_type', 'question_attempt')
+          .limit(10000)
+      ).catch(() => ({ data: [], error: null })),
+    ]);
+    if (answeredItemsRes.error && activityItemsRes?.error) {
+      console.error('[SABI] Answered learning evidence lookup failed:', answeredItemsRes.error.message);
       return res.status(503).json({ error: 'Syllabus coverage is temporarily unavailable.' });
     }
-    const questionIds = [...new Set((answeredItems || []).map((item) => item.question_id))];
+    const questionIds = [...new Set([
+      ...(answeredItemsRes.data || []).map((item: any) => String(item.question_id || '').trim()),
+      ...((!activityItemsRes?.error && Array.isArray(activityItemsRes?.data) ? activityItemsRes.data : []) as any[])
+        .map((item) => String(item.question_id || '').trim().replace(/-cbt-\d+$/, '')),
+    ].filter(Boolean))];
     let answeredContent: Array<{ topicId: string | null; subtopicId: string | null }> = [];
     if (questionIds.length) {
       const { data: questionRows, error: questionError } = await supabaseAdmin
@@ -1265,63 +1290,48 @@ router.get('/recommendations', requireAuth, async (req, res) => {
       return res.status(503).json({ error: 'Recommendations are temporarily unavailable.' });
     }
 
-    const mastery = data || [];
+    const mastery = aggregateMasteryRowsByCanonicalTopic(data || []);
     const now = Date.now();
-    const isTopicRowGraduated = (item: any) => {
-      const attempted = Number(item.attempted_count || 0);
-      const streak = Number(item.correct_streak || 0);
-      const score = Number(item.mastery_score || 0);
-      return (
-        attempted >= 3 &&
-        streak >= 2 &&
-        score >= 75 &&
-        item.last_result !== 'incorrect'
-      );
-    };
 
     const graduatedTopics = mastery
-      .filter(isTopicRowGraduated)
+      .filter((item) => isTopicMasteryGraduated(item))
       .map((item) => ({
         subject: item.subject,
         topic: item.topic,
         intervalDays: Number(item.interval_days || 1),
         nextReviewAt: item.next_review_at || null,
-        masteryScore: Number(item.mastery_score || 0),
+        masteryScore: resolveEffectiveTopicAccuracy(item),
       }));
 
     const focusTopics = mastery
-      .filter(
-        (item) =>
-          !isTopicRowGraduated(item) &&
-          ((item.attempted_count >= 2 && item.mastery_score < 75) ||
-            item.last_result === 'incorrect')
-      )
-      .sort((a, b) => Number(a.mastery_score) - Number(b.mastery_score))
+      .filter((item) => isTopicMasteryWeak(item, { minAttempts: 2 }))
+      .sort((a, b) => resolveEffectiveTopicAccuracy(a) - resolveEffectiveTopicAccuracy(b))
       .slice(0, 5);
 
     const dueReviews = mastery
       .filter((item) => item.next_review_at && new Date(item.next_review_at).getTime() <= now)
       .sort((a, b) => {
-        const aUnrecovered = !isTopicRowGraduated(a) ? 0 : 1;
-        const bUnrecovered = !isTopicRowGraduated(b) ? 0 : 1;
+        const aUnrecovered = !isTopicMasteryGraduated(a) ? 0 : 1;
+        const bUnrecovered = !isTopicMasteryGraduated(b) ? 0 : 1;
         if (aUnrecovered !== bUnrecovered) return aUnrecovered - bUnrecovered;
         const timeDiff = new Date(a.next_review_at!).getTime() - new Date(b.next_review_at!).getTime();
         if (timeDiff !== 0) return timeDiff;
-        return Number(a.mastery_score) - Number(b.mastery_score);
+        return resolveEffectiveTopicAccuracy(a) - resolveEffectiveTopicAccuracy(b);
       });
 
-    const weakestTopic = focusTopics[0] || mastery.find((m) => !isTopicRowGraduated(m)) || mastery[0] || null;
+    const weakestTopic = focusTopics[0] || mastery.find((m) => !isTopicMasteryGraduated(m)) || mastery[0] || null;
     const reviewPlan = dueReviews.slice(0, 10).map((item) => {
-      const tier = deriveTargetTwinTierFromScore(Number(item.mastery_score), Number(item.attempted_count || 0));
+      const effectiveScore = resolveEffectiveTopicAccuracy(item);
+      const tier = deriveTargetTwinTierFromScore(effectiveScore, Number(item.attempted_count || 0));
       return {
         subject: item.subject,
         topic: item.topic,
-        masteryScore: Number(item.mastery_score),
+        masteryScore: effectiveScore,
         attemptedCount: Number(item.attempted_count || 0),
         intervalDays: item.interval_days || 1,
         nextReviewAt: item.next_review_at || null,
         lastResult: item.last_result || null,
-        graduated: isTopicRowGraduated(item),
+        graduated: isTopicMasteryGraduated(item),
         targetTier: tier.targetTier,
         targetDifficulty: tier.targetDifficulty,
         tierLabel: tier.label,
@@ -1335,8 +1345,7 @@ router.get('/recommendations', requireAuth, async (req, res) => {
     let totalAttempted = 0;
     let totalCorrect = 0;
     for (const item of mastery) {
-      const rawSubj = String(item.subject || '').trim();
-      const canonicalSubj = /^use of english$/i.test(rawSubj) ? 'English Language' : rawSubj || 'General';
+      const canonicalSubj = canonicalSubjectName(item.subject);
       const entry = subjectTotals.get(canonicalSubj) || { attempted: 0, correct: 0 };
       const a = Number(item.attempted_count || 0);
       const c = Number(item.correct_count || 0);
@@ -1406,23 +1415,18 @@ router.get('/score-prediction', requireAuth, async (req, res) => {
   if (!userId) return res.status(401).json({ error: 'Authentication required.' });
 
   try {
-    const [profileResult, catalogueResult, attemptsResult, masteryResult] = await Promise.all([
+    const [profileResult, catalogueResult, unifiedAttempts, masteryResult] = await Promise.all([
       supabaseAdmin.from('profiles').select('registered_subjects').eq('id', userId).maybeSingle(),
       supabaseAdmin.from('jamb_subjects').select('slug, display_name, aliases').eq('is_active', true),
-      supabaseAdmin.from('learning_session_items')
-        .select('question_id, is_correct, answered_at, question_bank(subject)')
-        .eq('user_id', userId)
-        .not('answered_at', 'is', null)
-        .order('answered_at', { ascending: false })
-        .limit(5000),
+      fetchUnifiedAttemptHistory(supabaseAdmin, userId, { limit: 5000 }),
       supabaseAdmin.from('student_topic_mastery')
-        .select('subject, attempted_count, correct_count, interval_days, last_attempt_at')
+        .select('subject, topic, attempted_count, correct_count, interval_days, last_attempt_at')
         .eq('user_id', userId)
         .limit(500),
     ]);
-    if (profileResult.error || catalogueResult.error || attemptsResult.error) {
+    if (profileResult.error || catalogueResult.error || unifiedAttempts.error) {
       console.error('[SABI] Score prediction data lookup failed:',
-        profileResult.error?.message || catalogueResult.error?.message || attemptsResult.error?.message);
+        profileResult.error?.message || catalogueResult.error?.message || unifiedAttempts.error?.message);
       return res.status(503).json({ error: 'Your score prediction is temporarily unavailable.' });
     }
 
@@ -1443,25 +1447,19 @@ router.get('/score-prediction', requireAuth, async (req, res) => {
       return match ? {
         slug: match.slug,
         name: match.display_name,
-        bankName: match.slug === 'use-of-english' ? 'Use of English' : match.display_name,
+        canonicalName: canonicalSubjectName(match.display_name),
       } : null;
     });
     if (subjects.some((item: any) => !item) || new Set(subjects.map((item: any) => item.slug)).size !== 4) {
       return res.status(400).json({ error: 'Your saved UTME subject combination is invalid. Update your subjects first.' });
     }
 
-    const normalizeSubjMatch = (s: string) => {
-      const lower = String(s || '').trim().toLowerCase();
-      return lower === 'use of english' || lower === 'english' ? 'english language' : lower;
-    };
-
     const masteryBySubject = new Map<string, { attempted: number; correct: number }>();
     let maxMasteryIntervalDays = 0;
-    const distinctPracticeDates = new Set<string>();
 
     if (!masteryResult.error && Array.isArray(masteryResult.data)) {
       for (const row of masteryResult.data) {
-        const key = normalizeSubjMatch(row.subject);
+        const key = canonicalSubjectName(row.subject).toLowerCase();
         const curr = masteryBySubject.get(key) || { attempted: 0, correct: 0 };
         curr.attempted += Number(row.attempted_count || 0);
         curr.correct += Number(row.correct_count || 0);
@@ -1469,99 +1467,65 @@ router.get('/score-prediction', requireAuth, async (req, res) => {
         if (typeof (row as any).interval_days === 'number') {
           maxMasteryIntervalDays = Math.max(maxMasteryIntervalDays, Number((row as any).interval_days));
         }
-        if (typeof (row as any).last_attempt_at === 'string' && (row as any).last_attempt_at.length >= 10) {
-          distinctPracticeDates.add((row as any).last_attempt_at.slice(0, 10));
-        }
       }
     }
 
-    const attempts = attemptsResult.data || [];
-    for (const attempt of attempts as any[]) {
-      if (typeof attempt?.answered_at === 'string' && attempt.answered_at.length >= 10) {
-        distinctPracticeDates.add(attempt.answered_at.slice(0, 10));
-      }
-    }
+    const attempts = unifiedAttempts.attempts;
+    const activeDaysMeta = await fetchUnifiedActivePracticeDays(supabaseAdmin, userId, {
+      sessionAttemptTimestamps: attempts.map((a) => a.answeredAt),
+      maxMasteryIntervalDays,
+    });
 
-    let combinedTotalAttempts = 0;
-    const breakdown = subjects.map((subject: any) => {
-      const targetNorm = normalizeSubjMatch(subject.bankName);
-      const relevant = attempts.filter((attempt: any) =>
-        normalizeSubjMatch(String(attempt.question_bank?.subject || '')) === targetNorm
+    const subjectInputs = subjects.map((subject: any) => {
+      const targetNorm = subject.canonicalName.toLowerCase();
+      const relevant = attempts.filter(
+        (attempt) => canonicalSubjectName(attempt.subject).toLowerCase() === targetNorm
       );
-      const sessionAttempted = relevant.length;
-      const sessionCorrect = relevant.filter((attempt) => attempt.is_correct).length;
-      const masteryStat = masteryBySubject.get(normalizeSubjMatch(subject.name)) ||
-        masteryBySubject.get(targetNorm) || { attempted: 0, correct: 0 };
+      const attemptCount = relevant.length;
+      const attemptCorrect = relevant.filter((attempt) => attempt.isCorrect).length;
+      const masteryStat = masteryBySubject.get(targetNorm) || { attempted: 0, correct: 0 };
 
-      // Prefer the richer server-verified attempt pool (session items or synced topic mastery)
-      const useMastery = masteryStat.attempted > sessionAttempted;
-      const attempted = useMastery ? masteryStat.attempted : sessionAttempted;
-      const correct = useMastery ? masteryStat.correct : sessionCorrect;
-      combinedTotalAttempts += attempted;
-
-      const estimatedAccuracy = attempted ? correct / attempted : null;
-      const projectedSubjectScore = estimatedAccuracy === null ? null : Math.round(estimatedAccuracy * 100);
+      // Prefer the richer server-verified attempt pool (unified attempts or synced topic mastery)
+      const useMastery = masteryStat.attempted > attemptCount;
       return {
         subject: subject.name,
-        attempted,
-        correct,
-        accuracy: attempted ? Math.round((correct / attempted) * 100) : null,
-        projectedScore: projectedSubjectScore,
-        ready: attempted >= 10,
+        attempted: useMastery ? masteryStat.attempted : attemptCount,
+        correct: useMastery ? masteryStat.correct : attemptCorrect,
       };
     });
 
-    const queryActiveDays =
-      typeof req.query.activeDays === 'string' && req.query.activeDays.trim() !== ''
-        ? Number(req.query.activeDays)
-        : null;
-    const inferredServerDays = Math.max(
-      distinctPracticeDates.size,
-      maxMasteryIntervalDays >= 5 ? 5 : 0,
-      distinctPracticeDates.size === 0 && combinedTotalAttempts >= 40 && queryActiveDays === null
-        ? 5
-        : combinedTotalAttempts > 0
-        ? 1
-        : 0
+    const prediction = buildScorePrediction(subjectInputs, {
+      activePracticeDays: activeDaysMeta.activePracticeDays,
+    });
+    const daysRemaining = Math.max(
+      0,
+      prediction.requiredPracticeDays - prediction.activePracticeDays
     );
-    const activePracticeDays =
-      queryActiveDays !== null && Number.isFinite(queryActiveDays)
-        ? Math.max(0, Math.floor(queryActiveDays))
-        : inferredServerDays;
-    const requiredPracticeDays = 5;
-    const evidenceGateUnlocked = activePracticeDays >= requiredPracticeDays;
-
-    const readySubjects = breakdown.filter((item) => item.ready);
-    const enoughData = evidenceGateUnlocked && readySubjects.length === 4;
-    const minSample = Math.min(...breakdown.map((item) => item.attempted));
-    const projectedScore = enoughData
-      ? Math.max(0, Math.min(400, breakdown.reduce((sum, item) => sum + (item.projectedScore || 0), 0)))
-      : null;
-    const margin = enoughData ? Math.max(5, Math.min(25, Math.round(40 / Math.sqrt(minSample)))) : null;
-    const daysRemaining = Math.max(0, requiredPracticeDays - activePracticeDays);
 
     res.set('Cache-Control', 'no-store');
     return res.json({
-      status: enoughData ? 'ready' : 'insufficient_data',
-      predictedScore: projectedScore,
-      scoreRange: projectedScore === null ? null : {
-        lower: Math.max(0, projectedScore - margin!),
-        upper: Math.min(400, projectedScore + margin!),
-      },
-      confidence: enoughData
-        ? minSample >= 50 ? 'high' : minSample >= 25 ? 'medium' : 'low'
-        : 'insufficient',
-      minimumAttemptsPerSubject: 10,
-      activePracticeDays,
-      requiredPracticeDays,
-      evidenceGateUnlocked,
-      totalAttempts: Math.max(attempts.length, combinedTotalAttempts),
-      subjects: breakdown,
-      message: !evidenceGateUnlocked
-        ? `5-Day Evidence Gate: You have practised on ${activePracticeDays} of ${requiredPracticeDays} active days (${daysRemaining} more day${
+      status: prediction.status,
+      modelVersion: SCORE_PREDICTION_MODEL_VERSION,
+      predictedScore: prediction.predictedScore,
+      scoreRange:
+        prediction.predictedScore === null
+          ? null
+          : {
+              lower: prediction.lowerBound,
+              upper: prediction.upperBound,
+            },
+      confidence: prediction.confidence,
+      minimumAttemptsPerSubject: prediction.minimumAttemptsPerSubject,
+      activePracticeDays: prediction.activePracticeDays,
+      requiredPracticeDays: prediction.requiredPracticeDays,
+      evidenceGateUnlocked: prediction.evidenceGateUnlocked,
+      totalAttempts: Math.max(attempts.length, prediction.totalAttempts),
+      subjects: prediction.subjects,
+      message: !prediction.evidenceGateUnlocked
+        ? `5-Day Evidence Gate: You have practised on ${prediction.activePracticeDays} of ${prediction.requiredPracticeDays} active days (${daysRemaining} more day${
             daysRemaining === 1 ? '' : 's'
-          } needed). Keep making good use of SABI across ${requiredPracticeDays} active days so SABI can gather real multi-day evidence before estimating your 0–400 UTME score.`
-        : enoughData
+          } needed). Keep making good use of SABI across ${prediction.requiredPracticeDays} active days so SABI can gather real multi-day evidence before estimating your 0–400 UTME score.`
+        : prediction.status === 'ready'
         ? 'This is an estimate from your 5+ days of answered UTME practice questions, not a guaranteed examination result.'
         : '5-Day Evidence Unlocked! Complete at least 10 answered questions in each of your four UTME subjects to unlock a meaningful 0–400 score estimate.',
     });
@@ -1621,20 +1585,23 @@ router.get('/mistakes', requireAuth, async (req, res) => {
   }
 
   try {
-    const { data: attempts, error: attemptsError } = await supabaseAdmin
-      .from('learning_session_items')
-      .select('id, session_id, question_id, selected_option, is_correct, answered_at')
-      .eq('user_id', userId)
-      .eq('is_correct', false)
-      .not('answered_at', 'is', null)
-      .order('answered_at', { ascending: false })
-      .limit(requestedLimit);
-    if (attemptsError) {
-      console.error('[SABI] Mistake notebook lookup failed:', attemptsError.message);
+    const unified = await fetchUnifiedAttemptHistory(supabaseAdmin, userId, {
+      limit: requestedLimit,
+      onlyIncorrect: true,
+    });
+    if (unified.error) {
+      console.error('[SABI] Mistake notebook lookup failed:', unified.error.message);
       return res.status(503).json({ error: 'Your mistake notebook is temporarily unavailable.' });
     }
 
-    const questionIds = [...new Set((attempts || []).map((item) => item.question_id))];
+    const attempts = unified.attempts;
+    const questionIds = [
+      ...new Set(
+        attempts
+          .map((item) => (item.questionId ? item.questionId.replace(/-cbt-\d+$/, '') : ''))
+          .filter(Boolean)
+      ),
+    ];
     const { data: questions, error: questionsError } = questionIds.length
       ? await supabaseAdmin.from('question_bank')
           .select('id, subject, topic, subtopic, question, option_a, option_b, option_c, option_d, answer, explanation_short, explanation')
@@ -1647,22 +1614,41 @@ router.get('/mistakes', requireAuth, async (req, res) => {
     }
 
     const byId = new Map((questions || []).map((question) => [question.id, question]));
-    const mistakes = (attempts || []).flatMap((attempt) => {
-      const question = byId.get(attempt.question_id);
-      if (!question) return [];
+    const mistakes = attempts.flatMap((attempt) => {
+      const lookupId = attempt.questionId ? attempt.questionId.replace(/-cbt-\d+$/, '') : '';
+      const question = lookupId ? byId.get(lookupId) : undefined;
+      if (!question) {
+        if (attempt.source !== 'student_activity_events') return [];
+        return [{
+          id: attempt.id,
+          sessionId: attempt.sessionId,
+          questionId: attempt.questionId || attempt.id,
+          subject: attempt.subject,
+          topic: attempt.topic,
+          subtopic: null,
+          question: null,
+          options: null,
+          selectedOption: attempt.selectedOption,
+          correctOption: null,
+          explanation: '',
+          answeredAt: attempt.answeredAt,
+          source: attempt.source,
+        }];
+      }
       return [{
         id: attempt.id,
-        sessionId: attempt.session_id,
+        sessionId: attempt.sessionId,
         questionId: question.id,
         subject: question.subject,
         topic: question.topic,
         subtopic: question.subtopic,
         question: question.question,
         options: { A: question.option_a, B: question.option_b, C: question.option_c, D: question.option_d },
-        selectedOption: attempt.selected_option,
+        selectedOption: attempt.selectedOption,
         correctOption: String(question.answer || '').trim().toUpperCase(),
         explanation: question.explanation_short || question.explanation || '',
-        answeredAt: attempt.answered_at,
+        answeredAt: attempt.answeredAt,
+        source: attempt.source,
       }];
     });
     res.set('Cache-Control', 'no-store');
@@ -1679,30 +1665,26 @@ router.get('/analytics', requireAuth, async (req, res) => {
   if (!userId) return res.status(401).json({ error: 'Authentication required.' });
 
   try {
-    const { data, error } = await supabaseAdmin.from('learning_session_items')
-      .select('is_correct, elapsed_ms, question_bank(subject, topic)')
-      .eq('user_id', userId)
-      .not('answered_at', 'is', null)
-      .order('answered_at', { ascending: false })
-      .limit(5000);
-    if (error) {
-      console.error('[SABI] Learning analytics lookup failed:', error.message);
+    const unified = await fetchUnifiedAttemptHistory(supabaseAdmin, userId, { limit: 5000 });
+    if (unified.error) {
+      console.error('[SABI] Learning analytics lookup failed:', unified.error.message);
       return res.status(503).json({ error: 'Learning analytics are temporarily unavailable.' });
     }
 
-    // PostgREST may return a one-to-many relation as an array; the analytics
-    // engine consumes the single related question row for each session item.
-    const attempts = (data || []).map((item) => ({
-      ...item,
-      question_bank: Array.isArray(item.question_bank) ? item.question_bank[0] || null : item.question_bank,
+    const attempts = unified.attempts.map((item) => ({
+      is_correct: item.isCorrect,
+      elapsed_ms: item.elapsedMs,
+      question_bank: { subject: item.subject, topic: item.topic },
     }));
     const analytics = buildLearningAnalytics(attempts);
     res.set('Cache-Control', 'no-store');
     return res.json({
       ...analytics,
       sample: {
-        basis: 'server_recorded_answered_attempts',
+        basis: 'unified_server_recorded_attempts',
         returned_attempts: attempts.length,
+        session_items_count: unified.sessionItemsCount,
+        activity_events_count: unified.activityEventsCount,
         capped: attempts.length === 5000,
       },
     });
