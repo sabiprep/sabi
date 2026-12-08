@@ -223,7 +223,7 @@ export function isQuestionMissingRequiredMedia(
   }
 
   const requiresVisualPattern =
-    /\b(?:in the diagram|from the diagram|the diagram (?:above|below|shows|represents)|in the figure|from the figure|the figure (?:above|below|shows)|in the graph|from the graph|the graph (?:above|below|shows)|in the circuit|the circuit (?:above|below|diagram)|shaded (?:portion|region|area|part)|bar chart (?:above|below|shows)|pie chart (?:above|below|shows)|histogram (?:above|below|shows)|venn diagram (?:above|below|shows))\b/i;
+    /\b(?:in the diagram|from the diagram|the diagram (?:above|below|shows|represents)|in the figure|from the figure|the figure (?:above|below|shows)|in the graph|from the graph|the graph (?:above|below|shows)|circuit diagram|the circuit (?:above|below|shown|diagram)|shaded (?:portion|region|area|part)|bar chart (?:above|below|shows)|pie chart (?:above|below|shows)|histogram (?:above|below|shows)|venn diagram (?:above|below|shows))\b/i;
 
   return requiresVisualPattern.test(text);
 }

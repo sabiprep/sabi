@@ -196,7 +196,15 @@ function mergeAdjacentInlineDollars(text: string): string {
   let cur = text;
   while (prev !== cur) {
     prev = cur;
-    cur = cur.replace(/\$([^$\n]+)\$\$([^$\n]+)\$/g, (_, a, b) => `$${a}${b}$`);
+    cur = cur.replace(/\$([^$\n]+)\$\$([^$\n]+)\$/g, (_, a: string, b: string) => {
+      if (/\^[^{\s]+$|\}$/.test(a) && b.startsWith('^')) {
+        return `$${'{'}${a}}${b}$`;
+      }
+      if (/\\[A-Za-z]+$/.test(a) && /^[A-Za-z]/.test(b)) {
+        return `$${a} ${b}$`;
+      }
+      return `$${a}${b}$`;
+    });
   }
   return cur;
 }
@@ -271,6 +279,17 @@ function normalizeUnprotectedSegment(segment: string): string {
     .replace(/\^\(\(([^()]+)\)\)/g, (_, inner) => `^(${String(inner).trim()})`)
     .replace(/_\(\(([^()]+)\)\)/g, (_, inner) => `_(${String(inner).trim()})`);
 
+  // Repair ALOC consecutive <sup>-3log5</sup><sup>2</sup> -> $-3\log_{5} 2$ inside exponent, or merge consecutive <sup> tags safely
+  out = applyOutsideMath(out, (plain) =>
+    plain
+      .replace(
+        /(\([^()]+\)|[a-zA-Z0-9\]]+)\s*<sup>\s*([^<]*?)log\s*(\d+)\s*<\/sup>\s*<sup>\s*([^<]+?)\s*<\/sup>/gi,
+        (_, base, coeff, logBase, arg) =>
+          `$${base}^{${convertInnerExprToLatex(String(coeff))}\\log_{${logBase}} ${convertInnerExprToLatex(String(arg))}}$`
+      )
+      .replace(/<\/sup>\s*<sup>/gi, ' ')
+  );
+
   // Convert HTML <sup> / <sub> first before compound math delimiters
   out = applyOutsideMath(out, (plain) =>
     plain
@@ -342,8 +361,9 @@ function normalizeUnprotectedSegment(segment: string): string {
   out = applyOutsideMath(out, (plain) =>
     plain
       .replace(/\b(\d+(?:\.\d+)?)o\b/g, '$$$1^\\circ$$')
-      .replace(/(\d+(?:\.\d+)?)\s*°\s*([CFK])\b/g, '$$$1^\\circ\\text{$2}$$')
-      .replace(/(\d+(?:\.\d+)?)\s*°(?!\s*[CFK])/g, '$$$1^\\circ$$')
+      .replace(/(\d+(?:\.\d+)?)\s*°\s*([CFK])(?![A-Za-z])/g, '$$$1^\\circ\\text{$2}$$')
+      .replace(/(\d+(?:\.\d+)?)\s*°(?=\s*[A-Za-z])/g, '$$$1^\\circ $$')
+      .replace(/(\d+(?:\.\d+)?)\s*°(?![A-Za-z])/g, '$$$1^\\circ$$')
   );
 
   // Convert compound & simple scientific units (`m/s2`, `ms-2`, `g/cm3`, `mol/dm3`, `kg/m3`, `250cm3`, `89.6 dm3`, `10 cm2`)
@@ -409,6 +429,295 @@ function normalizeUnprotectedSegment(segment: string): string {
   return out;
 }
 
+function decodeMathMlText(raw: string): string {
+  return raw
+    .replace(/<!--[\s\S]*?-->/g, '')
+    .replace(/&#x([0-9a-fA-F]+);/g, (_, hex) =>
+      String.fromCodePoint(parseInt(hex, 16))
+    )
+    .replace(/&#(\d+);/g, (_, dec) =>
+      String.fromCodePoint(parseInt(dec, 10))
+    )
+    .replace(/&times;/gi, '×')
+    .replace(/&divide;/gi, '÷')
+    .replace(/&minus;/gi, '−')
+    .replace(/&plusmn;/gi, '±')
+    .replace(/&le;/gi, '≤')
+    .replace(/&ge;/gi, '≥')
+    .replace(/&ne;/gi, '≠')
+    .replace(/&pi;/gi, 'π')
+    .replace(/&theta;/gi, 'θ')
+    .replace(/&alpha;/gi, 'α')
+    .replace(/&beta;/gi, 'β')
+    .replace(/&gamma;/gi, 'γ')
+    .replace(/&delta;/gi, 'δ')
+    .replace(/&Delta;/g, 'Δ')
+    .replace(/&lambda;/gi, 'λ')
+    .replace(/&omega;/gi, 'ω')
+    .replace(/&Omega;/g, 'Ω')
+    .replace(/&infin;/gi, '∞')
+    .replace(/&int;/gi, '∫')
+    .replace(/&sum;/gi, '∑')
+    .replace(/&radic;/gi, '√')
+    .replace(/&deg;/gi, '°')
+    .replace(/&lt;/gi, '<')
+    .replace(/&gt;/gi, '>')
+    .replace(/&amp;/gi, '&')
+    .replace(/&nbsp;/gi, ' ');
+}
+
+interface MathMlNode {
+  tag: string;
+  attrs: string;
+  children: MathMlNode[];
+  text: string;
+}
+
+function parseMathMlTree(xml: string): MathMlNode {
+  const cleaned = xml.replace(/<!--[\s\S]*?-->/g, '');
+  const root: MathMlNode = { tag: 'root', attrs: '', children: [], text: '' };
+  const stack: MathMlNode[] = [root];
+  const tokenRegex = /<\/?([a-zA-Z0-9:-]+)([^>]*)>|([^<]+)/g;
+  let match: RegExpExecArray | null;
+
+  while ((match = tokenRegex.exec(cleaned)) !== null) {
+    const [full, rawTag, rawAttrs, textPart] = match;
+    const parent = stack[stack.length - 1];
+
+    if (textPart !== undefined) {
+      const decoded = decodeMathMlText(textPart);
+      if (decoded.trim()) {
+        parent.children.push({ tag: '#text', attrs: '', children: [], text: decoded });
+      }
+      continue;
+    }
+
+    const tag = rawTag.replace(/^.*:/, '').toLowerCase();
+    const isClosing = full.startsWith('</');
+    const isSelfClosing = full.endsWith('/>');
+
+    if (isClosing) {
+      while (stack.length > 1 && stack[stack.length - 1].tag !== tag) {
+        stack.pop();
+      }
+      if (stack.length > 1) stack.pop();
+    } else {
+      const node: MathMlNode = {
+        tag,
+        attrs: rawAttrs || '',
+        children: [],
+        text: '',
+      };
+      parent.children.push(node);
+      if (!isSelfClosing) {
+        stack.push(node);
+      }
+    }
+  }
+
+  return root;
+}
+
+function mathMlTextContent(node: MathMlNode): string {
+  if (node.tag === '#text') return node.text.trim();
+  return node.children.map(mathMlTextContent).join('').trim();
+}
+
+function mapMathMlSymbolToLatex(sym: string, tag: string): string {
+  const t = sym.trim();
+  if (!t) return '';
+  const map: Record<string, string> = {
+    '×': '\\times ',
+    '÷': '\\div ',
+    '·': '\\cdot ',
+    '−': '-',
+    '±': '\\pm ',
+    '∓': '\\mp ',
+    '≤': '\\le ',
+    '≥': '\\ge ',
+    '≠': '\\ne ',
+    '≈': '\\approx ',
+    '≡': '\\equiv ',
+    '∞': '\\infty ',
+    '∫': '\\int ',
+    '∑': '\\sum ',
+    '∏': '\\prod ',
+    'π': '\\pi ',
+    'θ': '\\theta ',
+    'α': '\\alpha ',
+    'β': '\\beta ',
+    'γ': '\\gamma ',
+    'δ': '\\delta ',
+    'Δ': '\\Delta ',
+    'λ': '\\lambda ',
+    'μ': '\\mu ',
+    'σ': '\\sigma ',
+    'φ': '\\phi ',
+    'ω': '\\omega ',
+    'Ω': '\\Omega ',
+    '°': '^{\\circ}',
+    '→': '\\rightarrow ',
+    '←': '\\leftarrow ',
+    '⇒': '\\Rightarrow ',
+    '∠': '\\angle ',
+    '△': '\\triangle ',
+    '⊥': '\\perp ',
+    '∥': '\\parallel ',
+    '∴': '\\therefore ',
+    '∵': '\\because ',
+    '{': '\\{',
+    '}': '\\}',
+    '%': '\\%',
+    '_': '\\_',
+    '#': '\\#',
+    '&': '\\&',
+  };
+  if (map[t]) return map[t];
+  if (tag === 'mi' && /^(sin|cos|tan|cot|sec|csc|log|ln|lim|det)$/i.test(t)) {
+    return `\\${t.toLowerCase()} `;
+  }
+  return t;
+}
+
+function renderMathMlNodeToLatex(node: MathMlNode): string {
+  if (node.tag === '#text') {
+    return mapMathMlSymbolToLatex(node.text, 'text');
+  }
+
+  const ch = node.children;
+  switch (node.tag) {
+    case 'root':
+    case 'math':
+    case 'mrow':
+    case 'mstyle':
+    case 'mpadded':
+    case 'semantics':
+      return ch.map(renderMathMlNodeToLatex).join(' ').replace(/\s+/g, ' ').trim();
+    case 'mphantom':
+    case 'annotation':
+    case 'annotation-xml':
+      return '';
+    case 'mn':
+    case 'mi':
+    case 'mo':
+      return mapMathMlSymbolToLatex(mathMlTextContent(node), node.tag);
+    case 'mtext': {
+      const safeTxt = mathMlTextContent(node)
+        .replace(/\\/g, '')
+        .replace(/([_{}%#&])/g, '\\$1');
+      return safeTxt ? `\\text{${safeTxt}}` : '';
+    }
+    case 'mspace':
+      return '\\,';
+    case 'mfrac': {
+      const num = ch[0] ? renderMathMlNodeToLatex(ch[0]) : '';
+      const den = ch[1] ? renderMathMlNodeToLatex(ch[1]) : '';
+      return `\\frac{${num || '1'}}{${den || '1'}}`;
+    }
+    case 'msup': {
+      const base = ch[0] ? renderMathMlNodeToLatex(ch[0]) : '';
+      const sup = ch[1] ? renderMathMlNodeToLatex(ch[1]) : '';
+      const wrapBase =
+        base.length > 1 && !base.startsWith('{') && !base.startsWith('\\')
+          ? `{${base}}`
+          : base.includes('^')
+          ? `{${base}}`
+          : base;
+      return `${wrapBase}^{${sup}}`;
+    }
+    case 'msub': {
+      const base = ch[0] ? renderMathMlNodeToLatex(ch[0]) : '';
+      const sub = ch[1] ? renderMathMlNodeToLatex(ch[1]) : '';
+      const wrapBase =
+        base.includes('_') || (base.length > 1 && !base.startsWith('{') && !base.startsWith('\\'))
+          ? `{${base}}`
+          : base;
+      return `${wrapBase}_{${sub}}`;
+    }
+    case 'msubsup': {
+      const base = ch[0] ? renderMathMlNodeToLatex(ch[0]) : '';
+      const sub = ch[1] ? renderMathMlNodeToLatex(ch[1]) : '';
+      const sup = ch[2] ? renderMathMlNodeToLatex(ch[2]) : '';
+      return `${base}_{${sub}}^{${sup}}`;
+    }
+    case 'munder': {
+      const base = ch[0] ? renderMathMlNodeToLatex(ch[0]) : '';
+      const sub = ch[1] ? renderMathMlNodeToLatex(ch[1]) : '';
+      if (sub === '\\_' || sub === '_' || sub === '¯') {
+        return `\\underline{${base}}`;
+      }
+      const wrapBase =
+        base.includes('_') || (base.length > 1 && !base.startsWith('{') && !base.startsWith('\\'))
+          ? `{${base}}`
+          : base;
+      return `${wrapBase}_{${sub}}`;
+    }
+    case 'mover': {
+      const base = ch[0] ? renderMathMlNodeToLatex(ch[0]) : '';
+      const over = ch[1] ? renderMathMlNodeToLatex(ch[1]) : '';
+      if (over === '¯' || over === '-' || over === '−') return `\\overline{${base}}`;
+      if (over === '^') return `\\hat{${base}}`;
+      const wrapBase =
+        base.includes('^') || (base.length > 1 && !base.startsWith('{') && !base.startsWith('\\'))
+          ? `{${base}}`
+          : base;
+      return `${wrapBase}^{${over}}`;
+    }
+    case 'msqrt': {
+      const inner = ch.map(renderMathMlNodeToLatex).join(' ').trim();
+      return `\\sqrt{${inner}}`;
+    }
+    case 'mroot': {
+      const radicand = ch[0] ? renderMathMlNodeToLatex(ch[0]) : '';
+      const degree = ch[1] ? renderMathMlNodeToLatex(ch[1]) : '';
+      return degree ? `\\sqrt[${degree}]{${radicand}}` : `\\sqrt{${radicand}}`;
+    }
+    case 'mfenced': {
+      const openM = node.attrs.match(/open\s*=\s*["']([^"']*)["']/i);
+      const closeM = node.attrs.match(/close\s*=\s*["']([^"']*)["']/i);
+      const sepM = node.attrs.match(/separators\s*=\s*["']([^"']*)["']/i);
+      const open = openM ? openM[1] : '(';
+      const close = closeM ? closeM[1] : ')';
+      const sep = sepM ? sepM[1].charAt(0) || ',' : ',';
+      const body = ch.map(renderMathMlNodeToLatex).join(`${sep} `);
+      return `${open === '{' ? '\\{' : open}${body}${close === '}' ? '\\}' : close}`;
+    }
+    case 'mtable': {
+      const rows = ch
+        .filter((r) => r.tag === 'mtr' || r.tag === 'mlabeledtr')
+        .map((r) =>
+          r.children
+            .filter((c) => c.tag === 'mtd')
+            .map(renderMathMlNodeToLatex)
+            .join(' & ')
+        )
+        .join(' \\\\ ');
+      return `\\begin{matrix} ${rows} \\end{matrix}`;
+    }
+    case 'menclose': {
+      const inner = ch.map(renderMathMlNodeToLatex).join(' ').trim();
+      return inner;
+    }
+    default:
+      return ch.map(renderMathMlNodeToLatex).join(' ').trim();
+  }
+}
+
+function convertMathMlBlocksToLatex(raw: string): string {
+  if (!/<math[\s>]/i.test(raw)) return raw;
+  return raw.replace(/<math\b[^>]*>[\s\S]*?<\/math>/gi, (block) => {
+    try {
+      const tree = parseMathMlTree(block);
+      const mathNode = tree.children.find((c) => c.tag === 'math') || tree;
+      const tex = renderMathMlNodeToLatex(mathNode).replace(/\s+/g, ' ').trim();
+      if (!tex) return '';
+      return `$${tex}$`;
+    } catch {
+      return block;
+    }
+  });
+}
+
 /**
  * Normalizes ALOC and JAMB mixed HTML/Unicode/LaTeX/plain-text math and emphasis notation
  * into standard KaTeX (`$...$` / `$$...$$`) and safe inline emphasis tokens while preserving
@@ -417,7 +726,7 @@ function normalizeUnprotectedSegment(segment: string): string {
 export function normalizeAlocMathAndMarkup(raw: string): string {
   if (!raw) return '';
 
-  const pre = String(raw)
+  const pre = convertMathMlBlocksToLatex(String(raw))
     // Strip invisible Word/OCR equation artifacts
     .replace(/[\u2061\u200B\u200E\u200F\uFEFF]/g, '')
     // Decode common HTML entities found in ALOC harvests
@@ -441,6 +750,8 @@ export function normalizeAlocMathAndMarkup(raw: string): string {
     .replace(/<\/sup(?![a-zA-Z>])/gi, '</sup>')
     .replace(/<\/sub(?![a-zA-Z>])/gi, '</sub>')
     .replace(/<u>([^<]*?)<\/a>/gi, '<u>$1</u>')
+    .replace(/<b>([^<]*?)<\/n>/gi, '<b>$1</b>')
+    .replace(/<br(?=[A-Z])/gi, '\n')
     // Strip ALOC special mathematical brackets 〖25〗 or dangling 〖 / 〗
     .replace(/〖([^〗]*)〗/g, '$1')
     .replace(/[〖〗]/g, '')
@@ -473,7 +784,13 @@ export function normalizeAlocMathAndMarkup(raw: string): string {
   for (const tok of normalizedTokens) {
     const prev = mergedTokens[mergedTokens.length - 1];
     if (prev && prev.type === 'inline' && tok.type === 'inline') {
-      prev.value = `${prev.value}${tok.value}`;
+      if (/\^[^{\s]+$|\}$/.test(prev.value) && tok.value.startsWith('^')) {
+        prev.value = `{${prev.value}}${tok.value}`;
+      } else if (/\\[A-Za-z]+$/.test(prev.value) && /^[A-Za-z]/.test(tok.value)) {
+        prev.value = `${prev.value} ${tok.value}`;
+      } else {
+        prev.value = `${prev.value}${tok.value}`;
+      }
     } else {
       mergedTokens.push({ ...tok });
     }

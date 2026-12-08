@@ -14,9 +14,12 @@
       "difficulty_id": "original",
       "subject": "Mathematics",
       "year": 2023,
-      "topic": "Core Syllabus",
-      "subtopic": "UTME Objective",
+      "topic": "Algebra Further",
+      "subtopic": "Permutations Combinations",
+      "section": null,
       "image_url": null,
+      "aloc_category": "others",
+      "difficulty_score": 3,
       "question": "How many different 8 letter words are possible using the letters of the word SYLLABUS?",
       "options": {
         "A": "(8 - 1)!",
@@ -37,10 +40,17 @@
       "difficulty_id": "original",
       "subject": "Mathematics",
       "year": 2023,
-      "topic": "Core Syllabus",
-      "subtopic": "UTME Objective",
+      "topic": "Algebra",
+      "subtopic": "Indices Logarithms",
+      "section": null,
       "image_url": null,
-      "question": "Evaluate: 16^(0.16) × 16^(0.04) × 2^(0.2)",
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-MATHEMATICS-ALGEBRA",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "Compute the inverse of a 2 x 2 matrix."
+      ],
+      "question": "Evaluate: 16^((0.16))\n× 16^((0.04))(0.04) × 2^((0.2))",
       "options": {
         "A": "2",
         "B": "0",
@@ -60,10 +70,17 @@
       "difficulty_id": "original",
       "subject": "Mathematics",
       "year": 2023,
-      "topic": "Core Syllabus",
-      "subtopic": "UTME Objective",
+      "topic": "Binary Operations",
+      "subtopic": "Variation",
+      "section": null,
       "image_url": null,
-      "question": "Let '*' and '^' be two binary operations such that a * b = a^(2)b and a ^ b = 2a + b. Find (-4 * 2) ^ (7 * -1).",
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-MATHEMATICS-ALGEBRA",
+      "difficulty_score": 4,
+      "learning_objectives": [
+        "Compute the inverse of a 2 x 2 matrix."
+      ],
+      "question": "Let '*' and '^' be two binary operations such that a ** 2) ^ (7 * -1).",
       "options": {
         "A": "-49",
         "B": "64",
@@ -83,9 +100,16 @@
       "difficulty_id": "original",
       "subject": "Mathematics",
       "year": 2023,
-      "topic": "Core Syllabus",
-      "subtopic": "UTME Objective",
+      "topic": "Calculus",
+      "subtopic": "Integration",
+      "section": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\">\n  <msubsup>\n    <mo>&#x222B;<!-- ∫ --></mo>\n    <mn>0</mn>\n    <mn>1</mn>\n  </msubsup>\n  <mn>4</mn>\n  <mi>x</mi>\n  <mo>&#x2212;<!-- − --></mo>\n  <mn>6</mn>\n  <mroot>\n    <msup>\n      <mi>x</mi>\n      <mn>2</mn>\n    </msup>\n    <mn>3</mn>\n  </mroot>\n  <mi>d</mi>\n  <mi>x</mi>\n</math>",
       "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-MATHEMATICS-CALCULUS",
+      "difficulty_score": 4,
+      "learning_objectives": [
+        "Calculate the area under a curve for simple cases."
+      ],
       "question": "Evaluate ∫^(1) _(0) 4x−6^(3)√x^(2)−dx",
       "options": {
         "A": "- 5/8",
@@ -106,9 +130,16 @@
       "difficulty_id": "original",
       "subject": "Mathematics",
       "year": 2023,
-      "topic": "Core Syllabus",
-      "subtopic": "UTME Objective",
+      "topic": "Statistics",
+      "subtopic": "Percentage",
+      "section": null,
       "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-MATHEMATICS-STATISTICS",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "Resolve simple probability problems, including addition and multiplication rules for mutual and independent events."
+      ],
       "question": "The population of a village decreased from 1,230 to 1,040 due to breakout of an epidemic. What is the percentage decrease in the population?",
       "options": {
         "A": "15.44%",
@@ -129,9 +160,16 @@
       "difficulty_id": "original",
       "subject": "Mathematics",
       "year": 2023,
-      "topic": "Core Syllabus",
-      "subtopic": "UTME Objective",
+      "topic": "Geometry",
+      "subtopic": "Polygons",
+      "section": null,
       "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-MATHEMATICS-GEOMETRY",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "Find the equation of a straight line using two-point, point-slope, slope-intercept and general forms."
+      ],
       "question": "The interior angle of a regular polygon is five times the size of its exterior angle. Identify the polygon.",
       "options": {
         "A": "dodecagon",
@@ -152,10 +190,17 @@
       "difficulty_id": "original",
       "subject": "Mathematics",
       "year": 2023,
-      "topic": "Core Syllabus",
-      "subtopic": "UTME Objective",
+      "topic": "Calculus",
+      "subtopic": "Rates Of Change",
+      "section": null,
       "image_url": null,
-      "question": "The area A of a circle is increasing at a constant rate of 1.5 cm ^(2)s^(−1) . Find, to 3 significant figures, the rate at which the radius r of the circle is increasing when the area of the circle is 2 cm^(2) .",
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-MATHEMATICS-CALCULUS",
+      "difficulty_score": 4,
+      "learning_objectives": [
+        "Calculate the area under a curve for simple cases."
+      ],
+      "question": "The area A of a circle is increasing at a constant rate of 1.5 cm ^(2)s^(−1)\n. Find, to 3 significant figures, the rate at which the radius r of the circle is increasing when the area of the circle is 2 cm^(2)\n.",
       "options": {
         "A": "0.200 cms^(−1)",
         "B": "0.798 cms^(−1)",
@@ -175,9 +220,16 @@
       "difficulty_id": "original",
       "subject": "Mathematics",
       "year": 2023,
-      "topic": "Core Syllabus",
-      "subtopic": "UTME Objective",
+      "topic": "Algebra",
+      "subtopic": "Simultaneous Equations",
+      "section": null,
       "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-MATHEMATICS-ALGEBRA",
+      "difficulty_score": 4,
+      "learning_objectives": [
+        "Compute the inverse of a 2 x 2 matrix."
+      ],
       "question": "Make x the subject of the formula: y = (3x−9c)/(4x+5d)",
       "options": {
         "A": "x = −(9c−5dy)/4y−3",
@@ -198,9 +250,16 @@
       "difficulty_id": "original",
       "subject": "Mathematics",
       "year": 2023,
-      "topic": "Core Syllabus",
-      "subtopic": "UTME Objective",
+      "topic": "Algebra",
+      "subtopic": "Inequalities",
+      "section": null,
       "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-MATHEMATICS-ALGEBRA",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "Compute the inverse of a 2 x 2 matrix."
+      ],
       "question": "Solve for x: 3(x – 1) ≤ 2 (x – 3)",
       "options": {
         "A": "x ≤ -3",
@@ -221,10 +280,17 @@
       "difficulty_id": "original",
       "subject": "Mathematics",
       "year": 2023,
-      "topic": "Core Syllabus",
-      "subtopic": "UTME Objective",
+      "topic": "Geometry",
+      "subtopic": "Circles",
+      "section": null,
       "image_url": "https://res.cloudinary.com/aloc-ng/image/upload/v1724007804/ALOC-Questions/Mathematics/2023/Screenshot_2024-08-18_at_8.03.15_PM_e3llyp.png",
-      "question": "The diagram above is a circle with centre C. P, Q and S are points on the circumference. PS and SR are tangents to the circle. ∠PSR = 36^(o) . Find ∠PQR",
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-MATHEMATICS-GEOMETRY",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "Find the equation of a straight line using two-point, point-slope, slope-intercept and general forms."
+      ],
+      "question": "The diagram above is a circle with centre C. P, Q and S are points on the circumference. PS and SR are tangents to the circle. ∠PSR = 36^(o)\n. Find ∠PQR",
       "options": {
         "A": "72^(o)",
         "B": "36^(o)",
@@ -244,9 +310,16 @@
       "difficulty_id": "original",
       "subject": "Mathematics",
       "year": 2023,
-      "topic": "Core Syllabus",
-      "subtopic": "UTME Objective",
+      "topic": "Number Theory",
+      "subtopic": "Ratio Proportion",
+      "section": null,
       "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-MATHEMATICS-NUMBER-THEORY",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "Solve problems involving shares and value added tax."
+      ],
       "question": "If a car runs at a constant speed and takes 4.5 hrs to run a distance of 225 km, what time will it take to run 150 km?",
       "options": {
         "A": "2 hrs",
@@ -267,9 +340,16 @@
       "difficulty_id": "original",
       "subject": "Mathematics",
       "year": 2023,
-      "topic": "Core Syllabus",
-      "subtopic": "UTME Objective",
+      "topic": "Number Theory",
+      "subtopic": "Number Bases",
+      "section": null,
       "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-MATHEMATICS-NUMBER-THEORY",
+      "difficulty_score": 4,
+      "learning_objectives": [
+        "Solve problems involving shares and value added tax."
+      ],
       "question": "Divide 1101001_(two) by 101_(two)",
       "options": {
         "A": "11101_(two)",
@@ -290,9 +370,16 @@
       "difficulty_id": "original",
       "subject": "Mathematics",
       "year": 2023,
-      "topic": "Core Syllabus",
-      "subtopic": "UTME Objective",
+      "topic": "Algebra",
+      "subtopic": "Surds",
+      "section": null,
       "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-MATHEMATICS-ALGEBRA",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "Compute the inverse of a 2 x 2 matrix."
+      ],
       "question": "If (3−√3)/(2+√3) = a + b√3, what are the values a and b?",
       "options": {
         "A": "a = 9, b = -5",
@@ -313,9 +400,16 @@
       "difficulty_id": "original",
       "subject": "Mathematics",
       "year": 2023,
-      "topic": "Core Syllabus",
-      "subtopic": "UTME Objective",
+      "topic": "Geometry",
+      "subtopic": "Coordinate Geometry",
+      "section": null,
       "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-MATHEMATICS-GEOMETRY",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "Find the equation of a straight line using two-point, point-slope, slope-intercept and general forms."
+      ],
       "question": "Find the value of t, if the distance between the points P(–3, –14) and Q(t, –5) is 9 units.",
       "options": {
         "A": "3",
@@ -336,9 +430,16 @@
       "difficulty_id": "original",
       "subject": "Mathematics",
       "year": 2023,
-      "topic": "Core Syllabus",
-      "subtopic": "UTME Objective",
+      "topic": "Number Theory",
+      "subtopic": "Simple Interest",
+      "section": null,
       "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-MATHEMATICS-NUMBER-THEORY",
+      "difficulty_score": 4,
+      "learning_objectives": [
+        "Solve problems involving shares and value added tax."
+      ],
       "question": "At simple interest, a man made a deposit of some money in the bank. The amount in his bank account after 10 years is three times the money deposited. If the interest rate stays the same, after how many years will the amount be five times the money deposited?",
       "options": {
         "A": "15 years",
@@ -359,10 +460,17 @@
       "difficulty_id": "original",
       "subject": "Mathematics",
       "year": 2023,
-      "topic": "Core Syllabus",
-      "subtopic": "UTME Objective",
+      "topic": "Calculus",
+      "subtopic": "Limits",
+      "section": null,
       "image_url": null,
-      "question": "Evaluate the following limit: lim _(x→2) (x^(2) + 4x − 12)/(x^(2) − 2x)",
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-MATHEMATICS-CALCULUS",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "Calculate the area under a curve for simple cases."
+      ],
+      "question": "Evaluate the following limit: lim _((x→2)) (x^(2) + 4x − 12)/(x^(2) − 2x)",
       "options": {
         "A": "4",
         "B": "8",
@@ -382,9 +490,16 @@
       "difficulty_id": "original",
       "subject": "Mathematics",
       "year": 2023,
-      "topic": "Core Syllabus",
-      "subtopic": "UTME Objective",
+      "topic": "Statistics",
+      "subtopic": "Mean Median Mode",
+      "section": null,
       "image_url": "https://res.cloudinary.com/aloc-ng/image/upload/v1724007869/ALOC-Questions/Mathematics/2023/MATH_2023_Q32_qhpmgj.jpg",
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-MATHEMATICS-STATISTICS",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "Resolve simple probability problems, including addition and multiplication rules for mutual and independent events."
+      ],
       "question": "The ages of students in a small primary school were recorded in the table below. Estimate the mean",
       "options": {
         "A": "7.7",
@@ -405,9 +520,16 @@
       "difficulty_id": "original",
       "subject": "Mathematics",
       "year": 2023,
-      "topic": "Core Syllabus",
-      "subtopic": "UTME Objective",
+      "topic": "Further Topics",
+      "subtopic": "Permutations Combinations",
+      "section": null,
       "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-MATHEMATICS-FURTHER-TOPICS",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "Resolve simple problems involving permutation and combination, including linear and circular arrangements."
+      ],
       "question": "A committee of 5 people is to be chosen from a group of 6 men and 4 women. How many committees are possible if there is to be a majority of women?",
       "options": {
         "A": "60",
@@ -428,9 +550,16 @@
       "difficulty_id": "original",
       "subject": "Mathematics",
       "year": 2023,
-      "topic": "Core Syllabus",
-      "subtopic": "UTME Objective",
+      "topic": "Algebra",
+      "subtopic": "Matrices",
+      "section": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\">\n  <mrow>\n    <mo>[</mo>\n    <mtable rowspacing=\"4pt\" columnspacing=\"1em\">\n      <mtr>\n        <mtd>\n          <mn>2</mn>\n        </mtd>\n        <mtd>\n          <mo>&#x2212;<!-- − --></mo>\n          <mn>1</mn>\n        </mtd>\n        <mtd>\n          <mn>3</mn>\n        </mtd>\n      </mtr>\n      <mtr>\n        <mtd>\n          <mn>4</mn>\n        </mtd>\n        <mtd>\n          <mn>1</mn>\n        </mtd>\n        <mtd>\n          <mn>2</mn>\n        </mtd>\n      </mtr>\n      <mtr>\n        <mtd>\n          <mn>1</mn>\n        </mtd>\n        <mtd>\n          <mo>&#x2212;<!-- − --></mo>\n          <mn>3</mn>\n        </mtd>\n        <mtd>\n          <mn>1</mn>\n        </mtd>\n      </mtr>\n    </mtable>\n    <mo>]</mo>\n  </mrow>\n</math>",
       "image_url": "https://res.cloudinary.com/aloc-ng/image/upload/v1724007932/ALOC-Questions/Mathematics/2023/Screenshot_2024-08-18_at_8.05.23_PM_octd6l.png",
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-MATHEMATICS-ALGEBRA",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "Compute the inverse of a 2 x 2 matrix."
+      ],
       "question": "If D = [241−11−3321]\nFind |D|",
       "options": {
         "A": "16",
@@ -451,9 +580,16 @@
       "difficulty_id": "original",
       "subject": "Mathematics",
       "year": 2023,
-      "topic": "Core Syllabus",
-      "subtopic": "UTME Objective",
+      "topic": "Geometry",
+      "subtopic": "Bearings Elevations",
+      "section": null,
       "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-MATHEMATICS-GEOMETRY",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "Find the equation of a straight line using two-point, point-slope, slope-intercept and general forms."
+      ],
       "question": "A boat sails 8 km north from P to Q and then sails 6 km west from Q to R. Calculate the bearing of R from P. Give your answer to the nearest degree.",
       "options": {
         "A": "217^(o)",
@@ -474,9 +610,16 @@
       "difficulty_id": "original",
       "subject": "Mathematics",
       "year": 2023,
-      "topic": "Core Syllabus",
-      "subtopic": "UTME Objective",
+      "topic": "Statistics",
+      "subtopic": "Probability",
+      "section": null,
       "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-MATHEMATICS-STATISTICS",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "Resolve simple probability problems, including addition and multiplication rules for mutual and independent events."
+      ],
       "question": "A coin is thrown 3 times. What is the probability that atleast one head is obtained?",
       "options": {
         "A": "7/8",
@@ -497,9 +640,16 @@
       "difficulty_id": "original",
       "subject": "Mathematics",
       "year": 2023,
-      "topic": "Core Syllabus",
+      "topic": "Geometry",
       "subtopic": "UTME Objective",
+      "section": null,
       "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-MATHEMATICS-GEOMETRY",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "Find the equation of a straight line using two-point, point-slope, slope-intercept and general forms."
+      ],
       "question": "Find the equation of straight line passing through (2, 3) and perpendicular to the line 3x+2y+4=0",
       "options": {
         "A": "3y = 5x - 2",
@@ -520,9 +670,16 @@
       "difficulty_id": "original",
       "subject": "Mathematics",
       "year": 2023,
-      "topic": "Core Syllabus",
-      "subtopic": "UTME Objective",
+      "topic": "Calculus",
+      "subtopic": "Differentiation",
+      "section": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\">\n  <mroot>\n    <msup>\n      <mi>x</mi>\n      <mn>2</mn>\n    </msup>\n    <mn>3</mn>\n  </mroot>\n  <mo stretchy=\"false\">(</mo>\n  <mn>2</mn>\n  <mi>x</mi>\n  <mo>&#x2212;<!-- − --></mo>\n  <msup>\n    <mi>x</mi>\n    <mn>2</mn>\n  </msup>\n  <mo stretchy=\"false\">)</mo>\n</math>",
       "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-MATHEMATICS-CALCULUS",
+      "difficulty_score": 4,
+      "learning_objectives": [
+        "Calculate the area under a curve for simple cases."
+      ],
       "question": "Differentiate the function y = ^(3)√x^(2)(2x − x^(2))",
       "options": {
         "A": "dy/dx=10x^(5/3)/3−8x^(2/3)/3",
@@ -543,9 +700,16 @@
       "difficulty_id": "original",
       "subject": "Mathematics",
       "year": 2023,
-      "topic": "Core Syllabus",
-      "subtopic": "UTME Objective",
+      "topic": "Statistics",
+      "subtopic": "Mean Median Mode",
+      "section": null,
       "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-MATHEMATICS-STATISTICS",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "Resolve simple probability problems, including addition and multiplication rules for mutual and independent events."
+      ],
       "question": "Calculate the mean deviation of the first five prime numbers.",
       "options": {
         "A": "2.72",
@@ -566,10 +730,17 @@
       "difficulty_id": "original",
       "subject": "Mathematics",
       "year": 2023,
-      "topic": "Core Syllabus",
-      "subtopic": "UTME Objective",
+      "topic": "Calculus",
+      "subtopic": "Integration",
+      "section": null,
       "image_url": null,
-      "question": "Determine the area of the region bounded by y = 2x^(2) + 10 and Y = 4x + 16 .",
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-MATHEMATICS-CALCULUS",
+      "difficulty_score": 4,
+      "learning_objectives": [
+        "Calculate the area under a curve for simple cases."
+      ],
+      "question": "Determine the area of the region bounded by y = 2x^(2) + 10 and Y = 4x + 16\n.",
       "options": {
         "A": "18",
         "B": "−10/3",
@@ -589,9 +760,16 @@
       "difficulty_id": "original",
       "subject": "Mathematics",
       "year": 2023,
-      "topic": "Core Syllabus",
-      "subtopic": "UTME Objective",
+      "topic": "Number Theory",
+      "subtopic": "Number Bases",
+      "section": null,
       "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-MATHEMATICS-NUMBER-THEORY",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "Solve problems involving shares and value added tax."
+      ],
       "question": "Find the value of y if 402_(y) =102_(ten)",
       "options": {
         "A": "4",
@@ -612,9 +790,16 @@
       "difficulty_id": "original",
       "subject": "Mathematics",
       "year": 2023,
-      "topic": "Core Syllabus",
-      "subtopic": "UTME Objective",
+      "topic": "Algebra",
+      "subtopic": "Indices Logarithms",
+      "section": null,
       "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-MATHEMATICS-ALGEBRA",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "Compute the inverse of a 2 x 2 matrix."
+      ],
       "question": "Find the value of y, if log (y + 8) + log (y - 8) = 2log 3 + 2log 5",
       "options": {
         "A": "y = ±5",
@@ -635,9 +820,16 @@
       "difficulty_id": "original",
       "subject": "Mathematics",
       "year": 2023,
-      "topic": "Core Syllabus",
-      "subtopic": "UTME Objective",
+      "topic": "Algebra",
+      "subtopic": "Sets",
+      "section": null,
       "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-MATHEMATICS-ALGEBRA",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "Compute the inverse of a 2 x 2 matrix."
+      ],
       "question": "In a group of 500 people, 350 people can speak English, and 400 people can speak French. Find how many people can speak both languages.",
       "options": {
         "A": "750",
@@ -658,9 +850,16 @@
       "difficulty_id": "original",
       "subject": "Mathematics",
       "year": 2023,
-      "topic": "Core Syllabus",
-      "subtopic": "UTME Objective",
+      "topic": "Algebra",
+      "subtopic": "Polynomials",
+      "section": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\">\n  <mn>16</mn>\n  <msup>\n    <mi>x</mi>\n    <mn>4</mn>\n  </msup>\n  <mo>&#x2212;<!-- − --></mo>\n  <msup>\n    <mi>y</mi>\n    <mn>4</mn>\n  </msup>\n</math> = <math xmlns=\"http://www.w3.org/1998/Math/MathML\">\n  <mrow>\n    <mo>[</mo>\n    <mtable rowspacing=\"4pt\" columnspacing=\"1em\">\n      <mtr>\n        <mtd>\n          <mn>2</mn>\n        </mtd>\n        <mtd>\n          <mo>&#x2212;<!-- − --></mo>\n          <mn>1</mn>\n        </mtd>\n      </mtr>\n      <mtr>\n        <mtd>\n          <mn>1</mn>\n        </mtd>\n        <mtd>\n          <mn>0</mn>\n        </mtd>\n      </mtr>\n    </mtable>\n    <mo>]</mo>\n  </mrow>\n</math>",
       "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-MATHEMATICS-ALGEBRA",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "Compute the inverse of a 2 x 2 matrix."
+      ],
       "question": "Factorize: 16x^(4)−y^(4)",
       "options": {
         "A": "(2x−y)(2x+y)(4x^(2)+y^(2))",
@@ -681,9 +880,16 @@
       "difficulty_id": "original",
       "subject": "Mathematics",
       "year": 2023,
-      "topic": "Core Syllabus",
-      "subtopic": "UTME Objective",
+      "topic": "Algebra",
+      "subtopic": "Sets",
+      "section": null,
       "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-MATHEMATICS-ALGEBRA",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "Compute the inverse of a 2 x 2 matrix."
+      ],
       "question": "If A = { 1, 2, 3, 4, 5, 6}, B = { 2, 4, 6, 8 }. Find (A – B) ⋃ (B – A).",
       "options": {
         "A": "{1, 3, 5, 8}",
@@ -704,9 +910,16 @@
       "difficulty_id": "original",
       "subject": "Mathematics",
       "year": 2023,
-      "topic": "Core Syllabus",
-      "subtopic": "UTME Objective",
+      "topic": "Statistics",
+      "subtopic": "Probability",
+      "section": null,
       "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-MATHEMATICS-STATISTICS",
+      "difficulty_score": 4,
+      "learning_objectives": [
+        "Resolve simple probability problems, including addition and multiplication rules for mutual and independent events."
+      ],
       "question": "A bag contains 8 red balls and some white balls. If the probability of drawing a white ball is half of the probability of drawing a red ball then find the probability of drawing a red ball and a white ball if the balls are drawn without replacement.",
       "options": {
         "A": "1/3",
@@ -727,9 +940,16 @@
       "difficulty_id": "original",
       "subject": "Mathematics",
       "year": 2023,
-      "topic": "Core Syllabus",
-      "subtopic": "UTME Objective",
+      "topic": "Statistics",
+      "subtopic": "Median",
+      "section": null,
       "image_url": "https://res.cloudinary.com/aloc-ng/image/upload/v1724007869/ALOC-Questions/Mathematics/2023/MATH_2023_Q32_qhpmgj.jpg",
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-MATHEMATICS-STATISTICS",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "Resolve simple probability problems, including addition and multiplication rules for mutual and independent events."
+      ],
       "question": "The ages of students in a small primary school were recorded in the table below. Estimate the median.",
       "options": {
         "A": "7.725",
@@ -750,9 +970,16 @@
       "difficulty_id": "original",
       "subject": "Mathematics",
       "year": 2023,
-      "topic": "Core Syllabus",
-      "subtopic": "UTME Objective",
+      "topic": "Statistics",
+      "subtopic": "Frequency Distribution",
+      "section": null,
       "image_url": "https://res.cloudinary.com/aloc-ng/image/upload/v1724008016/ALOC-Questions/Mathematics/2023/MATH_2023_Q34_sissn4.jpg",
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-MATHEMATICS-STATISTICS",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "Resolve simple probability problems, including addition and multiplication rules for mutual and independent events."
+      ],
       "question": "How many students scored at least 25%",
       "options": {
         "A": "16",
@@ -773,9 +1000,16 @@
       "difficulty_id": "original",
       "subject": "Mathematics",
       "year": 2023,
-      "topic": "Core Syllabus",
-      "subtopic": "UTME Objective",
+      "topic": "Algebra",
+      "subtopic": "Polynomials",
+      "section": null,
       "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-MATHEMATICS-ALGEBRA",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "Compute the inverse of a 2 x 2 matrix."
+      ],
       "question": "If −2x^() +6x^(2) +17x - 21 is divided by (x+1), then the remainder is",
       "options": {
         "A": "32",
@@ -796,9 +1030,16 @@
       "difficulty_id": "original",
       "subject": "Mathematics",
       "year": 2023,
-      "topic": "Core Syllabus",
-      "subtopic": "UTME Objective",
+      "topic": "Algebra",
+      "subtopic": "Sets",
+      "section": null,
       "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-MATHEMATICS-ALGEBRA",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "Compute the inverse of a 2 x 2 matrix."
+      ],
       "question": "Let a binary operation '*' be defined on a set A. The operation will be commutative if",
       "options": {
         "A": "a*b = b*a",
@@ -819,9 +1060,16 @@
       "difficulty_id": "original",
       "subject": "Mathematics",
       "year": 2023,
-      "topic": "Core Syllabus",
-      "subtopic": "UTME Objective",
+      "topic": "Algebra",
+      "subtopic": "Inequalities",
+      "section": null,
       "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-MATHEMATICS-ALGEBRA",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "Compute the inverse of a 2 x 2 matrix."
+      ],
       "question": "Solve the following quadratic inequality: x^(2) − x - 4 ≤ 2",
       "options": {
         "A": "−3 < x < 2",
@@ -842,9 +1090,16 @@
       "difficulty_id": "original",
       "subject": "Mathematics",
       "year": 2023,
-      "topic": "Core Syllabus",
-      "subtopic": "UTME Objective",
+      "topic": "Algebra",
+      "subtopic": "Sequences Series",
+      "section": null,
       "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-MATHEMATICS-ALGEBRA",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "Compute the inverse of a 2 x 2 matrix."
+      ],
       "question": "What is the general term of the sequence 3, 8, 13, 18, ...?",
       "options": {
         "A": "5n - 2",
@@ -865,9 +1120,16 @@
       "difficulty_id": "original",
       "subject": "Mathematics",
       "year": 2023,
-      "topic": "Core Syllabus",
-      "subtopic": "UTME Objective",
+      "topic": "Geometry",
+      "subtopic": "Loci",
+      "section": null,
       "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-MATHEMATICS-GEOMETRY",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "Find the equation of a straight line using two-point, point-slope, slope-intercept and general forms."
+      ],
       "question": "The locus of a point equidistant from two intersecting lines is",
       "options": {
         "A": "where the sum of the distances of two focal points is fixed",
@@ -888,9 +1150,16 @@
       "difficulty_id": "original",
       "subject": "Mathematics",
       "year": 2023,
-      "topic": "Core Syllabus",
-      "subtopic": "UTME Objective",
+      "topic": "Number Theory",
+      "subtopic": "Ratio Proportion",
+      "section": null,
       "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-MATHEMATICS-NUMBER-THEORY",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "Solve problems involving shares and value added tax."
+      ],
       "question": "Two numbers are respectively 35% and 80% more than a third number. The ratio of the two numbers is",
       "options": {
         "A": "7 : 16",
@@ -911,9 +1180,16 @@
       "difficulty_id": "original",
       "subject": "Mathematics",
       "year": 2023,
-      "topic": "Core Syllabus",
-      "subtopic": "UTME Objective",
+      "topic": "Geometry",
+      "subtopic": "Angle Properties Lines",
+      "section": null,
       "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-MATHEMATICS-GEOMETRY",
+      "difficulty_score": 4,
+      "learning_objectives": [
+        "Find the equation of a straight line using two-point, point-slope, slope-intercept and general forms."
+      ],
       "question": "The angle of elevation and depression of the top and bottom of another building, measured from the top of a 24 m tall building, is 30° and 60°, respectively. Determine the second building's height.",
       "options": {
         "A": "24 m",
@@ -934,9 +1210,16 @@
       "difficulty_id": "original",
       "subject": "Mathematics",
       "year": 2023,
-      "topic": "Core Syllabus",
-      "subtopic": "UTME Objective",
+      "topic": "Geometry",
+      "subtopic": "Mensuration",
+      "section": null,
       "image_url": "https://res.cloudinary.com/aloc-ng/image/upload/v1724008055/ALOC-Questions/Mathematics/2023/MATH_2023_Q42_msoqr6.jpg",
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-MATHEMATICS-GEOMETRY",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "Find the equation of a straight line using two-point, point-slope, slope-intercept and general forms."
+      ],
       "question": "Calculate, correct to three significant figures, the length AB in the diagram above.",
       "options": {
         "A": "36.4 cm",
@@ -957,9 +1240,16 @@
       "difficulty_id": "original",
       "subject": "Mathematics",
       "year": 2023,
-      "topic": "Core Syllabus",
-      "subtopic": "UTME Objective",
+      "topic": "Number Theory",
+      "subtopic": "Profit Loss",
+      "section": null,
       "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-MATHEMATICS-NUMBER-THEORY",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "Solve problems involving shares and value added tax."
+      ],
       "question": "An article when sold for ₦230.00 makes a 15% profit. Find the profit or loss % if it was sold for ₦180.00",
       "options": {
         "A": "10% gain",
@@ -980,9 +1270,16 @@
       "difficulty_id": "original",
       "subject": "Mathematics",
       "year": 2023,
-      "topic": "Core Syllabus",
-      "subtopic": "UTME Objective",
+      "topic": "Geometry",
+      "subtopic": "Circumference Areas Volumes",
+      "section": null,
       "image_url": "https://res.cloudinary.com/aloc-ng/image/upload/v1724008084/ALOC-Questions/Mathematics/2023/MATH_2023_Q44_cdwigh.jpg",
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-MATHEMATICS-GEOMETRY",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "Find the equation of a straight line using two-point, point-slope, slope-intercept and general forms."
+      ],
       "question": "Calculate, correct to three significant figures, the length of the arc AB in the diagram above.[Take π=22/7]",
       "options": {
         "A": "32.4 cm",
@@ -1003,9 +1300,16 @@
       "difficulty_id": "original",
       "subject": "Mathematics",
       "year": 2023,
-      "topic": "Core Syllabus",
-      "subtopic": "UTME Objective",
+      "topic": "Geometry",
+      "subtopic": "Surface Areas Volumes",
+      "section": null,
       "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-MATHEMATICS-GEOMETRY",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "Find the equation of a straight line using two-point, point-slope, slope-intercept and general forms."
+      ],
       "question": "A rectangular plot of land has sides with lengths of 38 m and 52 m corrected to the nearest m. Find the range of the possible values of the area of the rectangle",
       "options": {
         "A": "1931.25 m^(2) ≤ A < 2021.25 m^(2)",
@@ -1026,9 +1330,16 @@
       "difficulty_id": "original",
       "subject": "Mathematics",
       "year": 2023,
-      "topic": "Core Syllabus",
-      "subtopic": "UTME Objective",
+      "topic": "Number Theory",
+      "subtopic": "Fractions Decimals",
+      "section": null,
       "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-MATHEMATICS-NUMBER-THEORY",
+      "difficulty_score": 4,
+      "learning_objectives": [
+        "Solve problems involving shares and value added tax."
+      ],
       "question": "A man sells different brands of an items. 1/9\nof the items he has in his shop are from Brand A, 5/8\nof the remainder are from Brand B and the rest are from Brand C. If the total number of Brand C items in the man's shop is 81, how many more Brand B items than Brand C does the shop has?",
       "options": {
         "A": "243",
@@ -1049,9 +1360,16 @@
       "difficulty_id": "original",
       "subject": "Mathematics",
       "year": 2023,
-      "topic": "Core Syllabus",
-      "subtopic": "UTME Objective",
+      "topic": "Geometry",
+      "subtopic": "Triangles",
+      "section": null,
       "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-MATHEMATICS-GEOMETRY",
+      "difficulty_score": 4,
+      "learning_objectives": [
+        "Find the equation of a straight line using two-point, point-slope, slope-intercept and general forms."
+      ],
       "question": "Find the area, to the nearest cm^(2), of the triangle whose sides are in the ratio 2 : 3 : 4 and whose perimeter is 180 cm.",
       "options": {
         "A": "1162 cm^(2)",
@@ -1072,9 +1390,16 @@
       "difficulty_id": "original",
       "subject": "Mathematics",
       "year": 2023,
-      "topic": "Core Syllabus",
-      "subtopic": "UTME Objective",
+      "topic": "Number Theory",
+      "subtopic": "Simple Interest",
+      "section": null,
       "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-MATHEMATICS-NUMBER-THEORY",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "Solve problems involving shares and value added tax."
+      ],
       "question": "Find the compound interest (CI) on ₦15,700 for 2 years at 8% per annum compounded annually.",
       "options": {
         "A": "₦6,212.48",
@@ -1095,9 +1420,16 @@
       "difficulty_id": "original",
       "subject": "Mathematics",
       "year": 2023,
-      "topic": "Core Syllabus",
-      "subtopic": "UTME Objective",
+      "topic": "Geometry",
+      "subtopic": "Mensuration",
+      "section": null,
       "image_url": "https://res.cloudinary.com/aloc-ng/image/upload/v1724008105/ALOC-Questions/Mathematics/2023/MATH_2023_Q49_sjanft.jpg",
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-MATHEMATICS-GEOMETRY",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "Find the equation of a straight line using two-point, point-slope, slope-intercept and general forms."
+      ],
       "question": "Find the volume of the cylinder above[Take π=22/7\n]",
       "options": {
         "A": "9,856 cm^(3)",
@@ -1118,9 +1450,16 @@
       "difficulty_id": "original",
       "subject": "Mathematics",
       "year": 2023,
-      "topic": "Core Syllabus",
-      "subtopic": "UTME Objective",
+      "topic": "Algebra",
+      "subtopic": "Sequences Series",
+      "section": null,
       "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-MATHEMATICS-ALGEBRA",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "Compute the inverse of a 2 x 2 matrix."
+      ],
       "question": "The third term of an A.P is 6 and the fifth term is 12. Find the sum of its first twelve terms",
       "options": {
         "A": "201",

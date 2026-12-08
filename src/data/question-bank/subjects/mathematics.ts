@@ -4,6 +4,46 @@ import {
   type YearQuestionFileEnvelope,
 } from '../runtimeTransform';
 
+import mathematics_2000_Orig from '../mathematics/2000/original/questions.json';
+import mathematics_2000_Twin1 from '../mathematics/2000/twin/twin1/questions.json';
+import mathematics_2000_Twin2 from '../mathematics/2000/twin/twin2/questions.json';
+import mathematics_2000_Twin3 from '../mathematics/2000/twin/twin3/questions.json';
+import mathematics_2001_Orig from '../mathematics/2001/original/questions.json';
+import mathematics_2001_Twin1 from '../mathematics/2001/twin/twin1/questions.json';
+import mathematics_2001_Twin2 from '../mathematics/2001/twin/twin2/questions.json';
+import mathematics_2001_Twin3 from '../mathematics/2001/twin/twin3/questions.json';
+import mathematics_2002_Orig from '../mathematics/2002/original/questions.json';
+import mathematics_2002_Twin1 from '../mathematics/2002/twin/twin1/questions.json';
+import mathematics_2002_Twin2 from '../mathematics/2002/twin/twin2/questions.json';
+import mathematics_2002_Twin3 from '../mathematics/2002/twin/twin3/questions.json';
+import mathematics_2003_Orig from '../mathematics/2003/original/questions.json';
+import mathematics_2003_Twin1 from '../mathematics/2003/twin/twin1/questions.json';
+import mathematics_2003_Twin2 from '../mathematics/2003/twin/twin2/questions.json';
+import mathematics_2003_Twin3 from '../mathematics/2003/twin/twin3/questions.json';
+import mathematics_2004_Orig from '../mathematics/2004/original/questions.json';
+import mathematics_2004_Twin1 from '../mathematics/2004/twin/twin1/questions.json';
+import mathematics_2004_Twin2 from '../mathematics/2004/twin/twin2/questions.json';
+import mathematics_2004_Twin3 from '../mathematics/2004/twin/twin3/questions.json';
+import mathematics_2005_Orig from '../mathematics/2005/original/questions.json';
+import mathematics_2005_Twin1 from '../mathematics/2005/twin/twin1/questions.json';
+import mathematics_2005_Twin2 from '../mathematics/2005/twin/twin2/questions.json';
+import mathematics_2005_Twin3 from '../mathematics/2005/twin/twin3/questions.json';
+import mathematics_2006_Orig from '../mathematics/2006/original/questions.json';
+import mathematics_2006_Twin1 from '../mathematics/2006/twin/twin1/questions.json';
+import mathematics_2006_Twin2 from '../mathematics/2006/twin/twin2/questions.json';
+import mathematics_2006_Twin3 from '../mathematics/2006/twin/twin3/questions.json';
+import mathematics_2007_Orig from '../mathematics/2007/original/questions.json';
+import mathematics_2007_Twin1 from '../mathematics/2007/twin/twin1/questions.json';
+import mathematics_2007_Twin2 from '../mathematics/2007/twin/twin2/questions.json';
+import mathematics_2007_Twin3 from '../mathematics/2007/twin/twin3/questions.json';
+import mathematics_2008_Orig from '../mathematics/2008/original/questions.json';
+import mathematics_2008_Twin1 from '../mathematics/2008/twin/twin1/questions.json';
+import mathematics_2008_Twin2 from '../mathematics/2008/twin/twin2/questions.json';
+import mathematics_2008_Twin3 from '../mathematics/2008/twin/twin3/questions.json';
+import mathematics_2009_Orig from '../mathematics/2009/original/questions.json';
+import mathematics_2009_Twin1 from '../mathematics/2009/twin/twin1/questions.json';
+import mathematics_2009_Twin2 from '../mathematics/2009/twin/twin2/questions.json';
+import mathematics_2009_Twin3 from '../mathematics/2009/twin/twin3/questions.json';
 import mathematics_2010_Orig from '../mathematics/2010/original/questions.json';
 import mathematics_2010_Twin1 from '../mathematics/2010/twin/twin1/questions.json';
 import mathematics_2010_Twin2 from '../mathematics/2010/twin/twin2/questions.json';
@@ -60,8 +100,30 @@ import mathematics_2023_Orig from '../mathematics/2023/original/questions.json';
 import mathematics_2023_Twin1 from '../mathematics/2023/twin/twin1/questions.json';
 import mathematics_2023_Twin2 from '../mathematics/2023/twin/twin2/questions.json';
 import mathematics_2023_Twin3 from '../mathematics/2023/twin/twin3/questions.json';
+import mathematics_2024_Orig from '../mathematics/2024/original/questions.json';
+import mathematics_2024_Twin1 from '../mathematics/2024/twin/twin1/questions.json';
+import mathematics_2024_Twin2 from '../mathematics/2024/twin/twin2/questions.json';
+import mathematics_2024_Twin3 from '../mathematics/2024/twin/twin3/questions.json';
+import mathematics_2025_Orig from '../mathematics/2025/original/questions.json';
+import mathematics_2025_Twin1 from '../mathematics/2025/twin/twin1/questions.json';
+import mathematics_2025_Twin2 from '../mathematics/2025/twin/twin2/questions.json';
+import mathematics_2025_Twin3 from '../mathematics/2025/twin/twin3/questions.json';
+import mathematics_2026_Orig from '../mathematics/2026/original/questions.json';
+import mathematics_2026_Twin1 from '../mathematics/2026/twin/twin1/questions.json';
+import mathematics_2026_Twin2 from '../mathematics/2026/twin/twin2/questions.json';
+import mathematics_2026_Twin3 from '../mathematics/2026/twin/twin3/questions.json';
 
 const ORIGINAL_ENVELOPES: YearQuestionFileEnvelope[] = [
+  mathematics_2000_Orig as YearQuestionFileEnvelope,
+  mathematics_2001_Orig as YearQuestionFileEnvelope,
+  mathematics_2002_Orig as YearQuestionFileEnvelope,
+  mathematics_2003_Orig as YearQuestionFileEnvelope,
+  mathematics_2004_Orig as YearQuestionFileEnvelope,
+  mathematics_2005_Orig as YearQuestionFileEnvelope,
+  mathematics_2006_Orig as YearQuestionFileEnvelope,
+  mathematics_2007_Orig as YearQuestionFileEnvelope,
+  mathematics_2008_Orig as YearQuestionFileEnvelope,
+  mathematics_2009_Orig as YearQuestionFileEnvelope,
   mathematics_2010_Orig as YearQuestionFileEnvelope,
   mathematics_2011_Orig as YearQuestionFileEnvelope,
   mathematics_2012_Orig as YearQuestionFileEnvelope,
@@ -76,9 +138,42 @@ const ORIGINAL_ENVELOPES: YearQuestionFileEnvelope[] = [
   mathematics_2021_Orig as YearQuestionFileEnvelope,
   mathematics_2022_Orig as YearQuestionFileEnvelope,
   mathematics_2023_Orig as YearQuestionFileEnvelope,
+  mathematics_2024_Orig as YearQuestionFileEnvelope,
+  mathematics_2025_Orig as YearQuestionFileEnvelope,
+  mathematics_2026_Orig as YearQuestionFileEnvelope,
 ];
 
 const TWIN_ENVELOPES: YearQuestionFileEnvelope[] = [
+  mathematics_2000_Twin1 as YearQuestionFileEnvelope,
+  mathematics_2000_Twin2 as YearQuestionFileEnvelope,
+  mathematics_2000_Twin3 as YearQuestionFileEnvelope,
+  mathematics_2001_Twin1 as YearQuestionFileEnvelope,
+  mathematics_2001_Twin2 as YearQuestionFileEnvelope,
+  mathematics_2001_Twin3 as YearQuestionFileEnvelope,
+  mathematics_2002_Twin1 as YearQuestionFileEnvelope,
+  mathematics_2002_Twin2 as YearQuestionFileEnvelope,
+  mathematics_2002_Twin3 as YearQuestionFileEnvelope,
+  mathematics_2003_Twin1 as YearQuestionFileEnvelope,
+  mathematics_2003_Twin2 as YearQuestionFileEnvelope,
+  mathematics_2003_Twin3 as YearQuestionFileEnvelope,
+  mathematics_2004_Twin1 as YearQuestionFileEnvelope,
+  mathematics_2004_Twin2 as YearQuestionFileEnvelope,
+  mathematics_2004_Twin3 as YearQuestionFileEnvelope,
+  mathematics_2005_Twin1 as YearQuestionFileEnvelope,
+  mathematics_2005_Twin2 as YearQuestionFileEnvelope,
+  mathematics_2005_Twin3 as YearQuestionFileEnvelope,
+  mathematics_2006_Twin1 as YearQuestionFileEnvelope,
+  mathematics_2006_Twin2 as YearQuestionFileEnvelope,
+  mathematics_2006_Twin3 as YearQuestionFileEnvelope,
+  mathematics_2007_Twin1 as YearQuestionFileEnvelope,
+  mathematics_2007_Twin2 as YearQuestionFileEnvelope,
+  mathematics_2007_Twin3 as YearQuestionFileEnvelope,
+  mathematics_2008_Twin1 as YearQuestionFileEnvelope,
+  mathematics_2008_Twin2 as YearQuestionFileEnvelope,
+  mathematics_2008_Twin3 as YearQuestionFileEnvelope,
+  mathematics_2009_Twin1 as YearQuestionFileEnvelope,
+  mathematics_2009_Twin2 as YearQuestionFileEnvelope,
+  mathematics_2009_Twin3 as YearQuestionFileEnvelope,
   mathematics_2010_Twin1 as YearQuestionFileEnvelope,
   mathematics_2010_Twin2 as YearQuestionFileEnvelope,
   mathematics_2010_Twin3 as YearQuestionFileEnvelope,
@@ -121,6 +216,15 @@ const TWIN_ENVELOPES: YearQuestionFileEnvelope[] = [
   mathematics_2023_Twin1 as YearQuestionFileEnvelope,
   mathematics_2023_Twin2 as YearQuestionFileEnvelope,
   mathematics_2023_Twin3 as YearQuestionFileEnvelope,
+  mathematics_2024_Twin1 as YearQuestionFileEnvelope,
+  mathematics_2024_Twin2 as YearQuestionFileEnvelope,
+  mathematics_2024_Twin3 as YearQuestionFileEnvelope,
+  mathematics_2025_Twin1 as YearQuestionFileEnvelope,
+  mathematics_2025_Twin2 as YearQuestionFileEnvelope,
+  mathematics_2025_Twin3 as YearQuestionFileEnvelope,
+  mathematics_2026_Twin1 as YearQuestionFileEnvelope,
+  mathematics_2026_Twin2 as YearQuestionFileEnvelope,
+  mathematics_2026_Twin3 as YearQuestionFileEnvelope,
 ];
 
 export function loadSubjectQuestions(): Question[] {

@@ -1,0 +1,1206 @@
+{
+  "id": "original",
+  "variant": "original",
+  "subject": "Physics",
+  "subject_slug": "physics",
+  "year": 2022,
+  "total_questions": 40,
+  "questions": [
+    {
+      "question_number": 1,
+      "question_id": "PHY-2022-ORIG-Q01",
+      "canonical_id": "PHY-2022-Q01",
+      "aloc_id": "142b8465-9d4e-4ba9-bd64-194af5eb5d41",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2022,
+      "topic": "Measurement",
+      "subtopic": "Si Units",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MEASUREMENT",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "apply Archimedes' principle and law of floatation to solve problems"
+      ],
+      "question": "Which of these is a derived unit?",
+      "options": {
+        "A": "Kilogram",
+        "B": "Metre",
+        "C": "Newton",
+        "D": "Second"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2022 Physics Question 1 (Measurement — Si Units). Syllabus objective: apply Archimedes' principle and law of floatation to solve problems Verified answer: Option C (Newton).",
+      "explanation_short": "Correct Option: C (Newton) · Topic: Measurement (Si Units).",
+      "explanation_pidgin": "For dis JAMB 2022 Physics question under Measurement (Si Units), the correct answer na Option C (Newton)."
+    },
+    {
+      "question_number": 2,
+      "question_id": "PHY-2022-ORIG-Q02",
+      "canonical_id": "PHY-2022-Q02",
+      "aloc_id": "f83a4219-0754-489a-9011-d540ed4e07c0",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2022,
+      "topic": "Electricity",
+      "subtopic": "Magnetism Magnetic Fields",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-ELECTRICITY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "determine some applications/uses of conduction of electricity through gases"
+      ],
+      "question": "A bar magnet is divided into two pieces, which of the following statement is correct?",
+      "options": {
+        "A": "two new magnets are created",
+        "B": "the magnetic field of each separate piece becomes stronger",
+        "C": "the electric field is created",
+        "D": "the bar magnet is demagnetized"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2022 Physics Question 2 (Electricity — Magnetism Magnetic Fields). Syllabus objective: determine some applications/uses of conduction of electricity through gases Verified answer: Option A (two new magnets are created).",
+      "explanation_short": "Correct Option: A (two new magnets are created) · Topic: Electricity (Magnetism Magnetic Fields).",
+      "explanation_pidgin": "For dis JAMB 2022 Physics question under Electricity (Magnetism Magnetic Fields), the correct answer na Option A (two new magnets are created)."
+    },
+    {
+      "question_number": 3,
+      "question_id": "PHY-2022-ORIG-Q03",
+      "canonical_id": "PHY-2022-Q03",
+      "aloc_id": "127d29b9-d89a-4fbb-897a-9918f2a89c4b",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2022,
+      "topic": "Waves",
+      "subtopic": "Wave Properties",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-WAVES",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "identify the dangers involved in using lasers"
+      ],
+      "question": "Consider the wave equation y = 5mm sin[1cm⁻¹x - 60s⁻¹t]. The wave number is?",
+      "options": {
+        "A": "0.1 cm⁻¹",
+        "B": "10 cm⁻¹",
+        "C": "1.0 cm⁻¹",
+        "D": "2 cm⁻¹"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2022 Physics Question 3 (Waves — Wave Properties). Syllabus objective: identify the dangers involved in using lasers Verified answer: Option C (1.0 cm⁻¹).",
+      "explanation_short": "Correct Option: C (1.0 cm⁻¹) · Topic: Waves (Wave Properties).",
+      "explanation_pidgin": "For dis JAMB 2022 Physics question under Waves (Wave Properties), the correct answer na Option C (1.0 cm⁻¹)."
+    },
+    {
+      "question_number": 4,
+      "question_id": "PHY-2022-ORIG-Q04",
+      "canonical_id": "PHY-2022-Q04",
+      "aloc_id": "59e11615-eb22-4ad6-8441-4f2ef40cfb83",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2022,
+      "topic": "Waves",
+      "subtopic": "Optical Instruments",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-WAVES",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "identify the dangers involved in using lasers"
+      ],
+      "question": "An object 40 cm high is 30cm from the pin hole camera. If the height of the image formed is 20 cm. What is the distance of the image from the pin height?",
+      "options": {
+        "A": "15 cm",
+        "B": "70 cm",
+        "C": "40 cm",
+        "D": "60 cm"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2022 Physics Question 4 (Waves — Optical Instruments). Syllabus objective: identify the dangers involved in using lasers Verified answer: Option A (15 cm).",
+      "explanation_short": "Correct Option: A (15 cm) · Topic: Waves (Optical Instruments).",
+      "explanation_pidgin": "For dis JAMB 2022 Physics question under Waves (Optical Instruments), the correct answer na Option A (15 cm)."
+    },
+    {
+      "question_number": 5,
+      "question_id": "PHY-2022-ORIG-Q05",
+      "canonical_id": "PHY-2022-Q05",
+      "aloc_id": "60aabdc8-4df5-44a2-8d42-673c3e6693d0",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2022,
+      "topic": "Electricity",
+      "subtopic": "Electromagnetic Induction",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-ELECTRICITY",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "determine some applications/uses of conduction of electricity through gases"
+      ],
+      "question": "A bar magnet is placed near and lying along the axis of a solenoid connected to a galvanometer. The pointer of the galvanometer shows no deflection when?",
+      "options": {
+        "A": "the magnet is moved towards the stationary solenoid",
+        "B": "there is no relative motion",
+        "C": "the magnet is moved away from the stationary solenoid",
+        "D": "the solenoid is moved away from the stationary magnet"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2022 Physics Question 5 (Electricity — Electromagnetic Induction). Syllabus objective: determine some applications/uses of conduction of electricity through gases Verified answer: Option B (there is no relative motion).",
+      "explanation_short": "Correct Option: B (there is no relative motion) · Topic: Electricity (Electromagnetic Induction).",
+      "explanation_pidgin": "For dis JAMB 2022 Physics question under Electricity (Electromagnetic Induction), the correct answer na Option B (there is no relative motion)."
+    },
+    {
+      "question_number": 6,
+      "question_id": "PHY-2022-ORIG-Q06",
+      "canonical_id": "PHY-2022-Q06",
+      "aloc_id": "a7434496-acb6-496c-9525-5615bdb379da",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2022,
+      "topic": "Mechanics",
+      "subtopic": "Friction Viscosity",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MECHANICS",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "determine the work done in spring and elastic strings"
+      ],
+      "question": "Tyres are treaded to?",
+      "options": {
+        "A": "increase weight of tyres",
+        "B": "increase friction",
+        "C": "increase its longevity",
+        "D": "look good"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2022 Physics Question 6 (Mechanics — Friction Viscosity). Syllabus objective: determine the work done in spring and elastic strings Verified answer: Option B (increase friction).",
+      "explanation_short": "Correct Option: B (increase friction) · Topic: Mechanics (Friction Viscosity).",
+      "explanation_pidgin": "For dis JAMB 2022 Physics question under Mechanics (Friction Viscosity), the correct answer na Option B (increase friction)."
+    },
+    {
+      "question_number": 7,
+      "question_id": "PHY-2022-ORIG-Q07",
+      "canonical_id": "PHY-2022-Q07",
+      "aloc_id": "451609e3-08da-4446-baa1-167820447231",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2022,
+      "topic": "Mechanics",
+      "subtopic": "Motion",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MECHANICS",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "determine the work done in spring and elastic strings"
+      ],
+      "question": "A car starts from rest and covers a distance of 40 m in 10 s. Calculate the magnitude of its acceleration.",
+      "options": {
+        "A": "3.20 ms⁻²",
+        "B": "0.25 ms⁻²",
+        "C": "0.80 ms⁻²",
+        "D": "4.00 ms⁻²"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2022 Physics Question 7 (Mechanics — Motion). Syllabus objective: determine the work done in spring and elastic strings Verified answer: Option C (0.80 ms⁻²).",
+      "explanation_short": "Correct Option: C (0.80 ms⁻²) · Topic: Mechanics (Motion).",
+      "explanation_pidgin": "For dis JAMB 2022 Physics question under Mechanics (Motion), the correct answer na Option C (0.80 ms⁻²)."
+    },
+    {
+      "question_number": 8,
+      "question_id": "PHY-2022-ORIG-Q08",
+      "canonical_id": "PHY-2022-Q08",
+      "aloc_id": "9aa13d83-b9a9-4f91-8b8f-eae9b1facf20",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2022,
+      "topic": "Heat",
+      "subtopic": "Thermal Expansion",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-HEAT",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "understand the advantages and disadvantages of electric engine over combustion engine"
+      ],
+      "question": "The relationship between the coefficient of linear expansion α and volumetric expansion (γ) is-----------------",
+      "options": {
+        "A": "γ = α⁻³",
+        "B": "γ = α",
+        "C": "γ = 3α",
+        "D": "γ = α³"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2022 Physics Question 8 (Heat — Thermal Expansion). Syllabus objective: understand the advantages and disadvantages of electric engine over combustion engine Verified answer: Option C (γ = 3α).",
+      "explanation_short": "Correct Option: C (γ = 3α) · Topic: Heat (Thermal Expansion).",
+      "explanation_pidgin": "For dis JAMB 2022 Physics question under Heat (Thermal Expansion), the correct answer na Option C (γ = 3α)."
+    },
+    {
+      "question_number": 9,
+      "question_id": "PHY-2022-ORIG-Q09",
+      "canonical_id": "PHY-2022-Q09",
+      "aloc_id": "b1d2af7d-7bd8-4b80-acf5-22a151e93e2b",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2022,
+      "topic": "Electricity",
+      "subtopic": "Electrostatics",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-ELECTRICITY",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "determine some applications/uses of conduction of electricity through gases"
+      ],
+      "question": "Which of the following is not a consequence of hydrogen bubbles covering the copper plate of a primary cell?",
+      "options": {
+        "A": "formation of hydrogen bubbles on the electrode",
+        "B": "increase in the resistance of the cell",
+        "C": "local action",
+        "D": "polarization"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2022 Physics Question 9 (Electricity — Electrostatics). Syllabus objective: determine some applications/uses of conduction of electricity through gases Verified answer: Option C (local action).",
+      "explanation_short": "Correct Option: C (local action) · Topic: Electricity (Electrostatics).",
+      "explanation_pidgin": "For dis JAMB 2022 Physics question under Electricity (Electrostatics), the correct answer na Option C (local action)."
+    },
+    {
+      "question_number": 10,
+      "question_id": "PHY-2022-ORIG-Q10",
+      "canonical_id": "PHY-2022-Q10",
+      "aloc_id": "8faf9cbd-56f1-412b-a190-4cdbbd41a13e",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2022,
+      "topic": "Electricity",
+      "subtopic": "Current Voltage Resistance",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-ELECTRICITY",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "determine some applications/uses of conduction of electricity through gases"
+      ],
+      "question": "A cell whose internal resistance is 0.55Ω\ndelivers a current of 4 A to an external resistor. The lost voltage of the cell is?",
+      "options": {
+        "A": "4.00 V",
+        "B": "2.20 V",
+        "C": "0.15 V",
+        "D": "8.00 V"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2022 Physics Question 10 (Electricity — Current Voltage Resistance). Syllabus objective: determine some applications/uses of conduction of electricity through gases Verified answer: Option B (2.20 V).",
+      "explanation_short": "Correct Option: B (2.20 V) · Topic: Electricity (Current Voltage Resistance).",
+      "explanation_pidgin": "For dis JAMB 2022 Physics question under Electricity (Current Voltage Resistance), the correct answer na Option B (2.20 V)."
+    },
+    {
+      "question_number": 11,
+      "question_id": "PHY-2022-ORIG-Q11",
+      "canonical_id": "PHY-2022-Q11",
+      "aloc_id": "6f7a3b4d-189e-4427-be64-c9ab5472eda9",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2022,
+      "topic": "Electricity",
+      "subtopic": "Conduction Through Liquids Gases",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-ELECTRICITY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "determine some applications/uses of conduction of electricity through gases"
+      ],
+      "question": "Which of the following liquid is a poor conductor of electricity?",
+      "options": {
+        "A": "Distilled water",
+        "B": "Tap water",
+        "C": "Sea water",
+        "D": "Drinking water"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2022 Physics Question 11 (Electricity — Conduction Through Liquids Gases). Syllabus objective: determine some applications/uses of conduction of electricity through gases Verified answer: Option A (Distilled water).",
+      "explanation_short": "Correct Option: A (Distilled water) · Topic: Electricity (Conduction Through Liquids Gases).",
+      "explanation_pidgin": "For dis JAMB 2022 Physics question under Electricity (Conduction Through Liquids Gases), the correct answer na Option A (Distilled water)."
+    },
+    {
+      "question_number": 12,
+      "question_id": "PHY-2022-ORIG-Q12",
+      "canonical_id": "PHY-2022-Q12",
+      "aloc_id": "6c91cace-eb6f-4c52-a9b4-14a05a1dc89f",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2022,
+      "topic": "Modern Physics",
+      "subtopic": "Radioactivity",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MODERN-PHYSICS",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "relate diodes to rectification and transistor to amplification"
+      ],
+      "question": "An isotope has an initial activity of 120 Bq. 6 days later its activity is 15 Bq. The half-life is?",
+      "options": {
+        "A": "3 days",
+        "B": "2 days",
+        "C": "1 day",
+        "D": "4 days"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2022 Physics Question 12 (Modern Physics — Radioactivity). Syllabus objective: relate diodes to rectification and transistor to amplification Verified answer: Option B (2 days).",
+      "explanation_short": "Correct Option: B (2 days) · Topic: Modern Physics (Radioactivity).",
+      "explanation_pidgin": "For dis JAMB 2022 Physics question under Modern Physics (Radioactivity), the correct answer na Option B (2 days)."
+    },
+    {
+      "question_number": 13,
+      "question_id": "PHY-2022-ORIG-Q13",
+      "canonical_id": "PHY-2022-Q13",
+      "aloc_id": "0b198860-fb89-47e9-a3bd-b538d8d568d2",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2022,
+      "topic": "Waves",
+      "subtopic": "Light Reflection",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-WAVES",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "identify the dangers involved in using lasers"
+      ],
+      "question": "The secondary pigments consist of?",
+      "options": {
+        "A": "blue, green, and violet",
+        "B": "yellow, green, and magenta",
+        "C": "magenta, yellow, and cyan",
+        "D": "red, green, and blue"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2022 Physics Question 13 (Waves — Light Reflection). Syllabus objective: identify the dangers involved in using lasers Verified answer: Option C (magenta, yellow, and cyan).",
+      "explanation_short": "Correct Option: C (magenta, yellow, and cyan) · Topic: Waves (Light Reflection).",
+      "explanation_pidgin": "For dis JAMB 2022 Physics question under Waves (Light Reflection), the correct answer na Option C (magenta, yellow, and cyan)."
+    },
+    {
+      "question_number": 14,
+      "question_id": "PHY-2022-ORIG-Q14",
+      "canonical_id": "PHY-2022-Q14",
+      "aloc_id": "25b76058-03e4-4b2f-9252-4298707e594d",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2022,
+      "topic": "Waves",
+      "subtopic": "Light Reflection",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-WAVES",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "identify the dangers involved in using lasers"
+      ],
+      "question": "A person standing waist-deep in a swimming pool appears to have short legs because of light?",
+      "options": {
+        "A": "diffraction",
+        "B": "refraction",
+        "C": "reflection",
+        "D": "interference"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2022 Physics Question 14 (Waves — Light Reflection). Syllabus objective: identify the dangers involved in using lasers Verified answer: Option B (refraction).",
+      "explanation_short": "Correct Option: B (refraction) · Topic: Waves (Light Reflection).",
+      "explanation_pidgin": "For dis JAMB 2022 Physics question under Waves (Light Reflection), the correct answer na Option B (refraction)."
+    },
+    {
+      "question_number": 15,
+      "question_id": "PHY-2022-ORIG-Q15",
+      "canonical_id": "PHY-2022-Q15",
+      "aloc_id": "486af116-930c-408b-a802-71305da419fd",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2022,
+      "topic": "Waves",
+      "subtopic": "Wave Properties",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-WAVES",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "identify the dangers involved in using lasers"
+      ],
+      "question": "A tuning fork having a frequency of 312 Hz emits a wave which has a wavelength of 1.10 m. Calculate the velocity of sound.",
+      "options": {
+        "A": "312.0 ms⁻¹",
+        "B": "110.0 ms⁻¹",
+        "C": "343.2 ms⁻¹",
+        "D": "686.4 ms⁻¹"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2022 Physics Question 15 (Waves — Wave Properties). Syllabus objective: identify the dangers involved in using lasers Verified answer: Option C (343.2 ms⁻¹).",
+      "explanation_short": "Correct Option: C (343.2 ms⁻¹) · Topic: Waves (Wave Properties).",
+      "explanation_pidgin": "For dis JAMB 2022 Physics question under Waves (Wave Properties), the correct answer na Option C (343.2 ms⁻¹)."
+    },
+    {
+      "question_number": 16,
+      "question_id": "PHY-2022-ORIG-Q16",
+      "canonical_id": "PHY-2022-Q16",
+      "aloc_id": "cefb1a0d-9e3c-41ed-8ac1-8d6a1e97969e",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2022,
+      "topic": "Electricity",
+      "subtopic": "Capacitors",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-ELECTRICITY",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "determine some applications/uses of conduction of electricity through gases"
+      ],
+      "question": "When the plate area of a capacitor increases?",
+      "options": {
+        "A": "the voltage can withstand increase",
+        "B": "the capacitance decreases",
+        "C": "the capacitance is unaffected",
+        "D": "the capacitance increases"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2022 Physics Question 16 (Electricity — Capacitors). Syllabus objective: determine some applications/uses of conduction of electricity through gases Verified answer: Option D (the capacitance increases).",
+      "explanation_short": "Correct Option: D (the capacitance increases) · Topic: Electricity (Capacitors).",
+      "explanation_pidgin": "For dis JAMB 2022 Physics question under Electricity (Capacitors), the correct answer na Option D (the capacitance increases)."
+    },
+    {
+      "question_number": 17,
+      "question_id": "PHY-2022-ORIG-Q17",
+      "canonical_id": "PHY-2022-Q17",
+      "aloc_id": "0fe2a8e2-c865-43dd-b741-4ab0edf5a1a2",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2022,
+      "topic": "Electricity",
+      "subtopic": "Electromagnetic Induction",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-ELECTRICITY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "determine some applications/uses of conduction of electricity through gases"
+      ],
+      "question": "A magnet relay is a device used for?",
+      "options": {
+        "A": "reading the magnitude of magnetic flux",
+        "B": "controlling another circuit carrying larger current",
+        "C": "turning in sports",
+        "D": "storing magnetic field"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2022 Physics Question 17 (Electricity — Electromagnetic Induction). Syllabus objective: determine some applications/uses of conduction of electricity through gases Verified answer: Option B (controlling another circuit carrying larger current).",
+      "explanation_short": "Correct Option: B (controlling another circuit carrying larger current) · Topic: Electricity (Electromagnetic Induction).",
+      "explanation_pidgin": "For dis JAMB 2022 Physics question under Electricity (Electromagnetic Induction), the correct answer na Option B (controlling another circuit carrying larger current)."
+    },
+    {
+      "question_number": 18,
+      "question_id": "PHY-2022-ORIG-Q18",
+      "canonical_id": "PHY-2022-Q18",
+      "aloc_id": "051cc054-1cf2-4c63-aff1-0b244257b321",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2022,
+      "topic": "States Of Matter",
+      "subtopic": "UTME Objective",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "difficulty_score": 1,
+      "question": "According to kinetic molecular model in gases,",
+      "options": {
+        "A": "the particles are closely packed together; they occupy minimum space are usually arranged in a regular pattern",
+        "B": "the particles vibrate about fixed positions and are held together by the strong intermolecular bonds between them",
+        "C": "the molecules are very far apart and occupy all the spaces made available to them",
+        "D": "the particles occur in clusters with molecules slightly further apart"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2022 Physics Question 18 (States Of Matter — UTME Objective). Syllabus objective: Master States Of Matter (UTME Objective) under JAMB UTME conditions. Verified answer: Option C (the molecules are very far apart and occupy all the spaces made available to them).",
+      "explanation_short": "Correct Option: C (the molecules are very far apart and occupy all the spaces made available to them) · Topic: States Of Matter (UTME Objective).",
+      "explanation_pidgin": "For dis JAMB 2022 Physics question under States Of Matter (UTME Objective), the correct answer na Option C (the molecules are very far apart and occupy all the spaces made available to them)."
+    },
+    {
+      "question_number": 19,
+      "question_id": "PHY-2022-ORIG-Q19",
+      "canonical_id": "PHY-2022-Q19",
+      "aloc_id": "a3587d02-d799-414b-8873-7d0b884166e6",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2022,
+      "topic": "Electricity",
+      "subtopic": "Current Voltage Resistance",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-ELECTRICITY",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "determine some applications/uses of conduction of electricity through gases"
+      ],
+      "question": "A current of 0.5 A flows through a resistor when connected to a 40 V battery. How much energy is dispatched in 2 minutes?",
+      "options": {
+        "A": "2400 J",
+        "B": "9600 J",
+        "C": "1500 J",
+        "D": "1200 J"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2022 Physics Question 19 (Electricity — Current Voltage Resistance). Syllabus objective: determine some applications/uses of conduction of electricity through gases Verified answer: Option A (2400 J).",
+      "explanation_short": "Correct Option: A (2400 J) · Topic: Electricity (Current Voltage Resistance).",
+      "explanation_pidgin": "For dis JAMB 2022 Physics question under Electricity (Current Voltage Resistance), the correct answer na Option A (2400 J)."
+    },
+    {
+      "question_number": 20,
+      "question_id": "PHY-2022-ORIG-Q20",
+      "canonical_id": "PHY-2022-Q20",
+      "aloc_id": "8ba70db1-c2b3-4a4e-bffe-29b27b10a04a",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2022,
+      "topic": "Electricity",
+      "subtopic": "Electrostatics",
+      "section": null,
+      "image_url": "https://res.cloudinary.com/aloc-ng/image/upload/v1765614104/ALOC-Questions/Physics/2022/PHYSICS_2022_Q_20_u0ws7r.png",
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-ELECTRICITY",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "determine some applications/uses of conduction of electricity through gases"
+      ],
+      "question": "For a pear-shaped conductor shown above, the concentration of charge on the outside is highest at?",
+      "options": {
+        "A": "X",
+        "B": "Z",
+        "C": "Y",
+        "D": "K"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2022 Physics Question 20 (Electricity — Electrostatics). Syllabus objective: determine some applications/uses of conduction of electricity through gases Verified answer: Option A (X).",
+      "explanation_short": "Correct Option: A (X) · Topic: Electricity (Electrostatics).",
+      "explanation_pidgin": "For dis JAMB 2022 Physics question under Electricity (Electrostatics), the correct answer na Option A (X)."
+    },
+    {
+      "question_number": 21,
+      "question_id": "PHY-2022-ORIG-Q21",
+      "canonical_id": "PHY-2022-Q21",
+      "aloc_id": "3c541d7a-7110-4db3-b8da-d9fa53c15bd8",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2022,
+      "topic": "Heat",
+      "subtopic": "Gas Laws Thermal",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-HEAT",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "understand the advantages and disadvantages of electric engine over combustion engine"
+      ],
+      "question": "The vapour pressure?",
+      "options": {
+        "A": "increases non-linearly with measuring temperature",
+        "B": ". increases linearly with increasing temperature",
+        "C": "decreases linearly with increasing temperature",
+        "D": "decreases non-linearly ith measuring temperature"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2022 Physics Question 21 (Heat — Gas Laws Thermal). Syllabus objective: understand the advantages and disadvantages of electric engine over combustion engine Verified answer: Option A (increases non-linearly with measuring temperature).",
+      "explanation_short": "Correct Option: A (increases non-linearly with measuring temperature) · Topic: Heat (Gas Laws Thermal).",
+      "explanation_pidgin": "For dis JAMB 2022 Physics question under Heat (Gas Laws Thermal), the correct answer na Option A (increases non-linearly with measuring temperature)."
+    },
+    {
+      "question_number": 22,
+      "question_id": "PHY-2022-ORIG-Q22",
+      "canonical_id": "PHY-2022-Q22",
+      "aloc_id": "92fa5fc9-f05e-455a-85ef-ce7f3360b23d",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2022,
+      "topic": "Mechanics",
+      "subtopic": "Elasticity Hookes Law",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MECHANICS",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "determine the work done in spring and elastic strings"
+      ],
+      "question": "The potential energy in an elastic string of force constant k, which has an extension X is?",
+      "options": {
+        "A": "kX",
+        "B": "KX²",
+        "C": "½KX²",
+        "D": ". ½K"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2022 Physics Question 22 (Mechanics — Elasticity Hookes Law). Syllabus objective: determine the work done in spring and elastic strings Verified answer: Option C (½KX²).",
+      "explanation_short": "Correct Option: C (½KX²) · Topic: Mechanics (Elasticity Hookes Law).",
+      "explanation_pidgin": "For dis JAMB 2022 Physics question under Mechanics (Elasticity Hookes Law), the correct answer na Option C (½KX²)."
+    },
+    {
+      "question_number": 23,
+      "question_id": "PHY-2022-ORIG-Q23",
+      "canonical_id": "PHY-2022-Q23",
+      "aloc_id": "618054af-ddfd-46b4-9839-6344ecb50a14",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2022,
+      "topic": "Mechanics",
+      "subtopic": "Pressure",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MECHANICS",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "determine the work done in spring and elastic strings"
+      ],
+      "question": "A reservoir is filled with liquid of density 2000 kgm⁻³. Calculate the depth at which the pressure in the liquid will be equal to 9100 Nm⁻² (g = 10 ms⁻²)",
+      "options": {
+        "A": "0.262 m",
+        "B": "0.664 m",
+        "C": "0.819 m",
+        "D": "0.455 m"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2022 Physics Question 23 (Mechanics — Pressure). Syllabus objective: determine the work done in spring and elastic strings Verified answer: Option D (0.455 m).",
+      "explanation_short": "Correct Option: D (0.455 m) · Topic: Mechanics (Pressure).",
+      "explanation_pidgin": "For dis JAMB 2022 Physics question under Mechanics (Pressure), the correct answer na Option D (0.455 m)."
+    },
+    {
+      "question_number": 24,
+      "question_id": "PHY-2022-ORIG-Q24",
+      "canonical_id": "PHY-2022-Q24",
+      "aloc_id": "edc34cc1-ff02-4131-a9d5-ca6a9810eb76",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2022,
+      "topic": "Heat",
+      "subtopic": "Thermal Expansion",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-HEAT",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "understand the advantages and disadvantages of electric engine over combustion engine"
+      ],
+      "question": "Water is not a good thermometric liquid because it?",
+      "options": {
+        "A": "expands unevenly between 0 ºC and 4 ºC",
+        "B": "maintains fixed density",
+        "C": "has low freezing point",
+        "D": "wets glass"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2022 Physics Question 24 (Heat — Thermal Expansion). Syllabus objective: understand the advantages and disadvantages of electric engine over combustion engine Verified answer: Option A (expands unevenly between 0 ºC and 4 ºC).",
+      "explanation_short": "Correct Option: A (expands unevenly between 0 ºC and 4 ºC) · Topic: Heat (Thermal Expansion).",
+      "explanation_pidgin": "For dis JAMB 2022 Physics question under Heat (Thermal Expansion), the correct answer na Option A (expands unevenly between 0 ºC and 4 ºC)."
+    },
+    {
+      "question_number": 25,
+      "question_id": "PHY-2022-ORIG-Q25",
+      "canonical_id": "PHY-2022-Q25",
+      "aloc_id": "aa919336-a40f-4cda-b85c-90ae2e83b78e",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2022,
+      "topic": "Mechanics",
+      "subtopic": "Simple Machines",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MECHANICS",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "determine the work done in spring and elastic strings"
+      ],
+      "question": "Which of these is a second-class lever?",
+      "options": {
+        "A": "sugar tongs",
+        "B": "claw hammer",
+        "C": "plier",
+        "D": "wheelbarrow"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2022 Physics Question 25 (Mechanics — Simple Machines). Syllabus objective: determine the work done in spring and elastic strings Verified answer: Option D (wheelbarrow).",
+      "explanation_short": "Correct Option: D (wheelbarrow) · Topic: Mechanics (Simple Machines).",
+      "explanation_pidgin": "For dis JAMB 2022 Physics question under Mechanics (Simple Machines), the correct answer na Option D (wheelbarrow)."
+    },
+    {
+      "question_number": 26,
+      "question_id": "PHY-2022-ORIG-Q26",
+      "canonical_id": "PHY-2022-Q26",
+      "aloc_id": "e5c55591-bc42-466f-9dd8-6a6cf2335345",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2022,
+      "topic": "Heat",
+      "subtopic": "Kinetic Theory Of Matter",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-HEAT",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "understand the advantages and disadvantages of electric engine over combustion engine"
+      ],
+      "question": "In the formation of sea breeze, wind blows from?",
+      "options": {
+        "A": "sky to land",
+        "B": "sea to sky",
+        "C": "land to sea",
+        "D": "sea to land"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2022 Physics Question 26 (Heat — Kinetic Theory Of Matter). Syllabus objective: understand the advantages and disadvantages of electric engine over combustion engine Verified answer: Option D (sea to land).",
+      "explanation_short": "Correct Option: D (sea to land) · Topic: Heat (Kinetic Theory Of Matter).",
+      "explanation_pidgin": "For dis JAMB 2022 Physics question under Heat (Kinetic Theory Of Matter), the correct answer na Option D (sea to land)."
+    },
+    {
+      "question_number": 27,
+      "question_id": "PHY-2022-ORIG-Q27",
+      "canonical_id": "PHY-2022-Q27",
+      "aloc_id": "ec0a5b8a-e141-4b8a-8f83-0c9e1413421c",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2022,
+      "topic": "Waves",
+      "subtopic": "Fibre Optics Lasers",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-WAVES",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "identify the dangers involved in using lasers"
+      ],
+      "question": "Which component of fiber-optic connector has a provision of entry for the fibre along with the fixation to connector housing?",
+      "options": {
+        "A": "coupling device",
+        "B": "cable",
+        "C": "ferrule",
+        "D": "connector housing"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2022 Physics Question 27 (Waves — Fibre Optics Lasers). Syllabus objective: identify the dangers involved in using lasers Verified answer: Option C (ferrule).",
+      "explanation_short": "Correct Option: C (ferrule) · Topic: Waves (Fibre Optics Lasers).",
+      "explanation_pidgin": "For dis JAMB 2022 Physics question under Waves (Fibre Optics Lasers), the correct answer na Option C (ferrule)."
+    },
+    {
+      "question_number": 28,
+      "question_id": "PHY-2022-ORIG-Q28",
+      "canonical_id": "PHY-2022-Q28",
+      "aloc_id": "6baf3d6c-8ce5-45d3-8e2d-f3c0c60a3f36",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2022,
+      "topic": "Waves",
+      "subtopic": "Optical Instruments",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-WAVES",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "identify the dangers involved in using lasers"
+      ],
+      "question": "In order to view the sun, the most suitable instrument to use is?",
+      "options": {
+        "A": "helioscope",
+        "B": "telescope",
+        "C": "stroboscope",
+        "D": "sun meter"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2022 Physics Question 28 (Waves — Optical Instruments). Syllabus objective: identify the dangers involved in using lasers Verified answer: Option A (helioscope).",
+      "explanation_short": "Correct Option: A (helioscope) · Topic: Waves (Optical Instruments).",
+      "explanation_pidgin": "For dis JAMB 2022 Physics question under Waves (Optical Instruments), the correct answer na Option A (helioscope)."
+    },
+    {
+      "question_number": 29,
+      "question_id": "PHY-2022-ORIG-Q29",
+      "canonical_id": "PHY-2022-Q29",
+      "aloc_id": "18ed2e26-c0ed-4317-9308-a558373d27e5",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2022,
+      "topic": "Mechanics",
+      "subtopic": "Gravitation",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MECHANICS",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "determine the work done in spring and elastic strings"
+      ],
+      "question": "The eclipse of the moon occurs when?",
+      "options": {
+        "A": "the moon reflects the rays from the sun to the earth",
+        "B": "the moon comes exactly between the earth and the sun",
+        "C": "the earth comes exactly between the moon and the sun",
+        "D": "the sun comes exactly between the earth and the moon"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2022 Physics Question 29 (Mechanics — Gravitation). Syllabus objective: determine the work done in spring and elastic strings Verified answer: Option C (the earth comes exactly between the moon and the sun).",
+      "explanation_short": "Correct Option: C (the earth comes exactly between the moon and the sun) · Topic: Mechanics (Gravitation).",
+      "explanation_pidgin": "For dis JAMB 2022 Physics question under Mechanics (Gravitation), the correct answer na Option C (the earth comes exactly between the moon and the sun)."
+    },
+    {
+      "question_number": 30,
+      "question_id": "PHY-2022-ORIG-Q30",
+      "canonical_id": "PHY-2022-Q30",
+      "aloc_id": "637f4153-1985-4306-8845-46182f39a3a3",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2022,
+      "topic": "Mechanics",
+      "subtopic": "Gravitation",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MECHANICS",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "determine the work done in spring and elastic strings"
+      ],
+      "question": "The gravitational pull on the moon is 1/6 that of the earth. If a body weighs 6.0 N on the moon, what will be the weight on the earth?",
+      "options": {
+        "A": "6.0 N",
+        "B": "5.0 N",
+        "C": "12.0 N",
+        "D": "36.0 N"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2022 Physics Question 30 (Mechanics — Gravitation). Syllabus objective: determine the work done in spring and elastic strings Verified answer: Option D (36.0 N).",
+      "explanation_short": "Correct Option: D (36.0 N) · Topic: Mechanics (Gravitation).",
+      "explanation_pidgin": "For dis JAMB 2022 Physics question under Mechanics (Gravitation), the correct answer na Option D (36.0 N)."
+    },
+    {
+      "question_number": 31,
+      "question_id": "PHY-2022-ORIG-Q31",
+      "canonical_id": "PHY-2022-Q31",
+      "aloc_id": "13718a95-66a5-4e92-a8ec-484a448a7530",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2022,
+      "topic": "Heat",
+      "subtopic": "Latent Heat",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-HEAT",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "understand the advantages and disadvantages of electric engine over combustion engine"
+      ],
+      "question": "The amount of energy required to change a kilogram of ice block into water without a change in temperature is?",
+      "options": {
+        "A": "specific latent heat of fusion of ice",
+        "B": "specific heat capacity of ice",
+        "C": "heat capacity of ice",
+        "D": "specific heat of vaporization of ice"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2022 Physics Question 31 (Heat — Latent Heat). Syllabus objective: understand the advantages and disadvantages of electric engine over combustion engine Verified answer: Option A (specific latent heat of fusion of ice).",
+      "explanation_short": "Correct Option: A (specific latent heat of fusion of ice) · Topic: Heat (Latent Heat).",
+      "explanation_pidgin": "For dis JAMB 2022 Physics question under Heat (Latent Heat), the correct answer na Option A (specific latent heat of fusion of ice)."
+    },
+    {
+      "question_number": 32,
+      "question_id": "PHY-2022-ORIG-Q32",
+      "canonical_id": "PHY-2022-Q32",
+      "aloc_id": "4bf786fa-51f5-4491-b953-7adcfa31ad83",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2022,
+      "topic": "Electricity",
+      "subtopic": "Magnetism Magnetic Fields",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-ELECTRICITY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "determine some applications/uses of conduction of electricity through gases"
+      ],
+      "question": "Which expression gives magnetic flux?",
+      "options": {
+        "A": "qVB sinθ",
+        "B": "μ₀I/2πr",
+        "C": "BA cos θ",
+        "D": "-N dϕ/dt"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2022 Physics Question 32 (Electricity — Magnetism Magnetic Fields). Syllabus objective: determine some applications/uses of conduction of electricity through gases Verified answer: Option C (BA cos θ).",
+      "explanation_short": "Correct Option: C (BA cos θ) · Topic: Electricity (Magnetism Magnetic Fields).",
+      "explanation_pidgin": "For dis JAMB 2022 Physics question under Electricity (Magnetism Magnetic Fields), the correct answer na Option C (BA cos θ)."
+    },
+    {
+      "question_number": 33,
+      "question_id": "PHY-2022-ORIG-Q33",
+      "canonical_id": "PHY-2022-Q33",
+      "aloc_id": "bce0391f-a5e9-48fe-acf4-2ba91f609f05",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2022,
+      "topic": "Heat",
+      "subtopic": "Gas Laws Thermal",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-HEAT",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "understand the advantages and disadvantages of electric engine over combustion engine"
+      ],
+      "question": "The graph of pressure (P) against the reciprocal of the volume (I/V) in Boyles's law is a?",
+      "options": {
+        "A": "hyperbola",
+        "B": "parabola",
+        "C": "curve",
+        "D": "straight line"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2022 Physics Question 33 (Heat — Gas Laws Thermal). Syllabus objective: understand the advantages and disadvantages of electric engine over combustion engine Verified answer: Option D (straight line).",
+      "explanation_short": "Correct Option: D (straight line) · Topic: Heat (Gas Laws Thermal).",
+      "explanation_pidgin": "For dis JAMB 2022 Physics question under Heat (Gas Laws Thermal), the correct answer na Option D (straight line)."
+    },
+    {
+      "question_number": 34,
+      "question_id": "PHY-2022-ORIG-Q34",
+      "canonical_id": "PHY-2022-Q34",
+      "aloc_id": "167d8f8d-c4eb-4a3c-825a-c2eb9d67ef3f",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2022,
+      "topic": "Heat",
+      "subtopic": "Heat Transfer",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-HEAT",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "understand the advantages and disadvantages of electric engine over combustion engine"
+      ],
+      "question": "What quantity of heat is required to convert 20 g of ice at 0 ºC to water at the same temperature? (Specific latent heat of ice = 336 Jg⁻¹)",
+      "options": {
+        "A": "7.06 × 10³ J",
+        "B": "5.38 × 10³ J",
+        "C": "6.72 × 10³ J",
+        "D": "1.35 × 10³ J"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2022 Physics Question 34 (Heat — Heat Transfer). Syllabus objective: understand the advantages and disadvantages of electric engine over combustion engine Verified answer: Option C (6.72 × 10³ J).",
+      "explanation_short": "Correct Option: C (6.72 × 10³ J) · Topic: Heat (Heat Transfer).",
+      "explanation_pidgin": "For dis JAMB 2022 Physics question under Heat (Heat Transfer), the correct answer na Option C (6.72 × 10³ J)."
+    },
+    {
+      "question_number": 35,
+      "question_id": "PHY-2022-ORIG-Q35",
+      "canonical_id": "PHY-2022-Q35",
+      "aloc_id": "7e2afac5-7f7b-457e-8d9f-495e734327ac",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2022,
+      "topic": "Mechanics",
+      "subtopic": "Work Energy Power",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MECHANICS",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "determine the work done in spring and elastic strings"
+      ],
+      "question": "A train of mass 1600 kg attains a speed of 25 ms⁻¹ in 20 seconds. The power developed in the engine is?",
+      "options": {
+        "A": "2.5 KW",
+        "B": "80 KW",
+        "C": "25 KW",
+        "D": "50 KW"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2022 Physics Question 35 (Mechanics — Work Energy Power). Syllabus objective: determine the work done in spring and elastic strings Verified answer: Option D (50 KW).",
+      "explanation_short": "Correct Option: D (50 KW) · Topic: Mechanics (Work Energy Power).",
+      "explanation_pidgin": "For dis JAMB 2022 Physics question under Mechanics (Work Energy Power), the correct answer na Option D (50 KW)."
+    },
+    {
+      "question_number": 36,
+      "question_id": "PHY-2022-ORIG-Q36",
+      "canonical_id": "PHY-2022-Q36",
+      "aloc_id": "dc7c6257-4bbb-46a4-b2e0-a7157d5590eb",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2022,
+      "topic": "Waves",
+      "subtopic": "Sound",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-WAVES",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "identify the dangers involved in using lasers"
+      ],
+      "question": "The main factor which affects the speed of sound wave is the?",
+      "options": {
+        "A": "properties of the medium",
+        "B": "amplitude of the sound wave",
+        "C": "intensity of the sound wave",
+        "D": "loudness of the sound wave"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2022 Physics Question 36 (Waves — Sound). Syllabus objective: identify the dangers involved in using lasers Verified answer: Option A (properties of the medium).",
+      "explanation_short": "Correct Option: A (properties of the medium) · Topic: Waves (Sound).",
+      "explanation_pidgin": "For dis JAMB 2022 Physics question under Waves (Sound), the correct answer na Option A (properties of the medium)."
+    },
+    {
+      "question_number": 37,
+      "question_id": "PHY-2022-ORIG-Q37",
+      "canonical_id": "PHY-2022-Q37",
+      "aloc_id": "e3b1a63b-2770-4f7b-829e-ca84d36f408b",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2022,
+      "topic": "Modern Physics",
+      "subtopic": "Electronics Semiconductors",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MODERN-PHYSICS",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "relate diodes to rectification and transistor to amplification"
+      ],
+      "question": "A semiconductor is formed by?",
+      "options": {
+        "A": "co-ordinate bonds",
+        "B": "electrovalent bonds",
+        "C": "a substance free of bonds",
+        "D": "covalent bonds"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2022 Physics Question 37 (Modern Physics — Electronics Semiconductors). Syllabus objective: relate diodes to rectification and transistor to amplification Verified answer: Option D (covalent bonds).",
+      "explanation_short": "Correct Option: D (covalent bonds) · Topic: Modern Physics (Electronics Semiconductors).",
+      "explanation_pidgin": "For dis JAMB 2022 Physics question under Modern Physics (Electronics Semiconductors), the correct answer na Option D (covalent bonds)."
+    },
+    {
+      "question_number": 38,
+      "question_id": "PHY-2022-ORIG-Q38",
+      "canonical_id": "PHY-2022-Q38",
+      "aloc_id": "3bbf5fce-8cf3-40cc-9a44-4fa9199fc692",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2022,
+      "topic": "Measurement",
+      "subtopic": "Scalars Vectors",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MEASUREMENT",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "apply Archimedes' principle and law of floatation to solve problems"
+      ],
+      "question": "One of the following is a scalar quantity?",
+      "options": {
+        "A": "weight",
+        "B": "momentum",
+        "C": "potential energy",
+        "D": "displacement"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2022 Physics Question 38 (Measurement — Scalars Vectors). Syllabus objective: apply Archimedes' principle and law of floatation to solve problems Verified answer: Option C (potential energy).",
+      "explanation_short": "Correct Option: C (potential energy) · Topic: Measurement (Scalars Vectors).",
+      "explanation_pidgin": "For dis JAMB 2022 Physics question under Measurement (Scalars Vectors), the correct answer na Option C (potential energy)."
+    },
+    {
+      "question_number": 39,
+      "question_id": "PHY-2022-ORIG-Q39",
+      "canonical_id": "PHY-2022-Q39",
+      "aloc_id": "b1e591a5-9b66-446a-9305-632866264128",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2022,
+      "topic": "Heat",
+      "subtopic": "Gas Laws Thermal",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-HEAT",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "understand the advantages and disadvantages of electric engine over combustion engine"
+      ],
+      "question": "The mercury column in the barometer at notational atmospheric pressure has a height of?",
+      "options": {
+        "A": "0.76 cm at see level",
+        "B": "760 cm at sea level",
+        "C": "7.6 cm at sea level",
+        "D": "76 cm at sea level"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2022 Physics Question 39 (Heat — Gas Laws Thermal). Syllabus objective: understand the advantages and disadvantages of electric engine over combustion engine Verified answer: Option D (76 cm at sea level).",
+      "explanation_short": "Correct Option: D (76 cm at sea level) · Topic: Heat (Gas Laws Thermal).",
+      "explanation_pidgin": "For dis JAMB 2022 Physics question under Heat (Gas Laws Thermal), the correct answer na Option D (76 cm at sea level)."
+    },
+    {
+      "question_number": 40,
+      "question_id": "PHY-2022-ORIG-Q40",
+      "canonical_id": "PHY-2022-Q40",
+      "aloc_id": "5d5f444a-1d8a-460e-96e1-1191f0530cbe",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2022,
+      "topic": "Mechanics",
+      "subtopic": "Friction Viscosity",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MECHANICS",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "determine the work done in spring and elastic strings"
+      ],
+      "question": "If an object just begins to slide on a surface inclined at 30º to the horizontal, the coefficient of friction is?",
+      "options": {
+        "A": "√3",
+        "B": "√3/2",
+        "C": "1/√2",
+        "D": "1/√3"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2022 Physics Question 40 (Mechanics — Friction Viscosity). Syllabus objective: determine the work done in spring and elastic strings Verified answer: Option D (1/√3).",
+      "explanation_short": "Correct Option: D (1/√3) · Topic: Mechanics (Friction Viscosity).",
+      "explanation_pidgin": "For dis JAMB 2022 Physics question under Mechanics (Friction Viscosity), the correct answer na Option D (1/√3)."
+    }
+  ]
+}

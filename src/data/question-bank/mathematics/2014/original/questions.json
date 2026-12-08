@@ -4,7 +4,7 @@
   "subject": "Mathematics",
   "subject_slug": "mathematics",
   "year": 2014,
-  "total_questions": 47,
+  "total_questions": 48,
   "questions": [
     {
       "question_number": 2,
@@ -14,9 +14,16 @@
       "difficulty_id": "original",
       "subject": "Mathematics",
       "year": 2014,
-      "topic": "Core Syllabus",
-      "subtopic": "UTME Objective",
+      "topic": "Number Theory",
+      "subtopic": "Number Bases",
+      "section": null,
       "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-MATHEMATICS-NUMBER-THEORY",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "Solve problems involving shares and value added tax."
+      ],
       "question": "Find the value of 110111_(2) + 10100_(2)",
       "options": {
         "A": "1101011_(2)",
@@ -37,9 +44,16 @@
       "difficulty_id": "original",
       "subject": "Mathematics",
       "year": 2014,
-      "topic": "Core Syllabus",
-      "subtopic": "UTME Objective",
+      "topic": "Number Theory",
+      "subtopic": "Percentages",
+      "section": null,
       "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-MATHEMATICS-NUMBER-THEORY",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "Solve problems involving shares and value added tax."
+      ],
       "question": "A woman bought a grinder for N60,000. She sold it at a loss of 15%. How much did she sell it?",
       "options": {
         "A": "N53,000",
@@ -60,9 +74,16 @@
       "difficulty_id": "original",
       "subject": "Mathematics",
       "year": 2014,
-      "topic": "Core Syllabus",
-      "subtopic": "UTME Objective",
+      "topic": "Number Theory",
+      "subtopic": "Decimal Places",
+      "section": null,
       "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-MATHEMATICS-NUMBER-THEORY",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "Solve problems involving shares and value added tax."
+      ],
       "question": "Express the product of 0.00043 and 2000 in standard form.",
       "options": {
         "A": "8.6 x 10^(-3)",
@@ -83,9 +104,16 @@
       "difficulty_id": "original",
       "subject": "Mathematics",
       "year": 2014,
-      "topic": "Core Syllabus",
-      "subtopic": "UTME Objective",
+      "topic": "Number Theory",
+      "subtopic": "Percentages",
+      "section": null,
       "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-MATHEMATICS-NUMBER-THEORY",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "Solve problems involving shares and value added tax."
+      ],
       "question": "A man donates 10% of his monthly net earnings to his church. If it amounts to N4,500, what is his net monthly income?",
       "options": {
         "A": "N40,500",
@@ -106,9 +134,16 @@
       "difficulty_id": "original",
       "subject": "Mathematics",
       "year": 2014,
-      "topic": "Core Syllabus",
-      "subtopic": "UTME Objective",
+      "topic": "Algebra",
+      "subtopic": "Indices Logarithms",
+      "section": null,
       "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-MATHEMATICS-ALGEBRA",
+      "difficulty_score": 4,
+      "learning_objectives": [
+        "Compute the inverse of a 2 x 2 matrix."
+      ],
       "question": "If log7.5 = 0.8751, evaluate 2 log75 + log750",
       "options": {
         "A": "6.6252",
@@ -129,9 +164,16 @@
       "difficulty_id": "original",
       "subject": "Mathematics",
       "year": 2014,
-      "topic": "Core Syllabus",
-      "subtopic": "UTME Objective",
+      "topic": "Algebra",
+      "subtopic": "Indices Logarithms",
+      "section": null,
       "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-MATHEMATICS-ALGEBRA",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "Compute the inverse of a 2 x 2 matrix."
+      ],
       "question": "Solve for x in 8x^(-2) = 2/25",
       "options": {
         "A": "4",
@@ -152,9 +194,16 @@
       "difficulty_id": "original",
       "subject": "Mathematics",
       "year": 2014,
-      "topic": "Core Syllabus",
-      "subtopic": "UTME Objective",
+      "topic": "Algebra",
+      "subtopic": "Surds",
+      "section": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\">\n  <mfrac>\n    <mrow>\n      <mn>2</mn>\n      <msqrt>\n        <mn>2</mn>\n      </msqrt>\n      <mo>&#x2212;<!-- − --></mo>\n      <msqrt>\n        <mn>3</mn>\n      </msqrt>\n    </mrow>\n    <mrow>\n      <msqrt>\n        <mn>2</mn>\n      </msqrt>\n      <mo>+</mo>\n      <msqrt>\n        <mn>3</mn>\n      </msqrt>\n    </mrow>\n  </mfrac>\n</math>",
       "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-MATHEMATICS-ALGEBRA",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "Compute the inverse of a 2 x 2 matrix."
+      ],
       "question": "Simplify (2√2-√3)/(√2+√3)",
       "options": {
         "A": "3√6-7",
@@ -175,9 +224,16 @@
       "difficulty_id": "original",
       "subject": "Mathematics",
       "year": 2014,
-      "topic": "Core Syllabus",
-      "subtopic": "UTME Objective",
+      "topic": "Algebra",
+      "subtopic": "Indices Logarithms",
+      "section": null,
       "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-MATHEMATICS-ALGEBRA",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "Compute the inverse of a 2 x 2 matrix."
+      ],
       "question": "Evaluate Log_(2) 8 + Log_(2) 16 - Log_(2) 4",
       "options": {
         "A": "3",
@@ -198,9 +254,16 @@
       "difficulty_id": "original",
       "subject": "Mathematics",
       "year": 2014,
-      "topic": "Core Syllabus",
-      "subtopic": "UTME Objective",
+      "topic": "Algebra",
+      "subtopic": "Sets",
+      "section": null,
       "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-MATHEMATICS-ALGEBRA",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "Compute the inverse of a 2 x 2 matrix."
+      ],
       "question": "If P = {1,2,3,4,5} and P ∪\nQ = {1,2,3,4,5,6,7}, list the elements in Q",
       "options": {
         "A": "{6}",
@@ -221,9 +284,16 @@
       "difficulty_id": "original",
       "subject": "Mathematics",
       "year": 2014,
-      "topic": "Core Syllabus",
-      "subtopic": "UTME Objective",
+      "topic": "Algebra",
+      "subtopic": "Linear Equations",
+      "section": null,
       "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-MATHEMATICS-ALGEBRA",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "Compute the inverse of a 2 x 2 matrix."
+      ],
       "question": "If gt^(2) - k - w = 0, make g the subject of the formula",
       "options": {
         "A": "k+w/t^(2)",
@@ -244,9 +314,16 @@
       "difficulty_id": "original",
       "subject": "Mathematics",
       "year": 2014,
-      "topic": "Core Syllabus",
-      "subtopic": "UTME Objective",
+      "topic": "Algebra",
+      "subtopic": "Polynomials",
+      "section": null,
       "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-MATHEMATICS-ALGEBRA",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "Compute the inverse of a 2 x 2 matrix."
+      ],
       "question": "Factorize 2y^(2) - 15xy + 18x^(2)",
       "options": {
         "A": "(2y - 3x) (y + 6x)",
@@ -267,9 +344,16 @@
       "difficulty_id": "original",
       "subject": "Mathematics",
       "year": 2014,
-      "topic": "Core Syllabus",
-      "subtopic": "UTME Objective",
+      "topic": "Algebra",
+      "subtopic": "Polynomials",
+      "section": null,
       "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-MATHEMATICS-ALGEBRA",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "Compute the inverse of a 2 x 2 matrix."
+      ],
       "question": "Find the value of k if y - 1 is a factor of y^(3) + 4y^(2) + ky - 6",
       "options": {
         "A": "-6",
@@ -290,9 +374,16 @@
       "difficulty_id": "original",
       "subject": "Mathematics",
       "year": 2014,
-      "topic": "Core Syllabus",
-      "subtopic": "UTME Objective",
+      "topic": "Algebra",
+      "subtopic": "Polynomials",
+      "section": null,
       "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-MATHEMATICS-ALGEBRA",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "Compute the inverse of a 2 x 2 matrix."
+      ],
       "question": "y varies directly as w^(2). When y = 8, w = 2. Find y when w = 3",
       "options": {
         "A": "18",
@@ -313,9 +404,16 @@
       "difficulty_id": "original",
       "subject": "Mathematics",
       "year": 2014,
-      "topic": "Core Syllabus",
-      "subtopic": "UTME Objective",
+      "topic": "Algebra",
+      "subtopic": "Simultaneous Equations",
+      "section": null,
       "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-MATHEMATICS-ALGEBRA",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "Compute the inverse of a 2 x 2 matrix."
+      ],
       "question": "P varies directly as Q and inversely as R. When Q = 36 and R = 16, P = 27. Find the relation between P, Q and R.",
       "options": {
         "A": "P = Q/12R",
@@ -336,9 +434,16 @@
       "difficulty_id": "original",
       "subject": "Mathematics",
       "year": 2014,
-      "topic": "Core Syllabus",
-      "subtopic": "UTME Objective",
+      "topic": "Algebra",
+      "subtopic": "Inequalities",
+      "section": null,
       "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-MATHEMATICS-ALGEBRA",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "Compute the inverse of a 2 x 2 matrix."
+      ],
       "question": "What is the solution of x−5/x+3 <−1?",
       "options": {
         "A": "=-3 < x < 1",
@@ -359,9 +464,16 @@
       "difficulty_id": "original",
       "subject": "Mathematics",
       "year": 2014,
-      "topic": "Core Syllabus",
-      "subtopic": "UTME Objective",
+      "topic": "Algebra",
+      "subtopic": "Inequalities",
+      "section": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\">\n  <mfrac>\n    <mi>x</mi>\n    <mn>2</mn>\n  </mfrac>\n  <mo>+</mo>\n  <mfrac>\n    <mn>3</mn>\n    <mn>4</mn>\n  </mfrac>\n  <mo>&#x2264;<!-- ≤ --></mo>\n  <mfrac>\n    <mrow>\n      <mn>5</mn>\n      <mi>x</mi>\n    </mrow>\n    <mn>6</mn>\n  </mfrac>\n  <mo>&#x2212;<!-- − --></mo>\n  <mfrac>\n    <mn>7</mn>\n    <mn>12</mn>\n  </mfrac>\n</math>",
       "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-MATHEMATICS-ALGEBRA",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "Compute the inverse of a 2 x 2 matrix."
+      ],
       "question": "Evaluate the inequality x/2+3/4≤ 5x/6 − 7/12",
       "options": {
         "A": "x≥4",
@@ -382,9 +494,16 @@
       "difficulty_id": "original",
       "subject": "Mathematics",
       "year": 2014,
-      "topic": "Core Syllabus",
-      "subtopic": "UTME Objective",
+      "topic": "Algebra",
+      "subtopic": "Sequences Series",
+      "section": null,
       "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-MATHEMATICS-ALGEBRA",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "Compute the inverse of a 2 x 2 matrix."
+      ],
       "question": "The 4th term of an A.P. is 13 while the 10th term is 31. Find the 24th term.",
       "options": {
         "A": "89",
@@ -405,9 +524,16 @@
       "difficulty_id": "original",
       "subject": "Mathematics",
       "year": 2014,
-      "topic": "Core Syllabus",
-      "subtopic": "UTME Objective",
+      "topic": "Algebra",
+      "subtopic": "Sequences Series",
+      "section": null,
       "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-MATHEMATICS-ALGEBRA",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "Compute the inverse of a 2 x 2 matrix."
+      ],
       "question": "What is the common ratio of the G.P. (√10 + √5) + (√10 +2√5) +...?",
       "options": {
         "A": "√2",
@@ -428,10 +554,17 @@
       "difficulty_id": "original",
       "subject": "Mathematics",
       "year": 2014,
-      "topic": "Core Syllabus",
-      "subtopic": "UTME Objective",
+      "topic": "Algebra",
+      "subtopic": "Equations",
+      "section": null,
       "image_url": null,
-      "question": "A binary operation * is defined by x * y = xy. If x * 2 = 12 - x, find the possible values of x",
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-MATHEMATICS-ALGEBRA",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "Compute the inverse of a 2 x 2 matrix."
+      ],
+      "question": "A binary operation ** y = xy. If x * 2 = 12 - x, find the possible values of x",
       "options": {
         "A": "3,4",
         "B": "3,-4",
@@ -451,9 +584,16 @@
       "difficulty_id": "original",
       "subject": "Mathematics",
       "year": 2014,
-      "topic": "Core Syllabus",
-      "subtopic": "UTME Objective",
+      "topic": "Algebra",
+      "subtopic": "Simultaneous Equations",
+      "section": null,
       "image_url": "https://res.cloudinary.com/aloc-ng/image/upload/v1724001838/ALOC-Questions/Mathematics/2014/MATH_JAMB_2014_Q20_gokncz.jpg",
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-MATHEMATICS-ALGEBRA",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "Compute the inverse of a 2 x 2 matrix."
+      ],
       "question": "Find y, if (52−6−7)(xy)=(7−11)",
       "options": {
         "A": "8",
@@ -474,9 +614,16 @@
       "difficulty_id": "original",
       "subject": "Mathematics",
       "year": 2014,
-      "topic": "Core Syllabus",
-      "subtopic": "UTME Objective",
+      "topic": "Algebra",
+      "subtopic": "Absolute Value Equations",
+      "section": null,
       "image_url": "https://res.cloudinary.com/aloc-ng/image/upload/v1724001964/ALOC-Questions/Mathematics/2014/MATH_JAMB_2014_Q21_csqcpp.jpg",
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-MATHEMATICS-ALGEBRA",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "Compute the inverse of a 2 x 2 matrix."
+      ],
       "question": "If ∣∣∣−x−1124∣∣∣=−12\n, find x.",
       "options": {
         "A": "-6",
@@ -497,10 +644,17 @@
       "difficulty_id": "original",
       "subject": "Mathematics",
       "year": 2014,
-      "topic": "Core Syllabus",
-      "subtopic": "UTME Objective",
+      "topic": "Algebra",
+      "subtopic": "Matrices",
+      "section": null,
       "image_url": "https://res.cloudinary.com/aloc-ng/image/upload/v1725206533/ALOC-Questions/Mathematics/2014/MATH_JAMB_2014_Q23_zwoj2v.jpg",
-      "question": "Find the value of ∣∣∣∣010375284∣∣∣∣ .",
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-MATHEMATICS-ALGEBRA",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "Compute the inverse of a 2 x 2 matrix."
+      ],
+      "question": "Find the value of ∣∣∣∣010375284∣∣∣∣\n.",
       "options": {
         "A": "12",
         "B": "10",
@@ -520,9 +674,16 @@
       "difficulty_id": "original",
       "subject": "Mathematics",
       "year": 2014,
-      "topic": "Core Syllabus",
-      "subtopic": "UTME Objective",
+      "topic": "Geometry",
+      "subtopic": "Polygons",
+      "section": null,
       "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-MATHEMATICS-GEOMETRY",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "Find the equation of a straight line using two-point, point-slope, slope-intercept and general forms."
+      ],
       "question": "How many sides has a regular polygon whose interior angle is 135°?",
       "options": {
         "A": "12",
@@ -543,9 +704,16 @@
       "difficulty_id": "original",
       "subject": "Mathematics",
       "year": 2014,
-      "topic": "Core Syllabus",
-      "subtopic": "UTME Objective",
+      "topic": "Geometry",
+      "subtopic": "Mensuration",
+      "section": null,
       "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-MATHEMATICS-GEOMETRY",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "Find the equation of a straight line using two-point, point-slope, slope-intercept and general forms."
+      ],
       "question": "A cylindrical tank has a capacity of 6160m3. What is the depth of the tank if the radius of its base is 28cm?",
       "options": {
         "A": "8.0m",
@@ -566,9 +734,16 @@
       "difficulty_id": "original",
       "subject": "Mathematics",
       "year": 2014,
-      "topic": "Core Syllabus",
-      "subtopic": "UTME Objective",
+      "topic": "Geometry",
+      "subtopic": "Coordinate Geometry",
+      "section": null,
       "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-MATHEMATICS-GEOMETRY",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "Find the equation of a straight line using two-point, point-slope, slope-intercept and general forms."
+      ],
       "question": "Find the mid point of S(-5, 4) and T(-3, -2)",
       "options": {
         "A": "-4, 2",
@@ -589,10 +764,17 @@
       "difficulty_id": "original",
       "subject": "Mathematics",
       "year": 2014,
-      "topic": "Core Syllabus",
-      "subtopic": "UTME Objective",
+      "topic": "Geometry",
+      "subtopic": "Coordinate Geometry",
+      "section": null,
       "image_url": null,
-      "question": "The gradient of a line joining (x,4) and (1,2) is 1/2 . Find the value of x",
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-MATHEMATICS-GEOMETRY",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "Find the equation of a straight line using two-point, point-slope, slope-intercept and general forms."
+      ],
+      "question": "The gradient of a line joining (x,4) and (1,2) is 1/2\n. Find the value of x",
       "options": {
         "A": "5",
         "B": "3",
@@ -605,6 +787,31 @@
       "explanation_pidgin": "For dis JAMB 2014 Mathematics question under Core Syllabus (UTME Objective), the correct answer na Option A (5)."
     },
     {
+      "question_number": 28,
+      "question_id": "MTH-2014-ORIG-Q28",
+      "canonical_id": "MTH-2014-Q28",
+      "aloc_id": "591cba03-3cea-499e-a6cd-7a1426f30fc3",
+      "difficulty_id": "original",
+      "subject": "Mathematics",
+      "year": 2014,
+      "topic": "Core Syllabus",
+      "subtopic": "UTME Objective",
+      "section": null,
+      "image_url": "https://res.cloudinary.com/aloc-ng/image/upload/v1725206600/ALOC-Questions/Mathematics/2014/Screenshot_2024-09-01_at_5.03.09_PM_qxstzm.png",
+      "aloc_category": "others",
+      "question": "Calculate the mid point of the line segment y - 4x + 3 = 0, which lies between the x-axis and y-axis.",
+      "options": {
+        "A": "",
+        "B": "",
+        "C": "",
+        "D": ""
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2014 Mathematics Question 28 (Core Syllabus — UTME Objective). Syllabus objective: Master Core Syllabus (UTME Objective) under JAMB UTME conditions. Verified answer: Option A ().",
+      "explanation_short": "Correct Option: A () · Topic: Core Syllabus (UTME Objective).",
+      "explanation_pidgin": "For dis JAMB 2014 Mathematics question under Core Syllabus (UTME Objective), the correct answer na Option A ()."
+    },
+    {
       "question_number": 29,
       "question_id": "MTH-2014-ORIG-Q29",
       "canonical_id": "MTH-2014-Q29",
@@ -612,9 +819,16 @@
       "difficulty_id": "original",
       "subject": "Mathematics",
       "year": 2014,
-      "topic": "Core Syllabus",
-      "subtopic": "UTME Objective",
+      "topic": "Trigonometry",
+      "subtopic": "Sine Cosine Tangent",
+      "section": null,
       "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-MATHEMATICS-TRIGONOMETRY",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "Resolve problems involving the graphs of sine and cosine functions."
+      ],
       "question": "If sin θ=12/13\n, find the value of 1 + cos θ",
       "options": {
         "A": "25/13",
@@ -635,9 +849,16 @@
       "difficulty_id": "original",
       "subject": "Mathematics",
       "year": 2014,
-      "topic": "Core Syllabus",
-      "subtopic": "UTME Objective",
+      "topic": "Calculus",
+      "subtopic": "Differentiation",
+      "section": null,
       "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-MATHEMATICS-CALCULUS",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "Calculate the area under a curve for simple cases."
+      ],
       "question": "If y = 4x^(3) - 2x^(2) + x, find δy/δx",
       "options": {
         "A": "8x^(2) - 2x + 1",
@@ -658,9 +879,16 @@
       "difficulty_id": "original",
       "subject": "Mathematics",
       "year": 2014,
-      "topic": "Core Syllabus",
-      "subtopic": "UTME Objective",
+      "topic": "Calculus",
+      "subtopic": "Differentiation",
+      "section": null,
       "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-MATHEMATICS-CALCULUS",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "Calculate the area under a curve for simple cases."
+      ],
       "question": "If y = cos 3x, find δy/δx",
       "options": {
         "A": "1/3sin3x",
@@ -681,9 +909,16 @@
       "difficulty_id": "original",
       "subject": "Mathematics",
       "year": 2014,
-      "topic": "Core Syllabus",
-      "subtopic": "UTME Objective",
+      "topic": "Calculus",
+      "subtopic": "Maxima Minima",
+      "section": null,
       "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-MATHEMATICS-CALCULUS",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "Calculate the area under a curve for simple cases."
+      ],
       "question": "Find the minimum value of y = x^(2) - 2x - 3",
       "options": {
         "A": "4",
@@ -704,9 +939,16 @@
       "difficulty_id": "original",
       "subject": "Mathematics",
       "year": 2014,
-      "topic": "Core Syllabus",
-      "subtopic": "UTME Objective",
+      "topic": "Calculus",
+      "subtopic": "Integration",
+      "section": null,
       "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-MATHEMATICS-CALCULUS",
+      "difficulty_score": 4,
+      "learning_objectives": [
+        "Calculate the area under a curve for simple cases."
+      ],
       "question": "Evaluate ∫sin2xdx",
       "options": {
         "A": "cos 2x + k",
@@ -727,13 +969,20 @@
       "difficulty_id": "original",
       "subject": "Mathematics",
       "year": 2014,
-      "topic": "Core Syllabus",
-      "subtopic": "UTME Objective",
+      "topic": "Calculus",
+      "subtopic": "Integration",
+      "section": null,
       "image_url": null,
-      "question": "Evaluate ∫(2x+3)^(1/2) δx",
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-MATHEMATICS-CALCULUS",
+      "difficulty_score": 4,
+      "learning_objectives": [
+        "Calculate the area under a curve for simple cases."
+      ],
+      "question": "Evaluate ∫(2x+3)^((1/2)) δx",
       "options": {
         "A": "1/12(2x+3)^(6) +k",
-        "B": "1/3(2x+3)^(1/2) +k",
+        "B": "1/3(2x+3)^((1/2)) +k",
         "C": "1/3(2x+3)^(3/2) +k",
         "D": "1/12(2x+3)^(3/4) +k"
       },
@@ -750,9 +999,16 @@
       "difficulty_id": "original",
       "subject": "Mathematics",
       "year": 2014,
-      "topic": "Core Syllabus",
-      "subtopic": "UTME Objective",
+      "topic": "Statistics",
+      "subtopic": "Mean Median Mode",
+      "section": null,
       "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-MATHEMATICS-STATISTICS",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "Resolve simple probability problems, including addition and multiplication rules for mutual and independent events."
+      ],
       "question": "The mean of 2 - t, 4 + t, 3 - 2t, 2 + t and t - 1 is",
       "options": {
         "A": "t",
@@ -773,9 +1029,16 @@
       "difficulty_id": "original",
       "subject": "Mathematics",
       "year": 2014,
-      "topic": "Core Syllabus",
-      "subtopic": "UTME Objective",
+      "topic": "Statistics",
+      "subtopic": "Mean Median Mode",
+      "section": null,
       "image_url": "https://res.cloudinary.com/aloc-ng/image/upload/v1725206670/ALOC-Questions/Mathematics/2014/MATH_JAMB_2014_Q36_vu08au.jpg",
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-MATHEMATICS-STATISTICS",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "Resolve simple probability problems, including addition and multiplication rules for mutual and independent events."
+      ],
       "question": "Find the mode of the distribution above",
       "options": {
         "A": "1",
@@ -796,9 +1059,16 @@
       "difficulty_id": "original",
       "subject": "Mathematics",
       "year": 2014,
-      "topic": "Core Syllabus",
-      "subtopic": "UTME Objective",
+      "topic": "Statistics",
+      "subtopic": "Mean Median Mode",
+      "section": null,
       "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-MATHEMATICS-STATISTICS",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "Resolve simple probability problems, including addition and multiplication rules for mutual and independent events."
+      ],
       "question": "Find the median of 5,9,1,10,3,8,9,2,4,5,5,5,7,3 and 6",
       "options": {
         "A": "6",
@@ -819,9 +1089,16 @@
       "difficulty_id": "original",
       "subject": "Mathematics",
       "year": 2014,
-      "topic": "Core Syllabus",
-      "subtopic": "UTME Objective",
+      "topic": "Statistics",
+      "subtopic": "Standard Deviation",
+      "section": "SOLUTION: <math xmlns=\"http://www.w3.org/1998/Math/MathML\">\n  <mtable columnalign=\"center center\" rowspacing=\"4pt\" columnspacing=\"1em\" rowlines=\"solid none none none none solid\" columnlines=\"solid\">\n    <mtr>\n      <mtd>\n        <mi>x</mi>\n      </mtd>\n      <mtd>\n        <mi>d</mi>\n        <mo>=</mo>\n        <mi>x</mi>\n        <mo>&#x2212;<!-- − --></mo>\n        <mn>3</mn>\n      </mtd>\n      <mtd>\n        <msup>\n          <mi>d</mi>\n          <mn>2</mn>\n        </msup>\n      </mtd>\n    </mtr>\n    <mtr>\n      <mtd>\n        <mn>5</mn>\n      </mtd>\n      <mtd>\n        <mn>2</mn>\n      </mtd>\n      <mtd>\n        <mn>4</mn>\n      </mtd>\n    </mtr>\n    <mtr>\n      <mtd>\n        <mn>4</mn>\n      </mtd>\n      <mtd>\n        <mn>1</mn>\n      </mtd>\n      <mtd>\n        <mn>1</mn>\n      </mtd>\n    </mtr>\n    <mtr>\n      <mtd>\n        <mn>3</mn>\n      </mtd>\n      <mtd>\n        <mn>0</mn>\n      </mtd>\n      <mtd>\n        <mn>0</mn>\n      </mtd>\n    </mtr>\n    <mtr>\n      <mtd>\n        <mn>2</mn>\n      </mtd>\n      <mtd>\n        <mo>&#x2212;<!-- − --></mo>\n        <mn>1</mn>\n      </mtd>\n      <mtd>\n        <mn>1</mn>\n      </mtd>\n    </mtr>\n    <mtr>\n      <mtd>\n        <mn>1</mn>\n      </mtd>\n      <mtd>\n        <mo>&#x2212;<!-- − --></mo>\n        <mn>2</mn>\n      </mtd>\n      <mtd>\n        <mn>4</mn>\n      </mtd>\n    </mtr>\n    <mtr>\n      <mtd />\n      <mtd />\n      <mtd>\n        <mo>&#x2211;<!-- ∑ --></mo>\n        <msup>\n          <mi>d</mi>\n          <mn>2</mn>\n        </msup>\n        <mo>+</mo>\n        <mn>10</mn>\n      </mtd>\n    </mtr>\n  </mtable>\n</math>",
       "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-MATHEMATICS-STATISTICS",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "Resolve simple probability problems, including addition and multiplication rules for mutual and independent events."
+      ],
       "question": "Find the standard deviation of 5, 4, 3, 2, 1",
       "options": {
         "A": "√2",
@@ -842,9 +1119,16 @@
       "difficulty_id": "original",
       "subject": "Mathematics",
       "year": 2014,
-      "topic": "Core Syllabus",
-      "subtopic": "UTME Objective",
+      "topic": "Further Topics",
+      "subtopic": "Permutations Combinations",
+      "section": null,
       "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-MATHEMATICS-FURTHER-TOPICS",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "Resolve simple problems involving permutation and combination, including linear and circular arrangements."
+      ],
       "question": "In how many ways can a team of 3 girls be selected from 7 girls?",
       "options": {
         "A": "7!/3!",
@@ -865,9 +1149,16 @@
       "difficulty_id": "original",
       "subject": "Mathematics",
       "year": 2014,
-      "topic": "Core Syllabus",
-      "subtopic": "UTME Objective",
+      "topic": "Statistics",
+      "subtopic": "Probability",
+      "section": null,
       "image_url": "https://res.cloudinary.com/aloc-ng/image/upload/v1725206703/ALOC-Questions/Mathematics/2014/MATH_JAMB_2014_Q41_robr9k.jpg",
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-MATHEMATICS-STATISTICS",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "Resolve simple probability problems, including addition and multiplication rules for mutual and independent events."
+      ],
       "question": "The table above represents the outcome of throwing a die 100 times. What is the probability of obtaining at least a 4?",
       "options": {
         "A": "1/5",
@@ -888,9 +1179,16 @@
       "difficulty_id": "original",
       "subject": "Mathematics",
       "year": 2014,
-      "topic": "Core Syllabus",
-      "subtopic": "UTME Objective",
+      "topic": "Statistics",
+      "subtopic": "Probability",
+      "section": null,
       "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-MATHEMATICS-STATISTICS",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "Resolve simple probability problems, including addition and multiplication rules for mutual and independent events."
+      ],
       "question": "A number is chosen at random from 10 to 30 both inclusive. What is the probability that the number is divisible by 3?",
       "options": {
         "A": "2/15",
@@ -911,9 +1209,16 @@
       "difficulty_id": "original",
       "subject": "Mathematics",
       "year": 2014,
-      "topic": "Core Syllabus",
-      "subtopic": "UTME Objective",
+      "topic": "Algebra",
+      "subtopic": "Sets",
+      "section": null,
       "image_url": "https://res.cloudinary.com/aloc-ng/image/upload/v1725206734/ALOC-Questions/Mathematics/2014/MATH_JAMB_2014_Q43_z19fk2.jpg",
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-MATHEMATICS-ALGEBRA",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "Compute the inverse of a 2 x 2 matrix."
+      ],
       "question": "From the venn diagram above, the shaded parts represent",
       "options": {
         "A": "(P∩Q)∪(P∩R)",
@@ -934,9 +1239,16 @@
       "difficulty_id": "original",
       "subject": "Mathematics",
       "year": 2014,
-      "topic": "Core Syllabus",
-      "subtopic": "UTME Objective",
+      "topic": "Geometry",
+      "subtopic": "Angles",
+      "section": null,
       "image_url": "https://res.cloudinary.com/aloc-ng/image/upload/v1725206803/ALOC-Questions/Mathematics/2014/MATH_JAMB_2014_Q44_tzglsu.jpg",
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-MATHEMATICS-GEOMETRY",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "Find the equation of a straight line using two-point, point-slope, slope-intercept and general forms."
+      ],
       "question": "In the figure above, KL//NM, LN bisects < KNM. If angles KLN is 54o and angle MKN is 35°, calculate the size of angle KMN.",
       "options": {
         "A": "91°",
@@ -957,9 +1269,16 @@
       "difficulty_id": "original",
       "subject": "Mathematics",
       "year": 2014,
-      "topic": "Core Syllabus",
-      "subtopic": "UTME Objective",
+      "topic": "Geometry",
+      "subtopic": "Angles",
+      "section": null,
       "image_url": "https://res.cloudinary.com/aloc-ng/image/upload/v1725206828/ALOC-Questions/Mathematics/2014/MATH_JAMB_2014_Q45_silkfl.jpg",
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-MATHEMATICS-GEOMETRY",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "Find the equation of a straight line using two-point, point-slope, slope-intercept and general forms."
+      ],
       "question": "From the figure above, what is the value of p?",
       "options": {
         "A": "135°",
@@ -980,9 +1299,16 @@
       "difficulty_id": "original",
       "subject": "Mathematics",
       "year": 2014,
-      "topic": "Core Syllabus",
-      "subtopic": "UTME Objective",
+      "topic": "Geometry",
+      "subtopic": "Loci",
+      "section": null,
       "image_url": "https://res.cloudinary.com/aloc-ng/image/upload/v1725206915/ALOC-Questions/Mathematics/2014/MATH_JAMB_2014_Q46_z6rziz.jpg",
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-MATHEMATICS-GEOMETRY",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "Find the equation of a straight line using two-point, point-slope, slope-intercept and general forms."
+      ],
       "question": "Find the value of x in the figure above",
       "options": {
         "A": "20√3cm",
@@ -1003,9 +1329,16 @@
       "difficulty_id": "original",
       "subject": "Mathematics",
       "year": 2014,
-      "topic": "Core Syllabus",
+      "topic": "Algebra",
       "subtopic": "UTME Objective",
+      "section": null,
       "image_url": "https://res.cloudinary.com/aloc-ng/image/upload/v1725206937/ALOC-Questions/Mathematics/2014/MATH_JAMB_2014_Q47_stzvpo.jpg",
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-MATHEMATICS-ALGEBRA",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "Compute the inverse of a 2 x 2 matrix."
+      ],
       "question": "in the figure above, what is the equation of the line that passes the y-axis at (0,5) and passes the x-axis at (5,0)?",
       "options": {
         "A": "y = x + 5",
@@ -1026,9 +1359,16 @@
       "difficulty_id": "original",
       "subject": "Mathematics",
       "year": 2014,
-      "topic": "Core Syllabus",
-      "subtopic": "UTME Objective",
+      "topic": "Statistics",
+      "subtopic": "Pie Charts",
+      "section": null,
       "image_url": "https://res.cloudinary.com/aloc-ng/image/upload/v1725206958/ALOC-Questions/Mathematics/2014/MATH_JAMB_2014_Q48_ar7jt6.jpg",
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-MATHEMATICS-STATISTICS",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "Resolve simple probability problems, including addition and multiplication rules for mutual and independent events."
+      ],
       "question": "The pie chart above shows the monthly distribution of a man's salary on food items. If he spent N8,000 on rice, how much did he spent on yam?",
       "options": {
         "A": "N42,000",
@@ -1049,9 +1389,16 @@
       "difficulty_id": "original",
       "subject": "Mathematics",
       "year": 2014,
-      "topic": "Core Syllabus",
-      "subtopic": "UTME Objective",
+      "topic": "Geometry",
+      "subtopic": "Circles",
+      "section": null,
       "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-MATHEMATICS-GEOMETRY",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "Find the equation of a straight line using two-point, point-slope, slope-intercept and general forms."
+      ],
       "question": "If the angle of a sector of a circle with radius 10.5 cm is 120°, find the perimeter of the sector. [Take π=22/7]",
       "options": {
         "A": "48 cm",
@@ -1072,9 +1419,16 @@
       "difficulty_id": "original",
       "subject": "Mathematics",
       "year": 2014,
-      "topic": "Core Syllabus",
-      "subtopic": "UTME Objective",
+      "topic": "Geometry",
+      "subtopic": "Loci",
+      "section": null,
       "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-MATHEMATICS-GEOMETRY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "Find the equation of a straight line using two-point, point-slope, slope-intercept and general forms."
+      ],
       "question": "The locus of a dog tethered to a pole with a rope of 4m is a",
       "options": {
         "A": "semi-circle with diameter 4m",

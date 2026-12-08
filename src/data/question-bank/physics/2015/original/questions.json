@@ -1,0 +1,1472 @@
+{
+  "id": "original",
+  "variant": "original",
+  "subject": "Physics",
+  "subject_slug": "physics",
+  "year": 2015,
+  "total_questions": 49,
+  "questions": [
+    {
+      "question_number": 1,
+      "question_id": "PHY-2015-ORIG-Q01",
+      "canonical_id": "PHY-2015-Q01",
+      "aloc_id": "b3083991-b439-442a-8898-544e72e65b83",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2015,
+      "topic": "States Of Matter",
+      "subtopic": "UTME Objective",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "difficulty_score": 4,
+      "question": "If the volume of a gas is recorded as 76cm³ at a temperature of 27°C with a pressure of 800mmHg. What will be the volume of the gas at S.T.P?",
+      "options": {
+        "A": "36.2cm³",
+        "B": "25.7cm³",
+        "C": "72.8cm³",
+        "D": "24.3cm³"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2015 Physics Question 1 (States Of Matter — UTME Objective). Syllabus objective: Master States Of Matter (UTME Objective) under JAMB UTME conditions. Verified answer: Option C (72.8cm³).",
+      "explanation_short": "Correct Option: C (72.8cm³) · Topic: States Of Matter (UTME Objective).",
+      "explanation_pidgin": "For dis JAMB 2015 Physics question under States Of Matter (UTME Objective), the correct answer na Option C (72.8cm³)."
+    },
+    {
+      "question_number": 2,
+      "question_id": "PHY-2015-ORIG-Q02",
+      "canonical_id": "PHY-2015-Q02",
+      "aloc_id": "585b1b69-67d8-43ae-af59-e880965a86c3",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2015,
+      "topic": "Heat",
+      "subtopic": "Gas Laws Thermal",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-HEAT",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "understand the advantages and disadvantages of electric engine over combustion engine"
+      ],
+      "question": "Boyle’s law may be Written as",
+      "options": {
+        "A": "P1V1= P2V2",
+        "B": "V1 = V2 ÷ T1T2",
+        "C": "P1T1 = P2T2",
+        "D": "P1V1 ÷ T1 = P1V1 ÷ T2"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2015 Physics Question 2 (Heat — Gas Laws Thermal). Syllabus objective: understand the advantages and disadvantages of electric engine over combustion engine Verified answer: Option A (P1V1= P2V2).",
+      "explanation_short": "Correct Option: A (P1V1= P2V2) · Topic: Heat (Gas Laws Thermal).",
+      "explanation_pidgin": "For dis JAMB 2015 Physics question under Heat (Gas Laws Thermal), the correct answer na Option A (P1V1= P2V2)."
+    },
+    {
+      "question_number": 3,
+      "question_id": "PHY-2015-ORIG-Q03",
+      "canonical_id": "PHY-2015-Q03",
+      "aloc_id": "89ddc8df-fb4e-4a46-aaa9-82e9de80caf9",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2015,
+      "topic": "Waves",
+      "subtopic": "Light Reflection",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-WAVES",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "identify the dangers involved in using lasers"
+      ],
+      "question": "The direction of the path taken by light is called",
+      "options": {
+        "A": "Locus",
+        "B": "Lines",
+        "C": "Ray",
+        "D": "Beam"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2015 Physics Question 3 (Waves — Light Reflection). Syllabus objective: identify the dangers involved in using lasers Verified answer: Option C (Ray).",
+      "explanation_short": "Correct Option: C (Ray) · Topic: Waves (Light Reflection).",
+      "explanation_pidgin": "For dis JAMB 2015 Physics question under Waves (Light Reflection), the correct answer na Option C (Ray)."
+    },
+    {
+      "question_number": 4,
+      "question_id": "PHY-2015-ORIG-Q04",
+      "canonical_id": "PHY-2015-Q04",
+      "aloc_id": "d02821c6-b48a-4296-91ea-8fb3748806f4",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2015,
+      "topic": "Electricity",
+      "subtopic": "Electromagnetic Induction",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-ELECTRICITY",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "determine some applications/uses of conduction of electricity through gases"
+      ],
+      "question": "What is the inductance (L) of an inductor whose reactance is 1Ω at 50/ π hertz (H)?",
+      "options": {
+        "A": "100 H",
+        "B": "0.01H",
+        "C": "10H",
+        "D": "1H"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2015 Physics Question 4 (Electricity — Electromagnetic Induction). Syllabus objective: determine some applications/uses of conduction of electricity through gases Verified answer: Option B (0.01H).",
+      "explanation_short": "Correct Option: B (0.01H) · Topic: Electricity (Electromagnetic Induction).",
+      "explanation_pidgin": "For dis JAMB 2015 Physics question under Electricity (Electromagnetic Induction), the correct answer na Option B (0.01H)."
+    },
+    {
+      "question_number": 5,
+      "question_id": "PHY-2015-ORIG-Q05",
+      "canonical_id": "PHY-2015-Q05",
+      "aloc_id": "b2c5ce4a-cee5-4b71-ab6e-d52d7fd5a90d",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2015,
+      "topic": "Waves",
+      "subtopic": "Wave Properties",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-WAVES",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "identify the dangers involved in using lasers"
+      ],
+      "question": "A stroboscope can be used to make the wave appear …………..",
+      "options": {
+        "A": "Stationary",
+        "B": "In motion",
+        "C": "Dipper",
+        "D": "Ripple"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2015 Physics Question 5 (Waves — Wave Properties). Syllabus objective: identify the dangers involved in using lasers Verified answer: Option A (Stationary).",
+      "explanation_short": "Correct Option: A (Stationary) · Topic: Waves (Wave Properties).",
+      "explanation_pidgin": "For dis JAMB 2015 Physics question under Waves (Wave Properties), the correct answer na Option A (Stationary)."
+    },
+    {
+      "question_number": 6,
+      "question_id": "PHY-2015-ORIG-Q06",
+      "canonical_id": "PHY-2015-Q06",
+      "aloc_id": "0c0bbc3e-fb1c-4105-b436-6fda827cdc2a",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2015,
+      "topic": "Mechanics",
+      "subtopic": "Momentum",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MECHANICS",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "determine the work done in spring and elastic strings"
+      ],
+      "question": "In an elastic collision\n\nI. Energy is conserved\nII. Energy is decreased\nIII. Energy is increased\nIV. Linear momentum conserved",
+      "options": {
+        "A": "I only",
+        "B": "I and IV only",
+        "C": "II only",
+        "D": "III only"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2015 Physics Question 6 (Mechanics — Momentum). Syllabus objective: determine the work done in spring and elastic strings Verified answer: Option B (I and IV only).",
+      "explanation_short": "Correct Option: B (I and IV only) · Topic: Mechanics (Momentum).",
+      "explanation_pidgin": "For dis JAMB 2015 Physics question under Mechanics (Momentum), the correct answer na Option B (I and IV only)."
+    },
+    {
+      "question_number": 7,
+      "question_id": "PHY-2015-ORIG-Q07",
+      "canonical_id": "PHY-2015-Q07",
+      "aloc_id": "7d70daa1-f567-4f02-b0a3-d9b2271d0d6b",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2015,
+      "topic": "Mechanics",
+      "subtopic": "Buoyancy",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MECHANICS",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "determine the work done in spring and elastic strings"
+      ],
+      "question": "Body floats in fluid when its …………………",
+      "options": {
+        "A": "Displaces its own volume of the liquid (fluid)",
+        "B": "Displaces its own weight of the fluid",
+        "C": "Displace its own density of the fluid",
+        "D": "Is no longer subjected to gravity"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2015 Physics Question 7 (Mechanics — Buoyancy). Syllabus objective: determine the work done in spring and elastic strings Verified answer: Option B (Displaces its own weight of the fluid).",
+      "explanation_short": "Correct Option: B (Displaces its own weight of the fluid) · Topic: Mechanics (Buoyancy).",
+      "explanation_pidgin": "For dis JAMB 2015 Physics question under Mechanics (Buoyancy), the correct answer na Option B (Displaces its own weight of the fluid)."
+    },
+    {
+      "question_number": 8,
+      "question_id": "PHY-2015-ORIG-Q08",
+      "canonical_id": "PHY-2015-Q08",
+      "aloc_id": "54e49cdd-8d1f-4fa9-9ffc-8334f754b4fc",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2015,
+      "topic": "States Of Matter",
+      "subtopic": "UTME Objective",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "difficulty_score": 1,
+      "question": "The general gas law can be written as",
+      "options": {
+        "A": "PV ÷ T = a constant",
+        "B": "PV = a constant",
+        "C": "v/t = a constant",
+        "D": "p/T = a constant"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2015 Physics Question 8 (States Of Matter — UTME Objective). Syllabus objective: Master States Of Matter (UTME Objective) under JAMB UTME conditions. Verified answer: Option A (PV ÷ T = a constant).",
+      "explanation_short": "Correct Option: A (PV ÷ T = a constant) · Topic: States Of Matter (UTME Objective).",
+      "explanation_pidgin": "For dis JAMB 2015 Physics question under States Of Matter (UTME Objective), the correct answer na Option A (PV ÷ T = a constant)."
+    },
+    {
+      "question_number": 9,
+      "question_id": "PHY-2015-ORIG-Q09",
+      "canonical_id": "PHY-2015-Q09",
+      "aloc_id": "b9a24522-b315-4329-9b2f-376c3652278c",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2015,
+      "topic": "Waves",
+      "subtopic": "Light Refraction",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-WAVES",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "identify the dangers involved in using lasers"
+      ],
+      "question": "A motor boy of a driver saw what seems to appear to be a pool of water a head of him, while his driver drives a new truck on a sunny day. Which of the following explains his observation?",
+      "options": {
+        "A": "He saw a flying objects",
+        "B": "He must be thinking of water and food",
+        "C": "He was seeing the shadow of the car",
+        "D": "The sun ray from the sky were passing from a hot air (layer) to cold layer"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2015 Physics Question 9 (Waves — Light Refraction). Syllabus objective: identify the dangers involved in using lasers Verified answer: Option D (The sun ray from the sky were passing from a hot air (layer) to cold layer).",
+      "explanation_short": "Correct Option: D (The sun ray from the sky were passing from a hot air (layer) to cold layer) · Topic: Waves (Light Refraction).",
+      "explanation_pidgin": "For dis JAMB 2015 Physics question under Waves (Light Refraction), the correct answer na Option D (The sun ray from the sky were passing from a hot air (layer) to cold layer)."
+    },
+    {
+      "question_number": 10,
+      "question_id": "PHY-2015-ORIG-Q10",
+      "canonical_id": "PHY-2015-Q10",
+      "aloc_id": "8d416063-aec3-4e3b-a9d0-2046641de3d5",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2015,
+      "topic": "Waves",
+      "subtopic": "Light Reflection",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-WAVES",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "identify the dangers involved in using lasers"
+      ],
+      "question": "Which of the following is not luminous object?",
+      "options": {
+        "A": "The sun",
+        "B": "The moon",
+        "C": "light candle",
+        "D": "Star"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2015 Physics Question 10 (Waves — Light Reflection). Syllabus objective: identify the dangers involved in using lasers Verified answer: Option B (The moon).",
+      "explanation_short": "Correct Option: B (The moon) · Topic: Waves (Light Reflection).",
+      "explanation_pidgin": "For dis JAMB 2015 Physics question under Waves (Light Reflection), the correct answer na Option B (The moon)."
+    },
+    {
+      "question_number": 11,
+      "question_id": "PHY-2015-ORIG-Q11",
+      "canonical_id": "PHY-2015-Q11",
+      "aloc_id": "7d0fafc7-78e6-4374-901c-603fa175b842",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2015,
+      "topic": "Mechanics",
+      "subtopic": "Equilibrium Of Forces Moments",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MECHANICS",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "determine the work done in spring and elastic strings"
+      ],
+      "question": "The resultant force of a couple is ………?",
+      "options": {
+        "A": "Infinity",
+        "B": "Zero",
+        "C": "One",
+        "D": "Half"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2015 Physics Question 11 (Mechanics — Equilibrium Of Forces Moments). Syllabus objective: determine the work done in spring and elastic strings Verified answer: Option B (Zero).",
+      "explanation_short": "Correct Option: B (Zero) · Topic: Mechanics (Equilibrium Of Forces Moments).",
+      "explanation_pidgin": "For dis JAMB 2015 Physics question under Mechanics (Equilibrium Of Forces Moments), the correct answer na Option B (Zero)."
+    },
+    {
+      "question_number": 12,
+      "question_id": "PHY-2015-ORIG-Q12",
+      "canonical_id": "PHY-2015-Q12",
+      "aloc_id": "5da978c1-58e0-41cf-bceb-d684e540f416",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2015,
+      "topic": "Measurement",
+      "subtopic": "Scalars Vectors",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MEASUREMENT",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "apply Archimedes' principle and law of floatation to solve problems"
+      ],
+      "question": "A vector quantity can only be completely described when ……… and …………are mentioned.",
+      "options": {
+        "A": "Magnitude and motion",
+        "B": "Magnitude and direction",
+        "C": "Distance and specified displacement",
+        "D": "Moment and momentum"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2015 Physics Question 12 (Measurement — Scalars Vectors). Syllabus objective: apply Archimedes' principle and law of floatation to solve problems Verified answer: Option B (Magnitude and direction).",
+      "explanation_short": "Correct Option: B (Magnitude and direction) · Topic: Measurement (Scalars Vectors).",
+      "explanation_pidgin": "For dis JAMB 2015 Physics question under Measurement (Scalars Vectors), the correct answer na Option B (Magnitude and direction)."
+    },
+    {
+      "question_number": 13,
+      "question_id": "PHY-2015-ORIG-Q13",
+      "canonical_id": "PHY-2015-Q13",
+      "aloc_id": "5fadd4ae-9b37-4c32-b546-9d943b90aa2e",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2015,
+      "topic": "Heat",
+      "subtopic": "Thermal Expansion",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-HEAT",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "understand the advantages and disadvantages of electric engine over combustion engine"
+      ],
+      "question": "In which of the following device is the expansion of solid not required?\n\nI. Simple pendulum\nII. Fire alarms\nIII. Thermostat\nIV. Bimetallic thermometer",
+      "options": {
+        "A": "III only",
+        "B": "II & III only",
+        "C": "I only",
+        "D": "II, III & IV only"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2015 Physics Question 13 (Heat — Thermal Expansion). Syllabus objective: understand the advantages and disadvantages of electric engine over combustion engine Verified answer: Option C (I only).",
+      "explanation_short": "Correct Option: C (I only) · Topic: Heat (Thermal Expansion).",
+      "explanation_pidgin": "For dis JAMB 2015 Physics question under Heat (Thermal Expansion), the correct answer na Option C (I only)."
+    },
+    {
+      "question_number": 14,
+      "question_id": "PHY-2015-ORIG-Q14",
+      "canonical_id": "PHY-2015-Q14",
+      "aloc_id": "3a32f01c-ae4a-47da-b3b1-d5efa3be6f10",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2015,
+      "topic": "Mechanics",
+      "subtopic": "Gravitational",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MECHANICS",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "determine the work done in spring and elastic strings"
+      ],
+      "question": "If an object is placed at a height of tem above the ground at a stationary point. It posses what types of energy?",
+      "options": {
+        "A": "Mechanical energy",
+        "B": "Stationary energy",
+        "C": "Potential energy",
+        "D": "Vibrational energy"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2015 Physics Question 14 (Mechanics — Gravitational). Syllabus objective: determine the work done in spring and elastic strings Verified answer: Option C (Potential energy).",
+      "explanation_short": "Correct Option: C (Potential energy) · Topic: Mechanics (Gravitational).",
+      "explanation_pidgin": "For dis JAMB 2015 Physics question under Mechanics (Gravitational), the correct answer na Option C (Potential energy)."
+    },
+    {
+      "question_number": 15,
+      "question_id": "PHY-2015-ORIG-Q15",
+      "canonical_id": "PHY-2015-Q15",
+      "aloc_id": "78e9cc3a-28f0-41ce-857c-890f46bcb013",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2015,
+      "topic": "Mechanics",
+      "subtopic": "Gravitation",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MECHANICS",
+      "difficulty_score": 4,
+      "learning_objectives": [
+        "determine the work done in spring and elastic strings"
+      ],
+      "question": "Calculate the gravitation force of attraction between two planets of 10²⁴ kg and 10²⁷kg separated by a distance of 10²⁰\nmeters",
+      "options": {
+        "A": "6.67N",
+        "B": "6.56N",
+        "C": "7.5N",
+        "D": "8.6N"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2015 Physics Question 15 (Mechanics — Gravitation). Syllabus objective: determine the work done in spring and elastic strings Verified answer: Option A (6.67N).",
+      "explanation_short": "Correct Option: A (6.67N) · Topic: Mechanics (Gravitation).",
+      "explanation_pidgin": "For dis JAMB 2015 Physics question under Mechanics (Gravitation), the correct answer na Option A (6.67N)."
+    },
+    {
+      "question_number": 16,
+      "question_id": "PHY-2015-ORIG-Q16",
+      "canonical_id": "PHY-2015-Q16",
+      "aloc_id": "a1ed5b39-b287-44fe-b856-58df5e57a7c2",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2015,
+      "topic": "Waves",
+      "subtopic": "Light Reflection",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-WAVES",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "identify the dangers involved in using lasers"
+      ],
+      "question": "Mr. F. Abioye observed his image through a plane mirror, kept at a distance 4.7m away from him in his room. At what distance is the image found from Abioye's eye?",
+      "options": {
+        "A": "9.4m",
+        "B": "7.5m",
+        "C": "5.7m",
+        "D": "6.9m"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2015 Physics Question 16 (Waves — Light Reflection). Syllabus objective: identify the dangers involved in using lasers Verified answer: Option A (9.4m).",
+      "explanation_short": "Correct Option: A (9.4m) · Topic: Waves (Light Reflection).",
+      "explanation_pidgin": "For dis JAMB 2015 Physics question under Waves (Light Reflection), the correct answer na Option A (9.4m)."
+    },
+    {
+      "question_number": 17,
+      "question_id": "PHY-2015-ORIG-Q17",
+      "canonical_id": "PHY-2015-Q17",
+      "aloc_id": "4b03eb07-b1c8-4be3-8f80-79bb8eb781bc",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2015,
+      "topic": "Waves",
+      "subtopic": "Light Reflection",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-WAVES",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "identify the dangers involved in using lasers"
+      ],
+      "question": "Primary colours of light are",
+      "options": {
+        "A": "Red, blue and green",
+        "B": "Cyan, magneta and yellow",
+        "C": "Black, blue and green",
+        "D": "None of these colours"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2015 Physics Question 17 (Waves — Light Reflection). Syllabus objective: identify the dangers involved in using lasers Verified answer: Option A (Red, blue and green).",
+      "explanation_short": "Correct Option: A (Red, blue and green) · Topic: Waves (Light Reflection).",
+      "explanation_pidgin": "For dis JAMB 2015 Physics question under Waves (Light Reflection), the correct answer na Option A (Red, blue and green)."
+    },
+    {
+      "question_number": 18,
+      "question_id": "PHY-2015-ORIG-Q18",
+      "canonical_id": "PHY-2015-Q18",
+      "aloc_id": "e7a011fe-18a1-46d8-a784-63396f1a6420",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2015,
+      "topic": "Modern Physics",
+      "subtopic": "Atomic Models Energy Levels",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MODERN-PHYSICS",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "relate diodes to rectification and transistor to amplification"
+      ],
+      "question": "Electrons were discovered by",
+      "options": {
+        "A": "James Chadwick B.",
+        "B": "J.J Thompson",
+        "C": "Sir Isaac Newton",
+        "D": "Charles Newton"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2015 Physics Question 18 (Modern Physics — Atomic Models Energy Levels). Syllabus objective: relate diodes to rectification and transistor to amplification Verified answer: Option B (J.J Thompson).",
+      "explanation_short": "Correct Option: B (J.J Thompson) · Topic: Modern Physics (Atomic Models Energy Levels).",
+      "explanation_pidgin": "For dis JAMB 2015 Physics question under Modern Physics (Atomic Models Energy Levels), the correct answer na Option B (J.J Thompson)."
+    },
+    {
+      "question_number": 19,
+      "question_id": "PHY-2015-ORIG-Q19",
+      "canonical_id": "PHY-2015-Q19",
+      "aloc_id": "b957945e-e2da-4329-aa16-b2f6d23cba50",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2015,
+      "topic": "Mechanics",
+      "subtopic": "Simple Machines",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MECHANICS",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "determine the work done in spring and elastic strings"
+      ],
+      "question": "What is the relationship mechanical advantage (MA) velocity Ratio (V.R) and efficiency with percentage?",
+      "options": {
+        "A": "e = M.A/V.R × 100 %",
+        "B": "M.A = E.V.R",
+        "C": "V.R = 1 ÷ sin θ M.A",
+        "D": "M.A = 1/E × 100%"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2015 Physics Question 19 (Mechanics — Simple Machines). Syllabus objective: determine the work done in spring and elastic strings Verified answer: Option A (e = M.A/V.R × 100 %).",
+      "explanation_short": "Correct Option: A (e = M.A/V.R × 100 %) · Topic: Mechanics (Simple Machines).",
+      "explanation_pidgin": "For dis JAMB 2015 Physics question under Mechanics (Simple Machines), the correct answer na Option A (e = M.A/V.R × 100 %)."
+    },
+    {
+      "question_number": 20,
+      "question_id": "PHY-2015-ORIG-Q20",
+      "canonical_id": "PHY-2015-Q20",
+      "aloc_id": "06960c2c-5fdd-4704-a7c1-776104c41a42",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2015,
+      "topic": "Measurement",
+      "subtopic": "Si Units",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MEASUREMENT",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "apply Archimedes' principle and law of floatation to solve problems"
+      ],
+      "question": "The external parts of an object can be measure accurately through the use of which scientific instrument?",
+      "options": {
+        "A": "Micrometer screw gauge",
+        "B": "Vernier Caliper",
+        "C": "Meter rule",
+        "D": "None of the instrument"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2015 Physics Question 20 (Measurement — Si Units). Syllabus objective: apply Archimedes' principle and law of floatation to solve problems Verified answer: Option B (Vernier Caliper).",
+      "explanation_short": "Correct Option: B (Vernier Caliper) · Topic: Measurement (Si Units).",
+      "explanation_pidgin": "For dis JAMB 2015 Physics question under Measurement (Si Units), the correct answer na Option B (Vernier Caliper)."
+    },
+    {
+      "question_number": 21,
+      "question_id": "PHY-2015-ORIG-Q21",
+      "canonical_id": "PHY-2015-Q21",
+      "aloc_id": "2321ce61-106a-4014-ac99-1cf93f2ae7c9",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2015,
+      "topic": "Heat",
+      "subtopic": "Temperature",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-HEAT",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "understand the advantages and disadvantages of electric engine over combustion engine"
+      ],
+      "question": "Convert 45°C to kelvin",
+      "options": {
+        "A": "318K",
+        "B": "250K",
+        "C": "184K",
+        "D": "120K"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2015 Physics Question 21 (Heat — Temperature). Syllabus objective: understand the advantages and disadvantages of electric engine over combustion engine Verified answer: Option A (318K).",
+      "explanation_short": "Correct Option: A (318K) · Topic: Heat (Temperature).",
+      "explanation_pidgin": "For dis JAMB 2015 Physics question under Heat (Temperature), the correct answer na Option A (318K)."
+    },
+    {
+      "question_number": 22,
+      "question_id": "PHY-2015-ORIG-Q22",
+      "canonical_id": "PHY-2015-Q22",
+      "aloc_id": "4439b6b8-5a1a-412d-a475-e834e7adda7e",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2015,
+      "topic": "Mechanics",
+      "subtopic": "Gravitation",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MECHANICS",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "determine the work done in spring and elastic strings"
+      ],
+      "question": "A member of the crew of a SPACESHIP experiences weightlessness in a space when they",
+      "options": {
+        "A": "Fall freely from the earth’s gravitational field",
+        "B": "Is walking on the planet",
+        "C": "In between the sun and the earth",
+        "D": "Holding anything in space is negative"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2015 Physics Question 22 (Mechanics — Gravitation). Syllabus objective: determine the work done in spring and elastic strings Verified answer: Option A (Fall freely from the earth’s gravitational field).",
+      "explanation_short": "Correct Option: A (Fall freely from the earth’s gravitational field) · Topic: Mechanics (Gravitation).",
+      "explanation_pidgin": "For dis JAMB 2015 Physics question under Mechanics (Gravitation), the correct answer na Option A (Fall freely from the earth’s gravitational field)."
+    },
+    {
+      "question_number": 23,
+      "question_id": "PHY-2015-ORIG-Q23",
+      "canonical_id": "PHY-2015-Q23",
+      "aloc_id": "61d78f87-1787-48e5-986a-988d4836890b",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2015,
+      "topic": "Waves",
+      "subtopic": "Electromagnetic Spectrum",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-WAVES",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "identify the dangers involved in using lasers"
+      ],
+      "question": "Radio waves belong to the class of wave whose velocity is about",
+      "options": {
+        "A": "34m/s",
+        "B": "3 × 10⁶ m/s",
+        "C": "3 × 10⁸ m/s",
+        "D": "3 × 10⁻⁸ m/s"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2015 Physics Question 23 (Waves — Electromagnetic Spectrum). Syllabus objective: identify the dangers involved in using lasers Verified answer: Option C (3 × 10⁸ m/s).",
+      "explanation_short": "Correct Option: C (3 × 10⁸ m/s) · Topic: Waves (Electromagnetic Spectrum).",
+      "explanation_pidgin": "For dis JAMB 2015 Physics question under Waves (Electromagnetic Spectrum), the correct answer na Option C (3 × 10⁸ m/s)."
+    },
+    {
+      "question_number": 24,
+      "question_id": "PHY-2015-ORIG-Q24",
+      "canonical_id": "PHY-2015-Q24",
+      "aloc_id": "4592f8b7-0a8d-47c9-8313-0bc3bc37881e",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2015,
+      "topic": "Waves",
+      "subtopic": "Wave Properties",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-WAVES",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "identify the dangers involved in using lasers"
+      ],
+      "question": "The compressed regions and the space-out regions in longitude wave are refers to as",
+      "options": {
+        "A": "Compression and Rarefaction",
+        "B": "Comparison and Explosion",
+        "C": "Reflection only",
+        "D": "Refraction only"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2015 Physics Question 24 (Waves — Wave Properties). Syllabus objective: identify the dangers involved in using lasers Verified answer: Option A (Compression and Rarefaction).",
+      "explanation_short": "Correct Option: A (Compression and Rarefaction) · Topic: Waves (Wave Properties).",
+      "explanation_pidgin": "For dis JAMB 2015 Physics question under Waves (Wave Properties), the correct answer na Option A (Compression and Rarefaction)."
+    },
+    {
+      "question_number": 25,
+      "question_id": "PHY-2015-ORIG-Q25",
+      "canonical_id": "PHY-2015-Q25",
+      "aloc_id": "c37c370c-9f39-400d-9ad4-c9e231e54e0c",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2015,
+      "topic": "Measurement",
+      "subtopic": "Dimensions",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MEASUREMENT",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "apply Archimedes' principle and law of floatation to solve problems"
+      ],
+      "question": "At what respective value of a, b, and c would the unit of work, the joule, be dimensionally similar to Mᵃ Lᵇ Tᶜ?",
+      "options": {
+        "A": "1, – 2, 1",
+        "B": "1, 2, – 2",
+        "C": "1, 1, –2",
+        "D": "2, 2, 1"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2015 Physics Question 25 (Measurement — Dimensions). Syllabus objective: apply Archimedes' principle and law of floatation to solve problems Verified answer: Option B (1, 2, – 2).",
+      "explanation_short": "Correct Option: B (1, 2, – 2) · Topic: Measurement (Dimensions).",
+      "explanation_pidgin": "For dis JAMB 2015 Physics question under Measurement (Dimensions), the correct answer na Option B (1, 2, – 2)."
+    },
+    {
+      "question_number": 26,
+      "question_id": "PHY-2015-ORIG-Q26",
+      "canonical_id": "PHY-2015-Q26",
+      "aloc_id": "c6bea810-04f6-4f6d-ab33-04e95a212cfb",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2015,
+      "topic": "Electricity",
+      "subtopic": "Electromagnetic Induction",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-ELECTRICITY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "determine some applications/uses of conduction of electricity through gases"
+      ],
+      "question": "The device in which one circuit controls another, especially if the current in the second circuit is large or dangerous is known as",
+      "options": {
+        "A": "Electromagnetic devices",
+        "B": "Magnetic relay device",
+        "C": "None at all",
+        "D": "Sextant"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2015 Physics Question 26 (Electricity — Electromagnetic Induction). Syllabus objective: determine some applications/uses of conduction of electricity through gases Verified answer: Option B (Magnetic relay device).",
+      "explanation_short": "Correct Option: B (Magnetic relay device) · Topic: Electricity (Electromagnetic Induction).",
+      "explanation_pidgin": "For dis JAMB 2015 Physics question under Electricity (Electromagnetic Induction), the correct answer na Option B (Magnetic relay device)."
+    },
+    {
+      "question_number": 27,
+      "question_id": "PHY-2015-ORIG-Q27",
+      "canonical_id": "PHY-2015-Q27",
+      "aloc_id": "0e843efa-aff8-4918-9d69-18331c350253",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2015,
+      "topic": "Heat",
+      "subtopic": "Heat Transfer",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-HEAT",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "understand the advantages and disadvantages of electric engine over combustion engine"
+      ],
+      "question": "Heat transfer in the surrounding without a material medium is possible through?",
+      "options": {
+        "A": "Conduction",
+        "B": "Convection",
+        "C": "Radiation",
+        "D": "Expansion"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2015 Physics Question 27 (Heat — Heat Transfer). Syllabus objective: understand the advantages and disadvantages of electric engine over combustion engine Verified answer: Option C (Radiation).",
+      "explanation_short": "Correct Option: C (Radiation) · Topic: Heat (Heat Transfer).",
+      "explanation_pidgin": "For dis JAMB 2015 Physics question under Heat (Heat Transfer), the correct answer na Option C (Radiation)."
+    },
+    {
+      "question_number": 28,
+      "question_id": "PHY-2015-ORIG-Q28",
+      "canonical_id": "PHY-2015-Q28",
+      "aloc_id": "f013201d-920c-48cb-8933-3c4b4964a811",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2015,
+      "topic": "Heat",
+      "subtopic": "Calorimetry",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-HEAT",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "understand the advantages and disadvantages of electric engine over combustion engine"
+      ],
+      "question": "Quantities of heat Q can be measured using a container called",
+      "options": {
+        "A": "Thermometer",
+        "B": "Measuring cylinder",
+        "C": "Calorimeter",
+        "D": "Meter rule"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2015 Physics Question 28 (Heat — Calorimetry). Syllabus objective: understand the advantages and disadvantages of electric engine over combustion engine Verified answer: Option C (Calorimeter).",
+      "explanation_short": "Correct Option: C (Calorimeter) · Topic: Heat (Calorimetry).",
+      "explanation_pidgin": "For dis JAMB 2015 Physics question under Heat (Calorimetry), the correct answer na Option C (Calorimeter)."
+    },
+    {
+      "question_number": 29,
+      "question_id": "PHY-2015-ORIG-Q29",
+      "canonical_id": "PHY-2015-Q29",
+      "aloc_id": "eff2c745-7082-4dd7-aa70-4cccc640e5ac",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2015,
+      "topic": "Heat",
+      "subtopic": "Heat Transfer",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-HEAT",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "understand the advantages and disadvantages of electric engine over combustion engine"
+      ],
+      "question": "Calorimeter is an apparatuses used for measuring the heat (Q) generated or absorbed by change of phase (state) or other physical change",
+      "options": {
+        "A": "N – W when suspended freely",
+        "B": "N–S when suspended freely",
+        "C": "S – E when suspended freely",
+        "D": "S–W when suspended freely"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2015 Physics Question 29 (Heat — Heat Transfer). Syllabus objective: understand the advantages and disadvantages of electric engine over combustion engine Verified answer: Option B (N–S when suspended freely).",
+      "explanation_short": "Correct Option: B (N–S when suspended freely) · Topic: Heat (Heat Transfer).",
+      "explanation_pidgin": "For dis JAMB 2015 Physics question under Heat (Heat Transfer), the correct answer na Option B (N–S when suspended freely)."
+    },
+    {
+      "question_number": 30,
+      "question_id": "PHY-2015-ORIG-Q30",
+      "canonical_id": "PHY-2015-Q30",
+      "aloc_id": "3bb50471-1208-48e4-80eb-5e854fe1ad18",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2015,
+      "topic": "Waves",
+      "subtopic": "Electromagnetic Spectrum",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-WAVES",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "identify the dangers involved in using lasers"
+      ],
+      "question": "What type of electromagnetic radiation can be used to take photographs in the haze?",
+      "options": {
+        "A": "Radio waves",
+        "B": "infrared rays",
+        "C": "Visible light",
+        "D": "Gamma rays"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2015 Physics Question 30 (Waves — Electromagnetic Spectrum). Syllabus objective: identify the dangers involved in using lasers Verified answer: Option B (infrared rays).",
+      "explanation_short": "Correct Option: B (infrared rays) · Topic: Waves (Electromagnetic Spectrum).",
+      "explanation_pidgin": "For dis JAMB 2015 Physics question under Waves (Electromagnetic Spectrum), the correct answer na Option B (infrared rays)."
+    },
+    {
+      "question_number": 31,
+      "question_id": "PHY-2015-ORIG-Q31",
+      "canonical_id": "PHY-2015-Q31",
+      "aloc_id": "bc566110-0ea7-4cae-a8f2-a8f6c2c38c35",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2015,
+      "topic": "Mechanics",
+      "subtopic": "Motion",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MECHANICS",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "determine the work done in spring and elastic strings"
+      ],
+      "question": "f a mango fruit dropped at a height of 50 meters. How long does it reach the ground? (take g = 10m/s2)",
+      "options": {
+        "A": "2 sec",
+        "B": "3 sec",
+        "C": "4sec",
+        "D": "3.2sec"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2015 Physics Question 31 (Mechanics — Motion). Syllabus objective: determine the work done in spring and elastic strings Verified answer: Option D (3.2sec).",
+      "explanation_short": "Correct Option: D (3.2sec) · Topic: Mechanics (Motion).",
+      "explanation_pidgin": "For dis JAMB 2015 Physics question under Mechanics (Motion), the correct answer na Option D (3.2sec)."
+    },
+    {
+      "question_number": 32,
+      "question_id": "PHY-2015-ORIG-Q32",
+      "canonical_id": "PHY-2015-Q32",
+      "aloc_id": "050c0278-90ab-4ec7-92e2-8d1c186a7ef7",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2015,
+      "topic": "Heat",
+      "subtopic": "Calorimetry",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-HEAT",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "understand the advantages and disadvantages of electric engine over combustion engine"
+      ],
+      "question": "A zinc has a heat capacity of 40 J/K, what is the mass of the zinc, given that the specific heat of zinc is 380 J/kg k",
+      "options": {
+        "A": "0.11kg",
+        "B": "0.12kg",
+        "C": "0.13kg",
+        "D": "0.14kg"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2015 Physics Question 32 (Heat — Calorimetry). Syllabus objective: understand the advantages and disadvantages of electric engine over combustion engine Verified answer: Option A (0.11kg).",
+      "explanation_short": "Correct Option: A (0.11kg) · Topic: Heat (Calorimetry).",
+      "explanation_pidgin": "For dis JAMB 2015 Physics question under Heat (Calorimetry), the correct answer na Option A (0.11kg)."
+    },
+    {
+      "question_number": 33,
+      "question_id": "PHY-2015-ORIG-Q33",
+      "canonical_id": "PHY-2015-Q33",
+      "aloc_id": "11ade076-116f-4c40-ac03-3e0fe51ce034",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2015,
+      "topic": "Mechanics",
+      "subtopic": "Motion",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MECHANICS",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "determine the work done in spring and elastic strings"
+      ],
+      "question": "If a ball released from a height of 20m, How long would it take the ball to reach the ground? (assures g = 10m/s)",
+      "options": {
+        "A": "2sec",
+        "B": "3sec",
+        "C": "35sec",
+        "D": "2.4sec"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2015 Physics Question 33 (Mechanics — Motion). Syllabus objective: determine the work done in spring and elastic strings Verified answer: Option A (2sec).",
+      "explanation_short": "Correct Option: A (2sec) · Topic: Mechanics (Motion).",
+      "explanation_pidgin": "For dis JAMB 2015 Physics question under Mechanics (Motion), the correct answer na Option A (2sec)."
+    },
+    {
+      "question_number": 34,
+      "question_id": "PHY-2015-ORIG-Q34",
+      "canonical_id": "PHY-2015-Q34",
+      "aloc_id": "9657c1bf-0740-430e-ab81-c94fd84af6f2",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2015,
+      "topic": "Mechanics",
+      "subtopic": "Simple Machines",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MECHANICS",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "determine the work done in spring and elastic strings"
+      ],
+      "question": "If the velocity ratio of a machine is 5. What is its ratio of x and y?",
+      "options": {
+        "A": "2:05",
+        "B": "1:05",
+        "C": "5 : 1",
+        "D": "3:01"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2015 Physics Question 34 (Mechanics — Simple Machines). Syllabus objective: determine the work done in spring and elastic strings Verified answer: Option C (5 : 1).",
+      "explanation_short": "Correct Option: C (5 : 1) · Topic: Mechanics (Simple Machines).",
+      "explanation_pidgin": "For dis JAMB 2015 Physics question under Mechanics (Simple Machines), the correct answer na Option C (5 : 1)."
+    },
+    {
+      "question_number": 35,
+      "question_id": "PHY-2015-ORIG-Q35",
+      "canonical_id": "PHY-2015-Q35",
+      "aloc_id": "0fe7fcca-8d5a-44a8-99eb-cc94b921ee54",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2015,
+      "topic": "Mechanics",
+      "subtopic": "Simple Machines",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MECHANICS",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "determine the work done in spring and elastic strings"
+      ],
+      "question": "If the mechanical advantage of a machine is 4. What is its ratio for LOAD to EFFORT?",
+      "options": {
+        "A": "4:01",
+        "B": "1:04",
+        "C": "5:01",
+        "D": "2:01"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2015 Physics Question 35 (Mechanics — Simple Machines). Syllabus objective: determine the work done in spring and elastic strings Verified answer: Option A (4:01).",
+      "explanation_short": "Correct Option: A (4:01) · Topic: Mechanics (Simple Machines).",
+      "explanation_pidgin": "For dis JAMB 2015 Physics question under Mechanics (Simple Machines), the correct answer na Option A (4:01)."
+    },
+    {
+      "question_number": 36,
+      "question_id": "PHY-2015-ORIG-Q36",
+      "canonical_id": "PHY-2015-Q36",
+      "aloc_id": "e57b83d6-77b4-4098-a0dd-67ae9d045053",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2015,
+      "topic": "Heat",
+      "subtopic": "Temperature",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-HEAT",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "understand the advantages and disadvantages of electric engine over combustion engine"
+      ],
+      "question": "For a best result using temperature to achieve an accurate measurement, it is best to use",
+      "options": {
+        "A": "Mercury thermometer",
+        "B": "gas thermometer",
+        "C": "clinical thermometer",
+        "D": "alcohol thermometer"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2015 Physics Question 36 (Heat — Temperature). Syllabus objective: understand the advantages and disadvantages of electric engine over combustion engine Verified answer: Option B (gas thermometer).",
+      "explanation_short": "Correct Option: B (gas thermometer) · Topic: Heat (Temperature).",
+      "explanation_pidgin": "For dis JAMB 2015 Physics question under Heat (Temperature), the correct answer na Option B (gas thermometer)."
+    },
+    {
+      "question_number": 37,
+      "question_id": "PHY-2015-ORIG-Q37",
+      "canonical_id": "PHY-2015-Q37",
+      "aloc_id": "bb73d569-87f0-4a61-b2bf-834399b494d8",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2015,
+      "topic": "Mechanics",
+      "subtopic": "Forces Newtons Laws",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MECHANICS",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "determine the work done in spring and elastic strings"
+      ],
+      "question": "A structural engineer stood on a top of a building releasing a light and heavy object to the ground which of the following statement is true?(Neglect Air Resistance)",
+      "options": {
+        "A": "Both the light and heavy subject reach the ground at the same time",
+        "B": "The light object get to the ground first before the heavy object",
+        "C": "The heavy object to the ground first before the light object",
+        "D": "None get to the ground first"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2015 Physics Question 37 (Mechanics — Forces Newtons Laws). Syllabus objective: determine the work done in spring and elastic strings Verified answer: Option A (Both the light and heavy subject reach the ground at the same time).",
+      "explanation_short": "Correct Option: A (Both the light and heavy subject reach the ground at the same time) · Topic: Mechanics (Forces Newtons Laws).",
+      "explanation_pidgin": "For dis JAMB 2015 Physics question under Mechanics (Forces Newtons Laws), the correct answer na Option A (Both the light and heavy subject reach the ground at the same time)."
+    },
+    {
+      "question_number": 38,
+      "question_id": "PHY-2015-ORIG-Q38",
+      "canonical_id": "PHY-2015-Q38",
+      "aloc_id": "033c5fb6-a0e4-4308-97e5-44220fac4974",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2015,
+      "topic": "Mechanics",
+      "subtopic": "UTME Objective",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MECHANICS",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "determine the work done in spring and elastic strings"
+      ],
+      "question": "If an object whose mass is 3kg moves in a circular path of a radius 0.7m, records a speed at 2m/s. What is the result of the angular velocity?",
+      "options": {
+        "A": "4 rads⁻¹",
+        "B": "1rads–1⁻¹",
+        "C": "3⁻¹rads⁻¹",
+        "D": "4rads–1⁻¹"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2015 Physics Question 38 (Mechanics — UTME Objective). Syllabus objective: determine the work done in spring and elastic strings Verified answer: Option C (3⁻¹rads⁻¹).",
+      "explanation_short": "Correct Option: C (3⁻¹rads⁻¹) · Topic: Mechanics (UTME Objective).",
+      "explanation_pidgin": "For dis JAMB 2015 Physics question under Mechanics (UTME Objective), the correct answer na Option C (3⁻¹rads⁻¹)."
+    },
+    {
+      "question_number": 39,
+      "question_id": "PHY-2015-ORIG-Q39",
+      "canonical_id": "PHY-2015-Q39",
+      "aloc_id": "b82456db-82cd-4737-aaf0-bc006b92adee",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2015,
+      "topic": "Waves",
+      "subtopic": "Optical Instruments",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-WAVES",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "identify the dangers involved in using lasers"
+      ],
+      "question": "The optical instrument which is suitable for viewing a nearby objects is ………..?",
+      "options": {
+        "A": "Telescope",
+        "B": "sextant",
+        "C": "microscope",
+        "D": "periscope"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2015 Physics Question 39 (Waves — Optical Instruments). Syllabus objective: identify the dangers involved in using lasers Verified answer: Option C (microscope).",
+      "explanation_short": "Correct Option: C (microscope) · Topic: Waves (Optical Instruments).",
+      "explanation_pidgin": "For dis JAMB 2015 Physics question under Waves (Optical Instruments), the correct answer na Option C (microscope)."
+    },
+    {
+      "question_number": 40,
+      "question_id": "PHY-2015-ORIG-Q40",
+      "canonical_id": "PHY-2015-Q40",
+      "aloc_id": "82d138cd-998f-489b-8092-56101e8fd51b",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2015,
+      "topic": "Modern Physics",
+      "subtopic": "Nuclear Physics",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MODERN-PHYSICS",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "relate diodes to rectification and transistor to amplification"
+      ],
+      "question": "The symbol ₋₁⁰X used to represent which of the particles?",
+      "options": {
+        "A": "Proton",
+        "B": "Neutron",
+        "C": "Electrons",
+        "D": "Atoms"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2015 Physics Question 40 (Modern Physics — Nuclear Physics). Syllabus objective: relate diodes to rectification and transistor to amplification Verified answer: Option C (Electrons).",
+      "explanation_short": "Correct Option: C (Electrons) · Topic: Modern Physics (Nuclear Physics).",
+      "explanation_pidgin": "For dis JAMB 2015 Physics question under Modern Physics (Nuclear Physics), the correct answer na Option C (Electrons)."
+    },
+    {
+      "question_number": 41,
+      "question_id": "PHY-2015-ORIG-Q41",
+      "canonical_id": "PHY-2015-Q41",
+      "aloc_id": "a891e7d0-4162-4ef7-8c05-33cc2fc09f5c",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2015,
+      "topic": "Modern Physics",
+      "subtopic": "X Rays",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MODERN-PHYSICS",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "relate diodes to rectification and transistor to amplification"
+      ],
+      "question": "A radioactive source emits X–rays of very short wavelength (10⁻¹³ m ). What is the frequency of these rays?",
+      "options": {
+        "A": "2 × 10¹⁸ Hz",
+        "B": "3 × 10¹⁹ Hz",
+        "C": "3 × 10²¹ Hz",
+        "D": "3 × 10⁻¹⁹ Hz"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2015 Physics Question 41 (Modern Physics — X Rays). Syllabus objective: relate diodes to rectification and transistor to amplification Verified answer: Option C (3 × 10²¹ Hz).",
+      "explanation_short": "Correct Option: C (3 × 10²¹ Hz) · Topic: Modern Physics (X Rays).",
+      "explanation_pidgin": "For dis JAMB 2015 Physics question under Modern Physics (X Rays), the correct answer na Option C (3 × 10²¹ Hz)."
+    },
+    {
+      "question_number": 42,
+      "question_id": "PHY-2015-ORIG-Q42",
+      "canonical_id": "PHY-2015-Q42",
+      "aloc_id": "90d9c84a-24d0-4e17-a76e-66604dbd4d42",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2015,
+      "topic": "Electricity",
+      "subtopic": "Magnetism Magnetic Fields",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-ELECTRICITY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "determine some applications/uses of conduction of electricity through gases"
+      ],
+      "question": "The strength of an electromagnet increases with",
+      "options": {
+        "A": "Increases in the number of turn of the coil",
+        "B": "Decreases in current with the coil",
+        "C": "Increases in the distance between the pole",
+        "D": "Increases in current without the coil"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2015 Physics Question 42 (Electricity — Magnetism Magnetic Fields). Syllabus objective: determine some applications/uses of conduction of electricity through gases Verified answer: Option A (Increases in the number of turn of the coil).",
+      "explanation_short": "Correct Option: A (Increases in the number of turn of the coil) · Topic: Electricity (Magnetism Magnetic Fields).",
+      "explanation_pidgin": "For dis JAMB 2015 Physics question under Electricity (Magnetism Magnetic Fields), the correct answer na Option A (Increases in the number of turn of the coil)."
+    },
+    {
+      "question_number": 43,
+      "question_id": "PHY-2015-ORIG-Q43",
+      "canonical_id": "PHY-2015-Q43",
+      "aloc_id": "66f25671-9700-4cb4-b8dc-b1c873260ca3",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2015,
+      "topic": "Heat",
+      "subtopic": "Change Of State Latent Heat",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-HEAT",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "understand the advantages and disadvantages of electric engine over combustion engine"
+      ],
+      "question": "Which of the following will increase the boiling point of water?\n\nI. Taking it to a high altitude\nII. Dissolving a salt into it\nIII. Heating it in a sealed flask\nIV. Increasing the rate of heat supply",
+      "options": {
+        "A": "I only",
+        "B": "III & IV only",
+        "C": "II & III only",
+        "D": "II only"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2015 Physics Question 43 (Heat — Change Of State Latent Heat). Syllabus objective: understand the advantages and disadvantages of electric engine over combustion engine Verified answer: Option C (II & III only).",
+      "explanation_short": "Correct Option: C (II & III only) · Topic: Heat (Change Of State Latent Heat).",
+      "explanation_pidgin": "For dis JAMB 2015 Physics question under Heat (Change Of State Latent Heat), the correct answer na Option C (II & III only)."
+    },
+    {
+      "question_number": 44,
+      "question_id": "PHY-2015-ORIG-Q44",
+      "canonical_id": "PHY-2015-Q44",
+      "aloc_id": "b7ced158-63af-443a-bd9e-5e468abfb388",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2015,
+      "topic": "Electricity",
+      "subtopic": "Transformers",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-ELECTRICITY",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "determine some applications/uses of conduction of electricity through gases"
+      ],
+      "question": "Transformers are designed so that energy losses are reduced to a minimum. This is achieved through which of these process?\n\nI. Using a soft iron ore\nII. Laminating the iron core to reduce energy loses due to eddy current\nIII. Designing an efficient iron core",
+      "options": {
+        "A": "I & II only",
+        "B": "II only",
+        "C": "I, II, & III only",
+        "D": "III only"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2015 Physics Question 44 (Electricity — Transformers). Syllabus objective: determine some applications/uses of conduction of electricity through gases Verified answer: Option C (I, II, & III only).",
+      "explanation_short": "Correct Option: C (I, II, & III only) · Topic: Electricity (Transformers).",
+      "explanation_pidgin": "For dis JAMB 2015 Physics question under Electricity (Transformers), the correct answer na Option C (I, II, & III only)."
+    },
+    {
+      "question_number": 45,
+      "question_id": "PHY-2015-ORIG-Q45",
+      "canonical_id": "PHY-2015-Q45",
+      "aloc_id": "e6a90db3-ec87-45e2-bebc-b874038e5e79",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2015,
+      "topic": "Heat",
+      "subtopic": "Thermal Expansion",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-HEAT",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "understand the advantages and disadvantages of electric engine over combustion engine"
+      ],
+      "question": "The two liquids which are often used in thermometer on experiment basic is known as",
+      "options": {
+        "A": "Mercury only",
+        "B": "Alcohol and Water",
+        "C": "Mercury and Alcohol",
+        "D": "Alcohol only"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2015 Physics Question 45 (Heat — Thermal Expansion). Syllabus objective: understand the advantages and disadvantages of electric engine over combustion engine Verified answer: Option C (Mercury and Alcohol).",
+      "explanation_short": "Correct Option: C (Mercury and Alcohol) · Topic: Heat (Thermal Expansion).",
+      "explanation_pidgin": "For dis JAMB 2015 Physics question under Heat (Thermal Expansion), the correct answer na Option C (Mercury and Alcohol)."
+    },
+    {
+      "question_number": 46,
+      "question_id": "PHY-2015-ORIG-Q46",
+      "canonical_id": "PHY-2015-Q46",
+      "aloc_id": "b2933bee-da0f-4bf0-b801-9ffeb3329fd5",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2015,
+      "topic": "Modern Physics",
+      "subtopic": "Nuclear Physics",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MODERN-PHYSICS",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "relate diodes to rectification and transistor to amplification"
+      ],
+      "question": "Neutron were discovered by",
+      "options": {
+        "A": "J.J. Thompson",
+        "B": "James Chadwick",
+        "C": "Michael faraday",
+        "D": "Dalton"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2015 Physics Question 46 (Modern Physics — Nuclear Physics). Syllabus objective: relate diodes to rectification and transistor to amplification Verified answer: Option B (James Chadwick).",
+      "explanation_short": "Correct Option: B (James Chadwick) · Topic: Modern Physics (Nuclear Physics).",
+      "explanation_pidgin": "For dis JAMB 2015 Physics question under Modern Physics (Nuclear Physics), the correct answer na Option B (James Chadwick)."
+    },
+    {
+      "question_number": 47,
+      "question_id": "PHY-2015-ORIG-Q47",
+      "canonical_id": "PHY-2015-Q47",
+      "aloc_id": "abaa14a3-2f22-48da-a510-77a234ce464f",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2015,
+      "topic": "Mechanics",
+      "subtopic": "Projectiles",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MECHANICS",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "determine the work done in spring and elastic strings"
+      ],
+      "question": "If a projectile has maximum range of 36m, find the speed of projection (Take g = 9.8m/s2)",
+      "options": {
+        "A": "19m/s",
+        "B": "2m/s",
+        "C": "4m/s²",
+        "D": "7m/s²"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2015 Physics Question 47 (Mechanics — Projectiles). Syllabus objective: determine the work done in spring and elastic strings Verified answer: Option A (19m/s).",
+      "explanation_short": "Correct Option: A (19m/s) · Topic: Mechanics (Projectiles).",
+      "explanation_pidgin": "For dis JAMB 2015 Physics question under Mechanics (Projectiles), the correct answer na Option A (19m/s)."
+    },
+    {
+      "question_number": 48,
+      "question_id": "PHY-2015-ORIG-Q48",
+      "canonical_id": "PHY-2015-Q48",
+      "aloc_id": "628281ad-d413-4cac-8896-14de72470827",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2015,
+      "topic": "Measurement",
+      "subtopic": "Si Units",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MEASUREMENT",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "apply Archimedes' principle and law of floatation to solve problems"
+      ],
+      "question": "What is the S.I unit of relative density?",
+      "options": {
+        "A": "kg m-2",
+        "B": "kg m2",
+        "C": "kg cm³",
+        "D": "has no S.I unit"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2015 Physics Question 48 (Measurement — Si Units). Syllabus objective: apply Archimedes' principle and law of floatation to solve problems Verified answer: Option D (has no S.I unit).",
+      "explanation_short": "Correct Option: D (has no S.I unit) · Topic: Measurement (Si Units).",
+      "explanation_pidgin": "For dis JAMB 2015 Physics question under Measurement (Si Units), the correct answer na Option D (has no S.I unit)."
+    },
+    {
+      "question_number": 50,
+      "question_id": "PHY-2015-ORIG-Q50",
+      "canonical_id": "PHY-2015-Q50",
+      "aloc_id": "06085323-e6d5-4e10-8449-1742d376cb61",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2015,
+      "topic": "Measurement",
+      "subtopic": "Dimensions",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MEASUREMENT",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "apply Archimedes' principle and law of floatation to solve problems"
+      ],
+      "question": "The dimension of universal gravitational constant is……….?",
+      "options": {
+        "A": "M⁻¹L³T⁻²",
+        "B": "ML³T²",
+        "C": "ML³",
+        "D": "MLT⁻²"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2015 Physics Question 50 (Measurement — Dimensions). Syllabus objective: apply Archimedes' principle and law of floatation to solve problems Verified answer: Option A (M⁻¹L³T⁻²).",
+      "explanation_short": "Correct Option: A (M⁻¹L³T⁻²) · Topic: Measurement (Dimensions).",
+      "explanation_pidgin": "For dis JAMB 2015 Physics question under Measurement (Dimensions), the correct answer na Option A (M⁻¹L³T⁻²)."
+    }
+  ]
+}

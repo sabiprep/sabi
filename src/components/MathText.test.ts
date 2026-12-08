@@ -115,6 +115,7 @@ describe('Stage 1 — KaTeX ALOC Normalizer & Question Content Renderer', () => 
       for (const q of list) {
         questionCount += 1;
         const fields = [
+          q.section,
           q.question,
           q.options?.A,
           q.options?.B,
@@ -127,6 +128,7 @@ describe('Stage 1 — KaTeX ALOC Normalizer & Question Content Renderer', () => 
         for (const raw of fields) {
           if (typeof raw !== 'string' || !raw.trim()) continue;
           const normalized = normalizeAlocMathAndMarkup(raw);
+          expect(normalized).not.toMatch(/<math\b/i);
           expect(normalized).not.toMatch(/\$[^\n$]+\$\$[^\n$]+\$/);
           expect(normalized).not.toMatch(/\\\(|\\\)|\\\[|\\\]/);
           expect(normalized).not.toMatch(/\\\\(?:sin|cos|tan|frac|sqrt|times|div|circ)\b/);

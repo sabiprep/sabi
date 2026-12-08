@@ -4,8 +4,38 @@
   "subject": "Mathematics",
   "subject_slug": "mathematics",
   "year": 2019,
-  "total_questions": 48,
+  "total_questions": 49,
   "questions": [
+    {
+      "question_number": 1,
+      "question_id": "MTH-2019-ORIG-Q01",
+      "canonical_id": "MTH-2019-Q01",
+      "aloc_id": "0f986012-77f9-4b18-addc-abacdfca4a5d",
+      "difficulty_id": "original",
+      "subject": "Mathematics",
+      "year": 2019,
+      "topic": "Algebra",
+      "subtopic": "Change Of Subject Formula",
+      "section": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\">\n  <mfrac>\n    <mrow>\n      <mi>m</mi>\n      <mi>n</mi>\n    </mrow>\n    <msup>\n      <mi>a</mi>\n      <mn>2</mn>\n    </msup>\n  </mfrac>\n  <mo>&#x2212;<!-- − --></mo>\n  <mfrac>\n    <mrow>\n      <mi>p</mi>\n      <mi>q</mi>\n    </mrow>\n    <msup>\n      <mi>b</mi>\n      <mn>2</mn>\n    </msup>\n  </mfrac>\n  <mo>=</mo>\n  <mn>1</mn>\n</math>",
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-MATHEMATICS-ALGEBRA",
+      "difficulty_score": 4,
+      "learning_objectives": [
+        "Compute the inverse of a 2 x 2 matrix."
+      ],
+      "question": "Make q the subject of the formula in the equation mn/a^(2)− pq/b^(2) = 1",
+      "options": {
+        "A": "q=(b^(2) (mn-a^(2)))/(a^(2) p)",
+        "B": "q=(m^(2) n-a^(2))/p^(2)",
+        "C": "q=(mn-2b^(2))/a^(2)",
+        "D": ""
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2019 Mathematics Question 1 (Algebra — Change Of Subject Formula). Syllabus objective: Compute the inverse of a 2 x 2 matrix. Verified answer: Option A (q=(b^(2) (mn-a^(2)))/(a^(2) p)).",
+      "explanation_short": "Correct Option: A (q=(b<sup>2</sup> (mn-a<sup>2</sup>))/(a<sup>2</sup> p)) · Topic: Algebra (Change Of Subject Formula).",
+      "explanation_pidgin": "For dis JAMB 2019 Mathematics question under Algebra (Change Of Subject Formula), the correct answer na Option A (q=(b<sup>2</sup> (mn-a<sup>2</sup>))/(a<sup>2</sup> p))."
+    },
     {
       "question_number": 2,
       "question_id": "MTH-2019-ORIG-Q02",
@@ -14,9 +44,16 @@
       "difficulty_id": "original",
       "subject": "Mathematics",
       "year": 2019,
-      "topic": "Core Syllabus",
-      "subtopic": "UTME Objective",
+      "topic": "Trigonometry",
+      "subtopic": "Sine Cosine Tangent",
+      "section": null,
       "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-MATHEMATICS-TRIGONOMETRY",
+      "difficulty_score": 4,
+      "learning_objectives": [
+        "Resolve problems involving the graphs of sine and cosine functions."
+      ],
       "question": "The angle of elevation of the top of a tree from a point on the ground 60m away from the foot of the tree is 78°. Find the height of the tree correct to the nearest whole number.",
       "options": {
         "A": "148 m",
@@ -37,9 +74,16 @@
       "difficulty_id": "original",
       "subject": "Mathematics",
       "year": 2019,
-      "topic": "Core Syllabus",
-      "subtopic": "UTME Objective",
+      "topic": "Algebra",
+      "subtopic": "Functions",
+      "section": null,
       "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-MATHEMATICS-ALGEBRA",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "Compute the inverse of a 2 x 2 matrix."
+      ],
       "question": "A binary operation ⊗\nis defined by m ⊗ n = mn + m − n on the set of real numbers, for all m, n ∈\nR. Find the value of 3 ⊗ (2⊗ 4).",
       "options": {
         "A": "6",
@@ -60,9 +104,16 @@
       "difficulty_id": "original",
       "subject": "Mathematics",
       "year": 2019,
-      "topic": "Core Syllabus",
-      "subtopic": "UTME Objective",
+      "topic": "Statistics",
+      "subtopic": "Pie Charts",
+      "section": null,
       "image_url": "https://res.cloudinary.com/aloc-ng/image/upload/v1724006675/ALOC-Questions/Mathematics/2019/MATH_JAMB_2019_Q4_fbmbcu.jpg",
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-MATHEMATICS-STATISTICS",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "Resolve simple probability problems, including addition and multiplication rules for mutual and independent events."
+      ],
       "question": "The table above shows the number of pupils in a class with respect to their ages. If a pie chart is constructed to represent the age, the angle corresponding to 8 years old is",
       "options": {
         "A": "48.6°",
@@ -83,9 +134,16 @@
       "difficulty_id": "original",
       "subject": "Mathematics",
       "year": 2019,
-      "topic": "Core Syllabus",
-      "subtopic": "UTME Objective",
+      "topic": "Algebra",
+      "subtopic": "Sets",
+      "section": null,
       "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-MATHEMATICS-ALGEBRA",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "Compute the inverse of a 2 x 2 matrix."
+      ],
       "question": "In a class of 50 students, 40 students offered Physics and 30 offered Biology. How many offered both Physics and Biology?",
       "options": {
         "A": "42",
@@ -106,9 +164,16 @@
       "difficulty_id": "original",
       "subject": "Mathematics",
       "year": 2019,
-      "topic": "Core Syllabus",
-      "subtopic": "UTME Objective",
+      "topic": "Algebra",
+      "subtopic": "Surds",
+      "section": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\">\n  <mfrac>\n    <mrow>\n      <msqrt>\n        <mn>2</mn>\n      </msqrt>\n      <mo>+</mo>\n      <msqrt>\n        <mn>3</mn>\n      </msqrt>\n    </mrow>\n    <mrow>\n      <msqrt>\n        <mn>2</mn>\n      </msqrt>\n      <mo>&#x2212;<!-- − --></mo>\n      <msqrt>\n        <mn>3</mn>\n      </msqrt>\n    </mrow>\n  </mfrac>\n</math>",
       "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-MATHEMATICS-ALGEBRA",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "Compute the inverse of a 2 x 2 matrix."
+      ],
       "question": "Rationalize (√2+√3)/(√2-√3)",
       "options": {
         "A": "−5−2√6",
@@ -129,9 +194,16 @@
       "difficulty_id": "original",
       "subject": "Mathematics",
       "year": 2019,
-      "topic": "Core Syllabus",
-      "subtopic": "UTME Objective",
+      "topic": "Geometry",
+      "subtopic": "Circles",
+      "section": null,
       "image_url": "https://res.cloudinary.com/aloc-ng/image/upload/v1724006701/ALOC-Questions/Mathematics/2019/MATH_JAMB_2019_Q7_v7bpi9.jpg",
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-MATHEMATICS-GEOMETRY",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "Find the equation of a straight line using two-point, point-slope, slope-intercept and general forms."
+      ],
       "question": "Find the length of the chord |AB| in the diagram shown above.",
       "options": {
         "A": "4.2 cm",
@@ -152,9 +224,16 @@
       "difficulty_id": "original",
       "subject": "Mathematics",
       "year": 2019,
-      "topic": "Core Syllabus",
-      "subtopic": "UTME Objective",
+      "topic": "Trigonometry",
+      "subtopic": "Sine Cosine Tangent",
+      "section": null,
       "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-MATHEMATICS-TRIGONOMETRY",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "Resolve problems involving the graphs of sine and cosine functions."
+      ],
       "question": "Given sin58° = cos p°, find p.",
       "options": {
         "A": "48°",
@@ -175,9 +254,16 @@
       "difficulty_id": "original",
       "subject": "Mathematics",
       "year": 2019,
-      "topic": "Core Syllabus",
-      "subtopic": "UTME Objective",
+      "topic": "Number Theory",
+      "subtopic": "Fractions Decimals",
+      "section": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\">\n  <mfrac>\n    <mrow>\n      <mfrac>\n        <mn>2</mn>\n        <mn>3</mn>\n      </mfrac>\n      <mo>&#x00F7;<!-- ÷ --></mo>\n      <mfrac>\n        <mn>4</mn>\n        <mn>5</mn>\n      </mfrac>\n    </mrow>\n    <mrow>\n      <mfrac>\n        <mn>1</mn>\n        <mn>4</mn>\n      </mfrac>\n      <mo>+</mo>\n      <mfrac>\n        <mn>3</mn>\n        <mn>5</mn>\n      </mfrac>\n      <mo>&#x2212;<!-- − --></mo>\n      <mfrac>\n        <mn>1</mn>\n        <mn>3</mn>\n      </mfrac>\n    </mrow>\n  </mfrac>\n</math>",
       "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-MATHEMATICS-NUMBER-THEORY",
+      "difficulty_score": 4,
+      "learning_objectives": [
+        "Solve problems involving shares and value added tax."
+      ],
       "question": "(2/3÷4/5)/(1/4+3/5-1/3)",
       "options": {
         "A": "31/50",
@@ -198,9 +284,16 @@
       "difficulty_id": "original",
       "subject": "Mathematics",
       "year": 2019,
-      "topic": "Core Syllabus",
-      "subtopic": "UTME Objective",
+      "topic": "Algebra",
+      "subtopic": "Polynomials",
+      "section": "SOLUTION: <math xmlns=\"http://www.w3.org/1998/Math/MathML\">\n  <mtable columnalign=\"right left right left right left right left right left right left\" rowspacing=\"3pt\" columnspacing=\"0em 2em 0em 2em 0em 2em 0em 2em 0em 2em 0em\" displaystyle=\"true\">\n    <mtr>\n      <mtd />\n      <mtd>\n        <mrow class=\"MJX-TeXAtom-ORD\">\n          <msup>\n            <mrow class=\"MJX-TeXAtom-ORD\">\n              <mi>x</mi>\n            </mrow>\n            <mrow class=\"MJX-TeXAtom-ORD\">\n              <mn>2</mn>\n            </mrow>\n          </msup>\n        </mrow>\n        <mo>&#x2212;<!-- − --></mo>\n        <mi>x</mi>\n        <mo>&#x2212;<!-- − --></mo>\n        <mn>1</mn>\n        <mover>\n          <mover>\n            <mrow>\n              <mo>)</mo>\n              <mrow class=\"MJX-TeXAtom-ORD\">\n                <mtable columnalign=\"right left right left right left right left right left right left\" rowspacing=\"3pt\" columnspacing=\"0em 2em 0em 2em 0em 2em 0em 2em 0em 2em 0em\" displaystyle=\"true\">\n                  <mtr>\n                    <mtd />\n                    <mtd>\n                      <mn>6</mn>\n                      <mrow class=\"MJX-TeXAtom-ORD\">\n                        <msup>\n                          <mrow class=\"MJX-TeXAtom-ORD\">\n                            <mi>x</mi>\n                          </mrow>\n                          <mrow class=\"MJX-TeXAtom-ORD\">\n                            <mn>3</mn>\n                          </mrow>\n                        </msup>\n                      </mrow>\n                      <mo>+</mo>\n                      <mn>2</mn>\n                      <mrow class=\"MJX-TeXAtom-ORD\">\n                        <msup>\n                          <mrow class=\"MJX-TeXAtom-ORD\">\n                            <mi>x</mi>\n                          </mrow>\n                          <mrow class=\"MJX-TeXAtom-ORD\">\n                            <mn>2</mn>\n                          </mrow>\n                        </msup>\n                      </mrow>\n                      <mo>&#x2212;<!-- − --></mo>\n                      <mn>5</mn>\n                      <mi>x</mi>\n                      <mo>+</mo>\n                      <mn>1</mn>\n                    </mtd>\n                  </mtr>\n                  <mtr>\n                    <mtd />\n                    <mtd>\n                      <munder>\n                        <mrow>\n                          <mn>6</mn>\n                          <mrow class=\"MJX-TeXAtom-ORD\">\n                            <msup>\n                              <mrow class=\"MJX-TeXAtom-ORD\">\n                                <mi>x</mi>\n                              </mrow>\n                              <mrow class=\"MJX-TeXAtom-ORD\">\n                                <mn>3</mn>\n                              </mrow>\n                            </msup>\n                          </mrow>\n                          <mo>&#x2212;<!-- − --></mo>\n                          <mn>6</mn>\n                          <mrow class=\"MJX-TeXAtom-ORD\">\n                            <msup>\n                              <mrow class=\"MJX-TeXAtom-ORD\">\n                                <mi>x</mi>\n                              </mrow>\n                              <mrow class=\"MJX-TeXAtom-ORD\">\n                                <mn>2</mn>\n                              </mrow>\n                            </msup>\n                          </mrow>\n                          <mo>&#x2212;<!-- − --></mo>\n                          <mn>6</mn>\n                          <mi>x</mi>\n                        </mrow>\n                        <mo>&#x005F;<!-- _ --></mo>\n                      </munder>\n                    </mtd>\n                  </mtr>\n                  <mtr>\n                    <mtd />\n                    <mtd>\n                      <mtext>&#xA0;</mtext>\n                      <mn>8</mn>\n                      <mrow class=\"MJX-TeXAtom-ORD\">\n                        <msup>\n                          <mrow class=\"MJX-TeXAtom-ORD\">\n                            <mi>x</mi>\n                          </mrow>\n                          <mrow class=\"MJX-TeXAtom-ORD\">\n                            <mn>2</mn>\n                          </mrow>\n                        </msup>\n                      </mrow>\n                      <mo>+</mo>\n                      <mi>x</mi>\n                      <mo>+</mo>\n                      <mn>1</mn>\n                    </mtd>\n                  </mtr>\n                  <mtr>\n                    <mtd />\n                    <mtd>\n                      <mtext>&#xA0;</mtext>\n                      <munder>\n                        <mrow>\n                          <mtext>&#xA0;</mtext>\n                          <mn>8</mn>\n                          <mrow class=\"MJX-TeXAtom-ORD\">\n                            <msup>\n                              <mrow class=\"MJX-TeXAtom-ORD\">\n                                <mi>x</mi>\n                              </mrow>\n                              <mrow class=\"MJX-TeXAtom-ORD\">\n                                <mn>2</mn>\n                              </mrow>\n                            </msup>\n                          </mrow>\n                          <mo>&#x2212;<!-- − --></mo>\n                          <mn>8</mn>\n                          <mi>x</mi>\n                          <mo>&#x2212;<!-- − --></mo>\n                          <mn>8</mn>\n                        </mrow>\n                        <mo>&#x005F;<!-- _ --></mo>\n                      </munder>\n                    </mtd>\n                  </mtr>\n                </mtable>\n              </mrow>\n              <mo fence=\"true\" stretchy=\"true\" symmetric=\"true\"></mo>\n            </mrow>\n            <mo accent=\"false\">&#x00AF;<!-- ¯ --></mo>\n          </mover>\n          <mrow>\n            <mn>6</mn>\n            <mi>x</mi>\n            <mo>+</mo>\n            <mn>8</mn>\n          </mrow>\n        </mover>\n      </mtd>\n    </mtr>\n    <mtr>\n      <mtd />\n      <mtd>\n        <mtext>&#xA0;</mtext>\n        <mn>9</mn>\n        <mi>x</mi>\n        <mo>+</mo>\n        <mn>9</mn>\n      </mtd>\n    </mtr>\n    <mtr>\n      <mtd />\n      <mtd>\n        <mtext>The remainder is&#xA0;</mtext>\n        <mn>9</mn>\n        <mi>x</mi>\n        <mo>+</mo>\n        <mn>9</mn>\n      </mtd>\n    </mtr>\n  </mtable>\n</math>",
       "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-MATHEMATICS-ALGEBRA",
+      "difficulty_score": 4,
+      "learning_objectives": [
+        "Compute the inverse of a 2 x 2 matrix."
+      ],
       "question": "if 6x^(3)+2x^(2)-5x+1 divides x^(2)−x−1\n, find the remainder.",
       "options": {
         "A": "9x + 9",
@@ -221,9 +314,16 @@
       "difficulty_id": "original",
       "subject": "Mathematics",
       "year": 2019,
-      "topic": "Core Syllabus",
-      "subtopic": "UTME Objective",
+      "topic": "Statistics",
+      "subtopic": "Probability",
+      "section": null,
       "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-MATHEMATICS-STATISTICS",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "Resolve simple probability problems, including addition and multiplication rules for mutual and independent events."
+      ],
       "question": "If a fair coin is tossed 3 times, what is the probability of getting at least two heads?",
       "options": {
         "A": "2/3",
@@ -244,9 +344,16 @@
       "difficulty_id": "original",
       "subject": "Mathematics",
       "year": 2019,
-      "topic": "Core Syllabus",
-      "subtopic": "UTME Objective",
+      "topic": "Further Topics",
+      "subtopic": "Permutations Combinations",
+      "section": null,
       "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-MATHEMATICS-FURTHER-TOPICS",
+      "difficulty_score": 4,
+      "learning_objectives": [
+        "Resolve simple problems involving permutation and combination, including linear and circular arrangements."
+      ],
       "question": "In how many ways can the word MATHEMATICIAN be arranged?",
       "options": {
         "A": "6794800 ways",
@@ -267,9 +374,16 @@
       "difficulty_id": "original",
       "subject": "Mathematics",
       "year": 2019,
-      "topic": "Core Syllabus",
-      "subtopic": "UTME Objective",
+      "topic": "Statistics",
+      "subtopic": "Mean Median Mode",
+      "section": null,
       "image_url": "https://res.cloudinary.com/aloc-ng/image/upload/v1724006789/ALOC-Questions/Mathematics/2019/MATH_JAMB_2019_Q14_k7xkuu.jpg",
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-MATHEMATICS-STATISTICS",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "Resolve simple probability problems, including addition and multiplication rules for mutual and independent events."
+      ],
       "question": "Find the mean of the data.",
       "options": {
         "A": "3.26",
@@ -290,9 +404,16 @@
       "difficulty_id": "original",
       "subject": "Mathematics",
       "year": 2019,
-      "topic": "Core Syllabus",
-      "subtopic": "UTME Objective",
+      "topic": "Statistics",
+      "subtopic": "Variance",
+      "section": null,
       "image_url": "https://res.cloudinary.com/aloc-ng/image/upload/v1724006808/ALOC-Questions/Mathematics/2019/MATH_JAMB_2019_Q15_cfctff.jpg",
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-MATHEMATICS-STATISTICS",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "Resolve simple probability problems, including addition and multiplication rules for mutual and independent events."
+      ],
       "question": "Find the variance",
       "options": {
         "A": "3.42",
@@ -313,9 +434,16 @@
       "difficulty_id": "original",
       "subject": "Mathematics",
       "year": 2019,
-      "topic": "Core Syllabus",
-      "subtopic": "UTME Objective",
+      "topic": "Geometry",
+      "subtopic": "Loci",
+      "section": null,
       "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-MATHEMATICS-GEOMETRY",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "Find the equation of a straight line using two-point, point-slope, slope-intercept and general forms."
+      ],
       "question": "The locus of a point which moves so that it is equidistant from two intersecting straight lines is the",
       "options": {
         "A": "bisector of the two lines",
@@ -336,9 +464,16 @@
       "difficulty_id": "original",
       "subject": "Mathematics",
       "year": 2019,
-      "topic": "Core Syllabus",
-      "subtopic": "UTME Objective",
+      "topic": "Geometry",
+      "subtopic": "Cyclic Quadrilaterals",
+      "section": null,
       "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-MATHEMATICS-GEOMETRY",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "Find the equation of a straight line using two-point, point-slope, slope-intercept and general forms."
+      ],
       "question": "From the cyclic quadrilateral MNOP above, find the value of x.",
       "options": {
         "A": "16°",
@@ -359,9 +494,16 @@
       "difficulty_id": "original",
       "subject": "Mathematics",
       "year": 2019,
-      "topic": "Core Syllabus",
-      "subtopic": "UTME Objective",
+      "topic": "Trigonometry",
+      "subtopic": "Sine Cosine Tangent",
+      "section": null,
       "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-MATHEMATICS-TRIGONOMETRY",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "Resolve problems involving the graphs of sine and cosine functions."
+      ],
       "question": "If 4sin2x−3=0, find the value of x, when 0° ≤ x ≤ 90°",
       "options": {
         "A": "90°",
@@ -382,9 +524,16 @@
       "difficulty_id": "original",
       "subject": "Mathematics",
       "year": 2019,
-      "topic": "Core Syllabus",
-      "subtopic": "UTME Objective",
+      "topic": "Geometry",
+      "subtopic": "Mensuration",
+      "section": null,
       "image_url": "https://res.cloudinary.com/aloc-ng/image/upload/v1724006832/ALOC-Questions/Mathematics/2019/MATH_JAMB_2019_Q19_o3ffor.jpg",
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-MATHEMATICS-GEOMETRY",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "Find the equation of a straight line using two-point, point-slope, slope-intercept and general forms."
+      ],
       "question": "In the figure above, |CD| is the base of the triangle CDE. Find the area of the figure to the nearest whole number.",
       "options": {
         "A": "56 cm^(2)",
@@ -405,9 +554,16 @@
       "difficulty_id": "original",
       "subject": "Mathematics",
       "year": 2019,
-      "topic": "Core Syllabus",
-      "subtopic": "UTME Objective",
+      "topic": "Statistics",
+      "subtopic": "Frequency Distribution",
+      "section": null,
       "image_url": "https://res.cloudinary.com/aloc-ng/image/upload/v1724006858/ALOC-Questions/Mathematics/2019/MATH_JAMB_2019_Q20_r3zmlm.jpg",
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-MATHEMATICS-STATISTICS",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "Resolve simple probability problems, including addition and multiplication rules for mutual and independent events."
+      ],
       "question": "The marks scored by 30 students in a Mathematics test are recorded in the table below: What is the total number of marks scored by the children?",
       "options": {
         "A": "82",
@@ -428,9 +584,16 @@
       "difficulty_id": "original",
       "subject": "Mathematics",
       "year": 2019,
-      "topic": "Core Syllabus",
-      "subtopic": "UTME Objective",
+      "topic": "Geometry",
+      "subtopic": "Coordinate Geometry",
+      "section": null,
       "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-MATHEMATICS-GEOMETRY",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "Find the equation of a straight line using two-point, point-slope, slope-intercept and general forms."
+      ],
       "question": "If given two points A(3, 12) and B(5, 22) on a x-y plane. Find the equation of the straight line with intercept at 2.",
       "options": {
         "A": "y = 5x + 2",
@@ -451,9 +614,16 @@
       "difficulty_id": "original",
       "subject": "Mathematics",
       "year": 2019,
-      "topic": "Core Syllabus",
-      "subtopic": "UTME Objective",
+      "topic": "Algebra",
+      "subtopic": "Simultaneous Equations",
+      "section": null,
       "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-MATHEMATICS-ALGEBRA",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "Compute the inverse of a 2 x 2 matrix."
+      ],
       "question": "If P(2, m) is the midpoint of the line joining Q(m, n) and R(n, -4), find the values of m and n.",
       "options": {
         "A": "m = 0, n = 4",
@@ -474,9 +644,16 @@
       "difficulty_id": "original",
       "subject": "Mathematics",
       "year": 2019,
-      "topic": "Core Syllabus",
-      "subtopic": "UTME Objective",
+      "topic": "Algebra",
+      "subtopic": "Equations",
+      "section": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\">\n  <mrow>\n    <mo>|</mo>\n    <mtable rowspacing=\"4pt\" columnspacing=\"1em\">\n      <mtr>\n        <mtd>\n          <mn>2</mn>\n        </mtd>\n        <mtd>\n          <mo>&#x2212;<!-- − --></mo>\n          <mn>4</mn>\n        </mtd>\n      </mtr>\n      <mtr>\n        <mtd>\n          <mi>x</mi>\n        </mtd>\n        <mtd>\n          <mn>9</mn>\n        </mtd>\n      </mtr>\n    </mtable>\n    <mo>|</mo>\n  </mrow>\n  <mo>=</mo>\n  <mn>58</mn>\n</math>",
       "image_url": "https://res.cloudinary.com/aloc-ng/image/upload/v1724006887/ALOC-Questions/Mathematics/2019/MATH_JAMB_2019_Q23_baoa2n.jpg",
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-MATHEMATICS-ALGEBRA",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "Compute the inverse of a 2 x 2 matrix."
+      ],
       "question": "If ∣∣∣2x−49∣∣∣=58\n, find the value of x.",
       "options": {
         "A": "10",
@@ -497,15 +674,22 @@
       "difficulty_id": "original",
       "subject": "Mathematics",
       "year": 2019,
-      "topic": "Core Syllabus",
-      "subtopic": "UTME Objective",
+      "topic": "Calculus",
+      "subtopic": "Differentiation",
+      "section": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\">\n  <mi>y</mi>\n  <mo>=</mo>\n  <mn>6</mn>\n  <msup>\n    <mi>x</mi>\n    <mn>3</mn>\n  </msup>\n  <mo>+</mo>\n  <mn>2</mn>\n  <msup>\n    <mi>x</mi>\n    <mrow class=\"MJX-TeXAtom-ORD\">\n      <mo>&#x2212;<!-- − --></mo>\n      <mn>2</mn>\n    </mrow>\n  </msup>\n  <mo>&#x2212;<!-- − --></mo>\n  <msup>\n    <mi>x</mi>\n    <mrow class=\"MJX-TeXAtom-ORD\">\n      <mo>&#x2212;<!-- − --></mo>\n      <mn>3</mn>\n    </mrow>\n  </msup>\n</math>",
       "image_url": null,
-      "question": "If y=6x^(3) +2x^(-2) - x^(-3), find dy/dx .",
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-MATHEMATICS-CALCULUS",
+      "difficulty_score": 4,
+      "learning_objectives": [
+        "Calculate the area under a curve for simple cases."
+      ],
+      "question": "If y=6x^(3) +2x^((-2)) - x^((-3)), find dy/dx\n.",
       "options": {
-        "A": "dy/dx=15x^(2) -4x^(-2) - 3x^(-2)",
-        "B": "dy/dx = 6x + 4x^(-1) - 3x^(-4)",
-        "C": "dy/dx=18x^(2)-4x^(-3) + 3x^(-4)",
-        "D": "dy/dx=12x^(2) + 4x^(-1)-3x^(-2)"
+        "A": "dy/dx=15x^(2) -4x^((-2)) - 3x^((-2))",
+        "B": "dy/dx = 6x + 4x^((-1)) - 3x^((-4))",
+        "C": "dy/dx=18x^(2)-4x^((-3)) + 3x^((-4))",
+        "D": "dy/dx=12x^(2) + 4x^((-1))-3x^((-2))"
       },
       "answer": "C",
       "explanation": "Official JAMB 2019 Mathematics Question 24 (Core Syllabus — UTME Objective). Syllabus objective: Master Core Syllabus (UTME Objective) under JAMB UTME conditions. Verified answer: Option C (dy/dx=18x^(2)-4x^(-3) + 3x^(-4)).",
@@ -520,10 +704,17 @@
       "difficulty_id": "original",
       "subject": "Mathematics",
       "year": 2019,
-      "topic": "Core Syllabus",
-      "subtopic": "UTME Objective",
+      "topic": "Calculus",
+      "subtopic": "Differentiation",
+      "section": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\">\n  <mfrac>\n    <mi>d</mi>\n    <mrow>\n      <mi>d</mi>\n      <mi>x</mi>\n    </mrow>\n  </mfrac>\n  <mo stretchy=\"false\">[</mo>\n  <mi>log</mi>\n  <mo>&#x2061;<!-- ⁡ --></mo>\n  <mo stretchy=\"false\">(</mo>\n  <mn>4</mn>\n  <msup>\n    <mi>x</mi>\n    <mn>3</mn>\n  </msup>\n  <mo>&#x2212;<!-- − --></mo>\n  <mn>2</mn>\n  <mi>x</mi>\n  <mo stretchy=\"false\">)</mo>\n  <mo stretchy=\"false\">]</mo>\n</math>",
       "image_url": null,
-      "question": "d/dx [log(4x^(3) - 2x) ] is equal to",
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-MATHEMATICS-CALCULUS",
+      "difficulty_score": 4,
+      "learning_objectives": [
+        "Calculate the area under a curve for simple cases."
+      ],
+      "question": "d/dx [log⁡(4x^(3) - 2x) ] is equal to",
       "options": {
         "A": "(12x−2)/4x^(2)",
         "B": "(43x^(2)−2x)/7x",
@@ -543,9 +734,16 @@
       "difficulty_id": "original",
       "subject": "Mathematics",
       "year": 2019,
-      "topic": "Core Syllabus",
-      "subtopic": "UTME Objective",
+      "topic": "Algebra",
+      "subtopic": "Polynomials",
+      "section": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\">\n  <mi>f</mi>\n  <mo stretchy=\"false\">(</mo>\n  <mi>x</mi>\n  <mo stretchy=\"false\">)</mo>\n  <mo>=</mo>\n  <mn>3</mn>\n  <msup>\n    <mi>x</mi>\n    <mn>3</mn>\n  </msup>\n  <mo>+</mo>\n  <mn>4</mn>\n  <msup>\n    <mi>x</mi>\n    <mn>2</mn>\n  </msup>\n  <mo>+</mo>\n  <mi>x</mi>\n  <mo>&#x2212;<!-- − --></mo>\n  <mn>8</mn>\n</math>",
       "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-MATHEMATICS-ALGEBRA",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "Compute the inverse of a 2 x 2 matrix."
+      ],
       "question": "if f(x)=3x^(3)+4x^(2)+x - 8, what is the value of f(-2)?",
       "options": {
         "A": "-24",
@@ -566,9 +764,16 @@
       "difficulty_id": "original",
       "subject": "Mathematics",
       "year": 2019,
-      "topic": "Core Syllabus",
-      "subtopic": "UTME Objective",
+      "topic": "Algebra",
+      "subtopic": "Inequalities",
+      "section": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\">\n  <mfrac>\n    <mrow>\n      <mn>4</mn>\n      <mi>x</mi>\n      <mo>&#x2212;<!-- − --></mo>\n      <mn>6</mn>\n    </mrow>\n    <mn>3</mn>\n  </mfrac>\n  <mo>&#x2264;<!-- ≤ --></mo>\n  <mfrac>\n    <mrow>\n      <mn>3</mn>\n      <mo>+</mo>\n      <mn>2</mn>\n      <mi>x</mi>\n    </mrow>\n    <mn>2</mn>\n  </mfrac>\n</math>",
       "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-MATHEMATICS-ALGEBRA",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "Compute the inverse of a 2 x 2 matrix."
+      ],
       "question": "Solve for x in (4x-6)/3 ≤ (3 + 2x)/2",
       "options": {
         "A": "x≤1(1/2)",
@@ -589,9 +794,16 @@
       "difficulty_id": "original",
       "subject": "Mathematics",
       "year": 2019,
-      "topic": "Core Syllabus",
-      "subtopic": "UTME Objective",
+      "topic": "Algebra",
+      "subtopic": "Inequalities",
+      "section": null,
       "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-MATHEMATICS-ALGEBRA",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "Compute the inverse of a 2 x 2 matrix."
+      ],
       "question": "Solve the inequality: -7 ≤\n9 - 8x < 16 - x",
       "options": {
         "A": "-1 ≤ x ≤ 2",
@@ -612,10 +824,17 @@
       "difficulty_id": "original",
       "subject": "Mathematics",
       "year": 2019,
-      "topic": "Core Syllabus",
-      "subtopic": "UTME Objective",
+      "topic": "Algebra",
+      "subtopic": "Sequences Series",
+      "section": null,
       "image_url": null,
-      "question": "The nth term of a sequence is given by 2^(2n−1). Find the sum of the first four terms.",
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-MATHEMATICS-ALGEBRA",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "Compute the inverse of a 2 x 2 matrix."
+      ],
+      "question": "The nth term of a sequence is given by 2^((2n−1)). Find the sum of the first four terms.",
       "options": {
         "A": "74",
         "B": "32",
@@ -635,10 +854,17 @@
       "difficulty_id": "original",
       "subject": "Mathematics",
       "year": 2019,
-      "topic": "Core Syllabus",
-      "subtopic": "UTME Objective",
+      "topic": "Calculus",
+      "subtopic": "Integration",
+      "section": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\">\n  <msubsup>\n    <mo>&#x222B;<!-- ∫ --></mo>\n    <mrow class=\"MJX-TeXAtom-ORD\">\n      <mo>&#x2212;<!-- − --></mo>\n      <mn>1</mn>\n    </mrow>\n    <mrow class=\"MJX-TeXAtom-ORD\">\n      <mn>2</mn>\n    </mrow>\n  </msubsup>\n  <mo stretchy=\"false\">(</mo>\n  <mn>2</mn>\n  <msup>\n    <mi>x</mi>\n    <mn>2</mn>\n  </msup>\n  <mo>+</mo>\n  <mi>x</mi>\n  <mo stretchy=\"false\">)</mo>\n  <mrow class=\"MJX-TeXAtom-ORD\">\n    <mi mathvariant=\"normal\">d</mi>\n  </mrow>\n  <mi>x</mi>\n</math>",
       "image_url": null,
-      "question": "Integrate ∫_(-1)^(2)(2x^(2) + x)dx",
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-MATHEMATICS-CALCULUS",
+      "difficulty_score": 4,
+      "learning_objectives": [
+        "Calculate the area under a curve for simple cases."
+      ],
+      "question": "Integrate ∫_((-1))^(2)(2x^(2) + x)dx",
       "options": {
         "A": "4(1/2)",
         "B": "3(1/2)",
@@ -658,9 +884,16 @@
       "difficulty_id": "original",
       "subject": "Mathematics",
       "year": 2019,
-      "topic": "Core Syllabus",
-      "subtopic": "UTME Objective",
+      "topic": "Algebra",
+      "subtopic": "Variations",
+      "section": null,
       "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-MATHEMATICS-ALGEBRA",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "Compute the inverse of a 2 x 2 matrix."
+      ],
       "question": "If P varies inversely as the square root of q, where p = 3 and q = 16, find the value of q when p = 4.",
       "options": {
         "A": "12",
@@ -681,9 +914,16 @@
       "difficulty_id": "original",
       "subject": "Mathematics",
       "year": 2019,
-      "topic": "Core Syllabus",
-      "subtopic": "UTME Objective",
+      "topic": "Number Theory",
+      "subtopic": "Percentage Profit Loss",
+      "section": null,
       "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-MATHEMATICS-NUMBER-THEORY",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "Solve problems involving shares and value added tax."
+      ],
       "question": "Tade bought 200 mangoes at 4 for ₦2.50. 30 out of the mangoes got spoilt and the remaining were sold at 2 for ₦2.40. Find the percentage profit or loss.",
       "options": {
         "A": "43.6% loss",
@@ -704,9 +944,16 @@
       "difficulty_id": "original",
       "subject": "Mathematics",
       "year": 2019,
-      "topic": "Core Syllabus",
-      "subtopic": "UTME Objective",
+      "topic": "Number Theory",
+      "subtopic": "Simple Interest",
+      "section": null,
       "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-MATHEMATICS-NUMBER-THEORY",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "Solve problems involving shares and value added tax."
+      ],
       "question": "The simple interest on ₦8550 for 3 years at x% per annum is ₦4890. Calculate the value of x to the nearest whole number.",
       "options": {
         "A": "19%",
@@ -727,10 +974,17 @@
       "difficulty_id": "original",
       "subject": "Mathematics",
       "year": 2019,
-      "topic": "Core Syllabus",
-      "subtopic": "UTME Objective",
+      "topic": "Algebra",
+      "subtopic": "Indices Logarithms",
+      "section": null,
       "image_url": null,
-      "question": "Simplify 81^(−3/4) x 25^(1/2)\nx 243^(2/5)",
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-MATHEMATICS-ALGEBRA",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "Compute the inverse of a 2 x 2 matrix."
+      ],
+      "question": "Simplify 81^((−3/4)) x 25^((1/2))\nx 243^(2/5)",
       "options": {
         "A": "2/5",
         "B": "3/5",
@@ -750,9 +1004,16 @@
       "difficulty_id": "original",
       "subject": "Mathematics",
       "year": 2019,
-      "topic": "Core Syllabus",
-      "subtopic": "UTME Objective",
+      "topic": "Number Theory",
+      "subtopic": "Significant Figures",
+      "section": null,
       "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-MATHEMATICS-NUMBER-THEORY",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "Solve problems involving shares and value added tax."
+      ],
       "question": "Find the value of ((0.5436)^(3))/(0.017×0.219) to 3 significant figures.",
       "options": {
         "A": "46.2",
@@ -773,9 +1034,16 @@
       "difficulty_id": "original",
       "subject": "Mathematics",
       "year": 2019,
-      "topic": "Core Syllabus",
-      "subtopic": "UTME Objective",
+      "topic": "Calculus",
+      "subtopic": "Differentiation",
+      "section": null,
       "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-MATHEMATICS-CALCULUS",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "Calculate the area under a curve for simple cases."
+      ],
       "question": "If S = (4t + 3)(t - 2), find ds/dt when t = 5 secs.",
       "options": {
         "A": "50 units per sec",
@@ -796,9 +1064,16 @@
       "difficulty_id": "original",
       "subject": "Mathematics",
       "year": 2019,
-      "topic": "Core Syllabus",
-      "subtopic": "UTME Objective",
+      "topic": "Geometry",
+      "subtopic": "Polygons",
+      "section": null,
       "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-MATHEMATICS-GEOMETRY",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "Find the equation of a straight line using two-point, point-slope, slope-intercept and general forms."
+      ],
       "question": "The angles of a polygon are given by 2x, 5x, x and 4x respectively. The value of x is",
       "options": {
         "A": "31°",
@@ -819,9 +1094,16 @@
       "difficulty_id": "original",
       "subject": "Mathematics",
       "year": 2019,
-      "topic": "Core Syllabus",
+      "topic": "Number Theory",
       "subtopic": "UTME Objective",
+      "section": null,
       "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-MATHEMATICS-NUMBER-THEORY",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "Solve problems involving shares and value added tax."
+      ],
       "question": "The weight of a day-old chick was measured to be 0.21g. If the actual weight of the chick is 0.18g, what was the percentage error in the measurement?",
       "options": {
         "A": "15.5%",
@@ -842,10 +1124,17 @@
       "difficulty_id": "original",
       "subject": "Mathematics",
       "year": 2019,
-      "topic": "Core Syllabus",
-      "subtopic": "UTME Objective",
+      "topic": "Number Theory",
+      "subtopic": "Fractions Decimals",
+      "section": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\">\n  <mo stretchy=\"false\">(</mo>\n  <mfrac>\n    <mn>6</mn>\n    <mn>0.32</mn>\n  </mfrac>\n  <mo>&#x00F7;<!-- ÷ --></mo>\n  <mfrac>\n    <mn>2</mn>\n    <mn>0.084</mn>\n  </mfrac>\n  <msup>\n    <mo stretchy=\"false\">)</mo>\n    <mrow class=\"MJX-TeXAtom-ORD\">\n      <mo>&#x2212;<!-- − --></mo>\n      <mn>1</mn>\n    </mrow>\n  </msup>\n</math>",
       "image_url": null,
-      "question": "Evaluate (6/0.32÷2/0.084 )^(-1) correct to 1 decimal place.",
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-MATHEMATICS-NUMBER-THEORY",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "Solve problems involving shares and value added tax."
+      ],
+      "question": "Evaluate (6/0.32÷2/0.084 )^((-1)) correct to 1 decimal place.",
       "options": {
         "A": "1.3",
         "B": "2.5",
@@ -865,10 +1154,17 @@
       "difficulty_id": "original",
       "subject": "Mathematics",
       "year": 2019,
-      "topic": "Core Syllabus",
-      "subtopic": "UTME Objective",
+      "topic": "Algebra",
+      "subtopic": "Indices Logarithms",
+      "section": null,
       "image_url": null,
-      "question": "If 2^(x+y)\n= 16 and 4^(x-y)=1/32\n, find the values of x and y.",
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-MATHEMATICS-ALGEBRA",
+      "difficulty_score": 4,
+      "learning_objectives": [
+        "Compute the inverse of a 2 x 2 matrix."
+      ],
+      "question": "If 2^((x+y))\n= 16 and 4^((x-y))=1/32\n, find the values of x and y.",
       "options": {
         "A": "x = 3/4, y = 11/4",
         "B": "x = 3/4, y = 13/4",
@@ -888,9 +1184,16 @@
       "difficulty_id": "original",
       "subject": "Mathematics",
       "year": 2019,
-      "topic": "Core Syllabus",
+      "topic": "Number Theory",
       "subtopic": "UTME Objective",
+      "section": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\">\n  <mfrac>\n    <mrow>\n      <mn>0.0839</mn>\n      <mo>&#x00D7;<!-- × --></mo>\n      <mn>6.381</mn>\n    </mrow>\n    <mn>5.44</mn>\n  </mfrac>\n</math>",
       "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-MATHEMATICS-NUMBER-THEORY",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "Solve problems involving shares and value added tax."
+      ],
       "question": "Simplify (0.0839 × 6.381)/5.44\nto 2 significant figures.",
       "options": {
         "A": "0.2809",
@@ -911,9 +1214,16 @@
       "difficulty_id": "original",
       "subject": "Mathematics",
       "year": 2019,
-      "topic": "Core Syllabus",
-      "subtopic": "UTME Objective",
+      "topic": "Algebra",
+      "subtopic": "Simultaneous Equations",
+      "section": null,
       "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-MATHEMATICS-ALGEBRA",
+      "difficulty_score": 4,
+      "learning_objectives": [
+        "Compute the inverse of a 2 x 2 matrix."
+      ],
       "question": "Find the value of x and y in the simultaneous equation: 3x + y = 21; xy = 30",
       "options": {
         "A": "x = 3 or 7, y = 12 or 8",
@@ -934,9 +1244,16 @@
       "difficulty_id": "original",
       "subject": "Mathematics",
       "year": 2019,
-      "topic": "Core Syllabus",
-      "subtopic": "UTME Objective",
+      "topic": "Trigonometry",
+      "subtopic": "Bearings Elevations",
+      "section": null,
       "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-MATHEMATICS-TRIGONOMETRY",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "Resolve problems involving the graphs of sine and cosine functions."
+      ],
       "question": "Points X and Y are 20km North and 9km East of point O, respectively. What is the bearing of Y from X? Correct to the nearest degree.",
       "options": {
         "A": "24°",
@@ -957,10 +1274,17 @@
       "difficulty_id": "original",
       "subject": "Mathematics",
       "year": 2019,
-      "topic": "Core Syllabus",
-      "subtopic": "UTME Objective",
+      "topic": "Algebra",
+      "subtopic": "Simultaneous Equations",
+      "section": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\">\n  <mi>P</mi>\n  <mo>=</mo>\n  <mo stretchy=\"false\">(</mo>\n  <mfrac>\n    <mrow>\n      <mi>Q</mi>\n      <mo stretchy=\"false\">(</mo>\n      <mi>R</mi>\n      <mo>&#x2212;<!-- − --></mo>\n      <mi>T</mi>\n      <mo stretchy=\"false\">)</mo>\n    </mrow>\n    <mn>15</mn>\n  </mfrac>\n  <msup>\n    <mo stretchy=\"false\">)</mo>\n    <mrow class=\"MJX-TeXAtom-ORD\">\n      <mfrac>\n        <mn>1</mn>\n        <mn>3</mn>\n      </mfrac>\n    </mrow>\n  </msup>\n</math>",
       "image_url": null,
-      "question": "If P =((Q(R-T))/15 )^(1/3), make T the subject of the formula.",
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-MATHEMATICS-ALGEBRA",
+      "difficulty_score": 4,
+      "learning_objectives": [
+        "Compute the inverse of a 2 x 2 matrix."
+      ],
+      "question": "IfP=((Q(R-T))/15 )^((1/3)), make T the subject of the formula.",
       "options": {
         "A": "T=(15R-Q)/P^(3)",
         "B": "T=R-(15P^(3))/Q",
@@ -980,9 +1304,16 @@
       "difficulty_id": "original",
       "subject": "Mathematics",
       "year": 2019,
-      "topic": "Core Syllabus",
-      "subtopic": "UTME Objective",
+      "topic": "Geometry",
+      "subtopic": "Circles",
+      "section": null,
       "image_url": "https://res.cloudinary.com/aloc-ng/image/upload/v1724006921/ALOC-Questions/Mathematics/2019/MATH_JAMB_2019_Q45_sr8yzi.jpg",
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-MATHEMATICS-GEOMETRY",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "Find the equation of a straight line using two-point, point-slope, slope-intercept and general forms."
+      ],
       "question": "In the diagram above, O is the centre of the circle ABC, < ABO = 26° and < BOC = 130°. Calculate < AOC.",
       "options": {
         "A": "26°",
@@ -1003,9 +1334,16 @@
       "difficulty_id": "original",
       "subject": "Mathematics",
       "year": 2019,
-      "topic": "Core Syllabus",
-      "subtopic": "UTME Objective",
+      "topic": "Geometry",
+      "subtopic": "Polygons",
+      "section": null,
       "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-MATHEMATICS-GEOMETRY",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "Find the equation of a straight line using two-point, point-slope, slope-intercept and general forms."
+      ],
       "question": "Each of the interior angles of a regular polygon is 140°. Calculate the sum of all the interior angles of the polygon.",
       "options": {
         "A": "1080°",
@@ -1026,9 +1364,16 @@
       "difficulty_id": "original",
       "subject": "Mathematics",
       "year": 2019,
-      "topic": "Core Syllabus",
+      "topic": "Number Theory",
       "subtopic": "UTME Objective",
+      "section": null,
       "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-MATHEMATICS-NUMBER-THEORY",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "Solve problems involving shares and value added tax."
+      ],
       "question": "A man bought a car newly for ₦1,250,000. He had a crash with the car and later sold it at the rate of ₦1,085,000. What is the percentage gain or loss of the man?",
       "options": {
         "A": "43.7% loss",
@@ -1049,10 +1394,17 @@
       "difficulty_id": "original",
       "subject": "Mathematics",
       "year": 2019,
-      "topic": "Core Syllabus",
-      "subtopic": "UTME Objective",
+      "topic": "Calculus",
+      "subtopic": "Differentiation",
+      "section": null,
       "image_url": null,
-      "question": "If the volume of a frustrum is given as V=πh/3(R^(2) + Rr + r^(2)), find dV/dR .",
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-MATHEMATICS-CALCULUS",
+      "difficulty_score": 4,
+      "learning_objectives": [
+        "Calculate the area under a curve for simple cases."
+      ],
+      "question": "If the volume of a frustrum is given as V=πh/3(R^(2) + Rr + r^(2)), find dV/dR\n.",
       "options": {
         "A": "πh/3(2R + r)",
         "B": "2R + r + πh/3",
@@ -1072,9 +1424,16 @@
       "difficulty_id": "original",
       "subject": "Mathematics",
       "year": 2019,
-      "topic": "Core Syllabus",
-      "subtopic": "UTME Objective",
+      "topic": "Number Theory",
+      "subtopic": "Fractions Decimals",
+      "section": null,
       "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-MATHEMATICS-NUMBER-THEORY",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "Solve problems involving shares and value added tax."
+      ],
       "question": "Express (0.0439÷3.62)\nas a fraction.",
       "options": {
         "A": "21/100",
@@ -1095,9 +1454,16 @@
       "difficulty_id": "original",
       "subject": "Mathematics",
       "year": 2019,
-      "topic": "Core Syllabus",
-      "subtopic": "UTME Objective",
+      "topic": "Number Theory",
+      "subtopic": "Ratio Proportion",
+      "section": null,
       "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-MATHEMATICS-NUMBER-THEORY",
+      "difficulty_score": 4,
+      "learning_objectives": [
+        "Solve problems involving shares and value added tax."
+      ],
       "question": "A bricklayer charges ₦1,500 per day for himself and ₦500 per day for his assistant. If a two bedroom flat was built for ₦95,000 and the bricklayer worked 10 days more than his assistant, how much did the assistant receive?",
       "options": {
         "A": "N20,000",

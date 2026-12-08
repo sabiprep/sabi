@@ -1,0 +1,1202 @@
+{
+  "id": "original",
+  "variant": "original",
+  "subject": "Physics",
+  "subject_slug": "physics",
+  "year": 2025,
+  "total_questions": 40,
+  "questions": [
+    {
+      "question_number": 1,
+      "question_id": "PHY-2025-ORIG-Q01",
+      "canonical_id": "PHY-2025-Q01",
+      "aloc_id": "74c32400-0cd2-4d68-9281-92a22b0e3b91",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2025,
+      "topic": "Waves",
+      "subtopic": "Light Reflection",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-WAVES",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "identify the dangers involved in using lasers"
+      ],
+      "question": "Which of these colours in the visible spectrum has the longest wavelength?",
+      "options": {
+        "A": "Red",
+        "B": "Blue",
+        "C": "Yellow",
+        "D": "Violet"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2025 Physics Question 1 (Waves — Light Reflection). Syllabus objective: identify the dangers involved in using lasers Verified answer: Option A (Red).",
+      "explanation_short": "Correct Option: A (Red) · Topic: Waves (Light Reflection).",
+      "explanation_pidgin": "For dis JAMB 2025 Physics question under Waves (Light Reflection), the correct answer na Option A (Red)."
+    },
+    {
+      "question_number": 2,
+      "question_id": "PHY-2025-ORIG-Q02",
+      "canonical_id": "PHY-2025-Q02",
+      "aloc_id": "2cb34f93-6a2d-4953-832c-5a3f6f445ffb",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2025,
+      "topic": "Waves",
+      "subtopic": "Optical Instruments",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-WAVES",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "identify the dangers involved in using lasers"
+      ],
+      "question": "The power of a lens in diopters is",
+      "options": {
+        "A": "3f",
+        "B": "1/f",
+        "C": "2f",
+        "D": "f"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2025 Physics Question 2 (Waves — Optical Instruments). Syllabus objective: identify the dangers involved in using lasers Verified answer: Option B (1/f).",
+      "explanation_short": "Correct Option: B (1/f) · Topic: Waves (Optical Instruments).",
+      "explanation_pidgin": "For dis JAMB 2025 Physics question under Waves (Optical Instruments), the correct answer na Option B (1/f)."
+    },
+    {
+      "question_number": 3,
+      "question_id": "PHY-2025-ORIG-Q03",
+      "canonical_id": "PHY-2025-Q03",
+      "aloc_id": "c232ed1b-9939-4530-8776-fcb59ab94ed5",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2025,
+      "topic": "Mechanics",
+      "subtopic": "Motion",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MECHANICS",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "determine the work done in spring and elastic strings"
+      ],
+      "question": "A man moves 6.0 m East and then 10.0 m N30°E. How far is he from his starting point?",
+      "options": {
+        "A": "15.0 m",
+        "B": "17.0 m",
+        "C": "14.0 m",
+        "D": "12.0 m"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2025 Physics Question 3 (Mechanics — Motion). Syllabus objective: determine the work done in spring and elastic strings Verified answer: Option C (14.0 m).",
+      "explanation_short": "Correct Option: C (14.0 m) · Topic: Mechanics (Motion).",
+      "explanation_pidgin": "For dis JAMB 2025 Physics question under Mechanics (Motion), the correct answer na Option C (14.0 m)."
+    },
+    {
+      "question_number": 4,
+      "question_id": "PHY-2025-ORIG-Q04",
+      "canonical_id": "PHY-2025-Q04",
+      "aloc_id": "90dc078a-dad1-40c6-a8d6-4bd974dc3167",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2025,
+      "topic": "States Of Matter",
+      "subtopic": "UTME Objective",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "difficulty_score": 3,
+      "question": "The density of water is 1 g/cm³ while that of ice is 0.9 g/cm³. Calculate the change in volume when 90 g of ice is completely melted.",
+      "options": {
+        "A": "9 cm³",
+        "B": "90 cm³",
+        "C": "0 cm³",
+        "D": "10 cm³"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2025 Physics Question 4 (States Of Matter — UTME Objective). Syllabus objective: Master States Of Matter (UTME Objective) under JAMB UTME conditions. Verified answer: Option D (10 cm³).",
+      "explanation_short": "Correct Option: D (10 cm³) · Topic: States Of Matter (UTME Objective).",
+      "explanation_pidgin": "For dis JAMB 2025 Physics question under States Of Matter (UTME Objective), the correct answer na Option D (10 cm³)."
+    },
+    {
+      "question_number": 5,
+      "question_id": "PHY-2025-ORIG-Q05",
+      "canonical_id": "PHY-2025-Q05",
+      "aloc_id": "47c5073e-a051-4f13-8a36-acc3db73ceba",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2025,
+      "topic": "Heat",
+      "subtopic": "Gas Laws Thermal",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-HEAT",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "understand the advantages and disadvantages of electric engine over combustion engine"
+      ],
+      "question": "The graphical representation of the pressure law is always a straight line passing through the origin, only if the temperature scale is",
+      "options": {
+        "A": "Rankine",
+        "B": "Celsius",
+        "C": "Fahrenheit",
+        "D": "thermodynamic"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2025 Physics Question 5 (Heat — Gas Laws Thermal). Syllabus objective: understand the advantages and disadvantages of electric engine over combustion engine Verified answer: Option D (thermodynamic).",
+      "explanation_short": "Correct Option: D (thermodynamic) · Topic: Heat (Gas Laws Thermal).",
+      "explanation_pidgin": "For dis JAMB 2025 Physics question under Heat (Gas Laws Thermal), the correct answer na Option D (thermodynamic)."
+    },
+    {
+      "question_number": 6,
+      "question_id": "PHY-2025-ORIG-Q06",
+      "canonical_id": "PHY-2025-Q06",
+      "aloc_id": "18338f9e-76e5-41a9-8acb-b285fb839cd1",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2025,
+      "topic": "Heat",
+      "subtopic": "Kinetic Theory Of Matter",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-HEAT",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "understand the advantages and disadvantages of electric engine over combustion engine"
+      ],
+      "question": "According to the kinetic theory of gases, the pressure exerted by a gas on the walls equals.",
+      "options": {
+        "A": "Momentum imparted to the walls per unit area.",
+        "B": "Change in momentum per unit volume.",
+        "C": "Change in momentum imparted to the walls per unit area.",
+        "D": "Rate of change of momentum imparted to the walls per second per unit area."
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2025 Physics Question 6 (Heat — Kinetic Theory Of Matter). Syllabus objective: understand the advantages and disadvantages of electric engine over combustion engine Verified answer: Option D (Rate of change of momentum imparted to the walls per second per unit area.).",
+      "explanation_short": "Correct Option: D (Rate of change of momentum imparted to the walls per second per unit area.) · Topic: Heat (Kinetic Theory Of Matter).",
+      "explanation_pidgin": "For dis JAMB 2025 Physics question under Heat (Kinetic Theory Of Matter), the correct answer na Option D (Rate of change of momentum imparted to the walls per second per unit area.)."
+    },
+    {
+      "question_number": 7,
+      "question_id": "PHY-2025-ORIG-Q07",
+      "canonical_id": "PHY-2025-Q07",
+      "aloc_id": "56a957a8-5c96-46de-81b5-0ee83a39f9da",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2025,
+      "topic": "Waves",
+      "subtopic": "Wave Properties",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-WAVES",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "identify the dangers involved in using lasers"
+      ],
+      "question": "Which of the following is not true about a wave in a plucked string?",
+      "options": {
+        "A": "It is mechanical",
+        "B": "It has a crest",
+        "C": "It is transverse",
+        "D": "It is longitudinal"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2025 Physics Question 7 (Waves — Wave Properties). Syllabus objective: identify the dangers involved in using lasers Verified answer: Option D (It is longitudinal).",
+      "explanation_short": "Correct Option: D (It is longitudinal) · Topic: Waves (Wave Properties).",
+      "explanation_pidgin": "For dis JAMB 2025 Physics question under Waves (Wave Properties), the correct answer na Option D (It is longitudinal)."
+    },
+    {
+      "question_number": 8,
+      "question_id": "PHY-2025-ORIG-Q08",
+      "canonical_id": "PHY-2025-Q08",
+      "aloc_id": "9721d86f-83b2-499b-b0ea-3d499ad62ebf",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2025,
+      "topic": "Electricity",
+      "subtopic": "Electric Cells",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-ELECTRICITY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "determine some applications/uses of conduction of electricity through gases"
+      ],
+      "question": "The emf of a cell is the potential difference across its terminals when it is in",
+      "options": {
+        "A": "series connection",
+        "B": "closed circuit",
+        "C": "open circuit",
+        "D": "parallel connection"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2025 Physics Question 8 (Electricity — Electric Cells). Syllabus objective: determine some applications/uses of conduction of electricity through gases Verified answer: Option C (open circuit).",
+      "explanation_short": "Correct Option: C (open circuit) · Topic: Electricity (Electric Cells).",
+      "explanation_pidgin": "For dis JAMB 2025 Physics question under Electricity (Electric Cells), the correct answer na Option C (open circuit)."
+    },
+    {
+      "question_number": 9,
+      "question_id": "PHY-2025-ORIG-Q09",
+      "canonical_id": "PHY-2025-Q09",
+      "aloc_id": "72cb4189-2057-4e98-ab9a-ce86b9fa374c",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2025,
+      "topic": "Heat",
+      "subtopic": "Thermal Expansion",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-HEAT",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "understand the advantages and disadvantages of electric engine over combustion engine"
+      ],
+      "question": "The thermometric property of mercury is best on the change in",
+      "options": {
+        "A": "density with temperature",
+        "B": "volume with temperature",
+        "C": "pressure with temperature",
+        "D": "resistance with temperature"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2025 Physics Question 9 (Heat — Thermal Expansion). Syllabus objective: understand the advantages and disadvantages of electric engine over combustion engine Verified answer: Option B (volume with temperature).",
+      "explanation_short": "Correct Option: B (volume with temperature) · Topic: Heat (Thermal Expansion).",
+      "explanation_pidgin": "For dis JAMB 2025 Physics question under Heat (Thermal Expansion), the correct answer na Option B (volume with temperature)."
+    },
+    {
+      "question_number": 10,
+      "question_id": "PHY-2025-ORIG-Q10",
+      "canonical_id": "PHY-2025-Q10",
+      "aloc_id": "eb150b74-8132-4d61-a75d-5aea836ca828",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2025,
+      "topic": "Waves",
+      "subtopic": "Light Refraction",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-WAVES",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "identify the dangers involved in using lasers"
+      ],
+      "question": "Some of the features of the human eye that greatly help to refract light entering the eyes are",
+      "options": {
+        "A": "cornea and lens",
+        "B": "cornea and aqueous humor",
+        "C": "lens and vitreous humor",
+        "D": "aqueous humor and lens"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2025 Physics Question 10 (Waves — Light Refraction). Syllabus objective: identify the dangers involved in using lasers Verified answer: Option A (cornea and lens).",
+      "explanation_short": "Correct Option: A (cornea and lens) · Topic: Waves (Light Refraction).",
+      "explanation_pidgin": "For dis JAMB 2025 Physics question under Waves (Light Refraction), the correct answer na Option A (cornea and lens)."
+    },
+    {
+      "question_number": 11,
+      "question_id": "PHY-2025-ORIG-Q11",
+      "canonical_id": "PHY-2025-Q11",
+      "aloc_id": "a754374f-17af-4783-b30a-4f2da2c9917d",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2025,
+      "topic": "Waves",
+      "subtopic": "Optical Instruments",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-WAVES",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "identify the dangers involved in using lasers"
+      ],
+      "question": "When both the object and its image move together in the same direction relative to the observer, then there is",
+      "options": {
+        "A": "no parallax error",
+        "B": "blurred image",
+        "C": "mechanical error",
+        "D": "parallax error"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2025 Physics Question 11 (Waves — Optical Instruments). Syllabus objective: identify the dangers involved in using lasers Verified answer: Option A (no parallax error).",
+      "explanation_short": "Correct Option: A (no parallax error) · Topic: Waves (Optical Instruments).",
+      "explanation_pidgin": "For dis JAMB 2025 Physics question under Waves (Optical Instruments), the correct answer na Option A (no parallax error)."
+    },
+    {
+      "question_number": 12,
+      "question_id": "PHY-2025-ORIG-Q12",
+      "canonical_id": "PHY-2025-Q12",
+      "aloc_id": "61c7e6a4-be88-47f1-a4c2-dbee2b25f648",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2025,
+      "topic": "Electricity",
+      "subtopic": "Magnetism Magnetic Fields",
+      "section": null,
+      "image_url": "https://res.cloudinary.com/aloc-ng/image/upload/v1774443698/ALOC-Questions/Physics/2025/PHYSICS_2025_Q_12_cib4tb.png",
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-ELECTRICITY",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "determine some applications/uses of conduction of electricity through gases"
+      ],
+      "question": "The diagram above shows a magnetic field due to a",
+      "options": {
+        "A": "solenoid",
+        "B": "circular coil",
+        "C": "current-carrying straight conductor",
+        "D": "the earth's meridian"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2025 Physics Question 12 (Electricity — Magnetism Magnetic Fields). Syllabus objective: determine some applications/uses of conduction of electricity through gases Verified answer: Option C (current-carrying straight conductor).",
+      "explanation_short": "Correct Option: C (current-carrying straight conductor) · Topic: Electricity (Magnetism Magnetic Fields).",
+      "explanation_pidgin": "For dis JAMB 2025 Physics question under Electricity (Magnetism Magnetic Fields), the correct answer na Option C (current-carrying straight conductor)."
+    },
+    {
+      "question_number": 13,
+      "question_id": "PHY-2025-ORIG-Q13",
+      "canonical_id": "PHY-2025-Q13",
+      "aloc_id": "b21dec81-08cb-4d9a-b322-642d687d0ba5",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2025,
+      "topic": "Waves",
+      "subtopic": "Light Reflection",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-WAVES",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "identify the dangers involved in using lasers"
+      ],
+      "question": "I. The colour of light depends on its frequency\nII. When white light is dispersed by a triangular prism, yellow is deviated more than green\nIII. Rainbows are formed when rains fall heavily\nWhich of the above statements is/are correct about dispersion and colours?",
+      "options": {
+        "A": "I and III only",
+        "B": "I only",
+        "C": "II and III only",
+        "D": "I and II only"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2025 Physics Question 13 (Waves — Light Reflection). Syllabus objective: identify the dangers involved in using lasers Verified answer: Option B (I only).",
+      "explanation_short": "Correct Option: B (I only) · Topic: Waves (Light Reflection).",
+      "explanation_pidgin": "For dis JAMB 2025 Physics question under Waves (Light Reflection), the correct answer na Option B (I only)."
+    },
+    {
+      "question_number": 14,
+      "question_id": "PHY-2025-ORIG-Q14",
+      "canonical_id": "PHY-2025-Q14",
+      "aloc_id": "8919e98b-a442-4e0e-ab3d-d3d13532d882",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2025,
+      "topic": "Mechanics",
+      "subtopic": "Friction Viscosity",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MECHANICS",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "determine the work done in spring and elastic strings"
+      ],
+      "question": "A force of 18 N pulls a 40 kg mass on a horizontal floor at 0.3 m s⁻². Find the coefficient of friction.",
+      "options": {
+        "A": "0.003",
+        "B": "0.015",
+        "C": "0.3",
+        "D": "0.6"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2025 Physics Question 14 (Mechanics — Friction Viscosity). Syllabus objective: determine the work done in spring and elastic strings Verified answer: Option B (0.015).",
+      "explanation_short": "Correct Option: B (0.015) · Topic: Mechanics (Friction Viscosity).",
+      "explanation_pidgin": "For dis JAMB 2025 Physics question under Mechanics (Friction Viscosity), the correct answer na Option B (0.015)."
+    },
+    {
+      "question_number": 15,
+      "question_id": "PHY-2025-ORIG-Q15",
+      "canonical_id": "PHY-2025-Q15",
+      "aloc_id": "56c790be-8c13-4f5c-8f5b-7a024a51fbce",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2025,
+      "topic": "Electricity",
+      "subtopic": "Current Voltage Resistance",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-ELECTRICITY",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "determine some applications/uses of conduction of electricity through gases"
+      ],
+      "question": "A 500W electric oven plugged into a 220 V source will consume an electric current of",
+      "options": {
+        "A": "4.88A",
+        "B": "2.27A",
+        "C": "6.43A",
+        "D": "3.23A"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2025 Physics Question 15 (Electricity — Current Voltage Resistance). Syllabus objective: determine some applications/uses of conduction of electricity through gases Verified answer: Option B (2.27A).",
+      "explanation_short": "Correct Option: B (2.27A) · Topic: Electricity (Current Voltage Resistance).",
+      "explanation_pidgin": "For dis JAMB 2025 Physics question under Electricity (Current Voltage Resistance), the correct answer na Option B (2.27A)."
+    },
+    {
+      "question_number": 16,
+      "question_id": "PHY-2025-ORIG-Q16",
+      "canonical_id": "PHY-2025-Q16",
+      "aloc_id": "b1ff6cf2-5411-4ce9-8c9e-367c963127e7",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2025,
+      "topic": "Mechanics",
+      "subtopic": "Simple Machines",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MECHANICS",
+      "difficulty_score": 4,
+      "learning_objectives": [
+        "determine the work done in spring and elastic strings"
+      ],
+      "question": "A hydraulic press consists of two cylinders of cross-sectional radius r₁ and r₂. If a force of 200 N applied to the smaller piston (r₁) causes a force of 3200 N to be transmitted onto the larger piston (r₂). The ratio r₁ : r₂ is?",
+      "options": {
+        "A": "1 : 4",
+        "B": "1 : 2",
+        "C": "1 : 8",
+        "D": "1 : 16"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2025 Physics Question 16 (Mechanics — Simple Machines). Syllabus objective: determine the work done in spring and elastic strings Verified answer: Option A (1 : 4).",
+      "explanation_short": "Correct Option: A (1 : 4) · Topic: Mechanics (Simple Machines).",
+      "explanation_pidgin": "For dis JAMB 2025 Physics question under Mechanics (Simple Machines), the correct answer na Option A (1 : 4)."
+    },
+    {
+      "question_number": 17,
+      "question_id": "PHY-2025-ORIG-Q17",
+      "canonical_id": "PHY-2025-Q17",
+      "aloc_id": "82eb8d88-7d7f-445a-9b32-6be1d6fea85b",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2025,
+      "topic": "Mechanics",
+      "subtopic": "Gravitation",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MECHANICS",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "determine the work done in spring and elastic strings"
+      ],
+      "question": "The gravitational pull between two bodies is 20N. Find the gravitational pull when their distance of separation is doubled.",
+      "options": {
+        "A": "10N",
+        "B": "5N",
+        "C": "13N",
+        "D": "20N"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2025 Physics Question 17 (Mechanics — Gravitation). Syllabus objective: determine the work done in spring and elastic strings Verified answer: Option B (5N).",
+      "explanation_short": "Correct Option: B (5N) · Topic: Mechanics (Gravitation).",
+      "explanation_pidgin": "For dis JAMB 2025 Physics question under Mechanics (Gravitation), the correct answer na Option B (5N)."
+    },
+    {
+      "question_number": 18,
+      "question_id": "PHY-2025-ORIG-Q18",
+      "canonical_id": "PHY-2025-Q18",
+      "aloc_id": "41dcaea2-a790-491b-9090-784f4246431e",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2025,
+      "topic": "Heat",
+      "subtopic": "Thermal Expansion",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-HEAT",
+      "difficulty_score": 4,
+      "learning_objectives": [
+        "understand the advantages and disadvantages of electric engine over combustion engine"
+      ],
+      "question": "The volume of a 1 cm³ metal ball increases by 0.0018 cm³ when heated through temperature θ. If the linear expansivity of the ball is 2.0 × 10⁻⁵ K⁻¹, find θ.",
+      "options": {
+        "A": "20 °C",
+        "B": "50 °C",
+        "C": "30 °C",
+        "D": "25 °C"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2025 Physics Question 18 (Heat — Thermal Expansion). Syllabus objective: understand the advantages and disadvantages of electric engine over combustion engine Verified answer: Option C (30 °C).",
+      "explanation_short": "Correct Option: C (30 °C) · Topic: Heat (Thermal Expansion).",
+      "explanation_pidgin": "For dis JAMB 2025 Physics question under Heat (Thermal Expansion), the correct answer na Option C (30 °C)."
+    },
+    {
+      "question_number": 19,
+      "question_id": "PHY-2025-ORIG-Q19",
+      "canonical_id": "PHY-2025-Q19",
+      "aloc_id": "c65ed156-010c-4375-a87d-3cf99dec7da2",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2025,
+      "topic": "Heat",
+      "subtopic": "Gas Laws Thermal",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-HEAT",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "understand the advantages and disadvantages of electric engine over combustion engine"
+      ],
+      "question": "For a gas, which pair of variables is inversely proportional to each other (provided other conditions are constant), where P = pressure, T = temperature, V = volume, and n = number of molecules?",
+      "options": {
+        "A": "P, T",
+        "B": "P, V",
+        "C": "n, P",
+        "D": "V, T"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2025 Physics Question 19 (Heat — Gas Laws Thermal). Syllabus objective: understand the advantages and disadvantages of electric engine over combustion engine Verified answer: Option B (P, V).",
+      "explanation_short": "Correct Option: B (P, V) · Topic: Heat (Gas Laws Thermal).",
+      "explanation_pidgin": "For dis JAMB 2025 Physics question under Heat (Gas Laws Thermal), the correct answer na Option B (P, V)."
+    },
+    {
+      "question_number": 20,
+      "question_id": "PHY-2025-ORIG-Q20",
+      "canonical_id": "PHY-2025-Q20",
+      "aloc_id": "a62ba4f5-71c4-435f-b8b8-117ed53c7ba6",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2025,
+      "topic": "Mechanics",
+      "subtopic": "Work Energy Power",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MECHANICS",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "determine the work done in spring and elastic strings"
+      ],
+      "question": "A boy uses a single string pulley system to lift a mass of 20 kg moving with a velocity of 5 m s⁻¹. What is the power developed by the boy if g = 10 m s⁻²?",
+      "options": {
+        "A": "100 W",
+        "B": "1000 W",
+        "C": "250 W",
+        "D": "40 W"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2025 Physics Question 20 (Mechanics — Work Energy Power). Syllabus objective: determine the work done in spring and elastic strings Verified answer: Option B (1000 W).",
+      "explanation_short": "Correct Option: B (1000 W) · Topic: Mechanics (Work Energy Power).",
+      "explanation_pidgin": "For dis JAMB 2025 Physics question under Mechanics (Work Energy Power), the correct answer na Option B (1000 W)."
+    },
+    {
+      "question_number": 21,
+      "question_id": "PHY-2025-ORIG-Q21",
+      "canonical_id": "PHY-2025-Q21",
+      "aloc_id": "46ef4025-b9b1-4a91-9bd4-aeab07a87f7d",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2025,
+      "topic": "Heat",
+      "subtopic": "Calorimetry",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-HEAT",
+      "difficulty_score": 4,
+      "learning_objectives": [
+        "understand the advantages and disadvantages of electric engine over combustion engine"
+      ],
+      "question": "Without considering the containing vessel, what mass of boiled water can raise the temperature of 8 kg of water from 25 °C to 60 °C when mixed in a heat‑proof container?",
+      "options": {
+        "A": "10 kg",
+        "B": "7 kg",
+        "C": "5 kg",
+        "D": "6 kg"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2025 Physics Question 21 (Heat — Calorimetry). Syllabus objective: understand the advantages and disadvantages of electric engine over combustion engine Verified answer: Option B (7 kg).",
+      "explanation_short": "Correct Option: B (7 kg) · Topic: Heat (Calorimetry).",
+      "explanation_pidgin": "For dis JAMB 2025 Physics question under Heat (Calorimetry), the correct answer na Option B (7 kg)."
+    },
+    {
+      "question_number": 22,
+      "question_id": "PHY-2025-ORIG-Q22",
+      "canonical_id": "PHY-2025-Q22",
+      "aloc_id": "ec39fa2c-efdb-4898-81f4-a06d0b25d74f",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2025,
+      "topic": "Heat",
+      "subtopic": "Thermal Expansion",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-HEAT",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "understand the advantages and disadvantages of electric engine over combustion engine"
+      ],
+      "question": "Which of the following has the least thermal conductivity?",
+      "options": {
+        "A": "air",
+        "B": "ash",
+        "C": "glass",
+        "D": "water"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2025 Physics Question 22 (Heat — Thermal Expansion). Syllabus objective: understand the advantages and disadvantages of electric engine over combustion engine Verified answer: Option A (air).",
+      "explanation_short": "Correct Option: A (air) · Topic: Heat (Thermal Expansion).",
+      "explanation_pidgin": "For dis JAMB 2025 Physics question under Heat (Thermal Expansion), the correct answer na Option A (air)."
+    },
+    {
+      "question_number": 23,
+      "question_id": "PHY-2025-ORIG-Q23",
+      "canonical_id": "PHY-2025-Q23",
+      "aloc_id": "e781d857-be29-47e8-97f3-8b069e62455a",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2025,
+      "topic": "Heat",
+      "subtopic": "Change Of State Latent Heat",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-HEAT",
+      "difficulty_score": 4,
+      "learning_objectives": [
+        "understand the advantages and disadvantages of electric engine over combustion engine"
+      ],
+      "question": "5400 kJ of heat energy was lost when some amount of steam condensed to water for drinking purposes at 15 °C. What is the quantity of water collected?\n[L = 2.26 × 10⁶ J kg⁻¹, c_w = 4200 J kg⁻¹ K⁻¹]",
+      "options": {
+        "A": "0.95 kg",
+        "B": "8.24 kg",
+        "C": "1.84 kg",
+        "D": "2.06 kg"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2025 Physics Question 23 (Heat — Change Of State Latent Heat). Syllabus objective: understand the advantages and disadvantages of electric engine over combustion engine Verified answer: Option D (2.06 kg).",
+      "explanation_short": "Correct Option: D (2.06 kg) · Topic: Heat (Change Of State Latent Heat).",
+      "explanation_pidgin": "For dis JAMB 2025 Physics question under Heat (Change Of State Latent Heat), the correct answer na Option D (2.06 kg)."
+    },
+    {
+      "question_number": 24,
+      "question_id": "PHY-2025-ORIG-Q24",
+      "canonical_id": "PHY-2025-Q24",
+      "aloc_id": "6d465994-76b0-48c9-8fe6-1c2b500eea2e",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2025,
+      "topic": "Modern Physics",
+      "subtopic": "Electronics Semiconductors",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MODERN-PHYSICS",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "relate diodes to rectification and transistor to amplification"
+      ],
+      "question": "Charge carriers in doped semiconductors are",
+      "options": {
+        "A": "electrons and protons",
+        "B": "electrons and neutrons",
+        "C": "anions and cations",
+        "D": "electrons and holes"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2025 Physics Question 24 (Modern Physics — Electronics Semiconductors). Syllabus objective: relate diodes to rectification and transistor to amplification Verified answer: Option D (electrons and holes).",
+      "explanation_short": "Correct Option: D (electrons and holes) · Topic: Modern Physics (Electronics Semiconductors).",
+      "explanation_pidgin": "For dis JAMB 2025 Physics question under Modern Physics (Electronics Semiconductors), the correct answer na Option D (electrons and holes)."
+    },
+    {
+      "question_number": 25,
+      "question_id": "PHY-2025-ORIG-Q25",
+      "canonical_id": "PHY-2025-Q25",
+      "aloc_id": "7856087f-e6b1-41f6-ac62-f62f172bfd6c",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2025,
+      "topic": "Waves",
+      "subtopic": "Light Refraction",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-WAVES",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "identify the dangers involved in using lasers"
+      ],
+      "question": "If the critical angle for a glass–air boundary is 45°, what is the refractive index of the glass?",
+      "options": {
+        "A": "√2",
+        "B": "√5",
+        "C": "√3",
+        "D": "2√2"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2025 Physics Question 25 (Waves — Light Refraction). Syllabus objective: identify the dangers involved in using lasers Verified answer: Option A (√2).",
+      "explanation_short": "Correct Option: A (√2) · Topic: Waves (Light Refraction).",
+      "explanation_pidgin": "For dis JAMB 2025 Physics question under Waves (Light Refraction), the correct answer na Option A (√2)."
+    },
+    {
+      "question_number": 26,
+      "question_id": "PHY-2025-ORIG-Q26",
+      "canonical_id": "PHY-2025-Q26",
+      "aloc_id": "585e1615-3139-4aa2-a755-81801f69e4e4",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2025,
+      "topic": "Heat",
+      "subtopic": "Gas Laws Thermal",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-HEAT",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "understand the advantages and disadvantages of electric engine over combustion engine"
+      ],
+      "question": "The volume of a fixed mass of gas at 0 °C is 200 m³. What is its volume at 273 °C at constant pressure?",
+      "options": {
+        "A": "100 m³",
+        "B": "400 m³",
+        "C": "800 m³",
+        "D": "200 m³"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2025 Physics Question 26 (Heat — Gas Laws Thermal). Syllabus objective: understand the advantages and disadvantages of electric engine over combustion engine Verified answer: Option B (400 m³).",
+      "explanation_short": "Correct Option: B (400 m³) · Topic: Heat (Gas Laws Thermal).",
+      "explanation_pidgin": "For dis JAMB 2025 Physics question under Heat (Gas Laws Thermal), the correct answer na Option B (400 m³)."
+    },
+    {
+      "question_number": 27,
+      "question_id": "PHY-2025-ORIG-Q27",
+      "canonical_id": "PHY-2025-Q27",
+      "aloc_id": "f9b67642-d24a-4905-93b8-f2c593a8b469",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2025,
+      "topic": "Electricity",
+      "subtopic": "Magnetism Magnetic Fields",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-ELECTRICITY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "determine some applications/uses of conduction of electricity through gases"
+      ],
+      "question": "The device that operates using the magnetic effect of electric current is",
+      "options": {
+        "A": "Rheostat",
+        "B": "Thermostat",
+        "C": "Electric bell",
+        "D": "Carbon microphone"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2025 Physics Question 27 (Electricity — Magnetism Magnetic Fields). Syllabus objective: determine some applications/uses of conduction of electricity through gases Verified answer: Option C (Electric bell).",
+      "explanation_short": "Correct Option: C (Electric bell) · Topic: Electricity (Magnetism Magnetic Fields).",
+      "explanation_pidgin": "For dis JAMB 2025 Physics question under Electricity (Magnetism Magnetic Fields), the correct answer na Option C (Electric bell)."
+    },
+    {
+      "question_number": 28,
+      "question_id": "PHY-2025-ORIG-Q28",
+      "canonical_id": "PHY-2025-Q28",
+      "aloc_id": "10e21517-f397-4376-9682-e404f921e9dd",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2025,
+      "topic": "Modern Physics",
+      "subtopic": "Radioactivity",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MODERN-PHYSICS",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "relate diodes to rectification and transistor to amplification"
+      ],
+      "question": "Calculate the decay constant of a radioactive isotope of half‑life 138.5 s.",
+      "options": {
+        "A": "5.0 × 10⁻³ s⁻¹",
+        "B": "5.1 × 10⁻³ s⁻¹",
+        "C": "4.9 × 10⁻³ s⁻¹",
+        "D": "5.2 × 10⁻³ s⁻¹"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2025 Physics Question 28 (Modern Physics — Radioactivity). Syllabus objective: relate diodes to rectification and transistor to amplification Verified answer: Option A (5.0 × 10⁻³ s⁻¹).",
+      "explanation_short": "Correct Option: A (5.0 × 10⁻³ s⁻¹) · Topic: Modern Physics (Radioactivity).",
+      "explanation_pidgin": "For dis JAMB 2025 Physics question under Modern Physics (Radioactivity), the correct answer na Option A (5.0 × 10⁻³ s⁻¹)."
+    },
+    {
+      "question_number": 29,
+      "question_id": "PHY-2025-ORIG-Q29",
+      "canonical_id": "PHY-2025-Q29",
+      "aloc_id": "695a624b-a945-454d-b975-1b604352bde6",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2025,
+      "topic": "Heat",
+      "subtopic": "Calorimetry",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-HEAT",
+      "difficulty_score": 4,
+      "learning_objectives": [
+        "understand the advantages and disadvantages of electric engine over combustion engine"
+      ],
+      "question": "How long will it take to heat 4 kg of water from 30 °C to 65 °C using an electric kettle taking 5 A from a 240 V supply?\n(Specific heat capacity of water = 4200 J kg⁻¹ K⁻¹)",
+      "options": {
+        "A": "160 s",
+        "B": "245 s",
+        "C": "490 s",
+        "D": "150 s"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2025 Physics Question 29 (Heat — Calorimetry). Syllabus objective: understand the advantages and disadvantages of electric engine over combustion engine Verified answer: Option C (490 s).",
+      "explanation_short": "Correct Option: C (490 s) · Topic: Heat (Calorimetry).",
+      "explanation_pidgin": "For dis JAMB 2025 Physics question under Heat (Calorimetry), the correct answer na Option C (490 s)."
+    },
+    {
+      "question_number": 30,
+      "question_id": "PHY-2025-ORIG-Q30",
+      "canonical_id": "PHY-2025-Q30",
+      "aloc_id": "2a4511e5-3ac4-4dfd-ba91-be6ebd909d08",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2025,
+      "topic": "Mechanics",
+      "subtopic": "Equilibrium Of Forces Moments",
+      "section": null,
+      "image_url": "https://res.cloudinary.com/aloc-ng/image/upload/v1774443729/ALOC-Questions/Physics/2025/PHYSICS_2025_Q_30_og6l5z.png",
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MECHANICS",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "determine the work done in spring and elastic strings"
+      ],
+      "question": "The figure shows a uniform metre rule of weight 100 N balanced by a knife edge at the 10 cm mark and a cord attached at the 85 cm mark. What is the tension in the string?",
+      "options": {
+        "A": "23.62 N",
+        "B": "53.33 N",
+        "C": "35.74 N",
+        "D": "78.68 N"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2025 Physics Question 30 (Mechanics — Equilibrium Of Forces Moments). Syllabus objective: determine the work done in spring and elastic strings Verified answer: Option B (53.33 N).",
+      "explanation_short": "Correct Option: B (53.33 N) · Topic: Mechanics (Equilibrium Of Forces Moments).",
+      "explanation_pidgin": "For dis JAMB 2025 Physics question under Mechanics (Equilibrium Of Forces Moments), the correct answer na Option B (53.33 N)."
+    },
+    {
+      "question_number": 31,
+      "question_id": "PHY-2025-ORIG-Q31",
+      "canonical_id": "PHY-2025-Q31",
+      "aloc_id": "f0a42637-990e-47f0-86b0-981a79d36026",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2025,
+      "topic": "Mechanics",
+      "subtopic": "Work Energy Power",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MECHANICS",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "determine the work done in spring and elastic strings"
+      ],
+      "question": "What form of energy is present in the food we eat?",
+      "options": {
+        "A": "Kinetic",
+        "B": "Mechanical",
+        "C": "Potential",
+        "D": "Chemical"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2025 Physics Question 31 (Mechanics — Work Energy Power). Syllabus objective: determine the work done in spring and elastic strings Verified answer: Option D (Chemical).",
+      "explanation_short": "Correct Option: D (Chemical) · Topic: Mechanics (Work Energy Power).",
+      "explanation_pidgin": "For dis JAMB 2025 Physics question under Mechanics (Work Energy Power), the correct answer na Option D (Chemical)."
+    },
+    {
+      "question_number": 32,
+      "question_id": "PHY-2025-ORIG-Q32",
+      "canonical_id": "PHY-2025-Q32",
+      "aloc_id": "bd842c84-5bf5-4b22-9b87-950005928cd9",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2025,
+      "topic": "Electricity",
+      "subtopic": "Electrical Energy Power",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-ELECTRICITY",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "determine some applications/uses of conduction of electricity through gases"
+      ],
+      "question": "What magnitude of electric current can store 2.5 J of energy in a 3 H induction coil?",
+      "options": {
+        "A": "1.29 A",
+        "B": "2.48 A",
+        "C": "5.00 A",
+        "D": "3.66 A"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2025 Physics Question 32 (Electricity — Electrical Energy Power). Syllabus objective: determine some applications/uses of conduction of electricity through gases Verified answer: Option A (1.29 A).",
+      "explanation_short": "Correct Option: A (1.29 A) · Topic: Electricity (Electrical Energy Power).",
+      "explanation_pidgin": "For dis JAMB 2025 Physics question under Electricity (Electrical Energy Power), the correct answer na Option A (1.29 A)."
+    },
+    {
+      "question_number": 33,
+      "question_id": "PHY-2025-ORIG-Q33",
+      "canonical_id": "PHY-2025-Q33",
+      "aloc_id": "60aab7f1-0562-427f-978e-485dbcd3046c",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2025,
+      "topic": "Mechanics",
+      "subtopic": "Simple Machines",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MECHANICS",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "determine the work done in spring and elastic strings"
+      ],
+      "question": "A machine has an efficiency of 80%. If the input work is 200J, the output work is?",
+      "options": {
+        "A": "250J",
+        "B": "160J",
+        "C": "120J",
+        "D": "100J"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2025 Physics Question 33 (Mechanics — Simple Machines). Syllabus objective: determine the work done in spring and elastic strings Verified answer: Option B (160J).",
+      "explanation_short": "Correct Option: B (160J) · Topic: Mechanics (Simple Machines).",
+      "explanation_pidgin": "For dis JAMB 2025 Physics question under Mechanics (Simple Machines), the correct answer na Option B (160J)."
+    },
+    {
+      "question_number": 34,
+      "question_id": "PHY-2025-ORIG-Q34",
+      "canonical_id": "PHY-2025-Q34",
+      "aloc_id": "2ed27427-544e-4a97-ba91-273ea427210a",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2025,
+      "topic": "Measurement",
+      "subtopic": "Density Relative Density Upthrust",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MEASUREMENT",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "apply Archimedes' principle and law of floatation to solve problems"
+      ],
+      "question": "A wooden block of relative density 0.4 floats in a liquid of density 1600 kg m⁻³. What fraction of its volume is immersed?",
+      "options": {
+        "A": "0.15",
+        "B": "0.1",
+        "C": "0.25",
+        "D": "0.2"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2025 Physics Question 34 (Measurement — Density Relative Density Upthrust). Syllabus objective: apply Archimedes' principle and law of floatation to solve problems Verified answer: Option C (0.25).",
+      "explanation_short": "Correct Option: C (0.25) · Topic: Measurement (Density Relative Density Upthrust).",
+      "explanation_pidgin": "For dis JAMB 2025 Physics question under Measurement (Density Relative Density Upthrust), the correct answer na Option C (0.25)."
+    },
+    {
+      "question_number": 35,
+      "question_id": "PHY-2025-ORIG-Q35",
+      "canonical_id": "PHY-2025-Q35",
+      "aloc_id": "2141ca2a-9a3c-42fb-9573-e21c56921bd5",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2025,
+      "topic": "Waves",
+      "subtopic": "Sound",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-WAVES",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "identify the dangers involved in using lasers"
+      ],
+      "question": "Lining the walls of an auditorium with perforated materials reduces",
+      "options": {
+        "A": "reverberation",
+        "B": "diffraction",
+        "C": "refraction",
+        "D": "auditorium pulse"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2025 Physics Question 35 (Waves — Sound). Syllabus objective: identify the dangers involved in using lasers Verified answer: Option A (reverberation).",
+      "explanation_short": "Correct Option: A (reverberation) · Topic: Waves (Sound).",
+      "explanation_pidgin": "For dis JAMB 2025 Physics question under Waves (Sound), the correct answer na Option A (reverberation)."
+    },
+    {
+      "question_number": 36,
+      "question_id": "PHY-2025-ORIG-Q36",
+      "canonical_id": "PHY-2025-Q36",
+      "aloc_id": "329d09e7-625a-4dcf-868e-babbe16fb300",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2025,
+      "topic": "Measurement",
+      "subtopic": "Density Relative Density Upthrust",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MEASUREMENT",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "apply Archimedes' principle and law of floatation to solve problems"
+      ],
+      "question": "If an object sinks in water, it means that",
+      "options": {
+        "A": "Its density is greater than that of water",
+        "B": ". upthrust equals its weight",
+        "C": "its density is less than that of water",
+        "D": "water pressure is greater than its weight"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2025 Physics Question 36 (Measurement — Density Relative Density Upthrust). Syllabus objective: apply Archimedes' principle and law of floatation to solve problems Verified answer: Option A (Its density is greater than that of water).",
+      "explanation_short": "Correct Option: A (Its density is greater than that of water) · Topic: Measurement (Density Relative Density Upthrust).",
+      "explanation_pidgin": "For dis JAMB 2025 Physics question under Measurement (Density Relative Density Upthrust), the correct answer na Option A (Its density is greater than that of water)."
+    },
+    {
+      "question_number": 37,
+      "question_id": "PHY-2025-ORIG-Q37",
+      "canonical_id": "PHY-2025-Q37",
+      "aloc_id": "ad377efd-1ebc-40c3-b067-7e17c6c1a93b",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2025,
+      "topic": "Heat",
+      "subtopic": "Temperature",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-HEAT",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "understand the advantages and disadvantages of electric engine over combustion engine"
+      ],
+      "question": "A well-lagged thin metal rod of length 0.2 m has a temperature gradient of 416 K m⁻¹. If one end is at 233 °C, what is the temperature at the other end?",
+      "options": {
+        "A": "141.20 °C",
+        "B": "257.48 °C",
+        "C": "408.60 °C",
+        "D": "316.28 °C"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2025 Physics Question 37 (Heat — Temperature). Syllabus objective: understand the advantages and disadvantages of electric engine over combustion engine Verified answer: Option D (316.28 °C).",
+      "explanation_short": "Correct Option: D (316.28 °C) · Topic: Heat (Temperature).",
+      "explanation_pidgin": "For dis JAMB 2025 Physics question under Heat (Temperature), the correct answer na Option D (316.28 °C)."
+    },
+    {
+      "question_number": 38,
+      "question_id": "PHY-2025-ORIG-Q38",
+      "canonical_id": "PHY-2025-Q38",
+      "aloc_id": "45a60ca5-7524-4574-8de4-ecd1ce087a6e",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2025,
+      "topic": "Heat",
+      "subtopic": "UTME Objective",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-HEAT",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "understand the advantages and disadvantages of electric engine over combustion engine"
+      ],
+      "question": "The movement of particles in liquids and gases is referred to as",
+      "options": {
+        "A": "Translational motion",
+        "B": "Isobaric process",
+        "C": "Brownian motion",
+        "D": "Vibrational motion"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2025 Physics Question 38 (Heat — UTME Objective). Syllabus objective: understand the advantages and disadvantages of electric engine over combustion engine Verified answer: Option C (Brownian motion).",
+      "explanation_short": "Correct Option: C (Brownian motion) · Topic: Heat (UTME Objective).",
+      "explanation_pidgin": "For dis JAMB 2025 Physics question under Heat (UTME Objective), the correct answer na Option C (Brownian motion)."
+    },
+    {
+      "question_number": 39,
+      "question_id": "PHY-2025-ORIG-Q39",
+      "canonical_id": "PHY-2025-Q39",
+      "aloc_id": "5ccb64fe-ed05-4e76-8464-e10f7ba38e4b",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2025,
+      "topic": "Inorganic Chemistry",
+      "subtopic": "Electrolysis",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "difficulty_score": 3,
+      "question": "What mass of silver is deposited during electrolysis when a current of 0.8 A flows for 25 minutes?",
+      "options": {
+        "A": "0.22 g",
+        "B": "1.86 g",
+        "C": "0.14 g",
+        "D": "1.34g"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2025 Physics Question 39 (Inorganic Chemistry — Electrolysis). Syllabus objective: Master Inorganic Chemistry (Electrolysis) under JAMB UTME conditions. Verified answer: Option D (1.34g).",
+      "explanation_short": "Correct Option: D (1.34g) · Topic: Inorganic Chemistry (Electrolysis).",
+      "explanation_pidgin": "For dis JAMB 2025 Physics question under Inorganic Chemistry (Electrolysis), the correct answer na Option D (1.34g)."
+    },
+    {
+      "question_number": 40,
+      "question_id": "PHY-2025-ORIG-Q40",
+      "canonical_id": "PHY-2025-Q40",
+      "aloc_id": "1ebaa817-cbbf-4ad8-80e3-9bf2a3611a2b",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2025,
+      "topic": "Heat",
+      "subtopic": "Thermal Expansion",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-HEAT",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "understand the advantages and disadvantages of electric engine over combustion engine"
+      ],
+      "question": "The thermal capacity of a body depends on one of the following",
+      "options": {
+        "A": "Quantity of heat",
+        "B": "Temperature and mass",
+        "C": "Nature and mass",
+        "D": "Mass, volume, and temperature"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2025 Physics Question 40 (Heat — Thermal Expansion). Syllabus objective: understand the advantages and disadvantages of electric engine over combustion engine Verified answer: Option C (Nature and mass).",
+      "explanation_short": "Correct Option: C (Nature and mass) · Topic: Heat (Thermal Expansion).",
+      "explanation_pidgin": "For dis JAMB 2025 Physics question under Heat (Thermal Expansion), the correct answer na Option C (Nature and mass)."
+    }
+  ]
+}

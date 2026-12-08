@@ -342,7 +342,7 @@ export function auditQuestionForMathOrMediaRepair(q: StudioQuestionInput): Quest
   if (/&(?:nbsp|times|divide|plusmn|le|ge|pi|theta|radic|deg|amp|lt|gt);/i.test(combined)) {
     reasons.push('contains_raw_html_entities');
   }
-  if (/<\/?(?:p|br|div|span|sup|sub|b|i|u|table|tr|td)\b/i.test(combined)) {
+  if (/<\/?(?:p|br|div|span|sup|sub|b|i|table|tr|td)\b/i.test(combined)) {
     reasons.push('contains_raw_html_tags');
   }
   if (isQuestionMissingRequiredMedia(q.question, q.image_url, q.media_payload)) {

@@ -1,0 +1,1206 @@
+{
+  "id": "original",
+  "variant": "original",
+  "subject": "Physics",
+  "subject_slug": "physics",
+  "year": 2026,
+  "total_questions": 40,
+  "questions": [
+    {
+      "question_number": 1,
+      "question_id": "PHY-2026-ORIG-Q01",
+      "canonical_id": "PHY-2026-Q01",
+      "aloc_id": "97a6e7ff-fc25-4b85-b5a2-3e07feb437f8",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2026,
+      "topic": "Electricity",
+      "subtopic": "Current Voltage Resistance",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-ELECTRICITY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "determine some applications/uses of conduction of electricity through gases"
+      ],
+      "question": "The following are factors affecting resistance of a given conductor except",
+      "options": {
+        "A": "conductivity",
+        "B": "resistivity",
+        "C": "length",
+        "D": "temperature"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2026 Physics Question 1 (Electricity — Current Voltage Resistance). Syllabus objective: determine some applications/uses of conduction of electricity through gases Verified answer: Option A (conductivity).",
+      "explanation_short": "Correct Option: A (conductivity) · Topic: Electricity (Current Voltage Resistance).",
+      "explanation_pidgin": "For dis JAMB 2026 Physics question under Electricity (Current Voltage Resistance), the correct answer na Option A (conductivity)."
+    },
+    {
+      "question_number": 2,
+      "question_id": "PHY-2026-ORIG-Q02",
+      "canonical_id": "PHY-2026-Q02",
+      "aloc_id": "985524c8-9fa0-4b9c-b6a7-110d6be4219f",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2026,
+      "topic": "Waves",
+      "subtopic": "Light Refraction",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-WAVES",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "identify the dangers involved in using lasers"
+      ],
+      "question": "Calculate the refractive index of the angle of deviation 30° on an equilateral glass block.",
+      "options": {
+        "A": "√2",
+        "B": "3/2",
+        "C": "√2/2",
+        "D": "4/3"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2026 Physics Question 2 (Waves — Light Refraction). Syllabus objective: identify the dangers involved in using lasers Verified answer: Option A (√2).",
+      "explanation_short": "Correct Option: A (√2) · Topic: Waves (Light Refraction).",
+      "explanation_pidgin": "For dis JAMB 2026 Physics question under Waves (Light Refraction), the correct answer na Option A (√2)."
+    },
+    {
+      "question_number": 3,
+      "question_id": "PHY-2026-ORIG-Q03",
+      "canonical_id": "PHY-2026-Q03",
+      "aloc_id": "ea1ee93d-9c1d-47aa-b268-54bac5765eb8",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2026,
+      "topic": "Heat",
+      "subtopic": "Temperature",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-HEAT",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "understand the advantages and disadvantages of electric engine over combustion engine"
+      ],
+      "question": "The ice and steam points of a certain thermometer are −20° and 100° respectively. Determine the celsius temperature corresponding to 70° on the thermometer.",
+      "options": {
+        "A": "25°C",
+        "B": "75°C",
+        "C": "25°F",
+        "D": "75°F"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2026 Physics Question 3 (Heat — Temperature). Syllabus objective: understand the advantages and disadvantages of electric engine over combustion engine Verified answer: Option B (75°C).",
+      "explanation_short": "Correct Option: B (75°C) · Topic: Heat (Temperature).",
+      "explanation_pidgin": "For dis JAMB 2026 Physics question under Heat (Temperature), the correct answer na Option B (75°C)."
+    },
+    {
+      "question_number": 4,
+      "question_id": "PHY-2026-ORIG-Q04",
+      "canonical_id": "PHY-2026-Q04",
+      "aloc_id": "69c36120-4cb9-405f-a6b5-5685e5d6985c",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2026,
+      "topic": "Mechanics",
+      "subtopic": "Motion",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MECHANICS",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "determine the work done in spring and elastic strings"
+      ],
+      "question": "A body uniformly accelerates from rest at 8m/s². In how much time will the body travel a distance of 2.5km?",
+      "options": {
+        "A": "15s",
+        "B": "20s",
+        "C": "5s",
+        "D": "25s"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2026 Physics Question 4 (Mechanics — Motion). Syllabus objective: determine the work done in spring and elastic strings Verified answer: Option D (25s).",
+      "explanation_short": "Correct Option: D (25s) · Topic: Mechanics (Motion).",
+      "explanation_pidgin": "For dis JAMB 2026 Physics question under Mechanics (Motion), the correct answer na Option D (25s)."
+    },
+    {
+      "question_number": 5,
+      "question_id": "PHY-2026-ORIG-Q05",
+      "canonical_id": "PHY-2026-Q05",
+      "aloc_id": "4bf17fd0-3805-41c1-b9fa-c09b4d668062",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2026,
+      "topic": "Mechanics",
+      "subtopic": "Motion",
+      "section": null,
+      "image_url": "Q5_Velocity_Time_Graph.png",
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MECHANICS",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "determine the work done in spring and elastic strings"
+      ],
+      "question": "A body which is uniformly retarded comes to rest in 5s after travelling a distance of 10m. What is its initial velocity?",
+      "options": {
+        "A": "4m/s²",
+        "B": "2m/s²",
+        "C": "2m/s",
+        "D": "4m/s"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2026 Physics Question 5 (Mechanics — Motion). Syllabus objective: determine the work done in spring and elastic strings Verified answer: Option D (4m/s).",
+      "explanation_short": "Correct Option: D (4m/s) · Topic: Mechanics (Motion).",
+      "explanation_pidgin": "For dis JAMB 2026 Physics question under Mechanics (Motion), the correct answer na Option D (4m/s)."
+    },
+    {
+      "question_number": 6,
+      "question_id": "PHY-2026-ORIG-Q06",
+      "canonical_id": "PHY-2026-Q06",
+      "aloc_id": "41a32991-dcaf-4608-bfc1-61d8dda618b3",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2026,
+      "topic": "Mechanics",
+      "subtopic": "Elasticity Hookes Law",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MECHANICS",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "determine the work done in spring and elastic strings"
+      ],
+      "question": "The relationship between strain and stress is summarised by an illustration given by as",
+      "options": {
+        "A": "elastic limit",
+        "B": "tensile",
+        "C": "Young modulus",
+        "D": "stiffness"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2026 Physics Question 6 (Mechanics — Elasticity Hookes Law). Syllabus objective: determine the work done in spring and elastic strings Verified answer: Option C (Young modulus).",
+      "explanation_short": "Correct Option: C (Young modulus) · Topic: Mechanics (Elasticity Hookes Law).",
+      "explanation_pidgin": "For dis JAMB 2026 Physics question under Mechanics (Elasticity Hookes Law), the correct answer na Option C (Young modulus)."
+    },
+    {
+      "question_number": 7,
+      "question_id": "PHY-2026-ORIG-Q07",
+      "canonical_id": "PHY-2026-Q07",
+      "aloc_id": "fd3ca07a-d3b1-46ca-9871-2ce3e12468b8",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2026,
+      "topic": "Mechanics",
+      "subtopic": "Momentum",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MECHANICS",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "determine the work done in spring and elastic strings"
+      ],
+      "question": "A bullet of mass m is fired from a gun of mass M with a velocity V. The recoil velocity of the gun is expressed as",
+      "options": {
+        "A": "MV/m",
+        "B": "MV/(M−m)",
+        "C": "MV/(M+m)",
+        "D": "mV/M"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2026 Physics Question 7 (Mechanics — Momentum). Syllabus objective: determine the work done in spring and elastic strings Verified answer: Option D (mV/M).",
+      "explanation_short": "Correct Option: D (mV/M) · Topic: Mechanics (Momentum).",
+      "explanation_pidgin": "For dis JAMB 2026 Physics question under Mechanics (Momentum), the correct answer na Option D (mV/M)."
+    },
+    {
+      "question_number": 8,
+      "question_id": "PHY-2026-ORIG-Q08",
+      "canonical_id": "PHY-2026-Q08",
+      "aloc_id": "2851510d-f949-4a50-ab1c-231c229f1474",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2026,
+      "topic": "Mechanics",
+      "subtopic": "Simple Machines",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MECHANICS",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "determine the work done in spring and elastic strings"
+      ],
+      "question": "The velocity ratio and efficiency of a system of pulleys are 6 and 80% respectively. How much effort is required to lift a load of mass 120kg with this system? g=10ms⁻²",
+      "options": {
+        "A": "250N",
+        "B": "120N",
+        "C": "200N",
+        "D": "300N"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2026 Physics Question 8 (Mechanics — Simple Machines). Syllabus objective: determine the work done in spring and elastic strings Verified answer: Option A (250N).",
+      "explanation_short": "Correct Option: A (250N) · Topic: Mechanics (Simple Machines).",
+      "explanation_pidgin": "For dis JAMB 2026 Physics question under Mechanics (Simple Machines), the correct answer na Option A (250N)."
+    },
+    {
+      "question_number": 9,
+      "question_id": "PHY-2026-ORIG-Q09",
+      "canonical_id": "PHY-2026-Q09",
+      "aloc_id": "4e56b73f-2a42-4c47-b482-1ec017fd483d",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2026,
+      "topic": "Heat",
+      "subtopic": "Gas Laws Thermal",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-HEAT",
+      "difficulty_score": 4,
+      "learning_objectives": [
+        "understand the advantages and disadvantages of electric engine over combustion engine"
+      ],
+      "question": "What is the pressure expansivity of a gas whose pressure changes from 83mmHg at 0°C to 105mmHg at 70°C?",
+      "options": {
+        "A": "3.6×10⁻²°C⁻¹",
+        "B": "3.0×10⁻²°C⁻¹",
+        "C": "3.66×10⁻³°C⁻¹",
+        "D": "3.0×10⁻⁴°C⁻¹"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2026 Physics Question 9 (Heat — Gas Laws Thermal). Syllabus objective: understand the advantages and disadvantages of electric engine over combustion engine Verified answer: Option C (3.66×10⁻³°C⁻¹).",
+      "explanation_short": "Correct Option: C (3.66×10⁻³°C⁻¹) · Topic: Heat (Gas Laws Thermal).",
+      "explanation_pidgin": "For dis JAMB 2026 Physics question under Heat (Gas Laws Thermal), the correct answer na Option C (3.66×10⁻³°C⁻¹)."
+    },
+    {
+      "question_number": 10,
+      "question_id": "PHY-2026-ORIG-Q10",
+      "canonical_id": "PHY-2026-Q10",
+      "aloc_id": "4ff944ed-6a8e-4640-88d8-5dc5480b4ab1",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2026,
+      "topic": "Electricity",
+      "subtopic": "Current Voltage Resistance",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-ELECTRICITY",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "determine some applications/uses of conduction of electricity through gases"
+      ],
+      "question": "When a resistor of Resistance R is connected across a cell, the terminal potential difference of the cell is reduced to three-quarters of its E.m.f. The cell's internal resistance in terms of R is",
+      "options": {
+        "A": "R/4",
+        "B": "R/3",
+        "C": "R/2",
+        "D": "2R/3"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2026 Physics Question 10 (Electricity — Current Voltage Resistance). Syllabus objective: determine some applications/uses of conduction of electricity through gases Verified answer: Option B (R/3).",
+      "explanation_short": "Correct Option: B (R/3) · Topic: Electricity (Current Voltage Resistance).",
+      "explanation_pidgin": "For dis JAMB 2026 Physics question under Electricity (Current Voltage Resistance), the correct answer na Option B (R/3)."
+    },
+    {
+      "question_number": 11,
+      "question_id": "PHY-2026-ORIG-Q11",
+      "canonical_id": "PHY-2026-Q11",
+      "aloc_id": "12229873-6d33-403e-b48c-e5abae8c63f6",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2026,
+      "topic": "Electricity",
+      "subtopic": "Circuits",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-ELECTRICITY",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "determine some applications/uses of conduction of electricity through gases"
+      ],
+      "question": "A resistor of Resistance R is connected to a battery of negligible internal resistance. If a similar resistor is connected in series with it the",
+      "options": {
+        "A": "effective Resistance of the circuit is halved",
+        "B": "total power dissipated is doubled",
+        "C": "total current in the circuit is halved",
+        "D": "terminal voltage is halved"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2026 Physics Question 11 (Electricity — Circuits). Syllabus objective: determine some applications/uses of conduction of electricity through gases Verified answer: Option C (total current in the circuit is halved).",
+      "explanation_short": "Correct Option: C (total current in the circuit is halved) · Topic: Electricity (Circuits).",
+      "explanation_pidgin": "For dis JAMB 2026 Physics question under Electricity (Circuits), the correct answer na Option C (total current in the circuit is halved)."
+    },
+    {
+      "question_number": 12,
+      "question_id": "PHY-2026-ORIG-Q12",
+      "canonical_id": "PHY-2026-Q12",
+      "aloc_id": "88f459fa-f908-4a58-98a9-d1d48934f7e2",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2026,
+      "topic": "Electricity",
+      "subtopic": "Force On Current Carrying Conductor",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-ELECTRICITY",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "determine some applications/uses of conduction of electricity through gases"
+      ],
+      "question": "A conductor of length 2m carries a current of 0.8A while kept in a magnetic field of magnetic flux density 0.5T. The maximum force acting on it is",
+      "options": {
+        "A": "0.4N",
+        "B": "0.5N",
+        "C": "0.8N",
+        "D": "0.3N"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2026 Physics Question 12 (Electricity — Force On Current Carrying Conductor). Syllabus objective: determine some applications/uses of conduction of electricity through gases Verified answer: Option C (0.8N).",
+      "explanation_short": "Correct Option: C (0.8N) · Topic: Electricity (Force On Current Carrying Conductor).",
+      "explanation_pidgin": "For dis JAMB 2026 Physics question under Electricity (Force On Current Carrying Conductor), the correct answer na Option C (0.8N)."
+    },
+    {
+      "question_number": 13,
+      "question_id": "PHY-2026-ORIG-Q13",
+      "canonical_id": "PHY-2026-Q13",
+      "aloc_id": "2c4e8400-8815-45a4-b361-cb0bbf4f43aa",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2026,
+      "topic": "Gravitation",
+      "subtopic": "Escape Velocity",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "difficulty_score": 3,
+      "question": "Determine the escape velocity of a satellite launched from the Earth's surface? Take g=10ms⁻², radius of the Earth=6.4×10⁶m",
+      "options": {
+        "A": "11km/s",
+        "B": "1.12m/s",
+        "C": "11.3km/s",
+        "D": "1.12km/s"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2026 Physics Question 13 (Gravitation — Escape Velocity). Syllabus objective: Master Gravitation (Escape Velocity) under JAMB UTME conditions. Verified answer: Option C (11.3km/s).",
+      "explanation_short": "Correct Option: C (11.3km/s) · Topic: Gravitation (Escape Velocity).",
+      "explanation_pidgin": "For dis JAMB 2026 Physics question under Gravitation (Escape Velocity), the correct answer na Option C (11.3km/s)."
+    },
+    {
+      "question_number": 14,
+      "question_id": "PHY-2026-ORIG-Q14",
+      "canonical_id": "PHY-2026-Q14",
+      "aloc_id": "f29c3667-6160-4d7a-bfb3-8b1a23326516",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2026,
+      "topic": "Heat",
+      "subtopic": "Calorimetry",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-HEAT",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "understand the advantages and disadvantages of electric engine over combustion engine"
+      ],
+      "question": "What is the quantity of heat that will be given out of a bar of brass of mass 350g is cooled from 95°C to 20°C. [specific heat capacity of brass = 380Jkg⁻¹k⁻¹]",
+      "options": {
+        "A": "9000J",
+        "B": "8975J",
+        "C": "9500J",
+        "D": "9975J"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2026 Physics Question 14 (Heat — Calorimetry). Syllabus objective: understand the advantages and disadvantages of electric engine over combustion engine Verified answer: Option D (9975J).",
+      "explanation_short": "Correct Option: D (9975J) · Topic: Heat (Calorimetry).",
+      "explanation_pidgin": "For dis JAMB 2026 Physics question under Heat (Calorimetry), the correct answer na Option D (9975J)."
+    },
+    {
+      "question_number": 15,
+      "question_id": "PHY-2026-ORIG-Q15",
+      "canonical_id": "PHY-2026-Q15",
+      "aloc_id": "b72725be-4d1c-4cc4-b280-d2dd24a4aa14",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2026,
+      "topic": "Heat",
+      "subtopic": "Temperature",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-HEAT",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "understand the advantages and disadvantages of electric engine over combustion engine"
+      ],
+      "question": "The lower and upper fixed points of a thermometer are X₀ and X₁₀₀ respectively. A temperature(t) on the celsius scale corresponding to Xₜ on the scale is given by",
+      "options": {
+        "A": "100(X₁₀₀−X₀)/(Xₜ−X₀)",
+        "B": "(Xₜ−X₀)/(100(X₁₀₀−X₀))",
+        "C": "(Xₜ−X₀)/(X₁₀₀−X₀)",
+        "D": "100(Xₜ−X₀)/(X₁₀₀−X₀)"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2026 Physics Question 15 (Heat — Temperature). Syllabus objective: understand the advantages and disadvantages of electric engine over combustion engine Verified answer: Option D (100(Xₜ−X₀)/(X₁₀₀−X₀)).",
+      "explanation_short": "Correct Option: D (100(Xₜ−X₀)/(X₁₀₀−X₀)) · Topic: Heat (Temperature).",
+      "explanation_pidgin": "For dis JAMB 2026 Physics question under Heat (Temperature), the correct answer na Option D (100(Xₜ−X₀)/(X₁₀₀−X₀))."
+    },
+    {
+      "question_number": 16,
+      "question_id": "PHY-2026-ORIG-Q16",
+      "canonical_id": "PHY-2026-Q16",
+      "aloc_id": "82d190d0-d1fe-4a12-89ff-016a88e11159",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2026,
+      "topic": "Modern Physics",
+      "subtopic": "X Rays",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MODERN-PHYSICS",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "relate diodes to rectification and transistor to amplification"
+      ],
+      "question": "If the frequency of an emitted X-ray is 1.6×10¹⁶Hz, the accelerating potential is",
+      "options": {
+        "A": "6.6V",
+        "B": "66.3V",
+        "C": "663.0V",
+        "D": "6630V"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2026 Physics Question 16 (Modern Physics — X Rays). Syllabus objective: relate diodes to rectification and transistor to amplification Verified answer: Option B (66.3V).",
+      "explanation_short": "Correct Option: B (66.3V) · Topic: Modern Physics (X Rays).",
+      "explanation_pidgin": "For dis JAMB 2026 Physics question under Modern Physics (X Rays), the correct answer na Option B (66.3V)."
+    },
+    {
+      "question_number": 17,
+      "question_id": "PHY-2026-ORIG-Q17",
+      "canonical_id": "PHY-2026-Q17",
+      "aloc_id": "d06a47dc-7f65-4d21-8321-e34535b58755",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2026,
+      "topic": "Mechanics",
+      "subtopic": "Motion",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MECHANICS",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "determine the work done in spring and elastic strings"
+      ],
+      "question": "A driver travelling at a speed of 115km/hr received a text message on his mobile phone. How far is he in kilometers, 20s later from when he received the text?",
+      "options": {
+        "A": "0.639km",
+        "B": "6.39km",
+        "C": "63.9km",
+        "D": "63.96cm"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2026 Physics Question 17 (Mechanics — Motion). Syllabus objective: determine the work done in spring and elastic strings Verified answer: Option A (0.639km).",
+      "explanation_short": "Correct Option: A (0.639km) · Topic: Mechanics (Motion).",
+      "explanation_pidgin": "For dis JAMB 2026 Physics question under Mechanics (Motion), the correct answer na Option A (0.639km)."
+    },
+    {
+      "question_number": 18,
+      "question_id": "PHY-2026-ORIG-Q18",
+      "canonical_id": "PHY-2026-Q18",
+      "aloc_id": "96f5fed6-891d-4c9a-b356-5a2a1b0162e4",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2026,
+      "topic": "Waves",
+      "subtopic": "Wave Properties",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-WAVES",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "identify the dangers involved in using lasers"
+      ],
+      "question": "The maximum displacement of the particles of a wave from equilibrium position is known as",
+      "options": {
+        "A": "Crest",
+        "B": "Trough",
+        "C": "Distance",
+        "D": "Amplitude"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2026 Physics Question 18 (Waves — Wave Properties). Syllabus objective: identify the dangers involved in using lasers Verified answer: Option D (Amplitude).",
+      "explanation_short": "Correct Option: D (Amplitude) · Topic: Waves (Wave Properties).",
+      "explanation_pidgin": "For dis JAMB 2026 Physics question under Waves (Wave Properties), the correct answer na Option D (Amplitude)."
+    },
+    {
+      "question_number": 19,
+      "question_id": "PHY-2026-ORIG-Q19",
+      "canonical_id": "PHY-2026-Q19",
+      "aloc_id": "ee174f86-6515-4a06-8e22-a492ae18173c",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2026,
+      "topic": "Waves",
+      "subtopic": "Light Refraction",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-WAVES",
+      "difficulty_score": 4,
+      "learning_objectives": [
+        "identify the dangers involved in using lasers"
+      ],
+      "question": "A coin is placed at the bottom of a cube of glass tcm thick. If the refractive index of the glass is μ, how high does the coin appear to be raised to an observer looking perpendicularly into glass?",
+      "options": {
+        "A": "1/(t−μ)",
+        "B": "t(μ−1)/μ",
+        "C": "t(1+1/μ)",
+        "D": "t/μ"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2026 Physics Question 19 (Waves — Light Refraction). Syllabus objective: identify the dangers involved in using lasers Verified answer: Option B (t(μ−1)/μ).",
+      "explanation_short": "Correct Option: B (t(μ−1)/μ) · Topic: Waves (Light Refraction).",
+      "explanation_pidgin": "For dis JAMB 2026 Physics question under Waves (Light Refraction), the correct answer na Option B (t(μ−1)/μ)."
+    },
+    {
+      "question_number": 20,
+      "question_id": "PHY-2026-ORIG-Q20",
+      "canonical_id": "PHY-2026-Q20",
+      "aloc_id": "350ca2d2-d60c-48b7-875b-e95095e54b27",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2026,
+      "topic": "Mechanics",
+      "subtopic": "Simple Machines",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MECHANICS",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "determine the work done in spring and elastic strings"
+      ],
+      "question": "The ratio of load to effort in an ideal machine could be described as",
+      "options": {
+        "A": "Velocity Ratio",
+        "B": "Force Ratio",
+        "C": "Efficiency",
+        "D": "Work output"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2026 Physics Question 20 (Mechanics — Simple Machines). Syllabus objective: determine the work done in spring and elastic strings Verified answer: Option B (Force Ratio).",
+      "explanation_short": "Correct Option: B (Force Ratio) · Topic: Mechanics (Simple Machines).",
+      "explanation_pidgin": "For dis JAMB 2026 Physics question under Mechanics (Simple Machines), the correct answer na Option B (Force Ratio)."
+    },
+    {
+      "question_number": 21,
+      "question_id": "PHY-2026-ORIG-Q21",
+      "canonical_id": "PHY-2026-Q21",
+      "aloc_id": "9a4fac9a-8c91-4035-b386-ad68287e9e2b",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2026,
+      "topic": "Waves",
+      "subtopic": "Light Reflection",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-WAVES",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "identify the dangers involved in using lasers"
+      ],
+      "question": "How many images can be obtained when an object at 30° inclined at a barber's shop?",
+      "options": {
+        "A": "12 images",
+        "B": "10 images",
+        "C": "11 images",
+        "D": "8 images"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2026 Physics Question 21 (Waves — Light Reflection). Syllabus objective: identify the dangers involved in using lasers Verified answer: Option C (11 images).",
+      "explanation_short": "Correct Option: C (11 images) · Topic: Waves (Light Reflection).",
+      "explanation_pidgin": "For dis JAMB 2026 Physics question under Waves (Light Reflection), the correct answer na Option C (11 images)."
+    },
+    {
+      "question_number": 22,
+      "question_id": "PHY-2026-ORIG-Q22",
+      "canonical_id": "PHY-2026-Q22",
+      "aloc_id": "93d77e0a-7695-4663-9573-a989b90b2de8",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2026,
+      "topic": "Waves",
+      "subtopic": "Wave Properties",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-WAVES",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "identify the dangers involved in using lasers"
+      ],
+      "question": "Assume that the tension (T) of a string is 20N and the mass is 10kg. If the length of the string is 10cm. Calculate the first overtone of the stretched string.",
+      "options": {
+        "A": "4.4Hz",
+        "B": "8.8Hz",
+        "C": "2.2Hz",
+        "D": "1.1Hz"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2026 Physics Question 22 (Waves — Wave Properties). Syllabus objective: identify the dangers involved in using lasers Verified answer: Option C (2.2Hz).",
+      "explanation_short": "Correct Option: C (2.2Hz) · Topic: Waves (Wave Properties).",
+      "explanation_pidgin": "For dis JAMB 2026 Physics question under Waves (Wave Properties), the correct answer na Option C (2.2Hz)."
+    },
+    {
+      "question_number": 23,
+      "question_id": "PHY-2026-ORIG-Q23",
+      "canonical_id": "PHY-2026-Q23",
+      "aloc_id": "f722bc8a-49f4-4bf8-b058-c27c66a0c21d",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2026,
+      "topic": "Modern Physics",
+      "subtopic": "Electronics Semiconductors",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MODERN-PHYSICS",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "relate diodes to rectification and transistor to amplification"
+      ],
+      "question": "The following are advantages of p-n junction diode over thermonic diode or valve except",
+      "options": {
+        "A": "it has a shorter life span",
+        "B": "it is much smaller",
+        "C": "it needs only a small p.d. to operate radio",
+        "D": "it is cheaper to manufacture in large number and liable to break"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2026 Physics Question 23 (Modern Physics — Electronics Semiconductors). Syllabus objective: relate diodes to rectification and transistor to amplification Verified answer: Option A (it has a shorter life span).",
+      "explanation_short": "Correct Option: A (it has a shorter life span) · Topic: Modern Physics (Electronics Semiconductors).",
+      "explanation_pidgin": "For dis JAMB 2026 Physics question under Modern Physics (Electronics Semiconductors), the correct answer na Option A (it has a shorter life span)."
+    },
+    {
+      "question_number": 24,
+      "question_id": "PHY-2026-ORIG-Q24",
+      "canonical_id": "PHY-2026-Q24",
+      "aloc_id": "7ba53c2f-1a2e-49a3-a9f9-9f530017633e",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2026,
+      "topic": "Modern Physics",
+      "subtopic": "Nuclear Physics",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MODERN-PHYSICS",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "relate diodes to rectification and transistor to amplification"
+      ],
+      "question": "The following are the applications of satellites except",
+      "options": {
+        "A": "Photography",
+        "B": "Communication",
+        "C": "Mapping",
+        "D": "Monitoring"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2026 Physics Question 24 (Modern Physics — Nuclear Physics). Syllabus objective: relate diodes to rectification and transistor to amplification Verified answer: Option D (Monitoring).",
+      "explanation_short": "Correct Option: D (Monitoring) · Topic: Modern Physics (Nuclear Physics).",
+      "explanation_pidgin": "For dis JAMB 2026 Physics question under Modern Physics (Nuclear Physics), the correct answer na Option D (Monitoring)."
+    },
+    {
+      "question_number": 25,
+      "question_id": "PHY-2026-ORIG-Q25",
+      "canonical_id": "PHY-2026-Q25",
+      "aloc_id": "2d6c67e9-972e-4c56-95dd-16f133f3ccc3",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2026,
+      "topic": "Heat",
+      "subtopic": "Thermal Expansion",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-HEAT",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "understand the advantages and disadvantages of electric engine over combustion engine"
+      ],
+      "question": "The brass rod is 2m long at a certain temperature. What is the length for a temperature rise of 100k if the expansivity of the brass 1.8×10⁻⁵k⁻¹?",
+      "options": {
+        "A": "36×10⁻⁴m",
+        "B": "2003m",
+        "C": "2.0036m",
+        "D": "36×10⁻⁵m"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2026 Physics Question 25 (Heat — Thermal Expansion). Syllabus objective: understand the advantages and disadvantages of electric engine over combustion engine Verified answer: Option C (2.0036m).",
+      "explanation_short": "Correct Option: C (2.0036m) · Topic: Heat (Thermal Expansion).",
+      "explanation_pidgin": "For dis JAMB 2026 Physics question under Heat (Thermal Expansion), the correct answer na Option C (2.0036m)."
+    },
+    {
+      "question_number": 26,
+      "question_id": "PHY-2026-ORIG-Q26",
+      "canonical_id": "PHY-2026-Q26",
+      "aloc_id": "196d3ea7-2070-49d8-a70e-9644b2c78e94",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2026,
+      "topic": "Mechanics",
+      "subtopic": "Forces Newtons Laws",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MECHANICS",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "determine the work done in spring and elastic strings"
+      ],
+      "question": "A mass of 5kg is suspended from the ceiling of a lift with a light inextensible string. As the lift moves upward with an acceleration of 2ms⁻². What is the tension in the string? g=10ms⁻²",
+      "options": {
+        "A": "20N",
+        "B": "50N",
+        "C": "40N",
+        "D": "60N"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2026 Physics Question 26 (Mechanics — Forces Newtons Laws). Syllabus objective: determine the work done in spring and elastic strings Verified answer: Option D (60N).",
+      "explanation_short": "Correct Option: D (60N) · Topic: Mechanics (Forces Newtons Laws).",
+      "explanation_pidgin": "For dis JAMB 2026 Physics question under Mechanics (Forces Newtons Laws), the correct answer na Option D (60N)."
+    },
+    {
+      "question_number": 27,
+      "question_id": "PHY-2026-ORIG-Q27",
+      "canonical_id": "PHY-2026-Q27",
+      "aloc_id": "c5d34d27-e1f4-42c4-be01-ffd73456910f",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2026,
+      "topic": "Modern Physics",
+      "subtopic": "Radioactivity",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MODERN-PHYSICS",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "relate diodes to rectification and transistor to amplification"
+      ],
+      "question": "A radioactive sample initially contains N atoms. After three half-lives the number of atoms that have disintegrated is",
+      "options": {
+        "A": "N/8",
+        "B": "3N/8",
+        "C": "5N/8",
+        "D": "7N/8"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2026 Physics Question 27 (Modern Physics — Radioactivity). Syllabus objective: relate diodes to rectification and transistor to amplification Verified answer: Option D (7N/8).",
+      "explanation_short": "Correct Option: D (7N/8) · Topic: Modern Physics (Radioactivity).",
+      "explanation_pidgin": "For dis JAMB 2026 Physics question under Modern Physics (Radioactivity), the correct answer na Option D (7N/8)."
+    },
+    {
+      "question_number": 28,
+      "question_id": "PHY-2026-ORIG-Q28",
+      "canonical_id": "PHY-2026-Q28",
+      "aloc_id": "b5d17084-3d23-4309-abe8-d8fc86447846",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2026,
+      "topic": "Modern Physics",
+      "subtopic": "Nuclear Physics",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MODERN-PHYSICS",
+      "difficulty_score": 4,
+      "learning_objectives": [
+        "relate diodes to rectification and transistor to amplification"
+      ],
+      "question": "In a nuclear reaction the mass is 2.0×10⁻⁶g. Calculate the energy released, given that the velocity of light is 3×10⁸ms⁻¹.",
+      "options": {
+        "A": "1.8×10⁵J",
+        "B": "1.8×10⁴J",
+        "C": "1.8×10⁵J",
+        "D": "1.8×10⁸J"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2026 Physics Question 28 (Modern Physics — Nuclear Physics). Syllabus objective: relate diodes to rectification and transistor to amplification Verified answer: Option D (1.8×10⁸J).",
+      "explanation_short": "Correct Option: D (1.8×10⁸J) · Topic: Modern Physics (Nuclear Physics).",
+      "explanation_pidgin": "For dis JAMB 2026 Physics question under Modern Physics (Nuclear Physics), the correct answer na Option D (1.8×10⁸J)."
+    },
+    {
+      "question_number": 29,
+      "question_id": "PHY-2026-ORIG-Q29",
+      "canonical_id": "PHY-2026-Q29",
+      "aloc_id": "3b6db373-fefa-45bf-b9e5-115aa59e5106",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2026,
+      "topic": "Modern Physics",
+      "subtopic": "X Rays",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MODERN-PHYSICS",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "relate diodes to rectification and transistor to amplification"
+      ],
+      "question": "If the frequency of an emitted X-ray is 1.6×10¹⁶Hz, the accelerating potential is (e=1.6×10⁻¹⁹C, h=6.63×10⁻³⁴JS)",
+      "options": {
+        "A": "66.2V",
+        "B": "33.3V",
+        "C": "66.3V",
+        "D": "33.2V"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2026 Physics Question 29 (Modern Physics — X Rays). Syllabus objective: relate diodes to rectification and transistor to amplification Verified answer: Option C (66.3V).",
+      "explanation_short": "Correct Option: C (66.3V) · Topic: Modern Physics (X Rays).",
+      "explanation_pidgin": "For dis JAMB 2026 Physics question under Modern Physics (X Rays), the correct answer na Option C (66.3V)."
+    },
+    {
+      "question_number": 30,
+      "question_id": "PHY-2026-ORIG-Q30",
+      "canonical_id": "PHY-2026-Q30",
+      "aloc_id": "ab50005d-e1eb-4891-8f66-eada1f5d13a3",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2026,
+      "topic": "Heat",
+      "subtopic": "Calorimetry",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-HEAT",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "understand the advantages and disadvantages of electric engine over combustion engine"
+      ],
+      "question": "What is the quantity of heat required to raise a temperature change of 30° to 70° of 300g of aluminium, [C of Al = 900Jkgk⁻¹]",
+      "options": {
+        "A": "10,000J",
+        "B": "10,200J",
+        "C": "10,800J",
+        "D": "10,400J"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2026 Physics Question 30 (Heat — Calorimetry). Syllabus objective: understand the advantages and disadvantages of electric engine over combustion engine Verified answer: Option C (10,800J).",
+      "explanation_short": "Correct Option: C (10,800J) · Topic: Heat (Calorimetry).",
+      "explanation_pidgin": "For dis JAMB 2026 Physics question under Heat (Calorimetry), the correct answer na Option C (10,800J)."
+    },
+    {
+      "question_number": 31,
+      "question_id": "PHY-2026-ORIG-Q31",
+      "canonical_id": "PHY-2026-Q31",
+      "aloc_id": "f1587721-8508-442d-a248-8af5cf1c7610",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2026,
+      "topic": "Measurement",
+      "subtopic": "Pressure",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MEASUREMENT",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "apply Archimedes' principle and law of floatation to solve problems"
+      ],
+      "question": "A jar 0.5m deep is full of liquid of density 1800kg/m³. At what depth below the surface of the liquid is its pressure equal to 900N/m²? [g=10N/kg]",
+      "options": {
+        "A": "0.5m",
+        "B": "0.045m",
+        "C": "0.02m",
+        "D": "0.05m"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2026 Physics Question 31 (Measurement — Pressure). Syllabus objective: apply Archimedes' principle and law of floatation to solve problems Verified answer: Option D (0.05m).",
+      "explanation_short": "Correct Option: D (0.05m) · Topic: Measurement (Pressure).",
+      "explanation_pidgin": "For dis JAMB 2026 Physics question under Measurement (Pressure), the correct answer na Option D (0.05m)."
+    },
+    {
+      "question_number": 32,
+      "question_id": "PHY-2026-ORIG-Q32",
+      "canonical_id": "PHY-2026-Q32",
+      "aloc_id": "6bb055fb-81f3-48a7-b35d-7bd9bb90f2a7",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2026,
+      "topic": "Heat",
+      "subtopic": "Thermal Expansion",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-HEAT",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "understand the advantages and disadvantages of electric engine over combustion engine"
+      ],
+      "question": "The unit of linear expansivity is",
+      "options": {
+        "A": "M/K",
+        "B": "M/K²",
+        "C": "K⁻¹",
+        "D": "M³/K"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2026 Physics Question 32 (Heat — Thermal Expansion). Syllabus objective: understand the advantages and disadvantages of electric engine over combustion engine Verified answer: Option C (K⁻¹).",
+      "explanation_short": "Correct Option: C (K⁻¹) · Topic: Heat (Thermal Expansion).",
+      "explanation_pidgin": "For dis JAMB 2026 Physics question under Heat (Thermal Expansion), the correct answer na Option C (K⁻¹)."
+    },
+    {
+      "question_number": 33,
+      "question_id": "PHY-2026-ORIG-Q33",
+      "canonical_id": "PHY-2026-Q33",
+      "aloc_id": "c1a9b42b-582d-4feb-9c2d-79aba6ce33a5",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2026,
+      "topic": "Mechanics",
+      "subtopic": "Friction Viscosity",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MECHANICS",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "determine the work done in spring and elastic strings"
+      ],
+      "question": "The coefficient of friction between a perfectly smooth body and a very rough body is",
+      "options": {
+        "A": "Zero",
+        "B": "1",
+        "C": "1/2",
+        "D": "infinity"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2026 Physics Question 33 (Mechanics — Friction Viscosity). Syllabus objective: determine the work done in spring and elastic strings Verified answer: Option A (Zero).",
+      "explanation_short": "Correct Option: A (Zero) · Topic: Mechanics (Friction Viscosity).",
+      "explanation_pidgin": "For dis JAMB 2026 Physics question under Mechanics (Friction Viscosity), the correct answer na Option A (Zero)."
+    },
+    {
+      "question_number": 34,
+      "question_id": "PHY-2026-ORIG-Q34",
+      "canonical_id": "PHY-2026-Q34",
+      "aloc_id": "b83ac568-9efb-4826-8e95-26865cce0fa7",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2026,
+      "topic": "Electricity",
+      "subtopic": "Electric Cells",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-ELECTRICITY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "determine some applications/uses of conduction of electricity through gases"
+      ],
+      "question": "A sensitive galvanometer is normally converted to a voltmeter by connecting a",
+      "options": {
+        "A": "high resistance in series with it",
+        "B": "high resistance in parallel with it",
+        "C": "low resistance in series with it",
+        "D": "low resistance in parallel with it"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2026 Physics Question 34 (Electricity — Electric Cells). Syllabus objective: determine some applications/uses of conduction of electricity through gases Verified answer: Option A (high resistance in series with it).",
+      "explanation_short": "Correct Option: A (high resistance in series with it) · Topic: Electricity (Electric Cells).",
+      "explanation_pidgin": "For dis JAMB 2026 Physics question under Electricity (Electric Cells), the correct answer na Option A (high resistance in series with it)."
+    },
+    {
+      "question_number": 35,
+      "question_id": "PHY-2026-ORIG-Q35",
+      "canonical_id": "PHY-2026-Q35",
+      "aloc_id": "645a6701-9e90-44a7-91ed-1c80976f3fbd",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2026,
+      "topic": "Modern Physics",
+      "subtopic": "Nuclear Physics",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MODERN-PHYSICS",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "relate diodes to rectification and transistor to amplification"
+      ],
+      "question": "Elements with relative atomic masses that are not whole numbers",
+      "options": {
+        "A": "have odd numbers of protons",
+        "B": "have odd numbers of electrons",
+        "C": "have triple valencies",
+        "D": "have isotopes"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2026 Physics Question 35 (Modern Physics — Nuclear Physics). Syllabus objective: relate diodes to rectification and transistor to amplification Verified answer: Option D (have isotopes).",
+      "explanation_short": "Correct Option: D (have isotopes) · Topic: Modern Physics (Nuclear Physics).",
+      "explanation_pidgin": "For dis JAMB 2026 Physics question under Modern Physics (Nuclear Physics), the correct answer na Option D (have isotopes)."
+    },
+    {
+      "question_number": 36,
+      "question_id": "PHY-2026-ORIG-Q36",
+      "canonical_id": "PHY-2026-Q36",
+      "aloc_id": "a01e61c7-d04d-4179-a97f-562f3de9a431",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2026,
+      "topic": "Electricity",
+      "subtopic": "Electric Cells",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-ELECTRICITY",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "determine some applications/uses of conduction of electricity through gases"
+      ],
+      "question": "What is the electric potential at a point distance r from a proton of charge q placed in a medium of permittivity ε?",
+      "options": {
+        "A": "q/(4πεr)",
+        "B": "q/(4πεr²)",
+        "C": "q²/(4πεr)",
+        "D": "qr/(4πε)"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2026 Physics Question 36 (Electricity — Electric Cells). Syllabus objective: determine some applications/uses of conduction of electricity through gases Verified answer: Option A (q/(4πεr)).",
+      "explanation_short": "Correct Option: A (q/(4πεr)) · Topic: Electricity (Electric Cells).",
+      "explanation_pidgin": "For dis JAMB 2026 Physics question under Electricity (Electric Cells), the correct answer na Option A (q/(4πεr))."
+    },
+    {
+      "question_number": 37,
+      "question_id": "PHY-2026-ORIG-Q37",
+      "canonical_id": "PHY-2026-Q37",
+      "aloc_id": "d3ec7b11-eaf7-458f-93da-87487e805230",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2026,
+      "topic": "Electricity",
+      "subtopic": "Transformers",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-ELECTRICITY",
+      "difficulty_score": 4,
+      "learning_objectives": [
+        "determine some applications/uses of conduction of electricity through gases"
+      ],
+      "question": "A transformer is designed to convert a 30V supply to an output of 230V. Assuming that the transformer is 85% efficient, calculate the current in the primary winding when the out terminals are connected to a 230V, 100W lamp.",
+      "options": {
+        "A": "3.92 Amps",
+        "B": "3.5 Amps",
+        "C": "3.0 Amps",
+        "D": "0.3 Amps"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2026 Physics Question 37 (Electricity — Transformers). Syllabus objective: determine some applications/uses of conduction of electricity through gases Verified answer: Option A (3.92 Amps).",
+      "explanation_short": "Correct Option: A (3.92 Amps) · Topic: Electricity (Transformers).",
+      "explanation_pidgin": "For dis JAMB 2026 Physics question under Electricity (Transformers), the correct answer na Option A (3.92 Amps)."
+    },
+    {
+      "question_number": 38,
+      "question_id": "PHY-2026-ORIG-Q38",
+      "canonical_id": "PHY-2026-Q38",
+      "aloc_id": "eb157070-8eaa-4051-97d0-02e4601c409f",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2026,
+      "topic": "Waves",
+      "subtopic": "Optical Instruments",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-WAVES",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "identify the dangers involved in using lasers"
+      ],
+      "question": "Find the nature and position of the image of an object 4cm from a diverging lens of focal length −12cm",
+      "options": {
+        "A": "3cm real, on the same size of object",
+        "B": "3cm virtual on the same size",
+        "C": "6cm, real",
+        "D": "6cm virtual"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2026 Physics Question 38 (Waves — Optical Instruments). Syllabus objective: identify the dangers involved in using lasers Verified answer: Option B (3cm virtual on the same size).",
+      "explanation_short": "Correct Option: B (3cm virtual on the same size) · Topic: Waves (Optical Instruments).",
+      "explanation_pidgin": "For dis JAMB 2026 Physics question under Waves (Optical Instruments), the correct answer na Option B (3cm virtual on the same size)."
+    },
+    {
+      "question_number": 39,
+      "question_id": "PHY-2026-ORIG-Q39",
+      "canonical_id": "PHY-2026-Q39",
+      "aloc_id": "568760ac-c1c6-4a96-8a17-6b756d642d78",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2026,
+      "topic": "Modern Physics",
+      "subtopic": "Electronics Semiconductors",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MODERN-PHYSICS",
+      "difficulty_score": 4,
+      "learning_objectives": [
+        "relate diodes to rectification and transistor to amplification"
+      ],
+      "question": "A 500kV is applied across an e-ray tube, calculate the maximum velocity of the electrons produced. [Me=9.1×10⁻³¹kg, e=1.6×10⁻¹⁹C]",
+      "options": {
+        "A": "4.0×10⁵ms⁻¹",
+        "B": "4.2×10⁶ms⁻¹",
+        "C": "4.0×10⁷ms⁻¹",
+        "D": "4.2×10⁸ms⁻¹"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2026 Physics Question 39 (Modern Physics — Electronics Semiconductors). Syllabus objective: relate diodes to rectification and transistor to amplification Verified answer: Option D (4.2×10⁸ms⁻¹).",
+      "explanation_short": "Correct Option: D (4.2×10⁸ms⁻¹) · Topic: Modern Physics (Electronics Semiconductors).",
+      "explanation_pidgin": "For dis JAMB 2026 Physics question under Modern Physics (Electronics Semiconductors), the correct answer na Option D (4.2×10⁸ms⁻¹)."
+    },
+    {
+      "question_number": 40,
+      "question_id": "PHY-2026-ORIG-Q40",
+      "canonical_id": "PHY-2026-Q40",
+      "aloc_id": "0a925f16-8c12-42b0-ba43-469f117f1e49",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2026,
+      "topic": "Electricity",
+      "subtopic": "Ac Circuits",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-ELECTRICITY",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "determine some applications/uses of conduction of electricity through gases"
+      ],
+      "question": "The power dissipated in an a.c circuit with an r.m.s current of 5A r.m.s, voltage of 10V and phase angle of 60° is",
+      "options": {
+        "A": "25W",
+        "B": "70W",
+        "C": "120W",
+        "D": "125W"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2026 Physics Question 40 (Electricity — Ac Circuits). Syllabus objective: determine some applications/uses of conduction of electricity through gases Verified answer: Option A (25W).",
+      "explanation_short": "Correct Option: A (25W) · Topic: Electricity (Ac Circuits).",
+      "explanation_pidgin": "For dis JAMB 2026 Physics question under Electricity (Ac Circuits), the correct answer na Option A (25W)."
+    }
+  ]
+}

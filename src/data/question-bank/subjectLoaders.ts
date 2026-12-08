@@ -17,6 +17,46 @@ export const CATALOG_SUBJECT_METADATA: CatalogSubjectMeta[] = [
     "subjectSlug": "english-language",
     "years": [
       {
+        "year": 2000,
+        "originalQuestions": 98
+      },
+      {
+        "year": 2001,
+        "originalQuestions": 95
+      },
+      {
+        "year": 2002,
+        "originalQuestions": 96
+      },
+      {
+        "year": 2003,
+        "originalQuestions": 72
+      },
+      {
+        "year": 2004,
+        "originalQuestions": 72
+      },
+      {
+        "year": 2005,
+        "originalQuestions": 71
+      },
+      {
+        "year": 2006,
+        "originalQuestions": 73
+      },
+      {
+        "year": 2007,
+        "originalQuestions": 71
+      },
+      {
+        "year": 2008,
+        "originalQuestions": 71
+      },
+      {
+        "year": 2009,
+        "originalQuestions": 74
+      },
+      {
         "year": 2010,
         "originalQuestions": 75
       },
@@ -75,6 +115,46 @@ export const CATALOG_SUBJECT_METADATA: CatalogSubjectMeta[] = [
     "subjectSlug": "mathematics",
     "years": [
       {
+        "year": 2000,
+        "originalQuestions": 37
+      },
+      {
+        "year": 2001,
+        "originalQuestions": 50
+      },
+      {
+        "year": 2002,
+        "originalQuestions": 50
+      },
+      {
+        "year": 2003,
+        "originalQuestions": 50
+      },
+      {
+        "year": 2004,
+        "originalQuestions": 49
+      },
+      {
+        "year": 2005,
+        "originalQuestions": 48
+      },
+      {
+        "year": 2006,
+        "originalQuestions": 50
+      },
+      {
+        "year": 2007,
+        "originalQuestions": 49
+      },
+      {
+        "year": 2008,
+        "originalQuestions": 50
+      },
+      {
+        "year": 2009,
+        "originalQuestions": 50
+      },
+      {
         "year": 2010,
         "originalQuestions": 48
       },
@@ -92,7 +172,7 @@ export const CATALOG_SUBJECT_METADATA: CatalogSubjectMeta[] = [
       },
       {
         "year": 2014,
-        "originalQuestions": 47
+        "originalQuestions": 48
       },
       {
         "year": 2015,
@@ -112,7 +192,7 @@ export const CATALOG_SUBJECT_METADATA: CatalogSubjectMeta[] = [
       },
       {
         "year": 2019,
-        "originalQuestions": 48
+        "originalQuestions": 49
       },
       {
         "year": 2020,
@@ -129,6 +209,18 @@ export const CATALOG_SUBJECT_METADATA: CatalogSubjectMeta[] = [
       {
         "year": 2023,
         "originalQuestions": 49
+      },
+      {
+        "year": 2024,
+        "originalQuestions": 40
+      },
+      {
+        "year": 2025,
+        "originalQuestions": 40
+      },
+      {
+        "year": 2026,
+        "originalQuestions": 40
       }
     ]
   },
@@ -137,12 +229,96 @@ export const CATALOG_SUBJECT_METADATA: CatalogSubjectMeta[] = [
     "subjectSlug": "physics",
     "years": [
       {
+        "year": 2004,
+        "originalQuestions": 50
+      },
+      {
+        "year": 2005,
+        "originalQuestions": 50
+      },
+      {
+        "year": 2006,
+        "originalQuestions": 50
+      },
+      {
+        "year": 2007,
+        "originalQuestions": 50
+      },
+      {
+        "year": 2008,
+        "originalQuestions": 50
+      },
+      {
+        "year": 2009,
+        "originalQuestions": 50
+      },
+      {
+        "year": 2010,
+        "originalQuestions": 51
+      },
+      {
+        "year": 2011,
+        "originalQuestions": 50
+      },
+      {
+        "year": 2012,
+        "originalQuestions": 40
+      },
+      {
+        "year": 2013,
+        "originalQuestions": 40
+      },
+      {
+        "year": 2014,
+        "originalQuestions": 40
+      },
+      {
+        "year": 2015,
+        "originalQuestions": 49
+      },
+      {
+        "year": 2016,
+        "originalQuestions": 50
+      },
+      {
+        "year": 2017,
+        "originalQuestions": 50
+      },
+      {
+        "year": 2018,
+        "originalQuestions": 50
+      },
+      {
         "year": 2019,
         "originalQuestions": 48
       },
       {
         "year": 2020,
         "originalQuestions": 39
+      },
+      {
+        "year": 2021,
+        "originalQuestions": 40
+      },
+      {
+        "year": 2022,
+        "originalQuestions": 40
+      },
+      {
+        "year": 2023,
+        "originalQuestions": 50
+      },
+      {
+        "year": 2024,
+        "originalQuestions": 50
+      },
+      {
+        "year": 2025,
+        "originalQuestions": 40
+      },
+      {
+        "year": 2026,
+        "originalQuestions": 40
       }
     ]
   },

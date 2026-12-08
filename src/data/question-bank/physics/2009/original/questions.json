@@ -1,0 +1,1502 @@
+{
+  "id": "original",
+  "variant": "original",
+  "subject": "Physics",
+  "subject_slug": "physics",
+  "year": 2009,
+  "total_questions": 50,
+  "questions": [
+    {
+      "question_number": 1,
+      "question_id": "PHY-2009-ORIG-Q01",
+      "canonical_id": "PHY-2009-Q01",
+      "aloc_id": "109b2496-402b-4a83-80f3-07830dfd2690",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2009,
+      "topic": "Measurement",
+      "subtopic": "Si Units",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MEASUREMENT",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "apply Archimedes' principle and law of floatation to solve problems"
+      ],
+      "question": "I. Diameter of a small ball bearing.\nII. Thickness of a pieces of paper.\nIII. Diameter of a measuring cylinder.\nIV. Length of a piece of wire.\n\n\nWhich of the above can be measured using a micrometer screw gauge?",
+      "options": {
+        "A": "I, II and IV only",
+        "B": "I and II only",
+        "C": "II and III only",
+        "D": "III and IV only"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2009 Physics Question 1 (Measurement — Si Units). Syllabus objective: apply Archimedes' principle and law of floatation to solve problems Verified answer: Option B (I and II only).",
+      "explanation_short": "Correct Option: B (I and II only) · Topic: Measurement (Si Units).",
+      "explanation_pidgin": "For dis JAMB 2009 Physics question under Measurement (Si Units), the correct answer na Option B (I and II only)."
+    },
+    {
+      "question_number": 2,
+      "question_id": "PHY-2009-ORIG-Q02",
+      "canonical_id": "PHY-2009-Q02",
+      "aloc_id": "c623cf84-904d-48bc-bb99-d7aecbf7e619",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2009,
+      "topic": "Mechanics",
+      "subtopic": "Motion",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MECHANICS",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "determine the work done in spring and elastic strings"
+      ],
+      "question": "What is the acceleration between two points on a velocity-time graph which has coordinates (10 s, 15 m s⁻¹) and (20 s, 35 m s⁻¹)?",
+      "options": {
+        "A": "1.7 m s⁻²",
+        "B": "3.50 m s⁻²",
+        "C": "1.00 m s⁻²",
+        "D": "2.00 m s⁻²"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2009 Physics Question 2 (Mechanics — Motion). Syllabus objective: determine the work done in spring and elastic strings Verified answer: Option D (2.00 m s⁻²).",
+      "explanation_short": "Correct Option: D (2.00 m s⁻²) · Topic: Mechanics (Motion).",
+      "explanation_pidgin": "For dis JAMB 2009 Physics question under Mechanics (Motion), the correct answer na Option D (2.00 m s⁻²)."
+    },
+    {
+      "question_number": 3,
+      "question_id": "PHY-2009-ORIG-Q03",
+      "canonical_id": "PHY-2009-Q03",
+      "aloc_id": "0acc3520-b3a4-4f31-93f5-07ffca539451",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2009,
+      "topic": "Mechanics",
+      "subtopic": "Motion",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MECHANICS",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "determine the work done in spring and elastic strings"
+      ],
+      "question": "A bullet fired vertically upward from a gun held 2.0 m above the ground reaches its maximum height in 4.0 s. Calculate its initial velocity. [g = 10 m s⁻²]",
+      "options": {
+        "A": "10 m s⁻¹",
+        "B": "8 m s⁻¹",
+        "C": "40 m s⁻¹",
+        "D": "20 m s⁻¹"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2009 Physics Question 3 (Mechanics — Motion). Syllabus objective: determine the work done in spring and elastic strings Verified answer: Option C (40 m s⁻¹).",
+      "explanation_short": "Correct Option: C (40 m s⁻¹) · Topic: Mechanics (Motion).",
+      "explanation_pidgin": "For dis JAMB 2009 Physics question under Mechanics (Motion), the correct answer na Option C (40 m s⁻¹)."
+    },
+    {
+      "question_number": 4,
+      "question_id": "PHY-2009-ORIG-Q04",
+      "canonical_id": "PHY-2009-Q04",
+      "aloc_id": "22855ce3-f220-46c5-8474-7687d84c1996",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2009,
+      "topic": "Mechanics",
+      "subtopic": "Simple Harmonic Motion",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MECHANICS",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "determine the work done in spring and elastic strings"
+      ],
+      "question": "I. The motion of the tyres of a moving car.\nII. The motion of a loaded test tube oscillated\nvertically.\nIII. The beating of the heart.\nIV. A stone tied to a string and whirled round.\nV. The motion of the pistons in a gasoline engine.\n\n\nWhich of the motions above is simple harmonic?",
+      "options": {
+        "A": "III, IV and V only",
+        "B": "II, III and V only",
+        "C": "II, III and IV only",
+        "D": "I, II and III only"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2009 Physics Question 4 (Mechanics — Simple Harmonic Motion). Syllabus objective: determine the work done in spring and elastic strings Verified answer: Option B (II, III and V only).",
+      "explanation_short": "Correct Option: B (II, III and V only) · Topic: Mechanics (Simple Harmonic Motion).",
+      "explanation_pidgin": "For dis JAMB 2009 Physics question under Mechanics (Simple Harmonic Motion), the correct answer na Option B (II, III and V only)."
+    },
+    {
+      "question_number": 5,
+      "question_id": "PHY-2009-ORIG-Q05",
+      "canonical_id": "PHY-2009-Q05",
+      "aloc_id": "c9bdcb3a-387a-4f79-86ad-6d7808bbcfe2",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2009,
+      "topic": "Mechanics",
+      "subtopic": "Work Energy Power",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MECHANICS",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "determine the work done in spring and elastic strings"
+      ],
+      "question": "If a cage containing a truck of coal weighing 750 kg is raised to a height of 90 m in a minute, what is the total power expended? [g = 10 m s⁻²]",
+      "options": {
+        "A": "11.50 kW",
+        "B": "12.60 kW",
+        "C": "12.60 kW",
+        "D": "12.10 kW"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2009 Physics Question 5 (Mechanics — Work Energy Power). Syllabus objective: determine the work done in spring and elastic strings Verified answer: Option C (12.60 kW).",
+      "explanation_short": "Correct Option: C (12.60 kW) · Topic: Mechanics (Work Energy Power).",
+      "explanation_pidgin": "For dis JAMB 2009 Physics question under Mechanics (Work Energy Power), the correct answer na Option C (12.60 kW)."
+    },
+    {
+      "question_number": 6,
+      "question_id": "PHY-2009-ORIG-Q06",
+      "canonical_id": "PHY-2009-Q06",
+      "aloc_id": "b5ee0e5d-ace1-42be-81be-6bf0e7420ce1",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2009,
+      "topic": "Mechanics",
+      "subtopic": "Friction Viscosity",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MECHANICS",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "determine the work done in spring and elastic strings"
+      ],
+      "question": "An object of mass 80 kg is pulled on a horizontal rough ground by a force of 500 N. Find the coefficient of static friction. [g = 10 m s⁻²]",
+      "options": {
+        "A": "0.8",
+        "B": "0.4",
+        "C": "1.0",
+        "D": "0.6"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2009 Physics Question 6 (Mechanics — Friction Viscosity). Syllabus objective: determine the work done in spring and elastic strings Verified answer: Option D (0.6).",
+      "explanation_short": "Correct Option: D (0.6) · Topic: Mechanics (Friction Viscosity).",
+      "explanation_pidgin": "For dis JAMB 2009 Physics question under Mechanics (Friction Viscosity), the correct answer na Option D (0.6)."
+    },
+    {
+      "question_number": 7,
+      "question_id": "PHY-2009-ORIG-Q07",
+      "canonical_id": "PHY-2009-Q07",
+      "aloc_id": "0c58460e-5faa-4847-b7d7-99fbc911a15c",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2009,
+      "topic": "Mechanics",
+      "subtopic": "Simple Machines",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MECHANICS",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "determine the work done in spring and elastic strings"
+      ],
+      "question": "If a heavy barrel is rolled up a plane inclined at 30° to the horizontal, its velocity ratio will be?",
+      "options": {
+        "A": "3.0",
+        "B": "3.1",
+        "C": "3.2",
+        "D": "2.0"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2009 Physics Question 7 (Mechanics — Simple Machines). Syllabus objective: determine the work done in spring and elastic strings Verified answer: Option D (2.0).",
+      "explanation_short": "Correct Option: D (2.0) · Topic: Mechanics (Simple Machines).",
+      "explanation_pidgin": "For dis JAMB 2009 Physics question under Mechanics (Simple Machines), the correct answer na Option D (2.0)."
+    },
+    {
+      "question_number": 8,
+      "question_id": "PHY-2009-ORIG-Q08",
+      "canonical_id": "PHY-2009-Q08",
+      "aloc_id": "2cc59123-aa32-46eb-994f-41f2b9d3e04d",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2009,
+      "topic": "Measurement",
+      "subtopic": "Density Relative Density Upthrust",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MEASUREMENT",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "apply Archimedes' principle and law of floatation to solve problems"
+      ],
+      "question": "I. Density of the liquid.\nII. Acceleration due to gravity.\nIII. Type of container of the liquid.\nIV. The constituents of the liquid.\n\n\nWhich of the above conditions will NOT affect the pressure of fluid?",
+      "options": {
+        "A": "I and III only",
+        "B": "II and III only",
+        "C": "III and IV only",
+        "D": "I and II only"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2009 Physics Question 8 (Measurement — Density Relative Density Upthrust). Syllabus objective: apply Archimedes' principle and law of floatation to solve problems Verified answer: Option C (III and IV only).",
+      "explanation_short": "Correct Option: C (III and IV only) · Topic: Measurement (Density Relative Density Upthrust).",
+      "explanation_pidgin": "For dis JAMB 2009 Physics question under Measurement (Density Relative Density Upthrust), the correct answer na Option C (III and IV only)."
+    },
+    {
+      "question_number": 9,
+      "question_id": "PHY-2009-ORIG-Q09",
+      "canonical_id": "PHY-2009-Q09",
+      "aloc_id": "da055e26-46fb-4ff1-85c3-13a048260f4c",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2009,
+      "topic": "Mechanics",
+      "subtopic": "Work Energy Power",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MECHANICS",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "determine the work done in spring and elastic strings"
+      ],
+      "question": "If a load of mass 10 N stretched a cord by 1.2 cm, what is the total work done?",
+      "options": {
+        "A": "6.0 × 10⁻² J",
+        "B": "7.6 × 10⁻² J",
+        "C": "1.8 × 10⁻² J",
+        "D": "6.6 × 10⁻² J"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2009 Physics Question 9 (Mechanics — Work Energy Power). Syllabus objective: determine the work done in spring and elastic strings Verified answer: Option A (6.0 × 10⁻² J).",
+      "explanation_short": "Correct Option: A (6.0 × 10⁻² J) · Topic: Mechanics (Work Energy Power).",
+      "explanation_pidgin": "For dis JAMB 2009 Physics question under Mechanics (Work Energy Power), the correct answer na Option A (6.0 × 10⁻² J)."
+    },
+    {
+      "question_number": 10,
+      "question_id": "PHY-2009-ORIG-Q10",
+      "canonical_id": "PHY-2009-Q10",
+      "aloc_id": "60bc3a29-a8fd-4b29-bd18-076f5907372f",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2009,
+      "topic": "Mechanics",
+      "subtopic": "Density Relative Density Upthrust",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MECHANICS",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "determine the work done in spring and elastic strings"
+      ],
+      "question": "A plastic sphere floats in water with 50% of its volume submerged. If it floats in glycerine with 40% of its volume submerged, the density of the glycerine is?",
+      "options": {
+        "A": "1400 kg m⁻³",
+        "B": "1250 kg m⁻³",
+        "C": "500 kg m⁻³",
+        "D": "1000 kg m⁻³"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2009 Physics Question 10 (Mechanics — Density Relative Density Upthrust). Syllabus objective: determine the work done in spring and elastic strings Verified answer: Option B (1250 kg m⁻³).",
+      "explanation_short": "Correct Option: B (1250 kg m⁻³) · Topic: Mechanics (Density Relative Density Upthrust).",
+      "explanation_pidgin": "For dis JAMB 2009 Physics question under Mechanics (Density Relative Density Upthrust), the correct answer na Option B (1250 kg m⁻³)."
+    },
+    {
+      "question_number": 11,
+      "question_id": "PHY-2009-ORIG-Q11",
+      "canonical_id": "PHY-2009-Q11",
+      "aloc_id": "f8ec8b38-1927-4f8a-a4fe-46fcf7bf1565",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2009,
+      "topic": "Heat",
+      "subtopic": "Temperature",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-HEAT",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "understand the advantages and disadvantages of electric engine over combustion engine"
+      ],
+      "question": "The thermometer whose reading is indicated by a change in color of its thermometric property is the?",
+      "options": {
+        "A": "bi-metalic strip thermometer",
+        "B": "thermocouple",
+        "C": "platinium resistance thermometer",
+        "D": "optical pyrometer"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2009 Physics Question 11 (Heat — Temperature). Syllabus objective: understand the advantages and disadvantages of electric engine over combustion engine Verified answer: Option D (optical pyrometer).",
+      "explanation_short": "Correct Option: D (optical pyrometer) · Topic: Heat (Temperature).",
+      "explanation_pidgin": "For dis JAMB 2009 Physics question under Heat (Temperature), the correct answer na Option D (optical pyrometer)."
+    },
+    {
+      "question_number": 12,
+      "question_id": "PHY-2009-ORIG-Q12",
+      "canonical_id": "PHY-2009-Q12",
+      "aloc_id": "ece64d13-5b02-4899-9a22-c49df15fbf3c",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2009,
+      "topic": "States Of Matter",
+      "subtopic": "UTME Objective",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "difficulty_score": 1,
+      "question": "At 4°C, the volume of a fixed mass of water is?",
+      "options": {
+        "A": "constant",
+        "B": "minimum",
+        "C": "maximum",
+        "D": "zero"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2009 Physics Question 12 (States Of Matter — UTME Objective). Syllabus objective: Master States Of Matter (UTME Objective) under JAMB UTME conditions. Verified answer: Option B (minimum).",
+      "explanation_short": "Correct Option: B (minimum) · Topic: States Of Matter (UTME Objective).",
+      "explanation_pidgin": "For dis JAMB 2009 Physics question under States Of Matter (UTME Objective), the correct answer na Option B (minimum)."
+    },
+    {
+      "question_number": 13,
+      "question_id": "PHY-2009-ORIG-Q13",
+      "canonical_id": "PHY-2009-Q13",
+      "aloc_id": "28793e7b-1759-48de-ae66-3e78cc3500ff",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2009,
+      "topic": "Electricity",
+      "subtopic": "Electrical Energy Power",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-ELECTRICITY",
+      "difficulty_score": 4,
+      "learning_objectives": [
+        "determine some applications/uses of conduction of electricity through gases"
+      ],
+      "question": "An electric heater rated 220 V, 1000 W is immersed into a bucket full of water. Calculate the mass of water if the temperature changes from 30 °C to 100 °C and the current flows for 300 seconds. [specific heat capacity of water = 4200 J kg⁻¹ K⁻¹]",
+      "options": {
+        "A": "4.28 kg",
+        "B": "42.86 kg",
+        "C": "1.02 kg",
+        "D": "7.14 kg"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2009 Physics Question 13 (Electricity — Electrical Energy Power). Syllabus objective: determine some applications/uses of conduction of electricity through gases Verified answer: Option C (1.02 kg).",
+      "explanation_short": "Correct Option: C (1.02 kg) · Topic: Electricity (Electrical Energy Power).",
+      "explanation_pidgin": "For dis JAMB 2009 Physics question under Electricity (Electrical Energy Power), the correct answer na Option C (1.02 kg)."
+    },
+    {
+      "question_number": 14,
+      "question_id": "PHY-2009-ORIG-Q14",
+      "canonical_id": "PHY-2009-Q14",
+      "aloc_id": "412b069f-8caf-4734-aa13-f3acd0a80486",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2009,
+      "topic": "Heat",
+      "subtopic": "Change Of State Latent Heat",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-HEAT",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "understand the advantages and disadvantages of electric engine over combustion engine"
+      ],
+      "question": "If the pressure of the vapor on top of an enclosed liquid is equal to the atmospheric pressure, what will be the temperature of the liquid enclosed?",
+      "options": {
+        "A": "room temperature",
+        "B": "boiling point",
+        "C": "freezing point",
+        "D": "standard temperature"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2009 Physics Question 14 (Heat — Change Of State Latent Heat). Syllabus objective: understand the advantages and disadvantages of electric engine over combustion engine Verified answer: Option B (boiling point).",
+      "explanation_short": "Correct Option: B (boiling point) · Topic: Heat (Change Of State Latent Heat).",
+      "explanation_pidgin": "For dis JAMB 2009 Physics question under Heat (Change Of State Latent Heat), the correct answer na Option B (boiling point)."
+    },
+    {
+      "question_number": 15,
+      "question_id": "PHY-2009-ORIG-Q15",
+      "canonical_id": "PHY-2009-Q15",
+      "aloc_id": "19bfd866-a4d0-4331-9584-88d947e39240",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2009,
+      "topic": "Heat",
+      "subtopic": "Change Of State Latent Heat",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-HEAT",
+      "difficulty_score": 4,
+      "learning_objectives": [
+        "understand the advantages and disadvantages of electric engine over combustion engine"
+      ],
+      "question": "A heating coil rated 1000 W is used to boil off completely 2 kg of boiling water. The time required to boil the water is?\n[Specific latent heat of vaporization of water = 2.3 × 10⁶ J kg⁻¹]",
+      "options": {
+        "A": "1.15 × 10⁴ s",
+        "B": "1.15 × 10³ s",
+        "C": "4.6 × 10⁴ s",
+        "D": "4.6 × 10³ s"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2009 Physics Question 15 (Heat — Change Of State Latent Heat). Syllabus objective: understand the advantages and disadvantages of electric engine over combustion engine Verified answer: Option D (4.6 × 10³ s).",
+      "explanation_short": "Correct Option: D (4.6 × 10³ s) · Topic: Heat (Change Of State Latent Heat).",
+      "explanation_pidgin": "For dis JAMB 2009 Physics question under Heat (Change Of State Latent Heat), the correct answer na Option D (4.6 × 10³ s)."
+    },
+    {
+      "question_number": 16,
+      "question_id": "PHY-2009-ORIG-Q16",
+      "canonical_id": "PHY-2009-Q16",
+      "aloc_id": "2efbe7f9-1868-41c3-a534-25ff109c8201",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2009,
+      "topic": "Heat",
+      "subtopic": "Kinetic Theory Of Matter",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-HEAT",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "understand the advantages and disadvantages of electric engine over combustion engine"
+      ],
+      "question": "It is observed that water will wet a clean glass because the?",
+      "options": {
+        "A": "cohesion of water to glass is stronger than the cohesion of water molecules",
+        "B": "adhesion of water molecules is weaker than the cohesion of water to glass",
+        "C": "cohesion of water to glass is weaker than the cohesion of water molecules",
+        "D": "adhesion of water molecules is stronger than the cohesion of water molecules"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2009 Physics Question 16 (Heat — Kinetic Theory Of Matter). Syllabus objective: understand the advantages and disadvantages of electric engine over combustion engine Verified answer: Option D (adhesion of water molecules is stronger than the cohesion of water molecules).",
+      "explanation_short": "Correct Option: D (adhesion of water molecules is stronger than the cohesion of water molecules) · Topic: Heat (Kinetic Theory Of Matter).",
+      "explanation_pidgin": "For dis JAMB 2009 Physics question under Heat (Kinetic Theory Of Matter), the correct answer na Option D (adhesion of water molecules is stronger than the cohesion of water molecules)."
+    },
+    {
+      "question_number": 17,
+      "question_id": "PHY-2009-ORIG-Q17",
+      "canonical_id": "PHY-2009-Q17",
+      "aloc_id": "45bf7d68-05d6-4d86-b329-dda0afd4ac8b",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2009,
+      "topic": "Heat",
+      "subtopic": "Heat Transfer",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-HEAT",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "understand the advantages and disadvantages of electric engine over combustion engine"
+      ],
+      "question": "A man standing 2 m from a charcoal fire is warmed mainly by?",
+      "options": {
+        "A": "convection",
+        "B": "radiation",
+        "C": "refraction",
+        "D": "conduction"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2009 Physics Question 17 (Heat — Heat Transfer). Syllabus objective: understand the advantages and disadvantages of electric engine over combustion engine Verified answer: Option B (radiation).",
+      "explanation_short": "Correct Option: B (radiation) · Topic: Heat (Heat Transfer).",
+      "explanation_pidgin": "For dis JAMB 2009 Physics question under Heat (Heat Transfer), the correct answer na Option B (radiation)."
+    },
+    {
+      "question_number": 18,
+      "question_id": "PHY-2009-ORIG-Q18",
+      "canonical_id": "PHY-2009-Q18",
+      "aloc_id": "4f999ecd-eb46-40d0-ad23-d38a104c3544",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2009,
+      "topic": "Waves",
+      "subtopic": "Sound",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-WAVES",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "identify the dangers involved in using lasers"
+      ],
+      "question": "Metal cables are used as telephone wires because?",
+      "options": {
+        "A": "they are cheap",
+        "B": "they are sourced locally",
+        "C": "the speed of sound in them is very low",
+        "D": "the speed of sound in them is very high"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2009 Physics Question 18 (Waves — Sound). Syllabus objective: identify the dangers involved in using lasers Verified answer: Option D (the speed of sound in them is very high).",
+      "explanation_short": "Correct Option: D (the speed of sound in them is very high) · Topic: Waves (Sound).",
+      "explanation_pidgin": "For dis JAMB 2009 Physics question under Waves (Sound), the correct answer na Option D (the speed of sound in them is very high)."
+    },
+    {
+      "question_number": 19,
+      "question_id": "PHY-2009-ORIG-Q19",
+      "canonical_id": "PHY-2009-Q19",
+      "aloc_id": "547cb5f5-61f3-4a85-8711-5f865a98a886",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2009,
+      "topic": "Waves",
+      "subtopic": "Sound",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-WAVES",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "identify the dangers involved in using lasers"
+      ],
+      "question": "Musical instruments playing the same note can be distinguished from one another owing to the differences in their?",
+      "options": {
+        "A": "quality",
+        "B": "pitch",
+        "C": "intensity",
+        "D": "loudness"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2009 Physics Question 19 (Waves — Sound). Syllabus objective: identify the dangers involved in using lasers Verified answer: Option A (quality).",
+      "explanation_short": "Correct Option: A (quality) · Topic: Waves (Sound).",
+      "explanation_pidgin": "For dis JAMB 2009 Physics question under Waves (Sound), the correct answer na Option A (quality)."
+    },
+    {
+      "question_number": 20,
+      "question_id": "PHY-2009-ORIG-Q20",
+      "canonical_id": "PHY-2009-Q20",
+      "aloc_id": "4ca60f5c-2636-48a8-8a66-1ce3b5e619e5",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2009,
+      "topic": "Waves",
+      "subtopic": "Electromagnetic Spectrum",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-WAVES",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "identify the dangers involved in using lasers"
+      ],
+      "question": "I. Moon.\nII. Sun.\nIII.street light.\nIV. stars.\n\n\nWhich of these are natural sources of light?",
+      "options": {
+        "A": "II, III, and IV only",
+        "B": "I, II and III only",
+        "C": "III and IV only",
+        "D": "II and IV only"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2009 Physics Question 20 (Waves — Electromagnetic Spectrum). Syllabus objective: identify the dangers involved in using lasers Verified answer: Option D (II and IV only).",
+      "explanation_short": "Correct Option: D (II and IV only) · Topic: Waves (Electromagnetic Spectrum).",
+      "explanation_pidgin": "For dis JAMB 2009 Physics question under Waves (Electromagnetic Spectrum), the correct answer na Option D (II and IV only)."
+    },
+    {
+      "question_number": 21,
+      "question_id": "PHY-2009-ORIG-Q21",
+      "canonical_id": "PHY-2009-Q21",
+      "aloc_id": "03d91367-ee25-4ed8-b01f-f6db13916e6a",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2009,
+      "topic": "Waves",
+      "subtopic": "Optical Instruments",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-WAVES",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "identify the dangers involved in using lasers"
+      ],
+      "question": "An object is placed 5 cm from the pole of a concave mirror. if the focal length of the mirror is 10 cm. what is the image distance?",
+      "options": {
+        "A": "10 cm in front of the mirror.",
+        "B": "5 cm in front of the mirror",
+        "C": "10 cm behind the mirror",
+        "D": "5 cm behind the mirror"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2009 Physics Question 21 (Waves — Optical Instruments). Syllabus objective: identify the dangers involved in using lasers Verified answer: Option C (10 cm behind the mirror).",
+      "explanation_short": "Correct Option: C (10 cm behind the mirror) · Topic: Waves (Optical Instruments).",
+      "explanation_pidgin": "For dis JAMB 2009 Physics question under Waves (Optical Instruments), the correct answer na Option C (10 cm behind the mirror)."
+    },
+    {
+      "question_number": 22,
+      "question_id": "PHY-2009-ORIG-Q22",
+      "canonical_id": "PHY-2009-Q22",
+      "aloc_id": "fa9bf797-2715-41a1-95c0-96da01211a78",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2009,
+      "topic": "Waves",
+      "subtopic": "Light Refraction",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-WAVES",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "identify the dangers involved in using lasers"
+      ],
+      "question": "Calculate the position of an object placed in front of a convex mirror having focal length of 12 cm such that an image is formed 6 cm away from the mirror",
+      "options": {
+        "A": "4.0 cm",
+        "B": "3.0 cm",
+        "C": "12.0 cm",
+        "D": "9.0 cm"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2009 Physics Question 22 (Waves — Light Refraction). Syllabus objective: identify the dangers involved in using lasers Verified answer: Option C (12.0 cm).",
+      "explanation_short": "Correct Option: C (12.0 cm) · Topic: Waves (Light Refraction).",
+      "explanation_pidgin": "For dis JAMB 2009 Physics question under Waves (Light Refraction), the correct answer na Option C (12.0 cm)."
+    },
+    {
+      "question_number": 23,
+      "question_id": "PHY-2009-ORIG-Q23",
+      "canonical_id": "PHY-2009-Q23",
+      "aloc_id": "68fbb90e-5d6e-4c98-9b73-3f45a5f68ba1",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2009,
+      "topic": "Waves",
+      "subtopic": "Light Refraction",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-WAVES",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "identify the dangers involved in using lasers"
+      ],
+      "question": "If the refractive index of crown glass is 1.51, its critical angle is?",
+      "options": {
+        "A": "48.6°",
+        "B": "22.5°",
+        "C": "41.5°",
+        "D": "45.0°"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2009 Physics Question 23 (Waves — Light Refraction). Syllabus objective: identify the dangers involved in using lasers Verified answer: Option C (41.5°).",
+      "explanation_short": "Correct Option: C (41.5°) · Topic: Waves (Light Refraction).",
+      "explanation_pidgin": "For dis JAMB 2009 Physics question under Waves (Light Refraction), the correct answer na Option C (41.5°)."
+    },
+    {
+      "question_number": 24,
+      "question_id": "PHY-2009-ORIG-Q24",
+      "canonical_id": "PHY-2009-Q24",
+      "aloc_id": "e5b27128-d138-4e0f-a029-7123f7dc24bc",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2009,
+      "topic": "Waves",
+      "subtopic": "Light Refraction",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-WAVES",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "identify the dangers involved in using lasers"
+      ],
+      "question": "When light passes through two media x and y of refraction indices 1.51 and 1.33 respectively, the speed of light in",
+      "options": {
+        "A": "x is same as in y",
+        "B": "x and y is same as in vacuum",
+        "C": "x is higher than in y",
+        "D": "y is higher than in x"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2009 Physics Question 24 (Waves — Light Refraction). Syllabus objective: identify the dangers involved in using lasers Verified answer: Option D (y is higher than in x).",
+      "explanation_short": "Correct Option: D (y is higher than in x) · Topic: Waves (Light Refraction).",
+      "explanation_pidgin": "For dis JAMB 2009 Physics question under Waves (Light Refraction), the correct answer na Option D (y is higher than in x)."
+    },
+    {
+      "question_number": 25,
+      "question_id": "PHY-2009-ORIG-Q25",
+      "canonical_id": "PHY-2009-Q25",
+      "aloc_id": "01ce1af3-fb16-4bb7-88e7-efb9bfbe4ecc",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2009,
+      "topic": "Waves",
+      "subtopic": "UTME Objective",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-WAVES",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "identify the dangers involved in using lasers"
+      ],
+      "question": "The ability of the human eye to focus object on the retina is referred to as the power of?",
+      "options": {
+        "A": "interference",
+        "B": "diffraction",
+        "C": "accomodation",
+        "D": "superposition"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2009 Physics Question 25 (Waves — UTME Objective). Syllabus objective: identify the dangers involved in using lasers Verified answer: Option C (accomodation).",
+      "explanation_short": "Correct Option: C (accomodation) · Topic: Waves (UTME Objective).",
+      "explanation_pidgin": "For dis JAMB 2009 Physics question under Waves (UTME Objective), the correct answer na Option C (accomodation)."
+    },
+    {
+      "question_number": 26,
+      "question_id": "PHY-2009-ORIG-Q26",
+      "canonical_id": "PHY-2009-Q26",
+      "aloc_id": "43d7a189-f6cf-424a-8f88-9988aff9099f",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2009,
+      "topic": "Waves",
+      "subtopic": "Dispersion And Colour",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-WAVES",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "identify the dangers involved in using lasers"
+      ],
+      "question": "Which of the following is a secondary colour",
+      "options": {
+        "A": "blue",
+        "B": "orange",
+        "C": "red",
+        "D": "green"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2009 Physics Question 26 (Waves — Dispersion And Colour). Syllabus objective: identify the dangers involved in using lasers Verified answer: Option B (orange).",
+      "explanation_short": "Correct Option: B (orange) · Topic: Waves (Dispersion And Colour).",
+      "explanation_pidgin": "For dis JAMB 2009 Physics question under Waves (Dispersion And Colour), the correct answer na Option B (orange)."
+    },
+    {
+      "question_number": 27,
+      "question_id": "PHY-2009-ORIG-Q27",
+      "canonical_id": "PHY-2009-Q27",
+      "aloc_id": "675fc973-ad45-401a-a290-3ee0e3d49e05",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2009,
+      "topic": "Electricity",
+      "subtopic": "Electrostatics",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-ELECTRICITY",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "determine some applications/uses of conduction of electricity through gases"
+      ],
+      "question": "If negative charges are induced on an electroscope and a positively charged rod is brought near the cap of the electroscope, the leaves will?",
+      "options": {
+        "A": "close up",
+        "B": "become positively charged",
+        "C": "become negatively charged",
+        "D": "open further"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2009 Physics Question 27 (Electricity — Electrostatics). Syllabus objective: determine some applications/uses of conduction of electricity through gases Verified answer: Option A (close up).",
+      "explanation_short": "Correct Option: A (close up) · Topic: Electricity (Electrostatics).",
+      "explanation_pidgin": "For dis JAMB 2009 Physics question under Electricity (Electrostatics), the correct answer na Option A (close up)."
+    },
+    {
+      "question_number": 28,
+      "question_id": "PHY-2009-ORIG-Q28",
+      "canonical_id": "PHY-2009-Q28",
+      "aloc_id": "cfb0fc67-82fb-409f-95ab-1e249c4b8838",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2009,
+      "topic": "Electricity",
+      "subtopic": "Current Voltage Resistance",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-ELECTRICITY",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "determine some applications/uses of conduction of electricity through gases"
+      ],
+      "question": "An electric lamp marked 240 V, 60 W is left to operate for an hour. How much energy is generated by the filament?",
+      "options": {
+        "A": "3.86 × 10⁵ J",
+        "B": "3.56 × 10⁵ J",
+        "C": "1.80 × 10⁴ J",
+        "D": "2.16 × 10⁵ J"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2009 Physics Question 28 (Electricity — Current Voltage Resistance). Syllabus objective: determine some applications/uses of conduction of electricity through gases Verified answer: Option D (2.16 × 10⁵ J).",
+      "explanation_short": "Correct Option: D (2.16 × 10⁵ J) · Topic: Electricity (Current Voltage Resistance).",
+      "explanation_pidgin": "For dis JAMB 2009 Physics question under Electricity (Current Voltage Resistance), the correct answer na Option D (2.16 × 10⁵ J)."
+    },
+    {
+      "question_number": 29,
+      "question_id": "PHY-2009-ORIG-Q29",
+      "canonical_id": "PHY-2009-Q29",
+      "aloc_id": "5cecffe6-e4ec-464f-86fa-eea13c09cc45",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2009,
+      "topic": "Electricity",
+      "subtopic": "Electromagnetic Induction",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-ELECTRICITY",
+      "difficulty_score": 4,
+      "learning_objectives": [
+        "determine some applications/uses of conduction of electricity through gases"
+      ],
+      "question": "A band of 500 rectangular loops of wire of area 20 cm by 20 cm, encloses a region of magnetic field which charges from 1.0T to 0.4T within 5 seconds, calculate the induced e.m.f.",
+      "options": {
+        "A": "5.60 v",
+        "B": "24.00 v",
+        "C": "0.24 v",
+        "D": "2.40 v"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2009 Physics Question 29 (Electricity — Electromagnetic Induction). Syllabus objective: determine some applications/uses of conduction of electricity through gases Verified answer: Option D (2.40 v).",
+      "explanation_short": "Correct Option: D (2.40 v) · Topic: Electricity (Electromagnetic Induction).",
+      "explanation_pidgin": "For dis JAMB 2009 Physics question under Electricity (Electromagnetic Induction), the correct answer na Option D (2.40 v)."
+    },
+    {
+      "question_number": 30,
+      "question_id": "PHY-2009-ORIG-Q30",
+      "canonical_id": "PHY-2009-Q30",
+      "aloc_id": "4fea0cbb-da58-49c3-876c-0b351da48d4b",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2009,
+      "topic": "Modern Physics",
+      "subtopic": "X Rays",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MODERN-PHYSICS",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "relate diodes to rectification and transistor to amplification"
+      ],
+      "question": "Cancerous cells can be destroyed by?",
+      "options": {
+        "A": "ultraviolet rays",
+        "B": "alpha particules",
+        "C": "x - rays",
+        "D": "infrared rays"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2009 Physics Question 30 (Modern Physics — X Rays). Syllabus objective: relate diodes to rectification and transistor to amplification Verified answer: Option C (x - rays).",
+      "explanation_short": "Correct Option: C (x - rays) · Topic: Modern Physics (X Rays).",
+      "explanation_pidgin": "For dis JAMB 2009 Physics question under Modern Physics (X Rays), the correct answer na Option C (x - rays)."
+    },
+    {
+      "question_number": 31,
+      "question_id": "PHY-2009-ORIG-Q31",
+      "canonical_id": "PHY-2009-Q31",
+      "aloc_id": "c2e8a7c9-f310-497c-b395-7a643492709e",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2009,
+      "topic": "Modern Physics",
+      "subtopic": "Radioactivity",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MODERN-PHYSICS",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "relate diodes to rectification and transistor to amplification"
+      ],
+      "question": "If the decay constant of a radioactive substance is 0.231 s⁻¹, the half-life is?",
+      "options": {
+        "A": "3.00 s",
+        "B": "0.12 s",
+        "C": "0.33 s",
+        "D": "1.50 s"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2009 Physics Question 31 (Modern Physics — Radioactivity). Syllabus objective: relate diodes to rectification and transistor to amplification Verified answer: Option A (3.00 s).",
+      "explanation_short": "Correct Option: A (3.00 s) · Topic: Modern Physics (Radioactivity).",
+      "explanation_pidgin": "For dis JAMB 2009 Physics question under Modern Physics (Radioactivity), the correct answer na Option A (3.00 s)."
+    },
+    {
+      "question_number": 32,
+      "question_id": "PHY-2009-ORIG-Q32",
+      "canonical_id": "PHY-2009-Q32",
+      "aloc_id": "b96ad7c9-2d2c-4556-bea5-bf5f1648ab97",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2009,
+      "topic": "Modern Physics",
+      "subtopic": "Radioactivity",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MODERN-PHYSICS",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "relate diodes to rectification and transistor to amplification"
+      ],
+      "question": "A piece of radioactive material contains 10²⁰ atoms. If the half‑life of the material is 20 seconds, the number of disintegrations in the first second is?",
+      "options": {
+        "A": "3.47 × 10¹⁸",
+        "B": "6.93 × 10²⁰",
+        "C": "3.47 × 10²⁰",
+        "D": "6.93 × 10¹⁸"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2009 Physics Question 32 (Modern Physics — Radioactivity). Syllabus objective: relate diodes to rectification and transistor to amplification Verified answer: Option A (3.47 × 10¹⁸).",
+      "explanation_short": "Correct Option: A (3.47 × 10¹⁸) · Topic: Modern Physics (Radioactivity).",
+      "explanation_pidgin": "For dis JAMB 2009 Physics question under Modern Physics (Radioactivity), the correct answer na Option A (3.47 × 10¹⁸)."
+    },
+    {
+      "question_number": 33,
+      "question_id": "PHY-2009-ORIG-Q33",
+      "canonical_id": "PHY-2009-Q33",
+      "aloc_id": "b401ca14-ad8c-4899-bbf8-ff8e7b3f27b1",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2009,
+      "topic": "Modern Physics",
+      "subtopic": "Photoelectric Effect",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MODERN-PHYSICS",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "relate diodes to rectification and transistor to amplification"
+      ],
+      "question": "Thermionic emission is the process whereby?",
+      "options": {
+        "A": "β - rays are produced",
+        "B": "holes are produced",
+        "C": "x - rays are produced",
+        "D": "electrons leave a hot element"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2009 Physics Question 33 (Modern Physics — Photoelectric Effect). Syllabus objective: relate diodes to rectification and transistor to amplification Verified answer: Option D (electrons leave a hot element).",
+      "explanation_short": "Correct Option: D (electrons leave a hot element) · Topic: Modern Physics (Photoelectric Effect).",
+      "explanation_pidgin": "For dis JAMB 2009 Physics question under Modern Physics (Photoelectric Effect), the correct answer na Option D (electrons leave a hot element)."
+    },
+    {
+      "question_number": 34,
+      "question_id": "PHY-2009-ORIG-Q34",
+      "canonical_id": "PHY-2009-Q34",
+      "aloc_id": "43f28210-29cf-43cc-bb8c-9214035aaa25",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2009,
+      "topic": "Electricity",
+      "subtopic": "Conductivity",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-ELECTRICITY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "determine some applications/uses of conduction of electricity through gases"
+      ],
+      "question": "Which of the following can conduct electricity owing to the presence of free mobile electrons?",
+      "options": {
+        "A": "germanium",
+        "B": "silicon",
+        "C": "grapefruit",
+        "D": "copper"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2009 Physics Question 34 (Electricity — Conductivity). Syllabus objective: determine some applications/uses of conduction of electricity through gases Verified answer: Option D (copper).",
+      "explanation_short": "Correct Option: D (copper) · Topic: Electricity (Conductivity).",
+      "explanation_pidgin": "For dis JAMB 2009 Physics question under Electricity (Conductivity), the correct answer na Option D (copper)."
+    },
+    {
+      "question_number": 35,
+      "question_id": "PHY-2009-ORIG-Q35",
+      "canonical_id": "PHY-2009-Q35",
+      "aloc_id": "47a9a782-020d-43be-9bb0-627b40eeb5dc",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2009,
+      "topic": "Modern Physics",
+      "subtopic": "Electronics Semiconductors",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MODERN-PHYSICS",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "relate diodes to rectification and transistor to amplification"
+      ],
+      "question": "When a pentavalent impurity is added to a pure semiconductor, it becomes?",
+      "options": {
+        "A": "a p-type semiconductor",
+        "B": "an n-type semiconductor",
+        "C": "an insulator",
+        "D": "an intrinsic semi-conductor"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2009 Physics Question 35 (Modern Physics — Electronics Semiconductors). Syllabus objective: relate diodes to rectification and transistor to amplification Verified answer: Option B (an n-type semiconductor).",
+      "explanation_short": "Correct Option: B (an n-type semiconductor) · Topic: Modern Physics (Electronics Semiconductors).",
+      "explanation_pidgin": "For dis JAMB 2009 Physics question under Modern Physics (Electronics Semiconductors), the correct answer na Option B (an n-type semiconductor)."
+    },
+    {
+      "question_number": 36,
+      "question_id": "PHY-2009-ORIG-Q36",
+      "canonical_id": "PHY-2009-Q36",
+      "aloc_id": "206823f8-3de0-4976-96c8-2646dc72f326",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2009,
+      "topic": "Measurement",
+      "subtopic": "Dimensions",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MEASUREMENT",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "apply Archimedes' principle and law of floatation to solve problems"
+      ],
+      "question": "The value of x, y and z respectively in the expression M^x L^y T^z for the universal gravitational constant G are?",
+      "options": {
+        "A": "2, -3, -2",
+        "B": "-1, 3, -2",
+        "C": "-1, 2, -3",
+        "D": "-2, -1, 3"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2009 Physics Question 36 (Measurement — Dimensions). Syllabus objective: apply Archimedes' principle and law of floatation to solve problems Verified answer: Option B (-1, 3, -2).",
+      "explanation_short": "Correct Option: B (-1, 3, -2) · Topic: Measurement (Dimensions).",
+      "explanation_pidgin": "For dis JAMB 2009 Physics question under Measurement (Dimensions), the correct answer na Option B (-1, 3, -2)."
+    },
+    {
+      "question_number": 37,
+      "question_id": "PHY-2009-ORIG-Q37",
+      "canonical_id": "PHY-2009-Q37",
+      "aloc_id": "5cb041c9-72ad-4dd9-bdae-3fcc2ec8b60d",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2009,
+      "topic": "Mechanics",
+      "subtopic": "Motion",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MECHANICS",
+      "difficulty_score": 4,
+      "learning_objectives": [
+        "determine the work done in spring and elastic strings"
+      ],
+      "question": "An aircraft attempts to fly due north at 100 km h⁻¹. If the wind blows against it from east to west at 60 km h⁻¹, its resultant velocity is?",
+      "options": {
+        "A": "117 km h⁻¹, N31°E",
+        "B": "127 km h⁻¹, N31°E",
+        "C": "117 km h⁻¹, N31°W",
+        "D": "127 km h⁻¹, N31°W"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2009 Physics Question 37 (Mechanics — Motion). Syllabus objective: determine the work done in spring and elastic strings Verified answer: Option C (117 km h⁻¹, N31°W).",
+      "explanation_short": "Correct Option: C (117 km h⁻¹, N31°W) · Topic: Mechanics (Motion).",
+      "explanation_pidgin": "For dis JAMB 2009 Physics question under Mechanics (Motion), the correct answer na Option C (117 km h⁻¹, N31°W)."
+    },
+    {
+      "question_number": 38,
+      "question_id": "PHY-2009-ORIG-Q38",
+      "canonical_id": "PHY-2009-Q38",
+      "aloc_id": "1769dd11-3de4-4128-a65c-7fa1fc478eb7",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2009,
+      "topic": "Mechanics",
+      "subtopic": "Motion",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MECHANICS",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "determine the work done in spring and elastic strings"
+      ],
+      "question": "A car accelerates uniformly from rest at 4 m s⁻². How far will it travel in the fifth complete second?",
+      "options": {
+        "A": "100 m",
+        "B": "50 m",
+        "C": "32 m",
+        "D": "18 m"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2009 Physics Question 38 (Mechanics — Motion). Syllabus objective: determine the work done in spring and elastic strings Verified answer: Option D (18 m).",
+      "explanation_short": "Correct Option: D (18 m) · Topic: Mechanics (Motion).",
+      "explanation_pidgin": "For dis JAMB 2009 Physics question under Mechanics (Motion), the correct answer na Option D (18 m)."
+    },
+    {
+      "question_number": 39,
+      "question_id": "PHY-2009-ORIG-Q39",
+      "canonical_id": "PHY-2009-Q39",
+      "aloc_id": "cbe94d2a-61fe-4a18-9deb-59cbcd174346",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2009,
+      "topic": "Mechanics",
+      "subtopic": "Momentum",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MECHANICS",
+      "difficulty_score": 4,
+      "learning_objectives": [
+        "determine the work done in spring and elastic strings"
+      ],
+      "question": "A body of mass 12 kg traveling at 4.2 m s⁻¹ collides with a second body of mass 18 kg at rest. Calculate their common velocity if the two bodies coalesce after collision?",
+      "options": {
+        "A": "1.5 m s⁻¹",
+        "B": "1.4 m s⁻¹",
+        "C": "2.1 m s⁻¹",
+        "D": "1.7 m s⁻¹"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2009 Physics Question 39 (Mechanics — Momentum). Syllabus objective: determine the work done in spring and elastic strings Verified answer: Option D (1.7 m s⁻¹).",
+      "explanation_short": "Correct Option: D (1.7 m s⁻¹) · Topic: Mechanics (Momentum).",
+      "explanation_pidgin": "For dis JAMB 2009 Physics question under Mechanics (Momentum), the correct answer na Option D (1.7 m s⁻¹)."
+    },
+    {
+      "question_number": 40,
+      "question_id": "PHY-2009-ORIG-Q40",
+      "canonical_id": "PHY-2009-Q40",
+      "aloc_id": "5ac4b6af-1f19-48c6-a661-031ee2589232",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2009,
+      "topic": "Mechanics",
+      "subtopic": "Friction Viscosity",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MECHANICS",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "determine the work done in spring and elastic strings"
+      ],
+      "question": "The terminal velocity of a ball-bearing falling through a viscous fluid is reached when the?",
+      "options": {
+        "A": "upthrust is equal to the weight of the ball",
+        "B": "ball accelerate uniformly",
+        "C": "upthrust is equal to the velocity of the ball",
+        "D": "velocity is uniform"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2009 Physics Question 40 (Mechanics — Friction Viscosity). Syllabus objective: determine the work done in spring and elastic strings Verified answer: Option D (velocity is uniform).",
+      "explanation_short": "Correct Option: D (velocity is uniform) · Topic: Mechanics (Friction Viscosity).",
+      "explanation_pidgin": "For dis JAMB 2009 Physics question under Mechanics (Friction Viscosity), the correct answer na Option D (velocity is uniform)."
+    },
+    {
+      "question_number": 41,
+      "question_id": "PHY-2009-ORIG-Q41",
+      "canonical_id": "PHY-2009-Q41",
+      "aloc_id": "6d9fb53c-cedb-412b-aeb5-668aa0d16ac7",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2009,
+      "topic": "States Of Matter",
+      "subtopic": "UTME Objective",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "difficulty_score": 3,
+      "question": "The pressure of two moles of an ideal gas at a temperature of 27 °C and volume 10⁻² m³ is?\n[R = 8.313 J mol⁻¹ K⁻¹]",
+      "options": {
+        "A": "4.99 × 10⁵ N m⁻²",
+        "B": "9.80 × 10³ N m⁻²",
+        "C": "4.98 × 10³ N m⁻²",
+        "D": "9.80 × 10⁵ N m⁻²"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2009 Physics Question 41 (States Of Matter — UTME Objective). Syllabus objective: Master States Of Matter (UTME Objective) under JAMB UTME conditions. Verified answer: Option A (4.99 × 10⁵ N m⁻²).",
+      "explanation_short": "Correct Option: A (4.99 × 10⁵ N m⁻²) · Topic: States Of Matter (UTME Objective).",
+      "explanation_pidgin": "For dis JAMB 2009 Physics question under States Of Matter (UTME Objective), the correct answer na Option A (4.99 × 10⁵ N m⁻²)."
+    },
+    {
+      "question_number": 42,
+      "question_id": "PHY-2009-ORIG-Q42",
+      "canonical_id": "PHY-2009-Q42",
+      "aloc_id": "09dc11ae-80f8-4f2e-85ea-557b15f09b21",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2009,
+      "topic": "Waves",
+      "subtopic": "Wave Properties",
+      "section": null,
+      "image_url": "https://res.cloudinary.com/aloc-ng/image/upload/v1774433244/ALOC-Questions/Physics/2009/PHYSICS_2009_Q_42_bdll2o.png",
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-WAVES",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "identify the dangers involved in using lasers"
+      ],
+      "question": "The wave phenomenon demonstrated in the diagram above is?",
+      "options": {
+        "A": "reflection",
+        "B": "deflection",
+        "C": "diffraction",
+        "D": "refraction"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2009 Physics Question 42 (Waves — Wave Properties). Syllabus objective: identify the dangers involved in using lasers Verified answer: Option C (diffraction).",
+      "explanation_short": "Correct Option: C (diffraction) · Topic: Waves (Wave Properties).",
+      "explanation_pidgin": "For dis JAMB 2009 Physics question under Waves (Wave Properties), the correct answer na Option C (diffraction)."
+    },
+    {
+      "question_number": 43,
+      "question_id": "PHY-2009-ORIG-Q43",
+      "canonical_id": "PHY-2009-Q43",
+      "aloc_id": "96a6009c-4f9d-4a59-adcb-fe31d8e8d1c3",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2009,
+      "topic": "Mechanics",
+      "subtopic": "Elasticity Hookes Law",
+      "section": null,
+      "image_url": "https://res.cloudinary.com/aloc-ng/image/upload/v1774433293/ALOC-Questions/Physics/2009/PHYSICS_2009_Q_43_due6xq.png",
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MECHANICS",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "determine the work done in spring and elastic strings"
+      ],
+      "question": "The diagram above represents the graph of the force F applied in stretching a spiral spring against the corresponding extension (X). The force constant of the spring is?",
+      "options": {
+        "A": "20 Nm⁻¹",
+        "B": "40 Nm⁻¹",
+        "C": "30 Nm⁻¹",
+        "D": "10 Nm⁻¹"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2009 Physics Question 43 (Mechanics — Elasticity Hookes Law). Syllabus objective: determine the work done in spring and elastic strings Verified answer: Option A (20 Nm⁻¹).",
+      "explanation_short": "Correct Option: A (20 Nm⁻¹) · Topic: Mechanics (Elasticity Hookes Law).",
+      "explanation_pidgin": "For dis JAMB 2009 Physics question under Mechanics (Elasticity Hookes Law), the correct answer na Option A (20 Nm⁻¹)."
+    },
+    {
+      "question_number": 44,
+      "question_id": "PHY-2009-ORIG-Q44",
+      "canonical_id": "PHY-2009-Q44",
+      "aloc_id": "6436cb53-e860-4e52-88bf-3e9be1afdc2a",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2009,
+      "topic": "Waves",
+      "subtopic": "Light Reflection",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-WAVES",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "identify the dangers involved in using lasers"
+      ],
+      "question": "If a light wave has a wavelength of 500nm in air, what is the frequency of the wave? [c = 3 × 10⁸ ms⁻¹]",
+      "options": {
+        "A": "3.0 × 10¹⁴ Hz",
+        "B": "6.0 × 10¹⁴ Hz",
+        "C": "6.0 × 10¹² Hz",
+        "D": "2.5 × 10¹⁴ Hz"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2009 Physics Question 44 (Waves — Light Reflection). Syllabus objective: identify the dangers involved in using lasers Verified answer: Option B (6.0 × 10¹⁴ Hz).",
+      "explanation_short": "Correct Option: B (6.0 × 10¹⁴ Hz) · Topic: Waves (Light Reflection).",
+      "explanation_pidgin": "For dis JAMB 2009 Physics question under Waves (Light Reflection), the correct answer na Option B (6.0 × 10¹⁴ Hz)."
+    },
+    {
+      "question_number": 45,
+      "question_id": "PHY-2009-ORIG-Q45",
+      "canonical_id": "PHY-2009-Q45",
+      "aloc_id": "8bd25862-083e-4450-a1b6-f2403ebfd413",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2009,
+      "topic": "Electricity",
+      "subtopic": "Electric Cells",
+      "section": null,
+      "image_url": "https://res.cloudinary.com/aloc-ng/image/upload/v1774433350/ALOC-Questions/Physics/2009/PHYSICS_2009_Q_45_treskz.png",
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-ELECTRICITY",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "determine some applications/uses of conduction of electricity through gases"
+      ],
+      "question": "Calculate the e.m.f of the cell in the above circuit if its internal resistance is negligible",
+      "options": {
+        "A": "12 V",
+        "B": "8 V",
+        "C": "2 V",
+        "D": "36 V"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2009 Physics Question 45 (Electricity — Electric Cells). Syllabus objective: determine some applications/uses of conduction of electricity through gases Verified answer: Option B (8 V).",
+      "explanation_short": "Correct Option: B (8 V) · Topic: Electricity (Electric Cells).",
+      "explanation_pidgin": "For dis JAMB 2009 Physics question under Electricity (Electric Cells), the correct answer na Option B (8 V)."
+    },
+    {
+      "question_number": 46,
+      "question_id": "PHY-2009-ORIG-Q46",
+      "canonical_id": "PHY-2009-Q46",
+      "aloc_id": "8881214f-1707-47c8-b7d8-c2576e039bac",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2009,
+      "topic": "Electricity",
+      "subtopic": "Circuits",
+      "section": null,
+      "image_url": "https://res.cloudinary.com/aloc-ng/image/upload/v1774433379/ALOC-Questions/Physics/2009/PHYSICS_2009_Q_46_exvpt2.png",
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-ELECTRICITY",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "determine some applications/uses of conduction of electricity through gases"
+      ],
+      "question": "From the diagram above, if the potential difference across the resistor, capacitor and inductor are 80V, 110V, 40V respectively, the effective potential difference is?",
+      "options": {
+        "A": "116.3 V",
+        "B": "50.0 V",
+        "C": "230.0 V",
+        "D": "106.3 V"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2009 Physics Question 46 (Electricity — Circuits). Syllabus objective: determine some applications/uses of conduction of electricity through gases Verified answer: Option D (106.3 V).",
+      "explanation_short": "Correct Option: D (106.3 V) · Topic: Electricity (Circuits).",
+      "explanation_pidgin": "For dis JAMB 2009 Physics question under Electricity (Circuits), the correct answer na Option D (106.3 V)."
+    },
+    {
+      "question_number": 47,
+      "question_id": "PHY-2009-ORIG-Q47",
+      "canonical_id": "PHY-2009-Q47",
+      "aloc_id": "47666467-41ac-45a7-bb16-68c3644af625",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2009,
+      "topic": "Waves",
+      "subtopic": "Wave Properties",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-WAVES",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "identify the dangers involved in using lasers"
+      ],
+      "question": "A progressive wave is represented by y = 10sin(1000πt - πx/34). Two layers of the wave separated by 153cm have a phase difference of?",
+      "options": {
+        "A": "270°",
+        "B": "45°",
+        "C": "90°",
+        "D": "180°"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2009 Physics Question 47 (Waves — Wave Properties). Syllabus objective: identify the dangers involved in using lasers Verified answer: Option C (90°).",
+      "explanation_short": "Correct Option: C (90°) · Topic: Waves (Wave Properties).",
+      "explanation_pidgin": "For dis JAMB 2009 Physics question under Waves (Wave Properties), the correct answer na Option C (90°)."
+    },
+    {
+      "question_number": 48,
+      "question_id": "PHY-2009-ORIG-Q48",
+      "canonical_id": "PHY-2009-Q48",
+      "aloc_id": "3f78a837-dd11-4ab2-bd18-aa05941603bf",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2009,
+      "topic": "Mechanics",
+      "subtopic": "Equilibrium Of Forces Moments",
+      "section": null,
+      "image_url": "https://res.cloudinary.com/aloc-ng/image/upload/v1774433406/ALOC-Questions/Physics/2009/PHYSICS_2009_Q_48_pdak2b.png",
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MECHANICS",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "determine the work done in spring and elastic strings"
+      ],
+      "question": "which of the diagrams above shows the position at which a small ball-bearing is in neutral equilibrium?",
+      "options": {
+        "A": "A",
+        "B": "B",
+        "C": "C",
+        "D": "D"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2009 Physics Question 48 (Mechanics — Equilibrium Of Forces Moments). Syllabus objective: determine the work done in spring and elastic strings Verified answer: Option D (D).",
+      "explanation_short": "Correct Option: D (D) · Topic: Mechanics (Equilibrium Of Forces Moments).",
+      "explanation_pidgin": "For dis JAMB 2009 Physics question under Mechanics (Equilibrium Of Forces Moments), the correct answer na Option D (D)."
+    },
+    {
+      "question_number": 49,
+      "question_id": "PHY-2009-ORIG-Q49",
+      "canonical_id": "PHY-2009-Q49",
+      "aloc_id": "deaab7c2-6fc2-45f6-89c4-65e04ce6102b",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2009,
+      "topic": "Modern Physics",
+      "subtopic": "Nuclear Physics",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MODERN-PHYSICS",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "relate diodes to rectification and transistor to amplification"
+      ],
+      "question": "The process of energy production in the sun is?",
+      "options": {
+        "A": "Nuclear fission",
+        "B": "Nuclear fusion",
+        "C": "Electron collision",
+        "D": "Radioactive decay"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2009 Physics Question 49 (Modern Physics — Nuclear Physics). Syllabus objective: relate diodes to rectification and transistor to amplification Verified answer: Option B (Nuclear fusion).",
+      "explanation_short": "Correct Option: B (Nuclear fusion) · Topic: Modern Physics (Nuclear Physics).",
+      "explanation_pidgin": "For dis JAMB 2009 Physics question under Modern Physics (Nuclear Physics), the correct answer na Option B (Nuclear fusion)."
+    },
+    {
+      "question_number": 50,
+      "question_id": "PHY-2009-ORIG-Q50",
+      "canonical_id": "PHY-2009-Q50",
+      "aloc_id": "b5dfc86a-c2fe-4d65-82bf-618d88b6df13",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2009,
+      "topic": "Mechanics",
+      "subtopic": "Motion",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MECHANICS",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "determine the work done in spring and elastic strings"
+      ],
+      "question": "A stone is dropped from the top of a tower 80m high. Calculate the time it takes to reach the ground. [g = 10 ms⁻²]",
+      "options": {
+        "A": "2 s",
+        "B": "4 s",
+        "C": "6 s",
+        "D": "8 s"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2009 Physics Question 50 (Mechanics — Motion). Syllabus objective: determine the work done in spring and elastic strings Verified answer: Option B (4 s).",
+      "explanation_short": "Correct Option: B (4 s) · Topic: Mechanics (Motion).",
+      "explanation_pidgin": "For dis JAMB 2009 Physics question under Mechanics (Motion), the correct answer na Option B (4 s)."
+    }
+  ]
+}

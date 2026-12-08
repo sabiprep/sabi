@@ -1,0 +1,1510 @@
+{
+  "id": "original",
+  "variant": "original",
+  "subject": "Physics",
+  "subject_slug": "physics",
+  "year": 2023,
+  "total_questions": 50,
+  "questions": [
+    {
+      "question_number": 1,
+      "question_id": "PHY-2023-ORIG-Q01",
+      "canonical_id": "PHY-2023-Q01",
+      "aloc_id": "6ff1183c-add8-4938-827a-b842c4cb9ed7",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2023,
+      "topic": "Waves",
+      "subtopic": "Wave Properties",
+      "section": null,
+      "image_url": "https://res.cloudinary.com/aloc-ng/image/upload/v1765614425/ALOC-Questions/Physics/2023/physics_2023-Q1_jx0lbx.png",
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-WAVES",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "identify the dangers involved in using lasers"
+      ],
+      "question": "The property of wave shown in the diagram above is?",
+      "options": {
+        "A": "Diffraction",
+        "B": "Refraction",
+        "C": "Polarisation",
+        "D": "Interference"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2023 Physics Question 1 (Waves — Wave Properties). Syllabus objective: identify the dangers involved in using lasers Verified answer: Option A (Diffraction).",
+      "explanation_short": "Correct Option: A (Diffraction) · Topic: Waves (Wave Properties).",
+      "explanation_pidgin": "For dis JAMB 2023 Physics question under Waves (Wave Properties), the correct answer na Option A (Diffraction)."
+    },
+    {
+      "question_number": 2,
+      "question_id": "PHY-2023-ORIG-Q02",
+      "canonical_id": "PHY-2023-Q02",
+      "aloc_id": "cc7362b7-3668-4ee5-8e66-eabad0acffc1",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2023,
+      "topic": "Electricity",
+      "subtopic": "Conduction Through Liquids Gases",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-ELECTRICITY",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "determine some applications/uses of conduction of electricity through gases"
+      ],
+      "question": "Which of the following statements regarding the application of electrical conduction via gases is/are correct?\nElectrical conduction in gas is applied in:\n(i) The identification of gases\n(ii) Lighting/fluorescent tubes\n(iii) Neon signs/Advertising industry\n(iv) Cathode ray oscilloscope/T.V. tubes",
+      "options": {
+        "A": "(i), (iii) and (iv) only",
+        "B": "(i), (ii), (iii) and (iv)",
+        "C": "(ii), (iii) and (iv) only",
+        "D": "(i), (ii) and (iii) only"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2023 Physics Question 2 (Electricity — Conduction Through Liquids Gases). Syllabus objective: determine some applications/uses of conduction of electricity through gases Verified answer: Option B ((i), (ii), (iii) and (iv)).",
+      "explanation_short": "Correct Option: B ((i), (ii), (iii) and (iv)) · Topic: Electricity (Conduction Through Liquids Gases).",
+      "explanation_pidgin": "For dis JAMB 2023 Physics question under Electricity (Conduction Through Liquids Gases), the correct answer na Option B ((i), (ii), (iii) and (iv))."
+    },
+    {
+      "question_number": 3,
+      "question_id": "PHY-2023-ORIG-Q03",
+      "canonical_id": "PHY-2023-Q03",
+      "aloc_id": "a3b9f710-bc7f-4007-add5-8bfc26dba2d4",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2023,
+      "topic": "Mechanics",
+      "subtopic": "Equilibrium Of Forces Moments",
+      "section": null,
+      "image_url": "https://res.cloudinary.com/aloc-ng/image/upload/v1765614619/ALOC-Questions/Physics/2023/physics_2023-Q3_yxq78q.png",
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MECHANICS",
+      "difficulty_score": 4,
+      "learning_objectives": [
+        "determine the work done in spring and elastic strings"
+      ],
+      "question": "Find the tension in the two cords shown in the figure above. Neglect the mass of the cords, and assume that the angle is 38° and the mass m is 220 kg\n[Take g = 9.8 ms⁻²]",
+      "options": {
+        "A": "T₁ = 2864 N, T₂= 3612 N",
+        "B": "T₁= 3612 N, T₂ = 2864 N",
+        "C": "T₁= 3502 N, T₂= 2760 N",
+        "D": "T₁ = 2760 N, T₂ = 3502 N"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2023 Physics Question 3 (Mechanics — Equilibrium Of Forces Moments). Syllabus objective: determine the work done in spring and elastic strings Verified answer: Option C (T₁= 3502 N, T₂= 2760 N).",
+      "explanation_short": "Correct Option: C (T₁= 3502 N, T₂= 2760 N) · Topic: Mechanics (Equilibrium Of Forces Moments).",
+      "explanation_pidgin": "For dis JAMB 2023 Physics question under Mechanics (Equilibrium Of Forces Moments), the correct answer na Option C (T₁= 3502 N, T₂= 2760 N)."
+    },
+    {
+      "question_number": 4,
+      "question_id": "PHY-2023-ORIG-Q04",
+      "canonical_id": "PHY-2023-Q04",
+      "aloc_id": "79277273-7505-47cf-a2e3-a408667086d1",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2023,
+      "topic": "Mechanics",
+      "subtopic": "Projectiles",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MECHANICS",
+      "difficulty_score": 4,
+      "learning_objectives": [
+        "determine the work done in spring and elastic strings"
+      ],
+      "question": "A missile is launched with a speed of 75 ms-1 at an angle of 22° above the surface of a warship. Find the horizontal range achieved by the missile. Ignore the effects of air resistance.\n\n[Take g = 10 ms⁻²]",
+      "options": {
+        "A": "195",
+        "B": "271 m",
+        "C": "391 m",
+        "D": "136 m"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2023 Physics Question 4 (Mechanics — Projectiles). Syllabus objective: determine the work done in spring and elastic strings Verified answer: Option C (391 m).",
+      "explanation_short": "Correct Option: C (391 m) · Topic: Mechanics (Projectiles).",
+      "explanation_pidgin": "For dis JAMB 2023 Physics question under Mechanics (Projectiles), the correct answer na Option C (391 m)."
+    },
+    {
+      "question_number": 5,
+      "question_id": "PHY-2023-ORIG-Q05",
+      "canonical_id": "PHY-2023-Q05",
+      "aloc_id": "6f5a8df2-287f-485c-842a-22b3ae693b9f",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2023,
+      "topic": "Heat",
+      "subtopic": "Vapours Humidity",
+      "section": null,
+      "image_url": "https://res.cloudinary.com/aloc-ng/image/upload/v1765614729/ALOC-Questions/Physics/2023/physics_2023-Q5_snfh7b.png",
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-HEAT",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "understand the advantages and disadvantages of electric engine over combustion engine"
+      ],
+      "question": "On a particular hot day, the temperature is 40°C and the partial pressure of water vapor in the air is 38.8 mmHg. What is the relative humidity?",
+      "options": {
+        "A": "70",
+        "B": "62",
+        "C": "80",
+        "D": "42"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2023 Physics Question 5 (Heat — Vapours Humidity). Syllabus objective: understand the advantages and disadvantages of electric engine over combustion engine Verified answer: Option A (70).",
+      "explanation_short": "Correct Option: A (70) · Topic: Heat (Vapours Humidity).",
+      "explanation_pidgin": "For dis JAMB 2023 Physics question under Heat (Vapours Humidity), the correct answer na Option A (70)."
+    },
+    {
+      "question_number": 6,
+      "question_id": "PHY-2023-ORIG-Q06",
+      "canonical_id": "PHY-2023-Q06",
+      "aloc_id": "fbce119f-7826-4777-a4a0-414085886bea",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2023,
+      "topic": "Measurement",
+      "subtopic": "Pressure",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MEASUREMENT",
+      "difficulty_score": 4,
+      "learning_objectives": [
+        "apply Archimedes' principle and law of floatation to solve problems"
+      ],
+      "question": "Calculate the absolute pressure at the bottom of a lake at a depth of 32.8 m. Assume the density of the water is 1 × 10³ kgm⁻³ and the air above is at a pressure of 101.3 kPa. [Take g = 9.8 ms⁻²]",
+      "options": {
+        "A": "422.7 kPa",
+        "B": "220.14 kPa",
+        "C": "464.53 kPa",
+        "D": "321.74 kPa"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2023 Physics Question 6 (Measurement — Pressure). Syllabus objective: apply Archimedes' principle and law of floatation to solve problems Verified answer: Option A (422.7 kPa).",
+      "explanation_short": "Correct Option: A (422.7 kPa) · Topic: Measurement (Pressure).",
+      "explanation_pidgin": "For dis JAMB 2023 Physics question under Measurement (Pressure), the correct answer na Option A (422.7 kPa)."
+    },
+    {
+      "question_number": 7,
+      "question_id": "PHY-2023-ORIG-Q07",
+      "canonical_id": "PHY-2023-Q07",
+      "aloc_id": "d25b6113-9203-4907-85f9-70c87ea26335",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2023,
+      "topic": "Electricity",
+      "subtopic": "Current Voltage Resistance",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-ELECTRICITY",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "determine some applications/uses of conduction of electricity through gases"
+      ],
+      "question": "The terminals of a battery of emf 24.0 V and internal resistance of 1.0 Ω is connected to an external resistor 5.0 Ω. Find the terminal p.d.",
+      "options": {
+        "A": "18.0V",
+        "B": "12.0V",
+        "C": "16.0V",
+        "D": "20.0V"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2023 Physics Question 7 (Electricity — Current Voltage Resistance). Syllabus objective: determine some applications/uses of conduction of electricity through gases Verified answer: Option D (20.0V).",
+      "explanation_short": "Correct Option: D (20.0V) · Topic: Electricity (Current Voltage Resistance).",
+      "explanation_pidgin": "For dis JAMB 2023 Physics question under Electricity (Current Voltage Resistance), the correct answer na Option D (20.0V)."
+    },
+    {
+      "question_number": 8,
+      "question_id": "PHY-2023-ORIG-Q08",
+      "canonical_id": "PHY-2023-Q08",
+      "aloc_id": "b56e2f7b-dd6a-4dde-ac53-de0a0ce60267",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2023,
+      "topic": "Mechanics",
+      "subtopic": "Motion",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MECHANICS",
+      "difficulty_score": 4,
+      "learning_objectives": [
+        "determine the work done in spring and elastic strings"
+      ],
+      "question": "A lorry accelerates uniformly in a straight line with acceleration of 4ms⁻² and covers a distance of 250 m in a time interval of 10 s. How far will it travel in the next 10 s?",
+      "options": {
+        "A": "650 m",
+        "B": "900 m",
+        "C": "800 m",
+        "D": "250 m"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2023 Physics Question 8 (Mechanics — Motion). Syllabus objective: determine the work done in spring and elastic strings Verified answer: Option A (650 m).",
+      "explanation_short": "Correct Option: A (650 m) · Topic: Mechanics (Motion).",
+      "explanation_pidgin": "For dis JAMB 2023 Physics question under Mechanics (Motion), the correct answer na Option A (650 m)."
+    },
+    {
+      "question_number": 9,
+      "question_id": "PHY-2023-ORIG-Q09",
+      "canonical_id": "PHY-2023-Q09",
+      "aloc_id": "6ab2121b-f57a-4876-b326-6c1705470953",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2023,
+      "topic": "Modern Physics",
+      "subtopic": "Radioactivity",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MODERN-PHYSICS",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "relate diodes to rectification and transistor to amplification"
+      ],
+      "question": "The half life of a radioactive material is 12 days. Calculate the decay constant.",
+      "options": {
+        "A": "0.8663 day⁻¹",
+        "B": "0.04331 day⁻¹",
+        "C": "0.17325 day⁻¹",
+        "D": "0.05775 day⁻¹"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2023 Physics Question 9 (Modern Physics — Radioactivity). Syllabus objective: relate diodes to rectification and transistor to amplification Verified answer: Option D (0.05775 day⁻¹).",
+      "explanation_short": "Correct Option: D (0.05775 day⁻¹) · Topic: Modern Physics (Radioactivity).",
+      "explanation_pidgin": "For dis JAMB 2023 Physics question under Modern Physics (Radioactivity), the correct answer na Option D (0.05775 day⁻¹)."
+    },
+    {
+      "question_number": 10,
+      "question_id": "PHY-2023-ORIG-Q10",
+      "canonical_id": "PHY-2023-Q10",
+      "aloc_id": "756d1cb8-715a-4397-a9cf-304bb343c1c5",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2023,
+      "topic": "Modern Physics",
+      "subtopic": "Electronics Semiconductors",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MODERN-PHYSICS",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "relate diodes to rectification and transistor to amplification"
+      ],
+      "question": "The number of holes in an intrinsic semiconductor",
+      "options": {
+        "A": "s not equal to the number of free electrons",
+        "B": "is greater than the number of free electrons",
+        "C": "is equal to the number of free electrons",
+        "D": "is less than the number of free electrons"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2023 Physics Question 10 (Modern Physics — Electronics Semiconductors). Syllabus objective: relate diodes to rectification and transistor to amplification Verified answer: Option C (is equal to the number of free electrons).",
+      "explanation_short": "Correct Option: C (is equal to the number of free electrons) · Topic: Modern Physics (Electronics Semiconductors).",
+      "explanation_pidgin": "For dis JAMB 2023 Physics question under Modern Physics (Electronics Semiconductors), the correct answer na Option C (is equal to the number of free electrons)."
+    },
+    {
+      "question_number": 11,
+      "question_id": "PHY-2023-ORIG-Q11",
+      "canonical_id": "PHY-2023-Q11",
+      "aloc_id": "866ddc5e-6b63-411f-96d5-0270a44f93a9",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2023,
+      "topic": "Mechanics",
+      "subtopic": "Equilibrium Of Forces Moments",
+      "section": null,
+      "image_url": "https://res.cloudinary.com/aloc-ng/image/upload/v1765614783/ALOC-Questions/Physics/2023/physics_2023-Q11_nw4jov.jpg",
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MECHANICS",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "determine the work done in spring and elastic strings"
+      ],
+      "question": "Name the type of equilibrium for each position of the ball",
+      "options": {
+        "A": "A - unstable, B - neutral, C - stable",
+        "B": "A - stable, B - neutral, C - unstable",
+        "C": "A - stable, B - unstable, C - neutral",
+        "D": "A - unstable, B - stable, C - neutral"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2023 Physics Question 11 (Mechanics — Equilibrium Of Forces Moments). Syllabus objective: determine the work done in spring and elastic strings Verified answer: Option D (A - unstable, B - stable, C - neutral).",
+      "explanation_short": "Correct Option: D (A - unstable, B - stable, C - neutral) · Topic: Mechanics (Equilibrium Of Forces Moments).",
+      "explanation_pidgin": "For dis JAMB 2023 Physics question under Mechanics (Equilibrium Of Forces Moments), the correct answer na Option D (A - unstable, B - stable, C - neutral)."
+    },
+    {
+      "question_number": 12,
+      "question_id": "PHY-2023-ORIG-Q12",
+      "canonical_id": "PHY-2023-Q12",
+      "aloc_id": "01f47840-7ba2-4840-bc25-31a520193d7d",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2023,
+      "topic": "Waves",
+      "subtopic": "UTME Objective",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-WAVES",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "identify the dangers involved in using lasers"
+      ],
+      "question": "Rainbow formation is as a result of the combination of which of the following phenomena?\n(i) Reflection\n(ii) Dispersion\n(iii) Total internal reflection\n(iv) Refraction",
+      "options": {
+        "A": "(ii) and (iv) only",
+        "B": "(i), (iii) and (iv) only",
+        "C": "(ii), (iii) and (iv) only",
+        "D": "(i), (ii) and (iv) only"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2023 Physics Question 12 (Waves — UTME Objective). Syllabus objective: identify the dangers involved in using lasers Verified answer: Option D ((i), (ii) and (iv) only).",
+      "explanation_short": "Correct Option: D ((i), (ii) and (iv) only) · Topic: Waves (UTME Objective).",
+      "explanation_pidgin": "For dis JAMB 2023 Physics question under Waves (UTME Objective), the correct answer na Option D ((i), (ii) and (iv) only)."
+    },
+    {
+      "question_number": 13,
+      "question_id": "PHY-2023-ORIG-Q13",
+      "canonical_id": "PHY-2023-Q13",
+      "aloc_id": "679fd34c-9fa8-47c0-939e-89c363af6d63",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2023,
+      "topic": "Heat",
+      "subtopic": "Heat Transfer",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-HEAT",
+      "difficulty_score": 4,
+      "learning_objectives": [
+        "understand the advantages and disadvantages of electric engine over combustion engine"
+      ],
+      "question": "The surface temperature of a swimming pool on a warm day is 25ºC and the temperature at the bottom is 15ºC. If the swimming pool has a surface area of 620 m² and a depth of 1.5m. Find the rate at which energy is transferred by conduction from the surface to the bottom of the swimming pool. [Thermal conductivity of water (k) = 0.6071 Wm⁻¹K⁻¹]",
+      "options": {
+        "A": "2.5 kW",
+        "B": "250 kW",
+        "C": "300 kW",
+        "D": "3.0 kW"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2023 Physics Question 13 (Heat — Heat Transfer). Syllabus objective: understand the advantages and disadvantages of electric engine over combustion engine Verified answer: Option A (2.5 kW).",
+      "explanation_short": "Correct Option: A (2.5 kW) · Topic: Heat (Heat Transfer).",
+      "explanation_pidgin": "For dis JAMB 2023 Physics question under Heat (Heat Transfer), the correct answer na Option A (2.5 kW)."
+    },
+    {
+      "question_number": 14,
+      "question_id": "PHY-2023-ORIG-Q14",
+      "canonical_id": "PHY-2023-Q14",
+      "aloc_id": "6ff687c1-2dcb-4682-b0f1-c0bfea87269a",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2023,
+      "topic": "Modern Physics",
+      "subtopic": "Nuclear Physics",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MODERN-PHYSICS",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "relate diodes to rectification and transistor to amplification"
+      ],
+      "question": "Which process is responsible for production of energy in stars?",
+      "options": {
+        "A": "Nuclear reaction",
+        "B": "Nuclear fission",
+        "C": "Nuclear fusion",
+        "D": "Radioactive decay"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2023 Physics Question 14 (Modern Physics — Nuclear Physics). Syllabus objective: relate diodes to rectification and transistor to amplification Verified answer: Option C (Nuclear fusion).",
+      "explanation_short": "Correct Option: C (Nuclear fusion) · Topic: Modern Physics (Nuclear Physics).",
+      "explanation_pidgin": "For dis JAMB 2023 Physics question under Modern Physics (Nuclear Physics), the correct answer na Option C (Nuclear fusion)."
+    },
+    {
+      "question_number": 15,
+      "question_id": "PHY-2023-ORIG-Q15",
+      "canonical_id": "PHY-2023-Q15",
+      "aloc_id": "0f86261f-03ef-469a-a8c2-8a81cface83d",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2023,
+      "topic": "Mechanics",
+      "subtopic": "Work Energy Power",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MECHANICS",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "determine the work done in spring and elastic strings"
+      ],
+      "question": "How much net work is required to accelerate a 1200 kg car from 10ms⁻¹ to 15ms⁻¹",
+      "options": {
+        "A": "1.95×10⁵ J",
+        "B": "1.35×10⁴ J",
+        "C": "7.5×10⁴ J",
+        "D": "6.0×10⁴ J"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2023 Physics Question 15 (Mechanics — Work Energy Power). Syllabus objective: determine the work done in spring and elastic strings Verified answer: Option C (7.5×10⁴ J).",
+      "explanation_short": "Correct Option: C (7.5×10⁴ J) · Topic: Mechanics (Work Energy Power).",
+      "explanation_pidgin": "For dis JAMB 2023 Physics question under Mechanics (Work Energy Power), the correct answer na Option C (7.5×10⁴ J)."
+    },
+    {
+      "question_number": 16,
+      "question_id": "PHY-2023-ORIG-Q16",
+      "canonical_id": "PHY-2023-Q16",
+      "aloc_id": "3fb6fc78-c527-4201-bae4-5bcd3194becb",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2023,
+      "topic": "Mechanics",
+      "subtopic": "Elasticity Hookes Law",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MECHANICS",
+      "difficulty_score": 4,
+      "learning_objectives": [
+        "determine the work done in spring and elastic strings"
+      ],
+      "question": "A wire of radius 0.2 mm is extended by 0.5% of its length when supported by a load of 1.5 kg. Determine the Young's modulus for the material of the wire. [Take g = 10 ms⁻²]",
+      "options": {
+        "A": "2.4×10¹⁰ (Nm⁻²)",
+        "B": "1.5×10¹⁰ (Nm⁻²)",
+        "C": "2.4×10⁹ (Nm⁻²)",
+        "D": "1.3×10¹⁰ (Nm⁻²)"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2023 Physics Question 16 (Mechanics — Elasticity Hookes Law). Syllabus objective: determine the work done in spring and elastic strings Verified answer: Option A (2.4×10¹⁰ (Nm⁻²)).",
+      "explanation_short": "Correct Option: A (2.4×10¹⁰ (Nm⁻²)) · Topic: Mechanics (Elasticity Hookes Law).",
+      "explanation_pidgin": "For dis JAMB 2023 Physics question under Mechanics (Elasticity Hookes Law), the correct answer na Option A (2.4×10¹⁰ (Nm⁻²))."
+    },
+    {
+      "question_number": 17,
+      "question_id": "PHY-2023-ORIG-Q17",
+      "canonical_id": "PHY-2023-Q17",
+      "aloc_id": "a837df5c-e241-46bf-b542-711acfcd671d",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2023,
+      "topic": "Mechanics",
+      "subtopic": "Circular Motion",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MECHANICS",
+      "difficulty_score": 4,
+      "learning_objectives": [
+        "determine the work done in spring and elastic strings"
+      ],
+      "question": "A man swung an object of mass 2 kg in a circular path with a rope 1.2 m long. If the object was swung at 120 rev/min, find the tension in the rope.",
+      "options": {
+        "A": "400",
+        "B": "288",
+        "C": "240",
+        "D": "379"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2023 Physics Question 17 (Mechanics — Circular Motion). Syllabus objective: determine the work done in spring and elastic strings Verified answer: Option D (379).",
+      "explanation_short": "Correct Option: D (379) · Topic: Mechanics (Circular Motion).",
+      "explanation_pidgin": "For dis JAMB 2023 Physics question under Mechanics (Circular Motion), the correct answer na Option D (379)."
+    },
+    {
+      "question_number": 18,
+      "question_id": "PHY-2023-ORIG-Q18",
+      "canonical_id": "PHY-2023-Q18",
+      "aloc_id": "c9db0a6b-80bc-4e72-830e-68b9f2dc2d34",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2023,
+      "topic": "Mechanics",
+      "subtopic": "Simple Machines",
+      "section": null,
+      "image_url": "https://res.cloudinary.com/aloc-ng/image/upload/v1765614819/ALOC-Questions/Physics/2023/physics_2023-Q18_fexzla.jpg",
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MECHANICS",
+      "difficulty_score": 4,
+      "learning_objectives": [
+        "determine the work done in spring and elastic strings"
+      ],
+      "question": "A 200 kg load is raised using a 110 m long lever as shown in the diagram above. The load is 10m from the pivot P. If the efficiency of the lever is 80%, find the effort E required to lift the load. [Take g = 10ms⁻²]",
+      "options": {
+        "A": "250 N",
+        "B": "300 N",
+        "C": "450 N",
+        "D": "200 N"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2023 Physics Question 18 (Mechanics — Simple Machines). Syllabus objective: determine the work done in spring and elastic strings Verified answer: Option A (250 N).",
+      "explanation_short": "Correct Option: A (250 N) · Topic: Mechanics (Simple Machines).",
+      "explanation_pidgin": "For dis JAMB 2023 Physics question under Mechanics (Simple Machines), the correct answer na Option A (250 N)."
+    },
+    {
+      "question_number": 19,
+      "question_id": "PHY-2023-ORIG-Q19",
+      "canonical_id": "PHY-2023-Q19",
+      "aloc_id": "2a6a1d28-ebb5-4fe2-abd9-e50a7df5517f",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2023,
+      "topic": "Heat",
+      "subtopic": "UTME Objective",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-HEAT",
+      "difficulty_score": 4,
+      "learning_objectives": [
+        "understand the advantages and disadvantages of electric engine over combustion engine"
+      ],
+      "question": "An air bubble of radius 4.5 cm initially at a depth of 12 m below the water surface rises to the surface. If the atmospheric pressure is equal to 10.34 m of water, the radius of the bubble just before it reaches the water surface is",
+      "options": {
+        "A": "6.43 cm",
+        "B": "8.24 cm",
+        "C": "4.26 cm",
+        "D": "5.82 cm"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2023 Physics Question 19 (Heat — UTME Objective). Syllabus objective: understand the advantages and disadvantages of electric engine over combustion engine Verified answer: Option D (5.82 cm).",
+      "explanation_short": "Correct Option: D (5.82 cm) · Topic: Heat (UTME Objective).",
+      "explanation_pidgin": "For dis JAMB 2023 Physics question under Heat (UTME Objective), the correct answer na Option D (5.82 cm)."
+    },
+    {
+      "question_number": 20,
+      "question_id": "PHY-2023-ORIG-Q20",
+      "canonical_id": "PHY-2023-Q20",
+      "aloc_id": "4b648b1e-f6f1-4ded-9d78-252f75917c47",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2023,
+      "topic": "Electricity",
+      "subtopic": "Capacitors",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-ELECTRICITY",
+      "difficulty_score": 4,
+      "learning_objectives": [
+        "determine some applications/uses of conduction of electricity through gases"
+      ],
+      "question": "A parallel plate capacitor separated by an air gap is made of 0.8m² tin plates and 20 mm apart. It is connected to 120 V battery. What is the charge on each plate? Take εo = 8.85×10⁻¹²Fm⁻¹",
+      "options": {
+        "A": "3.54nC",
+        "B": "42.5nC",
+        "C": "35.4nC",
+        "D": "4.25nC"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2023 Physics Question 20 (Electricity — Capacitors). Syllabus objective: determine some applications/uses of conduction of electricity through gases Verified answer: Option B (42.5nC).",
+      "explanation_short": "Correct Option: B (42.5nC) · Topic: Electricity (Capacitors).",
+      "explanation_pidgin": "For dis JAMB 2023 Physics question under Electricity (Capacitors), the correct answer na Option B (42.5nC)."
+    },
+    {
+      "question_number": 21,
+      "question_id": "PHY-2023-ORIG-Q21",
+      "canonical_id": "PHY-2023-Q21",
+      "aloc_id": "91e91854-0b79-4b9c-a425-56758b56ab3c",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2023,
+      "topic": "Heat",
+      "subtopic": "Heat Transfer",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-HEAT",
+      "difficulty_score": 4,
+      "learning_objectives": [
+        "understand the advantages and disadvantages of electric engine over combustion engine"
+      ],
+      "question": "What is the amount of heat required to raise the temperature of a 0.02 kg of ice cube from −10°C to 10°C ? [specific latent heat of fusion of ice = 3.34 x 10⁵ Jkg⁻¹, Specific heat capacity of water = 4200 Jkg⁻¹ k⁻¹, Specific heat capacity of ice = 2100 Jkg⁻¹ k⁻¹]",
+      "options": {
+        "A": "6680 J",
+        "B": "1680 J",
+        "C": "7520 J",
+        "D": "7940 J"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2023 Physics Question 21 (Heat — Heat Transfer). Syllabus objective: understand the advantages and disadvantages of electric engine over combustion engine Verified answer: Option D (7940 J).",
+      "explanation_short": "Correct Option: D (7940 J) · Topic: Heat (Heat Transfer).",
+      "explanation_pidgin": "For dis JAMB 2023 Physics question under Heat (Heat Transfer), the correct answer na Option D (7940 J)."
+    },
+    {
+      "question_number": 22,
+      "question_id": "PHY-2023-ORIG-Q22",
+      "canonical_id": "PHY-2023-Q22",
+      "aloc_id": "7d053008-89aa-4bad-a363-a6574017726b",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2023,
+      "topic": "Heat",
+      "subtopic": "Temperature",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-HEAT",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "understand the advantages and disadvantages of electric engine over combustion engine"
+      ],
+      "question": "Which of the following thermometers measures temperature from the thermal radiation emitted by objects?",
+      "options": {
+        "A": "Pyrometer thermometer",
+        "B": "Platinum resistance thermometer",
+        "C": "Thermocouple thermometer",
+        "D": "Constant pressure gas thermometer"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2023 Physics Question 22 (Heat — Temperature). Syllabus objective: understand the advantages and disadvantages of electric engine over combustion engine Verified answer: Option A (Pyrometer thermometer).",
+      "explanation_short": "Correct Option: A (Pyrometer thermometer) · Topic: Heat (Temperature).",
+      "explanation_pidgin": "For dis JAMB 2023 Physics question under Heat (Temperature), the correct answer na Option A (Pyrometer thermometer)."
+    },
+    {
+      "question_number": 23,
+      "question_id": "PHY-2023-ORIG-Q23",
+      "canonical_id": "PHY-2023-Q23",
+      "aloc_id": "99c77ab8-a22b-4418-92f0-816597673fa8",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2023,
+      "topic": "Mechanics",
+      "subtopic": "Friction Viscosity",
+      "section": null,
+      "image_url": "https://res.cloudinary.com/aloc-ng/image/upload/v1765614857/ALOC-Questions/Physics/2023/physics_2023-Q23_ehlmzy.png",
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MECHANICS",
+      "difficulty_score": 4,
+      "learning_objectives": [
+        "determine the work done in spring and elastic strings"
+      ],
+      "question": "A 400 N box is being pushed across a level floor at a constant speed by a force P of 100 N at an angle of 30.0° to the horizontal, as shown in the the diagram below. What is the coefficient of kinetic friction between the box and the floor?",
+      "options": {
+        "A": "0.19",
+        "B": "0.24",
+        "C": "0.4",
+        "D": "0.22"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2023 Physics Question 23 (Mechanics — Friction Viscosity). Syllabus objective: determine the work done in spring and elastic strings Verified answer: Option A (0.19).",
+      "explanation_short": "Correct Option: A (0.19) · Topic: Mechanics (Friction Viscosity).",
+      "explanation_pidgin": "For dis JAMB 2023 Physics question under Mechanics (Friction Viscosity), the correct answer na Option A (0.19)."
+    },
+    {
+      "question_number": 24,
+      "question_id": "PHY-2023-ORIG-Q24",
+      "canonical_id": "PHY-2023-Q24",
+      "aloc_id": "e62f288a-4bfc-4809-aff2-71ad41252a09",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2023,
+      "topic": "Waves",
+      "subtopic": "Light Refraction",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-WAVES",
+      "difficulty_score": 4,
+      "learning_objectives": [
+        "identify the dangers involved in using lasers"
+      ],
+      "question": "Light of wavelength 589 nm in vacuum passes through a piece of fused quartz of index of refraction n = 1.458. What is the frequency of the light in fused quartz? [Speed of light c = 3.00×10⁸ms⁻¹]",
+      "options": {
+        "A": "5.09×10¹⁵Hz",
+        "B": "5.09×10¹⁴ Hz",
+        "C": "1.77×10¹⁵ Hz",
+        "D": "1.77×10¹⁴ Hz"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2023 Physics Question 24 (Waves — Light Refraction). Syllabus objective: identify the dangers involved in using lasers Verified answer: Option B (5.09×10¹⁴ Hz).",
+      "explanation_short": "Correct Option: B (5.09×10¹⁴ Hz) · Topic: Waves (Light Refraction).",
+      "explanation_pidgin": "For dis JAMB 2023 Physics question under Waves (Light Refraction), the correct answer na Option B (5.09×10¹⁴ Hz)."
+    },
+    {
+      "question_number": 25,
+      "question_id": "PHY-2023-ORIG-Q25",
+      "canonical_id": "PHY-2023-Q25",
+      "aloc_id": "aaee079e-6882-4f97-8233-bb80555d014a",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2023,
+      "topic": "Mechanics",
+      "subtopic": "Simple Harmonic Motion",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MECHANICS",
+      "difficulty_score": 4,
+      "learning_objectives": [
+        "determine the work done in spring and elastic strings"
+      ],
+      "question": "A simple pendulum, has a period of 5.77 seconds. When the pendulum is shortened by 3 m, the period is 4.60 seconds. Calculate the new length of the pendulum",
+      "options": {
+        "A": "5.23 m",
+        "B": "6.42 m",
+        "C": "4.87 m",
+        "D": "7.26 m"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2023 Physics Question 25 (Mechanics — Simple Harmonic Motion). Syllabus objective: determine the work done in spring and elastic strings Verified answer: Option A (5.23 m).",
+      "explanation_short": "Correct Option: A (5.23 m) · Topic: Mechanics (Simple Harmonic Motion).",
+      "explanation_pidgin": "For dis JAMB 2023 Physics question under Mechanics (Simple Harmonic Motion), the correct answer na Option A (5.23 m)."
+    },
+    {
+      "question_number": 26,
+      "question_id": "PHY-2023-ORIG-Q26",
+      "canonical_id": "PHY-2023-Q26",
+      "aloc_id": "56a876d7-89fb-417c-b815-f5be6980dbee",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2023,
+      "topic": "Mechanics",
+      "subtopic": "Equilibrium Of Forces Moments",
+      "section": null,
+      "image_url": "https://res.cloudinary.com/aloc-ng/image/upload/v1765614922/ALOC-Questions/Physics/2023/physics_2023-Q26_gyyxse.png",
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MECHANICS",
+      "difficulty_score": 4,
+      "learning_objectives": [
+        "determine the work done in spring and elastic strings"
+      ],
+      "question": "Three forces with magnitudes 16 N, 12 N and 21 N are shown in the diagram below. Determine the magnitude of their resultant force and angle with the x-axis",
+      "options": {
+        "A": "7.63N,61°",
+        "B": "8.71N,61°",
+        "C": "7.63N,29°",
+        "D": "8.71N,29°"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2023 Physics Question 26 (Mechanics — Equilibrium Of Forces Moments). Syllabus objective: determine the work done in spring and elastic strings Verified answer: Option B (8.71N,61°).",
+      "explanation_short": "Correct Option: B (8.71N,61°) · Topic: Mechanics (Equilibrium Of Forces Moments).",
+      "explanation_pidgin": "For dis JAMB 2023 Physics question under Mechanics (Equilibrium Of Forces Moments), the correct answer na Option B (8.71N,61°)."
+    },
+    {
+      "question_number": 27,
+      "question_id": "PHY-2023-ORIG-Q27",
+      "canonical_id": "PHY-2023-Q27",
+      "aloc_id": "15fda0b7-de03-4ba7-931f-b10d97ce1570",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2023,
+      "topic": "Waves",
+      "subtopic": "Wave Properties",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-WAVES",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "identify the dangers involved in using lasers"
+      ],
+      "question": "A travelling wave of amplitude 0.80 m has a frequency of 16 Hz and a wave speed of 20 ms⁻¹. Calculate the wave number of the wave.",
+      "options": {
+        "A": "3",
+        "B": "4",
+        "C": "5",
+        "D": "2"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2023 Physics Question 27 (Waves — Wave Properties). Syllabus objective: identify the dangers involved in using lasers Verified answer: Option C (5).",
+      "explanation_short": "Correct Option: C (5) · Topic: Waves (Wave Properties).",
+      "explanation_pidgin": "For dis JAMB 2023 Physics question under Waves (Wave Properties), the correct answer na Option C (5)."
+    },
+    {
+      "question_number": 28,
+      "question_id": "PHY-2023-ORIG-Q28",
+      "canonical_id": "PHY-2023-Q28",
+      "aloc_id": "b744edcb-813c-4a6f-bbed-73658965d63f",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2023,
+      "topic": "Waves",
+      "subtopic": "Light Refraction",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-WAVES",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "identify the dangers involved in using lasers"
+      ],
+      "question": "The near point of a patient's eye is 50.0 cm. What power (in diopters) must a corrective lens have to enable the eye to see clearly an object 25.0 cm away?",
+      "options": {
+        "A": "2 diopters",
+        "B": "2.5 diopters",
+        "C": "0.5 diopters",
+        "D": "3 diopters"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2023 Physics Question 28 (Waves — Light Refraction). Syllabus objective: identify the dangers involved in using lasers Verified answer: Option A (2 diopters).",
+      "explanation_short": "Correct Option: A (2 diopters) · Topic: Waves (Light Refraction).",
+      "explanation_pidgin": "For dis JAMB 2023 Physics question under Waves (Light Refraction), the correct answer na Option A (2 diopters)."
+    },
+    {
+      "question_number": 29,
+      "question_id": "PHY-2023-ORIG-Q29",
+      "canonical_id": "PHY-2023-Q29",
+      "aloc_id": "d830bf6d-f155-48cd-8403-66adc72041d4",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2023,
+      "topic": "Heat",
+      "subtopic": "Heat Capacity",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-HEAT",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "understand the advantages and disadvantages of electric engine over combustion engine"
+      ],
+      "question": "Which of the following is/are not true about the heat capacity of a substance? (i) It is an intensive property (ii) Its S.I unit is jK⁻¹ (iii) It is an extensive property (iv) Its S.I unit is jkg⁻¹",
+      "options": {
+        "A": "(i) and (iii) only",
+        "B": "(i), (ii) and (iv) only",
+        "C": "(i) and (iv) only",
+        "D": "(ii) and (iii) only"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2023 Physics Question 29 (Heat — Heat Capacity). Syllabus objective: understand the advantages and disadvantages of electric engine over combustion engine Verified answer: Option C ((i) and (iv) only).",
+      "explanation_short": "Correct Option: C ((i) and (iv) only) · Topic: Heat (Heat Capacity).",
+      "explanation_pidgin": "For dis JAMB 2023 Physics question under Heat (Heat Capacity), the correct answer na Option C ((i) and (iv) only)."
+    },
+    {
+      "question_number": 30,
+      "question_id": "PHY-2023-ORIG-Q30",
+      "canonical_id": "PHY-2023-Q30",
+      "aloc_id": "6c96bbe1-cdc1-4565-9d60-d8e5ea4bd96c",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2023,
+      "topic": "Waves",
+      "subtopic": "Light Reflection",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-WAVES",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "identify the dangers involved in using lasers"
+      ],
+      "question": "The pinhole camera works on",
+      "options": {
+        "A": "the principle of the reversibility of light",
+        "B": "the principle of the rectilinear propagation of light",
+        "C": "Huygen’s principle",
+        "D": "the principle of total internal reflection of light"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2023 Physics Question 30 (Waves — Light Reflection). Syllabus objective: identify the dangers involved in using lasers Verified answer: Option B (the principle of the rectilinear propagation of light).",
+      "explanation_short": "Correct Option: B (the principle of the rectilinear propagation of light) · Topic: Waves (Light Reflection).",
+      "explanation_pidgin": "For dis JAMB 2023 Physics question under Waves (Light Reflection), the correct answer na Option B (the principle of the rectilinear propagation of light)."
+    },
+    {
+      "question_number": 31,
+      "question_id": "PHY-2023-ORIG-Q31",
+      "canonical_id": "PHY-2023-Q31",
+      "aloc_id": "6a440e00-e037-423f-aee3-ca00b5cf644f",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2023,
+      "topic": "Electricity",
+      "subtopic": "Transformers",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-ELECTRICITY",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "determine some applications/uses of conduction of electricity through gases"
+      ],
+      "question": "A step-down transformer is used on a 2.2 kV line to deliver 110 V. How many turns are on the primary windings if the secondary has 25 turns?",
+      "options": {
+        "A": "20",
+        "B": "250",
+        "C": "200",
+        "D": "500"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2023 Physics Question 31 (Electricity — Transformers). Syllabus objective: determine some applications/uses of conduction of electricity through gases Verified answer: Option D (500).",
+      "explanation_short": "Correct Option: D (500) · Topic: Electricity (Transformers).",
+      "explanation_pidgin": "For dis JAMB 2023 Physics question under Electricity (Transformers), the correct answer na Option D (500)."
+    },
+    {
+      "question_number": 32,
+      "question_id": "PHY-2023-ORIG-Q32",
+      "canonical_id": "PHY-2023-Q32",
+      "aloc_id": "64af10b2-73d1-4a7c-b314-cb2902205177",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2023,
+      "topic": "Mechanics",
+      "subtopic": "Equilibrium Of Forces Moments",
+      "section": null,
+      "image_url": "https://res.cloudinary.com/aloc-ng/image/upload/v1765614955/ALOC-Questions/Physics/2023/physics_2023-Q32_awom7h.png",
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MECHANICS",
+      "difficulty_score": 4,
+      "learning_objectives": [
+        "determine the work done in spring and elastic strings"
+      ],
+      "question": "A block of mass 0.5 kg is suspended at the 40 cm mark of a light metre rule AB that is pivoted at point E, the 90 cm mark, and is kept at equilibrium by a string attached at point D, the 60 cm mark, as shown in the figure above. Find the tension T in the string. [Take g = 10ms⁻²]",
+      "options": {
+        "A": "16.67N",
+        "B": "15.67N",
+        "C": "14.67N",
+        "D": "18.67N"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2023 Physics Question 32 (Mechanics — Equilibrium Of Forces Moments). Syllabus objective: determine the work done in spring and elastic strings Verified answer: Option A (16.67N).",
+      "explanation_short": "Correct Option: A (16.67N) · Topic: Mechanics (Equilibrium Of Forces Moments).",
+      "explanation_pidgin": "For dis JAMB 2023 Physics question under Mechanics (Equilibrium Of Forces Moments), the correct answer na Option A (16.67N)."
+    },
+    {
+      "question_number": 33,
+      "question_id": "PHY-2023-ORIG-Q33",
+      "canonical_id": "PHY-2023-Q33",
+      "aloc_id": "8d82c08c-a768-47f3-ad79-ea0a8ef6d81e",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2023,
+      "topic": "Electricity",
+      "subtopic": "Circuits",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-ELECTRICITY",
+      "difficulty_score": 4,
+      "learning_objectives": [
+        "determine some applications/uses of conduction of electricity through gases"
+      ],
+      "question": "A 35 kΩ is connected in series with a resistance of 40 kΩ. What resistance R must be connected in parallel with the combination so that the equivalent resistance is equal to 25 kΩ?",
+      "options": {
+        "A": "40 kΩ",
+        "B": "37.5 kΩ",
+        "C": "45.5 kΩ",
+        "D": "30 kΩ"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2023 Physics Question 33 (Electricity — Circuits). Syllabus objective: determine some applications/uses of conduction of electricity through gases Verified answer: Option B (37.5 kΩ).",
+      "explanation_short": "Correct Option: B (37.5 kΩ) · Topic: Electricity (Circuits).",
+      "explanation_pidgin": "For dis JAMB 2023 Physics question under Electricity (Circuits), the correct answer na Option B (37.5 kΩ)."
+    },
+    {
+      "question_number": 34,
+      "question_id": "PHY-2023-ORIG-Q34",
+      "canonical_id": "PHY-2023-Q34",
+      "aloc_id": "058960b8-be04-407a-91d3-f0b04815075f",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2023,
+      "topic": "Waves",
+      "subtopic": "Sound",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-WAVES",
+      "difficulty_score": 4,
+      "learning_objectives": [
+        "identify the dangers involved in using lasers"
+      ],
+      "question": "A piano wire 50 cm long has a total mass of 10 g and its stretched with a tension of 800 N. Find the frequency of the wire when it sounds its third overtone note.",
+      "options": {
+        "A": "800 Hz",
+        "B": "600 Hz",
+        "C": "400 Hz",
+        "D": "200 Hz"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2023 Physics Question 34 (Waves — Sound). Syllabus objective: identify the dangers involved in using lasers Verified answer: Option A (800 Hz).",
+      "explanation_short": "Correct Option: A (800 Hz) · Topic: Waves (Sound).",
+      "explanation_pidgin": "For dis JAMB 2023 Physics question under Waves (Sound), the correct answer na Option A (800 Hz)."
+    },
+    {
+      "question_number": 35,
+      "question_id": "PHY-2023-ORIG-Q35",
+      "canonical_id": "PHY-2023-Q35",
+      "aloc_id": "ee6dffb0-f6f6-4226-8f15-0ca7fc88510c",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2023,
+      "topic": "Waves",
+      "subtopic": "Light Refraction",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-WAVES",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "identify the dangers involved in using lasers"
+      ],
+      "question": "An object is placed 35 cm away from a convex mirror with a focal length of magnitude 15 cm. What is the location of the image?",
+      "options": {
+        "A": "26.25 cm behind the mirror",
+        "B": "10.5 cm behind the mirror",
+        "C": "26.25 cm in front of the mirror",
+        "D": "10.5 cm in front of the mirror"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2023 Physics Question 35 (Waves — Light Refraction). Syllabus objective: identify the dangers involved in using lasers Verified answer: Option B (10.5 cm behind the mirror).",
+      "explanation_short": "Correct Option: B (10.5 cm behind the mirror) · Topic: Waves (Light Refraction).",
+      "explanation_pidgin": "For dis JAMB 2023 Physics question under Waves (Light Refraction), the correct answer na Option B (10.5 cm behind the mirror)."
+    },
+    {
+      "question_number": 36,
+      "question_id": "PHY-2023-ORIG-Q36",
+      "canonical_id": "PHY-2023-Q36",
+      "aloc_id": "d0662124-322c-4818-91df-ad1ff9b123e8",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2023,
+      "topic": "Measurement",
+      "subtopic": "Density Relative Density Upthrust",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MEASUREMENT",
+      "difficulty_score": 4,
+      "learning_objectives": [
+        "apply Archimedes' principle and law of floatation to solve problems"
+      ],
+      "question": "A relative density bottle has a mass of 19 g when empty. When it is completely filled with water, its mass is 66 g. What will be its mass if completely filled with alcohol of relative density 0.8?",
+      "options": {
+        "A": "47 g",
+        "B": "52.8 g",
+        "C": "37.6 g",
+        "D": "56.6 g"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2023 Physics Question 36 (Measurement — Density Relative Density Upthrust). Syllabus objective: apply Archimedes' principle and law of floatation to solve problems Verified answer: Option D (56.6 g).",
+      "explanation_short": "Correct Option: D (56.6 g) · Topic: Measurement (Density Relative Density Upthrust).",
+      "explanation_pidgin": "For dis JAMB 2023 Physics question under Measurement (Density Relative Density Upthrust), the correct answer na Option D (56.6 g)."
+    },
+    {
+      "question_number": 37,
+      "question_id": "PHY-2023-ORIG-Q37",
+      "canonical_id": "PHY-2023-Q37",
+      "aloc_id": "9baafe0b-0e10-4393-ad57-b6e775a30e93",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2023,
+      "topic": "Mechanics",
+      "subtopic": "Work Energy Power",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MECHANICS",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "determine the work done in spring and elastic strings"
+      ],
+      "question": "How much work is done against the gravitational force on a 3.0 kg object when it is carried from the ground floor to the roof of a building, a vertical climb of 240 m?",
+      "options": {
+        "A": "7.2 kJ",
+        "B": "4.6 kJ",
+        "C": "6.8 kJ",
+        "D": "8.4 kJ"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2023 Physics Question 37 (Mechanics — Work Energy Power). Syllabus objective: determine the work done in spring and elastic strings Verified answer: Option A (7.2 kJ).",
+      "explanation_short": "Correct Option: A (7.2 kJ) · Topic: Mechanics (Work Energy Power).",
+      "explanation_pidgin": "For dis JAMB 2023 Physics question under Mechanics (Work Energy Power), the correct answer na Option A (7.2 kJ)."
+    },
+    {
+      "question_number": 38,
+      "question_id": "PHY-2023-ORIG-Q38",
+      "canonical_id": "PHY-2023-Q38",
+      "aloc_id": "ccfc6d7b-674d-4e0f-a66b-ec26c90e0248",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2023,
+      "topic": "Waves",
+      "subtopic": "Light Refraction",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-WAVES",
+      "difficulty_score": 4,
+      "learning_objectives": [
+        "identify the dangers involved in using lasers"
+      ],
+      "question": "A beam of light travelling in water is incident on a glass which is immersed in the water. The incident beam makes an angle of 40° with the normal. Calculate the angle of refraction in the glass. [Refractive index of water = 1.33, Refractive index of glass = 1.5]",
+      "options": {
+        "A": "29.36°",
+        "B": "25.37°",
+        "C": "37.21°",
+        "D": "34.75°"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2023 Physics Question 38 (Waves — Light Refraction). Syllabus objective: identify the dangers involved in using lasers Verified answer: Option D (34.75°).",
+      "explanation_short": "Correct Option: D (34.75°) · Topic: Waves (Light Refraction).",
+      "explanation_pidgin": "For dis JAMB 2023 Physics question under Waves (Light Refraction), the correct answer na Option D (34.75°)."
+    },
+    {
+      "question_number": 39,
+      "question_id": "PHY-2023-ORIG-Q39",
+      "canonical_id": "PHY-2023-Q39",
+      "aloc_id": "951e84a8-b481-45b7-8084-e302dad2170e",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2023,
+      "topic": "Measurement",
+      "subtopic": "Pressure",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MEASUREMENT",
+      "difficulty_score": 4,
+      "learning_objectives": [
+        "apply Archimedes' principle and law of floatation to solve problems"
+      ],
+      "question": "An open-tube mercury manometer is used to measure the pressure in a gas tank. When the atmospheric pressure is 101,325 Pa, what is the absolute pressure in Pa in the tank if the height of the mercury in the open tube is 25 cm higher. density of mercury = 13600kg/m³, g=9.8m/s²",
+      "options": {
+        "A": "108,986 Pa",
+        "B": "165,238 Pa",
+        "C": "122,364 Pa",
+        "D": "134,645 Pa"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2023 Physics Question 39 (Measurement — Pressure). Syllabus objective: apply Archimedes' principle and law of floatation to solve problems Verified answer: Option D (134,645 Pa).",
+      "explanation_short": "Correct Option: D (134,645 Pa) · Topic: Measurement (Pressure).",
+      "explanation_pidgin": "For dis JAMB 2023 Physics question under Measurement (Pressure), the correct answer na Option D (134,645 Pa)."
+    },
+    {
+      "question_number": 40,
+      "question_id": "PHY-2023-ORIG-Q40",
+      "canonical_id": "PHY-2023-Q40",
+      "aloc_id": "2904ebab-f741-4d1e-a424-18a1446ec111",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2023,
+      "topic": "Heat",
+      "subtopic": "Temperature",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-HEAT",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "understand the advantages and disadvantages of electric engine over combustion engine"
+      ],
+      "question": "The sensitivity of a thermometer is",
+      "options": {
+        "A": "All of the above",
+        "B": "how quickly a temperature change can be detected",
+        "C": "the difference between the maximum and the minimum temperature",
+        "D": "the smallest temperature change that can be detected or measured"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2023 Physics Question 40 (Heat — Temperature). Syllabus objective: understand the advantages and disadvantages of electric engine over combustion engine Verified answer: Option D (the smallest temperature change that can be detected or measured).",
+      "explanation_short": "Correct Option: D (the smallest temperature change that can be detected or measured) · Topic: Heat (Temperature).",
+      "explanation_pidgin": "For dis JAMB 2023 Physics question under Heat (Temperature), the correct answer na Option D (the smallest temperature change that can be detected or measured)."
+    },
+    {
+      "question_number": 41,
+      "question_id": "PHY-2023-ORIG-Q41",
+      "canonical_id": "PHY-2023-Q41",
+      "aloc_id": "b0639455-6ada-447f-ab68-736bd8be6e76",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2023,
+      "topic": "Modern Physics",
+      "subtopic": "Radioactivity",
+      "section": null,
+      "image_url": "https://res.cloudinary.com/aloc-ng/image/upload/v1765614989/ALOC-Questions/Physics/2023/physics_2023-Q41_rawrld.png",
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MODERN-PHYSICS",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "relate diodes to rectification and transistor to amplification"
+      ],
+      "question": "The diagram above illustrates the penetrating power of some types of radiation. X, Y and Z are likely",
+      "options": {
+        "A": "X = α-particle; Y = γ-ray; Z = β-particle",
+        "B": "X = α-particle; Y = β-particle; Z = γ-ray",
+        "C": "X = γ-ray; Y = α-particle; Z = β-particle",
+        "D": "X = β-particle; Y = γ-ray; Z = α-particle"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2023 Physics Question 41 (Modern Physics — Radioactivity). Syllabus objective: relate diodes to rectification and transistor to amplification Verified answer: Option C (X = γ-ray; Y = α-particle; Z = β-particle).",
+      "explanation_short": "Correct Option: C (X = γ-ray; Y = α-particle; Z = β-particle) · Topic: Modern Physics (Radioactivity).",
+      "explanation_pidgin": "For dis JAMB 2023 Physics question under Modern Physics (Radioactivity), the correct answer na Option C (X = γ-ray; Y = α-particle; Z = β-particle)."
+    },
+    {
+      "question_number": 42,
+      "question_id": "PHY-2023-ORIG-Q42",
+      "canonical_id": "PHY-2023-Q42",
+      "aloc_id": "5d2b4174-1377-4c8d-990d-da6f88ceb03c",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2023,
+      "topic": "Waves",
+      "subtopic": "Sound",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-WAVES",
+      "difficulty_score": 4,
+      "learning_objectives": [
+        "identify the dangers involved in using lasers"
+      ],
+      "question": "An explosion occurs at an altitude of 312 m above the ground. If the air temperature is -10.00°C, how long does it take the sound to reach the ground? [velocity of sound at 0°C = 331 ms⁻¹]",
+      "options": {
+        "A": "0.94s",
+        "B": "0.96s",
+        "C": "0.93s",
+        "D": "0.95s"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2023 Physics Question 42 (Waves — Sound). Syllabus objective: identify the dangers involved in using lasers Verified answer: Option B (0.96s).",
+      "explanation_short": "Correct Option: B (0.96s) · Topic: Waves (Sound).",
+      "explanation_pidgin": "For dis JAMB 2023 Physics question under Waves (Sound), the correct answer na Option B (0.96s)."
+    },
+    {
+      "question_number": 43,
+      "question_id": "PHY-2023-ORIG-Q43",
+      "canonical_id": "PHY-2023-Q43",
+      "aloc_id": "dc062732-b324-44aa-999e-189954c2b8ec",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2023,
+      "topic": "Electricity",
+      "subtopic": "Force On Current Carrying Conductor",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-ELECTRICITY",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "determine some applications/uses of conduction of electricity through gases"
+      ],
+      "question": "A charge of 4.6×10⁻⁵C is placed in an electric field of intensity 3.2×10⁴ Vm⁻¹. What is the force acting on the electron?",
+      "options": {
+        "A": "1.5 N",
+        "B": "3.7 N",
+        "C": "4.2 N",
+        "D": "2.5 N"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2023 Physics Question 43 (Electricity — Force On Current Carrying Conductor). Syllabus objective: determine some applications/uses of conduction of electricity through gases Verified answer: Option A (1.5 N).",
+      "explanation_short": "Correct Option: A (1.5 N) · Topic: Electricity (Force On Current Carrying Conductor).",
+      "explanation_pidgin": "For dis JAMB 2023 Physics question under Electricity (Force On Current Carrying Conductor), the correct answer na Option A (1.5 N)."
+    },
+    {
+      "question_number": 44,
+      "question_id": "PHY-2023-ORIG-Q44",
+      "canonical_id": "PHY-2023-Q44",
+      "aloc_id": "50b0d541-47ac-482b-94b6-e8a76d5fbe8b",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2023,
+      "topic": "Mechanics",
+      "subtopic": "Motion",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MECHANICS",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "determine the work done in spring and elastic strings"
+      ],
+      "question": "The branch of physics that deals with the motion of objects and the forces acting on them is called:",
+      "options": {
+        "A": "Electromagnetism",
+        "B": "Thermodynamics",
+        "C": "Mechanics",
+        "D": "Quantum mechanics"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2023 Physics Question 44 (Mechanics — Motion). Syllabus objective: determine the work done in spring and elastic strings Verified answer: Option C (Mechanics).",
+      "explanation_short": "Correct Option: C (Mechanics) · Topic: Mechanics (Motion).",
+      "explanation_pidgin": "For dis JAMB 2023 Physics question under Mechanics (Motion), the correct answer na Option C (Mechanics)."
+    },
+    {
+      "question_number": 45,
+      "question_id": "PHY-2023-ORIG-Q45",
+      "canonical_id": "PHY-2023-Q45",
+      "aloc_id": "f56978e1-ae23-472e-a4f6-b19cbcd3c5ef",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2023,
+      "topic": "Mechanics",
+      "subtopic": "Equilibrium Of Forces Moments",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MECHANICS",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "determine the work done in spring and elastic strings"
+      ],
+      "question": "The working of the beam balance is based on the principle of",
+      "options": {
+        "A": "moments",
+        "B": "conservation of energy",
+        "C": "equivalence",
+        "D": "floatation"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2023 Physics Question 45 (Mechanics — Equilibrium Of Forces Moments). Syllabus objective: determine the work done in spring and elastic strings Verified answer: Option A (moments).",
+      "explanation_short": "Correct Option: A (moments) · Topic: Mechanics (Equilibrium Of Forces Moments).",
+      "explanation_pidgin": "For dis JAMB 2023 Physics question under Mechanics (Equilibrium Of Forces Moments), the correct answer na Option A (moments)."
+    },
+    {
+      "question_number": 46,
+      "question_id": "PHY-2023-ORIG-Q46",
+      "canonical_id": "PHY-2023-Q46",
+      "aloc_id": "b4263a77-513a-4708-a764-4ff162d9f70b",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2023,
+      "topic": "Waves",
+      "subtopic": "Light Reflection",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-WAVES",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "identify the dangers involved in using lasers"
+      ],
+      "question": "Which of the following is a type of incandescent light source?",
+      "options": {
+        "A": "Fluorescent lamp",
+        "B": "LED lamp",
+        "C": "Tungsten filament lamp",
+        "D": "Neon lamp"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2023 Physics Question 46 (Waves — Light Reflection). Syllabus objective: identify the dangers involved in using lasers Verified answer: Option C (Tungsten filament lamp).",
+      "explanation_short": "Correct Option: C (Tungsten filament lamp) · Topic: Waves (Light Reflection).",
+      "explanation_pidgin": "For dis JAMB 2023 Physics question under Waves (Light Reflection), the correct answer na Option C (Tungsten filament lamp)."
+    },
+    {
+      "question_number": 47,
+      "question_id": "PHY-2023-ORIG-Q47",
+      "canonical_id": "PHY-2023-Q47",
+      "aloc_id": "edb55db1-1a8f-42e6-a4aa-88b12b136d9f",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2023,
+      "topic": "Electricity",
+      "subtopic": "Circuits",
+      "section": null,
+      "image_url": "https://res.cloudinary.com/aloc-ng/image/upload/v1765615031/ALOC-Questions/Physics/2023/physics_2023-Q47_cb6kfj.png",
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-ELECTRICITY",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "determine some applications/uses of conduction of electricity through gases"
+      ],
+      "question": "From the diagram above, if the potential differences across the resistor, capacitor, and inductor are 30V, 120V, and 60V, respectively, the effective potential difference is",
+      "options": {
+        "A": "81",
+        "B": "67",
+        "C": "59",
+        "D": "73"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2023 Physics Question 47 (Electricity — Circuits). Syllabus objective: determine some applications/uses of conduction of electricity through gases Verified answer: Option B (67).",
+      "explanation_short": "Correct Option: B (67) · Topic: Electricity (Circuits).",
+      "explanation_pidgin": "For dis JAMB 2023 Physics question under Electricity (Circuits), the correct answer na Option B (67)."
+    },
+    {
+      "question_number": 48,
+      "question_id": "PHY-2023-ORIG-Q48",
+      "canonical_id": "PHY-2023-Q48",
+      "aloc_id": "a399973a-e697-435c-85e4-0cb1b03e3964",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2023,
+      "topic": "Modern Physics",
+      "subtopic": "Photoelectric Effect",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MODERN-PHYSICS",
+      "difficulty_score": 4,
+      "learning_objectives": [
+        "relate diodes to rectification and transistor to amplification"
+      ],
+      "question": "When light of a certain frequency is incident on a metal surface, no photoelectrons are emitted. If the frequency of the light is increased, what happens to the stopping potential?",
+      "options": {
+        "A": "The stopping potential does not change.",
+        "B": "The stopping potential decreases.",
+        "C": "The stopping potential can either increase or decrease, depending on the intensity of the light.",
+        "D": "The stopping potential increases."
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2023 Physics Question 48 (Modern Physics — Photoelectric Effect). Syllabus objective: relate diodes to rectification and transistor to amplification Verified answer: Option D (The stopping potential increases.).",
+      "explanation_short": "Correct Option: D (The stopping potential increases.) · Topic: Modern Physics (Photoelectric Effect).",
+      "explanation_pidgin": "For dis JAMB 2023 Physics question under Modern Physics (Photoelectric Effect), the correct answer na Option D (The stopping potential increases.)."
+    },
+    {
+      "question_number": 49,
+      "question_id": "PHY-2023-ORIG-Q49",
+      "canonical_id": "PHY-2023-Q49",
+      "aloc_id": "21dc423c-d248-43e2-83ea-ed582011f334",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2023,
+      "topic": "Measurement",
+      "subtopic": "Uncertainty",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MEASUREMENT",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "apply Archimedes' principle and law of floatation to solve problems"
+      ],
+      "question": "Which of the following is NOT a limitation of experimental measurements?",
+      "options": {
+        "A": "Systematic error",
+        "B": "Instrument resolution",
+        "C": "Random errors",
+        "D": "Human error"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2023 Physics Question 49 (Measurement — Uncertainty). Syllabus objective: apply Archimedes' principle and law of floatation to solve problems Verified answer: Option B (Instrument resolution).",
+      "explanation_short": "Correct Option: B (Instrument resolution) · Topic: Measurement (Uncertainty).",
+      "explanation_pidgin": "For dis JAMB 2023 Physics question under Measurement (Uncertainty), the correct answer na Option B (Instrument resolution)."
+    },
+    {
+      "question_number": 50,
+      "question_id": "PHY-2023-ORIG-Q50",
+      "canonical_id": "PHY-2023-Q50",
+      "aloc_id": "0e5d2069-2989-485a-bea1-83d622acfa2c",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2023,
+      "topic": "Heat",
+      "subtopic": "Kinetic Theory Of Matter",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-HEAT",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "understand the advantages and disadvantages of electric engine over combustion engine"
+      ],
+      "question": "Which of the following liquids has the highest surface tension?",
+      "options": {
+        "A": "Soapy water",
+        "B": "Water",
+        "C": "Mercury",
+        "D": "Oil"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2023 Physics Question 50 (Heat — Kinetic Theory Of Matter). Syllabus objective: understand the advantages and disadvantages of electric engine over combustion engine Verified answer: Option C (Mercury).",
+      "explanation_short": "Correct Option: C (Mercury) · Topic: Heat (Kinetic Theory Of Matter).",
+      "explanation_pidgin": "For dis JAMB 2023 Physics question under Heat (Kinetic Theory Of Matter), the correct answer na Option C (Mercury)."
+    }
+  ]
+}

@@ -1,0 +1,1506 @@
+{
+  "id": "original",
+  "variant": "original",
+  "subject": "Physics",
+  "subject_slug": "physics",
+  "year": 2016,
+  "total_questions": 50,
+  "questions": [
+    {
+      "question_number": 1,
+      "question_id": "PHY-2016-ORIG-Q01",
+      "canonical_id": "PHY-2016-Q01",
+      "aloc_id": "cd0cb50c-a606-459b-833f-6342d2ea8894",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2016,
+      "topic": "Waves",
+      "subtopic": "Optical Instruments",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-WAVES",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "identify the dangers involved in using lasers"
+      ],
+      "question": "Myopic defects in the human eye can be corrected through the use of a",
+      "options": {
+        "A": "Concave Mirror",
+        "B": "Concave lens",
+        "C": "Prism",
+        "D": "Convex lens"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2016 Physics Question 1 (Waves — Optical Instruments). Syllabus objective: identify the dangers involved in using lasers Verified answer: Option B (Concave lens).",
+      "explanation_short": "Correct Option: B (Concave lens) · Topic: Waves (Optical Instruments).",
+      "explanation_pidgin": "For dis JAMB 2016 Physics question under Waves (Optical Instruments), the correct answer na Option B (Concave lens)."
+    },
+    {
+      "question_number": 2,
+      "question_id": "PHY-2016-ORIG-Q02",
+      "canonical_id": "PHY-2016-Q02",
+      "aloc_id": "5560969d-8671-4d9e-ae06-090595498b38",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2016,
+      "topic": "Waves",
+      "subtopic": "UTME Objective",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-WAVES",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "identify the dangers involved in using lasers"
+      ],
+      "question": "A charged particle is moving in a uniform magnetic field. if the direction of motion of the charged particle is parallel to the magnetic field, the path of the charge will",
+      "options": {
+        "A": "Be a straight line",
+        "B": "Curve inwards",
+        "C": "Be a parabola",
+        "D": "Curve outwards"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2016 Physics Question 2 (Waves — UTME Objective). Syllabus objective: identify the dangers involved in using lasers Verified answer: Option A (Be a straight line).",
+      "explanation_short": "Correct Option: A (Be a straight line) · Topic: Waves (UTME Objective).",
+      "explanation_pidgin": "For dis JAMB 2016 Physics question under Waves (UTME Objective), the correct answer na Option A (Be a straight line)."
+    },
+    {
+      "question_number": 3,
+      "question_id": "PHY-2016-ORIG-Q03",
+      "canonical_id": "PHY-2016-Q03",
+      "aloc_id": "4dfecd46-424e-40be-89d8-397aa187005c",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2016,
+      "topic": "Heat",
+      "subtopic": "Heat Transfer",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-HEAT",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "understand the advantages and disadvantages of electric engine over combustion engine"
+      ],
+      "question": "What happens to a water pool on a day when the humidity of the air is very low?",
+      "options": {
+        "A": "Temperature decreases",
+        "B": "Slow evaporation",
+        "C": "Temperature increases",
+        "D": "Rapid evaporation"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2016 Physics Question 3 (Heat — Heat Transfer). Syllabus objective: understand the advantages and disadvantages of electric engine over combustion engine Verified answer: Option D (Rapid evaporation).",
+      "explanation_short": "Correct Option: D (Rapid evaporation) · Topic: Heat (Heat Transfer).",
+      "explanation_pidgin": "For dis JAMB 2016 Physics question under Heat (Heat Transfer), the correct answer na Option D (Rapid evaporation)."
+    },
+    {
+      "question_number": 4,
+      "question_id": "PHY-2016-ORIG-Q04",
+      "canonical_id": "PHY-2016-Q04",
+      "aloc_id": "21e7c98f-372d-4794-a077-7b4fa4f48316",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2016,
+      "topic": "Mechanics",
+      "subtopic": "Circular Motion",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MECHANICS",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "determine the work done in spring and elastic strings"
+      ],
+      "question": "A satellite moves in a circular orbit of radius 4R round the earth. The acceleration of the satellite in terms of g is",
+      "options": {
+        "A": "g/16",
+        "B": "g/4",
+        "C": "4/g",
+        "D": "16/g"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2016 Physics Question 4 (Mechanics — Circular Motion). Syllabus objective: determine the work done in spring and elastic strings Verified answer: Option A (g/16).",
+      "explanation_short": "Correct Option: A (g/16) · Topic: Mechanics (Circular Motion).",
+      "explanation_pidgin": "For dis JAMB 2016 Physics question under Mechanics (Circular Motion), the correct answer na Option A (g/16)."
+    },
+    {
+      "question_number": 5,
+      "question_id": "PHY-2016-ORIG-Q05",
+      "canonical_id": "PHY-2016-Q05",
+      "aloc_id": "fb8b7c45-81de-4217-9fd9-4a59dae583df",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2016,
+      "topic": "Waves",
+      "subtopic": "Sound",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-WAVES",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "identify the dangers involved in using lasers"
+      ],
+      "question": "I. Chemical II. Sound III. Electricity\n\nWhich of the above forms of energy can directly be converted to light energy?",
+      "options": {
+        "A": "I and II only",
+        "B": "II and III only",
+        "C": "I, II and III",
+        "D": "I and III only"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2016 Physics Question 5 (Waves — Sound). Syllabus objective: identify the dangers involved in using lasers Verified answer: Option D (I and III only).",
+      "explanation_short": "Correct Option: D (I and III only) · Topic: Waves (Sound).",
+      "explanation_pidgin": "For dis JAMB 2016 Physics question under Waves (Sound), the correct answer na Option D (I and III only)."
+    },
+    {
+      "question_number": 6,
+      "question_id": "PHY-2016-ORIG-Q06",
+      "canonical_id": "PHY-2016-Q06",
+      "aloc_id": "d8b4aa0e-82bd-4bfb-b468-fcd824089f09",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2016,
+      "topic": "Waves",
+      "subtopic": "Light Refraction",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-WAVES",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "identify the dangers involved in using lasers"
+      ],
+      "question": "If the distance between the object and the pinhole of a pinhole camera is reduced by half the size of the image of the object",
+      "options": {
+        "A": "Is quadrupled",
+        "B": "Is halved",
+        "C": "Remains the same",
+        "D": "Is double"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2016 Physics Question 6 (Waves — Light Refraction). Syllabus objective: identify the dangers involved in using lasers Verified answer: Option D (Is double).",
+      "explanation_short": "Correct Option: D (Is double) · Topic: Waves (Light Refraction).",
+      "explanation_pidgin": "For dis JAMB 2016 Physics question under Waves (Light Refraction), the correct answer na Option D (Is double)."
+    },
+    {
+      "question_number": 7,
+      "question_id": "PHY-2016-ORIG-Q07",
+      "canonical_id": "PHY-2016-Q07",
+      "aloc_id": "3437307f-9c7a-4ae4-abdd-f10788cfa901",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2016,
+      "topic": "Waves",
+      "subtopic": "Light Reflection",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-WAVES",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "identify the dangers involved in using lasers"
+      ],
+      "question": "An object is placed 15cm in front of a plane mirror. If the mirror is moved further 5cm away from the object and the image is",
+      "options": {
+        "A": "80cm",
+        "B": "40cm",
+        "C": "50cm",
+        "D": "70cm"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2016 Physics Question 7 (Waves — Light Reflection). Syllabus objective: identify the dangers involved in using lasers Verified answer: Option B (40cm).",
+      "explanation_short": "Correct Option: B (40cm) · Topic: Waves (Light Reflection).",
+      "explanation_pidgin": "For dis JAMB 2016 Physics question under Waves (Light Reflection), the correct answer na Option B (40cm)."
+    },
+    {
+      "question_number": 8,
+      "question_id": "PHY-2016-ORIG-Q08",
+      "canonical_id": "PHY-2016-Q08",
+      "aloc_id": "9d7de849-fba9-4e98-b341-9cd68e2b6e90",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2016,
+      "topic": "Mechanics",
+      "subtopic": "Simple Machines",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MECHANICS",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "determine the work done in spring and elastic strings"
+      ],
+      "question": "Which of the following statements is correct about a machine?",
+      "options": {
+        "A": "Efficiency of a machine is always greater than I",
+        "B": "Efficiency decreases with an increase in friction",
+        "C": "Velocity ratio depends on friction",
+        "D": "Mechanical advantage increases with an increase in friction"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2016 Physics Question 8 (Mechanics — Simple Machines). Syllabus objective: determine the work done in spring and elastic strings Verified answer: Option B (Efficiency decreases with an increase in friction).",
+      "explanation_short": "Correct Option: B (Efficiency decreases with an increase in friction) · Topic: Mechanics (Simple Machines).",
+      "explanation_pidgin": "For dis JAMB 2016 Physics question under Mechanics (Simple Machines), the correct answer na Option B (Efficiency decreases with an increase in friction)."
+    },
+    {
+      "question_number": 9,
+      "question_id": "PHY-2016-ORIG-Q09",
+      "canonical_id": "PHY-2016-Q09",
+      "aloc_id": "20967d65-e89e-4be3-aae9-c2684927e732",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2016,
+      "topic": "Waves",
+      "subtopic": "Optical Instruments",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-WAVES",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "identify the dangers involved in using lasers"
+      ],
+      "question": "The instrument used to view stars is the",
+      "options": {
+        "A": "Prism binoculars",
+        "B": "Telescope",
+        "C": "Film projector",
+        "D": "Microscope"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2016 Physics Question 9 (Waves — Optical Instruments). Syllabus objective: identify the dangers involved in using lasers Verified answer: Option B (Telescope).",
+      "explanation_short": "Correct Option: B (Telescope) · Topic: Waves (Optical Instruments).",
+      "explanation_pidgin": "For dis JAMB 2016 Physics question under Waves (Optical Instruments), the correct answer na Option B (Telescope)."
+    },
+    {
+      "question_number": 10,
+      "question_id": "PHY-2016-ORIG-Q10",
+      "canonical_id": "PHY-2016-Q10",
+      "aloc_id": "2fea9227-1838-422e-81ef-0798e8479016",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2016,
+      "topic": "Waves",
+      "subtopic": "Optical Instruments",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-WAVES",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "identify the dangers involved in using lasers"
+      ],
+      "question": "What is the angular magnification of a telescope having objective and eyepiece lenses of a focal lengths 30cm and 3cm respectively?",
+      "options": {
+        "A": "60",
+        "B": "10",
+        "C": "30",
+        "D": "90"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2016 Physics Question 10 (Waves — Optical Instruments). Syllabus objective: identify the dangers involved in using lasers Verified answer: Option B (10).",
+      "explanation_short": "Correct Option: B (10) · Topic: Waves (Optical Instruments).",
+      "explanation_pidgin": "For dis JAMB 2016 Physics question under Waves (Optical Instruments), the correct answer na Option B (10)."
+    },
+    {
+      "question_number": 11,
+      "question_id": "PHY-2016-ORIG-Q11",
+      "canonical_id": "PHY-2016-Q11",
+      "aloc_id": "f9eafc39-fb5b-4c34-8ee8-5da9e14422ae",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2016,
+      "topic": "Heat",
+      "subtopic": "Thermal Expansion",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-HEAT",
+      "difficulty_score": 4,
+      "learning_objectives": [
+        "understand the advantages and disadvantages of electric engine over combustion engine"
+      ],
+      "question": "A wire of length 10m is cooled from 50oC to 10oC. Calculate the decrease in the length of the wire. [c = 3 x 10-5K-1]",
+      "options": {
+        "A": "1.8 x 10⁻⁴ m",
+        "B": "1.5 x 10⁻⁴ m",
+        "C": "1.2 x 10⁻² m",
+        "D": "1.8 x 10⁻³m"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2016 Physics Question 11 (Heat — Thermal Expansion). Syllabus objective: understand the advantages and disadvantages of electric engine over combustion engine Verified answer: Option C (1.2 x 10⁻² m).",
+      "explanation_short": "Correct Option: C (1.2 x 10⁻² m) · Topic: Heat (Thermal Expansion).",
+      "explanation_pidgin": "For dis JAMB 2016 Physics question under Heat (Thermal Expansion), the correct answer na Option C (1.2 x 10⁻² m)."
+    },
+    {
+      "question_number": 12,
+      "question_id": "PHY-2016-ORIG-Q12",
+      "canonical_id": "PHY-2016-Q12",
+      "aloc_id": "d6fdb561-7cf2-4c45-88bb-5648e8616260",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2016,
+      "topic": "Heat",
+      "subtopic": "Heat Transfer",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-HEAT",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "understand the advantages and disadvantages of electric engine over combustion engine"
+      ],
+      "question": "When an athlete perspires after running, he loses heat through",
+      "options": {
+        "A": "Evaporation",
+        "B": "Conduction",
+        "C": "Radiation",
+        "D": "Convection"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2016 Physics Question 12 (Heat — Heat Transfer). Syllabus objective: understand the advantages and disadvantages of electric engine over combustion engine Verified answer: Option A (Evaporation).",
+      "explanation_short": "Correct Option: A (Evaporation) · Topic: Heat (Heat Transfer).",
+      "explanation_pidgin": "For dis JAMB 2016 Physics question under Heat (Heat Transfer), the correct answer na Option A (Evaporation)."
+    },
+    {
+      "question_number": 13,
+      "question_id": "PHY-2016-ORIG-Q13",
+      "canonical_id": "PHY-2016-Q13",
+      "aloc_id": "4e8ed67b-afa5-4b7a-8a4b-020cebe683f2",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2016,
+      "topic": "Heat",
+      "subtopic": "Heat Transfer",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-HEAT",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "understand the advantages and disadvantages of electric engine over combustion engine"
+      ],
+      "question": "The rate of cooling of a heated quantity of liquid in an enclosure depends on the",
+      "options": {
+        "A": "Pressure of the liquid",
+        "B": "Temperature in the enclosure",
+        "C": "Pressure of the enclosure",
+        "D": "Volume of the liquid"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2016 Physics Question 13 (Heat — Heat Transfer). Syllabus objective: understand the advantages and disadvantages of electric engine over combustion engine Verified answer: Option B (Temperature in the enclosure).",
+      "explanation_short": "Correct Option: B (Temperature in the enclosure) · Topic: Heat (Heat Transfer).",
+      "explanation_pidgin": "For dis JAMB 2016 Physics question under Heat (Heat Transfer), the correct answer na Option B (Temperature in the enclosure)."
+    },
+    {
+      "question_number": 14,
+      "question_id": "PHY-2016-ORIG-Q14",
+      "canonical_id": "PHY-2016-Q14",
+      "aloc_id": "7815f12f-c43d-473c-ad5d-dea85d825a05",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2016,
+      "topic": "Heat",
+      "subtopic": "Heat Capacity",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-HEAT",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "understand the advantages and disadvantages of electric engine over combustion engine"
+      ],
+      "question": "The heat required to raise a mass of a substance through 1K is known as",
+      "options": {
+        "A": "Specific heat capacity",
+        "B": "Specific latent heat of vaporization",
+        "C": "Capacity latent heat of fusion",
+        "D": "Heat capacity"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2016 Physics Question 14 (Heat — Heat Capacity). Syllabus objective: understand the advantages and disadvantages of electric engine over combustion engine Verified answer: Option D (Heat capacity).",
+      "explanation_short": "Correct Option: D (Heat capacity) · Topic: Heat (Heat Capacity).",
+      "explanation_pidgin": "For dis JAMB 2016 Physics question under Heat (Heat Capacity), the correct answer na Option D (Heat capacity)."
+    },
+    {
+      "question_number": 15,
+      "question_id": "PHY-2016-ORIG-Q15",
+      "canonical_id": "PHY-2016-Q15",
+      "aloc_id": "57a0f197-65a5-43bc-84c5-785095f3ab73",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2016,
+      "topic": "Waves",
+      "subtopic": "Light Reflection",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-WAVES",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "identify the dangers involved in using lasers"
+      ],
+      "question": "A boy in a barber's shop sits between two parallel mirrors. The number of images observed by him will be",
+      "options": {
+        "A": "Infinite",
+        "B": "Ten",
+        "C": "Eight",
+        "D": "Forty"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2016 Physics Question 15 (Waves — Light Reflection). Syllabus objective: identify the dangers involved in using lasers Verified answer: Option A (Infinite).",
+      "explanation_short": "Correct Option: A (Infinite) · Topic: Waves (Light Reflection).",
+      "explanation_pidgin": "For dis JAMB 2016 Physics question under Waves (Light Reflection), the correct answer na Option A (Infinite)."
+    },
+    {
+      "question_number": 16,
+      "question_id": "PHY-2016-ORIG-Q16",
+      "canonical_id": "PHY-2016-Q16",
+      "aloc_id": "ee3afed2-28f2-4954-b4c0-86e516b0be5d",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2016,
+      "topic": "Modern Physics",
+      "subtopic": "Electronics Semiconductors",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MODERN-PHYSICS",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "relate diodes to rectification and transistor to amplification"
+      ],
+      "question": "Semiconductor is a class of solid whose conductivity increases with an increase in",
+      "options": {
+        "A": "Pressure",
+        "B": "Temperature",
+        "C": "Current",
+        "D": "Voltage"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2016 Physics Question 16 (Modern Physics — Electronics Semiconductors). Syllabus objective: relate diodes to rectification and transistor to amplification Verified answer: Option B (Temperature).",
+      "explanation_short": "Correct Option: B (Temperature) · Topic: Modern Physics (Electronics Semiconductors).",
+      "explanation_pidgin": "For dis JAMB 2016 Physics question under Modern Physics (Electronics Semiconductors), the correct answer na Option B (Temperature)."
+    },
+    {
+      "question_number": 17,
+      "question_id": "PHY-2016-ORIG-Q17",
+      "canonical_id": "PHY-2016-Q17",
+      "aloc_id": "9ba0404c-b0d6-4d2a-bbdc-db7ed66990be",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2016,
+      "topic": "Modern Physics",
+      "subtopic": "Kinetic Theory Of Matter",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MODERN-PHYSICS",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "relate diodes to rectification and transistor to amplification"
+      ],
+      "question": "Which of the following statements is NOT correct?",
+      "options": {
+        "A": "Brownian motion is an evidence of the particle nature of matter",
+        "B": "Atoms combine to form molecules",
+        "C": "The molecules of matter are not in constant motion",
+        "D": "matter is made up of molecules"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2016 Physics Question 17 (Modern Physics — Kinetic Theory Of Matter). Syllabus objective: relate diodes to rectification and transistor to amplification Verified answer: Option C (The molecules of matter are not in constant motion).",
+      "explanation_short": "Correct Option: C (The molecules of matter are not in constant motion) · Topic: Modern Physics (Kinetic Theory Of Matter).",
+      "explanation_pidgin": "For dis JAMB 2016 Physics question under Modern Physics (Kinetic Theory Of Matter), the correct answer na Option C (The molecules of matter are not in constant motion)."
+    },
+    {
+      "question_number": 18,
+      "question_id": "PHY-2016-ORIG-Q18",
+      "canonical_id": "PHY-2016-Q18",
+      "aloc_id": "7d764a9f-0461-422d-8427-c496be1c8a66",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2016,
+      "topic": "Electricity",
+      "subtopic": "Electromagnetic Induction",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-ELECTRICITY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "determine some applications/uses of conduction of electricity through gases"
+      ],
+      "question": "A dynamo primarily converts",
+      "options": {
+        "A": "Mechanical energy into electrical energy",
+        "B": "Electrical energy into kinetic energy",
+        "C": "Potential energy into kinetic energy",
+        "D": "Kinetic energy into potential energy"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2016 Physics Question 18 (Electricity — Electromagnetic Induction). Syllabus objective: determine some applications/uses of conduction of electricity through gases Verified answer: Option A (Mechanical energy into electrical energy).",
+      "explanation_short": "Correct Option: A (Mechanical energy into electrical energy) · Topic: Electricity (Electromagnetic Induction).",
+      "explanation_pidgin": "For dis JAMB 2016 Physics question under Electricity (Electromagnetic Induction), the correct answer na Option A (Mechanical energy into electrical energy)."
+    },
+    {
+      "question_number": 19,
+      "question_id": "PHY-2016-ORIG-Q19",
+      "canonical_id": "PHY-2016-Q19",
+      "aloc_id": "d25e8be3-c275-4898-ba24-78f9f059be1b",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2016,
+      "topic": "Heat",
+      "subtopic": "Gas Laws Thermal",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-HEAT",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "understand the advantages and disadvantages of electric engine over combustion engine"
+      ],
+      "question": "A saturated vapour pressure of a liquid increases when the",
+      "options": {
+        "A": "Temperature of a liquid increases",
+        "B": "Volume of the liquid increases",
+        "C": "Volume of the liquid decreases",
+        "D": "Temperature of the liquid decreases"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2016 Physics Question 19 (Heat — Gas Laws Thermal). Syllabus objective: understand the advantages and disadvantages of electric engine over combustion engine Verified answer: Option A (Temperature of a liquid increases).",
+      "explanation_short": "Correct Option: A (Temperature of a liquid increases) · Topic: Heat (Gas Laws Thermal).",
+      "explanation_pidgin": "For dis JAMB 2016 Physics question under Heat (Gas Laws Thermal), the correct answer na Option A (Temperature of a liquid increases)."
+    },
+    {
+      "question_number": 20,
+      "question_id": "PHY-2016-ORIG-Q20",
+      "canonical_id": "PHY-2016-Q20",
+      "aloc_id": "4a74460f-5ba2-468d-80b0-03bb781efb22",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2016,
+      "topic": "Mechanics",
+      "subtopic": "Forces Newtons Laws",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MECHANICS",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "determine the work done in spring and elastic strings"
+      ],
+      "question": "What force has to be exerted on a mass 60kg to give it an acceleration of 10ms-2 vertically upwards?\n[g = 10ms-2",
+      "options": {
+        "A": "300N",
+        "B": "600N",
+        "C": "1200N",
+        "D": "400N"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2016 Physics Question 20 (Mechanics — Forces Newtons Laws). Syllabus objective: determine the work done in spring and elastic strings Verified answer: Option C (1200N).",
+      "explanation_short": "Correct Option: C (1200N) · Topic: Mechanics (Forces Newtons Laws).",
+      "explanation_pidgin": "For dis JAMB 2016 Physics question under Mechanics (Forces Newtons Laws), the correct answer na Option C (1200N)."
+    },
+    {
+      "question_number": 21,
+      "question_id": "PHY-2016-ORIG-Q21",
+      "canonical_id": "PHY-2016-Q21",
+      "aloc_id": "e690385e-d8d1-416c-a5d5-fcb1554fa640",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2016,
+      "topic": "Mechanics",
+      "subtopic": "Equilibrium Of Forces Moments",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MECHANICS",
+      "difficulty_score": 4,
+      "learning_objectives": [
+        "determine the work done in spring and elastic strings"
+      ],
+      "question": "A metre rule is pivoted at its mid-point with a vertical force of 10N hanging from the distance 30cm from the mid-point. At what distance must a 15N force hang to balance the ruler horizontally?",
+      "options": {
+        "A": "30cm",
+        "B": "10cm",
+        "C": "20cm",
+        "D": "25m"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2016 Physics Question 21 (Mechanics — Equilibrium Of Forces Moments). Syllabus objective: determine the work done in spring and elastic strings Verified answer: Option C (20cm).",
+      "explanation_short": "Correct Option: C (20cm) · Topic: Mechanics (Equilibrium Of Forces Moments).",
+      "explanation_pidgin": "For dis JAMB 2016 Physics question under Mechanics (Equilibrium Of Forces Moments), the correct answer na Option C (20cm)."
+    },
+    {
+      "question_number": 22,
+      "question_id": "PHY-2016-ORIG-Q22",
+      "canonical_id": "PHY-2016-Q22",
+      "aloc_id": "5f87056f-7d69-41c3-9a9c-842863feb782",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2016,
+      "topic": "Mechanics",
+      "subtopic": "Projectiles",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MECHANICS",
+      "difficulty_score": 4,
+      "learning_objectives": [
+        "determine the work done in spring and elastic strings"
+      ],
+      "question": "A projectile is fired from the ground level with a velocity of 300ms-1 at an angle of a 30o to the horizontal.\nCalculate the time taken to reach the maximum height?\n[g = 10ms-2]",
+      "options": {
+        "A": "30s",
+        "B": "20s",
+        "C": "25s",
+        "D": "15s"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2016 Physics Question 22 (Mechanics — Projectiles). Syllabus objective: determine the work done in spring and elastic strings Verified answer: Option D (15s).",
+      "explanation_short": "Correct Option: D (15s) · Topic: Mechanics (Projectiles).",
+      "explanation_pidgin": "For dis JAMB 2016 Physics question under Mechanics (Projectiles), the correct answer na Option D (15s)."
+    },
+    {
+      "question_number": 23,
+      "question_id": "PHY-2016-ORIG-Q23",
+      "canonical_id": "PHY-2016-Q23",
+      "aloc_id": "3271acff-e0af-4f9a-af75-baa0e4c1074a",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2016,
+      "topic": "Mechanics",
+      "subtopic": "Motion",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MECHANICS",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "determine the work done in spring and elastic strings"
+      ],
+      "question": "A train with an initial velocity of 20ms-1 is subjected to a uniform deceleration of 2ms-2. The time required to bring the train to a complete halt is",
+      "options": {
+        "A": "40s",
+        "B": "10s",
+        "C": "20s",
+        "D": "5s"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2016 Physics Question 23 (Mechanics — Motion). Syllabus objective: determine the work done in spring and elastic strings Verified answer: Option B (10s).",
+      "explanation_short": "Correct Option: B (10s) · Topic: Mechanics (Motion).",
+      "explanation_pidgin": "For dis JAMB 2016 Physics question under Mechanics (Motion), the correct answer na Option B (10s)."
+    },
+    {
+      "question_number": 24,
+      "question_id": "PHY-2016-ORIG-Q24",
+      "canonical_id": "PHY-2016-Q24",
+      "aloc_id": "6eda7348-a39a-4910-bd75-b34df975e0df",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2016,
+      "topic": "Waves",
+      "subtopic": "Electromagnetic Spectrum",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-WAVES",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "identify the dangers involved in using lasers"
+      ],
+      "question": "Which of the following electromagnetic waves has the shortest wavelength?",
+      "options": {
+        "A": "Visible Light",
+        "B": "Ultraviolet rays",
+        "C": "Infrared rays",
+        "D": "Gamma rays"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2016 Physics Question 24 (Waves — Electromagnetic Spectrum). Syllabus objective: identify the dangers involved in using lasers Verified answer: Option D (Gamma rays).",
+      "explanation_short": "Correct Option: D (Gamma rays) · Topic: Waves (Electromagnetic Spectrum).",
+      "explanation_pidgin": "For dis JAMB 2016 Physics question under Waves (Electromagnetic Spectrum), the correct answer na Option D (Gamma rays)."
+    },
+    {
+      "question_number": 25,
+      "question_id": "PHY-2016-ORIG-Q25",
+      "canonical_id": "PHY-2016-Q25",
+      "aloc_id": "33143b72-05f8-4708-90cf-fe1b30970448",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2016,
+      "topic": "Modern Physics",
+      "subtopic": "Radioactivity",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MODERN-PHYSICS",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "relate diodes to rectification and transistor to amplification"
+      ],
+      "question": "radioactive isotope has a decay constant of 10⁻⁶ s⁻¹. Calculate its half-life.",
+      "options": {
+        "A": "5.93 × 10⁶ s",
+        "B": "6.93 × 10⁵ s",
+        "C": "6.93 × 10⁹ s",
+        "D": "5.93 × 10⁷ s"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2016 Physics Question 25 (Modern Physics — Radioactivity). Syllabus objective: relate diodes to rectification and transistor to amplification Verified answer: Option B (6.93 × 10⁵ s).",
+      "explanation_short": "Correct Option: B (6.93 × 10⁵ s) · Topic: Modern Physics (Radioactivity).",
+      "explanation_pidgin": "For dis JAMB 2016 Physics question under Modern Physics (Radioactivity), the correct answer na Option B (6.93 × 10⁵ s)."
+    },
+    {
+      "question_number": 26,
+      "question_id": "PHY-2016-ORIG-Q26",
+      "canonical_id": "PHY-2016-Q26",
+      "aloc_id": "ac12f854-32c8-4df9-92ea-dbaea6879a42",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2016,
+      "topic": "Waves",
+      "subtopic": "Wave Properties",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-WAVES",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "identify the dangers involved in using lasers"
+      ],
+      "question": "Which of the following waves is both transverse and mechanical?",
+      "options": {
+        "A": "Water waves",
+        "B": "Radio waves",
+        "C": "Sound waves",
+        "D": "X-rays"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2016 Physics Question 26 (Waves — Wave Properties). Syllabus objective: identify the dangers involved in using lasers Verified answer: Option A (Water waves).",
+      "explanation_short": "Correct Option: A (Water waves) · Topic: Waves (Wave Properties).",
+      "explanation_pidgin": "For dis JAMB 2016 Physics question under Waves (Wave Properties), the correct answer na Option A (Water waves)."
+    },
+    {
+      "question_number": 27,
+      "question_id": "PHY-2016-ORIG-Q27",
+      "canonical_id": "PHY-2016-Q27",
+      "aloc_id": "e9b3905a-6f94-459d-b596-18f4b8302be6",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2016,
+      "topic": "Heat",
+      "subtopic": "Gas Laws Thermal",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-HEAT",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "understand the advantages and disadvantages of electric engine over combustion engine"
+      ],
+      "question": "Calculate the temperature of 6 moles of an ideal gas at a pressure of 7.6 × 10⁶ Nm⁻² with a volume of 10⁻³ m³. [R = 8.3 J mol⁻¹ K⁻¹]",
+      "options": {
+        "A": "201°C",
+        "B": "126°C",
+        "C": "153°C",
+        "D": "185°C"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2016 Physics Question 27 (Heat — Gas Laws Thermal). Syllabus objective: understand the advantages and disadvantages of electric engine over combustion engine Verified answer: Option C (153°C).",
+      "explanation_short": "Correct Option: C (153°C) · Topic: Heat (Gas Laws Thermal).",
+      "explanation_pidgin": "For dis JAMB 2016 Physics question under Heat (Gas Laws Thermal), the correct answer na Option C (153°C)."
+    },
+    {
+      "question_number": 28,
+      "question_id": "PHY-2016-ORIG-Q28",
+      "canonical_id": "PHY-2016-Q28",
+      "aloc_id": "17aba2b1-aa3d-48c0-a251-2e1b6921f440",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2016,
+      "topic": "Measurement",
+      "subtopic": "Density Relative Density Upthrust",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MEASUREMENT",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "apply Archimedes' principle and law of floatation to solve problems"
+      ],
+      "question": "The relative density of a liquid is the ratio of the",
+      "options": {
+        "A": "Mass of water to the mass of an equal volume of liquid",
+        "B": "Upthrust in the liquid to the upthrust in water",
+        "C": "Density of water to the density of the liquid",
+        "D": "Upthrust in water to the upthrust in the liquid"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2016 Physics Question 28 (Measurement — Density Relative Density Upthrust). Syllabus objective: apply Archimedes' principle and law of floatation to solve problems Verified answer: Option B (Upthrust in the liquid to the upthrust in water).",
+      "explanation_short": "Correct Option: B (Upthrust in the liquid to the upthrust in water) · Topic: Measurement (Density Relative Density Upthrust).",
+      "explanation_pidgin": "For dis JAMB 2016 Physics question under Measurement (Density Relative Density Upthrust), the correct answer na Option B (Upthrust in the liquid to the upthrust in water)."
+    },
+    {
+      "question_number": 29,
+      "question_id": "PHY-2016-ORIG-Q29",
+      "canonical_id": "PHY-2016-Q29",
+      "aloc_id": "17e317a0-99e9-4725-9cd0-35b3f6e3b119",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2016,
+      "topic": "Heat",
+      "subtopic": "Gas Laws Thermal",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-HEAT",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "understand the advantages and disadvantages of electric engine over combustion engine"
+      ],
+      "question": "What will happen to the pressure of a gas if its temperature is reduced to -273°C?",
+      "options": {
+        "A": "It will decrease",
+        "B": "it will drop to zero",
+        "C": "It will increase",
+        "D": "It will remain constant"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2016 Physics Question 29 (Heat — Gas Laws Thermal). Syllabus objective: understand the advantages and disadvantages of electric engine over combustion engine Verified answer: Option B (it will drop to zero).",
+      "explanation_short": "Correct Option: B (it will drop to zero) · Topic: Heat (Gas Laws Thermal).",
+      "explanation_pidgin": "For dis JAMB 2016 Physics question under Heat (Gas Laws Thermal), the correct answer na Option B (it will drop to zero)."
+    },
+    {
+      "question_number": 30,
+      "question_id": "PHY-2016-ORIG-Q30",
+      "canonical_id": "PHY-2016-Q30",
+      "aloc_id": "6457fb2b-798a-44ff-a1d7-743ff5ca4dc0",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2016,
+      "topic": "Electricity",
+      "subtopic": "Magnetism Magnetic Fields",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-ELECTRICITY",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "determine some applications/uses of conduction of electricity through gases"
+      ],
+      "question": "Which of the following does Not use magnetic effect of current to function?",
+      "options": {
+        "A": "Lead acid accumulator",
+        "B": "An electric bell",
+        "C": "A moving coil galvanometer",
+        "D": "A telephone receiver"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2016 Physics Question 30 (Electricity — Magnetism Magnetic Fields). Syllabus objective: determine some applications/uses of conduction of electricity through gases Verified answer: Option A (Lead acid accumulator).",
+      "explanation_short": "Correct Option: A (Lead acid accumulator) · Topic: Electricity (Magnetism Magnetic Fields).",
+      "explanation_pidgin": "For dis JAMB 2016 Physics question under Electricity (Magnetism Magnetic Fields), the correct answer na Option A (Lead acid accumulator)."
+    },
+    {
+      "question_number": 31,
+      "question_id": "PHY-2016-ORIG-Q31",
+      "canonical_id": "PHY-2016-Q31",
+      "aloc_id": "71a74aef-20a1-436d-9b95-c578bf2b64db",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2016,
+      "topic": "Heat",
+      "subtopic": "Gas Laws Thermal",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-HEAT",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "understand the advantages and disadvantages of electric engine over combustion engine"
+      ],
+      "question": "Vapour is said to be saturated on top of an enclosed liquid if _________",
+      "options": {
+        "A": "The rate of condensation is greater than that of vapourization",
+        "B": "The rate of condensation is equal to that of vapourization",
+        "C": "There is neither condensation nor vaporization of the liquid",
+        "D": "The rate of condensation is less that that of vaporization"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2016 Physics Question 31 (Heat — Gas Laws Thermal). Syllabus objective: understand the advantages and disadvantages of electric engine over combustion engine Verified answer: Option B (The rate of condensation is equal to that of vapourization).",
+      "explanation_short": "Correct Option: B (The rate of condensation is equal to that of vapourization) · Topic: Heat (Gas Laws Thermal).",
+      "explanation_pidgin": "For dis JAMB 2016 Physics question under Heat (Gas Laws Thermal), the correct answer na Option B (The rate of condensation is equal to that of vapourization)."
+    },
+    {
+      "question_number": 32,
+      "question_id": "PHY-2016-ORIG-Q32",
+      "canonical_id": "PHY-2016-Q32",
+      "aloc_id": "1dfa1822-5dfe-460e-bd07-825bf4c528a1",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2016,
+      "topic": "Waves",
+      "subtopic": "Light Refraction",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-WAVES",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "identify the dangers involved in using lasers"
+      ],
+      "question": "A pool of water appears to be 1.00m deep when viewed vertically from above. What is the actual depth of the pool?\n[Refractive index of water = 1.33]",
+      "options": {
+        "A": "13.300m",
+        "B": "0.750m",
+        "C": "1.013m",
+        "D": "1.330m"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2016 Physics Question 32 (Waves — Light Refraction). Syllabus objective: identify the dangers involved in using lasers Verified answer: Option D (1.330m).",
+      "explanation_short": "Correct Option: D (1.330m) · Topic: Waves (Light Refraction).",
+      "explanation_pidgin": "For dis JAMB 2016 Physics question under Waves (Light Refraction), the correct answer na Option D (1.330m)."
+    },
+    {
+      "question_number": 33,
+      "question_id": "PHY-2016-ORIG-Q33",
+      "canonical_id": "PHY-2016-Q33",
+      "aloc_id": "fbbbb5eb-8d31-470c-9b8a-b26652dfcb0d",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2016,
+      "topic": "Waves",
+      "subtopic": "Light Reflection",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-WAVES",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "identify the dangers involved in using lasers"
+      ],
+      "question": "Shadows and eclipse result from the",
+      "options": {
+        "A": "Reflection of light",
+        "B": "Rectilinear propagation of light",
+        "C": "Diffraction of light",
+        "D": "Refraction of light"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2016 Physics Question 33 (Waves — Light Reflection). Syllabus objective: identify the dangers involved in using lasers Verified answer: Option B (Rectilinear propagation of light).",
+      "explanation_short": "Correct Option: B (Rectilinear propagation of light) · Topic: Waves (Light Reflection).",
+      "explanation_pidgin": "For dis JAMB 2016 Physics question under Waves (Light Reflection), the correct answer na Option B (Rectilinear propagation of light)."
+    },
+    {
+      "question_number": 34,
+      "question_id": "PHY-2016-ORIG-Q34",
+      "canonical_id": "PHY-2016-Q34",
+      "aloc_id": "9a48a6c7-e1bf-45bf-87f7-ec2d17b71657",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2016,
+      "topic": "Waves",
+      "subtopic": "Light Reflection",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-WAVES",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "identify the dangers involved in using lasers"
+      ],
+      "question": "Which of the following is obtained when a magenta is mixed with green colour?",
+      "options": {
+        "A": "Yellow",
+        "B": "Blue",
+        "C": "White",
+        "D": "Red"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2016 Physics Question 34 (Waves — Light Reflection). Syllabus objective: identify the dangers involved in using lasers Verified answer: Option C (White).",
+      "explanation_short": "Correct Option: C (White) · Topic: Waves (Light Reflection).",
+      "explanation_pidgin": "For dis JAMB 2016 Physics question under Waves (Light Reflection), the correct answer na Option C (White)."
+    },
+    {
+      "question_number": 35,
+      "question_id": "PHY-2016-ORIG-Q35",
+      "canonical_id": "PHY-2016-Q35",
+      "aloc_id": "955daed5-06eb-4fa0-8c42-a9b666472847",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2016,
+      "topic": "Electricity",
+      "subtopic": "Electric Cells",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-ELECTRICITY",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "determine some applications/uses of conduction of electricity through gases"
+      ],
+      "question": "Which of the following instruments can be used to measure current in an a.c circuit?",
+      "options": {
+        "A": "Hot wire ammeter",
+        "B": "Moving coil ammeter",
+        "C": "Tangent galvanometer",
+        "D": "Moving coil galvanometer"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2016 Physics Question 35 (Electricity — Electric Cells). Syllabus objective: determine some applications/uses of conduction of electricity through gases Verified answer: Option A (Hot wire ammeter).",
+      "explanation_short": "Correct Option: A (Hot wire ammeter) · Topic: Electricity (Electric Cells).",
+      "explanation_pidgin": "For dis JAMB 2016 Physics question under Electricity (Electric Cells), the correct answer na Option A (Hot wire ammeter)."
+    },
+    {
+      "question_number": 36,
+      "question_id": "PHY-2016-ORIG-Q36",
+      "canonical_id": "PHY-2016-Q36",
+      "aloc_id": "19e57a81-8e73-4cde-a81a-c52424e69752",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2016,
+      "topic": "Waves",
+      "subtopic": "Wave Properties",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-WAVES",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "identify the dangers involved in using lasers"
+      ],
+      "question": "Which of the following statements about wave motion is correct?",
+      "options": {
+        "A": "Electromagnetic waves are transverse",
+        "B": "Transverse waves do not require a medium for propagation",
+        "C": "Longitudinal waves vibrate perpendicular to the direction of travel",
+        "D": "All mechanical waves are longitudinal"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2016 Physics Question 36 (Waves — Wave Properties). Syllabus objective: identify the dangers involved in using lasers Verified answer: Option A (Electromagnetic waves are transverse).",
+      "explanation_short": "Correct Option: A (Electromagnetic waves are transverse) · Topic: Waves (Wave Properties).",
+      "explanation_pidgin": "For dis JAMB 2016 Physics question under Waves (Wave Properties), the correct answer na Option A (Electromagnetic waves are transverse)."
+    },
+    {
+      "question_number": 37,
+      "question_id": "PHY-2016-ORIG-Q37",
+      "canonical_id": "PHY-2016-Q37",
+      "aloc_id": "7bd6aec0-4310-4435-b20b-19052d3c8530",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2016,
+      "topic": "Mechanics",
+      "subtopic": "Gravitation",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MECHANICS",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "determine the work done in spring and elastic strings"
+      ],
+      "question": "A satellite revolving around the earth is kept on its orbit by?",
+      "options": {
+        "A": "Centripetal forces only",
+        "B": "Centripetal and frictional forces",
+        "C": "Centrifugal forces only",
+        "D": "Centripetal and centrifugal forces"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2016 Physics Question 37 (Mechanics — Gravitation). Syllabus objective: determine the work done in spring and elastic strings Verified answer: Option A (Centripetal forces only).",
+      "explanation_short": "Correct Option: A (Centripetal forces only) · Topic: Mechanics (Gravitation).",
+      "explanation_pidgin": "For dis JAMB 2016 Physics question under Mechanics (Gravitation), the correct answer na Option A (Centripetal forces only)."
+    },
+    {
+      "question_number": 38,
+      "question_id": "PHY-2016-ORIG-Q38",
+      "canonical_id": "PHY-2016-Q38",
+      "aloc_id": "da804f8f-73ed-409f-bcf2-8c1a75a086b5",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2016,
+      "topic": "Measurement",
+      "subtopic": "Pressure",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MEASUREMENT",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "apply Archimedes' principle and law of floatation to solve problems"
+      ],
+      "question": "A manometer is an instrument used for measuring",
+      "options": {
+        "A": "Relative density of liquid",
+        "B": "Pressure in liquids and gases",
+        "C": "Humidity",
+        "D": "Atmospheric pressure"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2016 Physics Question 38 (Measurement — Pressure). Syllabus objective: apply Archimedes' principle and law of floatation to solve problems Verified answer: Option B (Pressure in liquids and gases).",
+      "explanation_short": "Correct Option: B (Pressure in liquids and gases) · Topic: Measurement (Pressure).",
+      "explanation_pidgin": "For dis JAMB 2016 Physics question under Measurement (Pressure), the correct answer na Option B (Pressure in liquids and gases)."
+    },
+    {
+      "question_number": 39,
+      "question_id": "PHY-2016-ORIG-Q39",
+      "canonical_id": "PHY-2016-Q39",
+      "aloc_id": "6b90b661-bf97-4f52-9d24-fac40a520645",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2016,
+      "topic": "Measurement",
+      "subtopic": "Density Relative Density Upthrust",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MEASUREMENT",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "apply Archimedes' principle and law of floatation to solve problems"
+      ],
+      "question": "A body which weighs 50N in air displaces 3.7kg of water when partially immersed in water. Calculate the upthrust on the body?",
+      "options": {
+        "A": "8.7N",
+        "B": "37.0N",
+        "C": "87.0N",
+        "D": "13.0N"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2016 Physics Question 39 (Measurement — Density Relative Density Upthrust). Syllabus objective: apply Archimedes' principle and law of floatation to solve problems Verified answer: Option B (37.0N).",
+      "explanation_short": "Correct Option: B (37.0N) · Topic: Measurement (Density Relative Density Upthrust).",
+      "explanation_pidgin": "For dis JAMB 2016 Physics question under Measurement (Density Relative Density Upthrust), the correct answer na Option B (37.0N)."
+    },
+    {
+      "question_number": 40,
+      "question_id": "PHY-2016-ORIG-Q40",
+      "canonical_id": "PHY-2016-Q40",
+      "aloc_id": "18c3cc1b-880e-4746-be09-193c717f2db8",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2016,
+      "topic": "Mechanics",
+      "subtopic": "Newtons Laws",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MECHANICS",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "determine the work done in spring and elastic strings"
+      ],
+      "question": "The impulse of a force is deduced from Newton's second law as",
+      "options": {
+        "A": "F = ma",
+        "B": "F = m(v−u)/t",
+        "C": ". F = mg",
+        "D": "F = mv - mu"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2016 Physics Question 40 (Mechanics — Newtons Laws). Syllabus objective: determine the work done in spring and elastic strings Verified answer: Option B (F = m(v−u)/t).",
+      "explanation_short": "Correct Option: B (F = m(v−u)/t) · Topic: Mechanics (Newtons Laws).",
+      "explanation_pidgin": "For dis JAMB 2016 Physics question under Mechanics (Newtons Laws), the correct answer na Option B (F = m(v−u)/t)."
+    },
+    {
+      "question_number": 41,
+      "question_id": "PHY-2016-ORIG-Q41",
+      "canonical_id": "PHY-2016-Q41",
+      "aloc_id": "b4303949-26dc-4879-a483-0ca5b05e4d62",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2016,
+      "topic": "Heat",
+      "subtopic": "Change Of State Latent Heat",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-HEAT",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "understand the advantages and disadvantages of electric engine over combustion engine"
+      ],
+      "question": "Boiling occurs when the vapour pressure of a liquid is",
+      "options": {
+        "A": "At the evaporation point",
+        "B": "Less than the atmospheric pressure",
+        "C": "Greater than the atmospheric pressure",
+        "D": "Equal to the atmospheric pressure"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2016 Physics Question 41 (Heat — Change Of State Latent Heat). Syllabus objective: understand the advantages and disadvantages of electric engine over combustion engine Verified answer: Option D (Equal to the atmospheric pressure).",
+      "explanation_short": "Correct Option: D (Equal to the atmospheric pressure) · Topic: Heat (Change Of State Latent Heat).",
+      "explanation_pidgin": "For dis JAMB 2016 Physics question under Heat (Change Of State Latent Heat), the correct answer na Option D (Equal to the atmospheric pressure)."
+    },
+    {
+      "question_number": 42,
+      "question_id": "PHY-2016-ORIG-Q42",
+      "canonical_id": "PHY-2016-Q42",
+      "aloc_id": "f51966d9-8585-4821-a1a8-2f625b6cc81d",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2016,
+      "topic": "Waves",
+      "subtopic": "Light Refraction",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-WAVES",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "identify the dangers involved in using lasers"
+      ],
+      "question": "If the magnification of a virtual image formed by an object 10cm from a convex less is 3, then the focal length of the lens is",
+      "options": {
+        "A": "10cm",
+        "B": "20cm",
+        "C": "25cm",
+        "D": "15cm"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2016 Physics Question 42 (Waves — Light Refraction). Syllabus objective: identify the dangers involved in using lasers Verified answer: Option D (15cm).",
+      "explanation_short": "Correct Option: D (15cm) · Topic: Waves (Light Refraction).",
+      "explanation_pidgin": "For dis JAMB 2016 Physics question under Waves (Light Refraction), the correct answer na Option D (15cm)."
+    },
+    {
+      "question_number": 43,
+      "question_id": "PHY-2016-ORIG-Q43",
+      "canonical_id": "PHY-2016-Q43",
+      "aloc_id": "45d0a1d0-8ee7-43b8-8dd3-ba79c41adc3f",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2016,
+      "topic": "Mechanics",
+      "subtopic": "Motion",
+      "section": null,
+      "image_url": "https://res.cloudinary.com/aloc-ng/image/upload/v1765610227/ALOC-Questions/Physics/2016/2016_PHYSICS_Q_43_d6dmau.jpg",
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MECHANICS",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "determine the work done in spring and elastic strings"
+      ],
+      "question": "In the diagram above, which of the following velocity-time graphs shows uniform acceleration of a body from rest?",
+      "options": {
+        "A": "C",
+        "B": "D",
+        "C": "B",
+        "D": "A"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2016 Physics Question 43 (Mechanics — Motion). Syllabus objective: determine the work done in spring and elastic strings Verified answer: Option C (B).",
+      "explanation_short": "Correct Option: C (B) · Topic: Mechanics (Motion).",
+      "explanation_pidgin": "For dis JAMB 2016 Physics question under Mechanics (Motion), the correct answer na Option C (B)."
+    },
+    {
+      "question_number": 44,
+      "question_id": "PHY-2016-ORIG-Q44",
+      "canonical_id": "PHY-2016-Q44",
+      "aloc_id": "c2b6e546-bb3d-431d-ac0f-8c593cd795f5",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2016,
+      "topic": "Electricity",
+      "subtopic": "Magnetism Magnetic Fields",
+      "section": null,
+      "image_url": "https://res.cloudinary.com/aloc-ng/image/upload/v1765610399/ALOC-Questions/Physics/2016/2016_PHYSICS_Q_44_dw0oc9.jpg",
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-ELECTRICITY",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "determine some applications/uses of conduction of electricity through gases"
+      ],
+      "question": "In the diagram above, the neutral point is at",
+      "options": {
+        "A": "R",
+        "B": "X",
+        "C": "Sound waves",
+        "D": "P"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2016 Physics Question 44 (Electricity — Magnetism Magnetic Fields). Syllabus objective: determine some applications/uses of conduction of electricity through gases Verified answer: Option B (X).",
+      "explanation_short": "Correct Option: B (X) · Topic: Electricity (Magnetism Magnetic Fields).",
+      "explanation_pidgin": "For dis JAMB 2016 Physics question under Electricity (Magnetism Magnetic Fields), the correct answer na Option B (X)."
+    },
+    {
+      "question_number": 45,
+      "question_id": "PHY-2016-ORIG-Q45",
+      "canonical_id": "PHY-2016-Q45",
+      "aloc_id": "6964032f-70f5-47c6-bf1a-cf7e30994d4e",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2016,
+      "topic": "Measurement",
+      "subtopic": "Uncertainty",
+      "section": null,
+      "image_url": "https://res.cloudinary.com/aloc-ng/image/upload/v1765610469/ALOC-Questions/Physics/2016/2016_PHYSICS_Q_45_dtlnzx.jpg",
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MEASUREMENT",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "apply Archimedes' principle and law of floatation to solve problems"
+      ],
+      "question": "From the diagram above, the measuring accuracy of the micrometer screw gauge is",
+      "options": {
+        "A": "4.78mm",
+        "B": "4.16mm",
+        "C": "4.66mm",
+        "D": "4.70mm"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2016 Physics Question 45 (Measurement — Uncertainty). Syllabus objective: apply Archimedes' principle and law of floatation to solve problems Verified answer: Option B (4.16mm).",
+      "explanation_short": "Correct Option: B (4.16mm) · Topic: Measurement (Uncertainty).",
+      "explanation_pidgin": "For dis JAMB 2016 Physics question under Measurement (Uncertainty), the correct answer na Option B (4.16mm)."
+    },
+    {
+      "question_number": 46,
+      "question_id": "PHY-2016-ORIG-Q46",
+      "canonical_id": "PHY-2016-Q46",
+      "aloc_id": "f57c33c0-cc16-440a-b145-0ab9cb48ae55",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2016,
+      "topic": "Electricity",
+      "subtopic": "Magnetism Magnetic Fields",
+      "section": null,
+      "image_url": "https://res.cloudinary.com/aloc-ng/image/upload/v1765610508/ALOC-Questions/Physics/2016/2016_PHYSICS_Q_46_vlldts.jpg",
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-ELECTRICITY",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "determine some applications/uses of conduction of electricity through gases"
+      ],
+      "question": "In the diagram above, the direction of the force between N and S in the magnetic field is",
+      "options": {
+        "A": "MP",
+        "B": "SN",
+        "C": "NS",
+        "D": "PM"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2016 Physics Question 46 (Electricity — Magnetism Magnetic Fields). Syllabus objective: determine some applications/uses of conduction of electricity through gases Verified answer: Option C (NS).",
+      "explanation_short": "Correct Option: C (NS) · Topic: Electricity (Magnetism Magnetic Fields).",
+      "explanation_pidgin": "For dis JAMB 2016 Physics question under Electricity (Magnetism Magnetic Fields), the correct answer na Option C (NS)."
+    },
+    {
+      "question_number": 47,
+      "question_id": "PHY-2016-ORIG-Q47",
+      "canonical_id": "PHY-2016-Q47",
+      "aloc_id": "3b1d4b66-8871-43b3-bf91-2735a47a57ad",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2016,
+      "topic": "Atomic Structure",
+      "subtopic": "UTME Objective",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "difficulty_score": 2,
+      "question": "Which of the following statements is Not true about atoms?",
+      "options": {
+        "A": "Atom of different elements have different atomic weights",
+        "B": "The mass of an atom is concentrated in the nucleus",
+        "C": "An atom is made up of a nucleus and number of electrons",
+        "D": "Atoms of all elements are identical"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2016 Physics Question 47 (Atomic Structure — UTME Objective). Syllabus objective: Master Atomic Structure (UTME Objective) under JAMB UTME conditions. Verified answer: Option D (Atoms of all elements are identical).",
+      "explanation_short": "Correct Option: D (Atoms of all elements are identical) · Topic: Atomic Structure (UTME Objective).",
+      "explanation_pidgin": "For dis JAMB 2016 Physics question under Atomic Structure (UTME Objective), the correct answer na Option D (Atoms of all elements are identical)."
+    },
+    {
+      "question_number": 48,
+      "question_id": "PHY-2016-ORIG-Q48",
+      "canonical_id": "PHY-2016-Q48",
+      "aloc_id": "37350b84-e96b-4e3d-bf8a-b308fd6e917e",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2016,
+      "topic": "Waves",
+      "subtopic": "Wave Properties",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-WAVES",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "identify the dangers involved in using lasers"
+      ],
+      "question": "The frequency of beats produced when two tunning forks of frequencies 258Hz and 270Hz are sounded close to each other",
+      "options": {
+        "A": ". 6Hz",
+        "B": "264Hz",
+        "C": "528Hz",
+        "D": "12Hz"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2016 Physics Question 48 (Waves — Wave Properties). Syllabus objective: identify the dangers involved in using lasers Verified answer: Option D (12Hz).",
+      "explanation_short": "Correct Option: D (12Hz) · Topic: Waves (Wave Properties).",
+      "explanation_pidgin": "For dis JAMB 2016 Physics question under Waves (Wave Properties), the correct answer na Option D (12Hz)."
+    },
+    {
+      "question_number": 49,
+      "question_id": "PHY-2016-ORIG-Q49",
+      "canonical_id": "PHY-2016-Q49",
+      "aloc_id": "d8835089-8604-4e8a-b5fc-b3d79ebbf97d",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2016,
+      "topic": "Modern Physics",
+      "subtopic": "Nuclear Physics",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MODERN-PHYSICS",
+      "difficulty_score": 4,
+      "learning_objectives": [
+        "relate diodes to rectification and transistor to amplification"
+      ],
+      "question": "An electron in a hydrogen atom makes a transition from the ground level to the third level. If the energy at the ground level, calculate the energy at the third level. [h = 6.6 × 10⁻³⁴ Js; f = 10¹⁵ Hz]",
+      "options": {
+        "A": "1.41 eV",
+        "B": "1.71 eV",
+        "C": "1.61 eV",
+        "D": "1.51 eV"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2016 Physics Question 49 (Modern Physics — Nuclear Physics). Syllabus objective: relate diodes to rectification and transistor to amplification Verified answer: Option D (1.51 eV).",
+      "explanation_short": "Correct Option: D (1.51 eV) · Topic: Modern Physics (Nuclear Physics).",
+      "explanation_pidgin": "For dis JAMB 2016 Physics question under Modern Physics (Nuclear Physics), the correct answer na Option D (1.51 eV)."
+    },
+    {
+      "question_number": 50,
+      "question_id": "PHY-2016-ORIG-Q50",
+      "canonical_id": "PHY-2016-Q50",
+      "aloc_id": "732e6a16-26d4-4b31-a72c-80457a8d14a7",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2016,
+      "topic": "Electricity",
+      "subtopic": "Electromagnetic Induction",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-ELECTRICITY",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "determine some applications/uses of conduction of electricity through gases"
+      ],
+      "question": "Calculate the inductance of a coil of resistance 30Ω connected to a 100V a.c source if the coil draws an r.m.s current of 2A",
+      "options": {
+        "A": "0.13 H",
+        "B": "2.50H",
+        "C": "1.25H",
+        "D": "0.04H"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2016 Physics Question 50 (Electricity — Electromagnetic Induction). Syllabus objective: determine some applications/uses of conduction of electricity through gases Verified answer: Option A (0.13 H).",
+      "explanation_short": "Correct Option: A (0.13 H) · Topic: Electricity (Electromagnetic Induction).",
+      "explanation_pidgin": "For dis JAMB 2016 Physics question under Electricity (Electromagnetic Induction), the correct answer na Option A (0.13 H)."
+    }
+  ]
+}

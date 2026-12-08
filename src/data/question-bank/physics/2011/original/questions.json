@@ -1,0 +1,1498 @@
+{
+  "id": "original",
+  "variant": "original",
+  "subject": "Physics",
+  "subject_slug": "physics",
+  "year": 2011,
+  "total_questions": 50,
+  "questions": [
+    {
+      "question_number": 1,
+      "question_id": "PHY-2011-ORIG-Q01",
+      "canonical_id": "PHY-2011-Q01",
+      "aloc_id": "93bcb2ed-de7c-4e76-bd70-4210eba8233c",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2011,
+      "topic": "Mechanics",
+      "subtopic": "Equilibrium Of Forces Moments",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MECHANICS",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "determine the work done in spring and elastic strings"
+      ],
+      "question": "A man standing on a lift that is descending does not feel any weight because",
+      "options": {
+        "A": "the inside of the lift is air tight",
+        "B": "the lift is in vacuum",
+        "C": "the lift's acceleration is same as acceleration due to gravity",
+        "D": "there is no gravitational pull on the man in the lift"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2011 Physics Question 1 (Mechanics — Equilibrium Of Forces Moments). Syllabus objective: determine the work done in spring and elastic strings Verified answer: Option C (the lift's acceleration is same as acceleration due to gravity).",
+      "explanation_short": "Correct Option: C (the lift's acceleration is same as acceleration due to gravity) · Topic: Mechanics (Equilibrium Of Forces Moments).",
+      "explanation_pidgin": "For dis JAMB 2011 Physics question under Mechanics (Equilibrium Of Forces Moments), the correct answer na Option C (the lift's acceleration is same as acceleration due to gravity)."
+    },
+    {
+      "question_number": 2,
+      "question_id": "PHY-2011-ORIG-Q02",
+      "canonical_id": "PHY-2011-Q02",
+      "aloc_id": "60204995-25a5-4532-87a2-01459e581b12",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2011,
+      "topic": "Mechanics",
+      "subtopic": "Motion",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MECHANICS",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "determine the work done in spring and elastic strings"
+      ],
+      "question": "Two balls X and Y weighing 5 g and 50 kg respectively were thrown up vertically at the same time with a velocity of 100 ms⁻¹. How will their positions be one second later?",
+      "options": {
+        "A": "X and Y will be 500 m from each other",
+        "B": "Y will be 500 m ahead of X",
+        "C": "X will be 500 m ahead of Y",
+        "D": "X and Y both be 500 m from the point of throw"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2011 Physics Question 2 (Mechanics — Motion). Syllabus objective: determine the work done in spring and elastic strings Verified answer: Option D (X and Y both be 500 m from the point of throw).",
+      "explanation_short": "Correct Option: D (X and Y both be 500 m from the point of throw) · Topic: Mechanics (Motion).",
+      "explanation_pidgin": "For dis JAMB 2011 Physics question under Mechanics (Motion), the correct answer na Option D (X and Y both be 500 m from the point of throw)."
+    },
+    {
+      "question_number": 3,
+      "question_id": "PHY-2011-ORIG-Q03",
+      "canonical_id": "PHY-2011-Q03",
+      "aloc_id": "a373b86c-bb1b-4e5a-8fc1-a68d62619921",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2011,
+      "topic": "Mechanics",
+      "subtopic": "Motion",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MECHANICS",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "determine the work done in spring and elastic strings"
+      ],
+      "question": "If it takes an object 3s to fall freely to the ground from a certain height, what is the distance covered by the object?",
+      "options": {
+        "A": "90 m",
+        "B": "30 m",
+        "C": "45 m",
+        "D": "60 m"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2011 Physics Question 3 (Mechanics — Motion). Syllabus objective: determine the work done in spring and elastic strings Verified answer: Option C (45 m).",
+      "explanation_short": "Correct Option: C (45 m) · Topic: Mechanics (Motion).",
+      "explanation_pidgin": "For dis JAMB 2011 Physics question under Mechanics (Motion), the correct answer na Option C (45 m)."
+    },
+    {
+      "question_number": 4,
+      "question_id": "PHY-2011-ORIG-Q04",
+      "canonical_id": "PHY-2011-Q04",
+      "aloc_id": "f7841927-0c64-4794-800b-17e21542e971",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2011,
+      "topic": "Mechanics",
+      "subtopic": "Circular Motion",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MECHANICS",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "determine the work done in spring and elastic strings"
+      ],
+      "question": "An object of mass 2 kg moves with a velocity of 10 ms⁻¹ round a circle of radius 4 m. Calculate the centripetal force on the object",
+      "options": {
+        "A": "25 N",
+        "B": "100 N",
+        "C": "50 N",
+        "D": "40 N"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2011 Physics Question 4 (Mechanics — Circular Motion). Syllabus objective: determine the work done in spring and elastic strings Verified answer: Option C (50 N).",
+      "explanation_short": "Correct Option: C (50 N) · Topic: Mechanics (Circular Motion).",
+      "explanation_pidgin": "For dis JAMB 2011 Physics question under Mechanics (Circular Motion), the correct answer na Option C (50 N)."
+    },
+    {
+      "question_number": 5,
+      "question_id": "PHY-2011-ORIG-Q05",
+      "canonical_id": "PHY-2011-Q05",
+      "aloc_id": "edcbc7cb-f027-45e2-b6c2-9973e8892b23",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2011,
+      "topic": "Mechanics",
+      "subtopic": "Work Energy Power",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MECHANICS",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "determine the work done in spring and elastic strings"
+      ],
+      "question": "A carpenter on top of a roof of 20.0m high dropped a hammer of mass 1.5 kg and it fell directly to the ground. The kinetic energy of the hammer just before hitting the ground is? [g = 10 ms⁻²]",
+      "options": {
+        "A": "600 J",
+        "B": "150 J",
+        "C": "300 J",
+        "D": "450 J"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2011 Physics Question 5 (Mechanics — Work Energy Power). Syllabus objective: determine the work done in spring and elastic strings Verified answer: Option C (300 J).",
+      "explanation_short": "Correct Option: C (300 J) · Topic: Mechanics (Work Energy Power).",
+      "explanation_pidgin": "For dis JAMB 2011 Physics question under Mechanics (Work Energy Power), the correct answer na Option C (300 J)."
+    },
+    {
+      "question_number": 6,
+      "question_id": "PHY-2011-ORIG-Q06",
+      "canonical_id": "PHY-2011-Q06",
+      "aloc_id": "1ea1a6b2-4181-47f8-8af6-1a92c83f08d9",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2011,
+      "topic": "Heat",
+      "subtopic": "Vapours Humidity",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-HEAT",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "understand the advantages and disadvantages of electric engine over combustion engine"
+      ],
+      "question": "If a tube of small radius opened at both ends is placed in a liquid, the liquid will",
+      "options": {
+        "A": "remain at the same level irrespective of whether the liquid wet the glass or not",
+        "B": "fall below the liquid level if the liquid wets the glass",
+        "C": "falls below the liquid level if the liquid does not wet the glass",
+        "D": "rise above the liquid level if the liquid does not wet the glass"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2011 Physics Question 6 (Heat — Vapours Humidity). Syllabus objective: understand the advantages and disadvantages of electric engine over combustion engine Verified answer: Option C (falls below the liquid level if the liquid does not wet the glass).",
+      "explanation_short": "Correct Option: C (falls below the liquid level if the liquid does not wet the glass) · Topic: Heat (Vapours Humidity).",
+      "explanation_pidgin": "For dis JAMB 2011 Physics question under Heat (Vapours Humidity), the correct answer na Option C (falls below the liquid level if the liquid does not wet the glass)."
+    },
+    {
+      "question_number": 7,
+      "question_id": "PHY-2011-ORIG-Q07",
+      "canonical_id": "PHY-2011-Q07",
+      "aloc_id": "2d54f597-f66d-4797-a5db-6aee2bca2772",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2011,
+      "topic": "Measurement",
+      "subtopic": "Density Relative Density Upthrust",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MEASUREMENT",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "apply Archimedes' principle and law of floatation to solve problems"
+      ],
+      "question": "An object weighs 22 kg in water and 30kg in air. What is the upthrust exerted by the liquid on the object? [g = 10 ms⁻²]",
+      "options": {
+        "A": "50 N",
+        "B": "520 N",
+        "C": "220 N",
+        "D": "80 N"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2011 Physics Question 7 (Measurement — Density Relative Density Upthrust). Syllabus objective: apply Archimedes' principle and law of floatation to solve problems Verified answer: Option D (80 N).",
+      "explanation_short": "Correct Option: D (80 N) · Topic: Measurement (Density Relative Density Upthrust).",
+      "explanation_pidgin": "For dis JAMB 2011 Physics question under Measurement (Density Relative Density Upthrust), the correct answer na Option D (80 N)."
+    },
+    {
+      "question_number": 8,
+      "question_id": "PHY-2011-ORIG-Q08",
+      "canonical_id": "PHY-2011-Q08",
+      "aloc_id": "433fb585-1cb5-4bc0-8af5-86e8ecb2f361",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2011,
+      "topic": "Heat",
+      "subtopic": "Thermal Expansion",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-HEAT",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "understand the advantages and disadvantages of electric engine over combustion engine"
+      ],
+      "question": "A metal of volume 40 cm³ is heated from 30°C to 90°C, the increase in volume is [Linear expansivity of the metal = 2.0 × 10⁻⁵ K⁻¹]",
+      "options": {
+        "A": "0.12 cm³",
+        "B": "4.00 cm³",
+        "C": "1.20 cm³",
+        "D": "0.144 cm³"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2011 Physics Question 8 (Heat — Thermal Expansion). Syllabus objective: understand the advantages and disadvantages of electric engine over combustion engine Verified answer: Option D (0.144 cm³).",
+      "explanation_short": "Correct Option: D (0.144 cm³) · Topic: Heat (Thermal Expansion).",
+      "explanation_pidgin": "For dis JAMB 2011 Physics question under Heat (Thermal Expansion), the correct answer na Option D (0.144 cm³)."
+    },
+    {
+      "question_number": 9,
+      "question_id": "PHY-2011-ORIG-Q09",
+      "canonical_id": "PHY-2011-Q09",
+      "aloc_id": "d9ed1ec0-53e6-4395-8ba9-8d7e435dc4bd",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2011,
+      "topic": "Mechanics",
+      "subtopic": "Elasticity Hookes Law",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MECHANICS",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "determine the work done in spring and elastic strings"
+      ],
+      "question": "A copper wire was subjected to a tensile stress of 7.7 × 10⁷ Nm⁻². Calculate the strain of the wire. [Young's modulus = 1.1 × 10¹¹ Nm⁻²]",
+      "options": {
+        "A": "2.0 × 10⁻⁵",
+        "B": "7.0 × 10⁻³",
+        "C": "7.0 × 10⁻⁴",
+        "D": "2.2 × 10⁻⁴"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2011 Physics Question 9 (Mechanics — Elasticity Hookes Law). Syllabus objective: determine the work done in spring and elastic strings Verified answer: Option C (7.0 × 10⁻⁴).",
+      "explanation_short": "Correct Option: C (7.0 × 10⁻⁴) · Topic: Mechanics (Elasticity Hookes Law).",
+      "explanation_pidgin": "For dis JAMB 2011 Physics question under Mechanics (Elasticity Hookes Law), the correct answer na Option C (7.0 × 10⁻⁴)."
+    },
+    {
+      "question_number": 10,
+      "question_id": "PHY-2011-ORIG-Q10",
+      "canonical_id": "PHY-2011-Q10",
+      "aloc_id": "1d6b6979-448c-4109-9d52-056c5451d83b",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2011,
+      "topic": "Heat",
+      "subtopic": "Heat Transfer",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-HEAT",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "understand the advantages and disadvantages of electric engine over combustion engine"
+      ],
+      "question": "I. High thermal capacity\nII. High sensitivity\nIII. Easy readability\nIV. Accuracy over a wide range of temperature\nFrom the statement above, the qualities of a good thermometer are",
+      "options": {
+        "A": "I and II",
+        "B": "I, II, III and IV",
+        "C": "I, III and IV",
+        "D": "II, III and IV"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2011 Physics Question 10 (Heat — Heat Transfer). Syllabus objective: understand the advantages and disadvantages of electric engine over combustion engine Verified answer: Option D (II, III and IV).",
+      "explanation_short": "Correct Option: D (II, III and IV) · Topic: Heat (Heat Transfer).",
+      "explanation_pidgin": "For dis JAMB 2011 Physics question under Heat (Heat Transfer), the correct answer na Option D (II, III and IV)."
+    },
+    {
+      "question_number": 11,
+      "question_id": "PHY-2011-ORIG-Q11",
+      "canonical_id": "PHY-2011-Q11",
+      "aloc_id": "062a63e0-9d21-4fbb-9b05-2d9651e6f1be",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2011,
+      "topic": "Mechanics",
+      "subtopic": "Work Energy Power",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MECHANICS",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "determine the work done in spring and elastic strings"
+      ],
+      "question": "A machine is used to lift a load of 20 N through a height of 10 m. if the efficiency of the machine is 40%, how much work is done?",
+      "options": {
+        "A": "80 J",
+        "B": "500 J",
+        "C": "300 J",
+        "D": "120 J"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2011 Physics Question 11 (Mechanics — Work Energy Power). Syllabus objective: determine the work done in spring and elastic strings Verified answer: Option B (500 J).",
+      "explanation_short": "Correct Option: B (500 J) · Topic: Mechanics (Work Energy Power).",
+      "explanation_pidgin": "For dis JAMB 2011 Physics question under Mechanics (Work Energy Power), the correct answer na Option B (500 J)."
+    },
+    {
+      "question_number": 12,
+      "question_id": "PHY-2011-ORIG-Q12",
+      "canonical_id": "PHY-2011-Q12",
+      "aloc_id": "e9497eda-a372-4cc2-909b-2a5c01200543",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2011,
+      "topic": "Measurement",
+      "subtopic": "Pressure",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MEASUREMENT",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "apply Archimedes' principle and law of floatation to solve problems"
+      ],
+      "question": "I. Density of the liquid.\nII. Depth below the surface of the liquid.\nIII. Surface area of the liquid.\nIn which of the statement above will pressure be dependent?",
+      "options": {
+        "A": "I and II only.",
+        "B": "II and III only.",
+        "C": "I, II and III only.",
+        "D": "I and III only."
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2011 Physics Question 12 (Measurement — Pressure). Syllabus objective: apply Archimedes' principle and law of floatation to solve problems Verified answer: Option A (I and II only.).",
+      "explanation_short": "Correct Option: A (I and II only.) · Topic: Measurement (Pressure).",
+      "explanation_pidgin": "For dis JAMB 2011 Physics question under Measurement (Pressure), the correct answer na Option A (I and II only.)."
+    },
+    {
+      "question_number": 13,
+      "question_id": "PHY-2011-ORIG-Q13",
+      "canonical_id": "PHY-2011-Q13",
+      "aloc_id": "69d27a72-c6b9-4d23-b8f5-8f29885228b5",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2011,
+      "topic": "Mechanics",
+      "subtopic": "Friction Viscosity",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MECHANICS",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "determine the work done in spring and elastic strings"
+      ],
+      "question": "Which of the following could be effectively used to reduce friction?",
+      "options": {
+        "A": "kerosene",
+        "B": "grease",
+        "C": "water",
+        "D": "petrol"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2011 Physics Question 13 (Mechanics — Friction Viscosity). Syllabus objective: determine the work done in spring and elastic strings Verified answer: Option B (grease).",
+      "explanation_short": "Correct Option: B (grease) · Topic: Mechanics (Friction Viscosity).",
+      "explanation_pidgin": "For dis JAMB 2011 Physics question under Mechanics (Friction Viscosity), the correct answer na Option B (grease)."
+    },
+    {
+      "question_number": 14,
+      "question_id": "PHY-2011-ORIG-Q14",
+      "canonical_id": "PHY-2011-Q14",
+      "aloc_id": "0293ac5b-9a5d-4d97-b28b-9f9b948ad355",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2011,
+      "topic": "Waves",
+      "subtopic": "Wave Properties",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-WAVES",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "identify the dangers involved in using lasers"
+      ],
+      "question": "Which of the following types of waves needs a medium for propagation?",
+      "options": {
+        "A": "sound waves",
+        "B": "light waves",
+        "C": "radio waves",
+        "D": "x - rays"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2011 Physics Question 14 (Waves — Wave Properties). Syllabus objective: identify the dangers involved in using lasers Verified answer: Option A (sound waves).",
+      "explanation_short": "Correct Option: A (sound waves) · Topic: Waves (Wave Properties).",
+      "explanation_pidgin": "For dis JAMB 2011 Physics question under Waves (Wave Properties), the correct answer na Option A (sound waves)."
+    },
+    {
+      "question_number": 15,
+      "question_id": "PHY-2011-ORIG-Q15",
+      "canonical_id": "PHY-2011-Q15",
+      "aloc_id": "0e1eb8e6-7c42-4265-ba1f-3f5309e67e20",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2011,
+      "topic": "Waves",
+      "subtopic": "Electromagnetic Spectrum",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-WAVES",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "identify the dangers involved in using lasers"
+      ],
+      "question": "Which of the following electromagnetic waves has the highest frequency?",
+      "options": {
+        "A": "utra - violet rays",
+        "B": "radio waves",
+        "C": "x - rays",
+        "D": "infrared - rays"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2011 Physics Question 15 (Waves — Electromagnetic Spectrum). Syllabus objective: identify the dangers involved in using lasers Verified answer: Option C (x - rays).",
+      "explanation_short": "Correct Option: C (x - rays) · Topic: Waves (Electromagnetic Spectrum).",
+      "explanation_pidgin": "For dis JAMB 2011 Physics question under Waves (Electromagnetic Spectrum), the correct answer na Option C (x - rays)."
+    },
+    {
+      "question_number": 16,
+      "question_id": "PHY-2011-ORIG-Q16",
+      "canonical_id": "PHY-2011-Q16",
+      "aloc_id": "685a43f6-574c-4d31-992f-b31f22bd3921",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2011,
+      "topic": "Waves",
+      "subtopic": "Electromagnetic Spectrum",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-WAVES",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "identify the dangers involved in using lasers"
+      ],
+      "question": "A perfect emitter or absorber of radiant energy is a?",
+      "options": {
+        "A": "conductor",
+        "B": "black body",
+        "C": "white body",
+        "D": "red body"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2011 Physics Question 16 (Waves — Electromagnetic Spectrum). Syllabus objective: identify the dangers involved in using lasers Verified answer: Option B (black body).",
+      "explanation_short": "Correct Option: B (black body) · Topic: Waves (Electromagnetic Spectrum).",
+      "explanation_pidgin": "For dis JAMB 2011 Physics question under Waves (Electromagnetic Spectrum), the correct answer na Option B (black body)."
+    },
+    {
+      "question_number": 17,
+      "question_id": "PHY-2011-ORIG-Q17",
+      "canonical_id": "PHY-2011-Q17",
+      "aloc_id": "96a6df43-906d-4ce1-8502-159e7cd8a44c",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2011,
+      "topic": "Heat",
+      "subtopic": "Heat Transfer",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-HEAT",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "understand the advantages and disadvantages of electric engine over combustion engine"
+      ],
+      "question": "The ground is always cold at night because the",
+      "options": {
+        "A": "atmosphere absorbs the sun's energy at night",
+        "B": "earth radiates heat to the atmosphere at night",
+        "C": "sun no longer shine at night",
+        "D": "atmosphere reflects the sun's energy at night"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2011 Physics Question 17 (Heat — Heat Transfer). Syllabus objective: understand the advantages and disadvantages of electric engine over combustion engine Verified answer: Option B (earth radiates heat to the atmosphere at night).",
+      "explanation_short": "Correct Option: B (earth radiates heat to the atmosphere at night) · Topic: Heat (Heat Transfer).",
+      "explanation_pidgin": "For dis JAMB 2011 Physics question under Heat (Heat Transfer), the correct answer na Option B (earth radiates heat to the atmosphere at night)."
+    },
+    {
+      "question_number": 18,
+      "question_id": "PHY-2011-ORIG-Q18",
+      "canonical_id": "PHY-2011-Q18",
+      "aloc_id": "b7f3d55b-97bc-4d57-b1f9-d1114ba858d4",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2011,
+      "topic": "Waves",
+      "subtopic": "Sound",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-WAVES",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "identify the dangers involved in using lasers"
+      ],
+      "question": "A cannon is fired from town X, after how long is the sound heard at a town Y 4.95 km away? [velocity of sound in the air = 330 ms⁻¹]",
+      "options": {
+        "A": "30 s",
+        "B": "10 s",
+        "C": "15 s",
+        "D": "20 s"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2011 Physics Question 18 (Waves — Sound). Syllabus objective: identify the dangers involved in using lasers Verified answer: Option C (15 s).",
+      "explanation_short": "Correct Option: C (15 s) · Topic: Waves (Sound).",
+      "explanation_pidgin": "For dis JAMB 2011 Physics question under Waves (Sound), the correct answer na Option C (15 s)."
+    },
+    {
+      "question_number": 19,
+      "question_id": "PHY-2011-ORIG-Q19",
+      "canonical_id": "PHY-2011-Q19",
+      "aloc_id": "fd8f25cd-badf-43a8-a66b-433fde13b635",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2011,
+      "topic": "Heat",
+      "subtopic": "Change Of State Latent Heat",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-HEAT",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "understand the advantages and disadvantages of electric engine over combustion engine"
+      ],
+      "question": "The phenomenon that shows that increase in pressure lowers the melting point can be observed in",
+      "options": {
+        "A": "sublimation",
+        "B": "condensation",
+        "C": "coagulation",
+        "D": "regelation"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2011 Physics Question 19 (Heat — Change Of State Latent Heat). Syllabus objective: understand the advantages and disadvantages of electric engine over combustion engine Verified answer: Option D (regelation).",
+      "explanation_short": "Correct Option: D (regelation) · Topic: Heat (Change Of State Latent Heat).",
+      "explanation_pidgin": "For dis JAMB 2011 Physics question under Heat (Change Of State Latent Heat), the correct answer na Option D (regelation)."
+    },
+    {
+      "question_number": 20,
+      "question_id": "PHY-2011-ORIG-Q20",
+      "canonical_id": "PHY-2011-Q20",
+      "aloc_id": "952dd9b0-c995-498e-b8e9-ec9690698095",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2011,
+      "topic": "Heat",
+      "subtopic": "Calorimetry",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-HEAT",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "understand the advantages and disadvantages of electric engine over combustion engine"
+      ],
+      "question": "A block of aluminum is heated electrically by a 30W heater. If the temperature rises by 10°C in 5 minutes, the heat capacity of the aluminum is",
+      "options": {
+        "A": "900 JK⁻¹",
+        "B": "90 JK⁻¹",
+        "C": "100 JK⁻¹",
+        "D": "200 JK⁻¹"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2011 Physics Question 20 (Heat — Calorimetry). Syllabus objective: understand the advantages and disadvantages of electric engine over combustion engine Verified answer: Option A (900 JK⁻¹).",
+      "explanation_short": "Correct Option: A (900 JK⁻¹) · Topic: Heat (Calorimetry).",
+      "explanation_pidgin": "For dis JAMB 2011 Physics question under Heat (Calorimetry), the correct answer na Option A (900 JK⁻¹)."
+    },
+    {
+      "question_number": 21,
+      "question_id": "PHY-2011-ORIG-Q21",
+      "canonical_id": "PHY-2011-Q21",
+      "aloc_id": "95d04218-83e5-4d8f-b3c8-bcce029780bb",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2011,
+      "topic": "Heat",
+      "subtopic": "Change Of State Latent Heat",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-HEAT",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "understand the advantages and disadvantages of electric engine over combustion engine"
+      ],
+      "question": "Steam burn is more severe than that of boiling water because",
+      "options": {
+        "A": "steam burn is independent of relative humidity",
+        "B": "steam possesses greater heat energy per unit mass",
+        "C": "water boils at a higher temperature",
+        "D": "steam burn is dependent on relative humidity"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2011 Physics Question 21 (Heat — Change Of State Latent Heat). Syllabus objective: understand the advantages and disadvantages of electric engine over combustion engine Verified answer: Option B (steam possesses greater heat energy per unit mass).",
+      "explanation_short": "Correct Option: B (steam possesses greater heat energy per unit mass) · Topic: Heat (Change Of State Latent Heat).",
+      "explanation_pidgin": "For dis JAMB 2011 Physics question under Heat (Change Of State Latent Heat), the correct answer na Option B (steam possesses greater heat energy per unit mass)."
+    },
+    {
+      "question_number": 22,
+      "question_id": "PHY-2011-ORIG-Q22",
+      "canonical_id": "PHY-2011-Q22",
+      "aloc_id": "792147e9-5e57-4958-a4fd-20569bc63e0c",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2011,
+      "topic": "States Of Matter",
+      "subtopic": "UTME Objective",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "difficulty_score": 2,
+      "question": "I. Change of state\nII. Diffusion\nIII. Radiation\nIV. Osmosis\nWhich of the processes above can be explained using the kinetic theory?",
+      "options": {
+        "A": "I, II, III and IV",
+        "B": "I, II and III",
+        "C": "I, III and IV",
+        "D": "I, II and IV"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2011 Physics Question 22 (States Of Matter — UTME Objective). Syllabus objective: Master States Of Matter (UTME Objective) under JAMB UTME conditions. Verified answer: Option D (I, II and IV).",
+      "explanation_short": "Correct Option: D (I, II and IV) · Topic: States Of Matter (UTME Objective).",
+      "explanation_pidgin": "For dis JAMB 2011 Physics question under States Of Matter (UTME Objective), the correct answer na Option D (I, II and IV)."
+    },
+    {
+      "question_number": 23,
+      "question_id": "PHY-2011-ORIG-Q23",
+      "canonical_id": "PHY-2011-Q23",
+      "aloc_id": "362df019-56eb-43be-b240-3b9d3b3713b5",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2011,
+      "topic": "Electricity",
+      "subtopic": "Circuits",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-ELECTRICITY",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "determine some applications/uses of conduction of electricity through gases"
+      ],
+      "question": "hree similar cells each of e.m.f 2 v and internal resistance 2Ω are connected in parallel, the total e.m.f and total internal resistance are respectively",
+      "options": {
+        "A": "6 v, 6.0Ω",
+        "B": "2 v, 0.7Ω",
+        "C": "2 v, 6.0Ω",
+        "D": "6 v, 0.7Ω"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2011 Physics Question 23 (Electricity — Circuits). Syllabus objective: determine some applications/uses of conduction of electricity through gases Verified answer: Option B (2 v, 0.7Ω).",
+      "explanation_short": "Correct Option: B (2 v, 0.7Ω) · Topic: Electricity (Circuits).",
+      "explanation_pidgin": "For dis JAMB 2011 Physics question under Electricity (Circuits), the correct answer na Option B (2 v, 0.7Ω)."
+    },
+    {
+      "question_number": 24,
+      "question_id": "PHY-2011-ORIG-Q24",
+      "canonical_id": "PHY-2011-Q24",
+      "aloc_id": "41afde0b-d087-48ef-8491-0d25ee312009",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2011,
+      "topic": "Waves",
+      "subtopic": "Optical Instruments",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-WAVES",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "identify the dangers involved in using lasers"
+      ],
+      "question": "When the human eye loses its power of accomodation, the defect is known as",
+      "options": {
+        "A": "short sightedness",
+        "B": "presbyopia",
+        "C": "astigmatism",
+        "D": "long sightedness"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2011 Physics Question 24 (Waves — Optical Instruments). Syllabus objective: identify the dangers involved in using lasers Verified answer: Option B (presbyopia).",
+      "explanation_short": "Correct Option: B (presbyopia) · Topic: Waves (Optical Instruments).",
+      "explanation_pidgin": "For dis JAMB 2011 Physics question under Waves (Optical Instruments), the correct answer na Option B (presbyopia)."
+    },
+    {
+      "question_number": 25,
+      "question_id": "PHY-2011-ORIG-Q25",
+      "canonical_id": "PHY-2011-Q25",
+      "aloc_id": "75381281-f8c6-4d85-a1be-9493e8fd0935",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2011,
+      "topic": "Waves",
+      "subtopic": "Light Reflection",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-WAVES",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "identify the dangers involved in using lasers"
+      ],
+      "question": "When a red rose flower is observed in blue light, what colour does the observer see?",
+      "options": {
+        "A": "Red",
+        "B": "Blue",
+        "C": "Black (or very dark)",
+        "D": "Purple"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2011 Physics Question 25 (Waves — Light Reflection). Syllabus objective: identify the dangers involved in using lasers Verified answer: Option C (Black (or very dark)).",
+      "explanation_short": "Correct Option: C (Black (or very dark)) · Topic: Waves (Light Reflection).",
+      "explanation_pidgin": "For dis JAMB 2011 Physics question under Waves (Light Reflection), the correct answer na Option C (Black (or very dark))."
+    },
+    {
+      "question_number": 26,
+      "question_id": "PHY-2011-ORIG-Q26",
+      "canonical_id": "PHY-2011-Q26",
+      "aloc_id": "f4abb306-6a68-4fa6-b6a9-f7d88b6d0e12",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2011,
+      "topic": "Electricity",
+      "subtopic": "Capacitors",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-ELECTRICITY",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "determine some applications/uses of conduction of electricity through gases"
+      ],
+      "question": "The capacitance of a parallel plate capacitor is 20 μf in air and 60 μf in the presence of a dielectric. What is the dielectric constant?",
+      "options": {
+        "A": "0.3",
+        "B": "6.0",
+        "C": "3.0",
+        "D": "2.0"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2011 Physics Question 26 (Electricity — Capacitors). Syllabus objective: determine some applications/uses of conduction of electricity through gases Verified answer: Option C (3.0).",
+      "explanation_short": "Correct Option: C (3.0) · Topic: Electricity (Capacitors).",
+      "explanation_pidgin": "For dis JAMB 2011 Physics question under Electricity (Capacitors), the correct answer na Option C (3.0)."
+    },
+    {
+      "question_number": 27,
+      "question_id": "PHY-2011-ORIG-Q27",
+      "canonical_id": "PHY-2011-Q27",
+      "aloc_id": "36169727-4199-4c94-8cba-479f2bb52c02",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2011,
+      "topic": "Waves",
+      "subtopic": "Light Refraction",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-WAVES",
+      "difficulty_score": 4,
+      "learning_objectives": [
+        "identify the dangers involved in using lasers"
+      ],
+      "question": "A certain far - sighted person cannot see object that are closer to the eye than 50 cm clearly. Determine the power of the converging lens which will enable him to see at 25 cm",
+      "options": {
+        "A": ". 0.06 D",
+        "B": "2.0 D",
+        "C": "0.03 D",
+        "D": "0.04 D"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2011 Physics Question 27 (Waves — Light Refraction). Syllabus objective: identify the dangers involved in using lasers Verified answer: Option C (0.03 D).",
+      "explanation_short": "Correct Option: C (0.03 D) · Topic: Waves (Light Refraction).",
+      "explanation_pidgin": "For dis JAMB 2011 Physics question under Waves (Light Refraction), the correct answer na Option C (0.03 D)."
+    },
+    {
+      "question_number": 28,
+      "question_id": "PHY-2011-ORIG-Q28",
+      "canonical_id": "PHY-2011-Q28",
+      "aloc_id": "967123da-ba18-4105-99ec-f5359eedd93f",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2011,
+      "topic": "Waves",
+      "subtopic": "Light Reflection",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-WAVES",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "identify the dangers involved in using lasers"
+      ],
+      "question": "The eclipse of the sun occurs when the",
+      "options": {
+        "A": "moon is between the sun and the earth",
+        "B": "earth is between the sun and the moon",
+        "C": "moon is not completely hidden in the earth's shadow",
+        "D": "moon's umbra falls on some part of the earth"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2011 Physics Question 28 (Waves — Light Reflection). Syllabus objective: identify the dangers involved in using lasers Verified answer: Option A (moon is between the sun and the earth).",
+      "explanation_short": "Correct Option: A (moon is between the sun and the earth) · Topic: Waves (Light Reflection).",
+      "explanation_pidgin": "For dis JAMB 2011 Physics question under Waves (Light Reflection), the correct answer na Option A (moon is between the sun and the earth)."
+    },
+    {
+      "question_number": 29,
+      "question_id": "PHY-2011-ORIG-Q29",
+      "canonical_id": "PHY-2011-Q29",
+      "aloc_id": "59511a98-9304-473c-8990-d8cd83970044",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2011,
+      "topic": "Electricity",
+      "subtopic": "Magnetism Magnetic Fields",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-ELECTRICITY",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "determine some applications/uses of conduction of electricity through gases"
+      ],
+      "question": "Which of the following is a property of steel?",
+      "options": {
+        "A": "it cannot retain its magnetism longer than iron",
+        "B": "it can be used for making temporary magnets",
+        "C": "it can be used for making permanent magnets",
+        "D": "it can easily be magnetized and demagnetized"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2011 Physics Question 29 (Electricity — Magnetism Magnetic Fields). Syllabus objective: determine some applications/uses of conduction of electricity through gases Verified answer: Option C (it can be used for making permanent magnets).",
+      "explanation_short": "Correct Option: C (it can be used for making permanent magnets) · Topic: Electricity (Magnetism Magnetic Fields).",
+      "explanation_pidgin": "For dis JAMB 2011 Physics question under Electricity (Magnetism Magnetic Fields), the correct answer na Option C (it can be used for making permanent magnets)."
+    },
+    {
+      "question_number": 30,
+      "question_id": "PHY-2011-ORIG-Q30",
+      "canonical_id": "PHY-2011-Q30",
+      "aloc_id": "70b33f59-add6-48e0-a42e-f437d52e6dc4",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2011,
+      "topic": "Electricity",
+      "subtopic": "Current Voltage Resistance",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-ELECTRICITY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "determine some applications/uses of conduction of electricity through gases"
+      ],
+      "question": "In measuring high frequency a.c, the instrument used is the",
+      "options": {
+        "A": "d.c ammeter",
+        "B": "moving coil ammeter",
+        "C": "moving iron ammeter",
+        "D": "hot wire ammeter"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2011 Physics Question 30 (Electricity — Current Voltage Resistance). Syllabus objective: determine some applications/uses of conduction of electricity through gases Verified answer: Option D (hot wire ammeter).",
+      "explanation_short": "Correct Option: D (hot wire ammeter) · Topic: Electricity (Current Voltage Resistance).",
+      "explanation_pidgin": "For dis JAMB 2011 Physics question under Electricity (Current Voltage Resistance), the correct answer na Option D (hot wire ammeter)."
+    },
+    {
+      "question_number": 31,
+      "question_id": "PHY-2011-ORIG-Q31",
+      "canonical_id": "PHY-2011-Q31",
+      "aloc_id": "ccef1ab4-c5f5-4142-b8fb-4ca72f50f460",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2011,
+      "topic": "Electricity",
+      "subtopic": "Electrical Energy Power",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-ELECTRICITY",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "determine some applications/uses of conduction of electricity through gases"
+      ],
+      "question": "If the charge of electricity is K per kWh is N4, what is the cost of operating an electrical appliance rated 250V, 2A for six hours?",
+      "options": {
+        "A": "N28",
+        "B": "N12",
+        "C": "N16",
+        "D": "N24"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2011 Physics Question 31 (Electricity — Electrical Energy Power). Syllabus objective: determine some applications/uses of conduction of electricity through gases Verified answer: Option B (N12).",
+      "explanation_short": "Correct Option: B (N12) · Topic: Electricity (Electrical Energy Power).",
+      "explanation_pidgin": "For dis JAMB 2011 Physics question under Electricity (Electrical Energy Power), the correct answer na Option B (N12)."
+    },
+    {
+      "question_number": 32,
+      "question_id": "PHY-2011-ORIG-Q32",
+      "canonical_id": "PHY-2011-Q32",
+      "aloc_id": "a04d251d-d19b-4e61-9bb6-804962cf6cf1",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2011,
+      "topic": "Electricity",
+      "subtopic": "Conduction Through Liquids Gases",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-ELECTRICITY",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "determine some applications/uses of conduction of electricity through gases"
+      ],
+      "question": "Under which of the following conditions do gases conduct electricity?",
+      "options": {
+        "A": "Low presssure and low p.d",
+        "B": "ow pressure and high p.d",
+        "C": "high pressure an low p.d",
+        "D": "high pressure and high p.d"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2011 Physics Question 32 (Electricity — Conduction Through Liquids Gases). Syllabus objective: determine some applications/uses of conduction of electricity through gases Verified answer: Option B (ow pressure and high p.d).",
+      "explanation_short": "Correct Option: B (ow pressure and high p.d) · Topic: Electricity (Conduction Through Liquids Gases).",
+      "explanation_pidgin": "For dis JAMB 2011 Physics question under Electricity (Conduction Through Liquids Gases), the correct answer na Option B (ow pressure and high p.d)."
+    },
+    {
+      "question_number": 33,
+      "question_id": "PHY-2011-ORIG-Q33",
+      "canonical_id": "PHY-2011-Q33",
+      "aloc_id": "479fc0a0-3486-4758-8085-58a7f0414ccc",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2011,
+      "topic": "Electricity",
+      "subtopic": "Electromagnetic Induction",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-ELECTRICITY",
+      "difficulty_score": 4,
+      "learning_objectives": [
+        "determine some applications/uses of conduction of electricity through gases"
+      ],
+      "question": "Two inductors of inductance 4 II and 8 II are arrange in series and a current of 10 A is passed through them. What is the energy stored in them?",
+      "options": {
+        "A": "600 J",
+        "B": "50 J",
+        "C": "133 J",
+        "D": "250 J"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2011 Physics Question 33 (Electricity — Electromagnetic Induction). Syllabus objective: determine some applications/uses of conduction of electricity through gases Verified answer: Option A (600 J).",
+      "explanation_short": "Correct Option: A (600 J) · Topic: Electricity (Electromagnetic Induction).",
+      "explanation_pidgin": "For dis JAMB 2011 Physics question under Electricity (Electromagnetic Induction), the correct answer na Option A (600 J)."
+    },
+    {
+      "question_number": 34,
+      "question_id": "PHY-2011-ORIG-Q34",
+      "canonical_id": "PHY-2011-Q34",
+      "aloc_id": "1d813df3-0a73-4377-abd9-5f5f891efc7a",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2011,
+      "topic": "Electricity",
+      "subtopic": "Current Voltage Resistance",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-ELECTRICITY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "determine some applications/uses of conduction of electricity through gases"
+      ],
+      "question": "Which of the following materials has an increase in resistance with temperature?",
+      "options": {
+        "A": "water",
+        "B": "metals",
+        "C": "wood",
+        "D": "electrolyte"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2011 Physics Question 34 (Electricity — Current Voltage Resistance). Syllabus objective: determine some applications/uses of conduction of electricity through gases Verified answer: Option B (metals).",
+      "explanation_short": "Correct Option: B (metals) · Topic: Electricity (Current Voltage Resistance).",
+      "explanation_pidgin": "For dis JAMB 2011 Physics question under Electricity (Current Voltage Resistance), the correct answer na Option B (metals)."
+    },
+    {
+      "question_number": 35,
+      "question_id": "PHY-2011-ORIG-Q35",
+      "canonical_id": "PHY-2011-Q35",
+      "aloc_id": "804c0408-4c4d-4eac-96c2-05e01a340e12",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2011,
+      "topic": "Atomic Structure",
+      "subtopic": "Chemical Bonding",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "difficulty_score": 1,
+      "question": "The bond between silicon and germanium is",
+      "options": {
+        "A": "covalent",
+        "B": "ionic",
+        "C": "dative",
+        "D": "electrovalent"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2011 Physics Question 35 (Atomic Structure — Chemical Bonding). Syllabus objective: Master Atomic Structure (Chemical Bonding) under JAMB UTME conditions. Verified answer: Option A (covalent).",
+      "explanation_short": "Correct Option: A (covalent) · Topic: Atomic Structure (Chemical Bonding).",
+      "explanation_pidgin": "For dis JAMB 2011 Physics question under Atomic Structure (Chemical Bonding), the correct answer na Option A (covalent)."
+    },
+    {
+      "question_number": 36,
+      "question_id": "PHY-2011-ORIG-Q36",
+      "canonical_id": "PHY-2011-Q36",
+      "aloc_id": "f73b702a-4015-4c39-9a77-5045b8efb2d0",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2011,
+      "topic": "Modern Physics",
+      "subtopic": "Radioactivity",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MODERN-PHYSICS",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "relate diodes to rectification and transistor to amplification"
+      ],
+      "question": "A radioactive isotope has a decay constant of 10⁻⁵ s⁻¹. Calculate half-life",
+      "options": {
+        "A": "6.93 × 10⁻⁵ s",
+        "B": "6.93 × 10⁵ s",
+        "C": "6.93 × 10⁴ s",
+        "D": "6.93 × 10⁻⁴ s"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2011 Physics Question 36 (Modern Physics — Radioactivity). Syllabus objective: relate diodes to rectification and transistor to amplification Verified answer: Option C (6.93 × 10⁴ s).",
+      "explanation_short": "Correct Option: C (6.93 × 10⁴ s) · Topic: Modern Physics (Radioactivity).",
+      "explanation_pidgin": "For dis JAMB 2011 Physics question under Modern Physics (Radioactivity), the correct answer na Option C (6.93 × 10⁴ s)."
+    },
+    {
+      "question_number": 37,
+      "question_id": "PHY-2011-ORIG-Q37",
+      "canonical_id": "PHY-2011-Q37",
+      "aloc_id": "442dea0e-475e-4a0b-b8ee-320be36abbe9",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2011,
+      "topic": "Modern Physics",
+      "subtopic": "Electronics Semiconductors",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MODERN-PHYSICS",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "relate diodes to rectification and transistor to amplification"
+      ],
+      "question": "The electrical properties of germanium can be altered drastically by the addition of impurity. This process is referred to as",
+      "options": {
+        "A": "saturation",
+        "B": "bonding",
+        "C": "amplification",
+        "D": "dopping"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2011 Physics Question 37 (Modern Physics — Electronics Semiconductors). Syllabus objective: relate diodes to rectification and transistor to amplification Verified answer: Option D (dopping).",
+      "explanation_short": "Correct Option: D (dopping) · Topic: Modern Physics (Electronics Semiconductors).",
+      "explanation_pidgin": "For dis JAMB 2011 Physics question under Modern Physics (Electronics Semiconductors), the correct answer na Option D (dopping)."
+    },
+    {
+      "question_number": 38,
+      "question_id": "PHY-2011-ORIG-Q38",
+      "canonical_id": "PHY-2011-Q38",
+      "aloc_id": "70a10919-9070-42f0-a5ac-9f7f858cfa3c",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2011,
+      "topic": "Modern Physics",
+      "subtopic": "Photoelectric Effect",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MODERN-PHYSICS",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "relate diodes to rectification and transistor to amplification"
+      ],
+      "question": "If the threshold frequency for tungsten is 1.3 × 10¹⁵ Hz, what is its work function? [h = 6.6 × 10⁻³⁴ Js]",
+      "options": {
+        "A": "8.58 × 10⁻¹⁹ J",
+        "B": "8.50 × 10⁻¹⁵ J",
+        "C": "8.58 × 10⁻¹⁷ J",
+        "D": "8.85 × 10⁻¹⁸ J"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2011 Physics Question 38 (Modern Physics — Photoelectric Effect). Syllabus objective: relate diodes to rectification and transistor to amplification Verified answer: Option A (8.58 × 10⁻¹⁹ J).",
+      "explanation_short": "Correct Option: A (8.58 × 10⁻¹⁹ J) · Topic: Modern Physics (Photoelectric Effect).",
+      "explanation_pidgin": "For dis JAMB 2011 Physics question under Modern Physics (Photoelectric Effect), the correct answer na Option A (8.58 × 10⁻¹⁹ J)."
+    },
+    {
+      "question_number": 39,
+      "question_id": "PHY-2011-ORIG-Q39",
+      "canonical_id": "PHY-2011-Q39",
+      "aloc_id": "91613877-0a4d-42e6-8d04-102002d586fd",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2011,
+      "topic": "Electricity",
+      "subtopic": "Electrostatics",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-ELECTRICITY",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "determine some applications/uses of conduction of electricity through gases"
+      ],
+      "question": "Which of the following will be applied when a metal Y is used to electroplate another metal X in electrolysis?",
+      "options": {
+        "A": "X is the anode and very high current is used",
+        "B": "X is the anode and Y is the cathode",
+        "C": "Y is the cathode and X is the anode",
+        "D": "Y is the anode and very high current is used"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2011 Physics Question 39 (Electricity — Electrostatics). Syllabus objective: determine some applications/uses of conduction of electricity through gases Verified answer: Option D (Y is the anode and very high current is used).",
+      "explanation_short": "Correct Option: D (Y is the anode and very high current is used) · Topic: Electricity (Electrostatics).",
+      "explanation_pidgin": "For dis JAMB 2011 Physics question under Electricity (Electrostatics), the correct answer na Option D (Y is the anode and very high current is used)."
+    },
+    {
+      "question_number": 40,
+      "question_id": "PHY-2011-ORIG-Q40",
+      "canonical_id": "PHY-2011-Q40",
+      "aloc_id": "12669f55-d590-4dc9-8aa5-57a23f1d3b1a",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2011,
+      "topic": "Mechanics",
+      "subtopic": "Equilibrium Of Forces Moments",
+      "section": null,
+      "image_url": "https://res.cloudinary.com/aloc-ng/image/upload/v1774439306/ALOC-Questions/Physics/2011/PHYSICS_2011_Q_40_qpknov.png",
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MECHANICS",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "determine the work done in spring and elastic strings"
+      ],
+      "question": "The diagram above shows two vectors at right angles to each other. The value of the resultant vector is",
+      "options": {
+        "A": "14.0 N",
+        "B": "10.0 N",
+        "C": "12.0 N",
+        "D": "13.0 N"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2011 Physics Question 40 (Mechanics — Equilibrium Of Forces Moments). Syllabus objective: determine the work done in spring and elastic strings Verified answer: Option B (10.0 N).",
+      "explanation_short": "Correct Option: B (10.0 N) · Topic: Mechanics (Equilibrium Of Forces Moments).",
+      "explanation_pidgin": "For dis JAMB 2011 Physics question under Mechanics (Equilibrium Of Forces Moments), the correct answer na Option B (10.0 N)."
+    },
+    {
+      "question_number": 41,
+      "question_id": "PHY-2011-ORIG-Q41",
+      "canonical_id": "PHY-2011-Q41",
+      "aloc_id": "485dff2e-2673-485c-bc3c-a76ebbdd6c74",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2011,
+      "topic": "Mechanics",
+      "subtopic": "Equilibrium Of Forces Moments",
+      "section": null,
+      "image_url": "https://res.cloudinary.com/aloc-ng/image/upload/v1774439348/ALOC-Questions/Physics/2011/PHYSICS_2011_Q_41_p3q4wh.png",
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-MECHANICS",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "determine the work done in spring and elastic strings"
+      ],
+      "question": "The diagram above show the positions of a cone. The position which can be described as neutral equilibrium is represented as",
+      "options": {
+        "A": "Z only",
+        "B": "X only",
+        "C": "Y and Z",
+        "D": "Y and X"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2011 Physics Question 41 (Mechanics — Equilibrium Of Forces Moments). Syllabus objective: determine the work done in spring and elastic strings Verified answer: Option A (Z only).",
+      "explanation_short": "Correct Option: A (Z only) · Topic: Mechanics (Equilibrium Of Forces Moments).",
+      "explanation_pidgin": "For dis JAMB 2011 Physics question under Mechanics (Equilibrium Of Forces Moments), the correct answer na Option A (Z only)."
+    },
+    {
+      "question_number": 42,
+      "question_id": "PHY-2011-ORIG-Q42",
+      "canonical_id": "PHY-2011-Q42",
+      "aloc_id": "4a149793-f64b-4d1a-93b4-f9be72420588",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2011,
+      "topic": "Electricity",
+      "subtopic": "Electric Cells",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-ELECTRICITY",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "determine some applications/uses of conduction of electricity through gases"
+      ],
+      "question": "The correct expression for the potential at a point distance r from a charge q in an electric field is?",
+      "options": {
+        "A": "q²/(4πε₀r²)",
+        "B": "q²/(4πε₀r)",
+        "C": "q/(4πε₀r²)",
+        "D": "q/(4πε₀r)"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2011 Physics Question 42 (Electricity — Electric Cells). Syllabus objective: determine some applications/uses of conduction of electricity through gases Verified answer: Option D (q/(4πε₀r)).",
+      "explanation_short": "Correct Option: D (q/(4πε₀r)) · Topic: Electricity (Electric Cells).",
+      "explanation_pidgin": "For dis JAMB 2011 Physics question under Electricity (Electric Cells), the correct answer na Option D (q/(4πε₀r))."
+    },
+    {
+      "question_number": 43,
+      "question_id": "PHY-2011-ORIG-Q43",
+      "canonical_id": "PHY-2011-Q43",
+      "aloc_id": "8f6e28b9-fee6-4e93-a951-87e5bc35c61d",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2011,
+      "topic": "Waves",
+      "subtopic": "Light Refraction",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-WAVES",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "identify the dangers involved in using lasers"
+      ],
+      "question": "An image in a convex lens is upright and magnified 3 times. If the focal length of the lens is 15 cm, what is the object distance?",
+      "options": {
+        "A": "10 cm",
+        "B": "25 cm",
+        "C": "16 cm",
+        "D": "14 cm"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2011 Physics Question 43 (Waves — Light Refraction). Syllabus objective: identify the dangers involved in using lasers Verified answer: Option A (10 cm).",
+      "explanation_short": "Correct Option: A (10 cm) · Topic: Waves (Light Refraction).",
+      "explanation_pidgin": "For dis JAMB 2011 Physics question under Waves (Light Refraction), the correct answer na Option A (10 cm)."
+    },
+    {
+      "question_number": 44,
+      "question_id": "PHY-2011-ORIG-Q44",
+      "canonical_id": "PHY-2011-Q44",
+      "aloc_id": "7a66a87a-ad89-47ee-8e62-35c3019ce8fe",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2011,
+      "topic": "Waves",
+      "subtopic": "Sound",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-WAVES",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "identify the dangers involved in using lasers"
+      ],
+      "question": "A length of wire has a frequency of 225 Hz when stretched by a force of 225 N. If the force increased to 324 N, what is the new frequency of vibration?",
+      "options": {
+        "A": "270 Hz",
+        "B": "512 Hz",
+        "C": "488 Hz",
+        "D": "356 Hz"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2011 Physics Question 44 (Waves — Sound). Syllabus objective: identify the dangers involved in using lasers Verified answer: Option A (270 Hz).",
+      "explanation_short": "Correct Option: A (270 Hz) · Topic: Waves (Sound).",
+      "explanation_pidgin": "For dis JAMB 2011 Physics question under Waves (Sound), the correct answer na Option A (270 Hz)."
+    },
+    {
+      "question_number": 45,
+      "question_id": "PHY-2011-ORIG-Q45",
+      "canonical_id": "PHY-2011-Q45",
+      "aloc_id": "ab91641d-084c-4b26-9909-9d7de1c6d2d7",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2011,
+      "topic": "Electricity",
+      "subtopic": "Current Voltage Resistance",
+      "section": null,
+      "image_url": "https://res.cloudinary.com/aloc-ng/image/upload/v1774439368/ALOC-Questions/Physics/2011/PHYSICS_2011_Q_45_x3idg8.png",
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-ELECTRICITY",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "determine some applications/uses of conduction of electricity through gases"
+      ],
+      "question": "In the circuit above, three resistors, 2Ω, 4Ω and 12Ω are connected in parallel and a 12V battery is connected across the combination. The current flowing through the 12Ω resistors is",
+      "options": {
+        "A": "14.4 A",
+        "B": "1.0 A",
+        "C": "3.2 A",
+        "D": "9.6 A"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2011 Physics Question 45 (Electricity — Current Voltage Resistance). Syllabus objective: determine some applications/uses of conduction of electricity through gases Verified answer: Option B (1.0 A).",
+      "explanation_short": "Correct Option: B (1.0 A) · Topic: Electricity (Current Voltage Resistance).",
+      "explanation_pidgin": "For dis JAMB 2011 Physics question under Electricity (Current Voltage Resistance), the correct answer na Option B (1.0 A)."
+    },
+    {
+      "question_number": 46,
+      "question_id": "PHY-2011-ORIG-Q46",
+      "canonical_id": "PHY-2011-Q46",
+      "aloc_id": "86b06fee-f835-475d-a1f0-eb9159adc7c0",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2011,
+      "topic": "States Of Matter",
+      "subtopic": "UTME Objective",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "difficulty_score": 2,
+      "question": "If the volume of a gas increases steadily as the temperature decreases at constant pressure, the gas obeys",
+      "options": {
+        "A": "Graham's Law",
+        "B": "Boyle's Law",
+        "C": "Pressure law",
+        "D": "No Correct Option"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2011 Physics Question 46 (States Of Matter — UTME Objective). Syllabus objective: Master States Of Matter (UTME Objective) under JAMB UTME conditions. Verified answer: Option D (No Correct Option).",
+      "explanation_short": "Correct Option: D (No Correct Option) · Topic: States Of Matter (UTME Objective).",
+      "explanation_pidgin": "For dis JAMB 2011 Physics question under States Of Matter (UTME Objective), the correct answer na Option D (No Correct Option)."
+    },
+    {
+      "question_number": 47,
+      "question_id": "PHY-2011-ORIG-Q47",
+      "canonical_id": "PHY-2011-Q47",
+      "aloc_id": "8bca324e-e34e-45e8-8671-439d5376e523",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2011,
+      "topic": "Electricity",
+      "subtopic": "Circuits",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-ELECTRICITY",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "determine some applications/uses of conduction of electricity through gases"
+      ],
+      "question": "In Homes, electrical appliances and lamps are connected in parallel because",
+      "options": {
+        "A": "Parallel connections do not heat up the wires",
+        "B": "independence switches can be used",
+        "C": "less current will be used",
+        "D": "less voltage will be used"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2011 Physics Question 47 (Electricity — Circuits). Syllabus objective: determine some applications/uses of conduction of electricity through gases Verified answer: Option B (independence switches can be used).",
+      "explanation_short": "Correct Option: B (independence switches can be used) · Topic: Electricity (Circuits).",
+      "explanation_pidgin": "For dis JAMB 2011 Physics question under Electricity (Circuits), the correct answer na Option B (independence switches can be used)."
+    },
+    {
+      "question_number": 48,
+      "question_id": "PHY-2011-ORIG-Q48",
+      "canonical_id": "PHY-2011-Q48",
+      "aloc_id": "14fe6722-2865-40c1-8a83-328e0e136c8d",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2011,
+      "topic": "Electricity",
+      "subtopic": "Ac Circuits",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-ELECTRICITY",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "determine some applications/uses of conduction of electricity through gases"
+      ],
+      "question": "In an A.C circuit, the ratio of r.m.s value to peak value of current is",
+      "options": {
+        "A": "2",
+        "B": "1/2",
+        "C": "1/√2",
+        "D": "√2"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2011 Physics Question 48 (Electricity — Ac Circuits). Syllabus objective: determine some applications/uses of conduction of electricity through gases Verified answer: Option C (1/√2).",
+      "explanation_short": "Correct Option: C (1/√2) · Topic: Electricity (Ac Circuits).",
+      "explanation_pidgin": "For dis JAMB 2011 Physics question under Electricity (Ac Circuits), the correct answer na Option C (1/√2)."
+    },
+    {
+      "question_number": 49,
+      "question_id": "PHY-2011-ORIG-Q49",
+      "canonical_id": "PHY-2011-Q49",
+      "aloc_id": "2666ed21-fc2e-4c16-9cfd-02a3bd007900",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2011,
+      "topic": "Electricity",
+      "subtopic": "Circuits",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-ELECTRICITY",
+      "difficulty_score": 4,
+      "learning_objectives": [
+        "determine some applications/uses of conduction of electricity through gases"
+      ],
+      "question": "Two resistors 5Ω and 10Ω are arranged first in series and later in parallel to a 24V source, the ratio of total power dissipated in the series and parallel arrangements respectively is",
+      "options": {
+        "A": "1:3",
+        "B": "2:9",
+        "C": "3:1",
+        "D": "9:1"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2011 Physics Question 49 (Electricity — Circuits). Syllabus objective: determine some applications/uses of conduction of electricity through gases Verified answer: Option B (2:9).",
+      "explanation_short": "Correct Option: B (2:9) · Topic: Electricity (Circuits).",
+      "explanation_pidgin": "For dis JAMB 2011 Physics question under Electricity (Circuits), the correct answer na Option B (2:9)."
+    },
+    {
+      "question_number": 50,
+      "question_id": "PHY-2011-ORIG-Q50",
+      "canonical_id": "PHY-2011-Q50",
+      "aloc_id": "2a300ddb-f4d0-4379-aba3-6975c99ffbb2",
+      "difficulty_id": "original",
+      "subject": "Physics",
+      "year": 2011,
+      "topic": "Electricity",
+      "subtopic": "Current Voltage Resistance",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-PHYSICS-ELECTRICITY",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "determine some applications/uses of conduction of electricity through gases"
+      ],
+      "question": "A wire of length 5.0 m and cross-sectional area 2.0 × 10⁻⁶ m² has a resistance of 0.5Ω. Calculate the resistivity of the material.",
+      "options": {
+        "A": "1.0 × 10⁻⁷ Ωm",
+        "B": "2.0 × 10⁻⁷ Ωm",
+        "C": "5.0 × 10⁻⁷ Ωm",
+        "D": "1.25 × 10⁻⁶ Ωm"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2011 Physics Question 50 (Electricity — Current Voltage Resistance). Syllabus objective: determine some applications/uses of conduction of electricity through gases Verified answer: Option B (2.0 × 10⁻⁷ Ωm).",
+      "explanation_short": "Correct Option: B (2.0 × 10⁻⁷ Ωm) · Topic: Electricity (Current Voltage Resistance).",
+      "explanation_pidgin": "For dis JAMB 2011 Physics question under Electricity (Current Voltage Resistance), the correct answer na Option B (2.0 × 10⁻⁷ Ωm)."
+    }
+  ]
+}
