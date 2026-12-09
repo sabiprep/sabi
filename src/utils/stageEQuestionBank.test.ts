@@ -87,7 +87,7 @@ describe('Stage E — 14-Subject Question Bank, 23-Subject JAMB Coverage & Lazy 
     const scan = buildSupabaseRowsFromFolders();
     expect(scan.stats.skippedMalformedCount).toBeLessThanOrEqual(13);
     expect(scan.stats.needsMediaCount).toBeLessThanOrEqual(9);
-    expect(scan.rows.length).toBeGreaterThanOrEqual(10800);
+    expect(scan.rows.length).toBeGreaterThanOrEqual(11000);
     expect(scan.rows.some((r) => r.subject === 'Mathematics' && r.year >= 2024)).toBe(true);
     expect(scan.rows.some((r) => r.subject === 'Chemistry' && r.year >= 2024)).toBe(true);
     expect(scan.rows.some((r) => r.subject === 'Biology' && r.year <= 2003)).toBe(true);
@@ -97,6 +97,7 @@ describe('Stage E — 14-Subject Question Bank, 23-Subject JAMB Coverage & Lazy 
     expect(scan.rows.some((r) => r.subject === 'Government' && r.year >= 2024)).toBe(true);
     expect(scan.rows.some((r) => r.subject === 'Literature-in-English' && r.year <= 2008)).toBe(true);
     expect(scan.rows.some((r) => r.subject === 'Christian Religious Studies' && r.year <= 2009)).toBe(true);
+    expect(scan.rows.some((r) => r.subject === 'Geography' && r.year <= 2016)).toBe(true);
 
     for (const row of scan.rows) {
       const audit = auditQuestionForMathOrMediaRepair({

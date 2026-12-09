@@ -1,0 +1,1210 @@
+{
+  "id": "original",
+  "variant": "original",
+  "subject": "Geography",
+  "subject_slug": "geography",
+  "year": 2018,
+  "total_questions": 40,
+  "questions": [
+    {
+      "question_number": 1,
+      "question_id": "GEO-2018-ORIG-Q01",
+      "canonical_id": "GEO-2018-Q01",
+      "aloc_id": "1ea57c80-1190-4eb0-a79f-ca1a949c0df9",
+      "difficulty_id": "original",
+      "subject": "Geography",
+      "year": 2018,
+      "topic": "Human Geography",
+      "subtopic": "Population",
+      "section": null,
+      "image_url": "https://res.cloudinary.com/aloc-ng/image/upload/v1632582574/ALOC-Questions/Geography/UTME/JAMB%20GEOGRAPHY%202016_2020/Geography_2018_01_and_02_v2sqab.jpg",
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GEOGRAPHY-HUMAN-GEOGRAPHY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "identify the problems of tourism and their solutions"
+      ],
+      "question": "If the total population of the city is 500,000 what is the population of ward 4?",
+      "options": {
+        "A": "75,000",
+        "B": "150,000",
+        "C": "125,000",
+        "D": "100,000"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2018 Geography Question 1 (Human Geography — Population). Syllabus objective: identify the problems of tourism and their solutions Verified answer: Option A (75,000).",
+      "explanation_short": "Correct Option: A (75,000) · Topic: Human Geography (Population).",
+      "explanation_pidgin": "For dis JAMB 2018 Geography question under Human Geography (Population), the correct answer na Option A (75,000)."
+    },
+    {
+      "question_number": 2,
+      "question_id": "GEO-2018-ORIG-Q02",
+      "canonical_id": "GEO-2018-Q02",
+      "aloc_id": "2e60116e-0ad1-4abd-9f0a-3df9d869d5d8",
+      "difficulty_id": "original",
+      "subject": "Geography",
+      "year": 2018,
+      "topic": "Map Work",
+      "subtopic": "Statistical Data Interpretation",
+      "section": null,
+      "image_url": "https://res.cloudinary.com/aloc-ng/image/upload/v1632582574/ALOC-Questions/Geography/UTME/JAMB%20GEOGRAPHY%202016_2020/Geography_2018_01_and_02_v2sqab.jpg",
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GEOGRAPHY-MAP-WORK",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "identify problems with GIS in Nigeria"
+      ],
+      "question": "An alternative graphic method that can be used to depict that same information is the",
+      "options": {
+        "A": "Divided rectangle",
+        "B": "Chloropath",
+        "C": "Dotman",
+        "D": "Proportinal circle"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2018 Geography Question 2 (Map Work — Statistical Data Interpretation). Syllabus objective: identify problems with GIS in Nigeria Verified answer: Option B (Chloropath).",
+      "explanation_short": "Correct Option: B (Chloropath) · Topic: Map Work (Statistical Data Interpretation).",
+      "explanation_pidgin": "For dis JAMB 2018 Geography question under Map Work (Statistical Data Interpretation), the correct answer na Option B (Chloropath)."
+    },
+    {
+      "question_number": 3,
+      "question_id": "GEO-2018-ORIG-Q03",
+      "canonical_id": "GEO-2018-Q03",
+      "aloc_id": "0c55389b-aff1-4c3b-8e9b-1438e93b14f1",
+      "difficulty_id": "original",
+      "subject": "Geography",
+      "year": 2018,
+      "topic": "Map Work",
+      "subtopic": "Distance Area Measurement",
+      "section": null,
+      "image_url": "https://res.cloudinary.com/aloc-ng/image/upload/v1632582574/ALOC-Questions/Geography/UTME/JAMB%20GEOGRAPHY%202016_2020/Geography_2018_03_and_07_byo7zc.jpg",
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GEOGRAPHY-MAP-WORK",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "identify problems with GIS in Nigeria"
+      ],
+      "question": "Area covered by the map is approximately",
+      "options": {
+        "A": "125 km.sq",
+        "B": "105 km.sq",
+        "C": "95km.sq",
+        "D": "115 km.sq."
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2018 Geography Question 3 (Map Work — Distance Area Measurement). Syllabus objective: identify problems with GIS in Nigeria Verified answer: Option D (115 km.sq.).",
+      "explanation_short": "Correct Option: D (115 km.sq.) · Topic: Map Work (Distance Area Measurement).",
+      "explanation_pidgin": "For dis JAMB 2018 Geography question under Map Work (Distance Area Measurement), the correct answer na Option D (115 km.sq.)."
+    },
+    {
+      "question_number": 4,
+      "question_id": "GEO-2018-ORIG-Q04",
+      "canonical_id": "GEO-2018-Q04",
+      "aloc_id": "5f335661-4b38-4f5a-98d8-f095d12d9511",
+      "difficulty_id": "original",
+      "subject": "Geography",
+      "year": 2018,
+      "topic": "Map Work",
+      "subtopic": "Directions Bearings",
+      "section": null,
+      "image_url": "https://res.cloudinary.com/aloc-ng/image/upload/v1632582574/ALOC-Questions/Geography/UTME/JAMB%20GEOGRAPHY%202016_2020/Geography_2018_03_and_07_byo7zc.jpg",
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GEOGRAPHY-MAP-WORK",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "identify problems with GIS in Nigeria"
+      ],
+      "question": "The bearing of Jata from Adaba is approximately",
+      "options": {
+        "A": "29°",
+        "B": "17°",
+        "C": "21°",
+        "D": "25°"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2018 Geography Question 4 (Map Work — Directions Bearings). Syllabus objective: identify problems with GIS in Nigeria Verified answer: Option C (21°).",
+      "explanation_short": "Correct Option: C (21°) · Topic: Map Work (Directions Bearings).",
+      "explanation_pidgin": "For dis JAMB 2018 Geography question under Map Work (Directions Bearings), the correct answer na Option C (21°)."
+    },
+    {
+      "question_number": 5,
+      "question_id": "GEO-2018-ORIG-Q05",
+      "canonical_id": "GEO-2018-Q05",
+      "aloc_id": "715f4da7-5d32-46cd-bd7c-06afd3d266de",
+      "difficulty_id": "original",
+      "subject": "Geography",
+      "year": 2018,
+      "topic": "Physical Geography",
+      "subtopic": "Mass Movement",
+      "section": null,
+      "image_url": "https://res.cloudinary.com/aloc-ng/image/upload/v1632582574/ALOC-Questions/Geography/UTME/JAMB%20GEOGRAPHY%202016_2020/Geography_2018_03_and_07_byo7zc.jpg",
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GEOGRAPHY-PHYSICAL-GEOGRAPHY",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "explain the need/importance of environmental conservation"
+      ],
+      "question": "Intervisibility is possibility between the points marked X and Y because the intervening slope is",
+      "options": {
+        "A": "Convex",
+        "B": "Rectilinear",
+        "C": "Convexo-concave",
+        "D": "Steep slope"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2018 Geography Question 5 (Physical Geography — Mass Movement). Syllabus objective: explain the need/importance of environmental conservation Verified answer: Option D (Steep slope).",
+      "explanation_short": "Correct Option: D (Steep slope) · Topic: Physical Geography (Mass Movement).",
+      "explanation_pidgin": "For dis JAMB 2018 Geography question under Physical Geography (Mass Movement), the correct answer na Option D (Steep slope)."
+    },
+    {
+      "question_number": 6,
+      "question_id": "GEO-2018-ORIG-Q06",
+      "canonical_id": "GEO-2018-Q06",
+      "aloc_id": "7048b835-2fbf-4745-9a00-966af63c87d2",
+      "difficulty_id": "original",
+      "subject": "Geography",
+      "year": 2018,
+      "topic": "Physical Geography",
+      "subtopic": "Landforms",
+      "section": null,
+      "image_url": "https://res.cloudinary.com/aloc-ng/image/upload/v1632582574/ALOC-Questions/Geography/UTME/JAMB%20GEOGRAPHY%202016_2020/Geography_2018_03_and_07_byo7zc.jpg",
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GEOGRAPHY-PHYSICAL-GEOGRAPHY",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "explain the need/importance of environmental conservation"
+      ],
+      "question": "The landform feature at the center of the map can best be described as",
+      "options": {
+        "A": "A flood plain",
+        "B": "An erosional",
+        "C": "An outwash plain",
+        "D": "A deltaic plain"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2018 Geography Question 6 (Physical Geography — Landforms). Syllabus objective: explain the need/importance of environmental conservation Verified answer: Option A (A flood plain).",
+      "explanation_short": "Correct Option: A (A flood plain) · Topic: Physical Geography (Landforms).",
+      "explanation_pidgin": "For dis JAMB 2018 Geography question under Physical Geography (Landforms), the correct answer na Option A (A flood plain)."
+    },
+    {
+      "question_number": 7,
+      "question_id": "GEO-2018-ORIG-Q07",
+      "canonical_id": "GEO-2018-Q07",
+      "aloc_id": "c790e9be-8657-4f2c-9311-dae79bb0c64d",
+      "difficulty_id": "original",
+      "subject": "Geography",
+      "year": 2018,
+      "topic": "Human Geography",
+      "subtopic": "Agriculture Geography",
+      "section": null,
+      "image_url": "https://res.cloudinary.com/aloc-ng/image/upload/v1632582574/ALOC-Questions/Geography/UTME/JAMB%20GEOGRAPHY%202016_2020/Geography_2018_03_and_07_byo7zc.jpg",
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GEOGRAPHY-HUMAN-GEOGRAPHY",
+      "difficulty_score": 4,
+      "learning_objectives": [
+        "identify the problems of tourism and their solutions"
+      ],
+      "question": "Given that the area show on the map is in Northern Nigeria, which of the following crop combinations would best be cultivated in the area that is liable to flooding?",
+      "options": {
+        "A": "Banana, Rice, and Cassava",
+        "B": "Cassava, Rice, and Yam",
+        "C": "Sugarcane, Rice, and Cassava",
+        "D": "Sugarcane, Rice, and Bannans"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2018 Geography Question 7 (Human Geography — Agriculture Geography). Syllabus objective: identify the problems of tourism and their solutions Verified answer: Option D (Sugarcane, Rice, and Bannans).",
+      "explanation_short": "Correct Option: D (Sugarcane, Rice, and Bannans) · Topic: Human Geography (Agriculture Geography).",
+      "explanation_pidgin": "For dis JAMB 2018 Geography question under Human Geography (Agriculture Geography), the correct answer na Option D (Sugarcane, Rice, and Bannans)."
+    },
+    {
+      "question_number": 8,
+      "question_id": "GEO-2018-ORIG-Q08",
+      "canonical_id": "GEO-2018-Q08",
+      "aloc_id": "46b5284b-9c4f-4bb4-80d1-4daa4d6868f2",
+      "difficulty_id": "original",
+      "subject": "Geography",
+      "year": 2018,
+      "topic": "Physical Geography",
+      "subtopic": "Tectonic Forces Landforms",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GEOGRAPHY-PHYSICAL-GEOGRAPHY",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "explain the need/importance of environmental conservation"
+      ],
+      "question": "How were the major mountain belts of the world produced?",
+      "options": {
+        "A": "By weathering",
+        "B": "By wind erosion",
+        "C": "By folding",
+        "D": "By river deposition"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2018 Geography Question 8 (Physical Geography — Tectonic Forces Landforms). Syllabus objective: explain the need/importance of environmental conservation Verified answer: Option C (By folding).",
+      "explanation_short": "Correct Option: C (By folding) · Topic: Physical Geography (Tectonic Forces Landforms).",
+      "explanation_pidgin": "For dis JAMB 2018 Geography question under Physical Geography (Tectonic Forces Landforms), the correct answer na Option C (By folding)."
+    },
+    {
+      "question_number": 9,
+      "question_id": "GEO-2018-ORIG-Q09",
+      "canonical_id": "GEO-2018-Q09",
+      "aloc_id": "3af84554-cb35-493c-89b4-6a4df66a3a4b",
+      "difficulty_id": "original",
+      "subject": "Geography",
+      "year": 2018,
+      "topic": "Physical Geography",
+      "subtopic": "Weather Climate",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GEOGRAPHY-PHYSICAL-GEOGRAPHY",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "explain the need/importance of environmental conservation"
+      ],
+      "question": "Along which latitude will the day time be the longest on Christmas day?",
+      "options": {
+        "A": "0°",
+        "B": "45°S",
+        "C": "45°N",
+        "D": "30°N"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2018 Geography Question 9 (Physical Geography — Weather Climate). Syllabus objective: explain the need/importance of environmental conservation Verified answer: Option B (45°S).",
+      "explanation_short": "Correct Option: B (45°S) · Topic: Physical Geography (Weather Climate).",
+      "explanation_pidgin": "For dis JAMB 2018 Geography question under Physical Geography (Weather Climate), the correct answer na Option B (45°S)."
+    },
+    {
+      "question_number": 10,
+      "question_id": "GEO-2018-ORIG-Q10",
+      "canonical_id": "GEO-2018-Q10",
+      "aloc_id": "9c09201a-e93f-47b2-9356-d748aba907b6",
+      "difficulty_id": "original",
+      "subject": "Geography",
+      "year": 2018,
+      "topic": "Human Geography",
+      "subtopic": "Economic Activities Types",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GEOGRAPHY-HUMAN-GEOGRAPHY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "identify the problems of tourism and their solutions"
+      ],
+      "question": "Which is commodity associated with OPEC?",
+      "options": {
+        "A": "Coffee",
+        "B": "Iron and Steel",
+        "C": "Vegetable oil",
+        "D": "Mineral oil"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2018 Geography Question 10 (Human Geography — Economic Activities Types). Syllabus objective: identify the problems of tourism and their solutions Verified answer: Option D (Mineral oil).",
+      "explanation_short": "Correct Option: D (Mineral oil) · Topic: Human Geography (Economic Activities Types).",
+      "explanation_pidgin": "For dis JAMB 2018 Geography question under Human Geography (Economic Activities Types), the correct answer na Option D (Mineral oil)."
+    },
+    {
+      "question_number": 11,
+      "question_id": "GEO-2018-ORIG-Q11",
+      "canonical_id": "GEO-2018-Q11",
+      "aloc_id": "cacdef58-95cd-418a-8b1c-e9ce6d0697f0",
+      "difficulty_id": "original",
+      "subject": "Geography",
+      "year": 2018,
+      "topic": "Physical Geography",
+      "subtopic": "Rocks",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GEOGRAPHY-PHYSICAL-GEOGRAPHY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "explain the need/importance of environmental conservation"
+      ],
+      "question": "Which of the following rocks is composed of the skeletons of microscopic sea plants and animals?",
+      "options": {
+        "A": "Chalk",
+        "B": "Granite",
+        "C": "Sandstone",
+        "D": "Slate"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2018 Geography Question 11 (Physical Geography — Rocks). Syllabus objective: explain the need/importance of environmental conservation Verified answer: Option A (Chalk).",
+      "explanation_short": "Correct Option: A (Chalk) · Topic: Physical Geography (Rocks).",
+      "explanation_pidgin": "For dis JAMB 2018 Geography question under Physical Geography (Rocks), the correct answer na Option A (Chalk)."
+    },
+    {
+      "question_number": 12,
+      "question_id": "GEO-2018-ORIG-Q12",
+      "canonical_id": "GEO-2018-Q12",
+      "aloc_id": "5ff86780-6d35-4c20-adef-47087b697df1",
+      "difficulty_id": "original",
+      "subject": "Geography",
+      "year": 2018,
+      "topic": "Human Geography",
+      "subtopic": "Population",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GEOGRAPHY-HUMAN-GEOGRAPHY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "identify the problems of tourism and their solutions"
+      ],
+      "question": "Dodoma is to Tanzania as ___________ is to Nigeria",
+      "options": {
+        "A": "Abuja",
+        "B": "Warri",
+        "C": "Lagos",
+        "D": "Port Harcourt"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2018 Geography Question 12 (Human Geography — Population). Syllabus objective: identify the problems of tourism and their solutions Verified answer: Option A (Abuja).",
+      "explanation_short": "Correct Option: A (Abuja) · Topic: Human Geography (Population).",
+      "explanation_pidgin": "For dis JAMB 2018 Geography question under Human Geography (Population), the correct answer na Option A (Abuja)."
+    },
+    {
+      "question_number": 13,
+      "question_id": "GEO-2018-ORIG-Q13",
+      "canonical_id": "GEO-2018-Q13",
+      "aloc_id": "9cb6b68a-f4cf-4ecf-b29b-eb65490c62f6",
+      "difficulty_id": "original",
+      "subject": "Geography",
+      "year": 2018,
+      "topic": "Physical Geography",
+      "subtopic": "Climate Change",
+      "section": null,
+      "image_url": "https://res.cloudinary.com/aloc-ng/image/upload/v1632582572/ALOC-Questions/Geography/UTME/JAMB%20GEOGRAPHY%202016_2020/Geography_2018_13_and_14_mmzw7p.jpg",
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GEOGRAPHY-PHYSICAL-GEOGRAPHY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "explain the need/importance of environmental conservation"
+      ],
+      "question": "The annual temperature range at the station is",
+      "options": {
+        "A": "20°C",
+        "B": "30°C",
+        "C": "40°C",
+        "D": "10°C"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2018 Geography Question 13 (Physical Geography — Climate Change). Syllabus objective: explain the need/importance of environmental conservation Verified answer: Option B (30°C).",
+      "explanation_short": "Correct Option: B (30°C) · Topic: Physical Geography (Climate Change).",
+      "explanation_pidgin": "For dis JAMB 2018 Geography question under Physical Geography (Climate Change), the correct answer na Option B (30°C)."
+    },
+    {
+      "question_number": 14,
+      "question_id": "GEO-2018-ORIG-Q14",
+      "canonical_id": "GEO-2018-Q14",
+      "aloc_id": "66432028-347c-4875-a2bc-48dd4382d456",
+      "difficulty_id": "original",
+      "subject": "Geography",
+      "year": 2018,
+      "topic": "Physical Geography",
+      "subtopic": "Climate Classification",
+      "section": null,
+      "image_url": "https://res.cloudinary.com/aloc-ng/image/upload/v1632582572/ALOC-Questions/Geography/UTME/JAMB%20GEOGRAPHY%202016_2020/Geography_2018_13_and_14_mmzw7p.jpg",
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GEOGRAPHY-PHYSICAL-GEOGRAPHY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "explain the need/importance of environmental conservation"
+      ],
+      "question": "What type of climate has the station?",
+      "options": {
+        "A": "Cool temperature",
+        "B": "Warm temperature",
+        "C": "Mediterranean",
+        "D": "Cold temperature"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2018 Geography Question 14 (Physical Geography — Climate Classification). Syllabus objective: explain the need/importance of environmental conservation Verified answer: Option A (Cool temperature).",
+      "explanation_short": "Correct Option: A (Cool temperature) · Topic: Physical Geography (Climate Classification).",
+      "explanation_pidgin": "For dis JAMB 2018 Geography question under Physical Geography (Climate Classification), the correct answer na Option A (Cool temperature)."
+    },
+    {
+      "question_number": 15,
+      "question_id": "GEO-2018-ORIG-Q15",
+      "canonical_id": "GEO-2018-Q15",
+      "aloc_id": "ff9295d7-d708-40ff-8f63-9b9366adc054",
+      "difficulty_id": "original",
+      "subject": "Geography",
+      "year": 2018,
+      "topic": "Human Geography",
+      "subtopic": "Economic Activities Types",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GEOGRAPHY-HUMAN-GEOGRAPHY",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "identify the problems of tourism and their solutions"
+      ],
+      "question": "Which of the following countries has the least potential for the production of steel?",
+      "options": {
+        "A": "India",
+        "B": "Cuba",
+        "C": "Japan",
+        "D": "Germany"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2018 Geography Question 15 (Human Geography — Economic Activities Types). Syllabus objective: identify the problems of tourism and their solutions Verified answer: Option B (Cuba).",
+      "explanation_short": "Correct Option: B (Cuba) · Topic: Human Geography (Economic Activities Types).",
+      "explanation_pidgin": "For dis JAMB 2018 Geography question under Human Geography (Economic Activities Types), the correct answer na Option B (Cuba)."
+    },
+    {
+      "question_number": 16,
+      "question_id": "GEO-2018-ORIG-Q16",
+      "canonical_id": "GEO-2018-Q16",
+      "aloc_id": "5db26f67-0fbe-4bfa-ba3b-95b6ee1532dc",
+      "difficulty_id": "original",
+      "subject": "Geography",
+      "year": 2018,
+      "topic": "Human Geography",
+      "subtopic": "Agriculture Geography",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GEOGRAPHY-HUMAN-GEOGRAPHY",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "identify the problems of tourism and their solutions"
+      ],
+      "question": "In which of the following countries is cotton growing under irrigation the mainstay of the agricultural economy?",
+      "options": {
+        "A": "Zimbabwe",
+        "B": "Uganda",
+        "C": "Mali",
+        "D": "Ghana"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2018 Geography Question 16 (Human Geography — Agriculture Geography). Syllabus objective: identify the problems of tourism and their solutions Verified answer: Option A (Zimbabwe).",
+      "explanation_short": "Correct Option: A (Zimbabwe) · Topic: Human Geography (Agriculture Geography).",
+      "explanation_pidgin": "For dis JAMB 2018 Geography question under Human Geography (Agriculture Geography), the correct answer na Option A (Zimbabwe)."
+    },
+    {
+      "question_number": 17,
+      "question_id": "GEO-2018-ORIG-Q17",
+      "canonical_id": "GEO-2018-Q17",
+      "aloc_id": "460e6882-8c7c-4073-ab97-b03fbfa99467",
+      "difficulty_id": "original",
+      "subject": "Geography",
+      "year": 2018,
+      "topic": "Regional Geography",
+      "subtopic": "Nigeria Geography",
+      "section": null,
+      "image_url": "https://res.cloudinary.com/aloc-ng/image/upload/v1632582572/ALOC-Questions/Geography/UTME/JAMB%20GEOGRAPHY%202016_2020/Geography_2018_17_and_18_bmtfhg.jpg",
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GEOGRAPHY-REGIONAL-GEOGRAPHY",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "evaluate the prospects and problems of the organization"
+      ],
+      "question": "The most important minerals found in the area marked X are",
+      "options": {
+        "A": "Lead and Zinc",
+        "B": "Tin and Columbite",
+        "C": "Galena and Tantalite",
+        "D": "Iron ore and thorium"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2018 Geography Question 17 (Regional Geography — Nigeria Geography). Syllabus objective: evaluate the prospects and problems of the organization Verified answer: Option B (Tin and Columbite).",
+      "explanation_short": "Correct Option: B (Tin and Columbite) · Topic: Regional Geography (Nigeria Geography).",
+      "explanation_pidgin": "For dis JAMB 2018 Geography question under Regional Geography (Nigeria Geography), the correct answer na Option B (Tin and Columbite)."
+    },
+    {
+      "question_number": 18,
+      "question_id": "GEO-2018-ORIG-Q18",
+      "canonical_id": "GEO-2018-Q18",
+      "aloc_id": "0bb9cb4f-8fd1-41dc-a13c-b0147b83ed8e",
+      "difficulty_id": "original",
+      "subject": "Geography",
+      "year": 2018,
+      "topic": "Environmental Hazards Natural",
+      "subtopic": "Environmental Hazards Man Induced",
+      "section": null,
+      "image_url": "https://res.cloudinary.com/aloc-ng/image/upload/v1632582572/ALOC-Questions/Geography/UTME/JAMB%20GEOGRAPHY%202016_2020/Geography_2018_17_and_18_bmtfhg.jpg",
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GEOGRAPHY-HUMAN-GEOGRAPHY",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "identify the problems of tourism and their solutions"
+      ],
+      "question": "The major environmental problems associated with the area marked Y is",
+      "options": {
+        "A": "Insect pest",
+        "B": "Gully erosion",
+        "C": "Oil pollution",
+        "D": "Drought"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2018 Geography Question 18 (Environmental Hazards Natural — Environmental Hazards Man Induced). Syllabus objective: identify the problems of tourism and their solutions Verified answer: Option B (Gully erosion).",
+      "explanation_short": "Correct Option: B (Gully erosion) · Topic: Environmental Hazards Natural (Environmental Hazards Man Induced).",
+      "explanation_pidgin": "For dis JAMB 2018 Geography question under Environmental Hazards Natural (Environmental Hazards Man Induced), the correct answer na Option B (Gully erosion)."
+    },
+    {
+      "question_number": 19,
+      "question_id": "GEO-2018-ORIG-Q19",
+      "canonical_id": "GEO-2018-Q19",
+      "aloc_id": "27c383ce-fcc8-4cdf-85dc-41656e925710",
+      "difficulty_id": "original",
+      "subject": "Geography",
+      "year": 2018,
+      "topic": "Physical Geography",
+      "subtopic": "Vegetation Types",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GEOGRAPHY-PHYSICAL-GEOGRAPHY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "explain the need/importance of environmental conservation"
+      ],
+      "question": "The most extensive vegetation type in the are marked Z is the",
+      "options": {
+        "A": "Mangrove swamp",
+        "B": "Coastal thicket",
+        "C": "Fresh water swamp",
+        "D": "Guinea savanna"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2018 Geography Question 19 (Physical Geography — Vegetation Types). Syllabus objective: explain the need/importance of environmental conservation Verified answer: Option C (Fresh water swamp).",
+      "explanation_short": "Correct Option: C (Fresh water swamp) · Topic: Physical Geography (Vegetation Types).",
+      "explanation_pidgin": "For dis JAMB 2018 Geography question under Physical Geography (Vegetation Types), the correct answer na Option C (Fresh water swamp)."
+    },
+    {
+      "question_number": 20,
+      "question_id": "GEO-2018-ORIG-Q20",
+      "canonical_id": "GEO-2018-Q20",
+      "aloc_id": "f8905bf6-cf38-4cde-99f0-62618b342f21",
+      "difficulty_id": "original",
+      "subject": "Geography",
+      "year": 2018,
+      "topic": "Human Geography",
+      "subtopic": "Population",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GEOGRAPHY-HUMAN-GEOGRAPHY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "identify the problems of tourism and their solutions"
+      ],
+      "question": "A broad-based population pyramid is composed mainly of",
+      "options": {
+        "A": "Active inhabitants",
+        "B": "Old dependents",
+        "C": "Young dependents",
+        "D": "More females than males"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2018 Geography Question 20 (Human Geography — Population). Syllabus objective: identify the problems of tourism and their solutions Verified answer: Option C (Young dependents).",
+      "explanation_short": "Correct Option: C (Young dependents) · Topic: Human Geography (Population).",
+      "explanation_pidgin": "For dis JAMB 2018 Geography question under Human Geography (Population), the correct answer na Option C (Young dependents)."
+    },
+    {
+      "question_number": 21,
+      "question_id": "GEO-2018-ORIG-Q21",
+      "canonical_id": "GEO-2018-Q21",
+      "aloc_id": "20e053be-43e1-43df-a0e6-a8d3ca0a8fa9",
+      "difficulty_id": "original",
+      "subject": "Geography",
+      "year": 2018,
+      "topic": "Physical Geography",
+      "subtopic": "Volcanism Earthquakes",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GEOGRAPHY-PHYSICAL-GEOGRAPHY",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "explain the need/importance of environmental conservation"
+      ],
+      "question": "Fluid, basic lava flow is likely to give rise to a volcanic",
+      "options": {
+        "A": "Cinder",
+        "B": "Saddle reef",
+        "C": "Dome",
+        "D": "Gap"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2018 Geography Question 21 (Physical Geography — Volcanism Earthquakes). Syllabus objective: explain the need/importance of environmental conservation Verified answer: Option A (Cinder).",
+      "explanation_short": "Correct Option: A (Cinder) · Topic: Physical Geography (Volcanism Earthquakes).",
+      "explanation_pidgin": "For dis JAMB 2018 Geography question under Physical Geography (Volcanism Earthquakes), the correct answer na Option A (Cinder)."
+    },
+    {
+      "question_number": 22,
+      "question_id": "GEO-2018-ORIG-Q22",
+      "canonical_id": "GEO-2018-Q22",
+      "aloc_id": "f57dcae9-b94e-465f-bd78-650119cb4ba8",
+      "difficulty_id": "original",
+      "subject": "Geography",
+      "year": 2018,
+      "topic": "Physical Geography",
+      "subtopic": "Rocks",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GEOGRAPHY-PHYSICAL-GEOGRAPHY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "explain the need/importance of environmental conservation"
+      ],
+      "question": "In which of the following rock types is petroleum mainly found?",
+      "options": {
+        "A": "Metamorphic",
+        "B": "Plutonic",
+        "C": "Igneous",
+        "D": "Volcanic"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2018 Geography Question 22 (Physical Geography — Rocks). Syllabus objective: explain the need/importance of environmental conservation Verified answer: Option C (Igneous).",
+      "explanation_short": "Correct Option: C (Igneous) · Topic: Physical Geography (Rocks).",
+      "explanation_pidgin": "For dis JAMB 2018 Geography question under Physical Geography (Rocks), the correct answer na Option C (Igneous)."
+    },
+    {
+      "question_number": 23,
+      "question_id": "GEO-2018-ORIG-Q23",
+      "canonical_id": "GEO-2018-Q23",
+      "aloc_id": "ba61191e-972e-41a3-8fa1-80c024d7086f",
+      "difficulty_id": "original",
+      "subject": "Geography",
+      "year": 2018,
+      "topic": "Regional Geography",
+      "subtopic": "Nigeria Geography",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GEOGRAPHY-REGIONAL-GEOGRAPHY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "evaluate the prospects and problems of the organization"
+      ],
+      "question": "One basic mineral that is common to Sokoto, Ewekoro, Calabar, and Nkalagu is",
+      "options": {
+        "A": "Gypsum",
+        "B": "Coal",
+        "C": "Marble",
+        "D": "Iron-ore"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2018 Geography Question 23 (Regional Geography — Nigeria Geography). Syllabus objective: evaluate the prospects and problems of the organization Verified answer: Option A (Gypsum).",
+      "explanation_short": "Correct Option: A (Gypsum) · Topic: Regional Geography (Nigeria Geography).",
+      "explanation_pidgin": "For dis JAMB 2018 Geography question under Regional Geography (Nigeria Geography), the correct answer na Option A (Gypsum)."
+    },
+    {
+      "question_number": 24,
+      "question_id": "GEO-2018-ORIG-Q24",
+      "canonical_id": "GEO-2018-Q24",
+      "aloc_id": "e5f1f0e1-8248-4bdb-b565-52bca6eb1307",
+      "difficulty_id": "original",
+      "subject": "Geography",
+      "year": 2018,
+      "topic": "Physical Geography",
+      "subtopic": "Lakes",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GEOGRAPHY-PHYSICAL-GEOGRAPHY",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "explain the need/importance of environmental conservation"
+      ],
+      "question": "Lakes Kivu and Malawi are related in that they",
+      "options": {
+        "A": "Lie in the Northern Hemisphere",
+        "B": "Are crater lakes",
+        "C": "Attract a large number of tourists",
+        "D": "Are drift valley lakes"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2018 Geography Question 24 (Physical Geography — Lakes). Syllabus objective: explain the need/importance of environmental conservation Verified answer: Option D (Are drift valley lakes).",
+      "explanation_short": "Correct Option: D (Are drift valley lakes) · Topic: Physical Geography (Lakes).",
+      "explanation_pidgin": "For dis JAMB 2018 Geography question under Physical Geography (Lakes), the correct answer na Option D (Are drift valley lakes)."
+    },
+    {
+      "question_number": 25,
+      "question_id": "GEO-2018-ORIG-Q25",
+      "canonical_id": "GEO-2018-Q25",
+      "aloc_id": "e17df459-b174-4431-a610-a0900353abc4",
+      "difficulty_id": "original",
+      "subject": "Geography",
+      "year": 2018,
+      "topic": "Physical Geography",
+      "subtopic": "Geomorphology",
+      "section": null,
+      "image_url": "https://res.cloudinary.com/aloc-ng/image/upload/v1632582573/ALOC-Questions/Geography/UTME/JAMB%20GEOGRAPHY%202016_2020/Geography_2018_25_and_26_zp3h4a.jpg",
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GEOGRAPHY-PHYSICAL-GEOGRAPHY",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "explain the need/importance of environmental conservation"
+      ],
+      "question": "The feature marked X in the diagram is a",
+      "options": {
+        "A": "Spit",
+        "B": "Stack",
+        "C": "Beach",
+        "D": "Gorge"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2018 Geography Question 25 (Physical Geography — Geomorphology). Syllabus objective: explain the need/importance of environmental conservation Verified answer: Option B (Stack).",
+      "explanation_short": "Correct Option: B (Stack) · Topic: Physical Geography (Geomorphology).",
+      "explanation_pidgin": "For dis JAMB 2018 Geography question under Physical Geography (Geomorphology), the correct answer na Option B (Stack)."
+    },
+    {
+      "question_number": 26,
+      "question_id": "GEO-2018-ORIG-Q26",
+      "canonical_id": "GEO-2018-Q26",
+      "aloc_id": "608ebe93-4f78-44af-a567-4587d04280a5",
+      "difficulty_id": "original",
+      "subject": "Geography",
+      "year": 2018,
+      "topic": "Physical Geography",
+      "subtopic": "Denudation Erosion",
+      "section": null,
+      "image_url": "https://res.cloudinary.com/aloc-ng/image/upload/v1632582573/ALOC-Questions/Geography/UTME/JAMB%20GEOGRAPHY%202016_2020/Geography_2018_25_and_26_zp3h4a.jpg",
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GEOGRAPHY-PHYSICAL-GEOGRAPHY",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "explain the need/importance of environmental conservation"
+      ],
+      "question": "The feature is one of the landforms associated with",
+      "options": {
+        "A": "River erosion",
+        "B": "Wind deposition",
+        "C": "Wave erosion",
+        "D": "River deposition"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2018 Geography Question 26 (Physical Geography — Denudation Erosion). Syllabus objective: explain the need/importance of environmental conservation Verified answer: Option A (River erosion).",
+      "explanation_short": "Correct Option: A (River erosion) · Topic: Physical Geography (Denudation Erosion).",
+      "explanation_pidgin": "For dis JAMB 2018 Geography question under Physical Geography (Denudation Erosion), the correct answer na Option A (River erosion)."
+    },
+    {
+      "question_number": 27,
+      "question_id": "GEO-2018-ORIG-Q27",
+      "canonical_id": "GEO-2018-Q27",
+      "aloc_id": "b421d723-4bfb-4baa-a861-e350b9d47e30",
+      "difficulty_id": "original",
+      "subject": "Geography",
+      "year": 2018,
+      "topic": "Map Work",
+      "subtopic": "Scale",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GEOGRAPHY-MAP-WORK",
+      "difficulty_score": 4,
+      "learning_objectives": [
+        "identify problems with GIS in Nigeria"
+      ],
+      "question": "If the distance between two places on a map is 2cm while the distance on land is 4km, the scale of the map is",
+      "options": {
+        "A": "1:100,000",
+        "B": "1:200,000",
+        "C": "1:50,000",
+        "D": "1:150,000"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2018 Geography Question 27 (Map Work — Scale). Syllabus objective: identify problems with GIS in Nigeria Verified answer: Option B (1:200,000).",
+      "explanation_short": "Correct Option: B (1:200,000) · Topic: Map Work (Scale).",
+      "explanation_pidgin": "For dis JAMB 2018 Geography question under Map Work (Scale), the correct answer na Option B (1:200,000)."
+    },
+    {
+      "question_number": 28,
+      "question_id": "GEO-2018-ORIG-Q28",
+      "canonical_id": "GEO-2018-Q28",
+      "aloc_id": "7b7600cb-93de-49ca-9b2d-7f2f125f6066",
+      "difficulty_id": "original",
+      "subject": "Geography",
+      "year": 2018,
+      "topic": "Physical Geography",
+      "subtopic": "Environmental Conservation",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GEOGRAPHY-PHYSICAL-GEOGRAPHY",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "explain the need/importance of environmental conservation"
+      ],
+      "question": "Soil conservation can be achieved through",
+      "options": {
+        "A": "Monoculture",
+        "B": "Mechanization",
+        "C": "Strip-cropping",
+        "D": "Floriculture"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2018 Geography Question 28 (Physical Geography — Environmental Conservation). Syllabus objective: explain the need/importance of environmental conservation Verified answer: Option C (Strip-cropping).",
+      "explanation_short": "Correct Option: C (Strip-cropping) · Topic: Physical Geography (Environmental Conservation).",
+      "explanation_pidgin": "For dis JAMB 2018 Geography question under Physical Geography (Environmental Conservation), the correct answer na Option C (Strip-cropping)."
+    },
+    {
+      "question_number": 29,
+      "question_id": "GEO-2018-ORIG-Q29",
+      "canonical_id": "GEO-2018-Q29",
+      "aloc_id": "b93e91cc-fa19-4e19-b60b-4ee326960876",
+      "difficulty_id": "original",
+      "subject": "Geography",
+      "year": 2018,
+      "topic": "Human Geography",
+      "subtopic": "Agriculture Geography",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GEOGRAPHY-HUMAN-GEOGRAPHY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "identify the problems of tourism and their solutions"
+      ],
+      "question": "The oldest system of agriculture in Nigeria which now survives only in very remote areas is",
+      "options": {
+        "A": "Bush fallowing",
+        "B": "Mixed farming",
+        "C": "Shifting cultivation",
+        "D": "Market gardening"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2018 Geography Question 29 (Human Geography — Agriculture Geography). Syllabus objective: identify the problems of tourism and their solutions Verified answer: Option C (Shifting cultivation).",
+      "explanation_short": "Correct Option: C (Shifting cultivation) · Topic: Human Geography (Agriculture Geography).",
+      "explanation_pidgin": "For dis JAMB 2018 Geography question under Human Geography (Agriculture Geography), the correct answer na Option C (Shifting cultivation)."
+    },
+    {
+      "question_number": 30,
+      "question_id": "GEO-2018-ORIG-Q30",
+      "canonical_id": "GEO-2018-Q30",
+      "aloc_id": "c76bc6e9-a99d-4dca-b6fe-8f4628a65c09",
+      "difficulty_id": "original",
+      "subject": "Geography",
+      "year": 2018,
+      "topic": "Physical Geography",
+      "subtopic": "Environmental Hazards Man Induced",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GEOGRAPHY-PHYSICAL-GEOGRAPHY",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "explain the need/importance of environmental conservation"
+      ],
+      "question": "Which of these hazards would likely result directly from deforestation?",
+      "options": {
+        "A": "Soil erosion",
+        "B": "Mass wasting",
+        "C": "Drought",
+        "D": "Water pollution"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2018 Geography Question 30 (Physical Geography — Environmental Hazards Man Induced). Syllabus objective: explain the need/importance of environmental conservation Verified answer: Option A (Soil erosion).",
+      "explanation_short": "Correct Option: A (Soil erosion) · Topic: Physical Geography (Environmental Hazards Man Induced).",
+      "explanation_pidgin": "For dis JAMB 2018 Geography question under Physical Geography (Environmental Hazards Man Induced), the correct answer na Option A (Soil erosion)."
+    },
+    {
+      "question_number": 31,
+      "question_id": "GEO-2018-ORIG-Q31",
+      "canonical_id": "GEO-2018-Q31",
+      "aloc_id": "d889fb4a-e8bc-4ff0-9e47-e29eabf7fd34",
+      "difficulty_id": "original",
+      "subject": "Geography",
+      "year": 2018,
+      "topic": "Human Geography",
+      "subtopic": "Economic Activities Types",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GEOGRAPHY-HUMAN-GEOGRAPHY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "identify the problems of tourism and their solutions"
+      ],
+      "question": "The dominant foreign exchange earner of Senegal is",
+      "options": {
+        "A": "Tourism",
+        "B": "Groundnut",
+        "C": "Fish",
+        "D": "Iron-ore"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2018 Geography Question 31 (Human Geography — Economic Activities Types). Syllabus objective: identify the problems of tourism and their solutions Verified answer: Option B (Groundnut).",
+      "explanation_short": "Correct Option: B (Groundnut) · Topic: Human Geography (Economic Activities Types).",
+      "explanation_pidgin": "For dis JAMB 2018 Geography question under Human Geography (Economic Activities Types), the correct answer na Option B (Groundnut)."
+    },
+    {
+      "question_number": 32,
+      "question_id": "GEO-2018-ORIG-Q32",
+      "canonical_id": "GEO-2018-Q32",
+      "aloc_id": "ee7241af-d96f-4348-99b3-7e812a696b3d",
+      "difficulty_id": "original",
+      "subject": "Geography",
+      "year": 2018,
+      "topic": "Human Geography",
+      "subtopic": "World Trade",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GEOGRAPHY-HUMAN-GEOGRAPHY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "identify the problems of tourism and their solutions"
+      ],
+      "question": "British foreign investments are concentrated in",
+      "options": {
+        "A": "EU countries",
+        "B": "Commonwealth countries",
+        "C": "Developed countries",
+        "D": "Commonwealth countries"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2018 Geography Question 32 (Human Geography — World Trade). Syllabus objective: identify the problems of tourism and their solutions Verified answer: Option D (Commonwealth countries).",
+      "explanation_short": "Correct Option: D (Commonwealth countries) · Topic: Human Geography (World Trade).",
+      "explanation_pidgin": "For dis JAMB 2018 Geography question under Human Geography (World Trade), the correct answer na Option D (Commonwealth countries)."
+    },
+    {
+      "question_number": 33,
+      "question_id": "GEO-2018-ORIG-Q33",
+      "canonical_id": "GEO-2018-Q33",
+      "aloc_id": "4d21aabe-9de1-4b62-96be-836496f6d2e7",
+      "difficulty_id": "original",
+      "subject": "Geography",
+      "year": 2018,
+      "topic": "Human Geography",
+      "subtopic": "Population Distribution",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GEOGRAPHY-HUMAN-GEOGRAPHY",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "identify the problems of tourism and their solutions"
+      ],
+      "question": "The two most important factors which account for the pattern of population distribution in West Africa are",
+      "options": {
+        "A": "Economic prosperity and Regional migration",
+        "B": "Economic prosperity and favourable physical conditions",
+        "C": "Favourable physical conditions and human inertia",
+        "D": "Historical antecedence and regional migration"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2018 Geography Question 33 (Human Geography — Population Distribution). Syllabus objective: identify the problems of tourism and their solutions Verified answer: Option C (Favourable physical conditions and human inertia).",
+      "explanation_short": "Correct Option: C (Favourable physical conditions and human inertia) · Topic: Human Geography (Population Distribution).",
+      "explanation_pidgin": "For dis JAMB 2018 Geography question under Human Geography (Population Distribution), the correct answer na Option C (Favourable physical conditions and human inertia)."
+    },
+    {
+      "question_number": 34,
+      "question_id": "GEO-2018-ORIG-Q34",
+      "canonical_id": "GEO-2018-Q34",
+      "aloc_id": "9183df33-19fd-4a5f-8499-e13d3d145ba6",
+      "difficulty_id": "original",
+      "subject": "Geography",
+      "year": 2018,
+      "topic": "Human Geography",
+      "subtopic": "Population",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GEOGRAPHY-HUMAN-GEOGRAPHY",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "identify the problems of tourism and their solutions"
+      ],
+      "question": "A desert country which has a high population density supported by irrigation is",
+      "options": {
+        "A": "Niger",
+        "B": "Egypt",
+        "C": "Sudan",
+        "D": "Kuwait"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2018 Geography Question 34 (Human Geography — Population). Syllabus objective: identify the problems of tourism and their solutions Verified answer: Option B (Egypt).",
+      "explanation_short": "Correct Option: B (Egypt) · Topic: Human Geography (Population).",
+      "explanation_pidgin": "For dis JAMB 2018 Geography question under Human Geography (Population), the correct answer na Option B (Egypt)."
+    },
+    {
+      "question_number": 35,
+      "question_id": "GEO-2018-ORIG-Q35",
+      "canonical_id": "GEO-2018-Q35",
+      "aloc_id": "c26b05c7-f0be-43f5-b8fe-8368fc6849df",
+      "difficulty_id": "original",
+      "subject": "Geography",
+      "year": 2018,
+      "topic": "Regional Geography",
+      "subtopic": "Africa Geography",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GEOGRAPHY-REGIONAL-GEOGRAPHY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "evaluate the prospects and problems of the organization"
+      ],
+      "question": "The greatest volcanic regions of Africa are found in",
+      "options": {
+        "A": "The Maghrib",
+        "B": "Kenya and Tanzania",
+        "C": "The Cameroons",
+        "D": "Sudan and Ethiopia"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2018 Geography Question 35 (Regional Geography — Africa Geography). Syllabus objective: evaluate the prospects and problems of the organization Verified answer: Option B (Kenya and Tanzania).",
+      "explanation_short": "Correct Option: B (Kenya and Tanzania) · Topic: Regional Geography (Africa Geography).",
+      "explanation_pidgin": "For dis JAMB 2018 Geography question under Regional Geography (Africa Geography), the correct answer na Option B (Kenya and Tanzania)."
+    },
+    {
+      "question_number": 36,
+      "question_id": "GEO-2018-ORIG-Q36",
+      "canonical_id": "GEO-2018-Q36",
+      "aloc_id": "94ac565e-647c-43ec-abdd-4d5c8185226a",
+      "difficulty_id": "original",
+      "subject": "Geography",
+      "year": 2018,
+      "topic": "Physical Geography",
+      "subtopic": "Tectonic Forces Landforms",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GEOGRAPHY-PHYSICAL-GEOGRAPHY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "explain the need/importance of environmental conservation"
+      ],
+      "question": "A type of landforms that is associated with large scale orogeny is a",
+      "options": {
+        "A": "Fold mountain",
+        "B": "Residual mountain",
+        "C": "Block mountain",
+        "D": "Volcanic mountain"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2018 Geography Question 36 (Physical Geography — Tectonic Forces Landforms). Syllabus objective: explain the need/importance of environmental conservation Verified answer: Option A (Fold mountain).",
+      "explanation_short": "Correct Option: A (Fold mountain) · Topic: Physical Geography (Tectonic Forces Landforms).",
+      "explanation_pidgin": "For dis JAMB 2018 Geography question under Physical Geography (Tectonic Forces Landforms), the correct answer na Option A (Fold mountain)."
+    },
+    {
+      "question_number": 37,
+      "question_id": "GEO-2018-ORIG-Q37",
+      "canonical_id": "GEO-2018-Q37",
+      "aloc_id": "847e2ab4-e3b6-4e7c-9f4e-bc88ef28f3f2",
+      "difficulty_id": "original",
+      "subject": "Geography",
+      "year": 2018,
+      "topic": "Map Work",
+      "subtopic": "Distance Area Measurement",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GEOGRAPHY-MAP-WORK",
+      "difficulty_score": 4,
+      "learning_objectives": [
+        "identify problems with GIS in Nigeria"
+      ],
+      "question": "If the time in New York (75°W) is 5.00pm the time in Nigeria (15°E) will be",
+      "options": {
+        "A": "9.00pm",
+        "B": "9.00am",
+        "C": "11.00pm",
+        "D": "11.00am"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2018 Geography Question 37 (Map Work — Distance Area Measurement). Syllabus objective: identify problems with GIS in Nigeria Verified answer: Option C (11.00pm).",
+      "explanation_short": "Correct Option: C (11.00pm) · Topic: Map Work (Distance Area Measurement).",
+      "explanation_pidgin": "For dis JAMB 2018 Geography question under Map Work (Distance Area Measurement), the correct answer na Option C (11.00pm)."
+    },
+    {
+      "question_number": 38,
+      "question_id": "GEO-2018-ORIG-Q38",
+      "canonical_id": "GEO-2018-Q38",
+      "aloc_id": "a3590e29-6bd7-4045-afb7-3c6d5102a54e",
+      "difficulty_id": "original",
+      "subject": "Geography",
+      "year": 2018,
+      "topic": "Human Geography",
+      "subtopic": "Economic Activities Types",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GEOGRAPHY-HUMAN-GEOGRAPHY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "identify the problems of tourism and their solutions"
+      ],
+      "question": "One of the leading industrial nations of the world ranking second in manufacturing output after the USA is",
+      "options": {
+        "A": "Germany",
+        "B": "Britain",
+        "C": "Japan",
+        "D": "Russia"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2018 Geography Question 38 (Human Geography — Economic Activities Types). Syllabus objective: identify the problems of tourism and their solutions Verified answer: Option C (Japan).",
+      "explanation_short": "Correct Option: C (Japan) · Topic: Human Geography (Economic Activities Types).",
+      "explanation_pidgin": "For dis JAMB 2018 Geography question under Human Geography (Economic Activities Types), the correct answer na Option C (Japan)."
+    },
+    {
+      "question_number": 39,
+      "question_id": "GEO-2018-ORIG-Q39",
+      "canonical_id": "GEO-2018-Q39",
+      "aloc_id": "ff0542a4-67c9-4285-925d-80bf877117b0",
+      "difficulty_id": "original",
+      "subject": "Geography",
+      "year": 2018,
+      "topic": "Map Work",
+      "subtopic": "Elementary Surveying",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GEOGRAPHY-MAP-WORK",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "identify problems with GIS in Nigeria"
+      ],
+      "question": "An instrument used for setting out right angle in surveying a parcel of land is",
+      "options": {
+        "A": "A measuring rod",
+        "B": "Abney level",
+        "C": "A ranging pole",
+        "D": "Theodeolite"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2018 Geography Question 39 (Map Work — Elementary Surveying). Syllabus objective: identify problems with GIS in Nigeria Verified answer: Option A (A measuring rod).",
+      "explanation_short": "Correct Option: A (A measuring rod) · Topic: Map Work (Elementary Surveying).",
+      "explanation_pidgin": "For dis JAMB 2018 Geography question under Map Work (Elementary Surveying), the correct answer na Option A (A measuring rod)."
+    },
+    {
+      "question_number": 40,
+      "question_id": "GEO-2018-ORIG-Q40",
+      "canonical_id": "GEO-2018-Q40",
+      "aloc_id": "64a19d21-aa3d-4bf3-88cc-8f13cf7b0f45",
+      "difficulty_id": "original",
+      "subject": "Geography",
+      "year": 2018,
+      "topic": "Human Geography",
+      "subtopic": "Economic Activities Types",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GEOGRAPHY-HUMAN-GEOGRAPHY",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "identify the problems of tourism and their solutions"
+      ],
+      "question": "The lack of access to food in some parts of the world emanates from",
+      "options": {
+        "A": "Educational inequality",
+        "B": "Poor transport system",
+        "C": "Economic inequality",
+        "D": "Low development of natural resources"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2018 Geography Question 40 (Human Geography — Economic Activities Types). Syllabus objective: identify the problems of tourism and their solutions Verified answer: Option B (Poor transport system).",
+      "explanation_short": "Correct Option: B (Poor transport system) · Topic: Human Geography (Economic Activities Types).",
+      "explanation_pidgin": "For dis JAMB 2018 Geography question under Human Geography (Economic Activities Types), the correct answer na Option B (Poor transport system)."
+    }
+  ]
+}

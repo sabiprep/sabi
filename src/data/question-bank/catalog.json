@@ -1,10 +1,10 @@
 {
   "database": "SABI JAMB UTME Structured Question Bank",
   "total_subjects": 14,
-  "total_subject_years": 219,
-  "total_json_files": 876,
-  "total_original_questions": 10858,
-  "total_diagrams": 555,
+  "total_subject_years": 223,
+  "total_json_files": 892,
+  "total_original_questions": 11018,
+  "total_diagrams": 588,
   "subjects": [
     {
       "order": 1,
@@ -2759,12 +2759,60 @@
       "subject": "Geography",
       "subject_slug": "geography",
       "years_extracted": [
+        2016,
+        2017,
+        2018,
+        2019,
         2020
       ],
-      "total_years": 1,
-      "total_original_questions": 40,
-      "total_diagrams": 2,
+      "total_years": 5,
+      "total_original_questions": 200,
+      "total_diagrams": 35,
       "years": [
+        {
+          "year": 2016,
+          "original_questions": 40,
+          "diagrams": 6,
+          "paths": {
+            "original": "src/data/question-bank/geography/2016/original/questions.json",
+            "twin1_simple": "src/data/question-bank/geography/2016/twin/twin1/questions.json",
+            "twin2_medium": "src/data/question-bank/geography/2016/twin/twin2/questions.json",
+            "twin3_hard": "src/data/question-bank/geography/2016/twin/twin3/questions.json"
+          }
+        },
+        {
+          "year": 2017,
+          "original_questions": 40,
+          "diagrams": 5,
+          "paths": {
+            "original": "src/data/question-bank/geography/2017/original/questions.json",
+            "twin1_simple": "src/data/question-bank/geography/2017/twin/twin1/questions.json",
+            "twin2_medium": "src/data/question-bank/geography/2017/twin/twin2/questions.json",
+            "twin3_hard": "src/data/question-bank/geography/2017/twin/twin3/questions.json"
+          }
+        },
+        {
+          "year": 2018,
+          "original_questions": 40,
+          "diagrams": 13,
+          "paths": {
+            "original": "src/data/question-bank/geography/2018/original/questions.json",
+            "twin1_simple": "src/data/question-bank/geography/2018/twin/twin1/questions.json",
+            "twin2_medium": "src/data/question-bank/geography/2018/twin/twin2/questions.json",
+            "twin3_hard": "src/data/question-bank/geography/2018/twin/twin3/questions.json"
+          }
+        },
+        {
+          "year": 2019,
+          "original_questions": 40,
+          "diagrams": 9,
+          "paths": {
+            "original": "src/data/question-bank/geography/2019/original/questions.json",
+            "twin1_simple": "src/data/question-bank/geography/2019/twin/twin1/questions.json",
+            "twin2_medium": "src/data/question-bank/geography/2019/twin/twin2/questions.json",
+            "twin3_hard": "src/data/question-bank/geography/2019/twin/twin3/questions.json"
+          }
+        },
         {
           "year": 2020,
           "original_questions": 40,

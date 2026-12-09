@@ -957,6 +957,22 @@ export const CATALOG_SUBJECT_METADATA: CatalogSubjectMeta[] = [
     "subjectSlug": "geography",
     "years": [
       {
+        "year": 2016,
+        "originalQuestions": 40
+      },
+      {
+        "year": 2017,
+        "originalQuestions": 40
+      },
+      {
+        "year": 2018,
+        "originalQuestions": 40
+      },
+      {
+        "year": 2019,
+        "originalQuestions": 40
+      },
+      {
         "year": 2020,
         "originalQuestions": 40
       }
