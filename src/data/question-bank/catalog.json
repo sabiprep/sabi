@@ -1,9 +1,9 @@
 {
   "database": "SABI JAMB UTME Structured Question Bank",
   "total_subjects": 14,
-  "total_subject_years": 207,
-  "total_json_files": 828,
-  "total_original_questions": 10312,
+  "total_subject_years": 214,
+  "total_json_files": 856,
+  "total_original_questions": 10609,
   "total_diagrams": 555,
   "subjects": [
     {
@@ -2543,12 +2543,96 @@
       "subject": "Literature-in-English",
       "subject_slug": "literature-in-english",
       "years_extracted": [
+        2008,
+        2009,
+        2010,
+        2016,
+        2017,
+        2018,
+        2019,
         2020
       ],
-      "total_years": 1,
-      "total_original_questions": 40,
+      "total_years": 8,
+      "total_original_questions": 337,
       "total_diagrams": 0,
       "years": [
+        {
+          "year": 2008,
+          "original_questions": 50,
+          "diagrams": 0,
+          "paths": {
+            "original": "src/data/question-bank/literature-in-english/2008/original/questions.json",
+            "twin1_simple": "src/data/question-bank/literature-in-english/2008/twin/twin1/questions.json",
+            "twin2_medium": "src/data/question-bank/literature-in-english/2008/twin/twin2/questions.json",
+            "twin3_hard": "src/data/question-bank/literature-in-english/2008/twin/twin3/questions.json"
+          }
+        },
+        {
+          "year": 2009,
+          "original_questions": 50,
+          "diagrams": 0,
+          "paths": {
+            "original": "src/data/question-bank/literature-in-english/2009/original/questions.json",
+            "twin1_simple": "src/data/question-bank/literature-in-english/2009/twin/twin1/questions.json",
+            "twin2_medium": "src/data/question-bank/literature-in-english/2009/twin/twin2/questions.json",
+            "twin3_hard": "src/data/question-bank/literature-in-english/2009/twin/twin3/questions.json"
+          }
+        },
+        {
+          "year": 2010,
+          "original_questions": 38,
+          "diagrams": 0,
+          "paths": {
+            "original": "src/data/question-bank/literature-in-english/2010/original/questions.json",
+            "twin1_simple": "src/data/question-bank/literature-in-english/2010/twin/twin1/questions.json",
+            "twin2_medium": "src/data/question-bank/literature-in-english/2010/twin/twin2/questions.json",
+            "twin3_hard": "src/data/question-bank/literature-in-english/2010/twin/twin3/questions.json"
+          }
+        },
+        {
+          "year": 2016,
+          "original_questions": 40,
+          "diagrams": 0,
+          "paths": {
+            "original": "src/data/question-bank/literature-in-english/2016/original/questions.json",
+            "twin1_simple": "src/data/question-bank/literature-in-english/2016/twin/twin1/questions.json",
+            "twin2_medium": "src/data/question-bank/literature-in-english/2016/twin/twin2/questions.json",
+            "twin3_hard": "src/data/question-bank/literature-in-english/2016/twin/twin3/questions.json"
+          }
+        },
+        {
+          "year": 2017,
+          "original_questions": 40,
+          "diagrams": 0,
+          "paths": {
+            "original": "src/data/question-bank/literature-in-english/2017/original/questions.json",
+            "twin1_simple": "src/data/question-bank/literature-in-english/2017/twin/twin1/questions.json",
+            "twin2_medium": "src/data/question-bank/literature-in-english/2017/twin/twin2/questions.json",
+            "twin3_hard": "src/data/question-bank/literature-in-english/2017/twin/twin3/questions.json"
+          }
+        },
+        {
+          "year": 2018,
+          "original_questions": 40,
+          "diagrams": 0,
+          "paths": {
+            "original": "src/data/question-bank/literature-in-english/2018/original/questions.json",
+            "twin1_simple": "src/data/question-bank/literature-in-english/2018/twin/twin1/questions.json",
+            "twin2_medium": "src/data/question-bank/literature-in-english/2018/twin/twin2/questions.json",
+            "twin3_hard": "src/data/question-bank/literature-in-english/2018/twin/twin3/questions.json"
+          }
+        },
+        {
+          "year": 2019,
+          "original_questions": 39,
+          "diagrams": 0,
+          "paths": {
+            "original": "src/data/question-bank/literature-in-english/2019/original/questions.json",
+            "twin1_simple": "src/data/question-bank/literature-in-english/2019/twin/twin1/questions.json",
+            "twin2_medium": "src/data/question-bank/literature-in-english/2019/twin/twin2/questions.json",
+            "twin3_hard": "src/data/question-bank/literature-in-english/2019/twin/twin3/questions.json"
+          }
+        },
         {
           "year": 2020,
           "original_questions": 40,

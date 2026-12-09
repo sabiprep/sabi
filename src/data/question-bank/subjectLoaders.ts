@@ -879,6 +879,34 @@ export const CATALOG_SUBJECT_METADATA: CatalogSubjectMeta[] = [
     "subjectSlug": "literature-in-english",
     "years": [
       {
+        "year": 2008,
+        "originalQuestions": 50
+      },
+      {
+        "year": 2009,
+        "originalQuestions": 50
+      },
+      {
+        "year": 2010,
+        "originalQuestions": 38
+      },
+      {
+        "year": 2016,
+        "originalQuestions": 40
+      },
+      {
+        "year": 2017,
+        "originalQuestions": 40
+      },
+      {
+        "year": 2018,
+        "originalQuestions": 40
+      },
+      {
+        "year": 2019,
+        "originalQuestions": 39
+      },
+      {
         "year": 2020,
         "originalQuestions": 40
       }
