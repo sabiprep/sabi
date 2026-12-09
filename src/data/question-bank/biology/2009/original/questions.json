@@ -1,0 +1,1180 @@
+{
+  "id": "original",
+  "variant": "original",
+  "subject": "Biology",
+  "subject_slug": "biology",
+  "year": 2009,
+  "total_questions": 39,
+  "questions": [
+    {
+      "question_number": 1,
+      "question_id": "BIO-2009-ORIG-Q01",
+      "canonical_id": "BIO-2009-Q01",
+      "aloc_id": "ee6d6cb6-4525-4933-9670-94f8c2c98dc8",
+      "difficulty_id": "original",
+      "subject": "Biology",
+      "year": 2009,
+      "topic": "Cell Biology",
+      "subtopic": "Levels Of Organization",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-BIOLOGY-CELL-BIOLOGY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "describe diffusion, osmosis, plasmolysis and turgidity as mechanisms of transportation in organisms."
+      ],
+      "question": "What is the level of organization of an onion bulb?",
+      "options": {
+        "A": "tissue",
+        "B": "organ",
+        "C": "systemic",
+        "D": "organism"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2009 Biology Question 1 (Cell Biology — Levels Of Organization). Syllabus objective: describe diffusion, osmosis, plasmolysis and turgidity as mechanisms of transportation in organisms. Verified answer: Option B (organ).",
+      "explanation_short": "Correct Option: B (organ) · Topic: Cell Biology (Levels Of Organization).",
+      "explanation_pidgin": "For dis JAMB 2009 Biology question under Cell Biology (Levels Of Organization), the correct answer na Option B (organ)."
+    },
+    {
+      "question_number": 2,
+      "question_id": "BIO-2009-ORIG-Q02",
+      "canonical_id": "BIO-2009-Q02",
+      "aloc_id": "a1413529-28c2-402c-805a-cbbb55eef60b",
+      "difficulty_id": "original",
+      "subject": "Biology",
+      "year": 2009,
+      "topic": "Variety Of Organisms",
+      "subtopic": "Characteristics Of Living Things",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-BIOLOGY-VARIETY-OF-ORGANISMS",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "account for adaptation in organisms with respect to obtaining food, protection and defence, securing mates, regulating body temperature and conserving water."
+      ],
+      "question": "A characteristic exhibited by all living organism is",
+      "options": {
+        "A": "sexual reproduction",
+        "B": "aerobic respiration",
+        "C": "the ability to move from one place to another",
+        "D": "the ability to remove unwanted substances."
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2009 Biology Question 2 (Variety Of Organisms — Characteristics Of Living Things). Syllabus objective: account for adaptation in organisms with respect to obtaining food, protection and defence, securing mates, regulating body temperature and conserving water. Verified answer: Option D (the ability to remove unwanted substances.).",
+      "explanation_short": "Correct Option: D (the ability to remove unwanted substances.) · Topic: Variety Of Organisms (Characteristics Of Living Things).",
+      "explanation_pidgin": "For dis JAMB 2009 Biology question under Variety Of Organisms (Characteristics Of Living Things), the correct answer na Option D (the ability to remove unwanted substances.)."
+    },
+    {
+      "question_number": 3,
+      "question_id": "BIO-2009-ORIG-Q03",
+      "canonical_id": "BIO-2009-Q03",
+      "aloc_id": "2e57b6f6-0212-4a46-a4c4-b8b1efd72240",
+      "difficulty_id": "original",
+      "subject": "Biology",
+      "year": 2009,
+      "topic": "Cell Biology",
+      "subtopic": "Chromosomes",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-BIOLOGY-CELL-BIOLOGY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "describe diffusion, osmosis, plasmolysis and turgidity as mechanisms of transportation in organisms."
+      ],
+      "question": "In a cell, the genes are carried by",
+      "options": {
+        "A": "nuclear membranes",
+        "B": "chromatin threads",
+        "C": "lysosomes",
+        "D": "mitochondria"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2009 Biology Question 3 (Cell Biology — Chromosomes). Syllabus objective: describe diffusion, osmosis, plasmolysis and turgidity as mechanisms of transportation in organisms. Verified answer: Option B (chromatin threads).",
+      "explanation_short": "Correct Option: B (chromatin threads) · Topic: Cell Biology (Chromosomes).",
+      "explanation_pidgin": "For dis JAMB 2009 Biology question under Cell Biology (Chromosomes), the correct answer na Option B (chromatin threads)."
+    },
+    {
+      "question_number": 4,
+      "question_id": "BIO-2009-ORIG-Q04",
+      "canonical_id": "BIO-2009-Q04",
+      "aloc_id": "cf78bf3b-9fcc-494f-8300-ca2cbe619e2f",
+      "difficulty_id": "original",
+      "subject": "Biology",
+      "year": 2009,
+      "topic": "Plant Biology",
+      "subtopic": "Reproduction In Plants",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-BIOLOGY-PLANT-BIOLOGY",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "examine the effects of various phytohormones (e.g., auxins, gibberellin, cytokinin, and ethylene) on growth, tropism, flowering, fruit ripening and leaf abscission."
+      ],
+      "question": "Alternation of a sexual and sexual modes of reproduction is found in",
+      "options": {
+        "A": "blue-green algae",
+        "B": "Euglena",
+        "C": "fern",
+        "D": "maize"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2009 Biology Question 4 (Plant Biology — Reproduction In Plants). Syllabus objective: examine the effects of various phytohormones (e.g., auxins, gibberellin, cytokinin, and ethylene) on growth, tropism, flowering, fruit ripening and leaf abscission. Verified answer: Option C (fern).",
+      "explanation_short": "Correct Option: C (fern) · Topic: Plant Biology (Reproduction In Plants).",
+      "explanation_pidgin": "For dis JAMB 2009 Biology question under Plant Biology (Reproduction In Plants), the correct answer na Option C (fern)."
+    },
+    {
+      "question_number": 5,
+      "question_id": "BIO-2009-ORIG-Q05",
+      "canonical_id": "BIO-2009-Q05",
+      "aloc_id": "0ff91182-068b-4d4b-b859-d4bc404707f1",
+      "difficulty_id": "original",
+      "subject": "Biology",
+      "year": 2009,
+      "topic": "Variety Of Organisms",
+      "subtopic": "Vertebrates",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-BIOLOGY-VARIETY-OF-ORGANISMS",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "account for adaptation in organisms with respect to obtaining food, protection and defence, securing mates, regulating body temperature and conserving water."
+      ],
+      "question": "The first terrestrial vertebratese volved from",
+      "options": {
+        "A": "pisces",
+        "B": "Reptilia",
+        "C": "Amphibia",
+        "D": "Mammalia"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2009 Biology Question 5 (Variety Of Organisms — Vertebrates). Syllabus objective: account for adaptation in organisms with respect to obtaining food, protection and defence, securing mates, regulating body temperature and conserving water. Verified answer: Option C (Amphibia).",
+      "explanation_short": "Correct Option: C (Amphibia) · Topic: Variety Of Organisms (Vertebrates).",
+      "explanation_pidgin": "For dis JAMB 2009 Biology question under Variety Of Organisms (Vertebrates), the correct answer na Option C (Amphibia)."
+    },
+    {
+      "question_number": 6,
+      "question_id": "BIO-2009-ORIG-Q06",
+      "canonical_id": "BIO-2009-Q06",
+      "aloc_id": "14183d5c-bd75-4de7-8e71-3429260e3e6c",
+      "difficulty_id": "original",
+      "subject": "Biology",
+      "year": 2009,
+      "topic": "Plant Biology",
+      "subtopic": "Plant Vascular System",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-BIOLOGY-PLANT-BIOLOGY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "examine the effects of various phytohormones (e.g., auxins, gibberellin, cytokinin, and ethylene) on growth, tropism, flowering, fruit ripening and leaf abscission."
+      ],
+      "question": "In plants, the structures that play roles similar to the arteries and veins of animals are the",
+      "options": {
+        "A": "xylem and phloem",
+        "B": "root hairs and xylem",
+        "C": "lenticels and phloem",
+        "D": "roots and stems"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2009 Biology Question 6 (Plant Biology — Plant Vascular System). Syllabus objective: examine the effects of various phytohormones (e.g., auxins, gibberellin, cytokinin, and ethylene) on growth, tropism, flowering, fruit ripening and leaf abscission. Verified answer: Option A (xylem and phloem).",
+      "explanation_short": "Correct Option: A (xylem and phloem) · Topic: Plant Biology (Plant Vascular System).",
+      "explanation_pidgin": "For dis JAMB 2009 Biology question under Plant Biology (Plant Vascular System), the correct answer na Option A (xylem and phloem)."
+    },
+    {
+      "question_number": 7,
+      "question_id": "BIO-2009-ORIG-Q07",
+      "canonical_id": "BIO-2009-Q07",
+      "aloc_id": "8af8d6e1-1a79-477d-acea-e70bd1b8e12d",
+      "difficulty_id": "original",
+      "subject": "Biology",
+      "year": 2009,
+      "topic": "Variety Of Organisms",
+      "subtopic": "Classification Monera Protista Fungi Plantae Animalia",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-BIOLOGY-VARIETY-OF-ORGANISMS",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "account for adaptation in organisms with respect to obtaining food, protection and defence, securing mates, regulating body temperature and conserving water."
+      ],
+      "question": "A blue-green alga is not a protophytes because",
+      "options": {
+        "A": "it is aquatic",
+        "B": "its cells are prokaryotic",
+        "C": "it cannot move",
+        "D": "it is not a green plant"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2009 Biology Question 7 (Variety Of Organisms — Classification Monera Protista Fungi Plantae Animalia). Syllabus objective: account for adaptation in organisms with respect to obtaining food, protection and defence, securing mates, regulating body temperature and conserving water. Verified answer: Option B (its cells are prokaryotic).",
+      "explanation_short": "Correct Option: B (its cells are prokaryotic) · Topic: Variety Of Organisms (Classification Monera Protista Fungi Plantae Animalia).",
+      "explanation_pidgin": "For dis JAMB 2009 Biology question under Variety Of Organisms (Classification Monera Protista Fungi Plantae Animalia), the correct answer na Option B (its cells are prokaryotic)."
+    },
+    {
+      "question_number": 8,
+      "question_id": "BIO-2009-ORIG-Q08",
+      "canonical_id": "BIO-2009-Q08",
+      "aloc_id": "24a031bf-21b3-4556-8c18-7ebab807ddfe",
+      "difficulty_id": "original",
+      "subject": "Biology",
+      "year": 2009,
+      "topic": "Variety Of Organisms",
+      "subtopic": "Structural Functional Behavioural Adaptations",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-BIOLOGY-VARIETY-OF-ORGANISMS",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "account for adaptation in organisms with respect to obtaining food, protection and defence, securing mates, regulating body temperature and conserving water."
+      ],
+      "question": "The feature that makes locomotion in water easy for fish is the",
+      "options": {
+        "A": "scaly body",
+        "B": "slimy body",
+        "C": "steam lined body",
+        "D": "lateral line"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2009 Biology Question 8 (Variety Of Organisms — Structural Functional Behavioural Adaptations). Syllabus objective: account for adaptation in organisms with respect to obtaining food, protection and defence, securing mates, regulating body temperature and conserving water. Verified answer: Option C (steam lined body).",
+      "explanation_short": "Correct Option: C (steam lined body) · Topic: Variety Of Organisms (Structural Functional Behavioural Adaptations).",
+      "explanation_pidgin": "For dis JAMB 2009 Biology question under Variety Of Organisms (Structural Functional Behavioural Adaptations), the correct answer na Option C (steam lined body)."
+    },
+    {
+      "question_number": 9,
+      "question_id": "BIO-2009-ORIG-Q09",
+      "canonical_id": "BIO-2009-Q09",
+      "aloc_id": "b73b4935-ca35-44f4-ac9f-4c08484cec8e",
+      "difficulty_id": "original",
+      "subject": "Biology",
+      "year": 2009,
+      "topic": "Variety Of Organisms",
+      "subtopic": "Structural Functional Behavioural Adaptations",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-BIOLOGY-VARIETY-OF-ORGANISMS",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "account for adaptation in organisms with respect to obtaining food, protection and defence, securing mates, regulating body temperature and conserving water."
+      ],
+      "question": "Bird toes suitable for digging have claws that are",
+      "options": {
+        "A": "blunt",
+        "B": "curved",
+        "C": "hooked",
+        "D": "sharp"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2009 Biology Question 9 (Variety Of Organisms — Structural Functional Behavioural Adaptations). Syllabus objective: account for adaptation in organisms with respect to obtaining food, protection and defence, securing mates, regulating body temperature and conserving water. Verified answer: Option A (blunt).",
+      "explanation_short": "Correct Option: A (blunt) · Topic: Variety Of Organisms (Structural Functional Behavioural Adaptations).",
+      "explanation_pidgin": "For dis JAMB 2009 Biology question under Variety Of Organisms (Structural Functional Behavioural Adaptations), the correct answer na Option A (blunt)."
+    },
+    {
+      "question_number": 10,
+      "question_id": "BIO-2009-ORIG-Q10",
+      "canonical_id": "BIO-2009-Q10",
+      "aloc_id": "ae762164-e0cd-498e-aa78-f1432232d7a2",
+      "difficulty_id": "original",
+      "subject": "Biology",
+      "year": 2009,
+      "topic": "Variety Of Organisms",
+      "subtopic": "Structural Functional Behavioural Adaptations",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-BIOLOGY-VARIETY-OF-ORGANISMS",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "account for adaptation in organisms with respect to obtaining food, protection and defence, securing mates, regulating body temperature and conserving water."
+      ],
+      "question": "Chewing the cud is an adaptation peculiar to",
+      "options": {
+        "A": "herbivores",
+        "B": "omnivores",
+        "C": "rodents",
+        "D": "ruminants"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2009 Biology Question 10 (Variety Of Organisms — Structural Functional Behavioural Adaptations). Syllabus objective: account for adaptation in organisms with respect to obtaining food, protection and defence, securing mates, regulating body temperature and conserving water. Verified answer: Option D (ruminants).",
+      "explanation_short": "Correct Option: D (ruminants) · Topic: Variety Of Organisms (Structural Functional Behavioural Adaptations).",
+      "explanation_pidgin": "For dis JAMB 2009 Biology question under Variety Of Organisms (Structural Functional Behavioural Adaptations), the correct answer na Option D (ruminants)."
+    },
+    {
+      "question_number": 11,
+      "question_id": "BIO-2009-ORIG-Q11",
+      "canonical_id": "BIO-2009-Q11",
+      "aloc_id": "13c52940-2514-430a-8b45-3325f1627566",
+      "difficulty_id": "original",
+      "subject": "Biology",
+      "year": 2009,
+      "topic": "Plant Biology",
+      "subtopic": "Classification Of Plants",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-BIOLOGY-PLANT-BIOLOGY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "examine the effects of various phytohormones (e.g., auxins, gibberellin, cytokinin, and ethylene) on growth, tropism, flowering, fruit ripening and leaf abscission."
+      ],
+      "question": "Which of the following is an example of a carnivorous plant?",
+      "options": {
+        "A": "Hydra",
+        "B": "Bladderwort",
+        "C": "Yeast",
+        "D": "Spirogyra"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2009 Biology Question 11 (Plant Biology — Classification Of Plants). Syllabus objective: examine the effects of various phytohormones (e.g., auxins, gibberellin, cytokinin, and ethylene) on growth, tropism, flowering, fruit ripening and leaf abscission. Verified answer: Option B (Bladderwort).",
+      "explanation_short": "Correct Option: B (Bladderwort) · Topic: Plant Biology (Classification Of Plants).",
+      "explanation_pidgin": "For dis JAMB 2009 Biology question under Plant Biology (Classification Of Plants), the correct answer na Option B (Bladderwort)."
+    },
+    {
+      "question_number": 12,
+      "question_id": "BIO-2009-ORIG-Q12",
+      "canonical_id": "BIO-2009-Q12",
+      "aloc_id": "95b84e33-6649-4386-9e52-58e5a9abda96",
+      "difficulty_id": "original",
+      "subject": "Biology",
+      "year": 2009,
+      "topic": "Human Biology",
+      "subtopic": "Digestive System",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-BIOLOGY-HUMAN-BIOLOGY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "relate the function of hormones in homeostasis."
+      ],
+      "question": "The part of the alimentary system of a bird where food is ground into small particles is the",
+      "options": {
+        "A": "cloaca",
+        "B": "stomach",
+        "C": "crop",
+        "D": "gizzard"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2009 Biology Question 12 (Human Biology — Digestive System). Syllabus objective: relate the function of hormones in homeostasis. Verified answer: Option D (gizzard).",
+      "explanation_short": "Correct Option: D (gizzard) · Topic: Human Biology (Digestive System).",
+      "explanation_pidgin": "For dis JAMB 2009 Biology question under Human Biology (Digestive System), the correct answer na Option D (gizzard)."
+    },
+    {
+      "question_number": 13,
+      "question_id": "BIO-2009-ORIG-Q13",
+      "canonical_id": "BIO-2009-Q13",
+      "aloc_id": "102473a4-8153-4a98-9939-4a8ba39a5e86",
+      "difficulty_id": "original",
+      "subject": "Biology",
+      "year": 2009,
+      "topic": "Human Biology",
+      "subtopic": "Circulatory System",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-BIOLOGY-HUMAN-BIOLOGY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "relate the function of hormones in homeostasis."
+      ],
+      "question": "Which of the following describes the sequence of blood flow fro the heart to a tissue?",
+      "options": {
+        "A": "Heart_artery_arteriole _ tissue",
+        "B": "Heart_vein_venule _tissue",
+        "C": "Heart _ venule _vein_tissue",
+        "D": "Heart _arteriole _artery_tissue"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2009 Biology Question 13 (Human Biology — Circulatory System). Syllabus objective: relate the function of hormones in homeostasis. Verified answer: Option A (Heart_artery_arteriole _ tissue).",
+      "explanation_short": "Correct Option: A (Heart_artery_arteriole _ tissue) · Topic: Human Biology (Circulatory System).",
+      "explanation_pidgin": "For dis JAMB 2009 Biology question under Human Biology (Circulatory System), the correct answer na Option A (Heart_artery_arteriole _ tissue)."
+    },
+    {
+      "question_number": 14,
+      "question_id": "BIO-2009-ORIG-Q14",
+      "canonical_id": "BIO-2009-Q14",
+      "aloc_id": "62bdded1-034b-4c92-8c20-5c778c614513",
+      "difficulty_id": "original",
+      "subject": "Biology",
+      "year": 2009,
+      "topic": "Cell Biology",
+      "subtopic": "Cell Structure",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-BIOLOGY-CELL-BIOLOGY",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "describe diffusion, osmosis, plasmolysis and turgidity as mechanisms of transportation in organisms."
+      ],
+      "question": "The enzymes of the glycolytic pathway are located in the",
+      "options": {
+        "A": "mitochondria",
+        "B": "gastric juice",
+        "C": "plasma",
+        "D": "cytoplasm"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2009 Biology Question 14 (Cell Biology — Cell Structure). Syllabus objective: describe diffusion, osmosis, plasmolysis and turgidity as mechanisms of transportation in organisms. Verified answer: Option D (cytoplasm).",
+      "explanation_short": "Correct Option: D (cytoplasm) · Topic: Cell Biology (Cell Structure).",
+      "explanation_pidgin": "For dis JAMB 2009 Biology question under Cell Biology (Cell Structure), the correct answer na Option D (cytoplasm)."
+    },
+    {
+      "question_number": 15,
+      "question_id": "BIO-2009-ORIG-Q15",
+      "canonical_id": "BIO-2009-Q15",
+      "aloc_id": "785783b9-f126-4ec4-9e08-1029131c8faa",
+      "difficulty_id": "original",
+      "subject": "Biology",
+      "year": 2009,
+      "topic": "Human Biology",
+      "subtopic": "Excretory System",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-BIOLOGY-HUMAN-BIOLOGY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "relate the function of hormones in homeostasis."
+      ],
+      "question": "In insects, the structure that performs the same function as the kidney in man is the",
+      "options": {
+        "A": "nephridium",
+        "B": "flame cell",
+        "C": "malphigiann tubule",
+        "D": "trachea"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2009 Biology Question 15 (Human Biology — Excretory System). Syllabus objective: relate the function of hormones in homeostasis. Verified answer: Option C (malphigiann tubule).",
+      "explanation_short": "Correct Option: C (malphigiann tubule) · Topic: Human Biology (Excretory System).",
+      "explanation_pidgin": "For dis JAMB 2009 Biology question under Human Biology (Excretory System), the correct answer na Option C (malphigiann tubule)."
+    },
+    {
+      "question_number": 16,
+      "question_id": "BIO-2009-ORIG-Q16",
+      "canonical_id": "BIO-2009-Q16",
+      "aloc_id": "6c5fe20a-54e7-4b2b-97a8-7efcfd0df4d6",
+      "difficulty_id": "original",
+      "subject": "Biology",
+      "year": 2009,
+      "topic": "Support And Movement",
+      "subtopic": "Skeleton Types And Functions",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-BIOLOGY-SUPPORT-AND-MOVEMENT",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "apply the protective, supportive, locomotive and respiratory functions of the skeleton to the wellbeing of the animal."
+      ],
+      "question": "The axial skeleton is found in the",
+      "options": {
+        "A": "skull , ribs, vertebral column and breast bone",
+        "B": "skull humerus, vertebral column and ribs",
+        "C": "breastbone, clavicle, rids and vertebral column",
+        "D": "femur, sternum, ulnae and skull"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2009 Biology Question 16 (Support And Movement — Skeleton Types And Functions). Syllabus objective: apply the protective, supportive, locomotive and respiratory functions of the skeleton to the wellbeing of the animal. Verified answer: Option A (skull , ribs, vertebral column and breast bone).",
+      "explanation_short": "Correct Option: A (skull , ribs, vertebral column and breast bone) · Topic: Support And Movement (Skeleton Types And Functions).",
+      "explanation_pidgin": "For dis JAMB 2009 Biology question under Support And Movement (Skeleton Types And Functions), the correct answer na Option A (skull , ribs, vertebral column and breast bone)."
+    },
+    {
+      "question_number": 17,
+      "question_id": "BIO-2009-ORIG-Q17",
+      "canonical_id": "BIO-2009-Q17",
+      "aloc_id": "d741dae2-5424-4be0-9943-56c30075ca1e",
+      "difficulty_id": "original",
+      "subject": "Biology",
+      "year": 2009,
+      "topic": "Reproduction",
+      "subtopic": "Reproduction In Mammals",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-BIOLOGY-REPRODUCTION",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "relate the effects of the mother's health, nutrition and indiscriminate use of drugs on the developmental stages of the embryo up to birth."
+      ],
+      "question": "The reproductive system of a male mammal is made up of",
+      "options": {
+        "A": "claspers, prostrate, gland, sperm duct and vas deferns",
+        "B": "testis, prostrate gland, sperm duct and vas deferns",
+        "C": "oviduct , urethra, testis and sperm duct",
+        "D": "testis, uterus, prostrate gland and sperm duct."
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2009 Biology Question 17 (Reproduction — Reproduction In Mammals). Syllabus objective: relate the effects of the mother's health, nutrition and indiscriminate use of drugs on the developmental stages of the embryo up to birth. Verified answer: Option B (testis, prostrate gland, sperm duct and vas deferns).",
+      "explanation_short": "Correct Option: B (testis, prostrate gland, sperm duct and vas deferns) · Topic: Reproduction (Reproduction In Mammals).",
+      "explanation_pidgin": "For dis JAMB 2009 Biology question under Reproduction (Reproduction In Mammals), the correct answer na Option B (testis, prostrate gland, sperm duct and vas deferns)."
+    },
+    {
+      "question_number": 18,
+      "question_id": "BIO-2009-ORIG-Q18",
+      "canonical_id": "BIO-2009-Q18",
+      "aloc_id": "8afd449e-3cf9-4f61-9839-5f09989a9d0c",
+      "difficulty_id": "original",
+      "subject": "Biology",
+      "year": 2009,
+      "topic": "Plant Biology",
+      "subtopic": "Germination",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-BIOLOGY-PLANT-BIOLOGY",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "examine the effects of various phytohormones (e.g., auxins, gibberellin, cytokinin, and ethylene) on growth, tropism, flowering, fruit ripening and leaf abscission."
+      ],
+      "question": "In a bean seed, absorption of water at the beginning of germination is through the",
+      "options": {
+        "A": "hilum",
+        "B": "micropyle",
+        "C": "testa",
+        "D": "plumule"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2009 Biology Question 18 (Plant Biology — Germination). Syllabus objective: examine the effects of various phytohormones (e.g., auxins, gibberellin, cytokinin, and ethylene) on growth, tropism, flowering, fruit ripening and leaf abscission. Verified answer: Option B (micropyle).",
+      "explanation_short": "Correct Option: B (micropyle) · Topic: Plant Biology (Germination).",
+      "explanation_pidgin": "For dis JAMB 2009 Biology question under Plant Biology (Germination), the correct answer na Option B (micropyle)."
+    },
+    {
+      "question_number": 19,
+      "question_id": "BIO-2009-ORIG-Q19",
+      "canonical_id": "BIO-2009-Q19",
+      "aloc_id": "accfd316-6305-4720-a82f-d9a30e8ba488",
+      "difficulty_id": "original",
+      "subject": "Biology",
+      "year": 2009,
+      "topic": "Ecology",
+      "subtopic": "Abiotic Biotic Factors",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-BIOLOGY-ECOLOGY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "identify and state the location and importance of game reserves and National parks in Nigeria"
+      ],
+      "question": "The most important ecological factor in a terrestrial environment is",
+      "options": {
+        "A": "rainfall",
+        "B": "humidity",
+        "C": "wind",
+        "D": "soil"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2009 Biology Question 19 (Ecology — Abiotic Biotic Factors). Syllabus objective: identify and state the location and importance of game reserves and National parks in Nigeria Verified answer: Option A (rainfall).",
+      "explanation_short": "Correct Option: A (rainfall) · Topic: Ecology (Abiotic Biotic Factors).",
+      "explanation_pidgin": "For dis JAMB 2009 Biology question under Ecology (Abiotic Biotic Factors), the correct answer na Option A (rainfall)."
+    },
+    {
+      "question_number": 20,
+      "question_id": "BIO-2009-ORIG-Q20",
+      "canonical_id": "BIO-2009-Q20",
+      "aloc_id": "9477e6a7-d485-4f15-a56e-d7117aa14678",
+      "difficulty_id": "original",
+      "subject": "Biology",
+      "year": 2009,
+      "topic": "Ecology",
+      "subtopic": "Symbiotic Interactions",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-BIOLOGY-ECOLOGY",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "identify and state the location and importance of game reserves and National parks in Nigeria"
+      ],
+      "question": "The association between bacteria residing I the caecum and the ruminant is",
+      "options": {
+        "A": "parasitism",
+        "B": "predation",
+        "C": "saprophytism",
+        "D": "mutalism"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2009 Biology Question 20 (Ecology — Symbiotic Interactions). Syllabus objective: identify and state the location and importance of game reserves and National parks in Nigeria Verified answer: Option D (mutalism).",
+      "explanation_short": "Correct Option: D (mutalism) · Topic: Ecology (Symbiotic Interactions).",
+      "explanation_pidgin": "For dis JAMB 2009 Biology question under Ecology (Symbiotic Interactions), the correct answer na Option D (mutalism)."
+    },
+    {
+      "question_number": 21,
+      "question_id": "BIO-2009-ORIG-Q21",
+      "canonical_id": "BIO-2009-Q21",
+      "aloc_id": "ef5f26fa-b164-4613-beb0-6e98f5af653c",
+      "difficulty_id": "original",
+      "subject": "Biology",
+      "year": 2009,
+      "topic": "Microbiology",
+      "subtopic": "Protista",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-BIOLOGY-MICROBIOLOGY",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "apply the principles of inoculation and vaccination on disease prevention."
+      ],
+      "question": "A marine protozoan is likely to have no contractile acuole mainly because the cytoplasm is",
+      "options": {
+        "A": "isotonic to sea water",
+        "B": "hypotonic to sea water",
+        "C": "hypertonic to sea water",
+        "D": "impervious to seas water"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2009 Biology Question 21 (Microbiology — Protista). Syllabus objective: apply the principles of inoculation and vaccination on disease prevention. Verified answer: Option A (isotonic to sea water).",
+      "explanation_short": "Correct Option: A (isotonic to sea water) · Topic: Microbiology (Protista).",
+      "explanation_pidgin": "For dis JAMB 2009 Biology question under Microbiology (Protista), the correct answer na Option A (isotonic to sea water)."
+    },
+    {
+      "question_number": 22,
+      "question_id": "BIO-2009-ORIG-Q22",
+      "canonical_id": "BIO-2009-Q22",
+      "aloc_id": "dae7c3bb-5233-4808-805a-caf43cb99de4",
+      "difficulty_id": "original",
+      "subject": "Biology",
+      "year": 2009,
+      "topic": "Ecology",
+      "subtopic": "Abiotic Biotic Factors",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-BIOLOGY-ECOLOGY",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "identify and state the location and importance of game reserves and National parks in Nigeria"
+      ],
+      "question": "In freshwater marshes and swamps, the most important abiotic factor that organisms have to",
+      "options": {
+        "A": "nature of substratum",
+        "B": "high salinity",
+        "C": "high temperature",
+        "D": "low pH"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2009 Biology Question 22 (Ecology — Abiotic Biotic Factors). Syllabus objective: identify and state the location and importance of game reserves and National parks in Nigeria Verified answer: Option A (nature of substratum).",
+      "explanation_short": "Correct Option: A (nature of substratum) · Topic: Ecology (Abiotic Biotic Factors).",
+      "explanation_pidgin": "For dis JAMB 2009 Biology question under Ecology (Abiotic Biotic Factors), the correct answer na Option A (nature of substratum)."
+    },
+    {
+      "question_number": 23,
+      "question_id": "BIO-2009-ORIG-Q23",
+      "canonical_id": "BIO-2009-Q23",
+      "aloc_id": "72c84596-9d23-4e68-a023-cac2b8c4c166",
+      "difficulty_id": "original",
+      "subject": "Biology",
+      "year": 2009,
+      "topic": "Ecology",
+      "subtopic": "Nigerian Biomes",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-BIOLOGY-ECOLOGY",
+      "difficulty_score": 4,
+      "learning_objectives": [
+        "identify and state the location and importance of game reserves and National parks in Nigeria"
+      ],
+      "question": "Which of the following biomass could be characterized by very low rainfall, cold nights, hardays and fast blooming plants?",
+      "options": {
+        "A": "Northern Guinea savanna",
+        "B": "southern Guinea savanna",
+        "C": "Tropical desert",
+        "D": "montane forest"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2009 Biology Question 23 (Ecology — Nigerian Biomes). Syllabus objective: identify and state the location and importance of game reserves and National parks in Nigeria Verified answer: Option B (southern Guinea savanna).",
+      "explanation_short": "Correct Option: B (southern Guinea savanna) · Topic: Ecology (Nigerian Biomes).",
+      "explanation_pidgin": "For dis JAMB 2009 Biology question under Ecology (Nigerian Biomes), the correct answer na Option B (southern Guinea savanna)."
+    },
+    {
+      "question_number": 24,
+      "question_id": "BIO-2009-ORIG-Q24",
+      "canonical_id": "BIO-2009-Q24",
+      "aloc_id": "bb09f9c3-9a9d-4c10-b21b-1e601bbc6032",
+      "difficulty_id": "original",
+      "subject": "Biology",
+      "year": 2009,
+      "topic": "Ecology",
+      "subtopic": "Adaptation",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-BIOLOGY-ECOLOGY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "identify and state the location and importance of game reserves and National parks in Nigeria"
+      ],
+      "question": "The optimum temperature for the growth of the organism is",
+      "options": {
+        "A": "25oC",
+        "B": "50oC",
+        "C": "75oC",
+        "D": "100oC"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2009 Biology Question 24 (Ecology — Adaptation). Syllabus objective: identify and state the location and importance of game reserves and National parks in Nigeria Verified answer: Option B (50oC).",
+      "explanation_short": "Correct Option: B (50oC) · Topic: Ecology (Adaptation).",
+      "explanation_pidgin": "For dis JAMB 2009 Biology question under Ecology (Adaptation), the correct answer na Option B (50oC)."
+    },
+    {
+      "question_number": 25,
+      "question_id": "BIO-2009-ORIG-Q25",
+      "canonical_id": "BIO-2009-Q25",
+      "aloc_id": "f7cc5593-59b5-404b-b1b0-b39e5c56e67b",
+      "difficulty_id": "original",
+      "subject": "Biology",
+      "year": 2009,
+      "topic": "Human Biology",
+      "subtopic": "Nutrition And Food Classes",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-BIOLOGY-HUMAN-BIOLOGY",
+      "difficulty_score": 4,
+      "learning_objectives": [
+        "relate the function of hormones in homeostasis."
+      ],
+      "question": "Mass of a crucible = 10g\nMass of a crucible and soil before heating = -29g.\nMass of a crucible and sol after heating = 18g. From the information above, determine the percentage of wter in the given soil sample?",
+      "options": {
+        "A": "20%",
+        "B": "25%",
+        "C": "40%",
+        "D": "50%"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2009 Biology Question 25 (Human Biology — Nutrition And Food Classes). Syllabus objective: relate the function of hormones in homeostasis. Verified answer: Option D (50%).",
+      "explanation_short": "Correct Option: D (50%) · Topic: Human Biology (Nutrition And Food Classes).",
+      "explanation_pidgin": "For dis JAMB 2009 Biology question under Human Biology (Nutrition And Food Classes), the correct answer na Option D (50%)."
+    },
+    {
+      "question_number": 26,
+      "question_id": "BIO-2009-ORIG-Q26",
+      "canonical_id": "BIO-2009-Q26",
+      "aloc_id": "0e0976c2-199e-442c-b745-346c9b9f7962",
+      "difficulty_id": "original",
+      "subject": "Biology",
+      "year": 2009,
+      "topic": "Microbiology",
+      "subtopic": "Common And Endemic Diseases",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-BIOLOGY-MICROBIOLOGY",
+      "difficulty_score": 4,
+      "learning_objectives": [
+        "apply the principles of inoculation and vaccination on disease prevention."
+      ],
+      "question": "I Onchocerciasis II Schistosomiasis\nIII Salmonellosis IV Meningitis\nWhich of the diseases listed above are associated with water?",
+      "options": {
+        "A": "I and II only",
+        "B": "II, III and IV",
+        "C": "I, II and III",
+        "D": "II and IV"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2009 Biology Question 26 (Microbiology — Common And Endemic Diseases). Syllabus objective: apply the principles of inoculation and vaccination on disease prevention. Verified answer: Option C (I, II and III).",
+      "explanation_short": "Correct Option: C (I, II and III) · Topic: Microbiology (Common And Endemic Diseases).",
+      "explanation_pidgin": "For dis JAMB 2009 Biology question under Microbiology (Common And Endemic Diseases), the correct answer na Option C (I, II and III)."
+    },
+    {
+      "question_number": 27,
+      "question_id": "BIO-2009-ORIG-Q27",
+      "canonical_id": "BIO-2009-Q27",
+      "aloc_id": "64cef5fd-52d6-4c57-afc3-62a8cadf8cd8",
+      "difficulty_id": "original",
+      "subject": "Biology",
+      "year": 2009,
+      "topic": "Ecology",
+      "subtopic": "Pollution And Control",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-BIOLOGY-ECOLOGY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "identify and state the location and importance of game reserves and National parks in Nigeria"
+      ],
+      "question": "The major cause of global warming is the",
+      "options": {
+        "A": "Burning of fossil fuel",
+        "B": "construction of dams",
+        "C": "use of electricity",
+        "D": "exploration of space"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2009 Biology Question 27 (Ecology — Pollution And Control). Syllabus objective: identify and state the location and importance of game reserves and National parks in Nigeria Verified answer: Option A (Burning of fossil fuel).",
+      "explanation_short": "Correct Option: A (Burning of fossil fuel) · Topic: Ecology (Pollution And Control).",
+      "explanation_pidgin": "For dis JAMB 2009 Biology question under Ecology (Pollution And Control), the correct answer na Option A (Burning of fossil fuel)."
+    },
+    {
+      "question_number": 28,
+      "question_id": "BIO-2009-ORIG-Q28",
+      "canonical_id": "BIO-2009-Q28",
+      "aloc_id": "bc23671e-6067-4ed0-983b-9b1a874c321d",
+      "difficulty_id": "original",
+      "subject": "Biology",
+      "year": 2009,
+      "topic": "Genetics",
+      "subtopic": "Variation Continuous Discontinuous",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-BIOLOGY-GENETICS",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "state the evidence of modern evolutionary theories such as genetic studies and the role of mutation."
+      ],
+      "question": "The uniqueness of an individual organism in a population is accounted for by",
+      "options": {
+        "A": "evolution",
+        "B": "variation",
+        "C": "adaptation",
+        "D": "mutation"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2009 Biology Question 28 (Genetics — Variation Continuous Discontinuous). Syllabus objective: state the evidence of modern evolutionary theories such as genetic studies and the role of mutation. Verified answer: Option B (variation).",
+      "explanation_short": "Correct Option: B (variation) · Topic: Genetics (Variation Continuous Discontinuous).",
+      "explanation_pidgin": "For dis JAMB 2009 Biology question under Genetics (Variation Continuous Discontinuous), the correct answer na Option B (variation)."
+    },
+    {
+      "question_number": 29,
+      "question_id": "BIO-2009-ORIG-Q29",
+      "canonical_id": "BIO-2009-Q29",
+      "aloc_id": "635c5eab-8cb4-40f2-9aac-ba029db8f564",
+      "difficulty_id": "original",
+      "subject": "Biology",
+      "year": 2009,
+      "topic": "Genetics",
+      "subtopic": "Variation Continuous Discontinuous",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-BIOLOGY-GENETICS",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "state the evidence of modern evolutionary theories such as genetic studies and the role of mutation."
+      ],
+      "question": "A phenotypic character with intermediate forms that can be graded from one extreme to the other is referred to as",
+      "options": {
+        "A": "discontinous variation",
+        "B": "continuous variation",
+        "C": "a mutant",
+        "D": "a genome"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2009 Biology Question 29 (Genetics — Variation Continuous Discontinuous). Syllabus objective: state the evidence of modern evolutionary theories such as genetic studies and the role of mutation. Verified answer: Option B (continuous variation).",
+      "explanation_short": "Correct Option: B (continuous variation) · Topic: Genetics (Variation Continuous Discontinuous).",
+      "explanation_pidgin": "For dis JAMB 2009 Biology question under Genetics (Variation Continuous Discontinuous), the correct answer na Option B (continuous variation)."
+    },
+    {
+      "question_number": 30,
+      "question_id": "BIO-2009-ORIG-Q30",
+      "canonical_id": "BIO-2009-Q30",
+      "aloc_id": "959192c7-26d4-46f9-90dd-e74cd32889b3",
+      "difficulty_id": "original",
+      "subject": "Biology",
+      "year": 2009,
+      "topic": "Genetics",
+      "subtopic": "Heredity",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-BIOLOGY-GENETICS",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "state the evidence of modern evolutionary theories such as genetic studies and the role of mutation."
+      ],
+      "question": "A farmer’s assumption that the seed from a good harvest will produce a good yield is explained by the theory of",
+      "options": {
+        "A": "evolution",
+        "B": "adaptation",
+        "C": "variation",
+        "D": "heredity"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2009 Biology Question 30 (Genetics — Heredity). Syllabus objective: state the evidence of modern evolutionary theories such as genetic studies and the role of mutation. Verified answer: Option D (heredity).",
+      "explanation_short": "Correct Option: D (heredity) · Topic: Genetics (Heredity).",
+      "explanation_pidgin": "For dis JAMB 2009 Biology question under Genetics (Heredity), the correct answer na Option D (heredity)."
+    },
+    {
+      "question_number": 31,
+      "question_id": "BIO-2009-ORIG-Q31",
+      "canonical_id": "BIO-2009-Q31",
+      "aloc_id": "7f7858f3-37fd-48d7-a032-3288b077926c",
+      "difficulty_id": "original",
+      "subject": "Biology",
+      "year": 2009,
+      "topic": "Genetics",
+      "subtopic": "Variation Continuous Discontinuous",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-BIOLOGY-GENETICS",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "state the evidence of modern evolutionary theories such as genetic studies and the role of mutation."
+      ],
+      "question": "In Mendelian inheritance, discontinuous characters are controlled by the",
+      "options": {
+        "A": "centromeres",
+        "B": "alleles",
+        "C": "chromosomes",
+        "D": "chromatids"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2009 Biology Question 31 (Genetics — Variation Continuous Discontinuous). Syllabus objective: state the evidence of modern evolutionary theories such as genetic studies and the role of mutation. Verified answer: Option B (alleles).",
+      "explanation_short": "Correct Option: B (alleles) · Topic: Genetics (Variation Continuous Discontinuous).",
+      "explanation_pidgin": "For dis JAMB 2009 Biology question under Genetics (Variation Continuous Discontinuous), the correct answer na Option B (alleles)."
+    },
+    {
+      "question_number": 32,
+      "question_id": "BIO-2009-ORIG-Q32",
+      "canonical_id": "BIO-2009-Q32",
+      "aloc_id": "07dcf5f9-9b20-4ca5-96af-371abef153c7",
+      "difficulty_id": "original",
+      "subject": "Biology",
+      "year": 2009,
+      "topic": "Genetics",
+      "subtopic": "Probability And Sex Determination",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-BIOLOGY-GENETICS",
+      "difficulty_score": 4,
+      "learning_objectives": [
+        "state the evidence of modern evolutionary theories such as genetic studies and the role of mutation."
+      ],
+      "question": "A woman with the ability to roll her tongue (Tt) marries a man who cannot roll his tongue (tt). What is the probability of each of their children being a tongue roller?",
+      "options": {
+        "A": "100%",
+        "B": "75%",
+        "C": "50%",
+        "D": "25%"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2009 Biology Question 32 (Genetics — Probability And Sex Determination). Syllabus objective: state the evidence of modern evolutionary theories such as genetic studies and the role of mutation. Verified answer: Option C (50%).",
+      "explanation_short": "Correct Option: C (50%) · Topic: Genetics (Probability And Sex Determination).",
+      "explanation_pidgin": "For dis JAMB 2009 Biology question under Genetics (Probability And Sex Determination), the correct answer na Option C (50%)."
+    },
+    {
+      "question_number": 33,
+      "question_id": "BIO-2009-ORIG-Q33",
+      "canonical_id": "BIO-2009-Q33",
+      "aloc_id": "60d843a1-d187-4807-a7f1-b3868ee4dd77",
+      "difficulty_id": "original",
+      "subject": "Biology",
+      "year": 2009,
+      "topic": "Genetics",
+      "subtopic": "Mutations",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-BIOLOGY-GENETICS",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "state the evidence of modern evolutionary theories such as genetic studies and the role of mutation."
+      ],
+      "question": "A health condition that isi known to have resulted from gene mutation is",
+      "options": {
+        "A": "heamophilia",
+        "B": "colour blindeness",
+        "C": "sickle cell anaemia",
+        "D": "anaemia"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2009 Biology Question 33 (Genetics — Mutations). Syllabus objective: state the evidence of modern evolutionary theories such as genetic studies and the role of mutation. Verified answer: Option C (sickle cell anaemia).",
+      "explanation_short": "Correct Option: C (sickle cell anaemia) · Topic: Genetics (Mutations).",
+      "explanation_pidgin": "For dis JAMB 2009 Biology question under Genetics (Mutations), the correct answer na Option C (sickle cell anaemia)."
+    },
+    {
+      "question_number": 34,
+      "question_id": "BIO-2009-ORIG-Q34",
+      "canonical_id": "BIO-2009-Q34",
+      "aloc_id": "e2e9364d-0e3a-4124-a562-5060d377c2e9",
+      "difficulty_id": "original",
+      "subject": "Biology",
+      "year": 2009,
+      "topic": "Ecology",
+      "subtopic": "Nigerian Biomes",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-BIOLOGY-ECOLOGY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "identify and state the location and importance of game reserves and National parks in Nigeria"
+      ],
+      "question": "Plants that grow in an area that is neither too wet nor too dry are",
+      "options": {
+        "A": "xerophytes",
+        "B": "mesophytes",
+        "C": "epiphytes",
+        "D": "hydrophytes"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2009 Biology Question 34 (Ecology — Nigerian Biomes). Syllabus objective: identify and state the location and importance of game reserves and National parks in Nigeria Verified answer: Option B (mesophytes).",
+      "explanation_short": "Correct Option: B (mesophytes) · Topic: Ecology (Nigerian Biomes).",
+      "explanation_pidgin": "For dis JAMB 2009 Biology question under Ecology (Nigerian Biomes), the correct answer na Option B (mesophytes)."
+    },
+    {
+      "question_number": 35,
+      "question_id": "BIO-2009-ORIG-Q35",
+      "canonical_id": "BIO-2009-Q35",
+      "aloc_id": "7d7fc29a-277c-4a02-90cf-d0ce87e51394",
+      "difficulty_id": "original",
+      "subject": "Biology",
+      "year": 2009,
+      "topic": "Variety Of Organisms",
+      "subtopic": "Characteristics Of Living Things",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-BIOLOGY-VARIETY-OF-ORGANISMS",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "account for adaptation in organisms with respect to obtaining food, protection and defence, securing mates, regulating body temperature and conserving water."
+      ],
+      "question": "The part of a domestic fowl responsible for preventing heat loss is the",
+      "options": {
+        "A": "filoplume",
+        "B": "contour feather",
+        "C": "down feather",
+        "D": "quill"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2009 Biology Question 35 (Variety Of Organisms — Characteristics Of Living Things). Syllabus objective: account for adaptation in organisms with respect to obtaining food, protection and defence, securing mates, regulating body temperature and conserving water. Verified answer: Option C (down feather).",
+      "explanation_short": "Correct Option: C (down feather) · Topic: Variety Of Organisms (Characteristics Of Living Things).",
+      "explanation_pidgin": "For dis JAMB 2009 Biology question under Variety Of Organisms (Characteristics Of Living Things), the correct answer na Option C (down feather)."
+    },
+    {
+      "question_number": 36,
+      "question_id": "BIO-2009-ORIG-Q36",
+      "canonical_id": "BIO-2009-Q36",
+      "aloc_id": "cacf4463-bdce-4fbd-8946-b3d38d2c6306",
+      "difficulty_id": "original",
+      "subject": "Biology",
+      "year": 2009,
+      "topic": "Ecology",
+      "subtopic": "Adaptation",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-BIOLOGY-ECOLOGY",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "identify and state the location and importance of game reserves and National parks in Nigeria"
+      ],
+      "question": "Which of the following animals is most adapted for water conservation?",
+      "options": {
+        "A": "Earthworms",
+        "B": "mammals",
+        "C": "Flatworms",
+        "D": "Insects"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2009 Biology Question 36 (Ecology — Adaptation). Syllabus objective: identify and state the location and importance of game reserves and National parks in Nigeria Verified answer: Option D (Insects).",
+      "explanation_short": "Correct Option: D (Insects) · Topic: Ecology (Adaptation).",
+      "explanation_pidgin": "For dis JAMB 2009 Biology question under Ecology (Adaptation), the correct answer na Option D (Insects)."
+    },
+    {
+      "question_number": 37,
+      "question_id": "BIO-2009-ORIG-Q37",
+      "canonical_id": "BIO-2009-Q37",
+      "aloc_id": "ca0d72dc-4382-4426-84ea-c0d245f2da22",
+      "difficulty_id": "original",
+      "subject": "Biology",
+      "year": 2009,
+      "topic": "Variety Of Organisms",
+      "subtopic": "Characteristics Of Living Things",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-BIOLOGY-VARIETY-OF-ORGANISMS",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "account for adaptation in organisms with respect to obtaining food, protection and defence, securing mates, regulating body temperature and conserving water."
+      ],
+      "question": "The specialized pigment cells that are involved in colouration and colour change in animals are the",
+      "options": {
+        "A": "xanthophyl",
+        "B": "chromatophores",
+        "C": "chlorophyll",
+        "D": "mechanic"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2009 Biology Question 37 (Variety Of Organisms — Characteristics Of Living Things). Syllabus objective: account for adaptation in organisms with respect to obtaining food, protection and defence, securing mates, regulating body temperature and conserving water. Verified answer: Option D (mechanic).",
+      "explanation_short": "Correct Option: D (mechanic) · Topic: Variety Of Organisms (Characteristics Of Living Things).",
+      "explanation_pidgin": "For dis JAMB 2009 Biology question under Variety Of Organisms (Characteristics Of Living Things), the correct answer na Option D (mechanic)."
+    },
+    {
+      "question_number": 38,
+      "question_id": "BIO-2009-ORIG-Q38",
+      "canonical_id": "BIO-2009-Q38",
+      "aloc_id": "250ea8d5-7886-4117-b3be-7b6c6d152055",
+      "difficulty_id": "original",
+      "subject": "Biology",
+      "year": 2009,
+      "topic": "Ecology",
+      "subtopic": "Adaptation",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-BIOLOGY-ECOLOGY",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "identify and state the location and importance of game reserves and National parks in Nigeria"
+      ],
+      "question": "During the dry season in the tropics, the body metabolism of some animals slows to a minimal level in a process referred to as",
+      "options": {
+        "A": "hibernation",
+        "B": "aestivation",
+        "C": "dormancy",
+        "D": "sense scense"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2009 Biology Question 38 (Ecology — Adaptation). Syllabus objective: identify and state the location and importance of game reserves and National parks in Nigeria Verified answer: Option B (aestivation).",
+      "explanation_short": "Correct Option: B (aestivation) · Topic: Ecology (Adaptation).",
+      "explanation_pidgin": "For dis JAMB 2009 Biology question under Ecology (Adaptation), the correct answer na Option B (aestivation)."
+    },
+    {
+      "question_number": 39,
+      "question_id": "BIO-2009-ORIG-Q39",
+      "canonical_id": "BIO-2009-Q39",
+      "aloc_id": "d91519c8-5208-4c94-8560-882e48bec6e4",
+      "difficulty_id": "original",
+      "subject": "Biology",
+      "year": 2009,
+      "topic": "Genetics",
+      "subtopic": "Evolution",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-BIOLOGY-GENETICS",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "state the evidence of modern evolutionary theories such as genetic studies and the role of mutation."
+      ],
+      "question": "According to Darwin, the driving force behind evolutionary change is",
+      "options": {
+        "A": "atural selection",
+        "B": "genetic drift",
+        "C": "mutation",
+        "D": "gene flow"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2009 Biology Question 39 (Genetics — Evolution). Syllabus objective: state the evidence of modern evolutionary theories such as genetic studies and the role of mutation. Verified answer: Option A (atural selection).",
+      "explanation_short": "Correct Option: A (atural selection) · Topic: Genetics (Evolution).",
+      "explanation_pidgin": "For dis JAMB 2009 Biology question under Genetics (Evolution), the correct answer na Option A (atural selection)."
+    }
+  ]
+}

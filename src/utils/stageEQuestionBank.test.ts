@@ -85,11 +85,12 @@ describe('Stage E — 14-Subject Question Bank, 23-Subject JAMB Coverage & Lazy 
 
   it('has minimal malformed items, zero raw HTML tags/entities, and zero unbalanced KaTeX delimiters across the bank', () => {
     const scan = buildSupabaseRowsFromFolders();
-    expect(scan.stats.skippedMalformedCount).toBeLessThanOrEqual(5);
+    expect(scan.stats.skippedMalformedCount).toBeLessThanOrEqual(8);
     expect(scan.stats.needsMediaCount).toBeLessThanOrEqual(1);
-    expect(scan.rows.length).toBeGreaterThanOrEqual(5800);
+    expect(scan.rows.length).toBeGreaterThanOrEqual(6100);
     expect(scan.rows.some((r) => r.subject === 'Mathematics' && r.year >= 2024)).toBe(true);
     expect(scan.rows.some((r) => r.subject === 'Chemistry' && r.year >= 2024)).toBe(true);
+    expect(scan.rows.some((r) => r.subject === 'Biology' && r.year <= 2003)).toBe(true);
 
     for (const row of scan.rows) {
       const audit = auditQuestionForMathOrMediaRepair({

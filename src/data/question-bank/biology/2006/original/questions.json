@@ -1,0 +1,966 @@
+{
+  "id": "original",
+  "variant": "original",
+  "subject": "Biology",
+  "subject_slug": "biology",
+  "year": 2006,
+  "total_questions": 32,
+  "questions": [
+    {
+      "question_number": 1,
+      "question_id": "BIO-2006-ORIG-Q01",
+      "canonical_id": "BIO-2006-Q01",
+      "aloc_id": "9f8b29fd-b1b6-4991-ac52-09666423ed99",
+      "difficulty_id": "original",
+      "subject": "Biology",
+      "year": 2006,
+      "topic": "Genetics",
+      "subtopic": "Mendelian Genetics",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-BIOLOGY-GENETICS",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "state the evidence of modern evolutionary theories such as genetic studies and the role of mutation."
+      ],
+      "question": "Mendel, s second law of inheritance states that",
+      "options": {
+        "A": "alleles separate predictably",
+        "B": "alleles segregate independently",
+        "C": "chromosomes segregate independently",
+        "D": "alleles combine randomly"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2006 Biology Question 1 (Genetics — Mendelian Genetics). Syllabus objective: state the evidence of modern evolutionary theories such as genetic studies and the role of mutation. Verified answer: Option B (alleles segregate independently).",
+      "explanation_short": "Correct Option: B (alleles segregate independently) · Topic: Genetics (Mendelian Genetics).",
+      "explanation_pidgin": "For dis JAMB 2006 Biology question under Genetics (Mendelian Genetics), the correct answer na Option B (alleles segregate independently)."
+    },
+    {
+      "question_number": 2,
+      "question_id": "BIO-2006-ORIG-Q02",
+      "canonical_id": "BIO-2006-Q02",
+      "aloc_id": "e7f93a3a-dd07-4a62-913d-29206b353fff",
+      "difficulty_id": "original",
+      "subject": "Biology",
+      "year": 2006,
+      "topic": "Genetics",
+      "subtopic": "Variation Continuous Discontinuous",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-BIOLOGY-GENETICS",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "state the evidence of modern evolutionary theories such as genetic studies and the role of mutation."
+      ],
+      "question": "One advantage of variation in a species population is that individuals",
+      "options": {
+        "A": "easily reach their reproduction age",
+        "B": "with favoured trait become dominant",
+        "C": "are better adapted to changes",
+        "D": "are easily recognized by mates"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2006 Biology Question 2 (Genetics — Variation Continuous Discontinuous). Syllabus objective: state the evidence of modern evolutionary theories such as genetic studies and the role of mutation. Verified answer: Option C (are better adapted to changes).",
+      "explanation_short": "Correct Option: C (are better adapted to changes) · Topic: Genetics (Variation Continuous Discontinuous).",
+      "explanation_pidgin": "For dis JAMB 2006 Biology question under Genetics (Variation Continuous Discontinuous), the correct answer na Option C (are better adapted to changes)."
+    },
+    {
+      "question_number": 3,
+      "question_id": "BIO-2006-ORIG-Q03",
+      "canonical_id": "BIO-2006-Q03",
+      "aloc_id": "8a8bc862-a803-4b6d-b7ea-325f21ae63e8",
+      "difficulty_id": "original",
+      "subject": "Biology",
+      "year": 2006,
+      "topic": "Genetics",
+      "subtopic": "Sex Linked Characters",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-BIOLOGY-GENETICS",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "state the evidence of modern evolutionary theories such as genetic studies and the role of mutation."
+      ],
+      "question": "The two normal types of sex chromosomes are",
+      "options": {
+        "A": "xxy and xyy",
+        "B": "xx and xyy",
+        "C": "xx and xy",
+        "D": "xy and xxy"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2006 Biology Question 3 (Genetics — Sex Linked Characters). Syllabus objective: state the evidence of modern evolutionary theories such as genetic studies and the role of mutation. Verified answer: Option C (xx and xy).",
+      "explanation_short": "Correct Option: C (xx and xy) · Topic: Genetics (Sex Linked Characters).",
+      "explanation_pidgin": "For dis JAMB 2006 Biology question under Genetics (Sex Linked Characters), the correct answer na Option C (xx and xy)."
+    },
+    {
+      "question_number": 4,
+      "question_id": "BIO-2006-ORIG-Q04",
+      "canonical_id": "BIO-2006-Q04",
+      "aloc_id": "52422510-fd72-4514-857b-1fbd9ac0090b",
+      "difficulty_id": "original",
+      "subject": "Biology",
+      "year": 2006,
+      "topic": "Genetics",
+      "subtopic": "Variation Continuous Discontinuous",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-BIOLOGY-GENETICS",
+      "difficulty_score": 4,
+      "learning_objectives": [
+        "state the evidence of modern evolutionary theories such as genetic studies and the role of mutation."
+      ],
+      "question": "Hassan and Hussain are identical twins but Hasan grows taller and fatter than Hussain. This is probably because",
+      "options": {
+        "A": "Hussain in endowed with genes for shortness and thinness",
+        "B": "They are raised in different environments",
+        "C": "they have dissimilar genotypes",
+        "D": "Hassan inherits genes for tallness and fatness from the father."
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2006 Biology Question 4 (Genetics — Variation Continuous Discontinuous). Syllabus objective: state the evidence of modern evolutionary theories such as genetic studies and the role of mutation. Verified answer: Option B (They are raised in different environments).",
+      "explanation_short": "Correct Option: B (They are raised in different environments) · Topic: Genetics (Variation Continuous Discontinuous).",
+      "explanation_pidgin": "For dis JAMB 2006 Biology question under Genetics (Variation Continuous Discontinuous), the correct answer na Option B (They are raised in different environments)."
+    },
+    {
+      "question_number": 5,
+      "question_id": "BIO-2006-ORIG-Q05",
+      "canonical_id": "BIO-2006-Q05",
+      "aloc_id": "d0f564ba-84c9-4115-b97b-9fd22ba9994f",
+      "difficulty_id": "original",
+      "subject": "Biology",
+      "year": 2006,
+      "topic": "Ecology",
+      "subtopic": "Population",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-BIOLOGY-ECOLOGY",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "identify and state the location and importance of game reserves and National parks in Nigeria"
+      ],
+      "question": "Population that doubles in size to constant intervals is an indication of",
+      "options": {
+        "A": "sigmoid",
+        "B": "population explosion",
+        "C": "rapid growth",
+        "D": "exponential growth"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2006 Biology Question 5 (Ecology — Population). Syllabus objective: identify and state the location and importance of game reserves and National parks in Nigeria Verified answer: Option D (exponential growth).",
+      "explanation_short": "Correct Option: D (exponential growth) · Topic: Ecology (Population).",
+      "explanation_pidgin": "For dis JAMB 2006 Biology question under Ecology (Population), the correct answer na Option D (exponential growth)."
+    },
+    {
+      "question_number": 6,
+      "question_id": "BIO-2006-ORIG-Q06",
+      "canonical_id": "BIO-2006-Q06",
+      "aloc_id": "f216b29f-4aaa-47e8-9b6d-16821c72df47",
+      "difficulty_id": "original",
+      "subject": "Biology",
+      "year": 2006,
+      "topic": "Microbiology",
+      "subtopic": "Common And Endemic Diseases",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-BIOLOGY-MICROBIOLOGY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "apply the principles of inoculation and vaccination on disease prevention."
+      ],
+      "question": "The causative reagent of typhoid fever is",
+      "options": {
+        "A": "Entamoeba",
+        "B": "Salmonella",
+        "C": "Shigella",
+        "D": "Escherichia"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2006 Biology Question 6 (Microbiology — Common And Endemic Diseases). Syllabus objective: apply the principles of inoculation and vaccination on disease prevention. Verified answer: Option B (Salmonella).",
+      "explanation_short": "Correct Option: B (Salmonella) · Topic: Microbiology (Common And Endemic Diseases).",
+      "explanation_pidgin": "For dis JAMB 2006 Biology question under Microbiology (Common And Endemic Diseases), the correct answer na Option B (Salmonella)."
+    },
+    {
+      "question_number": 7,
+      "question_id": "BIO-2006-ORIG-Q07",
+      "canonical_id": "BIO-2006-Q07",
+      "aloc_id": "1acd724a-1445-4e67-a3b9-3232c7804680",
+      "difficulty_id": "original",
+      "subject": "Biology",
+      "year": 2006,
+      "topic": "Soil Science",
+      "subtopic": "UTME Objective",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "difficulty_score": 2,
+      "question": "The soil type that contains nutrients which are not readily available for plants is",
+      "options": {
+        "A": "sandy",
+        "B": "Alluvial",
+        "C": "loamy",
+        "D": "clayey"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2006 Biology Question 7 (Soil Science — UTME Objective). Syllabus objective: Master Soil Science (UTME Objective) under JAMB UTME conditions. Verified answer: Option D (clayey).",
+      "explanation_short": "Correct Option: D (clayey) · Topic: Soil Science (UTME Objective).",
+      "explanation_pidgin": "For dis JAMB 2006 Biology question under Soil Science (UTME Objective), the correct answer na Option D (clayey)."
+    },
+    {
+      "question_number": 8,
+      "question_id": "BIO-2006-ORIG-Q08",
+      "canonical_id": "BIO-2006-Q08",
+      "aloc_id": "9be63096-cd5d-4a05-a072-c5c3338a0f0f",
+      "difficulty_id": "original",
+      "subject": "Biology",
+      "year": 2006,
+      "topic": "Ecology",
+      "subtopic": "Nigerian Biomes",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-BIOLOGY-ECOLOGY",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "identify and state the location and importance of game reserves and National parks in Nigeria"
+      ],
+      "question": "Grasses recover quickly from bush fires in the savanna because of their",
+      "options": {
+        "A": "succulent stems",
+        "B": "rapid growth",
+        "C": "fibrous roots",
+        "D": "perennating organs"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2006 Biology Question 8 (Ecology — Nigerian Biomes). Syllabus objective: identify and state the location and importance of game reserves and National parks in Nigeria Verified answer: Option D (perennating organs).",
+      "explanation_short": "Correct Option: D (perennating organs) · Topic: Ecology (Nigerian Biomes).",
+      "explanation_pidgin": "For dis JAMB 2006 Biology question under Ecology (Nigerian Biomes), the correct answer na Option D (perennating organs)."
+    },
+    {
+      "question_number": 9,
+      "question_id": "BIO-2006-ORIG-Q09",
+      "canonical_id": "BIO-2006-Q09",
+      "aloc_id": "0119c174-9124-4333-9ca3-76a3612e50bb",
+      "difficulty_id": "original",
+      "subject": "Biology",
+      "year": 2006,
+      "topic": "Ecology",
+      "subtopic": "Conservation",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-BIOLOGY-ECOLOGY",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "identify and state the location and importance of game reserves and National parks in Nigeria"
+      ],
+      "question": "The main purpose of establishing shelter belts in the sahel region to",
+      "options": {
+        "A": "break the harmattan wind",
+        "B": "beautify the region",
+        "C": "check desert encroachment",
+        "D": "provide wood fuel"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2006 Biology Question 9 (Ecology — Conservation). Syllabus objective: identify and state the location and importance of game reserves and National parks in Nigeria Verified answer: Option A (break the harmattan wind).",
+      "explanation_short": "Correct Option: A (break the harmattan wind) · Topic: Ecology (Conservation).",
+      "explanation_pidgin": "For dis JAMB 2006 Biology question under Ecology (Conservation), the correct answer na Option A (break the harmattan wind)."
+    },
+    {
+      "question_number": 10,
+      "question_id": "BIO-2006-ORIG-Q10",
+      "canonical_id": "BIO-2006-Q10",
+      "aloc_id": "cd6c50ec-df76-44f4-9949-79eb8b12265f",
+      "difficulty_id": "original",
+      "subject": "Biology",
+      "year": 2006,
+      "topic": "Ecology",
+      "subtopic": "Ecological Succession",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-BIOLOGY-ECOLOGY",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "identify and state the location and importance of game reserves and National parks in Nigeria"
+      ],
+      "question": "Climax communities in a biotic succession are usually characterized by",
+      "options": {
+        "A": "a constant change in the appearance of the commodities",
+        "B": "a stable composition of plant and animal species",
+        "C": "rapid changes in the plant and animal species",
+        "D": "different species that are constantly changing"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2006 Biology Question 10 (Ecology — Ecological Succession). Syllabus objective: identify and state the location and importance of game reserves and National parks in Nigeria Verified answer: Option B (a stable composition of plant and animal species).",
+      "explanation_short": "Correct Option: B (a stable composition of plant and animal species) · Topic: Ecology (Ecological Succession).",
+      "explanation_pidgin": "For dis JAMB 2006 Biology question under Ecology (Ecological Succession), the correct answer na Option B (a stable composition of plant and animal species)."
+    },
+    {
+      "question_number": 11,
+      "question_id": "BIO-2006-ORIG-Q11",
+      "canonical_id": "BIO-2006-Q11",
+      "aloc_id": "b966e75f-fbd2-48a6-beee-611e66bce119",
+      "difficulty_id": "original",
+      "subject": "Biology",
+      "year": 2006,
+      "topic": "Human Biology",
+      "subtopic": "Excretory System",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-BIOLOGY-HUMAN-BIOLOGY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "relate the function of hormones in homeostasis."
+      ],
+      "question": "The product of excretion common to the mammalian kidney lung and skin is",
+      "options": {
+        "A": "Urea",
+        "B": "carbon (IV)oxides",
+        "C": "mineral salt",
+        "D": "water"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2006 Biology Question 11 (Human Biology — Excretory System). Syllabus objective: relate the function of hormones in homeostasis. Verified answer: Option D (water).",
+      "explanation_short": "Correct Option: D (water) · Topic: Human Biology (Excretory System).",
+      "explanation_pidgin": "For dis JAMB 2006 Biology question under Human Biology (Excretory System), the correct answer na Option D (water)."
+    },
+    {
+      "question_number": 12,
+      "question_id": "BIO-2006-ORIG-Q12",
+      "canonical_id": "BIO-2006-Q12",
+      "aloc_id": "f9294de4-5fca-468d-9629-1bfc72edb31e",
+      "difficulty_id": "original",
+      "subject": "Biology",
+      "year": 2006,
+      "topic": "Human Biology",
+      "subtopic": "Circulatory System",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-BIOLOGY-HUMAN-BIOLOGY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "relate the function of hormones in homeostasis."
+      ],
+      "question": "In rabbits, the chamber of the heart that receives oxygenated blood from the lungs is the",
+      "options": {
+        "A": "left auricle",
+        "B": "right auricle",
+        "C": "left ventricle",
+        "D": "right ventricle"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2006 Biology Question 12 (Human Biology — Circulatory System). Syllabus objective: relate the function of hormones in homeostasis. Verified answer: Option A (left auricle).",
+      "explanation_short": "Correct Option: A (left auricle) · Topic: Human Biology (Circulatory System).",
+      "explanation_pidgin": "For dis JAMB 2006 Biology question under Human Biology (Circulatory System), the correct answer na Option A (left auricle)."
+    },
+    {
+      "question_number": 13,
+      "question_id": "BIO-2006-ORIG-Q13",
+      "canonical_id": "BIO-2006-Q13",
+      "aloc_id": "41e5fe26-b189-4d9b-99f8-8cb10153908b",
+      "difficulty_id": "original",
+      "subject": "Biology",
+      "year": 2006,
+      "topic": "Human Biology",
+      "subtopic": "Coordination And Control",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-BIOLOGY-HUMAN-BIOLOGY",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "relate the function of hormones in homeostasis."
+      ],
+      "question": "One basic similarly between nervous and endocrine system is that both",
+      "options": {
+        "A": "produce precise and short –lived effects",
+        "B": "Involve the use of chemical substances",
+        "C": "transmit very fast impulses",
+        "D": "produce widespread effects."
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2006 Biology Question 13 (Human Biology — Coordination And Control). Syllabus objective: relate the function of hormones in homeostasis. Verified answer: Option B (Involve the use of chemical substances).",
+      "explanation_short": "Correct Option: B (Involve the use of chemical substances) · Topic: Human Biology (Coordination And Control).",
+      "explanation_pidgin": "For dis JAMB 2006 Biology question under Human Biology (Coordination And Control), the correct answer na Option B (Involve the use of chemical substances)."
+    },
+    {
+      "question_number": 14,
+      "question_id": "BIO-2006-ORIG-Q14",
+      "canonical_id": "BIO-2006-Q14",
+      "aloc_id": "7f7b6da1-9ec3-4c7e-8f87-03869b120397",
+      "difficulty_id": "original",
+      "subject": "Biology",
+      "year": 2006,
+      "topic": "Human Biology",
+      "subtopic": "Nutrition And Food Classes",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-BIOLOGY-HUMAN-BIOLOGY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "relate the function of hormones in homeostasis."
+      ],
+      "question": "Night blindness result from a deficiency of",
+      "options": {
+        "A": "Vitamin E",
+        "B": "Vitamin K",
+        "C": "Vitamin C",
+        "D": "Vitamin A"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2006 Biology Question 14 (Human Biology — Nutrition And Food Classes). Syllabus objective: relate the function of hormones in homeostasis. Verified answer: Option D (Vitamin A).",
+      "explanation_short": "Correct Option: D (Vitamin A) · Topic: Human Biology (Nutrition And Food Classes).",
+      "explanation_pidgin": "For dis JAMB 2006 Biology question under Human Biology (Nutrition And Food Classes), the correct answer na Option D (Vitamin A)."
+    },
+    {
+      "question_number": 15,
+      "question_id": "BIO-2006-ORIG-Q15",
+      "canonical_id": "BIO-2006-Q15",
+      "aloc_id": "f46fbd1b-46d0-4be1-a2ef-336c5b62e716",
+      "difficulty_id": "original",
+      "subject": "Biology",
+      "year": 2006,
+      "topic": "Plant Biology",
+      "subtopic": "Growth And Germination",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-BIOLOGY-PLANT-BIOLOGY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "examine the effects of various phytohormones (e.g., auxins, gibberellin, cytokinin, and ethylene) on growth, tropism, flowering, fruit ripening and leaf abscission."
+      ],
+      "question": "Water is necessary for a germinating seed because it",
+      "options": {
+        "A": "wets the soil for proper germination",
+        "B": "protects the seed from desiccation",
+        "C": "activates the enzymes",
+        "D": "promotes aerobic respiration"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2006 Biology Question 15 (Plant Biology — Growth And Germination). Syllabus objective: examine the effects of various phytohormones (e.g., auxins, gibberellin, cytokinin, and ethylene) on growth, tropism, flowering, fruit ripening and leaf abscission. Verified answer: Option C (activates the enzymes).",
+      "explanation_short": "Correct Option: C (activates the enzymes) · Topic: Plant Biology (Growth And Germination).",
+      "explanation_pidgin": "For dis JAMB 2006 Biology question under Plant Biology (Growth And Germination), the correct answer na Option C (activates the enzymes)."
+    },
+    {
+      "question_number": 16,
+      "question_id": "BIO-2006-ORIG-Q16",
+      "canonical_id": "BIO-2006-Q16",
+      "aloc_id": "4ff4b60e-f47b-4312-bdd5-b90046c6a75b",
+      "difficulty_id": "original",
+      "subject": "Biology",
+      "year": 2006,
+      "topic": "Human Biology",
+      "subtopic": "Respiratory System",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-BIOLOGY-HUMAN-BIOLOGY",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "relate the function of hormones in homeostasis."
+      ],
+      "question": "An increase in air pressure in the lings is due to the",
+      "options": {
+        "A": "increase in the volume of the thoracic cavity",
+        "B": "relaxation of the diaphragm",
+        "C": "upward movement of the ribs",
+        "D": "contraction intercostal muscles"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2006 Biology Question 16 (Human Biology — Respiratory System). Syllabus objective: relate the function of hormones in homeostasis. Verified answer: Option B (relaxation of the diaphragm).",
+      "explanation_short": "Correct Option: B (relaxation of the diaphragm) · Topic: Human Biology (Respiratory System).",
+      "explanation_pidgin": "For dis JAMB 2006 Biology question under Human Biology (Respiratory System), the correct answer na Option B (relaxation of the diaphragm)."
+    },
+    {
+      "question_number": 17,
+      "question_id": "BIO-2006-ORIG-Q17",
+      "canonical_id": "BIO-2006-Q17",
+      "aloc_id": "ab6c56ac-dcf9-4766-b1b8-8dc25f1a468e",
+      "difficulty_id": "original",
+      "subject": "Biology",
+      "year": 2006,
+      "topic": "Plant Biology",
+      "subtopic": "Plant Tissues And Support",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-BIOLOGY-PLANT-BIOLOGY",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "examine the effects of various phytohormones (e.g., auxins, gibberellin, cytokinin, and ethylene) on growth, tropism, flowering, fruit ripening and leaf abscission."
+      ],
+      "question": "In the transverse section of a dicot stem, the region lying between the endodermis and the vascular bundle is the",
+      "options": {
+        "A": "parenchyma",
+        "B": "Pholem",
+        "C": "phypodermis",
+        "D": "pericyle"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2006 Biology Question 17 (Plant Biology — Plant Tissues And Support). Syllabus objective: examine the effects of various phytohormones (e.g., auxins, gibberellin, cytokinin, and ethylene) on growth, tropism, flowering, fruit ripening and leaf abscission. Verified answer: Option D (pericyle).",
+      "explanation_short": "Correct Option: D (pericyle) · Topic: Plant Biology (Plant Tissues And Support).",
+      "explanation_pidgin": "For dis JAMB 2006 Biology question under Plant Biology (Plant Tissues And Support), the correct answer na Option D (pericyle)."
+    },
+    {
+      "question_number": 18,
+      "question_id": "BIO-2006-ORIG-Q18",
+      "canonical_id": "BIO-2006-Q18",
+      "aloc_id": "adf131fa-6348-42ee-8106-1b52a328b555",
+      "difficulty_id": "original",
+      "subject": "Biology",
+      "year": 2006,
+      "topic": "Support And Movement",
+      "subtopic": "Skeleton Types And Functions",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-BIOLOGY-SUPPORT-AND-MOVEMENT",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "apply the protective, supportive, locomotive and respiratory functions of the skeleton to the wellbeing of the animal."
+      ],
+      "question": "A unique characteristic of the cervical vertebrae is the present of",
+      "options": {
+        "A": "long transverse processes",
+        "B": "zygaphphysis",
+        "C": "vertebraterial canal",
+        "D": "large centrum"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2006 Biology Question 18 (Support And Movement — Skeleton Types And Functions). Syllabus objective: apply the protective, supportive, locomotive and respiratory functions of the skeleton to the wellbeing of the animal. Verified answer: Option C (vertebraterial canal).",
+      "explanation_short": "Correct Option: C (vertebraterial canal) · Topic: Support And Movement (Skeleton Types And Functions).",
+      "explanation_pidgin": "For dis JAMB 2006 Biology question under Support And Movement (Skeleton Types And Functions), the correct answer na Option C (vertebraterial canal)."
+    },
+    {
+      "question_number": 19,
+      "question_id": "BIO-2006-ORIG-Q19",
+      "canonical_id": "BIO-2006-Q19",
+      "aloc_id": "93080c21-fc21-4110-90d8-a25722bdafd0",
+      "difficulty_id": "original",
+      "subject": "Biology",
+      "year": 2006,
+      "topic": "Human Biology",
+      "subtopic": "Endocrine System",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-BIOLOGY-HUMAN-BIOLOGY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "relate the function of hormones in homeostasis."
+      ],
+      "question": "Which of following produces both hormones and enzymes?",
+      "options": {
+        "A": "Gall blader",
+        "B": "Lieum",
+        "C": "Pancreas",
+        "D": "kidney"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2006 Biology Question 19 (Human Biology — Endocrine System). Syllabus objective: relate the function of hormones in homeostasis. Verified answer: Option C (Pancreas).",
+      "explanation_short": "Correct Option: C (Pancreas) · Topic: Human Biology (Endocrine System).",
+      "explanation_pidgin": "For dis JAMB 2006 Biology question under Human Biology (Endocrine System), the correct answer na Option C (Pancreas)."
+    },
+    {
+      "question_number": 20,
+      "question_id": "BIO-2006-ORIG-Q20",
+      "canonical_id": "BIO-2006-Q20",
+      "aloc_id": "057fac6e-e862-4e80-8787-1aa0a3342b20",
+      "difficulty_id": "original",
+      "subject": "Biology",
+      "year": 2006,
+      "topic": "Respiration",
+      "subtopic": "Aerobic Respiration",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-BIOLOGY-RESPIRATION",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "use yeast cells and sugar solution to demonstrate the process of fermentation."
+      ],
+      "question": "The formation of water in tissue respiration results from the",
+      "options": {
+        "A": "combination of water molecules",
+        "B": "breakdown of water molecules",
+        "C": "reduction of carbon (IV) oxide",
+        "D": "reduction of oxygen by hydrogen"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2006 Biology Question 20 (Respiration — Aerobic Respiration). Syllabus objective: use yeast cells and sugar solution to demonstrate the process of fermentation. Verified answer: Option D (reduction of oxygen by hydrogen).",
+      "explanation_short": "Correct Option: D (reduction of oxygen by hydrogen) · Topic: Respiration (Aerobic Respiration).",
+      "explanation_pidgin": "For dis JAMB 2006 Biology question under Respiration (Aerobic Respiration), the correct answer na Option D (reduction of oxygen by hydrogen)."
+    },
+    {
+      "question_number": 21,
+      "question_id": "BIO-2006-ORIG-Q21",
+      "canonical_id": "BIO-2006-Q21",
+      "aloc_id": "38dcbc71-1a31-4ea4-92c3-2965c4987459",
+      "difficulty_id": "original",
+      "subject": "Biology",
+      "year": 2006,
+      "topic": "Human Biology",
+      "subtopic": "Circulatory System",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-BIOLOGY-HUMAN-BIOLOGY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "relate the function of hormones in homeostasis."
+      ],
+      "question": "The organ situated in the pericardial cavity of a mammal is the",
+      "options": {
+        "A": "stomach",
+        "B": "Liver",
+        "C": "Liver",
+        "D": "spleen"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2006 Biology Question 21 (Human Biology — Circulatory System). Syllabus objective: relate the function of hormones in homeostasis. Verified answer: Option C (Liver).",
+      "explanation_short": "Correct Option: C (Liver) · Topic: Human Biology (Circulatory System).",
+      "explanation_pidgin": "For dis JAMB 2006 Biology question under Human Biology (Circulatory System), the correct answer na Option C (Liver)."
+    },
+    {
+      "question_number": 22,
+      "question_id": "BIO-2006-ORIG-Q22",
+      "canonical_id": "BIO-2006-Q22",
+      "aloc_id": "faf5d59c-3b15-4718-bf51-95ce0c1ddc43",
+      "difficulty_id": "original",
+      "subject": "Biology",
+      "year": 2006,
+      "topic": "Human Biology",
+      "subtopic": "Excretory System",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-BIOLOGY-HUMAN-BIOLOGY",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "relate the function of hormones in homeostasis."
+      ],
+      "question": "Mammals are capable of producing hypertonic urine mainly because of re-absorption in the",
+      "options": {
+        "A": "urethra",
+        "B": "loop of henle",
+        "C": "ureater",
+        "D": "Bowman’s capsule"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2006 Biology Question 22 (Human Biology — Excretory System). Syllabus objective: relate the function of hormones in homeostasis. Verified answer: Option B (loop of henle).",
+      "explanation_short": "Correct Option: B (loop of henle) · Topic: Human Biology (Excretory System).",
+      "explanation_pidgin": "For dis JAMB 2006 Biology question under Human Biology (Excretory System), the correct answer na Option B (loop of henle)."
+    },
+    {
+      "question_number": 23,
+      "question_id": "BIO-2006-ORIG-Q23",
+      "canonical_id": "BIO-2006-Q23",
+      "aloc_id": "2b9ddde0-0822-4311-8a4a-af786fff0b0d",
+      "difficulty_id": "original",
+      "subject": "Biology",
+      "year": 2006,
+      "topic": "Transport In Organisms",
+      "subtopic": "Mammalian Circulatory System",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-BIOLOGY-TRANSPORT-IN-ORGANISMS",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "state the composition and functions of blood and lymph"
+      ],
+      "question": "The mammalian vain which starts with and ends in a capillary network is the",
+      "options": {
+        "A": "hepatic portal vein",
+        "B": "pulmonary vein",
+        "C": "renal vein",
+        "D": "measenteric vein"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2006 Biology Question 23 (Transport In Organisms — Mammalian Circulatory System). Syllabus objective: state the composition and functions of blood and lymph Verified answer: Option A (hepatic portal vein).",
+      "explanation_short": "Correct Option: A (hepatic portal vein) · Topic: Transport In Organisms (Mammalian Circulatory System).",
+      "explanation_pidgin": "For dis JAMB 2006 Biology question under Transport In Organisms (Mammalian Circulatory System), the correct answer na Option A (hepatic portal vein)."
+    },
+    {
+      "question_number": 24,
+      "question_id": "BIO-2006-ORIG-Q24",
+      "canonical_id": "BIO-2006-Q24",
+      "aloc_id": "4cea500e-0363-48b5-b316-0d9e700adf6b",
+      "difficulty_id": "original",
+      "subject": "Biology",
+      "year": 2006,
+      "topic": "Human Biology",
+      "subtopic": "Homeostasis",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-BIOLOGY-HUMAN-BIOLOGY",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "relate the function of hormones in homeostasis."
+      ],
+      "question": "The part of the mammalian skin involved in temperature regulation is the",
+      "options": {
+        "A": "sebaceous gland",
+        "B": "sweat gland",
+        "C": "hair follicle",
+        "D": "hair pailla"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2006 Biology Question 24 (Human Biology — Homeostasis). Syllabus objective: relate the function of hormones in homeostasis. Verified answer: Option B (sweat gland).",
+      "explanation_short": "Correct Option: B (sweat gland) · Topic: Human Biology (Homeostasis).",
+      "explanation_pidgin": "For dis JAMB 2006 Biology question under Human Biology (Homeostasis), the correct answer na Option B (sweat gland)."
+    },
+    {
+      "question_number": 25,
+      "question_id": "BIO-2006-ORIG-Q25",
+      "canonical_id": "BIO-2006-Q25",
+      "aloc_id": "b04f1625-67e5-4b70-9e3c-e198989fd2a9",
+      "difficulty_id": "original",
+      "subject": "Biology",
+      "year": 2006,
+      "topic": "Genetics",
+      "subtopic": "Variation Continuous Discontinuous",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-BIOLOGY-GENETICS",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "state the evidence of modern evolutionary theories such as genetic studies and the role of mutation."
+      ],
+      "question": "The variation illustrated is",
+      "options": {
+        "A": "physiological",
+        "B": "discontinuous",
+        "C": "morphological",
+        "D": "biochemical"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2006 Biology Question 25 (Genetics — Variation Continuous Discontinuous). Syllabus objective: state the evidence of modern evolutionary theories such as genetic studies and the role of mutation. Verified answer: Option C (morphological).",
+      "explanation_short": "Correct Option: C (morphological) · Topic: Genetics (Variation Continuous Discontinuous).",
+      "explanation_pidgin": "For dis JAMB 2006 Biology question under Genetics (Variation Continuous Discontinuous), the correct answer na Option C (morphological)."
+    },
+    {
+      "question_number": 26,
+      "question_id": "BIO-2006-ORIG-Q26",
+      "canonical_id": "BIO-2006-Q26",
+      "aloc_id": "2949e121-8e3a-48bd-8548-0d3c736b5486",
+      "difficulty_id": "original",
+      "subject": "Biology",
+      "year": 2006,
+      "topic": "Genetics",
+      "subtopic": "Evolution",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-BIOLOGY-GENETICS",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "state the evidence of modern evolutionary theories such as genetic studies and the role of mutation."
+      ],
+      "question": "The change in the length of the necks of the giraffes shown was brought about by",
+      "options": {
+        "A": "predation",
+        "B": "symbiosis",
+        "C": "natural selection",
+        "D": "geographical isolation"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2006 Biology Question 26 (Genetics — Evolution). Syllabus objective: state the evidence of modern evolutionary theories such as genetic studies and the role of mutation. Verified answer: Option C (natural selection).",
+      "explanation_short": "Correct Option: C (natural selection) · Topic: Genetics (Evolution).",
+      "explanation_pidgin": "For dis JAMB 2006 Biology question under Genetics (Evolution), the correct answer na Option C (natural selection)."
+    },
+    {
+      "question_number": 27,
+      "question_id": "BIO-2006-ORIG-Q27",
+      "canonical_id": "BIO-2006-Q27",
+      "aloc_id": "fd6163ff-0dea-4ab4-8b80-c06c0cb77ef1",
+      "difficulty_id": "original",
+      "subject": "Biology",
+      "year": 2006,
+      "topic": "Variety Of Organisms",
+      "subtopic": "Vertebrates",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-BIOLOGY-VARIETY-OF-ORGANISMS",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "account for adaptation in organisms with respect to obtaining food, protection and defence, securing mates, regulating body temperature and conserving water."
+      ],
+      "question": "Which of the following vertebrates has the most simple structured heart?",
+      "options": {
+        "A": "fish",
+        "B": "Mammal",
+        "C": "Amphibian",
+        "D": "Reptile"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2006 Biology Question 27 (Variety Of Organisms — Vertebrates). Syllabus objective: account for adaptation in organisms with respect to obtaining food, protection and defence, securing mates, regulating body temperature and conserving water. Verified answer: Option A (fish).",
+      "explanation_short": "Correct Option: A (fish) · Topic: Variety Of Organisms (Vertebrates).",
+      "explanation_pidgin": "For dis JAMB 2006 Biology question under Variety Of Organisms (Vertebrates), the correct answer na Option A (fish)."
+    },
+    {
+      "question_number": 28,
+      "question_id": "BIO-2006-ORIG-Q28",
+      "canonical_id": "BIO-2006-Q28",
+      "aloc_id": "8d980bf3-91a0-44fc-9963-6533b18d2d01",
+      "difficulty_id": "original",
+      "subject": "Biology",
+      "year": 2006,
+      "topic": "Cell Biology",
+      "subtopic": "Cell Components And Functions",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-BIOLOGY-CELL-BIOLOGY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "describe diffusion, osmosis, plasmolysis and turgidity as mechanisms of transportation in organisms."
+      ],
+      "question": "The role of the Golgi com plex in a eukaryotic cell is to",
+      "options": {
+        "A": "transport genetic material out of the cell",
+        "B": "transport organic materials in and out of the cell",
+        "C": "provide attachment for ribosomal granules",
+        "D": "conduct ions and out of the cell"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2006 Biology Question 28 (Cell Biology — Cell Components And Functions). Syllabus objective: describe diffusion, osmosis, plasmolysis and turgidity as mechanisms of transportation in organisms. Verified answer: Option B (transport organic materials in and out of the cell).",
+      "explanation_short": "Correct Option: B (transport organic materials in and out of the cell) · Topic: Cell Biology (Cell Components And Functions).",
+      "explanation_pidgin": "For dis JAMB 2006 Biology question under Cell Biology (Cell Components And Functions), the correct answer na Option B (transport organic materials in and out of the cell)."
+    },
+    {
+      "question_number": 29,
+      "question_id": "BIO-2006-ORIG-Q29",
+      "canonical_id": "BIO-2006-Q29",
+      "aloc_id": "6dd0d6a4-59d6-438e-b06c-a9472be72e39",
+      "difficulty_id": "original",
+      "subject": "Biology",
+      "year": 2006,
+      "topic": "Variety Of Organisms",
+      "subtopic": "Characteristics Of Living Things",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-BIOLOGY-VARIETY-OF-ORGANISMS",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "account for adaptation in organisms with respect to obtaining food, protection and defence, securing mates, regulating body temperature and conserving water."
+      ],
+      "question": "The dominant phase in the life cycle of a bryophyte is the",
+      "options": {
+        "A": "prothallus",
+        "B": "Gametangium",
+        "C": "saprophyte",
+        "D": "gametophyte"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2006 Biology Question 29 (Variety Of Organisms — Characteristics Of Living Things). Syllabus objective: account for adaptation in organisms with respect to obtaining food, protection and defence, securing mates, regulating body temperature and conserving water. Verified answer: Option D (gametophyte).",
+      "explanation_short": "Correct Option: D (gametophyte) · Topic: Variety Of Organisms (Characteristics Of Living Things).",
+      "explanation_pidgin": "For dis JAMB 2006 Biology question under Variety Of Organisms (Characteristics Of Living Things), the correct answer na Option D (gametophyte)."
+    },
+    {
+      "question_number": 30,
+      "question_id": "BIO-2006-ORIG-Q30",
+      "canonical_id": "BIO-2006-Q30",
+      "aloc_id": "e3496409-94a7-459c-8c74-9af56f822d52",
+      "difficulty_id": "original",
+      "subject": "Biology",
+      "year": 2006,
+      "topic": "Variety Of Organisms",
+      "subtopic": "Characteristics Of Living Things",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-BIOLOGY-VARIETY-OF-ORGANISMS",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "account for adaptation in organisms with respect to obtaining food, protection and defence, securing mates, regulating body temperature and conserving water."
+      ],
+      "question": "The evidence that supports the advancement of fern over mosses is derived from",
+      "options": {
+        "A": "biochemical similarities",
+        "B": "",
+        "C": "physiological records",
+        "D": "molecular records"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2006 Biology Question 30 (Variety Of Organisms — Characteristics Of Living Things). Syllabus objective: account for adaptation in organisms with respect to obtaining food, protection and defence, securing mates, regulating body temperature and conserving water. Verified answer: Option B ().",
+      "explanation_short": "Correct Option: B () · Topic: Variety Of Organisms (Characteristics Of Living Things).",
+      "explanation_pidgin": "For dis JAMB 2006 Biology question under Variety Of Organisms (Characteristics Of Living Things), the correct answer na Option B ()."
+    },
+    {
+      "question_number": 31,
+      "question_id": "BIO-2006-ORIG-Q31",
+      "canonical_id": "BIO-2006-Q31",
+      "aloc_id": "078cf561-68c8-40ff-b2b0-1e3cae813eee",
+      "difficulty_id": "original",
+      "subject": "Biology",
+      "year": 2006,
+      "topic": "Genetics",
+      "subtopic": "Evolution",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-BIOLOGY-GENETICS",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "state the evidence of modern evolutionary theories such as genetic studies and the role of mutation."
+      ],
+      "question": "A characteristic that best exemplifies the evolutionary advancement of mammals over other vertebrates in the",
+      "options": {
+        "A": "terrestrial mode of life",
+        "B": "possession of paired limbs",
+        "C": "a false foot",
+        "D": "radial symmetry"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2006 Biology Question 31 (Genetics — Evolution). Syllabus objective: state the evidence of modern evolutionary theories such as genetic studies and the role of mutation. Verified answer: Option C (a false foot).",
+      "explanation_short": "Correct Option: C (a false foot) · Topic: Genetics (Evolution).",
+      "explanation_pidgin": "For dis JAMB 2006 Biology question under Genetics (Evolution), the correct answer na Option C (a false foot)."
+    },
+    {
+      "question_number": 32,
+      "question_id": "BIO-2006-ORIG-Q32",
+      "canonical_id": "BIO-2006-Q32",
+      "aloc_id": "60ecb233-2e37-41f2-b7b3-23fcf64da18a",
+      "difficulty_id": "original",
+      "subject": "Biology",
+      "year": 2006,
+      "topic": "Variety Of Organisms",
+      "subtopic": "Characteristics Of Living Things",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-BIOLOGY-VARIETY-OF-ORGANISMS",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "account for adaptation in organisms with respect to obtaining food, protection and defence, securing mates, regulating body temperature and conserving water."
+      ],
+      "question": "An organism which exhibits extracelluar digestion is",
+      "options": {
+        "A": "Paramecium",
+        "B": "Rhizopus",
+        "C": "Spirogyra",
+        "D": "Amoeba"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2006 Biology Question 32 (Variety Of Organisms — Characteristics Of Living Things). Syllabus objective: account for adaptation in organisms with respect to obtaining food, protection and defence, securing mates, regulating body temperature and conserving water. Verified answer: Option B (Rhizopus).",
+      "explanation_short": "Correct Option: B (Rhizopus) · Topic: Variety Of Organisms (Characteristics Of Living Things).",
+      "explanation_pidgin": "For dis JAMB 2006 Biology question under Variety Of Organisms (Characteristics Of Living Things), the correct answer na Option B (Rhizopus)."
+    }
+  ]
+}

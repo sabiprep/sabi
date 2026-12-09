@@ -4,7 +4,7 @@
   "subject": "Biology",
   "subject_slug": "biology",
   "year": 2011,
-  "total_questions": 43,
+  "total_questions": 44,
   "questions": [
     {
       "question_number": 1,
@@ -797,6 +797,36 @@
       "explanation": "Official JAMB 2011 Biology Question 33 (Core Syllabus — UTME Objective). Syllabus objective: Master Core Syllabus (UTME Objective) under JAMB UTME conditions. Verified answer: Option B (Food, predation, disease and accumulation of metabolites).",
       "explanation_short": "Correct Option: B (Food, predation, disease and accumulation of metabolites) · Topic: Core Syllabus (UTME Objective).",
       "explanation_pidgin": "For dis JAMB 2011 Biology question under Core Syllabus (UTME Objective), the correct answer na Option B (Food, predation, disease and accumulation of metabolites)."
+    },
+    {
+      "question_number": 34,
+      "question_id": "BIO-2011-ORIG-Q34",
+      "canonical_id": "BIO-2011-Q34",
+      "aloc_id": "f79b36d1-8bb9-4070-9df1-8ff9eb2dff27",
+      "difficulty_id": "original",
+      "subject": "Biology",
+      "year": 2011,
+      "topic": "Ecology",
+      "subtopic": "Nigerian Biomes",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-BIOLOGY-ECOLOGY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "identify and state the location and importance of game reserves and National parks in Nigeria"
+      ],
+      "question": "Millet, sorghum, maize and onions are common crops grown in Nigerian in the (a) Sudan savanna",
+      "options": {
+        "A": "montane forests",
+        "B": "Sahel savanna",
+        "C": "Tropical rainforests",
+        "D": ""
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2011 Biology Question 34 (Ecology — Nigerian Biomes). Syllabus objective: identify and state the location and importance of game reserves and National parks in Nigeria Verified answer: Option A (montane forests).",
+      "explanation_short": "Correct Option: A (montane forests) · Topic: Ecology (Nigerian Biomes).",
+      "explanation_pidgin": "For dis JAMB 2011 Biology question under Ecology (Nigerian Biomes), the correct answer na Option A (montane forests)."
     },
     {
       "question_number": 35,

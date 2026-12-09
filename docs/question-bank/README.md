@@ -3,8 +3,8 @@
 This folder documents every JAMB subject extracted from ALOC Station v1, including exact missing question numbers (gaps ALOC does not carry) and missing years (compared to a 2000–2026 baseline) for manual/book backfill later.
 
 - **Total Subjects**: 14
-- **Total Original Questions Extracted**: **5884**
-- **Total Missing Question Gaps Tracked (Within Extracted Years)**: **572**
+- **Total Original Questions Extracted**: **6185**
+- **Total Missing Question Gaps Tracked (Within Extracted Years)**: **671**
 
 ## Subject Tracker
 
@@ -14,7 +14,7 @@ This folder documents every JAMB subject extracted from ALOC Station v1, includi
 | Mathematics | [mathematics.md](./mathematics.md) | 27 (2000–2026) | 1264 | 36 | None | ALOC Complete (2000–2026) |
 | Physics | [physics.md](./physics.md) | 23 (2004–2026) | 1067 | 35 | 4 yrs (2000, 2001, 2002, 2003) | ALOC Complete (2004–2026) |
 | Chemistry | [chemistry.md](./chemistry.md) | 26 (2001–2026) | 1184 | 46 | 1 yrs (2000) | ALOC Complete (2001–2026) |
-| Biology | [biology.md](./biology.md) | 2 (2011–2012) | 82 | 18 | 25 yrs (2000, 2001, 2002, 2003, 2004, 2005, 2006, 2007, 2008, 2009, 2010, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026) | Pending ALOC (2003–2012) |
+| Biology | [biology.md](./biology.md) | 10 (2003–2012) | 383 | 117 | 17 yrs (2000, 2001, 2002, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026) | ALOC Complete (2003–2012) |
 | Economics | [economics.md](./economics.md) | 2 (2009–2010) | 98 | 2 | 25 yrs (2000, 2001, 2002, 2003, 2004, 2005, 2006, 2007, 2008, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026) | Pending ALOC (2004–2026) |
 | Financial Accounting | [accounting.md](./accounting.md) | 2 (2019–2020) | 89 | 1 | 25 yrs (2000, 2001, 2002, 2003, 2004, 2005, 2006, 2007, 2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2021, 2022, 2023, 2024, 2025, 2026) | Pending ALOC (1997–2025) |
 | Commerce | [commerce.md](./commerce.md) | 1 (2016–2016) | 48 | 2 | 26 yrs (2000, 2001, 2002, 2003, 2004, 2005, 2006, 2007, 2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026) | Pending ALOC (2000–2016) |

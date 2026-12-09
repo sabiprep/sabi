@@ -1,0 +1,1150 @@
+{
+  "id": "original",
+  "variant": "original",
+  "subject": "Biology",
+  "subject_slug": "biology",
+  "year": 2005,
+  "total_questions": 38,
+  "questions": [
+    {
+      "question_number": 1,
+      "question_id": "BIO-2005-ORIG-Q01",
+      "canonical_id": "BIO-2005-Q01",
+      "aloc_id": "4fadc560-dd04-46d2-8ac7-4d6e8b9503e1",
+      "difficulty_id": "original",
+      "subject": "Biology",
+      "year": 2005,
+      "topic": "Cell Biology",
+      "subtopic": "Cell Structure",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-BIOLOGY-CELL-BIOLOGY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "describe diffusion, osmosis, plasmolysis and turgidity as mechanisms of transportation in organisms."
+      ],
+      "question": "The organelle common to both plant and animal cells is the",
+      "options": {
+        "A": "centriole",
+        "B": "plasmalemma",
+        "C": "cell wall",
+        "D": "chloroplast"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2005 Biology Question 1 (Cell Biology — Cell Structure). Syllabus objective: describe diffusion, osmosis, plasmolysis and turgidity as mechanisms of transportation in organisms. Verified answer: Option C (cell wall).",
+      "explanation_short": "Correct Option: C (cell wall) · Topic: Cell Biology (Cell Structure).",
+      "explanation_pidgin": "For dis JAMB 2005 Biology question under Cell Biology (Cell Structure), the correct answer na Option C (cell wall)."
+    },
+    {
+      "question_number": 2,
+      "question_id": "BIO-2005-ORIG-Q02",
+      "canonical_id": "BIO-2005-Q02",
+      "aloc_id": "d339f6b9-cb07-416c-b2f3-6f4d0ddc679c",
+      "difficulty_id": "original",
+      "subject": "Biology",
+      "year": 2005,
+      "topic": "Human Biology",
+      "subtopic": "Cell Components And Functions",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-BIOLOGY-HUMAN-BIOLOGY",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "relate the function of hormones in homeostasis."
+      ],
+      "question": "Which of the following is likely to have a higher concentration of mitochondria?",
+      "options": {
+        "A": "Sperm cell",
+        "B": "white blood cell",
+        "C": "Egg cell",
+        "D": "red blood cell"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2005 Biology Question 2 (Human Biology — Cell Components And Functions). Syllabus objective: relate the function of hormones in homeostasis. Verified answer: Option A (Sperm cell).",
+      "explanation_short": "Correct Option: A (Sperm cell) · Topic: Human Biology (Cell Components And Functions).",
+      "explanation_pidgin": "For dis JAMB 2005 Biology question under Human Biology (Cell Components And Functions), the correct answer na Option A (Sperm cell)."
+    },
+    {
+      "question_number": 3,
+      "question_id": "BIO-2005-ORIG-Q03",
+      "canonical_id": "BIO-2005-Q03",
+      "aloc_id": "9c5db6e7-8e2d-4bd8-a91a-4425b2d9d2d8",
+      "difficulty_id": "original",
+      "subject": "Biology",
+      "year": 2005,
+      "topic": "Microbiology",
+      "subtopic": "Fungi",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-BIOLOGY-MICROBIOLOGY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "apply the principles of inoculation and vaccination on disease prevention."
+      ],
+      "question": "The hyphal wall of fungi is rigid owing to the presence of",
+      "options": {
+        "A": "cell wall",
+        "B": "lignin",
+        "C": "cellulose",
+        "D": "chitia"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2005 Biology Question 3 (Microbiology — Fungi). Syllabus objective: apply the principles of inoculation and vaccination on disease prevention. Verified answer: Option D (chitia).",
+      "explanation_short": "Correct Option: D (chitia) · Topic: Microbiology (Fungi).",
+      "explanation_pidgin": "For dis JAMB 2005 Biology question under Microbiology (Fungi), the correct answer na Option D (chitia)."
+    },
+    {
+      "question_number": 4,
+      "question_id": "BIO-2005-ORIG-Q04",
+      "canonical_id": "BIO-2005-Q04",
+      "aloc_id": "137f26fb-b63f-4a06-8eb2-990914bdf85d",
+      "difficulty_id": "original",
+      "subject": "Biology",
+      "year": 2005,
+      "topic": "Plant Biology",
+      "subtopic": "Classification Of Plants",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-BIOLOGY-PLANT-BIOLOGY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "examine the effects of various phytohormones (e.g., auxins, gibberellin, cytokinin, and ethylene) on growth, tropism, flowering, fruit ripening and leaf abscission."
+      ],
+      "question": "Angiosperms and gymnosperms belong to the class",
+      "options": {
+        "A": "schizophyta",
+        "B": "spermatophyte",
+        "C": "pteridophyta",
+        "D": "bryophta"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2005 Biology Question 4 (Plant Biology — Classification Of Plants). Syllabus objective: examine the effects of various phytohormones (e.g., auxins, gibberellin, cytokinin, and ethylene) on growth, tropism, flowering, fruit ripening and leaf abscission. Verified answer: Option B (spermatophyte).",
+      "explanation_short": "Correct Option: B (spermatophyte) · Topic: Plant Biology (Classification Of Plants).",
+      "explanation_pidgin": "For dis JAMB 2005 Biology question under Plant Biology (Classification Of Plants), the correct answer na Option B (spermatophyte)."
+    },
+    {
+      "question_number": 5,
+      "question_id": "BIO-2005-ORIG-Q05",
+      "canonical_id": "BIO-2005-Q05",
+      "aloc_id": "3868dad3-779e-4c80-8144-9abc526446bf",
+      "difficulty_id": "original",
+      "subject": "Biology",
+      "year": 2005,
+      "topic": "Plant Biology",
+      "subtopic": "Classification Of Plants",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-BIOLOGY-PLANT-BIOLOGY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "examine the effects of various phytohormones (e.g., auxins, gibberellin, cytokinin, and ethylene) on growth, tropism, flowering, fruit ripening and leaf abscission."
+      ],
+      "question": "An example of a adially symmetrical organism is",
+      "options": {
+        "A": "planaria",
+        "B": "Hydra",
+        "C": "tapeworm",
+        "D": "roundworm"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2005 Biology Question 5 (Plant Biology — Classification Of Plants). Syllabus objective: examine the effects of various phytohormones (e.g., auxins, gibberellin, cytokinin, and ethylene) on growth, tropism, flowering, fruit ripening and leaf abscission. Verified answer: Option B (Hydra).",
+      "explanation_short": "Correct Option: B (Hydra) · Topic: Plant Biology (Classification Of Plants).",
+      "explanation_pidgin": "For dis JAMB 2005 Biology question under Plant Biology (Classification Of Plants), the correct answer na Option B (Hydra)."
+    },
+    {
+      "question_number": 6,
+      "question_id": "BIO-2005-ORIG-Q06",
+      "canonical_id": "BIO-2005-Q06",
+      "aloc_id": "c79bf3c1-65cd-4c1f-9767-4417ea08ede9",
+      "difficulty_id": "original",
+      "subject": "Biology",
+      "year": 2005,
+      "topic": "Plant Biology",
+      "subtopic": "Classification Of Plants",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-BIOLOGY-PLANT-BIOLOGY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "examine the effects of various phytohormones (e.g., auxins, gibberellin, cytokinin, and ethylene) on growth, tropism, flowering, fruit ripening and leaf abscission."
+      ],
+      "question": "the leech and the earthworm belong to the",
+      "options": {
+        "A": "molluscs",
+        "B": "crustaceans",
+        "C": "arachnids",
+        "D": "annelids"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2005 Biology Question 6 (Plant Biology — Classification Of Plants). Syllabus objective: examine the effects of various phytohormones (e.g., auxins, gibberellin, cytokinin, and ethylene) on growth, tropism, flowering, fruit ripening and leaf abscission. Verified answer: Option D (annelids).",
+      "explanation_short": "Correct Option: D (annelids) · Topic: Plant Biology (Classification Of Plants).",
+      "explanation_pidgin": "For dis JAMB 2005 Biology question under Plant Biology (Classification Of Plants), the correct answer na Option D (annelids)."
+    },
+    {
+      "question_number": 7,
+      "question_id": "BIO-2005-ORIG-Q07",
+      "canonical_id": "BIO-2005-Q07",
+      "aloc_id": "548fae02-74e0-4471-b132-3256a0fdc592",
+      "difficulty_id": "original",
+      "subject": "Biology",
+      "year": 2005,
+      "topic": "Variety Of Organisms",
+      "subtopic": "Classification Monera Protista Fungi Plantae Animalia",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-BIOLOGY-VARIETY-OF-ORGANISMS",
+      "difficulty_score": 4,
+      "learning_objectives": [
+        "account for adaptation in organisms with respect to obtaining food, protection and defence, securing mates, regulating body temperature and conserving water."
+      ],
+      "question": "I. Rettus rattus II. Agama agama II Bufo regularis IV. Tilapia Zill. The order of evolutionary advancement of the above",
+      "options": {
+        "A": "I, II and III , IV",
+        "B": "I, IV, III, II",
+        "C": "II, III, IV, I",
+        "D": "IV, III, II, I"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2005 Biology Question 7 (Variety Of Organisms — Classification Monera Protista Fungi Plantae Animalia). Syllabus objective: account for adaptation in organisms with respect to obtaining food, protection and defence, securing mates, regulating body temperature and conserving water. Verified answer: Option D (IV, III, II, I).",
+      "explanation_short": "Correct Option: D (IV, III, II, I) · Topic: Variety Of Organisms (Classification Monera Protista Fungi Plantae Animalia).",
+      "explanation_pidgin": "For dis JAMB 2005 Biology question under Variety Of Organisms (Classification Monera Protista Fungi Plantae Animalia), the correct answer na Option D (IV, III, II, I)."
+    },
+    {
+      "question_number": 8,
+      "question_id": "BIO-2005-ORIG-Q08",
+      "canonical_id": "BIO-2005-Q08",
+      "aloc_id": "2c11044a-7f05-4620-96af-a3d37ef486b4",
+      "difficulty_id": "original",
+      "subject": "Biology",
+      "year": 2005,
+      "topic": "Variety Of Organisms",
+      "subtopic": "Invertebrates",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-BIOLOGY-VARIETY-OF-ORGANISMS",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "account for adaptation in organisms with respect to obtaining food, protection and defence, securing mates, regulating body temperature and conserving water."
+      ],
+      "question": "The stage in the life history of a moth responsible for the destruction of agricultural crops is the",
+      "options": {
+        "A": "nymph",
+        "B": "imago",
+        "C": "pupa",
+        "D": "caterpillar"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2005 Biology Question 8 (Variety Of Organisms — Invertebrates). Syllabus objective: account for adaptation in organisms with respect to obtaining food, protection and defence, securing mates, regulating body temperature and conserving water. Verified answer: Option D (caterpillar).",
+      "explanation_short": "Correct Option: D (caterpillar) · Topic: Variety Of Organisms (Invertebrates).",
+      "explanation_pidgin": "For dis JAMB 2005 Biology question under Variety Of Organisms (Invertebrates), the correct answer na Option D (caterpillar)."
+    },
+    {
+      "question_number": 9,
+      "question_id": "BIO-2005-ORIG-Q09",
+      "canonical_id": "BIO-2005-Q09",
+      "aloc_id": "10fe6140-3b19-47a9-861f-0dfcfffaeb84",
+      "difficulty_id": "original",
+      "subject": "Biology",
+      "year": 2005,
+      "topic": "Microbiology",
+      "subtopic": "Disease Transmission",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-BIOLOGY-MICROBIOLOGY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "apply the principles of inoculation and vaccination on disease prevention."
+      ],
+      "question": "The blackly is a vector of",
+      "options": {
+        "A": "material",
+        "B": "trypanosomiasis",
+        "C": "onchocerciasis",
+        "D": "yellow fever"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2005 Biology Question 9 (Microbiology — Disease Transmission). Syllabus objective: apply the principles of inoculation and vaccination on disease prevention. Verified answer: Option C (onchocerciasis).",
+      "explanation_short": "Correct Option: C (onchocerciasis) · Topic: Microbiology (Disease Transmission).",
+      "explanation_pidgin": "For dis JAMB 2005 Biology question under Microbiology (Disease Transmission), the correct answer na Option C (onchocerciasis)."
+    },
+    {
+      "question_number": 10,
+      "question_id": "BIO-2005-ORIG-Q10",
+      "canonical_id": "BIO-2005-Q10",
+      "aloc_id": "02c8743d-6260-4b55-8118-458196603a98",
+      "difficulty_id": "original",
+      "subject": "Biology",
+      "year": 2005,
+      "topic": "Variety Of Organisms",
+      "subtopic": "Structural Functional Behavioural Adaptations",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-BIOLOGY-VARIETY-OF-ORGANISMS",
+      "difficulty_score": 4,
+      "learning_objectives": [
+        "account for adaptation in organisms with respect to obtaining food, protection and defence, securing mates, regulating body temperature and conserving water."
+      ],
+      "question": "The transition from amphibians to mammals involves the limbs becoming arranged to support the weight more effectively requiring modifications in the",
+      "options": {
+        "A": "collar bones and coccyx",
+        "B": "pectoral and pelvic girdles",
+        "C": "scapulae and clavicles",
+        "D": "vertebrae and sternum"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2005 Biology Question 10 (Variety Of Organisms — Structural Functional Behavioural Adaptations). Syllabus objective: account for adaptation in organisms with respect to obtaining food, protection and defence, securing mates, regulating body temperature and conserving water. Verified answer: Option B (pectoral and pelvic girdles).",
+      "explanation_short": "Correct Option: B (pectoral and pelvic girdles) · Topic: Variety Of Organisms (Structural Functional Behavioural Adaptations).",
+      "explanation_pidgin": "For dis JAMB 2005 Biology question under Variety Of Organisms (Structural Functional Behavioural Adaptations), the correct answer na Option B (pectoral and pelvic girdles)."
+    },
+    {
+      "question_number": 11,
+      "question_id": "BIO-2005-ORIG-Q11",
+      "canonical_id": "BIO-2005-Q11",
+      "aloc_id": "29ac9645-1c60-4e91-87ea-d9d31df060f4",
+      "difficulty_id": "original",
+      "subject": "Biology",
+      "year": 2005,
+      "topic": "Variety Of Organisms",
+      "subtopic": "Structural Functional Behavioural Adaptations",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-BIOLOGY-VARIETY-OF-ORGANISMS",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "account for adaptation in organisms with respect to obtaining food, protection and defence, securing mates, regulating body temperature and conserving water."
+      ],
+      "question": "The main function of the caudal fin in tilapia is to",
+      "options": {
+        "A": "propel it forward in water",
+        "B": "seer it while changing directions",
+        "C": "balance it in eater",
+        "D": "enable it to float in water"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2005 Biology Question 11 (Variety Of Organisms — Structural Functional Behavioural Adaptations). Syllabus objective: account for adaptation in organisms with respect to obtaining food, protection and defence, securing mates, regulating body temperature and conserving water. Verified answer: Option A (propel it forward in water).",
+      "explanation_short": "Correct Option: A (propel it forward in water) · Topic: Variety Of Organisms (Structural Functional Behavioural Adaptations).",
+      "explanation_pidgin": "For dis JAMB 2005 Biology question under Variety Of Organisms (Structural Functional Behavioural Adaptations), the correct answer na Option A (propel it forward in water)."
+    },
+    {
+      "question_number": 12,
+      "question_id": "BIO-2005-ORIG-Q12",
+      "canonical_id": "BIO-2005-Q12",
+      "aloc_id": "1caadb6f-e66f-4746-aa15-cdc0cda65deb",
+      "difficulty_id": "original",
+      "subject": "Biology",
+      "year": 2005,
+      "topic": "Plant Biology",
+      "subtopic": "Plant Tissues And Support",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-BIOLOGY-PLANT-BIOLOGY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "examine the effects of various phytohormones (e.g., auxins, gibberellin, cytokinin, and ethylene) on growth, tropism, flowering, fruit ripening and leaf abscission."
+      ],
+      "question": "In the root vascular system, the stele is directly surrounding by the",
+      "options": {
+        "A": "pericycle",
+        "B": "cortex",
+        "C": "endodermis",
+        "D": "Parenchyma"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2005 Biology Question 12 (Plant Biology — Plant Tissues And Support). Syllabus objective: examine the effects of various phytohormones (e.g., auxins, gibberellin, cytokinin, and ethylene) on growth, tropism, flowering, fruit ripening and leaf abscission. Verified answer: Option C (endodermis).",
+      "explanation_short": "Correct Option: C (endodermis) · Topic: Plant Biology (Plant Tissues And Support).",
+      "explanation_pidgin": "For dis JAMB 2005 Biology question under Plant Biology (Plant Tissues And Support), the correct answer na Option C (endodermis)."
+    },
+    {
+      "question_number": 13,
+      "question_id": "BIO-2005-ORIG-Q13",
+      "canonical_id": "BIO-2005-Q13",
+      "aloc_id": "a4f80051-ab98-4c5a-b8f5-81c06ccb1012",
+      "difficulty_id": "original",
+      "subject": "Biology",
+      "year": 2005,
+      "topic": "Human Biology",
+      "subtopic": "Circulatory System",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-BIOLOGY-HUMAN-BIOLOGY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "relate the function of hormones in homeostasis."
+      ],
+      "question": "The only vein that caries pure oxygenated blood is the",
+      "options": {
+        "A": "renal vein",
+        "B": "Pulmonary vein",
+        "C": "hepatic vein",
+        "D": "sciatic vein"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2005 Biology Question 13 (Human Biology — Circulatory System). Syllabus objective: relate the function of hormones in homeostasis. Verified answer: Option B (Pulmonary vein).",
+      "explanation_short": "Correct Option: B (Pulmonary vein) · Topic: Human Biology (Circulatory System).",
+      "explanation_pidgin": "For dis JAMB 2005 Biology question under Human Biology (Circulatory System), the correct answer na Option B (Pulmonary vein)."
+    },
+    {
+      "question_number": 14,
+      "question_id": "BIO-2005-ORIG-Q14",
+      "canonical_id": "BIO-2005-Q14",
+      "aloc_id": "75413147-8d18-41f6-8c21-24fc0d34b2a8",
+      "difficulty_id": "original",
+      "subject": "Biology",
+      "year": 2005,
+      "topic": "Human Biology",
+      "subtopic": "Circulatory System",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-BIOLOGY-HUMAN-BIOLOGY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "relate the function of hormones in homeostasis."
+      ],
+      "question": "The function of the fluid filled pericardium is to",
+      "options": {
+        "A": "reduce the friction caused by the pumping movements of the heart",
+        "B": "supply the heart with oxygen and nutrients",
+        "C": "prevent disease organisms from attacking the heart",
+        "D": "reduce the intensity of the pumping action of the heart"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2005 Biology Question 14 (Human Biology — Circulatory System). Syllabus objective: relate the function of hormones in homeostasis. Verified answer: Option A (reduce the friction caused by the pumping movements of the heart).",
+      "explanation_short": "Correct Option: A (reduce the friction caused by the pumping movements of the heart) · Topic: Human Biology (Circulatory System).",
+      "explanation_pidgin": "For dis JAMB 2005 Biology question under Human Biology (Circulatory System), the correct answer na Option A (reduce the friction caused by the pumping movements of the heart)."
+    },
+    {
+      "question_number": 15,
+      "question_id": "BIO-2005-ORIG-Q15",
+      "canonical_id": "BIO-2005-Q15",
+      "aloc_id": "f8c30b50-0cf8-4bd3-95c9-79f11e4f6f64",
+      "difficulty_id": "original",
+      "subject": "Biology",
+      "year": 2005,
+      "topic": "Human Biology",
+      "subtopic": "Respiratory System",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-BIOLOGY-HUMAN-BIOLOGY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "relate the function of hormones in homeostasis."
+      ],
+      "question": "The mammalian lung is made air light by the",
+      "options": {
+        "A": "pleural cavity",
+        "B": "mucous membrane",
+        "C": "pleural membrane",
+        "D": "diaphragm"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2005 Biology Question 15 (Human Biology — Respiratory System). Syllabus objective: relate the function of hormones in homeostasis. Verified answer: Option A (pleural cavity).",
+      "explanation_short": "Correct Option: A (pleural cavity) · Topic: Human Biology (Respiratory System).",
+      "explanation_pidgin": "For dis JAMB 2005 Biology question under Human Biology (Respiratory System), the correct answer na Option A (pleural cavity)."
+    },
+    {
+      "question_number": 16,
+      "question_id": "BIO-2005-ORIG-Q16",
+      "canonical_id": "BIO-2005-Q16",
+      "aloc_id": "e8471804-63a0-4e56-a8fb-bbd5a470ccca",
+      "difficulty_id": "original",
+      "subject": "Biology",
+      "year": 2005,
+      "topic": "Respiration",
+      "subtopic": "Anaerobic Respiration",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-BIOLOGY-RESPIRATION",
+      "difficulty_score": 4,
+      "learning_objectives": [
+        "use yeast cells and sugar solution to demonstrate the process of fermentation."
+      ],
+      "question": "A test tube containing yeast in glucose solution was suspended in a converted conical flask containing alkaline pyrogallol. The bubbles of carbon (IV) oxide produced indicate that the yeast cells are",
+      "options": {
+        "A": "respiring in the absence of oxygen",
+        "B": "librating oxygen on their own",
+        "C": "living and consuming oxygen",
+        "D": "being killed by the alcohol produced"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2005 Biology Question 16 (Respiration — Anaerobic Respiration). Syllabus objective: use yeast cells and sugar solution to demonstrate the process of fermentation. Verified answer: Option A (respiring in the absence of oxygen).",
+      "explanation_short": "Correct Option: A (respiring in the absence of oxygen) · Topic: Respiration (Anaerobic Respiration).",
+      "explanation_pidgin": "For dis JAMB 2005 Biology question under Respiration (Anaerobic Respiration), the correct answer na Option A (respiring in the absence of oxygen)."
+    },
+    {
+      "question_number": 17,
+      "question_id": "BIO-2005-ORIG-Q17",
+      "canonical_id": "BIO-2005-Q17",
+      "aloc_id": "4218e7fd-cb66-401d-8eee-e3f2033742b3",
+      "difficulty_id": "original",
+      "subject": "Biology",
+      "year": 2005,
+      "topic": "Human Biology",
+      "subtopic": "Excretory System",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-BIOLOGY-HUMAN-BIOLOGY",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "relate the function of hormones in homeostasis."
+      ],
+      "question": "The urinary tubules of the kidney function through",
+      "options": {
+        "A": "osmosis and diffusion",
+        "B": "active transport and osmosis",
+        "C": "ultra filtration and selective re-absorption",
+        "D": "active transport and cytoplasmic streaming"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2005 Biology Question 17 (Human Biology — Excretory System). Syllabus objective: relate the function of hormones in homeostasis. Verified answer: Option C (ultra filtration and selective re-absorption).",
+      "explanation_short": "Correct Option: C (ultra filtration and selective re-absorption) · Topic: Human Biology (Excretory System).",
+      "explanation_pidgin": "For dis JAMB 2005 Biology question under Human Biology (Excretory System), the correct answer na Option C (ultra filtration and selective re-absorption)."
+    },
+    {
+      "question_number": 18,
+      "question_id": "BIO-2005-ORIG-Q18",
+      "canonical_id": "BIO-2005-Q18",
+      "aloc_id": "ffcb0aca-486a-4a7d-8ed0-4b6a19811eaf",
+      "difficulty_id": "original",
+      "subject": "Biology",
+      "year": 2005,
+      "topic": "Plant Biology",
+      "subtopic": "Transpiration",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-BIOLOGY-PLANT-BIOLOGY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "examine the effects of various phytohormones (e.g., auxins, gibberellin, cytokinin, and ethylene) on growth, tropism, flowering, fruit ripening and leaf abscission."
+      ],
+      "question": "Excess water in plants is excreted as water vapour and droplets respectively through",
+      "options": {
+        "A": "respiration and guttation",
+        "B": "transpiration and guttation",
+        "C": "photosynthesis and guttation",
+        "D": "guttation and condensation"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2005 Biology Question 18 (Plant Biology — Transpiration). Syllabus objective: examine the effects of various phytohormones (e.g., auxins, gibberellin, cytokinin, and ethylene) on growth, tropism, flowering, fruit ripening and leaf abscission. Verified answer: Option B (transpiration and guttation).",
+      "explanation_short": "Correct Option: B (transpiration and guttation) · Topic: Plant Biology (Transpiration).",
+      "explanation_pidgin": "For dis JAMB 2005 Biology question under Plant Biology (Transpiration), the correct answer na Option B (transpiration and guttation)."
+    },
+    {
+      "question_number": 19,
+      "question_id": "BIO-2005-ORIG-Q19",
+      "canonical_id": "BIO-2005-Q19",
+      "aloc_id": "54754abd-4434-4d6b-b5e0-20756adf0c29",
+      "difficulty_id": "original",
+      "subject": "Biology",
+      "year": 2005,
+      "topic": "Microbiology",
+      "subtopic": "Bacteria",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-BIOLOGY-MICROBIOLOGY",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "apply the principles of inoculation and vaccination on disease prevention."
+      ],
+      "question": "When bacteria swim from cold to warm regions, this is known as",
+      "options": {
+        "A": "negative chemotaxis",
+        "B": "positive thermotaxis",
+        "C": "positive phototaxis",
+        "D": "negative phototaxis"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2005 Biology Question 19 (Microbiology — Bacteria). Syllabus objective: apply the principles of inoculation and vaccination on disease prevention. Verified answer: Option B (positive thermotaxis).",
+      "explanation_short": "Correct Option: B (positive thermotaxis) · Topic: Microbiology (Bacteria).",
+      "explanation_pidgin": "For dis JAMB 2005 Biology question under Microbiology (Bacteria), the correct answer na Option B (positive thermotaxis)."
+    },
+    {
+      "question_number": 20,
+      "question_id": "BIO-2005-ORIG-Q20",
+      "canonical_id": "BIO-2005-Q20",
+      "aloc_id": "bac49f6f-4afe-4764-a151-4f567777a2e0",
+      "difficulty_id": "original",
+      "subject": "Biology",
+      "year": 2005,
+      "topic": "Support And Movement",
+      "subtopic": "Supporting Tissues In Plants",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-BIOLOGY-SUPPORT-AND-MOVEMENT",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "apply the protective, supportive, locomotive and respiratory functions of the skeleton to the wellbeing of the animal."
+      ],
+      "question": "Hydrostatic skeleton is the type of supporting system found in",
+      "options": {
+        "A": "Mammals",
+        "B": "reptiles",
+        "C": "oligochaetes",
+        "D": "arthropods"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2005 Biology Question 20 (Support And Movement — Supporting Tissues In Plants). Syllabus objective: apply the protective, supportive, locomotive and respiratory functions of the skeleton to the wellbeing of the animal. Verified answer: Option C (oligochaetes).",
+      "explanation_short": "Correct Option: C (oligochaetes) · Topic: Support And Movement (Supporting Tissues In Plants).",
+      "explanation_pidgin": "For dis JAMB 2005 Biology question under Support And Movement (Supporting Tissues In Plants), the correct answer na Option C (oligochaetes)."
+    },
+    {
+      "question_number": 21,
+      "question_id": "BIO-2005-ORIG-Q21",
+      "canonical_id": "BIO-2005-Q21",
+      "aloc_id": "99371243-4169-466e-808d-88ebe081c377",
+      "difficulty_id": "original",
+      "subject": "Biology",
+      "year": 2005,
+      "topic": "Human Biology",
+      "subtopic": "Homeostasis",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-BIOLOGY-HUMAN-BIOLOGY",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "relate the function of hormones in homeostasis."
+      ],
+      "question": "Which of the following is a homeostatic response in humans?",
+      "options": {
+        "A": "withdrawing the hand from a hot object",
+        "B": "the mouth getting watery when food is lighted",
+        "C": "yawning owing to tiredness",
+        "D": "shivering in a cold environment"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2005 Biology Question 21 (Human Biology — Homeostasis). Syllabus objective: relate the function of hormones in homeostasis. Verified answer: Option D (shivering in a cold environment).",
+      "explanation_short": "Correct Option: D (shivering in a cold environment) · Topic: Human Biology (Homeostasis).",
+      "explanation_pidgin": "For dis JAMB 2005 Biology question under Human Biology (Homeostasis), the correct answer na Option D (shivering in a cold environment)."
+    },
+    {
+      "question_number": 22,
+      "question_id": "BIO-2005-ORIG-Q22",
+      "canonical_id": "BIO-2005-Q22",
+      "aloc_id": "541f87f8-8af3-43d1-af3e-1d8108ff59be",
+      "difficulty_id": "original",
+      "subject": "Biology",
+      "year": 2005,
+      "topic": "Ecology",
+      "subtopic": "Nigerian Biomes",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-BIOLOGY-ECOLOGY",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "identify and state the location and importance of game reserves and National parks in Nigeria"
+      ],
+      "question": "The optimal temperature for breeding cockroaches is",
+      "options": {
+        "A": "15oC",
+        "B": "19oC",
+        "C": "24oC",
+        "D": "33oC"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2005 Biology Question 22 (Ecology — Nigerian Biomes). Syllabus objective: identify and state the location and importance of game reserves and National parks in Nigeria Verified answer: Option C (24oC).",
+      "explanation_short": "Correct Option: C (24oC) · Topic: Ecology (Nigerian Biomes).",
+      "explanation_pidgin": "For dis JAMB 2005 Biology question under Ecology (Nigerian Biomes), the correct answer na Option C (24oC)."
+    },
+    {
+      "question_number": 23,
+      "question_id": "BIO-2005-ORIG-Q23",
+      "canonical_id": "BIO-2005-Q23",
+      "aloc_id": "dee85cfa-45f0-4fba-9d9c-d760a778a658",
+      "difficulty_id": "original",
+      "subject": "Biology",
+      "year": 2005,
+      "topic": "Ecology",
+      "subtopic": "Abiotic Biotic Factors",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-BIOLOGY-ECOLOGY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "identify and state the location and importance of game reserves and National parks in Nigeria"
+      ],
+      "question": "At which temperature will cockroaches not survive after 10 days?",
+      "options": {
+        "A": "15oC",
+        "B": "19oC",
+        "C": "24oC",
+        "D": "33oC"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2005 Biology Question 23 (Ecology — Abiotic Biotic Factors). Syllabus objective: identify and state the location and importance of game reserves and National parks in Nigeria Verified answer: Option A (15oC).",
+      "explanation_short": "Correct Option: A (15oC) · Topic: Ecology (Abiotic Biotic Factors).",
+      "explanation_pidgin": "For dis JAMB 2005 Biology question under Ecology (Abiotic Biotic Factors), the correct answer na Option A (15oC)."
+    },
+    {
+      "question_number": 24,
+      "question_id": "BIO-2005-ORIG-Q24",
+      "canonical_id": "BIO-2005-Q24",
+      "aloc_id": "e4dad8ee-88f5-4df8-b3df-7e569b4e0a47",
+      "difficulty_id": "original",
+      "subject": "Biology",
+      "year": 2005,
+      "topic": "Ecology",
+      "subtopic": "Ecosystem",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-BIOLOGY-ECOLOGY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "identify and state the location and importance of game reserves and National parks in Nigeria"
+      ],
+      "question": "The mambilla plateau is a unique Nigeria biome located in",
+      "options": {
+        "A": "Plateau State",
+        "B": "Borno state",
+        "C": "Taraba state",
+        "D": "Benue state"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2005 Biology Question 24 (Ecology — Ecosystem). Syllabus objective: identify and state the location and importance of game reserves and National parks in Nigeria Verified answer: Option A (Plateau State).",
+      "explanation_short": "Correct Option: A (Plateau State) · Topic: Ecology (Ecosystem).",
+      "explanation_pidgin": "For dis JAMB 2005 Biology question under Ecology (Ecosystem), the correct answer na Option A (Plateau State)."
+    },
+    {
+      "question_number": 25,
+      "question_id": "BIO-2005-ORIG-Q25",
+      "canonical_id": "BIO-2005-Q25",
+      "aloc_id": "70d23790-6989-4e8e-8b71-042fe91ed76c",
+      "difficulty_id": "original",
+      "subject": "Biology",
+      "year": 2005,
+      "topic": "Ecology",
+      "subtopic": "Nigerian Biomes",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-BIOLOGY-ECOLOGY",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "identify and state the location and importance of game reserves and National parks in Nigeria"
+      ],
+      "question": "In Nigeria, the Guinea Savanna belt borders the",
+      "options": {
+        "A": "mangrove swamps and the Sahel savanna",
+        "B": "rainforests and the Sudan savanna",
+        "C": "deserts and the Sudan savanna",
+        "D": "rainforests and the desert."
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2005 Biology Question 25 (Ecology — Nigerian Biomes). Syllabus objective: identify and state the location and importance of game reserves and National parks in Nigeria Verified answer: Option B (rainforests and the Sudan savanna).",
+      "explanation_short": "Correct Option: B (rainforests and the Sudan savanna) · Topic: Ecology (Nigerian Biomes).",
+      "explanation_pidgin": "For dis JAMB 2005 Biology question under Ecology (Nigerian Biomes), the correct answer na Option B (rainforests and the Sudan savanna)."
+    },
+    {
+      "question_number": 26,
+      "question_id": "BIO-2005-ORIG-Q26",
+      "canonical_id": "BIO-2005-Q26",
+      "aloc_id": "85a5ed18-9d50-4ddc-a012-abde3f438f02",
+      "difficulty_id": "original",
+      "subject": "Biology",
+      "year": 2005,
+      "topic": "Ecology",
+      "subtopic": "Population",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-BIOLOGY-ECOLOGY",
+      "difficulty_score": 4,
+      "learning_objectives": [
+        "identify and state the location and importance of game reserves and National parks in Nigeria"
+      ],
+      "question": "The population density of Tridax in an abandoned square farmland of side 200m was found to be 5 plants per m2. The population size of the plant on the farm is",
+      "options": {
+        "A": "40",
+        "B": "4000",
+        "C": "40000",
+        "D": "200000"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2005 Biology Question 26 (Ecology — Population). Syllabus objective: identify and state the location and importance of game reserves and National parks in Nigeria Verified answer: Option D (200000).",
+      "explanation_short": "Correct Option: D (200000) · Topic: Ecology (Population).",
+      "explanation_pidgin": "For dis JAMB 2005 Biology question under Ecology (Population), the correct answer na Option D (200000)."
+    },
+    {
+      "question_number": 27,
+      "question_id": "BIO-2005-ORIG-Q27",
+      "canonical_id": "BIO-2005-Q27",
+      "aloc_id": "163c593b-a985-4ce3-9ef6-3f1c273fa04a",
+      "difficulty_id": "original",
+      "subject": "Biology",
+      "year": 2005,
+      "topic": "Ecology",
+      "subtopic": "Ecological Succession",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-BIOLOGY-ECOLOGY",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "identify and state the location and importance of game reserves and National parks in Nigeria"
+      ],
+      "question": "Secondary succession is much faster then primary succession because",
+      "options": {
+        "A": "pioneer colonizers are more in number",
+        "B": "soil is already present",
+        "C": "Secondary series require less nutrients",
+        "D": "species competition is increased"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2005 Biology Question 27 (Ecology — Ecological Succession). Syllabus objective: identify and state the location and importance of game reserves and National parks in Nigeria Verified answer: Option B (soil is already present).",
+      "explanation_short": "Correct Option: B (soil is already present) · Topic: Ecology (Ecological Succession).",
+      "explanation_pidgin": "For dis JAMB 2005 Biology question under Ecology (Ecological Succession), the correct answer na Option B (soil is already present)."
+    },
+    {
+      "question_number": 28,
+      "question_id": "BIO-2005-ORIG-Q28",
+      "canonical_id": "BIO-2005-Q28",
+      "aloc_id": "7758e29d-dda9-4701-9801-5b678e4ae1ae",
+      "difficulty_id": "original",
+      "subject": "Biology",
+      "year": 2005,
+      "topic": "Soil Science",
+      "subtopic": "Pollution And Control",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-BIOLOGY-PLANT-BIOLOGY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "examine the effects of various phytohormones (e.g., auxins, gibberellin, cytokinin, and ethylene) on growth, tropism, flowering, fruit ripening and leaf abscission."
+      ],
+      "question": "Which of the following is used to test for the presence of lime in a soil sample?",
+      "options": {
+        "A": "H2SO4(aq)",
+        "B": "NaOH(aq)",
+        "C": "Hcl(aq)",
+        "D": "HNO3(aq)"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2005 Biology Question 28 (Soil Science — Pollution And Control). Syllabus objective: examine the effects of various phytohormones (e.g., auxins, gibberellin, cytokinin, and ethylene) on growth, tropism, flowering, fruit ripening and leaf abscission. Verified answer: Option C (Hcl(aq)).",
+      "explanation_short": "Correct Option: C (Hcl(aq)) · Topic: Soil Science (Pollution And Control).",
+      "explanation_pidgin": "For dis JAMB 2005 Biology question under Soil Science (Pollution And Control), the correct answer na Option C (Hcl(aq))."
+    },
+    {
+      "question_number": 29,
+      "question_id": "BIO-2005-ORIG-Q29",
+      "canonical_id": "BIO-2005-Q29",
+      "aloc_id": "fb203a30-f032-4345-98f1-9a7df6c8f20f",
+      "difficulty_id": "original",
+      "subject": "Biology",
+      "year": 2005,
+      "topic": "Plant Biology",
+      "subtopic": "Plant Nutrition",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-BIOLOGY-PLANT-BIOLOGY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "examine the effects of various phytohormones (e.g., auxins, gibberellin, cytokinin, and ethylene) on growth, tropism, flowering, fruit ripening and leaf abscission."
+      ],
+      "question": "The importance of practicing crop rotation in agriculture is to",
+      "options": {
+        "A": "maintain soil fertility",
+        "B": "improve the nutritional value of crops",
+        "C": "control soil erosion",
+        "D": "ensure the growth of crops."
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2005 Biology Question 29 (Plant Biology — Plant Nutrition). Syllabus objective: examine the effects of various phytohormones (e.g., auxins, gibberellin, cytokinin, and ethylene) on growth, tropism, flowering, fruit ripening and leaf abscission. Verified answer: Option A (maintain soil fertility).",
+      "explanation_short": "Correct Option: A (maintain soil fertility) · Topic: Plant Biology (Plant Nutrition).",
+      "explanation_pidgin": "For dis JAMB 2005 Biology question under Plant Biology (Plant Nutrition), the correct answer na Option A (maintain soil fertility)."
+    },
+    {
+      "question_number": 30,
+      "question_id": "BIO-2005-ORIG-Q30",
+      "canonical_id": "BIO-2005-Q30",
+      "aloc_id": "882c74fe-8496-4d18-94d5-5d686c5039f6",
+      "difficulty_id": "original",
+      "subject": "Biology",
+      "year": 2005,
+      "topic": "Ecology",
+      "subtopic": "Pollution And Control",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-BIOLOGY-ECOLOGY",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "identify and state the location and importance of game reserves and National parks in Nigeria"
+      ],
+      "question": "The recycling method of solid waste disposal is unsuitable for",
+      "options": {
+        "A": "organic matter",
+        "B": "glass",
+        "C": "plastics",
+        "D": "metal scraps"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2005 Biology Question 30 (Ecology — Pollution And Control). Syllabus objective: identify and state the location and importance of game reserves and National parks in Nigeria Verified answer: Option A (organic matter).",
+      "explanation_short": "Correct Option: A (organic matter) · Topic: Ecology (Pollution And Control).",
+      "explanation_pidgin": "For dis JAMB 2005 Biology question under Ecology (Pollution And Control), the correct answer na Option A (organic matter)."
+    },
+    {
+      "question_number": 31,
+      "question_id": "BIO-2005-ORIG-Q31",
+      "canonical_id": "BIO-2005-Q31",
+      "aloc_id": "59006fb8-95a6-4be7-b8db-b5fc2674fc25",
+      "difficulty_id": "original",
+      "subject": "Biology",
+      "year": 2005,
+      "topic": "Ecology",
+      "subtopic": "Natural Habitats",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-BIOLOGY-ECOLOGY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "identify and state the location and importance of game reserves and National parks in Nigeria"
+      ],
+      "question": "A non-renewable alternative source of energy is",
+      "options": {
+        "A": "wind generators",
+        "B": "solar panels",
+        "C": "nuclear energy",
+        "D": "hydroelectric power"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2005 Biology Question 31 (Ecology — Natural Habitats). Syllabus objective: identify and state the location and importance of game reserves and National parks in Nigeria Verified answer: Option C (nuclear energy).",
+      "explanation_short": "Correct Option: C (nuclear energy) · Topic: Ecology (Natural Habitats).",
+      "explanation_pidgin": "For dis JAMB 2005 Biology question under Ecology (Natural Habitats), the correct answer na Option C (nuclear energy)."
+    },
+    {
+      "question_number": 32,
+      "question_id": "BIO-2005-ORIG-Q32",
+      "canonical_id": "BIO-2005-Q32",
+      "aloc_id": "9342566e-c8d7-4457-971f-a287f803178e",
+      "difficulty_id": "original",
+      "subject": "Biology",
+      "year": 2005,
+      "topic": "Genetics",
+      "subtopic": "Heredity",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-BIOLOGY-GENETICS",
+      "difficulty_score": 4,
+      "learning_objectives": [
+        "state the evidence of modern evolutionary theories such as genetic studies and the role of mutation."
+      ],
+      "question": "Which of the following gis the best explanation for a child who is phenol-typically short and born of two tall parents?",
+      "options": {
+        "A": "The father possesses a gene for shortness",
+        "B": "The mother possesses a gene for shortness",
+        "C": "Nature makes the child short",
+        "D": "Both parents posses genes for shortness."
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2005 Biology Question 32 (Genetics — Heredity). Syllabus objective: state the evidence of modern evolutionary theories such as genetic studies and the role of mutation. Verified answer: Option D (Both parents posses genes for shortness.).",
+      "explanation_short": "Correct Option: D (Both parents posses genes for shortness.) · Topic: Genetics (Heredity).",
+      "explanation_pidgin": "For dis JAMB 2005 Biology question under Genetics (Heredity), the correct answer na Option D (Both parents posses genes for shortness.)."
+    },
+    {
+      "question_number": 33,
+      "question_id": "BIO-2005-ORIG-Q33",
+      "canonical_id": "BIO-2005-Q33",
+      "aloc_id": "c11b1cb1-cc51-4ecb-8223-5b73562f3a32",
+      "difficulty_id": "original",
+      "subject": "Biology",
+      "year": 2005,
+      "topic": "Genetics",
+      "subtopic": "Mendelian Genetics",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-BIOLOGY-GENETICS",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "state the evidence of modern evolutionary theories such as genetic studies and the role of mutation."
+      ],
+      "question": "A yellow maize is crossed with the a white maize and the first filial generation produce yellow maize only. The white trait is said to exhibit",
+      "options": {
+        "A": "dominance",
+        "B": "recessiveness",
+        "C": "codominance",
+        "D": "Incomplete dominance"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2005 Biology Question 33 (Genetics — Mendelian Genetics). Syllabus objective: state the evidence of modern evolutionary theories such as genetic studies and the role of mutation. Verified answer: Option B (recessiveness).",
+      "explanation_short": "Correct Option: B (recessiveness) · Topic: Genetics (Mendelian Genetics).",
+      "explanation_pidgin": "For dis JAMB 2005 Biology question under Genetics (Mendelian Genetics), the correct answer na Option B (recessiveness)."
+    },
+    {
+      "question_number": 34,
+      "question_id": "BIO-2005-ORIG-Q34",
+      "canonical_id": "BIO-2005-Q34",
+      "aloc_id": "5efd30e9-694f-4c75-a3f8-0850062a68b2",
+      "difficulty_id": "original",
+      "subject": "Biology",
+      "year": 2005,
+      "topic": "Ecology",
+      "subtopic": "UTME Objective",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-BIOLOGY-ECOLOGY",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "identify and state the location and importance of game reserves and National parks in Nigeria"
+      ],
+      "question": "The association in which one member benefits and the other is relatively unaffected by the interaction is termed",
+      "options": {
+        "A": "symbiosis",
+        "B": "parasitism",
+        "C": "commensalism",
+        "D": "Mutualism"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2005 Biology Question 34 (Ecology — UTME Objective). Syllabus objective: identify and state the location and importance of game reserves and National parks in Nigeria Verified answer: Option C (commensalism).",
+      "explanation_short": "Correct Option: C (commensalism) · Topic: Ecology (UTME Objective).",
+      "explanation_pidgin": "For dis JAMB 2005 Biology question under Ecology (UTME Objective), the correct answer na Option C (commensalism)."
+    },
+    {
+      "question_number": 35,
+      "question_id": "BIO-2005-ORIG-Q35",
+      "canonical_id": "BIO-2005-Q35",
+      "aloc_id": "caacf54e-4d3f-4e1f-9e8a-5ba7f56af839",
+      "difficulty_id": "original",
+      "subject": "Biology",
+      "year": 2005,
+      "topic": "Variety Of Organisms",
+      "subtopic": "Structural Functional Behavioural Adaptations",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-BIOLOGY-VARIETY-OF-ORGANISMS",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "account for adaptation in organisms with respect to obtaining food, protection and defence, securing mates, regulating body temperature and conserving water."
+      ],
+      "question": "When a peacock displays its colourful feathers, it is",
+      "options": {
+        "A": "ready for a fight",
+        "B": "protecting itself from predators",
+        "C": "protecting its mate from predator",
+        "D": "courting a female"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2005 Biology Question 35 (Variety Of Organisms — Structural Functional Behavioural Adaptations). Syllabus objective: account for adaptation in organisms with respect to obtaining food, protection and defence, securing mates, regulating body temperature and conserving water. Verified answer: Option D (courting a female).",
+      "explanation_short": "Correct Option: D (courting a female) · Topic: Variety Of Organisms (Structural Functional Behavioural Adaptations).",
+      "explanation_pidgin": "For dis JAMB 2005 Biology question under Variety Of Organisms (Structural Functional Behavioural Adaptations), the correct answer na Option D (courting a female)."
+    },
+    {
+      "question_number": 36,
+      "question_id": "BIO-2005-ORIG-Q36",
+      "canonical_id": "BIO-2005-Q36",
+      "aloc_id": "01bf5335-4e79-404c-aa8c-3fd4632e934d",
+      "difficulty_id": "original",
+      "subject": "Biology",
+      "year": 2005,
+      "topic": "Ecology",
+      "subtopic": "Adaptation",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-BIOLOGY-ECOLOGY",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "identify and state the location and importance of game reserves and National parks in Nigeria"
+      ],
+      "question": "When an animal has a dark coloured dorsal surface and light coloured ventral surface, this is an adaptation called",
+      "options": {
+        "A": "concealment coloration",
+        "B": "countershading",
+        "C": "colour blending",
+        "D": "disruptive coloration"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2005 Biology Question 36 (Ecology — Adaptation). Syllabus objective: identify and state the location and importance of game reserves and National parks in Nigeria Verified answer: Option B (countershading).",
+      "explanation_short": "Correct Option: B (countershading) · Topic: Ecology (Adaptation).",
+      "explanation_pidgin": "For dis JAMB 2005 Biology question under Ecology (Adaptation), the correct answer na Option B (countershading)."
+    },
+    {
+      "question_number": 37,
+      "question_id": "BIO-2005-ORIG-Q37",
+      "canonical_id": "BIO-2005-Q37",
+      "aloc_id": "1ac054b4-6526-4a5f-b9f6-a7ec769b5957",
+      "difficulty_id": "original",
+      "subject": "Biology",
+      "year": 2005,
+      "topic": "Variety Of Organisms",
+      "subtopic": "Invertebrates",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-BIOLOGY-VARIETY-OF-ORGANISMS",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "account for adaptation in organisms with respect to obtaining food, protection and defence, securing mates, regulating body temperature and conserving water."
+      ],
+      "question": "The only caste in the termite colony whose members can feed themselves are the",
+      "options": {
+        "A": "reproductive",
+        "B": "workers",
+        "C": "nymhs",
+        "D": "soldiers"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2005 Biology Question 37 (Variety Of Organisms — Invertebrates). Syllabus objective: account for adaptation in organisms with respect to obtaining food, protection and defence, securing mates, regulating body temperature and conserving water. Verified answer: Option B (workers).",
+      "explanation_short": "Correct Option: B (workers) · Topic: Variety Of Organisms (Invertebrates).",
+      "explanation_pidgin": "For dis JAMB 2005 Biology question under Variety Of Organisms (Invertebrates), the correct answer na Option B (workers)."
+    },
+    {
+      "question_number": 38,
+      "question_id": "BIO-2005-ORIG-Q38",
+      "canonical_id": "BIO-2005-Q38",
+      "aloc_id": "c3d9bbd6-b92b-4a8d-9bde-ecf622c675c4",
+      "difficulty_id": "original",
+      "subject": "Biology",
+      "year": 2005,
+      "topic": "Genetics",
+      "subtopic": "Evolution",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-BIOLOGY-GENETICS",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "state the evidence of modern evolutionary theories such as genetic studies and the role of mutation."
+      ],
+      "question": "An evidence of a common ancestry for fishes, amphibians, reptiles, birds and mammals is the",
+      "options": {
+        "A": "possession of wings by bird and bats",
+        "B": "cold-bloodedness of fishes, amphibians and reptiles",
+        "C": "presence of gill clefts in vertebrate embryos",
+        "D": ""
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2005 Biology Question 38 (Genetics — Evolution). Syllabus objective: state the evidence of modern evolutionary theories such as genetic studies and the role of mutation. Verified answer: Option C (presence of gill clefts in vertebrate embryos).",
+      "explanation_short": "Correct Option: C (presence of gill clefts in vertebrate embryos) · Topic: Genetics (Evolution).",
+      "explanation_pidgin": "For dis JAMB 2005 Biology question under Genetics (Evolution), the correct answer na Option C (presence of gill clefts in vertebrate embryos)."
+    }
+  ]
+}

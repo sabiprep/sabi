@@ -437,8 +437,40 @@ export const CATALOG_SUBJECT_METADATA: CatalogSubjectMeta[] = [
     "subjectSlug": "biology",
     "years": [
       {
+        "year": 2003,
+        "originalQuestions": 41
+      },
+      {
+        "year": 2004,
+        "originalQuestions": 40
+      },
+      {
+        "year": 2005,
+        "originalQuestions": 38
+      },
+      {
+        "year": 2006,
+        "originalQuestions": 32
+      },
+      {
+        "year": 2007,
+        "originalQuestions": 34
+      },
+      {
+        "year": 2008,
+        "originalQuestions": 36
+      },
+      {
+        "year": 2009,
+        "originalQuestions": 39
+      },
+      {
+        "year": 2010,
+        "originalQuestions": 40
+      },
+      {
         "year": 2011,
-        "originalQuestions": 43
+        "originalQuestions": 44
       },
       {
         "year": 2012,

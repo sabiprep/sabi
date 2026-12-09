@@ -1,9 +1,9 @@
 {
   "database": "SABI JAMB UTME Structured Question Bank",
   "total_subjects": 14,
-  "total_subject_years": 113,
-  "total_json_files": 452,
-  "total_original_questions": 5884,
+  "total_subject_years": 121,
+  "total_json_files": 484,
+  "total_original_questions": 6185,
   "total_diagrams": 380,
   "subjects": [
     {
@@ -1247,16 +1247,112 @@
       "subject": "Biology",
       "subject_slug": "biology",
       "years_extracted": [
+        2003,
+        2004,
+        2005,
+        2006,
+        2007,
+        2008,
+        2009,
+        2010,
         2011,
         2012
       ],
-      "total_years": 2,
-      "total_original_questions": 82,
+      "total_years": 10,
+      "total_original_questions": 383,
       "total_diagrams": 0,
       "years": [
         {
+          "year": 2003,
+          "original_questions": 41,
+          "diagrams": 0,
+          "paths": {
+            "original": "src/data/question-bank/biology/2003/original/questions.json",
+            "twin1_simple": "src/data/question-bank/biology/2003/twin/twin1/questions.json",
+            "twin2_medium": "src/data/question-bank/biology/2003/twin/twin2/questions.json",
+            "twin3_hard": "src/data/question-bank/biology/2003/twin/twin3/questions.json"
+          }
+        },
+        {
+          "year": 2004,
+          "original_questions": 40,
+          "diagrams": 0,
+          "paths": {
+            "original": "src/data/question-bank/biology/2004/original/questions.json",
+            "twin1_simple": "src/data/question-bank/biology/2004/twin/twin1/questions.json",
+            "twin2_medium": "src/data/question-bank/biology/2004/twin/twin2/questions.json",
+            "twin3_hard": "src/data/question-bank/biology/2004/twin/twin3/questions.json"
+          }
+        },
+        {
+          "year": 2005,
+          "original_questions": 38,
+          "diagrams": 0,
+          "paths": {
+            "original": "src/data/question-bank/biology/2005/original/questions.json",
+            "twin1_simple": "src/data/question-bank/biology/2005/twin/twin1/questions.json",
+            "twin2_medium": "src/data/question-bank/biology/2005/twin/twin2/questions.json",
+            "twin3_hard": "src/data/question-bank/biology/2005/twin/twin3/questions.json"
+          }
+        },
+        {
+          "year": 2006,
+          "original_questions": 32,
+          "diagrams": 0,
+          "paths": {
+            "original": "src/data/question-bank/biology/2006/original/questions.json",
+            "twin1_simple": "src/data/question-bank/biology/2006/twin/twin1/questions.json",
+            "twin2_medium": "src/data/question-bank/biology/2006/twin/twin2/questions.json",
+            "twin3_hard": "src/data/question-bank/biology/2006/twin/twin3/questions.json"
+          }
+        },
+        {
+          "year": 2007,
+          "original_questions": 34,
+          "diagrams": 0,
+          "paths": {
+            "original": "src/data/question-bank/biology/2007/original/questions.json",
+            "twin1_simple": "src/data/question-bank/biology/2007/twin/twin1/questions.json",
+            "twin2_medium": "src/data/question-bank/biology/2007/twin/twin2/questions.json",
+            "twin3_hard": "src/data/question-bank/biology/2007/twin/twin3/questions.json"
+          }
+        },
+        {
+          "year": 2008,
+          "original_questions": 36,
+          "diagrams": 0,
+          "paths": {
+            "original": "src/data/question-bank/biology/2008/original/questions.json",
+            "twin1_simple": "src/data/question-bank/biology/2008/twin/twin1/questions.json",
+            "twin2_medium": "src/data/question-bank/biology/2008/twin/twin2/questions.json",
+            "twin3_hard": "src/data/question-bank/biology/2008/twin/twin3/questions.json"
+          }
+        },
+        {
+          "year": 2009,
+          "original_questions": 39,
+          "diagrams": 0,
+          "paths": {
+            "original": "src/data/question-bank/biology/2009/original/questions.json",
+            "twin1_simple": "src/data/question-bank/biology/2009/twin/twin1/questions.json",
+            "twin2_medium": "src/data/question-bank/biology/2009/twin/twin2/questions.json",
+            "twin3_hard": "src/data/question-bank/biology/2009/twin/twin3/questions.json"
+          }
+        },
+        {
+          "year": 2010,
+          "original_questions": 40,
+          "diagrams": 0,
+          "paths": {
+            "original": "src/data/question-bank/biology/2010/original/questions.json",
+            "twin1_simple": "src/data/question-bank/biology/2010/twin/twin1/questions.json",
+            "twin2_medium": "src/data/question-bank/biology/2010/twin/twin2/questions.json",
+            "twin3_hard": "src/data/question-bank/biology/2010/twin/twin3/questions.json"
+          }
+        },
+        {
           "year": 2011,
-          "original_questions": 43,
+          "original_questions": 44,
           "diagrams": 0,
           "paths": {
             "original": "src/data/question-bank/biology/2011/original/questions.json",
