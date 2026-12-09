@@ -1,10 +1,10 @@
 {
   "database": "SABI JAMB UTME Structured Question Bank",
   "total_subjects": 14,
-  "total_subject_years": 142,
-  "total_json_files": 568,
-  "total_original_questions": 7163,
-  "total_diagrams": 476,
+  "total_subject_years": 169,
+  "total_json_files": 676,
+  "total_original_questions": 8448,
+  "total_diagrams": 555,
   "subjects": [
     {
       "order": 1,
@@ -1667,13 +1667,282 @@
       "subject": "Financial Accounting",
       "subject_slug": "accounting",
       "years_extracted": [
+        1997,
+        1998,
+        1999,
+        2000,
+        2001,
+        2002,
+        2003,
+        2004,
+        2005,
+        2006,
+        2007,
+        2008,
+        2009,
+        2010,
+        2011,
+        2012,
+        2013,
+        2014,
+        2015,
+        2016,
+        2017,
+        2018,
         2019,
-        2020
+        2020,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025
       ],
-      "total_years": 2,
-      "total_original_questions": 89,
-      "total_diagrams": 0,
+      "total_years": 29,
+      "total_original_questions": 1374,
+      "total_diagrams": 79,
       "years": [
+        {
+          "year": 1997,
+          "original_questions": 50,
+          "diagrams": 7,
+          "paths": {
+            "original": "src/data/question-bank/accounting/1997/original/questions.json",
+            "twin1_simple": "src/data/question-bank/accounting/1997/twin/twin1/questions.json",
+            "twin2_medium": "src/data/question-bank/accounting/1997/twin/twin2/questions.json",
+            "twin3_hard": "src/data/question-bank/accounting/1997/twin/twin3/questions.json"
+          }
+        },
+        {
+          "year": 1998,
+          "original_questions": 16,
+          "diagrams": 0,
+          "paths": {
+            "original": "src/data/question-bank/accounting/1998/original/questions.json",
+            "twin1_simple": "src/data/question-bank/accounting/1998/twin/twin1/questions.json",
+            "twin2_medium": "src/data/question-bank/accounting/1998/twin/twin2/questions.json",
+            "twin3_hard": "src/data/question-bank/accounting/1998/twin/twin3/questions.json"
+          }
+        },
+        {
+          "year": 1999,
+          "original_questions": 49,
+          "diagrams": 2,
+          "paths": {
+            "original": "src/data/question-bank/accounting/1999/original/questions.json",
+            "twin1_simple": "src/data/question-bank/accounting/1999/twin/twin1/questions.json",
+            "twin2_medium": "src/data/question-bank/accounting/1999/twin/twin2/questions.json",
+            "twin3_hard": "src/data/question-bank/accounting/1999/twin/twin3/questions.json"
+          }
+        },
+        {
+          "year": 2000,
+          "original_questions": 49,
+          "diagrams": 0,
+          "paths": {
+            "original": "src/data/question-bank/accounting/2000/original/questions.json",
+            "twin1_simple": "src/data/question-bank/accounting/2000/twin/twin1/questions.json",
+            "twin2_medium": "src/data/question-bank/accounting/2000/twin/twin2/questions.json",
+            "twin3_hard": "src/data/question-bank/accounting/2000/twin/twin3/questions.json"
+          }
+        },
+        {
+          "year": 2001,
+          "original_questions": 50,
+          "diagrams": 2,
+          "paths": {
+            "original": "src/data/question-bank/accounting/2001/original/questions.json",
+            "twin1_simple": "src/data/question-bank/accounting/2001/twin/twin1/questions.json",
+            "twin2_medium": "src/data/question-bank/accounting/2001/twin/twin2/questions.json",
+            "twin3_hard": "src/data/question-bank/accounting/2001/twin/twin3/questions.json"
+          }
+        },
+        {
+          "year": 2002,
+          "original_questions": 50,
+          "diagrams": 8,
+          "paths": {
+            "original": "src/data/question-bank/accounting/2002/original/questions.json",
+            "twin1_simple": "src/data/question-bank/accounting/2002/twin/twin1/questions.json",
+            "twin2_medium": "src/data/question-bank/accounting/2002/twin/twin2/questions.json",
+            "twin3_hard": "src/data/question-bank/accounting/2002/twin/twin3/questions.json"
+          }
+        },
+        {
+          "year": 2003,
+          "original_questions": 50,
+          "diagrams": 8,
+          "paths": {
+            "original": "src/data/question-bank/accounting/2003/original/questions.json",
+            "twin1_simple": "src/data/question-bank/accounting/2003/twin/twin1/questions.json",
+            "twin2_medium": "src/data/question-bank/accounting/2003/twin/twin2/questions.json",
+            "twin3_hard": "src/data/question-bank/accounting/2003/twin/twin3/questions.json"
+          }
+        },
+        {
+          "year": 2004,
+          "original_questions": 89,
+          "diagrams": 8,
+          "paths": {
+            "original": "src/data/question-bank/accounting/2004/original/questions.json",
+            "twin1_simple": "src/data/question-bank/accounting/2004/twin/twin1/questions.json",
+            "twin2_medium": "src/data/question-bank/accounting/2004/twin/twin2/questions.json",
+            "twin3_hard": "src/data/question-bank/accounting/2004/twin/twin3/questions.json"
+          }
+        },
+        {
+          "year": 2005,
+          "original_questions": 50,
+          "diagrams": 6,
+          "paths": {
+            "original": "src/data/question-bank/accounting/2005/original/questions.json",
+            "twin1_simple": "src/data/question-bank/accounting/2005/twin/twin1/questions.json",
+            "twin2_medium": "src/data/question-bank/accounting/2005/twin/twin2/questions.json",
+            "twin3_hard": "src/data/question-bank/accounting/2005/twin/twin3/questions.json"
+          }
+        },
+        {
+          "year": 2006,
+          "original_questions": 49,
+          "diagrams": 13,
+          "paths": {
+            "original": "src/data/question-bank/accounting/2006/original/questions.json",
+            "twin1_simple": "src/data/question-bank/accounting/2006/twin/twin1/questions.json",
+            "twin2_medium": "src/data/question-bank/accounting/2006/twin/twin2/questions.json",
+            "twin3_hard": "src/data/question-bank/accounting/2006/twin/twin3/questions.json"
+          }
+        },
+        {
+          "year": 2007,
+          "original_questions": 42,
+          "diagrams": 0,
+          "paths": {
+            "original": "src/data/question-bank/accounting/2007/original/questions.json",
+            "twin1_simple": "src/data/question-bank/accounting/2007/twin/twin1/questions.json",
+            "twin2_medium": "src/data/question-bank/accounting/2007/twin/twin2/questions.json",
+            "twin3_hard": "src/data/question-bank/accounting/2007/twin/twin3/questions.json"
+          }
+        },
+        {
+          "year": 2008,
+          "original_questions": 50,
+          "diagrams": 5,
+          "paths": {
+            "original": "src/data/question-bank/accounting/2008/original/questions.json",
+            "twin1_simple": "src/data/question-bank/accounting/2008/twin/twin1/questions.json",
+            "twin2_medium": "src/data/question-bank/accounting/2008/twin/twin2/questions.json",
+            "twin3_hard": "src/data/question-bank/accounting/2008/twin/twin3/questions.json"
+          }
+        },
+        {
+          "year": 2009,
+          "original_questions": 39,
+          "diagrams": 0,
+          "paths": {
+            "original": "src/data/question-bank/accounting/2009/original/questions.json",
+            "twin1_simple": "src/data/question-bank/accounting/2009/twin/twin1/questions.json",
+            "twin2_medium": "src/data/question-bank/accounting/2009/twin/twin2/questions.json",
+            "twin3_hard": "src/data/question-bank/accounting/2009/twin/twin3/questions.json"
+          }
+        },
+        {
+          "year": 2010,
+          "original_questions": 33,
+          "diagrams": 2,
+          "paths": {
+            "original": "src/data/question-bank/accounting/2010/original/questions.json",
+            "twin1_simple": "src/data/question-bank/accounting/2010/twin/twin1/questions.json",
+            "twin2_medium": "src/data/question-bank/accounting/2010/twin/twin2/questions.json",
+            "twin3_hard": "src/data/question-bank/accounting/2010/twin/twin3/questions.json"
+          }
+        },
+        {
+          "year": 2011,
+          "original_questions": 49,
+          "diagrams": 2,
+          "paths": {
+            "original": "src/data/question-bank/accounting/2011/original/questions.json",
+            "twin1_simple": "src/data/question-bank/accounting/2011/twin/twin1/questions.json",
+            "twin2_medium": "src/data/question-bank/accounting/2011/twin/twin2/questions.json",
+            "twin3_hard": "src/data/question-bank/accounting/2011/twin/twin3/questions.json"
+          }
+        },
+        {
+          "year": 2012,
+          "original_questions": 49,
+          "diagrams": 8,
+          "paths": {
+            "original": "src/data/question-bank/accounting/2012/original/questions.json",
+            "twin1_simple": "src/data/question-bank/accounting/2012/twin/twin1/questions.json",
+            "twin2_medium": "src/data/question-bank/accounting/2012/twin/twin2/questions.json",
+            "twin3_hard": "src/data/question-bank/accounting/2012/twin/twin3/questions.json"
+          }
+        },
+        {
+          "year": 2013,
+          "original_questions": 48,
+          "diagrams": 0,
+          "paths": {
+            "original": "src/data/question-bank/accounting/2013/original/questions.json",
+            "twin1_simple": "src/data/question-bank/accounting/2013/twin/twin1/questions.json",
+            "twin2_medium": "src/data/question-bank/accounting/2013/twin/twin2/questions.json",
+            "twin3_hard": "src/data/question-bank/accounting/2013/twin/twin3/questions.json"
+          }
+        },
+        {
+          "year": 2014,
+          "original_questions": 50,
+          "diagrams": 3,
+          "paths": {
+            "original": "src/data/question-bank/accounting/2014/original/questions.json",
+            "twin1_simple": "src/data/question-bank/accounting/2014/twin/twin1/questions.json",
+            "twin2_medium": "src/data/question-bank/accounting/2014/twin/twin2/questions.json",
+            "twin3_hard": "src/data/question-bank/accounting/2014/twin/twin3/questions.json"
+          }
+        },
+        {
+          "year": 2015,
+          "original_questions": 49,
+          "diagrams": 0,
+          "paths": {
+            "original": "src/data/question-bank/accounting/2015/original/questions.json",
+            "twin1_simple": "src/data/question-bank/accounting/2015/twin/twin1/questions.json",
+            "twin2_medium": "src/data/question-bank/accounting/2015/twin/twin2/questions.json",
+            "twin3_hard": "src/data/question-bank/accounting/2015/twin/twin3/questions.json"
+          }
+        },
+        {
+          "year": 2016,
+          "original_questions": 74,
+          "diagrams": 0,
+          "paths": {
+            "original": "src/data/question-bank/accounting/2016/original/questions.json",
+            "twin1_simple": "src/data/question-bank/accounting/2016/twin/twin1/questions.json",
+            "twin2_medium": "src/data/question-bank/accounting/2016/twin/twin2/questions.json",
+            "twin3_hard": "src/data/question-bank/accounting/2016/twin/twin3/questions.json"
+          }
+        },
+        {
+          "year": 2017,
+          "original_questions": 50,
+          "diagrams": 0,
+          "paths": {
+            "original": "src/data/question-bank/accounting/2017/original/questions.json",
+            "twin1_simple": "src/data/question-bank/accounting/2017/twin/twin1/questions.json",
+            "twin2_medium": "src/data/question-bank/accounting/2017/twin/twin2/questions.json",
+            "twin3_hard": "src/data/question-bank/accounting/2017/twin/twin3/questions.json"
+          }
+        },
+        {
+          "year": 2018,
+          "original_questions": 50,
+          "diagrams": 0,
+          "paths": {
+            "original": "src/data/question-bank/accounting/2018/original/questions.json",
+            "twin1_simple": "src/data/question-bank/accounting/2018/twin/twin1/questions.json",
+            "twin2_medium": "src/data/question-bank/accounting/2018/twin/twin2/questions.json",
+            "twin3_hard": "src/data/question-bank/accounting/2018/twin/twin3/questions.json"
+          }
+        },
         {
           "year": 2019,
           "original_questions": 49,
@@ -1694,6 +1963,61 @@
             "twin1_simple": "src/data/question-bank/accounting/2020/twin/twin1/questions.json",
             "twin2_medium": "src/data/question-bank/accounting/2020/twin/twin2/questions.json",
             "twin3_hard": "src/data/question-bank/accounting/2020/twin/twin3/questions.json"
+          }
+        },
+        {
+          "year": 2021,
+          "original_questions": 40,
+          "diagrams": 0,
+          "paths": {
+            "original": "src/data/question-bank/accounting/2021/original/questions.json",
+            "twin1_simple": "src/data/question-bank/accounting/2021/twin/twin1/questions.json",
+            "twin2_medium": "src/data/question-bank/accounting/2021/twin/twin2/questions.json",
+            "twin3_hard": "src/data/question-bank/accounting/2021/twin/twin3/questions.json"
+          }
+        },
+        {
+          "year": 2022,
+          "original_questions": 40,
+          "diagrams": 0,
+          "paths": {
+            "original": "src/data/question-bank/accounting/2022/original/questions.json",
+            "twin1_simple": "src/data/question-bank/accounting/2022/twin/twin1/questions.json",
+            "twin2_medium": "src/data/question-bank/accounting/2022/twin/twin2/questions.json",
+            "twin3_hard": "src/data/question-bank/accounting/2022/twin/twin3/questions.json"
+          }
+        },
+        {
+          "year": 2023,
+          "original_questions": 40,
+          "diagrams": 0,
+          "paths": {
+            "original": "src/data/question-bank/accounting/2023/original/questions.json",
+            "twin1_simple": "src/data/question-bank/accounting/2023/twin/twin1/questions.json",
+            "twin2_medium": "src/data/question-bank/accounting/2023/twin/twin2/questions.json",
+            "twin3_hard": "src/data/question-bank/accounting/2023/twin/twin3/questions.json"
+          }
+        },
+        {
+          "year": 2024,
+          "original_questions": 40,
+          "diagrams": 0,
+          "paths": {
+            "original": "src/data/question-bank/accounting/2024/original/questions.json",
+            "twin1_simple": "src/data/question-bank/accounting/2024/twin/twin1/questions.json",
+            "twin2_medium": "src/data/question-bank/accounting/2024/twin/twin2/questions.json",
+            "twin3_hard": "src/data/question-bank/accounting/2024/twin/twin3/questions.json"
+          }
+        },
+        {
+          "year": 2025,
+          "original_questions": 40,
+          "diagrams": 5,
+          "paths": {
+            "original": "src/data/question-bank/accounting/2025/original/questions.json",
+            "twin1_simple": "src/data/question-bank/accounting/2025/twin/twin1/questions.json",
+            "twin2_medium": "src/data/question-bank/accounting/2025/twin/twin2/questions.json",
+            "twin3_hard": "src/data/question-bank/accounting/2025/twin/twin3/questions.json"
           }
         }
       ]

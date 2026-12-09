@@ -87,11 +87,12 @@ describe('Stage E — 14-Subject Question Bank, 23-Subject JAMB Coverage & Lazy 
     const scan = buildSupabaseRowsFromFolders();
     expect(scan.stats.skippedMalformedCount).toBeLessThanOrEqual(8);
     expect(scan.stats.needsMediaCount).toBeLessThanOrEqual(9);
-    expect(scan.rows.length).toBeGreaterThanOrEqual(7100);
+    expect(scan.rows.length).toBeGreaterThanOrEqual(8400);
     expect(scan.rows.some((r) => r.subject === 'Mathematics' && r.year >= 2024)).toBe(true);
     expect(scan.rows.some((r) => r.subject === 'Chemistry' && r.year >= 2024)).toBe(true);
     expect(scan.rows.some((r) => r.subject === 'Biology' && r.year <= 2003)).toBe(true);
     expect(scan.rows.some((r) => r.subject === 'Economics' && r.year >= 2024)).toBe(true);
+    expect(scan.rows.some((r) => r.subject === 'Financial Accounting' && r.year <= 1997)).toBe(true);
 
     for (const row of scan.rows) {
       const audit = auditQuestionForMathOrMediaRepair({

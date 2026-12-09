@@ -3,8 +3,8 @@
 This folder documents every JAMB subject extracted from ALOC Station v1, including exact missing question numbers (gaps ALOC does not carry) and missing years (compared to a 2000–2026 baseline) for manual/book backfill later.
 
 - **Total Subjects**: 14
-- **Total Original Questions Extracted**: **7163**
-- **Total Missing Question Gaps Tracked (Within Extracted Years)**: **673**
+- **Total Original Questions Extracted**: **8448**
+- **Total Missing Question Gaps Tracked (Within Extracted Years)**: **775**
 
 ## Subject Tracker
 
@@ -16,7 +16,7 @@ This folder documents every JAMB subject extracted from ALOC Station v1, includi
 | Chemistry | [chemistry.md](./chemistry.md) | 26 (2001–2026) | 1184 | 46 | 1 yrs (2000) | ALOC Complete (2001–2026) |
 | Biology | [biology.md](./biology.md) | 10 (2003–2012) | 383 | 117 | 17 yrs (2000, 2001, 2002, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026) | ALOC Complete (2003–2012) |
 | Economics | [economics.md](./economics.md) | 23 (2004–2026) | 1076 | 4 | 4 yrs (2000, 2001, 2002, 2003) | ALOC Complete (2004–2026) |
-| Financial Accounting | [accounting.md](./accounting.md) | 2 (2019–2020) | 89 | 1 | 25 yrs (2000, 2001, 2002, 2003, 2004, 2005, 2006, 2007, 2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2021, 2022, 2023, 2024, 2025, 2026) | Pending ALOC (1997–2025) |
+| Financial Accounting | [accounting.md](./accounting.md) | 29 (1997–2025) | 1374 | 103 | 1 yrs (2026) | ALOC Complete (1997–2025) |
 | Commerce | [commerce.md](./commerce.md) | 1 (2016–2016) | 48 | 2 | 26 yrs (2000, 2001, 2002, 2003, 2004, 2005, 2006, 2007, 2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026) | Pending ALOC (2000–2016) |
 | Government | [government.md](./government.md) | 2 (2019–2020) | 70 | 10 | 25 yrs (2000, 2001, 2002, 2003, 2004, 2005, 2006, 2007, 2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2021, 2022, 2023, 2024, 2025, 2026) | Pending ALOC (2001–2026) |
 | Literature-in-English | [literature-in-english.md](./literature-in-english.md) | 1 (2020–2020) | 40 | 0 | 26 yrs (2000, 2001, 2002, 2003, 2004, 2005, 2006, 2007, 2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2021, 2022, 2023, 2024, 2025, 2026) | Pending ALOC (2008–2020) |

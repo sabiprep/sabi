@@ -184,17 +184,22 @@ function auditSubject(
 
   const alocRemainingYears = alocSubj
     ? alocSubj.years
-        .map((y) => y.year)
-        .filter((yr) => {
-          const origPath = path.join(subjectDir, String(yr), 'original', 'questions.json');
+        .filter((y) => {
+          const origPath = path.join(subjectDir, String(y.year), 'original', 'questions.json');
           if (!fs.existsSync(origPath)) return true;
           try {
             const d = JSON.parse(fs.readFileSync(origPath, 'utf8'));
-            return !(Array.isArray(d.questions) && d.questions.length >= 30 && d.questions[0]?.aloc_id);
+            const minExpected = Math.min(48, y.count);
+            return !(
+              Array.isArray(d.questions) &&
+              d.questions.length >= minExpected &&
+              d.questions[0]?.aloc_id
+            );
           } catch {
             return true;
           }
         })
+        .map((y) => y.year)
         .sort((a, b) => a - b)
     : [];
 
