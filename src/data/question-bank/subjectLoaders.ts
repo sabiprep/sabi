@@ -703,6 +703,62 @@ export const CATALOG_SUBJECT_METADATA: CatalogSubjectMeta[] = [
     "subjectSlug": "commerce",
     "years": [
       {
+        "year": 2000,
+        "originalQuestions": 47
+      },
+      {
+        "year": 2001,
+        "originalQuestions": 48
+      },
+      {
+        "year": 2002,
+        "originalQuestions": 50
+      },
+      {
+        "year": 2003,
+        "originalQuestions": 48
+      },
+      {
+        "year": 2004,
+        "originalQuestions": 50
+      },
+      {
+        "year": 2005,
+        "originalQuestions": 50
+      },
+      {
+        "year": 2006,
+        "originalQuestions": 47
+      },
+      {
+        "year": 2007,
+        "originalQuestions": 48
+      },
+      {
+        "year": 2008,
+        "originalQuestions": 50
+      },
+      {
+        "year": 2009,
+        "originalQuestions": 48
+      },
+      {
+        "year": 2010,
+        "originalQuestions": 49
+      },
+      {
+        "year": 2011,
+        "originalQuestions": 48
+      },
+      {
+        "year": 2012,
+        "originalQuestions": 49
+      },
+      {
+        "year": 2013,
+        "originalQuestions": 48
+      },
+      {
         "year": 2016,
         "originalQuestions": 48
       }

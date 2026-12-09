@@ -1,0 +1,1468 @@
+{
+  "id": "original",
+  "variant": "original",
+  "subject": "Commerce",
+  "subject_slug": "commerce",
+  "year": 2010,
+  "total_questions": 49,
+  "questions": [
+    {
+      "question_number": 1,
+      "question_id": "COM-2010-ORIG-Q01",
+      "canonical_id": "COM-2010-Q01",
+      "aloc_id": "1fd62dfc-4e2b-4738-9491-53711dcce935",
+      "difficulty_id": "original",
+      "subject": "Commerce",
+      "year": 2010,
+      "topic": "Trade",
+      "subtopic": "Balance Of Trade",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "COMMERCE-TRADE",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "examine factors mobility and efficiency"
+      ],
+      "question": "The wealth of a nation depend on the volume of its",
+      "options": {
+        "A": "bilateral trade activities",
+        "B": "commercial activities",
+        "C": "multilateral trade activities",
+        "D": "stock market"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2010 Commerce Question 1 (Trade — Balance Of Trade). Syllabus objective: examine factors mobility and efficiency Verified answer: Option B (commercial activities).",
+      "explanation_short": "Correct Option: B (commercial activities) · Topic: Trade (Balance Of Trade).",
+      "explanation_pidgin": "For dis JAMB 2010 Commerce question under Trade (Balance Of Trade), the correct answer na Option B (commercial activities)."
+    },
+    {
+      "question_number": 2,
+      "question_id": "COM-2010-ORIG-Q02",
+      "canonical_id": "COM-2010-Q02",
+      "aloc_id": "07963af9-8862-4c7f-bec2-70d37b6bfe2d",
+      "difficulty_id": "original",
+      "subject": "Commerce",
+      "year": 2010,
+      "topic": "Business Law And Environment",
+      "subtopic": "Social Responsibility",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "COMMERCE-BUSINESS-LAW-AND-ENVIRONMENT",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "examine factors mobility and efficiency"
+      ],
+      "question": "Which of the following can be used to differentiate skilled and unskilled lab our?",
+      "options": {
+        "A": "education and training",
+        "B": "available resources",
+        "C": "level of commitment",
+        "D": "salaries and wages"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2010 Commerce Question 2 (Business Law And Environment — Social Responsibility). Syllabus objective: examine factors mobility and efficiency Verified answer: Option A (education and training).",
+      "explanation_short": "Correct Option: A (education and training) · Topic: Business Law And Environment (Social Responsibility).",
+      "explanation_pidgin": "For dis JAMB 2010 Commerce question under Business Law And Environment (Social Responsibility), the correct answer na Option A (education and training)."
+    },
+    {
+      "question_number": 3,
+      "question_id": "COM-2010-ORIG-Q03",
+      "canonical_id": "COM-2010-Q03",
+      "aloc_id": "c3efa676-46d3-40f1-801d-1663aaf86f6d",
+      "difficulty_id": "original",
+      "subject": "Commerce",
+      "year": 2010,
+      "topic": "Business Law And Environment",
+      "subtopic": "Social Responsibility",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "COMMERCE-BUSINESS-LAW-AND-ENVIRONMENT",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "examine factors mobility and efficiency"
+      ],
+      "question": "A doctor who attends to patients at home after his official duty is",
+      "options": {
+        "A": "A community development worker",
+        "B": "a direct service worker",
+        "C": "an indirect service worker",
+        "D": "a direct and an indirect worker"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2010 Commerce Question 3 (Business Law And Environment — Social Responsibility). Syllabus objective: examine factors mobility and efficiency Verified answer: Option B (a direct service worker).",
+      "explanation_short": "Correct Option: B (a direct service worker) · Topic: Business Law And Environment (Social Responsibility).",
+      "explanation_pidgin": "For dis JAMB 2010 Commerce question under Business Law And Environment (Social Responsibility), the correct answer na Option B (a direct service worker)."
+    },
+    {
+      "question_number": 4,
+      "question_id": "COM-2010-ORIG-Q04",
+      "canonical_id": "COM-2010-Q04",
+      "aloc_id": "b21d8b3b-893b-4e8a-ad33-b44f49e656f5",
+      "difficulty_id": "original",
+      "subject": "Commerce",
+      "year": 2010,
+      "topic": "Trade",
+      "subtopic": "Primary Production",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "COMMERCE-TRADE",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "examine factors mobility and efficiency"
+      ],
+      "question": "Manufacturing and construction activities are class8ified under",
+      "options": {
+        "A": "Primary production",
+        "B": "Tertiary production",
+        "C": "secondary production",
+        "D": "direct production"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2010 Commerce Question 4 (Trade — Primary Production). Syllabus objective: examine factors mobility and efficiency Verified answer: Option C (secondary production).",
+      "explanation_short": "Correct Option: C (secondary production) · Topic: Trade (Primary Production).",
+      "explanation_pidgin": "For dis JAMB 2010 Commerce question under Trade (Primary Production), the correct answer na Option C (secondary production)."
+    },
+    {
+      "question_number": 5,
+      "question_id": "COM-2010-ORIG-Q05",
+      "canonical_id": "COM-2010-Q05",
+      "aloc_id": "be165225-83db-49c2-9877-45784e262e7d",
+      "difficulty_id": "original",
+      "subject": "Commerce",
+      "year": 2010,
+      "topic": "Business Units",
+      "subtopic": "Sole Proprietorship",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "COMMERCE-BUSINESS-UNITS",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "examine factors mobility and efficiency"
+      ],
+      "question": "The reward of rent, wages, interest and profits accrue from",
+      "options": {
+        "A": "capitals, labour, land, and entrepreneur respectively",
+        "B": "land entrepreneur, labour and capital respectively",
+        "C": "land, labour, capital, and entrepreneur respectively",
+        "D": "labour, entrepreneur, land and capital respectively."
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2010 Commerce Question 5 (Business Units — Sole Proprietorship). Syllabus objective: examine factors mobility and efficiency Verified answer: Option C (land, labour, capital, and entrepreneur respectively).",
+      "explanation_short": "Correct Option: C (land, labour, capital, and entrepreneur respectively) · Topic: Business Units (Sole Proprietorship).",
+      "explanation_pidgin": "For dis JAMB 2010 Commerce question under Business Units (Sole Proprietorship), the correct answer na Option C (land, labour, capital, and entrepreneur respectively)."
+    },
+    {
+      "question_number": 6,
+      "question_id": "COM-2010-ORIG-Q06",
+      "canonical_id": "COM-2010-Q06",
+      "aloc_id": "40e74006-3184-4031-9c9a-8bd24a38af87",
+      "difficulty_id": "original",
+      "subject": "Commerce",
+      "year": 2010,
+      "topic": "Finance And Banking",
+      "subtopic": "Money",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "COMMERCE-FINANCE-AND-BANKING",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "examine factors mobility and efficiency"
+      ],
+      "question": "The factor of production that is subject to depreciation is",
+      "options": {
+        "A": "capital",
+        "B": "land",
+        "C": "labour",
+        "D": "entrepreneur"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2010 Commerce Question 6 (Finance And Banking — Money). Syllabus objective: examine factors mobility and efficiency Verified answer: Option A (capital).",
+      "explanation_short": "Correct Option: A (capital) · Topic: Finance And Banking (Money).",
+      "explanation_pidgin": "For dis JAMB 2010 Commerce question under Finance And Banking (Money), the correct answer na Option A (capital)."
+    },
+    {
+      "question_number": 7,
+      "question_id": "COM-2010-ORIG-Q07",
+      "canonical_id": "COM-2010-Q07",
+      "aloc_id": "49ef66a6-7013-4e1f-8035-09d251cee702",
+      "difficulty_id": "original",
+      "subject": "Commerce",
+      "year": 2010,
+      "topic": "Trade",
+      "subtopic": "Home Trade",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "COMMERCE-TRADE",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "examine factors mobility and efficiency"
+      ],
+      "question": "Division of labour ultimately leads to",
+      "options": {
+        "A": "conservation",
+        "B": "integration",
+        "C": "specialization",
+        "D": "repetition"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2010 Commerce Question 7 (Trade — Home Trade). Syllabus objective: examine factors mobility and efficiency Verified answer: Option C (specialization).",
+      "explanation_short": "Correct Option: C (specialization) · Topic: Trade (Home Trade).",
+      "explanation_pidgin": "For dis JAMB 2010 Commerce question under Trade (Home Trade), the correct answer na Option C (specialization)."
+    },
+    {
+      "question_number": 8,
+      "question_id": "COM-2010-ORIG-Q08",
+      "canonical_id": "COM-2010-Q08",
+      "aloc_id": "26b9597a-2020-4dd4-adc8-da5279715403",
+      "difficulty_id": "original",
+      "subject": "Commerce",
+      "year": 2010,
+      "topic": "Business Units",
+      "subtopic": "UTME Objective",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "COMMERCE-BUSINESS-UNITS",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "examine factors mobility and efficiency"
+      ],
+      "question": "A worker who process rice is engaged in",
+      "options": {
+        "A": "constructive activity",
+        "B": "commercial activity",
+        "C": "extractive activity",
+        "D": "Manufacturing activity"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2010 Commerce Question 8 (Business Units — UTME Objective). Syllabus objective: examine factors mobility and efficiency Verified answer: Option D (Manufacturing activity).",
+      "explanation_short": "Correct Option: D (Manufacturing activity) · Topic: Business Units (UTME Objective).",
+      "explanation_pidgin": "For dis JAMB 2010 Commerce question under Business Units (UTME Objective), the correct answer na Option D (Manufacturing activity)."
+    },
+    {
+      "question_number": 9,
+      "question_id": "COM-2010-ORIG-Q09",
+      "canonical_id": "COM-2010-Q09",
+      "aloc_id": "6d51a771-8c87-4e36-ba62-f5918b70605a",
+      "difficulty_id": "original",
+      "subject": "Commerce",
+      "year": 2010,
+      "topic": "Microeconomics",
+      "subtopic": "Consumer Theory",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-ECONOMICS-MICROECONOMICS",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "examine factors mobility and efficiency"
+      ],
+      "question": "After- sales service is a function usually rendered by",
+      "options": {
+        "A": "a retailer",
+        "B": "a wholesaler",
+        "C": "an agent",
+        "D": "an entrepreneur"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2010 Commerce Question 9 (Microeconomics — Consumer Theory). Syllabus objective: examine factors mobility and efficiency Verified answer: Option A (a retailer).",
+      "explanation_short": "Correct Option: A (a retailer) · Topic: Microeconomics (Consumer Theory).",
+      "explanation_pidgin": "For dis JAMB 2010 Commerce question under Microeconomics (Consumer Theory), the correct answer na Option A (a retailer)."
+    },
+    {
+      "question_number": 10,
+      "question_id": "COM-2010-ORIG-Q10",
+      "canonical_id": "COM-2010-Q10",
+      "aloc_id": "8ce1442c-07d4-4829-985f-6374be2275c1",
+      "difficulty_id": "original",
+      "subject": "Commerce",
+      "year": 2010,
+      "topic": "Trade",
+      "subtopic": "Retail Trade",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "COMMERCE-TRADE",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "examine factors mobility and efficiency"
+      ],
+      "question": "A trend is retailing which enables consumers to have free access to different products is",
+      "options": {
+        "A": "after sales service",
+        "B": "branding",
+        "C": "self-service",
+        "D": "vending machine"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2010 Commerce Question 10 (Trade — Retail Trade). Syllabus objective: examine factors mobility and efficiency Verified answer: Option C (self-service).",
+      "explanation_short": "Correct Option: C (self-service) · Topic: Trade (Retail Trade).",
+      "explanation_pidgin": "For dis JAMB 2010 Commerce question under Trade (Retail Trade), the correct answer na Option C (self-service)."
+    },
+    {
+      "question_number": 11,
+      "question_id": "COM-2010-ORIG-Q11",
+      "canonical_id": "COM-2010-Q11",
+      "aloc_id": "f0da4e67-4480-45dd-9cfa-65c9339a1711",
+      "difficulty_id": "original",
+      "subject": "Commerce",
+      "year": 2010,
+      "topic": "Trade",
+      "subtopic": "Wholesale Trade",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "COMMERCE-TRADE",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "examine factors mobility and efficiency"
+      ],
+      "question": "The activity which entails buying of goods in bulk and selling in small quantities to retailers is",
+      "options": {
+        "A": "assembling",
+        "B": "wholesaling",
+        "C": "retailing",
+        "D": "merchandising"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2010 Commerce Question 11 (Trade — Wholesale Trade). Syllabus objective: examine factors mobility and efficiency Verified answer: Option B (wholesaling).",
+      "explanation_short": "Correct Option: B (wholesaling) · Topic: Trade (Wholesale Trade).",
+      "explanation_pidgin": "For dis JAMB 2010 Commerce question under Trade (Wholesale Trade), the correct answer na Option B (wholesaling)."
+    },
+    {
+      "question_number": 12,
+      "question_id": "COM-2010-ORIG-Q12",
+      "canonical_id": "COM-2010-Q12",
+      "aloc_id": "5d7436d5-05f6-46d3-ba2f-e8df9eae37b1",
+      "difficulty_id": "original",
+      "subject": "Commerce",
+      "year": 2010,
+      "topic": "Trade",
+      "subtopic": "Balance Of Trade",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "COMMERCE-TRADE",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "evaluate their relevance to the Nigerian economy"
+      ],
+      "question": "The comparison of a country’s visible and invisible exports and imports expressed in monetary term is",
+      "options": {
+        "A": "balance of payment",
+        "B": "terms of trade",
+        "C": "balance of trade",
+        "D": "terms of payment"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2010 Commerce Question 12 (Trade — Balance Of Trade). Syllabus objective: evaluate their relevance to the Nigerian economy Verified answer: Option C (balance of trade).",
+      "explanation_short": "Correct Option: C (balance of trade) · Topic: Trade (Balance Of Trade).",
+      "explanation_pidgin": "For dis JAMB 2010 Commerce question under Trade (Balance Of Trade), the correct answer na Option C (balance of trade)."
+    },
+    {
+      "question_number": 13,
+      "question_id": "COM-2010-ORIG-Q13",
+      "canonical_id": "COM-2010-Q13",
+      "aloc_id": "6cd56d2f-998d-4e4d-bf17-cc34df59ebbb",
+      "difficulty_id": "original",
+      "subject": "Commerce",
+      "year": 2010,
+      "topic": "International Trade",
+      "subtopic": "Trade Theories",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-ECONOMICS-INTERNATIONAL-TRADE",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "evaluate their relevance to the Nigerian economy"
+      ],
+      "question": "The document that gives an importer a freehand to obtain goods from any manufacturer is",
+      "options": {
+        "A": "a consular invoice",
+        "B": "a closed indent",
+        "C": "an open indent",
+        "D": "a freight note"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2010 Commerce Question 13 (International Trade — Trade Theories). Syllabus objective: evaluate their relevance to the Nigerian economy Verified answer: Option C (an open indent).",
+      "explanation_short": "Correct Option: C (an open indent) · Topic: International Trade (Trade Theories).",
+      "explanation_pidgin": "For dis JAMB 2010 Commerce question under International Trade (Trade Theories), the correct answer na Option C (an open indent)."
+    },
+    {
+      "question_number": 14,
+      "question_id": "COM-2010-ORIG-Q14",
+      "canonical_id": "COM-2010-Q14",
+      "aloc_id": "de11700f-2b6e-4f83-8e3a-fe18e09e49e8",
+      "difficulty_id": "original",
+      "subject": "Commerce",
+      "year": 2010,
+      "topic": "International Trade",
+      "subtopic": "Trade Theories",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-ECONOMICS-INTERNATIONAL-TRADE",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "evaluate their relevance to the Nigerian economy"
+      ],
+      "question": "Entrepot trade usually occurs in",
+      "options": {
+        "A": "exchanging goods within a nation",
+        "B": "exchanging goods among countries",
+        "C": "importing goods among countries",
+        "D": "exporting goods to be re-exported"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2010 Commerce Question 14 (International Trade — Trade Theories). Syllabus objective: evaluate their relevance to the Nigerian economy Verified answer: Option C (importing goods among countries).",
+      "explanation_short": "Correct Option: C (importing goods among countries) · Topic: International Trade (Trade Theories).",
+      "explanation_pidgin": "For dis JAMB 2010 Commerce question under International Trade (Trade Theories), the correct answer na Option C (importing goods among countries)."
+    },
+    {
+      "question_number": 15,
+      "question_id": "COM-2010-ORIG-Q15",
+      "canonical_id": "COM-2010-Q15",
+      "aloc_id": "b09adbe9-e38d-4232-93ec-0d577d80fe85",
+      "difficulty_id": "original",
+      "subject": "Commerce",
+      "year": 2010,
+      "topic": "Transport And Communications",
+      "subtopic": "Water Transport",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "COMMERCE-TRANSPORT-AND-COMMUNICATIONS",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "examine factors mobility and efficiency"
+      ],
+      "question": "The document issued to a port authority when goods are deposited is a",
+      "options": {
+        "A": "dock landing account",
+        "B": "bill of sight",
+        "C": "bill of lading",
+        "D": "dock warrant"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2010 Commerce Question 15 (Transport And Communications — Water Transport). Syllabus objective: examine factors mobility and efficiency Verified answer: Option D (dock warrant).",
+      "explanation_short": "Correct Option: D (dock warrant) · Topic: Transport And Communications (Water Transport).",
+      "explanation_pidgin": "For dis JAMB 2010 Commerce question under Transport And Communications (Water Transport), the correct answer na Option D (dock warrant)."
+    },
+    {
+      "question_number": 16,
+      "question_id": "COM-2010-ORIG-Q16",
+      "canonical_id": "COM-2010-Q16",
+      "aloc_id": "3f97cbf8-56a5-4f8b-8dde-e26f4d58b689",
+      "difficulty_id": "original",
+      "subject": "Commerce",
+      "year": 2010,
+      "topic": "International Trade",
+      "subtopic": "UTME Objective",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-ECONOMICS-INTERNATIONAL-TRADE",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "evaluate their relevance to the Nigerian economy"
+      ],
+      "question": "The details of the goods required by the purchaser is outlined in",
+      "options": {
+        "A": "a consular invoice",
+        "B": "an indent",
+        "C": "an invoice",
+        "D": "a certificate of origin"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2010 Commerce Question 16 (International Trade — UTME Objective). Syllabus objective: evaluate their relevance to the Nigerian economy Verified answer: Option C (an invoice).",
+      "explanation_short": "Correct Option: C (an invoice) · Topic: International Trade (UTME Objective).",
+      "explanation_pidgin": "For dis JAMB 2010 Commerce question under International Trade (UTME Objective), the correct answer na Option C (an invoice)."
+    },
+    {
+      "question_number": 17,
+      "question_id": "COM-2010-ORIG-Q17",
+      "canonical_id": "COM-2010-Q17",
+      "aloc_id": "778ef55c-9a63-4e1d-932a-56c8078fecf8",
+      "difficulty_id": "original",
+      "subject": "Commerce",
+      "year": 2010,
+      "topic": "International Trade",
+      "subtopic": "Trade Theories",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-ECONOMICS-INTERNATIONAL-TRADE",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "evaluate their relevance to the Nigerian economy"
+      ],
+      "question": "Selling goods in foreign countries at prices below their marginal cost is",
+      "options": {
+        "A": "dumping",
+        "B": "depreciation",
+        "C": "devaluation",
+        "D": "discounting"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2010 Commerce Question 17 (International Trade — Trade Theories). Syllabus objective: evaluate their relevance to the Nigerian economy Verified answer: Option A (dumping).",
+      "explanation_short": "Correct Option: A (dumping) · Topic: International Trade (Trade Theories).",
+      "explanation_pidgin": "For dis JAMB 2010 Commerce question under International Trade (Trade Theories), the correct answer na Option A (dumping)."
+    },
+    {
+      "question_number": 18,
+      "question_id": "COM-2010-ORIG-Q18",
+      "canonical_id": "COM-2010-Q18",
+      "aloc_id": "9122d74f-7a73-4408-8e99-9563deff5c17",
+      "difficulty_id": "original",
+      "subject": "Commerce",
+      "year": 2010,
+      "topic": "Marketing And Advertising",
+      "subtopic": "Marketing Mix",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "COMMERCE-MARKETING-AND-ADVERTISING",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "examine factors mobility and efficiency"
+      ],
+      "question": "A process of creating more market for a product is through",
+      "options": {
+        "A": "consumerism",
+        "B": "marketing",
+        "C": "advertising",
+        "D": "repositioning."
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2010 Commerce Question 18 (Marketing And Advertising — Marketing Mix). Syllabus objective: examine factors mobility and efficiency Verified answer: Option C (advertising).",
+      "explanation_short": "Correct Option: C (advertising) · Topic: Marketing And Advertising (Marketing Mix).",
+      "explanation_pidgin": "For dis JAMB 2010 Commerce question under Marketing And Advertising (Marketing Mix), the correct answer na Option C (advertising)."
+    },
+    {
+      "question_number": 19,
+      "question_id": "COM-2010-ORIG-Q19",
+      "canonical_id": "COM-2010-Q19",
+      "aloc_id": "729e6c04-25ff-4623-9710-6bec1ab2f95d",
+      "difficulty_id": "original",
+      "subject": "Commerce",
+      "year": 2010,
+      "topic": "Marketing And Advertising",
+      "subtopic": "Advertising",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "COMMERCE-MARKETING-AND-ADVERTISING",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "examine factors mobility and efficiency"
+      ],
+      "question": "One of the merits of television as a medium of advertising is that it",
+      "options": {
+        "A": "is prone to censorship",
+        "B": "is relatively cheap",
+        "C": "has more sensory stimulation",
+        "D": "has more network coverage"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2010 Commerce Question 19 (Marketing And Advertising — Advertising). Syllabus objective: examine factors mobility and efficiency Verified answer: Option C (has more sensory stimulation).",
+      "explanation_short": "Correct Option: C (has more sensory stimulation) · Topic: Marketing And Advertising (Advertising).",
+      "explanation_pidgin": "For dis JAMB 2010 Commerce question under Marketing And Advertising (Advertising), the correct answer na Option C (has more sensory stimulation)."
+    },
+    {
+      "question_number": 20,
+      "question_id": "COM-2010-ORIG-Q20",
+      "canonical_id": "COM-2010-Q20",
+      "aloc_id": "3977a6ed-bbde-4996-a33c-9a3ee288470a",
+      "difficulty_id": "original",
+      "subject": "Commerce",
+      "year": 2010,
+      "topic": "Financial Economics",
+      "subtopic": "Banking",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-ECONOMICS-FINANCIAL-ECONOMICS",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "compare the advantages and disadvantages of privatization and commercialization"
+      ],
+      "question": "The best mode of ensuring that items posted get to the named addressed is through",
+      "options": {
+        "A": "recorded delivery",
+        "B": "registered mail",
+        "C": "certificate of posting",
+        "D": "express mail"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2010 Commerce Question 20 (Financial Economics — Banking). Syllabus objective: compare the advantages and disadvantages of privatization and commercialization Verified answer: Option B (registered mail).",
+      "explanation_short": "Correct Option: B (registered mail) · Topic: Financial Economics (Banking).",
+      "explanation_pidgin": "For dis JAMB 2010 Commerce question under Financial Economics (Banking), the correct answer na Option B (registered mail)."
+    },
+    {
+      "question_number": 21,
+      "question_id": "COM-2010-ORIG-Q21",
+      "canonical_id": "COM-2010-Q21",
+      "aloc_id": "a6726720-5b90-4886-ad05-c382a2822989",
+      "difficulty_id": "original",
+      "subject": "Commerce",
+      "year": 2010,
+      "topic": "Financial Economics",
+      "subtopic": "Insurance",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-ECONOMICS-FINANCIAL-ECONOMICS",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "compare the advantages and disadvantages of privatization and commercialization"
+      ],
+      "question": "A businessman who undertakes the hull insurance policy is aiming at",
+      "options": {
+        "A": "covering losses on damages to the cargo",
+        "B": "protecting injured crew in the ship",
+        "C": "averting payment of the freight",
+        "D": "covering damages to the body of the ship"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2010 Commerce Question 21 (Financial Economics — Insurance). Syllabus objective: compare the advantages and disadvantages of privatization and commercialization Verified answer: Option A (covering losses on damages to the cargo).",
+      "explanation_short": "Correct Option: A (covering losses on damages to the cargo) · Topic: Financial Economics (Insurance).",
+      "explanation_pidgin": "For dis JAMB 2010 Commerce question under Financial Economics (Insurance), the correct answer na Option A (covering losses on damages to the cargo)."
+    },
+    {
+      "question_number": 22,
+      "question_id": "COM-2010-ORIG-Q22",
+      "canonical_id": "COM-2010-Q22",
+      "aloc_id": "f8658ed5-8653-4d1c-b807-0a9d1d20972a",
+      "difficulty_id": "original",
+      "subject": "Commerce",
+      "year": 2010,
+      "topic": "Business Law And Environment",
+      "subtopic": "Agency",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "COMMERCE-BUSINESS-LAW-AND-ENVIRONMENT",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "examine factors mobility and efficiency"
+      ],
+      "question": "An agent who brings a customer into business contact with his principal is known as",
+      "options": {
+        "A": "a del credere agent",
+        "B": "an auctioneer",
+        "C": "a factor",
+        "D": "a broker"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2010 Commerce Question 22 (Business Law And Environment — Agency). Syllabus objective: examine factors mobility and efficiency Verified answer: Option D (a broker).",
+      "explanation_short": "Correct Option: D (a broker) · Topic: Business Law And Environment (Agency).",
+      "explanation_pidgin": "For dis JAMB 2010 Commerce question under Business Law And Environment (Agency), the correct answer na Option D (a broker)."
+    },
+    {
+      "question_number": 23,
+      "question_id": "COM-2010-ORIG-Q23",
+      "canonical_id": "COM-2010-Q23",
+      "aloc_id": "31d8c659-fb62-4aae-91eb-783e6f77ad83",
+      "difficulty_id": "original",
+      "subject": "Commerce",
+      "year": 2010,
+      "topic": "Development Economics",
+      "subtopic": "Nigeria Economy",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-ECONOMICS-DEVELOPMENT-ECONOMICS",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "appraise government population policy in Nigeria"
+      ],
+      "question": "A major hindrance to tourism growth in Nigeria is",
+      "options": {
+        "A": "absence of genuine tour operators",
+        "B": "lack of tourism master plan",
+        "C": "inadequate tourist centres",
+        "D": "non-compliance to immigration laws."
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2010 Commerce Question 23 (Development Economics — Nigeria Economy). Syllabus objective: appraise government population policy in Nigeria Verified answer: Option B (lack of tourism master plan).",
+      "explanation_short": "Correct Option: B (lack of tourism master plan) · Topic: Development Economics (Nigeria Economy).",
+      "explanation_pidgin": "For dis JAMB 2010 Commerce question under Development Economics (Nigeria Economy), the correct answer na Option B (lack of tourism master plan)."
+    },
+    {
+      "question_number": 24,
+      "question_id": "COM-2010-ORIG-Q24",
+      "canonical_id": "COM-2010-Q24",
+      "aloc_id": "47c905a1-7be0-49c3-ab36-04fd488941d2",
+      "difficulty_id": "original",
+      "subject": "Commerce",
+      "year": 2010,
+      "topic": "Transport And Communications",
+      "subtopic": "Warehousing",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "COMMERCE-TRANSPORT-AND-COMMUNICATIONS",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "examine factors mobility and efficiency"
+      ],
+      "question": "The warehouse that is owned and controlled by the government is a",
+      "options": {
+        "A": "wholesalers’ warehouse",
+        "B": "public warehouse",
+        "C": "state warehouse",
+        "D": "manufacturers’ warehouse"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2010 Commerce Question 24 (Transport And Communications — Warehousing). Syllabus objective: examine factors mobility and efficiency Verified answer: Option B (public warehouse).",
+      "explanation_short": "Correct Option: B (public warehouse) · Topic: Transport And Communications (Warehousing).",
+      "explanation_pidgin": "For dis JAMB 2010 Commerce question under Transport And Communications (Warehousing), the correct answer na Option B (public warehouse)."
+    },
+    {
+      "question_number": 25,
+      "question_id": "COM-2010-ORIG-Q25",
+      "canonical_id": "COM-2010-Q25",
+      "aloc_id": "67d30c82-4a86-4a75-b576-08f4435b5788",
+      "difficulty_id": "original",
+      "subject": "Commerce",
+      "year": 2010,
+      "topic": "Business Units",
+      "subtopic": "Partnership",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "COMMERCE-BUSINESS-UNITS",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "determine the partners' share of profit or loss on dissolution"
+      ],
+      "question": "One of the main features of a partnership is",
+      "options": {
+        "A": "limited liability",
+        "B": "lack of corporate existence",
+        "C": "unlimited membership",
+        "D": "lack of mutual confidence"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2010 Commerce Question 25 (Business Units — Partnership). Syllabus objective: determine the partners' share of profit or loss on dissolution Verified answer: Option B (lack of corporate existence).",
+      "explanation_short": "Correct Option: B (lack of corporate existence) · Topic: Business Units (Partnership).",
+      "explanation_pidgin": "For dis JAMB 2010 Commerce question under Business Units (Partnership), the correct answer na Option B (lack of corporate existence)."
+    },
+    {
+      "question_number": 26,
+      "question_id": "COM-2010-ORIG-Q26",
+      "canonical_id": "COM-2010-Q26",
+      "aloc_id": "a8e5e44b-0153-4dda-ba7c-cbc1054ea0e9",
+      "difficulty_id": "original",
+      "subject": "Commerce",
+      "year": 2010,
+      "topic": "Microeconomics",
+      "subtopic": "Market Structures",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-ECONOMICS-MICROECONOMICS",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "examine factors mobility and efficiency"
+      ],
+      "question": "An arrangement by independent firms to share the market of their products on quota basis is referred to as",
+      "options": {
+        "A": "trust",
+        "B": "integration",
+        "C": "syndicate",
+        "D": "cartel"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2010 Commerce Question 26 (Microeconomics — Market Structures). Syllabus objective: examine factors mobility and efficiency Verified answer: Option D (cartel).",
+      "explanation_short": "Correct Option: D (cartel) · Topic: Microeconomics (Market Structures).",
+      "explanation_pidgin": "For dis JAMB 2010 Commerce question under Microeconomics (Market Structures), the correct answer na Option D (cartel)."
+    },
+    {
+      "question_number": 27,
+      "question_id": "COM-2010-ORIG-Q27",
+      "canonical_id": "COM-2010-Q27",
+      "aloc_id": "5e5f4b15-69f3-4464-9333-04e06d56ec34",
+      "difficulty_id": "original",
+      "subject": "Commerce",
+      "year": 2010,
+      "topic": "Business Law And Environment",
+      "subtopic": "Contract Law",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "COMMERCE-BUSINESS-LAW-AND-ENVIRONMENT",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "examine factors mobility and efficiency"
+      ],
+      "question": "An illegal arrangement by manufacturers to control the price or condition of sale of a product is",
+      "options": {
+        "A": "ring",
+        "B": "factoring",
+        "C": "consortium",
+        "D": "merger"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2010 Commerce Question 27 (Business Law And Environment — Contract Law). Syllabus objective: examine factors mobility and efficiency Verified answer: Option C (consortium).",
+      "explanation_short": "Correct Option: C (consortium) · Topic: Business Law And Environment (Contract Law).",
+      "explanation_pidgin": "For dis JAMB 2010 Commerce question under Business Law And Environment (Contract Law), the correct answer na Option C (consortium)."
+    },
+    {
+      "question_number": 28,
+      "question_id": "COM-2010-ORIG-Q28",
+      "canonical_id": "COM-2010-Q28",
+      "aloc_id": "7ef7a11a-3c66-4b05-86bd-21fa5417084e",
+      "difficulty_id": "original",
+      "subject": "Commerce",
+      "year": 2010,
+      "topic": "Business Units",
+      "subtopic": "Public Enterprises",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "COMMERCE-BUSINESS-UNITS",
+      "difficulty_score": 4,
+      "learning_objectives": [
+        "compute and interpret Accounting ratios such as current, acid test and stock turnover"
+      ],
+      "question": "A public company with an authorized capital of N60,000, issued 36,000 shraes at 150k each. What is its capital?",
+      "options": {
+        "A": "N60,000",
+        "B": "N36,000",
+        "C": "N54,000",
+        "D": "N90,000"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2010 Commerce Question 28 (Business Units — Public Enterprises). Syllabus objective: compute and interpret Accounting ratios such as current, acid test and stock turnover Verified answer: Option C (N54,000).",
+      "explanation_short": "Correct Option: C (N54,000) · Topic: Business Units (Public Enterprises).",
+      "explanation_pidgin": "For dis JAMB 2010 Commerce question under Business Units (Public Enterprises), the correct answer na Option C (N54,000)."
+    },
+    {
+      "question_number": 29,
+      "question_id": "COM-2010-ORIG-Q29",
+      "canonical_id": "COM-2010-Q29",
+      "aloc_id": "d72def27-2800-44a8-9923-d61e05a40ff8",
+      "difficulty_id": "original",
+      "subject": "Commerce",
+      "year": 2010,
+      "topic": "Business Law And Environment",
+      "subtopic": "Trade Associations",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "COMMERCE-BUSINESS-LAW-AND-ENVIRONMENT",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "examine factors mobility and efficiency"
+      ],
+      "question": "One of the functions of NACCIMA is",
+      "options": {
+        "A": "negotiating with labour unions in matters of wages and conditions of service",
+        "B": "pooling of members’ resources for long-term investment",
+        "C": "disseminating information to members on matters relating to tariffs",
+        "D": "ensuring uniformity in labour matters and industrial relations."
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2010 Commerce Question 29 (Business Law And Environment — Trade Associations). Syllabus objective: examine factors mobility and efficiency Verified answer: Option D (ensuring uniformity in labour matters and industrial relations.).",
+      "explanation_short": "Correct Option: D (ensuring uniformity in labour matters and industrial relations.) · Topic: Business Law And Environment (Trade Associations).",
+      "explanation_pidgin": "For dis JAMB 2010 Commerce question under Business Law And Environment (Trade Associations), the correct answer na Option D (ensuring uniformity in labour matters and industrial relations.)."
+    },
+    {
+      "question_number": 30,
+      "question_id": "COM-2010-ORIG-Q30",
+      "canonical_id": "COM-2010-Q30",
+      "aloc_id": "ef8214a2-fe44-4b3d-bf8a-07d5382665f5",
+      "difficulty_id": "original",
+      "subject": "Commerce",
+      "year": 2010,
+      "topic": "Financial Economics",
+      "subtopic": "Money Markets",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-ECONOMICS-FINANCIAL-ECONOMICS",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "compare the advantages and disadvantages of privatization and commercialization"
+      ],
+      "question": "A characteristic of money which ensures that its value is not lost is",
+      "options": {
+        "A": "homogeneity",
+        "B": "easy portability",
+        "C": "divisibility",
+        "D": "relative scarcity"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2010 Commerce Question 30 (Financial Economics — Money Markets). Syllabus objective: compare the advantages and disadvantages of privatization and commercialization Verified answer: Option D (relative scarcity).",
+      "explanation_short": "Correct Option: D (relative scarcity) · Topic: Financial Economics (Money Markets).",
+      "explanation_pidgin": "For dis JAMB 2010 Commerce question under Financial Economics (Money Markets), the correct answer na Option D (relative scarcity)."
+    },
+    {
+      "question_number": 31,
+      "question_id": "COM-2010-ORIG-Q31",
+      "canonical_id": "COM-2010-Q31",
+      "aloc_id": "a1225ab0-442e-4a94-bbf7-9a53a8eaa5db",
+      "difficulty_id": "original",
+      "subject": "Commerce",
+      "year": 2010,
+      "topic": "Financial Economics",
+      "subtopic": "Banking",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-ECONOMICS-FINANCIAL-ECONOMICS",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "compare the advantages and disadvantages of privatization and commercialization"
+      ],
+      "question": "The instrument used in the capital market is",
+      "options": {
+        "A": "treasury bill",
+        "B": "bill of exchange",
+        "C": "stock",
+        "D": "debenture"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2010 Commerce Question 31 (Financial Economics — Banking). Syllabus objective: compare the advantages and disadvantages of privatization and commercialization Verified answer: Option C (stock).",
+      "explanation_short": "Correct Option: C (stock) · Topic: Financial Economics (Banking).",
+      "explanation_pidgin": "For dis JAMB 2010 Commerce question under Financial Economics (Banking), the correct answer na Option C (stock)."
+    },
+    {
+      "question_number": 32,
+      "question_id": "COM-2010-ORIG-Q32",
+      "canonical_id": "COM-2010-Q32",
+      "aloc_id": "78f94450-e216-4e90-819c-b7a24fb06b81",
+      "difficulty_id": "original",
+      "subject": "Commerce",
+      "year": 2010,
+      "topic": "Financial Economics",
+      "subtopic": "Banking",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-ECONOMICS-FINANCIAL-ECONOMICS",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "compare the advantages and disadvantages of privatization and commercialization"
+      ],
+      "question": "A pre-requisite for admission into the second-tier securities Market is for a company to",
+      "options": {
+        "A": "make 20% of its equity share available to he public for subscription",
+        "B": "have a minimum of 100 shareholders",
+        "C": "have a maximum of 100 shareholders",
+        "D": "make 10% of its equity share available to the public for subscription"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2010 Commerce Question 32 (Financial Economics — Banking). Syllabus objective: compare the advantages and disadvantages of privatization and commercialization Verified answer: Option D (make 10% of its equity share available to the public for subscription).",
+      "explanation_short": "Correct Option: D (make 10% of its equity share available to the public for subscription) · Topic: Financial Economics (Banking).",
+      "explanation_pidgin": "For dis JAMB 2010 Commerce question under Financial Economics (Banking), the correct answer na Option D (make 10% of its equity share available to the public for subscription)."
+    },
+    {
+      "question_number": 33,
+      "question_id": "COM-2010-ORIG-Q33",
+      "canonical_id": "COM-2010-Q33",
+      "aloc_id": "95f84feb-2584-4dd1-9904-570f297a6901",
+      "difficulty_id": "original",
+      "subject": "Commerce",
+      "year": 2010,
+      "topic": "Business Law And Environment",
+      "subtopic": "Contract Law",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "COMMERCE-BUSINESS-LAW-AND-ENVIRONMENT",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "examine factors mobility and efficiency"
+      ],
+      "question": "The tree components of staffing are",
+      "options": {
+        "A": "recruitment, interview and appointment",
+        "B": "recruitment, test and placement",
+        "C": "recruitment, selection and appointment",
+        "D": "recruitment, selection and placement"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2010 Commerce Question 33 (Business Law And Environment — Contract Law). Syllabus objective: examine factors mobility and efficiency Verified answer: Option D (recruitment, selection and placement).",
+      "explanation_short": "Correct Option: D (recruitment, selection and placement) · Topic: Business Law And Environment (Contract Law).",
+      "explanation_pidgin": "For dis JAMB 2010 Commerce question under Business Law And Environment (Contract Law), the correct answer na Option D (recruitment, selection and placement)."
+    },
+    {
+      "question_number": 34,
+      "question_id": "COM-2010-ORIG-Q34",
+      "canonical_id": "COM-2010-Q34",
+      "aloc_id": "b0951af5-ef9e-417d-872b-07f8fad91e45",
+      "difficulty_id": "original",
+      "subject": "Commerce",
+      "year": 2010,
+      "topic": "Nigerian Government",
+      "subtopic": "UTME Objective",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "difficulty_score": 1,
+      "question": "Which of the following is a matter of personal preference on the part of a superior officer?",
+      "options": {
+        "A": "Unity of command",
+        "B": "span of control",
+        "C": "delegation of authority",
+        "D": "unity of direction"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2010 Commerce Question 34 (Nigerian Government — UTME Objective). Syllabus objective: Master Nigerian Government (UTME Objective) under JAMB UTME conditions. Verified answer: Option C (delegation of authority).",
+      "explanation_short": "Correct Option: C (delegation of authority) · Topic: Nigerian Government (UTME Objective).",
+      "explanation_pidgin": "For dis JAMB 2010 Commerce question under Nigerian Government (UTME Objective), the correct answer na Option C (delegation of authority)."
+    },
+    {
+      "question_number": 35,
+      "question_id": "COM-2010-ORIG-Q35",
+      "canonical_id": "COM-2010-Q35",
+      "aloc_id": "911c9a99-2895-4509-9427-7d34bf1fb541",
+      "difficulty_id": "original",
+      "subject": "Commerce",
+      "year": 2010,
+      "topic": "Business Units",
+      "subtopic": "UTME Objective",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "COMMERCE-BUSINESS-UNITS",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "examine factors mobility and efficiency"
+      ],
+      "question": "The conversion of raw materials into finished goods leads to the creation of",
+      "options": {
+        "A": "form utility",
+        "B": "product utility",
+        "C": "possession utility",
+        "D": "place utility"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2010 Commerce Question 35 (Business Units — UTME Objective). Syllabus objective: examine factors mobility and efficiency Verified answer: Option A (form utility).",
+      "explanation_short": "Correct Option: A (form utility) · Topic: Business Units (UTME Objective).",
+      "explanation_pidgin": "For dis JAMB 2010 Commerce question under Business Units (UTME Objective), the correct answer na Option A (form utility)."
+    },
+    {
+      "question_number": 36,
+      "question_id": "COM-2010-ORIG-Q36",
+      "canonical_id": "COM-2010-Q36",
+      "aloc_id": "02fd24b7-46fc-4322-aaf2-ba8b09135824",
+      "difficulty_id": "original",
+      "subject": "Commerce",
+      "year": 2010,
+      "topic": "Microeconomics",
+      "subtopic": "UTME Objective",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-ECONOMICS-MICROECONOMICS",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "examine factors mobility and efficiency"
+      ],
+      "question": "The main concern of marketing concept is to",
+      "options": {
+        "A": "reduce the number of retail outlets",
+        "B": "identify consumer needs and satisfy them",
+        "C": "increase sales to meet consumer needs",
+        "D": "encourage division of labour."
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2010 Commerce Question 36 (Microeconomics — UTME Objective). Syllabus objective: examine factors mobility and efficiency Verified answer: Option B (identify consumer needs and satisfy them).",
+      "explanation_short": "Correct Option: B (identify consumer needs and satisfy them) · Topic: Microeconomics (UTME Objective).",
+      "explanation_pidgin": "For dis JAMB 2010 Commerce question under Microeconomics (UTME Objective), the correct answer na Option B (identify consumer needs and satisfy them)."
+    },
+    {
+      "question_number": 37,
+      "question_id": "COM-2010-ORIG-Q37",
+      "canonical_id": "COM-2010-Q37",
+      "aloc_id": "509d6045-56aa-4154-b19d-77991b78c350",
+      "difficulty_id": "original",
+      "subject": "Commerce",
+      "year": 2010,
+      "topic": "Financial Economics",
+      "subtopic": "Price Determination",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-ECONOMICS-FINANCIAL-ECONOMICS",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "compare the advantages and disadvantages of privatization and commercialization"
+      ],
+      "question": "The best pricing strategy for a company that produces warm clothing is",
+      "options": {
+        "A": "target return pricing",
+        "B": "bid pricing",
+        "C": "variable pricing",
+        "D": "product line pricing"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2010 Commerce Question 37 (Financial Economics — Price Determination). Syllabus objective: compare the advantages and disadvantages of privatization and commercialization Verified answer: Option D (product line pricing).",
+      "explanation_short": "Correct Option: D (product line pricing) · Topic: Financial Economics (Price Determination).",
+      "explanation_pidgin": "For dis JAMB 2010 Commerce question under Financial Economics (Price Determination), the correct answer na Option D (product line pricing)."
+    },
+    {
+      "question_number": 38,
+      "question_id": "COM-2010-ORIG-Q38",
+      "canonical_id": "COM-2010-Q38",
+      "aloc_id": "878e8689-b198-428b-a1bd-344d4407b7a9",
+      "difficulty_id": "original",
+      "subject": "Commerce",
+      "year": 2010,
+      "topic": "Marketing And Advertising",
+      "subtopic": "Public Relations",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "COMMERCE-MARKETING-AND-ADVERTISING",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "compare the advantages and disadvantages of privatization and commercialization"
+      ],
+      "question": "The deliberate and sustained efforts of an organization towards the creation of goodwill for its products and services is through",
+      "options": {
+        "A": "Public relations",
+        "B": "advertising",
+        "C": "sales promotion",
+        "D": "rebranding"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2010 Commerce Question 38 (Marketing And Advertising — Public Relations). Syllabus objective: compare the advantages and disadvantages of privatization and commercialization Verified answer: Option A (Public relations).",
+      "explanation_short": "Correct Option: A (Public relations) · Topic: Marketing And Advertising (Public Relations).",
+      "explanation_pidgin": "For dis JAMB 2010 Commerce question under Marketing And Advertising (Public Relations), the correct answer na Option A (Public relations)."
+    },
+    {
+      "question_number": 39,
+      "question_id": "COM-2010-ORIG-Q39",
+      "canonical_id": "COM-2010-Q39",
+      "aloc_id": "33778611-8b76-4cb8-bc66-f94117ae1d59",
+      "difficulty_id": "original",
+      "subject": "Commerce",
+      "year": 2010,
+      "topic": "Marketing And Advertising",
+      "subtopic": "Branding",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "COMMERCE-MARKETING-AND-ADVERTISING",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "examine factors mobility and efficiency"
+      ],
+      "question": "The label on a product such as ‘pampers’ is a type of",
+      "options": {
+        "A": "trademark",
+        "B": "branding",
+        "C": "packaging",
+        "D": "patent right"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2010 Commerce Question 39 (Marketing And Advertising — Branding). Syllabus objective: examine factors mobility and efficiency Verified answer: Option A (trademark).",
+      "explanation_short": "Correct Option: A (trademark) · Topic: Marketing And Advertising (Branding).",
+      "explanation_pidgin": "For dis JAMB 2010 Commerce question under Marketing And Advertising (Branding), the correct answer na Option A (trademark)."
+    },
+    {
+      "question_number": 40,
+      "question_id": "COM-2010-ORIG-Q40",
+      "canonical_id": "COM-2010-Q40",
+      "aloc_id": "4b1d1a7f-f9af-4f9d-a4fb-adf8831ae2e3",
+      "difficulty_id": "original",
+      "subject": "Commerce",
+      "year": 2010,
+      "topic": "Political Concepts",
+      "subtopic": "UTME Objective",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "difficulty_score": 3,
+      "question": "An opportunity to reject a binding contract at will by a third party is said to be a",
+      "options": {
+        "A": "valid contract",
+        "B": "quasi contract",
+        "C": "voidable contract",
+        "D": "conditional contract"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2010 Commerce Question 40 (Political Concepts — UTME Objective). Syllabus objective: Master Political Concepts (UTME Objective) under JAMB UTME conditions. Verified answer: Option C (voidable contract).",
+      "explanation_short": "Correct Option: C (voidable contract) · Topic: Political Concepts (UTME Objective).",
+      "explanation_pidgin": "For dis JAMB 2010 Commerce question under Political Concepts (UTME Objective), the correct answer na Option C (voidable contract)."
+    },
+    {
+      "question_number": 41,
+      "question_id": "COM-2010-ORIG-Q41",
+      "canonical_id": "COM-2010-Q41",
+      "aloc_id": "5dac222e-4ce4-41cd-98ed-3ac377a7eceb",
+      "difficulty_id": "original",
+      "subject": "Commerce",
+      "year": 2010,
+      "topic": "Business Law And Environment",
+      "subtopic": "Agency",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "COMMERCE-BUSINESS-LAW-AND-ENVIRONMENT",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "examine factors mobility and efficiency"
+      ],
+      "question": "An agency contract must involve",
+      "options": {
+        "A": "a principal and a consumer",
+        "B": "a principal and a producer",
+        "C": "a principal and a third party",
+        "D": "a principal and a third party"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2010 Commerce Question 41 (Business Law And Environment — Agency). Syllabus objective: examine factors mobility and efficiency Verified answer: Option D (a principal and a third party).",
+      "explanation_short": "Correct Option: D (a principal and a third party) · Topic: Business Law And Environment (Agency).",
+      "explanation_pidgin": "For dis JAMB 2010 Commerce question under Business Law And Environment (Agency), the correct answer na Option D (a principal and a third party)."
+    },
+    {
+      "question_number": 42,
+      "question_id": "COM-2010-ORIG-Q42",
+      "canonical_id": "COM-2010-Q42",
+      "aloc_id": "f7568803-a1c4-4055-b21b-4825bf8c5b50",
+      "difficulty_id": "original",
+      "subject": "Commerce",
+      "year": 2010,
+      "topic": "Business Law And Environment",
+      "subtopic": "Intellectual Property",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "COMMERCE-BUSINESS-LAW-AND-ENVIRONMENT",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "appraise government population policy in Nigeria"
+      ],
+      "question": "The difference between trademark and patent right is that the latter",
+      "options": {
+        "A": "gives exclusive right to import a particular good",
+        "B": "is conferred by the government",
+        "C": "confers monopoly on a product",
+        "D": "confers exclusive right to publish literary works."
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2010 Commerce Question 42 (Business Law And Environment — Intellectual Property). Syllabus objective: appraise government population policy in Nigeria Verified answer: Option C (confers monopoly on a product).",
+      "explanation_short": "Correct Option: C (confers monopoly on a product) · Topic: Business Law And Environment (Intellectual Property).",
+      "explanation_pidgin": "For dis JAMB 2010 Commerce question under Business Law And Environment (Intellectual Property), the correct answer na Option C (confers monopoly on a product)."
+    },
+    {
+      "question_number": 43,
+      "question_id": "COM-2010-ORIG-Q43",
+      "canonical_id": "COM-2010-Q43",
+      "aloc_id": "81845eee-8c03-4109-a002-f99b1a1ef0e0",
+      "difficulty_id": "original",
+      "subject": "Commerce",
+      "year": 2010,
+      "topic": "Marketing And Advertising",
+      "subtopic": "Consumer Protection",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "COMMERCE-MARKETING-AND-ADVERTISING",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "examine factors mobility and efficiency"
+      ],
+      "question": "Which of the following is a function of consumerism?",
+      "options": {
+        "A": "Protecting consumers’ rights",
+        "B": "providing consumers’ choice",
+        "C": "providing consumers’ needs",
+        "D": "Making profiteering impossible"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2010 Commerce Question 43 (Marketing And Advertising — Consumer Protection). Syllabus objective: examine factors mobility and efficiency Verified answer: Option A (Protecting consumers’ rights).",
+      "explanation_short": "Correct Option: A (Protecting consumers’ rights) · Topic: Marketing And Advertising (Consumer Protection).",
+      "explanation_pidgin": "For dis JAMB 2010 Commerce question under Marketing And Advertising (Consumer Protection), the correct answer na Option A (Protecting consumers’ rights)."
+    },
+    {
+      "question_number": 44,
+      "question_id": "COM-2010-ORIG-Q44",
+      "canonical_id": "COM-2010-Q44",
+      "aloc_id": "da1b99d6-804b-4896-9e75-81d3602e409c",
+      "difficulty_id": "original",
+      "subject": "Commerce",
+      "year": 2010,
+      "topic": "Marketing And Advertising",
+      "subtopic": "E Commerce",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "COMMERCE-MARKETING-AND-ADVERTISING",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "compare the advantages and disadvantages of privatization and commercialization"
+      ],
+      "question": "A printed copy of processed information from the computer is the",
+      "options": {
+        "A": "soft copy",
+        "B": "file copy",
+        "C": "scanned copy",
+        "D": "hard copy"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2010 Commerce Question 44 (Marketing And Advertising — E Commerce). Syllabus objective: compare the advantages and disadvantages of privatization and commercialization Verified answer: Option D (hard copy).",
+      "explanation_short": "Correct Option: D (hard copy) · Topic: Marketing And Advertising (E Commerce).",
+      "explanation_pidgin": "For dis JAMB 2010 Commerce question under Marketing And Advertising (E Commerce), the correct answer na Option D (hard copy)."
+    },
+    {
+      "question_number": 45,
+      "question_id": "COM-2010-ORIG-Q45",
+      "canonical_id": "COM-2010-Q45",
+      "aloc_id": "0eff19be-fa68-43de-b039-b26b1aaa1dca",
+      "difficulty_id": "original",
+      "subject": "Commerce",
+      "year": 2010,
+      "topic": "Trade",
+      "subtopic": "Home Trade",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "difficulty_score": 1,
+      "question": "The central working system of a computer used for data processing is the",
+      "options": {
+        "A": "memory unit",
+        "B": "monitor",
+        "C": "floppy disk drive",
+        "D": "hard drive"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2010 Commerce Question 45 (Trade — Home Trade). Syllabus objective: Master Trade (Home Trade) under JAMB UTME conditions. Verified answer: Option B (monitor).",
+      "explanation_short": "Correct Option: B (monitor) · Topic: Trade (Home Trade).",
+      "explanation_pidgin": "For dis JAMB 2010 Commerce question under Trade (Home Trade), the correct answer na Option B (monitor)."
+    },
+    {
+      "question_number": 46,
+      "question_id": "COM-2010-ORIG-Q46",
+      "canonical_id": "COM-2010-Q46",
+      "aloc_id": "855e3487-493c-4d7c-9397-d12dfc42fa96",
+      "difficulty_id": "original",
+      "subject": "Commerce",
+      "year": 2010,
+      "topic": "Development Economics",
+      "subtopic": "Nigeria Economy",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-ECONOMICS-DEVELOPMENT-ECONOMICS",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "appraise government population policy in Nigeria"
+      ],
+      "question": "The major problem confronting Cyber Café operators is",
+      "options": {
+        "A": "Advanced fee fraud by clientele",
+        "B": "poor network coverage",
+        "C": "high operating costs",
+        "D": "copyright violations by clients"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2010 Commerce Question 46 (Development Economics — Nigeria Economy). Syllabus objective: appraise government population policy in Nigeria Verified answer: Option C (high operating costs).",
+      "explanation_short": "Correct Option: C (high operating costs) · Topic: Development Economics (Nigeria Economy).",
+      "explanation_pidgin": "For dis JAMB 2010 Commerce question under Development Economics (Nigeria Economy), the correct answer na Option C (high operating costs)."
+    },
+    {
+      "question_number": 47,
+      "question_id": "COM-2010-ORIG-Q47",
+      "canonical_id": "COM-2010-Q47",
+      "aloc_id": "bf6374d8-12ec-4eee-b9bb-436ad960e600",
+      "difficulty_id": "original",
+      "subject": "Commerce",
+      "year": 2010,
+      "topic": "Transport And Communications",
+      "subtopic": "Communication Services",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "COMMERCE-TRANSPORT-AND-COMMUNICATIONS",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "compare the advantages and disadvantages of privatization and commercialization"
+      ],
+      "question": "A device that enables the downloading of information from the internet is the",
+      "options": {
+        "A": "floppy drive",
+        "B": "compact disk",
+        "C": "modem",
+        "D": "blue tooth"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2010 Commerce Question 47 (Transport And Communications — Communication Services). Syllabus objective: compare the advantages and disadvantages of privatization and commercialization Verified answer: Option C (modem).",
+      "explanation_short": "Correct Option: C (modem) · Topic: Transport And Communications (Communication Services).",
+      "explanation_pidgin": "For dis JAMB 2010 Commerce question under Transport And Communications (Communication Services), the correct answer na Option C (modem)."
+    },
+    {
+      "question_number": 48,
+      "question_id": "COM-2010-ORIG-Q48",
+      "canonical_id": "COM-2010-Q48",
+      "aloc_id": "099dd1ad-6f10-4730-835d-9d4254d2e8b7",
+      "difficulty_id": "original",
+      "subject": "Commerce",
+      "year": 2010,
+      "topic": "Finance And Banking",
+      "subtopic": "Banking",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "COMMERCE-FINANCE-AND-BANKING",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "compare the advantages and disadvantages of privatization and commercialization"
+      ],
+      "question": "In e-baking, ATM means",
+      "options": {
+        "A": "authentic Teller Machine",
+        "B": "Automatic Teller Machine",
+        "C": "All-purpose Teller Machine",
+        "D": "Automated Teller Machine"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2010 Commerce Question 48 (Finance And Banking — Banking). Syllabus objective: compare the advantages and disadvantages of privatization and commercialization Verified answer: Option D (Automated Teller Machine).",
+      "explanation_short": "Correct Option: D (Automated Teller Machine) · Topic: Finance And Banking (Banking).",
+      "explanation_pidgin": "For dis JAMB 2010 Commerce question under Finance And Banking (Banking), the correct answer na Option D (Automated Teller Machine)."
+    },
+    {
+      "question_number": 49,
+      "question_id": "COM-2010-ORIG-Q49",
+      "canonical_id": "COM-2010-Q49",
+      "aloc_id": "4aa5e389-4f09-4e90-b94e-594df6e58626",
+      "difficulty_id": "original",
+      "subject": "Commerce",
+      "year": 2010,
+      "topic": "Development Economics",
+      "subtopic": "National Issues",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-ECONOMICS-DEVELOPMENT-ECONOMICS",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "appraise government population policy in Nigeria"
+      ],
+      "question": "One way by which a business can discharge its social responsibility to its community is to",
+      "options": {
+        "A": "hold monthly meetings of its customers",
+        "B": "build houses for its executives",
+        "C": "award scholarship to staff children",
+        "D": "build public health centres."
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2010 Commerce Question 49 (Development Economics — National Issues). Syllabus objective: appraise government population policy in Nigeria Verified answer: Option D (build public health centres.).",
+      "explanation_short": "Correct Option: D (build public health centres.) · Topic: Development Economics (National Issues).",
+      "explanation_pidgin": "For dis JAMB 2010 Commerce question under Development Economics (National Issues), the correct answer na Option D (build public health centres.)."
+    }
+  ]
+}
