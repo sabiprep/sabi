@@ -917,6 +917,26 @@ export const CATALOG_SUBJECT_METADATA: CatalogSubjectMeta[] = [
     "subjectSlug": "christian-religious-studies",
     "years": [
       {
+        "year": 2009,
+        "originalQuestions": 50
+      },
+      {
+        "year": 2010,
+        "originalQuestions": 50
+      },
+      {
+        "year": 2011,
+        "originalQuestions": 50
+      },
+      {
+        "year": 2013,
+        "originalQuestions": 49
+      },
+      {
+        "year": 2015,
+        "originalQuestions": 50
+      },
+      {
         "year": 2019,
         "originalQuestions": 94
       }

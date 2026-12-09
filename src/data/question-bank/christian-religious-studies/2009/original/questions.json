@@ -1,0 +1,1506 @@
+{
+  "id": "original",
+  "variant": "original",
+  "subject": "Christian Religious Studies",
+  "subject_slug": "christian-religious-studies",
+  "year": 2009,
+  "total_questions": 50,
+  "questions": [
+    {
+      "question_number": 1,
+      "question_id": "CRS-2009-ORIG-Q01",
+      "canonical_id": "CRS-2009-Q01",
+      "aloc_id": "bad438c2-96ba-449b-99a0-c04c4721f453",
+      "difficulty_id": "original",
+      "subject": "Christian Religious Studies",
+      "year": 2009,
+      "topic": "Christian Living",
+      "subtopic": "Civic Responsibility",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHRISTIAN-RELIGIOUS-STUDIES-CHRISTIAN-LIVING",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "identify ways of curbing sexual immorality"
+      ],
+      "question": "In Timothy, Paul urges Christians to pray for kings and those in authority for the achievement of",
+      "options": {
+        "A": "a successful Christian life",
+        "B": "godly and acceptable life",
+        "C": "peace and exaltation in life",
+        "D": "quiet and peaceable life."
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2009 Christian Religious Studies Question 1 (Christian Living — Civic Responsibility). Syllabus objective: identify ways of curbing sexual immorality Verified answer: Option D (quiet and peaceable life.).",
+      "explanation_short": "Correct Option: D (quiet and peaceable life.) · Topic: Christian Living (Civic Responsibility).",
+      "explanation_pidgin": "For dis JAMB 2009 Christian Religious Studies question under Christian Living (Civic Responsibility), the correct answer na Option D (quiet and peaceable life.)."
+    },
+    {
+      "question_number": 2,
+      "question_id": "CRS-2009-ORIG-Q02",
+      "canonical_id": "CRS-2009-Q02",
+      "aloc_id": "00ce26cb-3b13-4e6c-b565-0d5baba5565c",
+      "difficulty_id": "original",
+      "subject": "Christian Religious Studies",
+      "year": 2009,
+      "topic": "New Testament",
+      "subtopic": "UTME Objective",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHRISTIAN-RELIGIOUS-STUDIES-NEW-TESTAMENT",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "assess Paul's role in the mission to the Gentiles"
+      ],
+      "question": "According to Galatians, one of the benefits of being a joint heir with Christ is having His Spirit in",
+      "options": {
+        "A": "worship",
+        "B": "the heart",
+        "C": "the body",
+        "D": "prayers"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2009 Christian Religious Studies Question 2 (New Testament — UTME Objective). Syllabus objective: assess Paul's role in the mission to the Gentiles Verified answer: Option B (the heart).",
+      "explanation_short": "Correct Option: B (the heart) · Topic: New Testament (UTME Objective).",
+      "explanation_pidgin": "For dis JAMB 2009 Christian Religious Studies question under New Testament (UTME Objective), the correct answer na Option B (the heart)."
+    },
+    {
+      "question_number": 3,
+      "question_id": "CRS-2009-ORIG-Q03",
+      "canonical_id": "CRS-2009-Q03",
+      "aloc_id": "cdfcbd75-8b48-4dde-955e-906ff94de05e",
+      "difficulty_id": "original",
+      "subject": "Christian Religious Studies",
+      "year": 2009,
+      "topic": "Christian Living",
+      "subtopic": "Interpersonal Relationships And Christian Family",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHRISTIAN-RELIGIOUS-STUDIES-CHRISTIAN-LIVING",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "identify ways of curbing sexual immorality"
+      ],
+      "question": "According to Ephesians, children who obey their parents in the Lord will",
+      "options": {
+        "A": "be happy",
+        "B": "go to heaven",
+        "C": "have long life",
+        "D": "be great."
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2009 Christian Religious Studies Question 3 (Christian Living — Interpersonal Relationships And Christian Family). Syllabus objective: identify ways of curbing sexual immorality Verified answer: Option C (have long life).",
+      "explanation_short": "Correct Option: C (have long life) · Topic: Christian Living (Interpersonal Relationships And Christian Family).",
+      "explanation_pidgin": "For dis JAMB 2009 Christian Religious Studies question under Christian Living (Interpersonal Relationships And Christian Family), the correct answer na Option C (have long life)."
+    },
+    {
+      "question_number": 4,
+      "question_id": "CRS-2009-ORIG-Q04",
+      "canonical_id": "CRS-2009-Q04",
+      "aloc_id": "9acde761-1da2-4c28-9dd8-288686b39886",
+      "difficulty_id": "original",
+      "subject": "Christian Religious Studies",
+      "year": 2009,
+      "topic": "New Testament",
+      "subtopic": "Epistles",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHRISTIAN-RELIGIOUS-STUDIES-NEW-TESTAMENT",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "assess Paul's role in the mission to the Gentiles"
+      ],
+      "question": "According to Thessalonians, the day of the Lord will not come unless the",
+      "options": {
+        "A": "living die first",
+        "B": "scoffers come first",
+        "C": "dead rise first",
+        "D": "rebellion comes first."
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2009 Christian Religious Studies Question 4 (New Testament — Epistles). Syllabus objective: assess Paul's role in the mission to the Gentiles Verified answer: Option D (rebellion comes first.).",
+      "explanation_short": "Correct Option: D (rebellion comes first.) · Topic: New Testament (Epistles).",
+      "explanation_pidgin": "For dis JAMB 2009 Christian Religious Studies question under New Testament (Epistles), the correct answer na Option D (rebellion comes first.)."
+    },
+    {
+      "question_number": 5,
+      "question_id": "CRS-2009-ORIG-Q05",
+      "canonical_id": "CRS-2009-Q05",
+      "aloc_id": "89157728-4b21-41c8-9d46-5d5376576071",
+      "difficulty_id": "original",
+      "subject": "Christian Religious Studies",
+      "year": 2009,
+      "topic": "New Testament",
+      "subtopic": "Epistles",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHRISTIAN-RELIGIOUS-STUDIES-NEW-TESTAMENT",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "assess Paul's role in the mission to the Gentiles"
+      ],
+      "question": "In Romans, Paul condemned sin taking over mortal bodies in the new life as instruments of",
+      "options": {
+        "A": "greediness",
+        "B": "wickedness",
+        "C": "sadness",
+        "D": "foolishness."
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2009 Christian Religious Studies Question 5 (New Testament — Epistles). Syllabus objective: assess Paul's role in the mission to the Gentiles Verified answer: Option B (wickedness).",
+      "explanation_short": "Correct Option: B (wickedness) · Topic: New Testament (Epistles).",
+      "explanation_pidgin": "For dis JAMB 2009 Christian Religious Studies question under New Testament (Epistles), the correct answer na Option B (wickedness)."
+    },
+    {
+      "question_number": 6,
+      "question_id": "CRS-2009-ORIG-Q06",
+      "canonical_id": "CRS-2009-Q06",
+      "aloc_id": "e5e9a4bf-931e-454d-bf19-5500824295dc",
+      "difficulty_id": "original",
+      "subject": "Christian Religious Studies",
+      "year": 2009,
+      "topic": "Christian Living",
+      "subtopic": "Impartiality",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHRISTIAN-RELIGIOUS-STUDIES-CHRISTIAN-LIVING",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "identify ways of curbing sexual immorality"
+      ],
+      "question": "In his teaching on partiality, James declares that mercy triumphs over",
+      "options": {
+        "A": "judgment",
+        "B": "righteousness",
+        "C": "grace",
+        "D": "faith."
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2009 Christian Religious Studies Question 6 (Christian Living — Impartiality). Syllabus objective: identify ways of curbing sexual immorality Verified answer: Option A (judgment).",
+      "explanation_short": "Correct Option: A (judgment) · Topic: Christian Living (Impartiality).",
+      "explanation_pidgin": "For dis JAMB 2009 Christian Religious Studies question under Christian Living (Impartiality), the correct answer na Option A (judgment)."
+    },
+    {
+      "question_number": 7,
+      "question_id": "CRS-2009-ORIG-Q07",
+      "canonical_id": "CRS-2009-Q07",
+      "aloc_id": "9caae1ec-3c93-4036-a5d0-32b8e900ba0e",
+      "difficulty_id": "original",
+      "subject": "Christian Religious Studies",
+      "year": 2009,
+      "topic": "Christian Living",
+      "subtopic": "Spiritual Gifts",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHRISTIAN-RELIGIOUS-STUDIES-CHRISTIAN-LIVING",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "identify ways of curbing sexual immorality"
+      ],
+      "question": "In Paul’s arrangement of the spiritual gifts in Corinthians, the last is",
+      "options": {
+        "A": "the utterance of wisdom",
+        "B": "interpretation of tongues",
+        "C": "gifts of healing",
+        "D": "various kinds of tongues."
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2009 Christian Religious Studies Question 7 (Christian Living — Spiritual Gifts). Syllabus objective: identify ways of curbing sexual immorality Verified answer: Option B (interpretation of tongues).",
+      "explanation_short": "Correct Option: B (interpretation of tongues) · Topic: Christian Living (Spiritual Gifts).",
+      "explanation_pidgin": "For dis JAMB 2009 Christian Religious Studies question under Christian Living (Spiritual Gifts), the correct answer na Option B (interpretation of tongues)."
+    },
+    {
+      "question_number": 8,
+      "question_id": "CRS-2009-ORIG-Q08",
+      "canonical_id": "CRS-2009-Q08",
+      "aloc_id": "737b7f9c-a5b6-46c2-8d84-2aa0a3fed04e",
+      "difficulty_id": "original",
+      "subject": "Christian Religious Studies",
+      "year": 2009,
+      "topic": "New Testament",
+      "subtopic": "Sermon On The Mount",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHRISTIAN-RELIGIOUS-STUDIES-NEW-TESTAMENT",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "assess Paul's role in the mission to the Gentiles"
+      ],
+      "question": "In His sermon on the Mount, Jesus said that the poor in spirit are blessed for they would",
+      "options": {
+        "A": "be satisfied",
+        "B": "be comforted on the last day",
+        "C": "inherit the kingdom of heaven",
+        "D": "inherit the earth."
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2009 Christian Religious Studies Question 8 (New Testament — Sermon On The Mount). Syllabus objective: assess Paul's role in the mission to the Gentiles Verified answer: Option A (be satisfied).",
+      "explanation_short": "Correct Option: A (be satisfied) · Topic: New Testament (Sermon On The Mount).",
+      "explanation_pidgin": "For dis JAMB 2009 Christian Religious Studies question under New Testament (Sermon On The Mount), the correct answer na Option A (be satisfied)."
+    },
+    {
+      "question_number": 9,
+      "question_id": "CRS-2009-ORIG-Q09",
+      "canonical_id": "CRS-2009-Q09",
+      "aloc_id": "c1aed761-63c7-4534-ab18-8bc390ee89a3",
+      "difficulty_id": "original",
+      "subject": "Christian Religious Studies",
+      "year": 2009,
+      "topic": "New Testament",
+      "subtopic": "Resurrection Appearances Ascension",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHRISTIAN-RELIGIOUS-STUDIES-NEW-TESTAMENT",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "assess Paul's role in the mission to the Gentiles"
+      ],
+      "question": "According to Matthew, the stone on the tomb of Jesus was removed by",
+      "options": {
+        "A": "an angel",
+        "B": "a Roman soldier",
+        "C": "Mary Magdalene",
+        "D": "Peter and John."
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2009 Christian Religious Studies Question 9 (New Testament — Resurrection Appearances Ascension). Syllabus objective: assess Paul's role in the mission to the Gentiles Verified answer: Option A (an angel).",
+      "explanation_short": "Correct Option: A (an angel) · Topic: New Testament (Resurrection Appearances Ascension).",
+      "explanation_pidgin": "For dis JAMB 2009 Christian Religious Studies question under New Testament (Resurrection Appearances Ascension), the correct answer na Option A (an angel)."
+    },
+    {
+      "question_number": 10,
+      "question_id": "CRS-2009-ORIG-Q10",
+      "canonical_id": "CRS-2009-Q10",
+      "aloc_id": "cbc2cda4-1458-4968-948b-240b15ed79ba",
+      "difficulty_id": "original",
+      "subject": "Christian Religious Studies",
+      "year": 2009,
+      "topic": "New Testament",
+      "subtopic": "Birth And Early Life Of Jesus",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHRISTIAN-RELIGIOUS-STUDIES-NEW-TESTAMENT",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "assess Paul's role in the mission to the Gentiles"
+      ],
+      "question": "Angel Gabriel told Zachariah that he would become dumb until John was born because he",
+      "options": {
+        "A": "looked down on the Angel",
+        "B": "was advanced in age",
+        "C": "disagreed with Elizabeth, his wife",
+        "D": "did not believe God’s words."
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2009 Christian Religious Studies Question 10 (New Testament — Birth And Early Life Of Jesus). Syllabus objective: assess Paul's role in the mission to the Gentiles Verified answer: Option D (did not believe God’s words.).",
+      "explanation_short": "Correct Option: D (did not believe God’s words.) · Topic: New Testament (Birth And Early Life Of Jesus).",
+      "explanation_pidgin": "For dis JAMB 2009 Christian Religious Studies question under New Testament (Birth And Early Life Of Jesus), the correct answer na Option D (did not believe God’s words.)."
+    },
+    {
+      "question_number": 11,
+      "question_id": "CRS-2009-ORIG-Q11",
+      "canonical_id": "CRS-2009-Q11",
+      "aloc_id": "e2509a17-399c-46de-a817-336c7247dad1",
+      "difficulty_id": "original",
+      "subject": "Christian Religious Studies",
+      "year": 2009,
+      "topic": "New Testament",
+      "subtopic": "Council Of Jerusalem",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHRISTIAN-RELIGIOUS-STUDIES-NEW-TESTAMENT",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "assess Paul's role in the mission to the Gentiles"
+      ],
+      "question": "“...but should write to them to abstain from the pollutions of idols and from unchastity and from what is strangled and from blood...” The statement above was made at the Council of Jerusalem by",
+      "options": {
+        "A": "Philip",
+        "B": "Simon",
+        "C": "James",
+        "D": "Peter"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2009 Christian Religious Studies Question 11 (New Testament — Council Of Jerusalem). Syllabus objective: assess Paul's role in the mission to the Gentiles Verified answer: Option D (Peter).",
+      "explanation_short": "Correct Option: D (Peter) · Topic: New Testament (Council Of Jerusalem).",
+      "explanation_pidgin": "For dis JAMB 2009 Christian Religious Studies question under New Testament (Council Of Jerusalem), the correct answer na Option D (Peter)."
+    },
+    {
+      "question_number": 12,
+      "question_id": "CRS-2009-ORIG-Q12",
+      "canonical_id": "CRS-2009-Q12",
+      "aloc_id": "8eecfe2c-c7fd-4043-8ecc-dfe2eec5e4ae",
+      "difficulty_id": "original",
+      "subject": "Christian Religious Studies",
+      "year": 2009,
+      "topic": "New Testament",
+      "subtopic": "Miracles Nature Resuscitation Healing Exorcism",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHRISTIAN-RELIGIOUS-STUDIES-NEW-TESTAMENT",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "assess Paul's role in the mission to the Gentiles"
+      ],
+      "question": "In the country of the Gerasenes, Jesus healed the",
+      "options": {
+        "A": "man possessed of demons",
+        "B": "paralytic at the pool",
+        "C": "leper",
+        "D": "blind man."
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2009 Christian Religious Studies Question 12 (New Testament — Miracles Nature Resuscitation Healing Exorcism). Syllabus objective: assess Paul's role in the mission to the Gentiles Verified answer: Option A (man possessed of demons).",
+      "explanation_short": "Correct Option: A (man possessed of demons) · Topic: New Testament (Miracles Nature Resuscitation Healing Exorcism).",
+      "explanation_pidgin": "For dis JAMB 2009 Christian Religious Studies question under New Testament (Miracles Nature Resuscitation Healing Exorcism), the correct answer na Option A (man possessed of demons)."
+    },
+    {
+      "question_number": 13,
+      "question_id": "CRS-2009-ORIG-Q13",
+      "canonical_id": "CRS-2009-Q13",
+      "aloc_id": "ca1cbb46-67a6-4899-b397-d387422e0310",
+      "difficulty_id": "original",
+      "subject": "Christian Religious Studies",
+      "year": 2009,
+      "topic": "New Testament",
+      "subtopic": "Fellowship In Early Church",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHRISTIAN-RELIGIOUS-STUDIES-NEW-TESTAMENT",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "assess Paul's role in the mission to the Gentiles"
+      ],
+      "question": "Following the death of Stephen, the only group of believers not scattered by the great persecution was the",
+      "options": {
+        "A": "deacons",
+        "B": "apostles",
+        "C": "prophets",
+        "D": "disciples."
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2009 Christian Religious Studies Question 13 (New Testament — Fellowship In Early Church). Syllabus objective: assess Paul's role in the mission to the Gentiles Verified answer: Option D (disciples.).",
+      "explanation_short": "Correct Option: D (disciples.) · Topic: New Testament (Fellowship In Early Church).",
+      "explanation_pidgin": "For dis JAMB 2009 Christian Religious Studies question under New Testament (Fellowship In Early Church), the correct answer na Option D (disciples.)."
+    },
+    {
+      "question_number": 14,
+      "question_id": "CRS-2009-ORIG-Q14",
+      "canonical_id": "CRS-2009-Q14",
+      "aloc_id": "05c7783d-f56f-49b5-937f-a268be040bc4",
+      "difficulty_id": "original",
+      "subject": "Christian Religious Studies",
+      "year": 2009,
+      "topic": "New Testament",
+      "subtopic": "UTME Objective",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHRISTIAN-RELIGIOUS-STUDIES-NEW-TESTAMENT",
+      "difficulty_score": 4,
+      "learning_objectives": [
+        "assess Paul's role in the mission to the Gentiles"
+      ],
+      "question": "According to Luke, when Moses and Elijah appeared during the Transfiguration, they spoke of Jesus’",
+      "options": {
+        "A": "departure",
+        "B": "second coming",
+        "C": "resurrection",
+        "D": "trials."
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2009 Christian Religious Studies Question 14 (New Testament — UTME Objective). Syllabus objective: assess Paul's role in the mission to the Gentiles Verified answer: Option A (departure).",
+      "explanation_short": "Correct Option: A (departure) · Topic: New Testament (UTME Objective).",
+      "explanation_pidgin": "For dis JAMB 2009 Christian Religious Studies question under New Testament (UTME Objective), the correct answer na Option A (departure)."
+    },
+    {
+      "question_number": 15,
+      "question_id": "CRS-2009-ORIG-Q15",
+      "canonical_id": "CRS-2009-Q15",
+      "aloc_id": "6b9f93ba-17a4-4bc2-93b5-f2e0632c40f5",
+      "difficulty_id": "original",
+      "subject": "Christian Religious Studies",
+      "year": 2009,
+      "topic": "New Testament",
+      "subtopic": "Baptism And Temptation",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHRISTIAN-RELIGIOUS-STUDIES-NEW-TESTAMENT",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "assess Paul's role in the mission to the Gentiles"
+      ],
+      "question": "The baptism of Jesus by John in River Jordan was to",
+      "options": {
+        "A": "convince others that John was His forerunner",
+        "B": "ensure that proper baptism must be in a river",
+        "C": "service as an example",
+        "D": "fulfil all righteousness."
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2009 Christian Religious Studies Question 15 (New Testament — Baptism And Temptation). Syllabus objective: assess Paul's role in the mission to the Gentiles Verified answer: Option D (fulfil all righteousness.).",
+      "explanation_short": "Correct Option: D (fulfil all righteousness.) · Topic: New Testament (Baptism And Temptation).",
+      "explanation_pidgin": "For dis JAMB 2009 Christian Religious Studies question under New Testament (Baptism And Temptation), the correct answer na Option D (fulfil all righteousness.)."
+    },
+    {
+      "question_number": 16,
+      "question_id": "CRS-2009-ORIG-Q16",
+      "canonical_id": "CRS-2009-Q16",
+      "aloc_id": "a92fa185-b954-4e71-b528-c3ff01f1ccc0",
+      "difficulty_id": "original",
+      "subject": "Christian Religious Studies",
+      "year": 2009,
+      "topic": "New Testament",
+      "subtopic": "Trials And Death Of Jesus",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHRISTIAN-RELIGIOUS-STUDIES-NEW-TESTAMENT",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "assess Paul's role in the mission to the Gentiles"
+      ],
+      "question": "Herod was delighted to see Jesus because he had heard of Him for so long and wanted to",
+      "options": {
+        "A": "send Him to Rome",
+        "B": "sentence Him to death",
+        "C": "see Him perform miracles",
+        "D": "make Him his friend."
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2009 Christian Religious Studies Question 16 (New Testament — Trials And Death Of Jesus). Syllabus objective: assess Paul's role in the mission to the Gentiles Verified answer: Option C (see Him perform miracles).",
+      "explanation_short": "Correct Option: C (see Him perform miracles) · Topic: New Testament (Trials And Death Of Jesus).",
+      "explanation_pidgin": "For dis JAMB 2009 Christian Religious Studies question under New Testament (Trials And Death Of Jesus), the correct answer na Option C (see Him perform miracles)."
+    },
+    {
+      "question_number": 17,
+      "question_id": "CRS-2009-ORIG-Q17",
+      "canonical_id": "CRS-2009-Q17",
+      "aloc_id": "23cd38ee-5c54-453c-aa5d-9fb168f673ab",
+      "difficulty_id": "original",
+      "subject": "Christian Religious Studies",
+      "year": 2009,
+      "topic": "New Testament",
+      "subtopic": "Mission Of The Disciples",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHRISTIAN-RELIGIOUS-STUDIES-NEW-TESTAMENT",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "assess Paul's role in the mission to the Gentiles"
+      ],
+      "question": "“Do you understand what you are reading?” Philip asked the Ethiopian eunuch the question above when he found him reading the book of",
+      "options": {
+        "A": "Hosea",
+        "B": "Ezekiel",
+        "C": "Jeremiah",
+        "D": "Isaiah."
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2009 Christian Religious Studies Question 17 (New Testament — Mission Of The Disciples). Syllabus objective: assess Paul's role in the mission to the Gentiles Verified answer: Option D (Isaiah.).",
+      "explanation_short": "Correct Option: D (Isaiah.) · Topic: New Testament (Mission Of The Disciples).",
+      "explanation_pidgin": "For dis JAMB 2009 Christian Religious Studies question under New Testament (Mission Of The Disciples), the correct answer na Option D (Isaiah.)."
+    },
+    {
+      "question_number": 18,
+      "question_id": "CRS-2009-ORIG-Q18",
+      "canonical_id": "CRS-2009-Q18",
+      "aloc_id": "cdedde36-5a45-4bbf-8b95-af68aee23934",
+      "difficulty_id": "original",
+      "subject": "Christian Religious Studies",
+      "year": 2009,
+      "topic": "New Testament",
+      "subtopic": "Miracles Nature Resuscitation Healing Exorcism",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHRISTIAN-RELIGIOUS-STUDIES-NEW-TESTAMENT",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "assess Paul's role in the mission to the Gentiles"
+      ],
+      "question": "“Unbind him, and let him go.” The statement was made by Jesus when",
+      "options": {
+        "A": "He raised to life the dead Lazarus",
+        "B": "He healed the son of the widow at Nain",
+        "C": "He healed the centurion’s servant",
+        "D": "a boy bound by Satan was brought to Him."
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2009 Christian Religious Studies Question 18 (New Testament — Miracles Nature Resuscitation Healing Exorcism). Syllabus objective: assess Paul's role in the mission to the Gentiles Verified answer: Option A (He raised to life the dead Lazarus).",
+      "explanation_short": "Correct Option: A (He raised to life the dead Lazarus) · Topic: New Testament (Miracles Nature Resuscitation Healing Exorcism).",
+      "explanation_pidgin": "For dis JAMB 2009 Christian Religious Studies question under New Testament (Miracles Nature Resuscitation Healing Exorcism), the correct answer na Option A (He raised to life the dead Lazarus)."
+    },
+    {
+      "question_number": 19,
+      "question_id": "CRS-2009-ORIG-Q19",
+      "canonical_id": "CRS-2009-Q19",
+      "aloc_id": "0eb835ea-1650-4a11-8ef0-cf5b338038b4",
+      "difficulty_id": "original",
+      "subject": "Christian Religious Studies",
+      "year": 2009,
+      "topic": "New Testament",
+      "subtopic": "Last Supper",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHRISTIAN-RELIGIOUS-STUDIES-NEW-TESTAMENT",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "assess Paul's role in the mission to the Gentiles"
+      ],
+      "question": "In Luke, at the Last Supper, Jesus revealed His",
+      "options": {
+        "A": "resurrection",
+        "B": "imminent sufferings",
+        "C": "love for His disciples",
+        "D": "ascension."
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2009 Christian Religious Studies Question 19 (New Testament — Last Supper). Syllabus objective: assess Paul's role in the mission to the Gentiles Verified answer: Option B (imminent sufferings).",
+      "explanation_short": "Correct Option: B (imminent sufferings) · Topic: New Testament (Last Supper).",
+      "explanation_pidgin": "For dis JAMB 2009 Christian Religious Studies question under New Testament (Last Supper), the correct answer na Option B (imminent sufferings)."
+    },
+    {
+      "question_number": 20,
+      "question_id": "CRS-2009-ORIG-Q20",
+      "canonical_id": "CRS-2009-Q20",
+      "aloc_id": "25fd23e5-8fba-4661-9e71-f96dc450d6d5",
+      "difficulty_id": "original",
+      "subject": "Christian Religious Studies",
+      "year": 2009,
+      "topic": "New Testament",
+      "subtopic": "Jesus Teachings About Himself",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHRISTIAN-RELIGIOUS-STUDIES-NEW-TESTAMENT",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "assess Paul's role in the mission to the Gentiles"
+      ],
+      "question": "The good shepherd according to Jesus is one who",
+      "options": {
+        "A": "lays down his life for his sheep",
+        "B": "goes about with his sheep",
+        "C": "keeps many healthy sheep",
+        "D": "feeds his sheep in green pastures."
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2009 Christian Religious Studies Question 20 (New Testament — Jesus Teachings About Himself). Syllabus objective: assess Paul's role in the mission to the Gentiles Verified answer: Option A (lays down his life for his sheep).",
+      "explanation_short": "Correct Option: A (lays down his life for his sheep) · Topic: New Testament (Jesus Teachings About Himself).",
+      "explanation_pidgin": "For dis JAMB 2009 Christian Religious Studies question under New Testament (Jesus Teachings About Himself), the correct answer na Option A (lays down his life for his sheep)."
+    },
+    {
+      "question_number": 21,
+      "question_id": "CRS-2009-ORIG-Q21",
+      "canonical_id": "CRS-2009-Q21",
+      "aloc_id": "82e12c74-b3c8-45f8-9423-cc8f431a3126",
+      "difficulty_id": "original",
+      "subject": "Christian Religious Studies",
+      "year": 2009,
+      "topic": "New Testament",
+      "subtopic": "Miracles Nature Resuscitation Healing Exorcism",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHRISTIAN-RELIGIOUS-STUDIES-NEW-TESTAMENT",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "assess Paul's role in the mission to the Gentiles"
+      ],
+      "question": "Jesus: stilling of the storm was to",
+      "options": {
+        "A": "escape from danger",
+        "B": "impress His disciples",
+        "C": "demonstrate His power",
+        "D": "help the fishermen."
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2009 Christian Religious Studies Question 21 (New Testament — Miracles Nature Resuscitation Healing Exorcism). Syllabus objective: assess Paul's role in the mission to the Gentiles Verified answer: Option C (demonstrate His power).",
+      "explanation_short": "Correct Option: C (demonstrate His power) · Topic: New Testament (Miracles Nature Resuscitation Healing Exorcism).",
+      "explanation_pidgin": "For dis JAMB 2009 Christian Religious Studies question under New Testament (Miracles Nature Resuscitation Healing Exorcism), the correct answer na Option C (demonstrate His power)."
+    },
+    {
+      "question_number": 22,
+      "question_id": "CRS-2009-ORIG-Q22",
+      "canonical_id": "CRS-2009-Q22",
+      "aloc_id": "87a27575-d78c-4ef8-a652-354feb0c165e",
+      "difficulty_id": "original",
+      "subject": "Christian Religious Studies",
+      "year": 2009,
+      "topic": "New Testament",
+      "subtopic": "Mission To The Gentiles",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHRISTIAN-RELIGIOUS-STUDIES-NEW-TESTAMENT",
+      "difficulty_score": 4,
+      "learning_objectives": [
+        "assess Paul's role in the mission to the Gentiles"
+      ],
+      "question": "“Can any one forbid water for baptizing these people who have received the Holy Spirit just as we have?” The statement above was made by Peter at the conversion of",
+      "options": {
+        "A": "Herod",
+        "B": "Lydia",
+        "C": "Saul",
+        "D": "Cornelius."
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2009 Christian Religious Studies Question 22 (New Testament — Mission To The Gentiles). Syllabus objective: assess Paul's role in the mission to the Gentiles Verified answer: Option D (Cornelius.).",
+      "explanation_short": "Correct Option: D (Cornelius.) · Topic: New Testament (Mission To The Gentiles).",
+      "explanation_pidgin": "For dis JAMB 2009 Christian Religious Studies question under New Testament (Mission To The Gentiles), the correct answer na Option D (Cornelius.)."
+    },
+    {
+      "question_number": 23,
+      "question_id": "CRS-2009-ORIG-Q23",
+      "canonical_id": "CRS-2009-Q23",
+      "aloc_id": "e61261a9-3131-4cda-930d-71af8f67663d",
+      "difficulty_id": "original",
+      "subject": "Christian Religious Studies",
+      "year": 2009,
+      "topic": "New Testament",
+      "subtopic": "Mission To The Gentiles",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHRISTIAN-RELIGIOUS-STUDIES-NEW-TESTAMENT",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "assess Paul's role in the mission to the Gentiles"
+      ],
+      "question": "The disciple who replaced Judas Iscariot was",
+      "options": {
+        "A": "Justus",
+        "B": "Stephen",
+        "C": "Mathias",
+        "D": "Luke."
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2009 Christian Religious Studies Question 23 (New Testament — Mission To The Gentiles). Syllabus objective: assess Paul's role in the mission to the Gentiles Verified answer: Option C (Mathias).",
+      "explanation_short": "Correct Option: C (Mathias) · Topic: New Testament (Mission To The Gentiles).",
+      "explanation_pidgin": "For dis JAMB 2009 Christian Religious Studies question under New Testament (Mission To The Gentiles), the correct answer na Option C (Mathias)."
+    },
+    {
+      "question_number": 24,
+      "question_id": "CRS-2009-ORIG-Q24",
+      "canonical_id": "CRS-2009-Q24",
+      "aloc_id": "d572dcbd-d94f-4041-bcd4-3d9073109ac4",
+      "difficulty_id": "original",
+      "subject": "Christian Religious Studies",
+      "year": 2009,
+      "topic": "New Testament",
+      "subtopic": "Parables",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHRISTIAN-RELIGIOUS-STUDIES-NEW-TESTAMENT",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "assess Paul's role in the mission to the Gentiles"
+      ],
+      "question": "The message in the parable of the weeds is to",
+      "options": {
+        "A": "make Christians to be aware of the evil one",
+        "B": "remind Christians to pray always",
+        "C": "teach Christians to be aware of false teaching",
+        "D": "warn Christians on what will happen at the close of age"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2009 Christian Religious Studies Question 24 (New Testament — Parables). Syllabus objective: assess Paul's role in the mission to the Gentiles Verified answer: Option C (teach Christians to be aware of false teaching).",
+      "explanation_short": "Correct Option: C (teach Christians to be aware of false teaching) · Topic: New Testament (Parables).",
+      "explanation_pidgin": "For dis JAMB 2009 Christian Religious Studies question under New Testament (Parables), the correct answer na Option C (teach Christians to be aware of false teaching)."
+    },
+    {
+      "question_number": 25,
+      "question_id": "CRS-2009-ORIG-Q25",
+      "canonical_id": "CRS-2009-Q25",
+      "aloc_id": "6248af70-7741-44ad-b1eb-12f61a7af081",
+      "difficulty_id": "original",
+      "subject": "Christian Religious Studies",
+      "year": 2009,
+      "topic": "Old Testament",
+      "subtopic": "Punishment And Hope",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHRISTIAN-RELIGIOUS-STUDIES-OLD-TESTAMENT",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "determine the benefits of restoration"
+      ],
+      "question": "The sin of the sons of Eli was that they treated the offering of the LORD with",
+      "options": {
+        "A": "suspicion",
+        "B": "contempt",
+        "C": "disgust",
+        "D": "jealousy."
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2009 Christian Religious Studies Question 25 (Old Testament — Punishment And Hope). Syllabus objective: determine the benefits of restoration Verified answer: Option B (contempt).",
+      "explanation_short": "Correct Option: B (contempt) · Topic: Old Testament (Punishment And Hope).",
+      "explanation_pidgin": "For dis JAMB 2009 Christian Religious Studies question under Old Testament (Punishment And Hope), the correct answer na Option B (contempt)."
+    },
+    {
+      "question_number": 26,
+      "question_id": "CRS-2009-ORIG-Q26",
+      "canonical_id": "CRS-2009-Q26",
+      "aloc_id": "9be533d4-d167-4d26-9063-0b1a8e7354d0",
+      "difficulty_id": "original",
+      "subject": "Christian Religious Studies",
+      "year": 2009,
+      "topic": "Old Testament",
+      "subtopic": "Law Covenant",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHRISTIAN-RELIGIOUS-STUDIES-OLD-TESTAMENT",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "determine the benefits of restoration"
+      ],
+      "question": "In order for the people of Israel to be ready to meet the LORD by the third day at Mount Sinai, they were",
+      "options": {
+        "A": "not to drink alcohol",
+        "B": "to wear white garments",
+        "C": "to wash their garments everyday",
+        "D": "not to go near a woman."
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2009 Christian Religious Studies Question 26 (Old Testament — Law Covenant). Syllabus objective: determine the benefits of restoration Verified answer: Option C (to wash their garments everyday).",
+      "explanation_short": "Correct Option: C (to wash their garments everyday) · Topic: Old Testament (Law Covenant).",
+      "explanation_pidgin": "For dis JAMB 2009 Christian Religious Studies question under Old Testament (Law Covenant), the correct answer na Option C (to wash their garments everyday)."
+    },
+    {
+      "question_number": 27,
+      "question_id": "CRS-2009-ORIG-Q27",
+      "canonical_id": "CRS-2009-Q27",
+      "aloc_id": "e91d6363-9c51-4481-b7ea-8b6de7052cbd",
+      "difficulty_id": "original",
+      "subject": "Christian Religious Studies",
+      "year": 2009,
+      "topic": "Old Testament",
+      "subtopic": "Idolatry And Sin",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHRISTIAN-RELIGIOUS-STUDIES-OLD-TESTAMENT",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "determine the benefits of restoration"
+      ],
+      "question": "For worshipping the molten calf, God described the Israelites as",
+      "options": {
+        "A": "a stubborn nation",
+        "B": "an unholy nation",
+        "C": "a stiff-necked people",
+        "D": "an unrighteous people"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2009 Christian Religious Studies Question 27 (Old Testament — Idolatry And Sin). Syllabus objective: determine the benefits of restoration Verified answer: Option C (a stiff-necked people).",
+      "explanation_short": "Correct Option: C (a stiff-necked people) · Topic: Old Testament (Idolatry And Sin).",
+      "explanation_pidgin": "For dis JAMB 2009 Christian Religious Studies question under Old Testament (Idolatry And Sin), the correct answer na Option C (a stiff-necked people)."
+    },
+    {
+      "question_number": 28,
+      "question_id": "CRS-2009-ORIG-Q28",
+      "canonical_id": "CRS-2009-Q28",
+      "aloc_id": "a62cfef4-0bea-4d40-aaff-218e48abacc3",
+      "difficulty_id": "original",
+      "subject": "Christian Religious Studies",
+      "year": 2009,
+      "topic": "Old Testament",
+      "subtopic": "Patriarchs",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHRISTIAN-RELIGIOUS-STUDIES-OLD-TESTAMENT",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "determine the benefits of restoration"
+      ],
+      "question": "“1 will not eat until I have told my errand” In the statement above, the errand of Abraham’s servant was to",
+      "options": {
+        "A": "find a wife for Isaac",
+        "B": "deliver the camels to Laban",
+        "C": "assess Isaac’s future wife",
+        "D": "deliver Isaac’s message to Laban"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2009 Christian Religious Studies Question 28 (Old Testament — Patriarchs). Syllabus objective: determine the benefits of restoration Verified answer: Option A (find a wife for Isaac).",
+      "explanation_short": "Correct Option: A (find a wife for Isaac) · Topic: Old Testament (Patriarchs).",
+      "explanation_pidgin": "For dis JAMB 2009 Christian Religious Studies question under Old Testament (Patriarchs), the correct answer na Option A (find a wife for Isaac)."
+    },
+    {
+      "question_number": 29,
+      "question_id": "CRS-2009-ORIG-Q29",
+      "canonical_id": "CRS-2009-Q29",
+      "aloc_id": "e050bbb4-471c-43b7-ab6c-45ca22058e02",
+      "difficulty_id": "original",
+      "subject": "Christian Religious Studies",
+      "year": 2009,
+      "topic": "Old Testament",
+      "subtopic": "Decision Making Saul Solomon Rehoboam",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHRISTIAN-RELIGIOUS-STUDIES-OLD-TESTAMENT",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "determine the benefits of restoration"
+      ],
+      "question": "Saul leant from Samuel’s spirit that the LORD would",
+      "options": {
+        "A": "give the Philistines into his hands",
+        "B": "afflict him with sickness",
+        "C": "because Isaac’s future wife",
+        "D": "pardon his iniquity"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2009 Christian Religious Studies Question 29 (Old Testament — Decision Making Saul Solomon Rehoboam). Syllabus objective: determine the benefits of restoration Verified answer: Option C (because Isaac’s future wife).",
+      "explanation_short": "Correct Option: C (because Isaac’s future wife) · Topic: Old Testament (Decision Making Saul Solomon Rehoboam).",
+      "explanation_pidgin": "For dis JAMB 2009 Christian Religious Studies question under Old Testament (Decision Making Saul Solomon Rehoboam), the correct answer na Option C (because Isaac’s future wife)."
+    },
+    {
+      "question_number": 30,
+      "question_id": "CRS-2009-ORIG-Q30",
+      "canonical_id": "CRS-2009-Q30",
+      "aloc_id": "499809d3-9043-43ad-b85e-60dc611499aa",
+      "difficulty_id": "original",
+      "subject": "Christian Religious Studies",
+      "year": 2009,
+      "topic": "Old Testament",
+      "subtopic": "Punishment And Hope",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHRISTIAN-RELIGIOUS-STUDIES-OLD-TESTAMENT",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "determine the benefits of restoration"
+      ],
+      "question": "“My spirit shall not abide in man forever, for he is flesh...” When God made the statement above, He concluded that man’s days shall be",
+      "options": {
+        "A": "one hundred years",
+        "B": "one hundred and fifty years",
+        "C": "eighty years",
+        "D": "one hundred and twenty years."
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2009 Christian Religious Studies Question 30 (Old Testament — Punishment And Hope). Syllabus objective: determine the benefits of restoration Verified answer: Option A (one hundred years).",
+      "explanation_short": "Correct Option: A (one hundred years) · Topic: Old Testament (Punishment And Hope).",
+      "explanation_pidgin": "For dis JAMB 2009 Christian Religious Studies question under Old Testament (Punishment And Hope), the correct answer na Option A (one hundred years)."
+    },
+    {
+      "question_number": 31,
+      "question_id": "CRS-2009-ORIG-Q31",
+      "canonical_id": "CRS-2009-Q31",
+      "aloc_id": "7e4d109a-a51c-45fe-958a-e1a0214cb858",
+      "difficulty_id": "original",
+      "subject": "Christian Religious Studies",
+      "year": 2009,
+      "topic": "Old Testament",
+      "subtopic": "Wisdom Literature",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHRISTIAN-RELIGIOUS-STUDIES-OLD-TESTAMENT",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "determine the benefits of restoration"
+      ],
+      "question": "According to proverbs, a son that is attentive to a father’s instruction will",
+      "options": {
+        "A": "be rich",
+        "B": "have eternal life",
+        "C": "gain insight",
+        "D": "be forgiven his sins"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2009 Christian Religious Studies Question 31 (Old Testament — Wisdom Literature). Syllabus objective: determine the benefits of restoration Verified answer: Option B (have eternal life).",
+      "explanation_short": "Correct Option: B (have eternal life) · Topic: Old Testament (Wisdom Literature).",
+      "explanation_pidgin": "For dis JAMB 2009 Christian Religious Studies question under Old Testament (Wisdom Literature), the correct answer na Option B (have eternal life)."
+    },
+    {
+      "question_number": 32,
+      "question_id": "CRS-2009-ORIG-Q32",
+      "canonical_id": "CRS-2009-Q32",
+      "aloc_id": "bfb10403-6ec0-4c04-ac65-ac81d8e38ec7",
+      "difficulty_id": "original",
+      "subject": "Christian Religious Studies",
+      "year": 2009,
+      "topic": "Old Testament",
+      "subtopic": "Leadership Qualities Joseph Moses Joshua Judges",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHRISTIAN-RELIGIOUS-STUDIES-OLD-TESTAMENT",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "determine the benefits of restoration"
+      ],
+      "question": "When God called Moses to deliver the Israelites, he resisted because he could not speak and he was told to",
+      "options": {
+        "A": "perform some signs with his rod",
+        "B": "wait for a sign from God",
+        "C": "go with Joshua who would speak for him",
+        "D": "go with Aaron who would speak for him"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2009 Christian Religious Studies Question 32 (Old Testament — Leadership Qualities Joseph Moses Joshua Judges). Syllabus objective: determine the benefits of restoration Verified answer: Option D (go with Aaron who would speak for him).",
+      "explanation_short": "Correct Option: D (go with Aaron who would speak for him) · Topic: Old Testament (Leadership Qualities Joseph Moses Joshua Judges).",
+      "explanation_pidgin": "For dis JAMB 2009 Christian Religious Studies question under Old Testament (Leadership Qualities Joseph Moses Joshua Judges), the correct answer na Option D (go with Aaron who would speak for him)."
+    },
+    {
+      "question_number": 33,
+      "question_id": "CRS-2009-ORIG-Q33",
+      "canonical_id": "CRS-2009-Q33",
+      "aloc_id": "b4db3c80-981b-4870-850f-2a63b17e0e41",
+      "difficulty_id": "original",
+      "subject": "Christian Religious Studies",
+      "year": 2009,
+      "topic": "Old Testament",
+      "subtopic": "Leadership Qualities Joseph Moses Joshua Judges",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHRISTIAN-RELIGIOUS-STUDIES-OLD-TESTAMENT",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "determine the benefits of restoration"
+      ],
+      "question": "David was anointed king over Judah at",
+      "options": {
+        "A": "Zuph",
+        "B": "Bethlehem",
+        "C": "Hebron",
+        "D": "Gibeon."
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2009 Christian Religious Studies Question 33 (Old Testament — Leadership Qualities Joseph Moses Joshua Judges). Syllabus objective: determine the benefits of restoration Verified answer: Option C (Hebron).",
+      "explanation_short": "Correct Option: C (Hebron) · Topic: Old Testament (Leadership Qualities Joseph Moses Joshua Judges).",
+      "explanation_pidgin": "For dis JAMB 2009 Christian Religious Studies question under Old Testament (Leadership Qualities Joseph Moses Joshua Judges), the correct answer na Option C (Hebron)."
+    },
+    {
+      "question_number": 34,
+      "question_id": "CRS-2009-ORIG-Q34",
+      "canonical_id": "CRS-2009-Q34",
+      "aloc_id": "0ed90308-f82c-4d78-b76f-3baa555da6c1",
+      "difficulty_id": "original",
+      "subject": "Christian Religious Studies",
+      "year": 2009,
+      "topic": "Old Testament",
+      "subtopic": "Leadership Qualities Joseph Moses Joshua Judges",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHRISTIAN-RELIGIOUS-STUDIES-OLD-TESTAMENT",
+      "difficulty_score": 4,
+      "learning_objectives": [
+        "determine the benefits of restoration"
+      ],
+      "question": "“Behold, if people of Israel are to come, let us deal shrewdly with them, lest they multiply.....” ln the statement, the first step by the king of Egypt was to",
+      "options": {
+        "A": "cast all Hebrew male children into the Nile",
+        "B": "impose heavy tax on them",
+        "C": "kill Hebrew male children",
+        "D": "set taskmasters over them to afflict them with burdens"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2009 Christian Religious Studies Question 34 (Old Testament — Leadership Qualities Joseph Moses Joshua Judges). Syllabus objective: determine the benefits of restoration Verified answer: Option D (set taskmasters over them to afflict them with burdens).",
+      "explanation_short": "Correct Option: D (set taskmasters over them to afflict them with burdens) · Topic: Old Testament (Leadership Qualities Joseph Moses Joshua Judges).",
+      "explanation_pidgin": "For dis JAMB 2009 Christian Religious Studies question under Old Testament (Leadership Qualities Joseph Moses Joshua Judges), the correct answer na Option D (set taskmasters over them to afflict them with burdens)."
+    },
+    {
+      "question_number": 35,
+      "question_id": "CRS-2009-ORIG-Q35",
+      "canonical_id": "CRS-2009-Q35",
+      "aloc_id": "aab1bd8b-ec09-4987-bbe4-58f0a56a4e4d",
+      "difficulty_id": "original",
+      "subject": "Christian Religious Studies",
+      "year": 2009,
+      "topic": "Old Testament",
+      "subtopic": "Creation",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHRISTIAN-RELIGIOUS-STUDIES-OLD-TESTAMENT",
+      "difficulty_score": 4,
+      "learning_objectives": [
+        "determine the benefits of restoration"
+      ],
+      "question": "“Let the waters under the heavens be gathered together into one place, and let the dry land appear.” In the statement above the dry land and the water refer to",
+      "options": {
+        "A": "earth and oceans",
+        "B": "firmament and seas",
+        "C": "firmament and oceans",
+        "D": "earth and seas"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2009 Christian Religious Studies Question 35 (Old Testament — Creation). Syllabus objective: determine the benefits of restoration Verified answer: Option D (earth and seas).",
+      "explanation_short": "Correct Option: D (earth and seas) · Topic: Old Testament (Creation).",
+      "explanation_pidgin": "For dis JAMB 2009 Christian Religious Studies question under Old Testament (Creation), the correct answer na Option D (earth and seas)."
+    },
+    {
+      "question_number": 36,
+      "question_id": "CRS-2009-ORIG-Q36",
+      "canonical_id": "CRS-2009-Q36",
+      "aloc_id": "aa6988d0-aa76-4843-b378-68bb65ff122d",
+      "difficulty_id": "original",
+      "subject": "Christian Religious Studies",
+      "year": 2009,
+      "topic": "Old Testament",
+      "subtopic": "Leadership Qualities Joseph Moses Joshua Judges",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHRISTIAN-RELIGIOUS-STUDIES-OLD-TESTAMENT",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "determine the benefits of restoration"
+      ],
+      "question": "What did Gideon call the altar which he built to the LORD?",
+      "options": {
+        "A": "The LORD is merciful",
+        "B": "The LORD is peace",
+        "C": "Jehovah Jireh",
+        "D": "The LORD is great"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2009 Christian Religious Studies Question 36 (Old Testament — Leadership Qualities Joseph Moses Joshua Judges). Syllabus objective: determine the benefits of restoration Verified answer: Option A (The LORD is merciful).",
+      "explanation_short": "Correct Option: A (The LORD is merciful) · Topic: Old Testament (Leadership Qualities Joseph Moses Joshua Judges).",
+      "explanation_pidgin": "For dis JAMB 2009 Christian Religious Studies question under Old Testament (Leadership Qualities Joseph Moses Joshua Judges), the correct answer na Option A (The LORD is merciful)."
+    },
+    {
+      "question_number": 37,
+      "question_id": "CRS-2009-ORIG-Q37",
+      "canonical_id": "CRS-2009-Q37",
+      "aloc_id": "fe0aa16d-ad0c-433e-8ce0-e902c17feb56",
+      "difficulty_id": "original",
+      "subject": "Christian Religious Studies",
+      "year": 2009,
+      "topic": "Old Testament",
+      "subtopic": "Fall Of Jerusalem And Exile Return",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHRISTIAN-RELIGIOUS-STUDIES-OLD-TESTAMENT",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "determine the benefits of restoration"
+      ],
+      "question": "When King Nebuchadnezzar besieged Judah, he took away all classes of people but spared the",
+      "options": {
+        "A": "poorest people of the land",
+        "B": "palace guards",
+        "C": "children and the aged",
+        "D": "priests and prophets"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2009 Christian Religious Studies Question 37 (Old Testament — Fall Of Jerusalem And Exile Return). Syllabus objective: determine the benefits of restoration Verified answer: Option A (poorest people of the land).",
+      "explanation_short": "Correct Option: A (poorest people of the land) · Topic: Old Testament (Fall Of Jerusalem And Exile Return).",
+      "explanation_pidgin": "For dis JAMB 2009 Christian Religious Studies question under Old Testament (Fall Of Jerusalem And Exile Return), the correct answer na Option A (poorest people of the land)."
+    },
+    {
+      "question_number": 38,
+      "question_id": "CRS-2009-ORIG-Q38",
+      "canonical_id": "CRS-2009-Q38",
+      "aloc_id": "11af2248-e551-4dcb-ae48-46639f6775f8",
+      "difficulty_id": "original",
+      "subject": "Christian Religious Studies",
+      "year": 2009,
+      "topic": "Old Testament",
+      "subtopic": "Holiness And Divine Call Isaiah Ezekiel Jeremiah",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHRISTIAN-RELIGIOUS-STUDIES-OLD-TESTAMENT",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "determine the benefits of restoration"
+      ],
+      "question": "After Prophet Ezekiel had eaten what he was offered, he was sent to speak to",
+      "options": {
+        "A": "a people of hard language",
+        "B": "the house of Israel",
+        "C": "the house of Judah",
+        "D": "a people of foreign language"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2009 Christian Religious Studies Question 38 (Old Testament — Holiness And Divine Call Isaiah Ezekiel Jeremiah). Syllabus objective: determine the benefits of restoration Verified answer: Option B (the house of Israel).",
+      "explanation_short": "Correct Option: B (the house of Israel) · Topic: Old Testament (Holiness And Divine Call Isaiah Ezekiel Jeremiah).",
+      "explanation_pidgin": "For dis JAMB 2009 Christian Religious Studies question under Old Testament (Holiness And Divine Call Isaiah Ezekiel Jeremiah), the correct answer na Option B (the house of Israel)."
+    },
+    {
+      "question_number": 39,
+      "question_id": "CRS-2009-ORIG-Q39",
+      "canonical_id": "CRS-2009-Q39",
+      "aloc_id": "1bb5e147-334a-461b-8c65-5496ce54ba2f",
+      "difficulty_id": "original",
+      "subject": "Christian Religious Studies",
+      "year": 2009,
+      "topic": "Old Testament",
+      "subtopic": "Religious Reforms In Judah",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHRISTIAN-RELIGIOUS-STUDIES-OLD-TESTAMENT",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "determine the benefits of restoration"
+      ],
+      "question": "Josiah believed that the wrath of the LORD was kindled against him and all Judah because",
+      "options": {
+        "A": "they did not observe the Passover",
+        "B": "there was an unholy thing in their midst",
+        "C": "the people have forgotten God",
+        "D": "their fathers were disobedient to God."
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2009 Christian Religious Studies Question 39 (Old Testament — Religious Reforms In Judah). Syllabus objective: determine the benefits of restoration Verified answer: Option B (there was an unholy thing in their midst).",
+      "explanation_short": "Correct Option: B (there was an unholy thing in their midst) · Topic: Old Testament (Religious Reforms In Judah).",
+      "explanation_pidgin": "For dis JAMB 2009 Christian Religious Studies question under Old Testament (Religious Reforms In Judah), the correct answer na Option B (there was an unholy thing in their midst)."
+    },
+    {
+      "question_number": 40,
+      "question_id": "CRS-2009-ORIG-Q40",
+      "canonical_id": "CRS-2009-Q40",
+      "aloc_id": "5c146ac1-d041-4fd4-bd49-e575b84106d8",
+      "difficulty_id": "original",
+      "subject": "Christian Religious Studies",
+      "year": 2009,
+      "topic": "New Testament",
+      "subtopic": "Life Of Jesus",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHRISTIAN-RELIGIOUS-STUDIES-NEW-TESTAMENT",
+      "difficulty_score": 4,
+      "learning_objectives": [
+        "assess Paul's role in the mission to the Gentiles"
+      ],
+      "question": "“Son of man, stand upon your feet, and I will speak with you.” What happened to the Son of man after the instruction above?",
+      "options": {
+        "A": "The Spirit entered him.",
+        "B": "He became terrified.",
+        "C": "The angels gave him support.",
+        "D": "He began to prophesy."
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2009 Christian Religious Studies Question 40 (New Testament — Life Of Jesus). Syllabus objective: assess Paul's role in the mission to the Gentiles Verified answer: Option A (The Spirit entered him.).",
+      "explanation_short": "Correct Option: A (The Spirit entered him.) · Topic: New Testament (Life Of Jesus).",
+      "explanation_pidgin": "For dis JAMB 2009 Christian Religious Studies question under New Testament (Life Of Jesus), the correct answer na Option A (The Spirit entered him.)."
+    },
+    {
+      "question_number": 41,
+      "question_id": "CRS-2009-ORIG-Q41",
+      "canonical_id": "CRS-2009-Q41",
+      "aloc_id": "1ecab418-cfc9-4219-8943-d60a2d8c1e1d",
+      "difficulty_id": "original",
+      "subject": "Christian Religious Studies",
+      "year": 2009,
+      "topic": "Old Testament",
+      "subtopic": "Jonah And Nineveh",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHRISTIAN-RELIGIOUS-STUDIES-OLD-TESTAMENT",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "determine the benefits of restoration"
+      ],
+      "question": "God had pity on the people of Nineveh because",
+      "options": {
+        "A": "they listened to Jonah’s message",
+        "B": "the king punished all the violent people in the land",
+        "C": "they turned from their evil way.",
+        "D": "they made sacrifices of sin offering to God."
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2009 Christian Religious Studies Question 41 (Old Testament — Jonah And Nineveh). Syllabus objective: determine the benefits of restoration Verified answer: Option C (they turned from their evil way.).",
+      "explanation_short": "Correct Option: C (they turned from their evil way.) · Topic: Old Testament (Jonah And Nineveh).",
+      "explanation_pidgin": "For dis JAMB 2009 Christian Religious Studies question under Old Testament (Jonah And Nineveh), the correct answer na Option C (they turned from their evil way.)."
+    },
+    {
+      "question_number": 42,
+      "question_id": "CRS-2009-ORIG-Q42",
+      "canonical_id": "CRS-2009-Q42",
+      "aloc_id": "cf3cd691-f7ad-431c-a362-0c7763d2b1e9",
+      "difficulty_id": "original",
+      "subject": "Christian Religious Studies",
+      "year": 2009,
+      "topic": "Islamic History",
+      "subtopic": "UTME Objective",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "difficulty_score": 3,
+      "question": "The Kingdom of Israel was divided because the",
+      "options": {
+        "A": "kingdom was too large to be administered",
+        "B": "leadership wanted to create more nations",
+        "C": "followership wanted more nations",
+        "D": "last two kings made unwise policies."
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2009 Christian Religious Studies Question 42 (Islamic History — UTME Objective). Syllabus objective: Master Islamic History (UTME Objective) under JAMB UTME conditions. Verified answer: Option D (last two kings made unwise policies.).",
+      "explanation_short": "Correct Option: D (last two kings made unwise policies.) · Topic: Islamic History (UTME Objective).",
+      "explanation_pidgin": "For dis JAMB 2009 Christian Religious Studies question under Islamic History (UTME Objective), the correct answer na Option D (last two kings made unwise policies.)."
+    },
+    {
+      "question_number": 43,
+      "question_id": "CRS-2009-ORIG-Q43",
+      "canonical_id": "CRS-2009-Q43",
+      "aloc_id": "c63ca7fc-3e2d-40da-bbb5-7e24800b855c",
+      "difficulty_id": "original",
+      "subject": "Christian Religious Studies",
+      "year": 2009,
+      "topic": "New Testament",
+      "subtopic": "Supremacy Of God Mount Carmel",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHRISTIAN-RELIGIOUS-STUDIES-NEW-TESTAMENT",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "assess Paul's role in the mission to the Gentiles"
+      ],
+      "question": "“Behold, I am the LORD, the God of all flesh; is anything too hard for me...” The statement above suggests that God is",
+      "options": {
+        "A": "merciful",
+        "B": "awesome",
+        "C": "most powerful",
+        "D": "not changeable."
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2009 Christian Religious Studies Question 43 (New Testament — Supremacy Of God Mount Carmel). Syllabus objective: assess Paul's role in the mission to the Gentiles Verified answer: Option B (awesome).",
+      "explanation_short": "Correct Option: B (awesome) · Topic: New Testament (Supremacy Of God Mount Carmel).",
+      "explanation_pidgin": "For dis JAMB 2009 Christian Religious Studies question under New Testament (Supremacy Of God Mount Carmel), the correct answer na Option B (awesome)."
+    },
+    {
+      "question_number": 44,
+      "question_id": "CRS-2009-ORIG-Q44",
+      "canonical_id": "CRS-2009-Q44",
+      "aloc_id": "ef9d827e-7414-46ca-9f12-e502a207727e",
+      "difficulty_id": "original",
+      "subject": "Christian Religious Studies",
+      "year": 2009,
+      "topic": "Old Testament",
+      "subtopic": "Supremacy Of God Mount Carmel",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHRISTIAN-RELIGIOUS-STUDIES-OLD-TESTAMENT",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "determine the benefits of restoration"
+      ],
+      "question": "Immediately after the contest on Mount Carmel, Elijah prayed and God answered him with",
+      "options": {
+        "A": "thunder",
+        "B": "rainfall",
+        "C": "a whirlwind",
+        "D": "a heavy storm."
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2009 Christian Religious Studies Question 44 (Old Testament — Supremacy Of God Mount Carmel). Syllabus objective: determine the benefits of restoration Verified answer: Option A (thunder).",
+      "explanation_short": "Correct Option: A (thunder) · Topic: Old Testament (Supremacy Of God Mount Carmel).",
+      "explanation_pidgin": "For dis JAMB 2009 Christian Religious Studies question under Old Testament (Supremacy Of God Mount Carmel), the correct answer na Option A (thunder)."
+    },
+    {
+      "question_number": 45,
+      "question_id": "CRS-2009-ORIG-Q45",
+      "canonical_id": "CRS-2009-Q45",
+      "aloc_id": "49040e0c-277c-4eb5-96d0-60934844950e",
+      "difficulty_id": "original",
+      "subject": "Christian Religious Studies",
+      "year": 2009,
+      "topic": "Old Testament",
+      "subtopic": "Social Justice True Religion Amos Hosea",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHRISTIAN-RELIGIOUS-STUDIES-OLD-TESTAMENT",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "determine the benefits of restoration"
+      ],
+      "question": "Prophet Amos told Israel to hate evil, love good and establish justice in the gate so that God would",
+      "options": {
+        "A": "heal their diseases",
+        "B": "give them good leaders",
+        "C": "be gracious to them",
+        "D": "multiply their descendants."
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2009 Christian Religious Studies Question 45 (Old Testament — Social Justice True Religion Amos Hosea). Syllabus objective: determine the benefits of restoration Verified answer: Option C (be gracious to them).",
+      "explanation_short": "Correct Option: C (be gracious to them) · Topic: Old Testament (Social Justice True Religion Amos Hosea).",
+      "explanation_pidgin": "For dis JAMB 2009 Christian Religious Studies question under Old Testament (Social Justice True Religion Amos Hosea), the correct answer na Option C (be gracious to them)."
+    },
+    {
+      "question_number": 46,
+      "question_id": "CRS-2009-ORIG-Q46",
+      "canonical_id": "CRS-2009-Q46",
+      "aloc_id": "fdde28ae-488e-444d-8c2a-a5a94e067a94",
+      "difficulty_id": "original",
+      "subject": "Christian Religious Studies",
+      "year": 2009,
+      "topic": "Old Testament",
+      "subtopic": "Fall Of Jerusalem And Exile Return",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHRISTIAN-RELIGIOUS-STUDIES-OLD-TESTAMENT",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "determine the benefits of restoration"
+      ],
+      "question": "In addition to the declaration of freedom to the exiles in Babylon, King Cyrus ordered for",
+      "options": {
+        "A": "free will offering for the house of God in Jerusalem",
+        "B": "the release of Jewish, slaves in the empire",
+        "C": "security check on the Jews before departure",
+        "D": "support from craftsmen in Babylon."
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2009 Christian Religious Studies Question 46 (Old Testament — Fall Of Jerusalem And Exile Return). Syllabus objective: determine the benefits of restoration Verified answer: Option A (free will offering for the house of God in Jerusalem).",
+      "explanation_short": "Correct Option: A (free will offering for the house of God in Jerusalem) · Topic: Old Testament (Fall Of Jerusalem And Exile Return).",
+      "explanation_pidgin": "For dis JAMB 2009 Christian Religious Studies question under Old Testament (Fall Of Jerusalem And Exile Return), the correct answer na Option A (free will offering for the house of God in Jerusalem)."
+    },
+    {
+      "question_number": 47,
+      "question_id": "CRS-2009-ORIG-Q47",
+      "canonical_id": "CRS-2009-Q47",
+      "aloc_id": "bc3ae11d-122b-4cf6-80aa-a82e8a726d72",
+      "difficulty_id": "original",
+      "subject": "Christian Religious Studies",
+      "year": 2009,
+      "topic": "Old Testament",
+      "subtopic": "Prophets",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHRISTIAN-RELIGIOUS-STUDIES-OLD-TESTAMENT",
+      "difficulty_score": 4,
+      "learning_objectives": [
+        "determine the benefits of restoration"
+      ],
+      "question": "“Am I God, to kill and to make alive, that this man sends words to me to cure a man of his leprosy...” Prophet Elisha responded to the king’s reaction in the statement above by",
+      "options": {
+        "A": "directing the nation of Israel to pray and fast",
+        "B": "requesting the leper to come to his house",
+        "C": "directing the leper to go to River Jordan",
+        "D": "asking the leper to offer a sacrifice."
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2009 Christian Religious Studies Question 47 (Old Testament — Prophets). Syllabus objective: determine the benefits of restoration Verified answer: Option B (requesting the leper to come to his house).",
+      "explanation_short": "Correct Option: B (requesting the leper to come to his house) · Topic: Old Testament (Prophets).",
+      "explanation_pidgin": "For dis JAMB 2009 Christian Religious Studies question under Old Testament (Prophets), the correct answer na Option B (requesting the leper to come to his house)."
+    },
+    {
+      "question_number": 48,
+      "question_id": "CRS-2009-ORIG-Q48",
+      "canonical_id": "CRS-2009-Q48",
+      "aloc_id": "3a01769f-87f5-4136-92a1-ba26c743d8a3",
+      "difficulty_id": "original",
+      "subject": "Christian Religious Studies",
+      "year": 2009,
+      "topic": "Old Testament",
+      "subtopic": "Punishment And Hope",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHRISTIAN-RELIGIOUS-STUDIES-OLD-TESTAMENT",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "determine the benefits of restoration"
+      ],
+      "question": "According to Prophet Jeremiah, one of the promises of God was that He would give the Israelites",
+      "options": {
+        "A": "new priests",
+        "B": "new commandments",
+        "C": "kings after His own heart",
+        "D": "shepherds after His own heart."
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2009 Christian Religious Studies Question 48 (Old Testament — Punishment And Hope). Syllabus objective: determine the benefits of restoration Verified answer: Option C (kings after His own heart).",
+      "explanation_short": "Correct Option: C (kings after His own heart) · Topic: Old Testament (Punishment And Hope).",
+      "explanation_pidgin": "For dis JAMB 2009 Christian Religious Studies question under Old Testament (Punishment And Hope), the correct answer na Option C (kings after His own heart)."
+    },
+    {
+      "question_number": 49,
+      "question_id": "CRS-2009-ORIG-Q49",
+      "canonical_id": "CRS-2009-Q49",
+      "aloc_id": "e89125b3-cab6-4fba-9257-3359409ff2c9",
+      "difficulty_id": "original",
+      "subject": "Christian Religious Studies",
+      "year": 2009,
+      "topic": "Old Testament",
+      "subtopic": "Social Justice True Religion Amos Hosea",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHRISTIAN-RELIGIOUS-STUDIES-OLD-TESTAMENT",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "determine the benefits of restoration"
+      ],
+      "question": "Prophet Hosea named his second child Not Pitied because God would no more pity the",
+      "options": {
+        "A": "kings of Judah",
+        "B": "kings of Israel",
+        "C": "house of Judah",
+        "D": "house of Israel."
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2009 Christian Religious Studies Question 49 (Old Testament — Social Justice True Religion Amos Hosea). Syllabus objective: determine the benefits of restoration Verified answer: Option C (house of Judah).",
+      "explanation_short": "Correct Option: C (house of Judah) · Topic: Old Testament (Social Justice True Religion Amos Hosea).",
+      "explanation_pidgin": "For dis JAMB 2009 Christian Religious Studies question under Old Testament (Social Justice True Religion Amos Hosea), the correct answer na Option C (house of Judah)."
+    },
+    {
+      "question_number": 50,
+      "question_id": "CRS-2009-ORIG-Q50",
+      "canonical_id": "CRS-2009-Q50",
+      "aloc_id": "090a3a07-06dd-46eb-83d4-5d75ac7a5aaa",
+      "difficulty_id": "original",
+      "subject": "Christian Religious Studies",
+      "year": 2009,
+      "topic": "New Testament",
+      "subtopic": "Faith Courage Protection Daniel Hebrew Youths",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHRISTIAN-RELIGIOUS-STUDIES-NEW-TESTAMENT",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "assess Paul's role in the mission to the Gentiles"
+      ],
+      "question": "“Test your servants for ten days; let us be given vegetables to eat and water to drink...” In the statement above, Daniel was talking to",
+      "options": {
+        "A": "King Darius",
+        "B": "the chief of the eunuchs",
+        "C": "the steward of the chief eunuch.",
+        "D": "King Artaxerxes."
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2009 Christian Religious Studies Question 50 (New Testament — Faith Courage Protection Daniel Hebrew Youths). Syllabus objective: assess Paul's role in the mission to the Gentiles Verified answer: Option B (the chief of the eunuchs).",
+      "explanation_short": "Correct Option: B (the chief of the eunuchs) · Topic: New Testament (Faith Courage Protection Daniel Hebrew Youths).",
+      "explanation_pidgin": "For dis JAMB 2009 Christian Religious Studies question under New Testament (Faith Courage Protection Daniel Hebrew Youths), the correct answer na Option B (the chief of the eunuchs)."
+    }
+  ]
+}

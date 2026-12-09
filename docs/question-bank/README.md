@@ -3,8 +3,8 @@
 This folder documents every JAMB subject extracted from ALOC Station v1, including exact missing question numbers (gaps ALOC does not carry) and missing years (compared to a 2000–2026 baseline) for manual/book backfill later.
 
 - **Total Subjects**: 14
-- **Total Original Questions Extracted**: **10609**
-- **Total Missing Question Gaps Tracked (Within Extracted Years)**: **804**
+- **Total Original Questions Extracted**: **10858**
+- **Total Missing Question Gaps Tracked (Within Extracted Years)**: **805**
 
 ## Subject Tracker
 
@@ -20,7 +20,7 @@ This folder documents every JAMB subject extracted from ALOC Station v1, includi
 | Commerce | [commerce.md](./commerce.md) | 15 (2000–2016) | 728 | 22 | 12 yrs (2014, 2015, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026) | ALOC Complete (2000–2016) |
 | Government | [government.md](./government.md) | 26 (2001–2026) | 1254 | 6 | 1 yrs (2000) | ALOC Complete (2001–2026) |
 | Literature-in-English | [literature-in-english.md](./literature-in-english.md) | 8 (2008–2020) | 337 | 13 | 19 yrs (2000, 2001, 2002, 2003, 2004, 2005, 2006, 2007, 2011, 2012, 2013, 2014, 2015, 2021, 2022, 2023, 2024, 2025, 2026) | ALOC Complete (2008–2020) |
-| Christian Religious Studies | [christian-religious-studies.md](./christian-religious-studies.md) | 1 (2019–2019) | 94 | 0 | 26 yrs (2000, 2001, 2002, 2003, 2004, 2005, 2006, 2007, 2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2020, 2021, 2022, 2023, 2024, 2025, 2026) | Pending ALOC (2009–2019) |
+| Christian Religious Studies | [christian-religious-studies.md](./christian-religious-studies.md) | 6 (2009–2019) | 343 | 1 | 21 yrs (2000, 2001, 2002, 2003, 2004, 2005, 2006, 2007, 2008, 2012, 2014, 2016, 2017, 2018, 2020, 2021, 2022, 2023, 2024, 2025, 2026) | ALOC Complete (2009–2019) |
 | Islamic Religious Studies | [islamic-religious-studies.md](./islamic-religious-studies.md) | 1 (2020–2020) | 5 | 35 | 26 yrs (2000, 2001, 2002, 2003, 2004, 2005, 2006, 2007, 2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2021, 2022, 2023, 2024, 2025, 2026) | Not on ALOC |
 | Geography | [geography.md](./geography.md) | 1 (2020–2020) | 40 | 0 | 26 yrs (2000, 2001, 2002, 2003, 2004, 2005, 2006, 2007, 2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2021, 2022, 2023, 2024, 2025, 2026) | Pending ALOC (2016–2020) |
 | Agricultural Science | [agricultural-science.md](./agricultural-science.md) | 1 (2020–2020) | 5 | 35 | 26 yrs (2000, 2001, 2002, 2003, 2004, 2005, 2006, 2007, 2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2021, 2022, 2023, 2024, 2025, 2026) | Not on ALOC |

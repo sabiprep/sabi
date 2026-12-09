@@ -1,9 +1,9 @@
 {
   "database": "SABI JAMB UTME Structured Question Bank",
   "total_subjects": 14,
-  "total_subject_years": 214,
-  "total_json_files": 856,
-  "total_original_questions": 10609,
+  "total_subject_years": 219,
+  "total_json_files": 876,
+  "total_original_questions": 10858,
   "total_diagrams": 555,
   "subjects": [
     {
@@ -2651,12 +2651,72 @@
       "subject": "Christian Religious Studies",
       "subject_slug": "christian-religious-studies",
       "years_extracted": [
+        2009,
+        2010,
+        2011,
+        2013,
+        2015,
         2019
       ],
-      "total_years": 1,
-      "total_original_questions": 94,
+      "total_years": 6,
+      "total_original_questions": 343,
       "total_diagrams": 0,
       "years": [
+        {
+          "year": 2009,
+          "original_questions": 50,
+          "diagrams": 0,
+          "paths": {
+            "original": "src/data/question-bank/christian-religious-studies/2009/original/questions.json",
+            "twin1_simple": "src/data/question-bank/christian-religious-studies/2009/twin/twin1/questions.json",
+            "twin2_medium": "src/data/question-bank/christian-religious-studies/2009/twin/twin2/questions.json",
+            "twin3_hard": "src/data/question-bank/christian-religious-studies/2009/twin/twin3/questions.json"
+          }
+        },
+        {
+          "year": 2010,
+          "original_questions": 50,
+          "diagrams": 0,
+          "paths": {
+            "original": "src/data/question-bank/christian-religious-studies/2010/original/questions.json",
+            "twin1_simple": "src/data/question-bank/christian-religious-studies/2010/twin/twin1/questions.json",
+            "twin2_medium": "src/data/question-bank/christian-religious-studies/2010/twin/twin2/questions.json",
+            "twin3_hard": "src/data/question-bank/christian-religious-studies/2010/twin/twin3/questions.json"
+          }
+        },
+        {
+          "year": 2011,
+          "original_questions": 50,
+          "diagrams": 0,
+          "paths": {
+            "original": "src/data/question-bank/christian-religious-studies/2011/original/questions.json",
+            "twin1_simple": "src/data/question-bank/christian-religious-studies/2011/twin/twin1/questions.json",
+            "twin2_medium": "src/data/question-bank/christian-religious-studies/2011/twin/twin2/questions.json",
+            "twin3_hard": "src/data/question-bank/christian-religious-studies/2011/twin/twin3/questions.json"
+          }
+        },
+        {
+          "year": 2013,
+          "original_questions": 49,
+          "diagrams": 0,
+          "paths": {
+            "original": "src/data/question-bank/christian-religious-studies/2013/original/questions.json",
+            "twin1_simple": "src/data/question-bank/christian-religious-studies/2013/twin/twin1/questions.json",
+            "twin2_medium": "src/data/question-bank/christian-religious-studies/2013/twin/twin2/questions.json",
+            "twin3_hard": "src/data/question-bank/christian-religious-studies/2013/twin/twin3/questions.json"
+          }
+        },
+        {
+          "year": 2015,
+          "original_questions": 50,
+          "diagrams": 0,
+          "paths": {
+            "original": "src/data/question-bank/christian-religious-studies/2015/original/questions.json",
+            "twin1_simple": "src/data/question-bank/christian-religious-studies/2015/twin/twin1/questions.json",
+            "twin2_medium": "src/data/question-bank/christian-religious-studies/2015/twin/twin2/questions.json",
+            "twin3_hard": "src/data/question-bank/christian-religious-studies/2015/twin/twin3/questions.json"
+          }
+        },
         {
           "year": 2019,
           "original_questions": 94,
