@@ -1,0 +1,1502 @@
+{
+  "id": "original",
+  "variant": "original",
+  "subject": "Government",
+  "subject_slug": "government",
+  "year": 2023,
+  "total_questions": 50,
+  "questions": [
+    {
+      "question_number": 1,
+      "question_id": "GOV-2023-ORIG-Q01",
+      "canonical_id": "GOV-2023-Q01",
+      "aloc_id": "765a1496-9122-40e1-97eb-d44df95611ff",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2023,
+      "topic": "Political Concepts",
+      "subtopic": "Principles Of Democratic Government",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-POLITICAL-CONCEPTS",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "distinguish between the civil service and public service."
+      ],
+      "question": "Which of the following is a fundamental principle of democratic governance?",
+      "options": {
+        "A": "Centralized decision-making",
+        "B": "Censorship of the media",
+        "C": "Citizen Participation",
+        "D": "Authoritarianism"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2023 Government Question 1 (Political Concepts — Principles Of Democratic Government). Syllabus objective: distinguish between the civil service and public service. Verified answer: Option C (Citizen Participation).",
+      "explanation_short": "Correct Option: C (Citizen Participation) · Topic: Political Concepts (Principles Of Democratic Government).",
+      "explanation_pidgin": "For dis JAMB 2023 Government question under Political Concepts (Principles Of Democratic Government), the correct answer na Option C (Citizen Participation)."
+    },
+    {
+      "question_number": 2,
+      "question_id": "GOV-2023-ORIG-Q02",
+      "canonical_id": "GOV-2023-Q02",
+      "aloc_id": "211c3fc8-0ed2-4686-9799-7a085859d777",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2023,
+      "topic": "Political Concepts",
+      "subtopic": "Public Opinion",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-POLITICAL-CONCEPTS",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "distinguish between the civil service and public service."
+      ],
+      "question": "Which of the following is not a source of public opinion?",
+      "options": {
+        "A": "Opinion polls",
+        "B": "Academic Journals",
+        "C": "Social media",
+        "D": "political parties"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2023 Government Question 2 (Political Concepts — Public Opinion). Syllabus objective: distinguish between the civil service and public service. Verified answer: Option B (Academic Journals).",
+      "explanation_short": "Correct Option: B (Academic Journals) · Topic: Political Concepts (Public Opinion).",
+      "explanation_pidgin": "For dis JAMB 2023 Government question under Political Concepts (Public Opinion), the correct answer na Option B (Academic Journals)."
+    },
+    {
+      "question_number": 3,
+      "question_id": "GOV-2023-ORIG-Q03",
+      "canonical_id": "GOV-2023-Q03",
+      "aloc_id": "e69fab3e-33ef-495e-ba21-1cd4ba8f9be3",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2023,
+      "topic": "Political Concepts",
+      "subtopic": "Systems Of Governance Presidential Parliamentary Monarchical",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-POLITICAL-CONCEPTS",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "distinguish between the civil service and public service."
+      ],
+      "question": "In a parliamentary system of government, the head of government is typically ___________.",
+      "options": {
+        "A": "elected directly by the people",
+        "B": "the leader of the majority party in the legislature",
+        "C": "appointed by the judiciary",
+        "D": "chosen by the head of state"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2023 Government Question 3 (Political Concepts — Systems Of Governance Presidential Parliamentary Monarchical). Syllabus objective: distinguish between the civil service and public service. Verified answer: Option B (the leader of the majority party in the legislature).",
+      "explanation_short": "Correct Option: B (the leader of the majority party in the legislature) · Topic: Political Concepts (Systems Of Governance Presidential Parliamentary Monarchical).",
+      "explanation_pidgin": "For dis JAMB 2023 Government question under Political Concepts (Systems Of Governance Presidential Parliamentary Monarchical), the correct answer na Option B (the leader of the majority party in the legislature)."
+    },
+    {
+      "question_number": 4,
+      "question_id": "GOV-2023-ORIG-Q04",
+      "canonical_id": "GOV-2023-Q04",
+      "aloc_id": "a85e9d37-c8e9-4907-b405-8a8ba85777e1",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2023,
+      "topic": "Nigerian Government",
+      "subtopic": "Military In Nigerian Politics",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-NIGERIAN-GOVERNMENT",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "determine the conditions that necessitated withdrawal from the political scene."
+      ],
+      "question": "The policy of 'indigenization' was introduced under the regime of?",
+      "options": {
+        "A": "General Yakubu Gowon",
+        "B": "General Olusegun Obasanjo",
+        "C": "General Ibrahim Babangida",
+        "D": "General Sani Abacha"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2023 Government Question 4 (Nigerian Government — Military In Nigerian Politics). Syllabus objective: determine the conditions that necessitated withdrawal from the political scene. Verified answer: Option A (General Yakubu Gowon).",
+      "explanation_short": "Correct Option: A (General Yakubu Gowon) · Topic: Nigerian Government (Military In Nigerian Politics).",
+      "explanation_pidgin": "For dis JAMB 2023 Government question under Nigerian Government (Military In Nigerian Politics), the correct answer na Option A (General Yakubu Gowon)."
+    },
+    {
+      "question_number": 5,
+      "question_id": "GOV-2023-ORIG-Q05",
+      "canonical_id": "GOV-2023-Q05",
+      "aloc_id": "128a7f23-d3be-4605-a666-baadc81539c3",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2023,
+      "topic": "African Politics",
+      "subtopic": "Ecowas",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-AFRICAN-POLITICS",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "assess the role of NEPAD in developing Africa."
+      ],
+      "question": "Who is the current chairperson of ECOWAS?",
+      "options": {
+        "A": "Bola Ahmed Tinubu",
+        "B": "Alassane Ouattara",
+        "C": "Macky Sall",
+        "D": "Nana-Akufo Ado"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2023 Government Question 5 (African Politics — Ecowas). Syllabus objective: assess the role of NEPAD in developing Africa. Verified answer: Option A (Bola Ahmed Tinubu).",
+      "explanation_short": "Correct Option: A (Bola Ahmed Tinubu) · Topic: African Politics (Ecowas).",
+      "explanation_pidgin": "For dis JAMB 2023 Government question under African Politics (Ecowas), the correct answer na Option A (Bola Ahmed Tinubu)."
+    },
+    {
+      "question_number": 6,
+      "question_id": "GOV-2023-ORIG-Q06",
+      "canonical_id": "GOV-2023-Q06",
+      "aloc_id": "856f8b14-6113-4961-8c55-b586542e5150",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2023,
+      "topic": "Nigerian Government",
+      "subtopic": "Nigerian Constitution",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-NIGERIAN-GOVERNMENT",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "determine the conditions that necessitated withdrawal from the political scene."
+      ],
+      "question": "The constitutional amendment process in Nigeria requires the approval of",
+      "options": {
+        "A": "The Independent National Electoral Commission(INEC)",
+        "B": "The National Assembly",
+        "C": "The President",
+        "D": "The Supreme Court"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2023 Government Question 6 (Nigerian Government — Nigerian Constitution). Syllabus objective: determine the conditions that necessitated withdrawal from the political scene. Verified answer: Option B (The National Assembly).",
+      "explanation_short": "Correct Option: B (The National Assembly) · Topic: Nigerian Government (Nigerian Constitution).",
+      "explanation_pidgin": "For dis JAMB 2023 Government question under Nigerian Government (Nigerian Constitution), the correct answer na Option B (The National Assembly)."
+    },
+    {
+      "question_number": 7,
+      "question_id": "GOV-2023-ORIG-Q07",
+      "canonical_id": "GOV-2023-Q07",
+      "aloc_id": "f6f7ff00-f79f-4c2a-8a4a-0d399421359f",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2023,
+      "topic": "International Relations",
+      "subtopic": "Nigeria Non Alignment Policy",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-INTERNATIONAL-RELATIONS",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "appreciate the challenges of these organizations and how they can be overcome."
+      ],
+      "question": "During the cold war, Nigeria's foreign policy was characterized by",
+      "options": {
+        "A": "alignment with the United States",
+        "B": "Neutrality and non-alignment",
+        "C": "Pursuit of colonial interest",
+        "D": "alignment with the Soviet Union"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2023 Government Question 7 (International Relations — Nigeria Non Alignment Policy). Syllabus objective: appreciate the challenges of these organizations and how they can be overcome. Verified answer: Option B (Neutrality and non-alignment).",
+      "explanation_short": "Correct Option: B (Neutrality and non-alignment) · Topic: International Relations (Nigeria Non Alignment Policy).",
+      "explanation_pidgin": "For dis JAMB 2023 Government question under International Relations (Nigeria Non Alignment Policy), the correct answer na Option B (Neutrality and non-alignment)."
+    },
+    {
+      "question_number": 8,
+      "question_id": "GOV-2023-ORIG-Q08",
+      "canonical_id": "GOV-2023-Q08",
+      "aloc_id": "182738fe-bc87-486f-bd57-2a940230170f",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2023,
+      "topic": "Nigerian Government",
+      "subtopic": "Constitutional Development Clifford Richards Macpherson Lyttleton Independence",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-NIGERIAN-GOVERNMENT",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "determine the conditions that necessitated withdrawal from the political scene."
+      ],
+      "question": "Which of the following documents granted Nigeria its independence?",
+      "options": {
+        "A": "The Lancaster House Agreement",
+        "B": "The Atlantic Charter",
+        "C": "The Nigerian Independence Act",
+        "D": "The United Nations Declaration on Decolonization"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2023 Government Question 8 (Nigerian Government — Constitutional Development Clifford Richards Macpherson Lyttleton Independence). Syllabus objective: determine the conditions that necessitated withdrawal from the political scene. Verified answer: Option C (The Nigerian Independence Act).",
+      "explanation_short": "Correct Option: C (The Nigerian Independence Act) · Topic: Nigerian Government (Constitutional Development Clifford Richards Macpherson Lyttleton Independence).",
+      "explanation_pidgin": "For dis JAMB 2023 Government question under Nigerian Government (Constitutional Development Clifford Richards Macpherson Lyttleton Independence), the correct answer na Option C (The Nigerian Independence Act)."
+    },
+    {
+      "question_number": 9,
+      "question_id": "GOV-2023-ORIG-Q09",
+      "canonical_id": "GOV-2023-Q09",
+      "aloc_id": "243f5f6d-57cc-448d-ab55-61170de5dccf",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2023,
+      "topic": "Political Concepts",
+      "subtopic": "Rights Duties",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-POLITICAL-CONCEPTS",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "distinguish between the civil service and public service."
+      ],
+      "question": "Which of the following is a right associated with citizenship?",
+      "options": {
+        "A": "Right to education",
+        "B": "Right to vote",
+        "C": "Right to privacy",
+        "D": "Right to property"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2023 Government Question 9 (Political Concepts — Rights Duties). Syllabus objective: distinguish between the civil service and public service. Verified answer: Option B (Right to vote).",
+      "explanation_short": "Correct Option: B (Right to vote) · Topic: Political Concepts (Rights Duties).",
+      "explanation_pidgin": "For dis JAMB 2023 Government question under Political Concepts (Rights Duties), the correct answer na Option B (Right to vote)."
+    },
+    {
+      "question_number": 10,
+      "question_id": "GOV-2023-ORIG-Q10",
+      "canonical_id": "GOV-2023-Q10",
+      "aloc_id": "88a7230b-927d-4a6c-aa6c-29d80d3dbadf",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2023,
+      "topic": "Political Concepts",
+      "subtopic": "Systems Of Governance Presidential Parliamentary Monarchical",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-POLITICAL-CONCEPTS",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "distinguish between the civil service and public service."
+      ],
+      "question": "In a parliamentary system of government, the executive branch is",
+      "options": {
+        "A": "under the control of the judiciary",
+        "B": "combined with the legislative branch",
+        "C": "elected through popular votes",
+        "D": "separate from the legislative branch"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2023 Government Question 10 (Political Concepts — Systems Of Governance Presidential Parliamentary Monarchical). Syllabus objective: distinguish between the civil service and public service. Verified answer: Option B (combined with the legislative branch).",
+      "explanation_short": "Correct Option: B (combined with the legislative branch) · Topic: Political Concepts (Systems Of Governance Presidential Parliamentary Monarchical).",
+      "explanation_pidgin": "For dis JAMB 2023 Government question under Political Concepts (Systems Of Governance Presidential Parliamentary Monarchical), the correct answer na Option B (combined with the legislative branch)."
+    },
+    {
+      "question_number": 11,
+      "question_id": "GOV-2023-ORIG-Q11",
+      "canonical_id": "GOV-2023-Q11",
+      "aloc_id": "5049084e-4899-4fd4-8c1c-2970ed2ebd2a",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2023,
+      "topic": "Nigerian Government",
+      "subtopic": "Public Corporations And Parastatals",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-NIGERIAN-GOVERNMENT",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "determine the conditions that necessitated withdrawal from the political scene."
+      ],
+      "question": "What is the main source of funding for public corporations in Nigeria?",
+      "options": {
+        "A": "Government budget allocations",
+        "B": "Foreign aid",
+        "C": "Revenues generated from their operations",
+        "D": "Donations from private companies"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2023 Government Question 11 (Nigerian Government — Public Corporations And Parastatals). Syllabus objective: determine the conditions that necessitated withdrawal from the political scene. Verified answer: Option A (Government budget allocations).",
+      "explanation_short": "Correct Option: A (Government budget allocations) · Topic: Nigerian Government (Public Corporations And Parastatals).",
+      "explanation_pidgin": "For dis JAMB 2023 Government question under Nigerian Government (Public Corporations And Parastatals), the correct answer na Option A (Government budget allocations)."
+    },
+    {
+      "question_number": 12,
+      "question_id": "GOV-2023-ORIG-Q12",
+      "canonical_id": "GOV-2023-Q12",
+      "aloc_id": "5b057591-6b7a-431d-8f3f-cbe81956d04f",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2023,
+      "topic": "Political Concepts",
+      "subtopic": "Pressure Groups",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-POLITICAL-CONCEPTS",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "distinguish between the civil service and public service."
+      ],
+      "question": "Which of the following is a limitation of pressure groups?",
+      "options": {
+        "A": "They only represent the interests of the wealthy.",
+        "B": "They have no influence on the government policies",
+        "C": "They may prioritize their own interests over the public interest",
+        "D": "They often resort to violent tactics"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2023 Government Question 12 (Political Concepts — Pressure Groups). Syllabus objective: distinguish between the civil service and public service. Verified answer: Option C (They may prioritize their own interests over the public interest).",
+      "explanation_short": "Correct Option: C (They may prioritize their own interests over the public interest) · Topic: Political Concepts (Pressure Groups).",
+      "explanation_pidgin": "For dis JAMB 2023 Government question under Political Concepts (Pressure Groups), the correct answer na Option C (They may prioritize their own interests over the public interest)."
+    },
+    {
+      "question_number": 13,
+      "question_id": "GOV-2023-ORIG-Q13",
+      "canonical_id": "GOV-2023-Q13",
+      "aloc_id": "60381b8d-9499-48b1-9c18-9c2f0e4faf68",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2023,
+      "topic": "Nigerian Government",
+      "subtopic": "Public Commissions Civil Service Commission Icpc Efcc",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-NIGERIAN-GOVERNMENT",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "determine the conditions that necessitated withdrawal from the political scene."
+      ],
+      "question": "Which of the following is a function of the Public Complaints Commission?",
+      "options": {
+        "A": "Managing public transportation",
+        "B": "Enforcing criminal laws",
+        "C": "Conducting investigations and enquiries",
+        "D": "Implementing foreign policies"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2023 Government Question 13 (Nigerian Government — Public Commissions Civil Service Commission Icpc Efcc). Syllabus objective: determine the conditions that necessitated withdrawal from the political scene. Verified answer: Option C (Conducting investigations and enquiries).",
+      "explanation_short": "Correct Option: C (Conducting investigations and enquiries) · Topic: Nigerian Government (Public Commissions Civil Service Commission Icpc Efcc).",
+      "explanation_pidgin": "For dis JAMB 2023 Government question under Nigerian Government (Public Commissions Civil Service Commission Icpc Efcc), the correct answer na Option C (Conducting investigations and enquiries)."
+    },
+    {
+      "question_number": 14,
+      "question_id": "GOV-2023-ORIG-Q14",
+      "canonical_id": "GOV-2023-Q14",
+      "aloc_id": "b0e735b6-5c00-4186-b2e6-ce4f4683a821",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2023,
+      "topic": "Political Concepts",
+      "subtopic": "Forms Of Government",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-POLITICAL-CONCEPTS",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "distinguish between the civil service and public service."
+      ],
+      "question": "What is the term for a system of government in which power is held by a small group of people?",
+      "options": {
+        "A": "Oligarchy",
+        "B": "Monarchy",
+        "C": "Theocracy",
+        "D": "Democracy"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2023 Government Question 14 (Political Concepts — Forms Of Government). Syllabus objective: distinguish between the civil service and public service. Verified answer: Option A (Oligarchy).",
+      "explanation_short": "Correct Option: A (Oligarchy) · Topic: Political Concepts (Forms Of Government).",
+      "explanation_pidgin": "For dis JAMB 2023 Government question under Political Concepts (Forms Of Government), the correct answer na Option A (Oligarchy)."
+    },
+    {
+      "question_number": 15,
+      "question_id": "GOV-2023-ORIG-Q15",
+      "canonical_id": "GOV-2023-Q15",
+      "aloc_id": "239b2dcb-af98-4683-a181-da716fabac64",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2023,
+      "topic": "African Politics",
+      "subtopic": "Decolonisation",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-AFRICAN-POLITICS",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "assess the role of NEPAD in developing Africa."
+      ],
+      "question": "Which African country successfully resisted European imperialism and maintained its independence?",
+      "options": {
+        "A": "Ghana",
+        "B": "Ethiopia",
+        "C": "Kenya",
+        "D": "Algeria"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2023 Government Question 15 (African Politics — Decolonisation). Syllabus objective: assess the role of NEPAD in developing Africa. Verified answer: Option B (Ethiopia).",
+      "explanation_short": "Correct Option: B (Ethiopia) · Topic: African Politics (Decolonisation).",
+      "explanation_pidgin": "For dis JAMB 2023 Government question under African Politics (Decolonisation), the correct answer na Option B (Ethiopia)."
+    },
+    {
+      "question_number": 16,
+      "question_id": "GOV-2023-ORIG-Q16",
+      "canonical_id": "GOV-2023-Q16",
+      "aloc_id": "9e17b3f8-185c-4ef0-b532-a1c73e965c6a",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2023,
+      "topic": "Nigerian Government",
+      "subtopic": "Nigerian Federalism State Creation Revenue Allocation Federal Character",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-NIGERIAN-GOVERNMENT",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "determine the conditions that necessitated withdrawal from the political scene."
+      ],
+      "question": "Which of the following is a feature of Nigerian Federalism?",
+      "options": {
+        "A": "Single-party system",
+        "B": "Centralized fiscal system",
+        "C": "Autonomy of local government",
+        "D": "Strong central government"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2023 Government Question 16 (Nigerian Government — Nigerian Federalism State Creation Revenue Allocation Federal Character). Syllabus objective: determine the conditions that necessitated withdrawal from the political scene. Verified answer: Option C (Autonomy of local government).",
+      "explanation_short": "Correct Option: C (Autonomy of local government) · Topic: Nigerian Government (Nigerian Federalism State Creation Revenue Allocation Federal Character).",
+      "explanation_pidgin": "For dis JAMB 2023 Government question under Nigerian Government (Nigerian Federalism State Creation Revenue Allocation Federal Character), the correct answer na Option C (Autonomy of local government)."
+    },
+    {
+      "question_number": 17,
+      "question_id": "GOV-2023-ORIG-Q17",
+      "canonical_id": "GOV-2023-Q17",
+      "aloc_id": "3d855137-0b93-4e41-afbe-348f1c376551",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2023,
+      "topic": "Political Concepts",
+      "subtopic": "Legislative Process Acts Edicts Bye Laws Decrees",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-POLITICAL-CONCEPTS",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "distinguish between the civil service and public service."
+      ],
+      "question": "If the president refuses to sign a bill within a specific period, it can still become a law through",
+      "options": {
+        "A": "legislative override",
+        "B": "none of the above",
+        "C": "judicial review",
+        "D": "public petition"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2023 Government Question 17 (Political Concepts — Legislative Process Acts Edicts Bye Laws Decrees). Syllabus objective: distinguish between the civil service and public service. Verified answer: Option A (legislative override).",
+      "explanation_short": "Correct Option: A (legislative override) · Topic: Political Concepts (Legislative Process Acts Edicts Bye Laws Decrees).",
+      "explanation_pidgin": "For dis JAMB 2023 Government question under Political Concepts (Legislative Process Acts Edicts Bye Laws Decrees), the correct answer na Option A (legislative override)."
+    },
+    {
+      "question_number": 18,
+      "question_id": "GOV-2023-ORIG-Q18",
+      "canonical_id": "GOV-2023-Q18",
+      "aloc_id": "6f74a507-4894-4ec4-8b5d-554781b17893",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2023,
+      "topic": "International Relations",
+      "subtopic": "Un",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-INTERNATIONAL-RELATIONS",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "appreciate the challenges of these organizations and how they can be overcome."
+      ],
+      "question": "Which document serves as the constitution of the United Nations?",
+      "options": {
+        "A": "Universal Declaration of Human Rights",
+        "B": "Geneva conventions",
+        "C": "Treaty of the Non-proliferation of Nuclear Weapons",
+        "D": "Charter of the United Nations"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2023 Government Question 18 (International Relations — Un). Syllabus objective: appreciate the challenges of these organizations and how they can be overcome. Verified answer: Option D (Charter of the United Nations).",
+      "explanation_short": "Correct Option: D (Charter of the United Nations) · Topic: International Relations (Un).",
+      "explanation_pidgin": "For dis JAMB 2023 Government question under International Relations (Un), the correct answer na Option D (Charter of the United Nations)."
+    },
+    {
+      "question_number": 19,
+      "question_id": "GOV-2023-ORIG-Q19",
+      "canonical_id": "GOV-2023-Q19",
+      "aloc_id": "6ca7f8b8-9d0a-4ac6-ae8a-10458d2841dc",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2023,
+      "topic": "Political Concepts",
+      "subtopic": "Pressure Groups",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-POLITICAL-CONCEPTS",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "distinguish between the civil service and public service."
+      ],
+      "question": "Pressure groups primarily aim to",
+      "options": {
+        "A": "promote social equality and justice",
+        "B": "gain political power and control",
+        "C": "influence public opinion through media campaigns",
+        "D": "disrupt the functioning of the government"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2023 Government Question 19 (Political Concepts — Pressure Groups). Syllabus objective: distinguish between the civil service and public service. Verified answer: Option C (influence public opinion through media campaigns).",
+      "explanation_short": "Correct Option: C (influence public opinion through media campaigns) · Topic: Political Concepts (Pressure Groups).",
+      "explanation_pidgin": "For dis JAMB 2023 Government question under Political Concepts (Pressure Groups), the correct answer na Option C (influence public opinion through media campaigns)."
+    },
+    {
+      "question_number": 20,
+      "question_id": "GOV-2023-ORIG-Q20",
+      "canonical_id": "GOV-2023-Q20",
+      "aloc_id": "7002edbd-1c2e-42ee-ab7d-ab7c3972be2b",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2023,
+      "topic": "Political Concepts",
+      "subtopic": "Systems Of Governance Presidential Parliamentary Monarchical",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-POLITICAL-CONCEPTS",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "distinguish between the civil service and public service."
+      ],
+      "question": "n which system of government is the executive and legislature fused?",
+      "options": {
+        "A": "Cabinet",
+        "B": "Presidential",
+        "C": "Unitary",
+        "D": "Federal"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2023 Government Question 20 (Political Concepts — Systems Of Governance Presidential Parliamentary Monarchical). Syllabus objective: distinguish between the civil service and public service. Verified answer: Option A (Cabinet).",
+      "explanation_short": "Correct Option: A (Cabinet) · Topic: Political Concepts (Systems Of Governance Presidential Parliamentary Monarchical).",
+      "explanation_pidgin": "For dis JAMB 2023 Government question under Political Concepts (Systems Of Governance Presidential Parliamentary Monarchical), the correct answer na Option A (Cabinet)."
+    },
+    {
+      "question_number": 21,
+      "question_id": "GOV-2023-ORIG-Q21",
+      "canonical_id": "GOV-2023-Q21",
+      "aloc_id": "cfa2da13-429c-4d09-82d6-99371f8f1f92",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2023,
+      "topic": "African Politics",
+      "subtopic": "Regional Integration",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-AFRICAN-POLITICS",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "assess the role of NEPAD in developing Africa."
+      ],
+      "question": "Which of the following African leaders played a significant role in the formation of NEPAD?",
+      "options": {
+        "A": "Julius Nyerere",
+        "B": "Nelson Mandela",
+        "C": "Muammar Gaddafi",
+        "D": "Robert Mugabe"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2023 Government Question 21 (African Politics — Regional Integration). Syllabus objective: assess the role of NEPAD in developing Africa. Verified answer: Option B (Nelson Mandela).",
+      "explanation_short": "Correct Option: B (Nelson Mandela) · Topic: African Politics (Regional Integration).",
+      "explanation_pidgin": "For dis JAMB 2023 Government question under African Politics (Regional Integration), the correct answer na Option B (Nelson Mandela)."
+    },
+    {
+      "question_number": 22,
+      "question_id": "GOV-2023-ORIG-Q22",
+      "canonical_id": "GOV-2023-Q22",
+      "aloc_id": "40b597fc-66b5-4c68-97f8-2f08b9c3fafe",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2023,
+      "topic": "International Relations",
+      "subtopic": "Ecowas",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-INTERNATIONAL-RELATIONS",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "appreciate the challenges of these organizations and how they can be overcome."
+      ],
+      "question": "Nigeria is a founding member of which regional organization?",
+      "options": {
+        "A": "ECOWAS",
+        "B": "Non-aligned Movement",
+        "C": "OPEC",
+        "D": "IMF"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2023 Government Question 22 (International Relations — Ecowas). Syllabus objective: appreciate the challenges of these organizations and how they can be overcome. Verified answer: Option A (ECOWAS).",
+      "explanation_short": "Correct Option: A (ECOWAS) · Topic: International Relations (Ecowas).",
+      "explanation_pidgin": "For dis JAMB 2023 Government question under International Relations (Ecowas), the correct answer na Option A (ECOWAS)."
+    },
+    {
+      "question_number": 23,
+      "question_id": "GOV-2023-ORIG-Q23",
+      "canonical_id": "GOV-2023-Q23",
+      "aloc_id": "a4d3bbf2-4a9b-423b-8103-38a3452418fe",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2023,
+      "topic": "Nigerian Government",
+      "subtopic": "Nigerian Constitution",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-NIGERIAN-GOVERNMENT",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "determine the conditions that necessitated withdrawal from the political scene."
+      ],
+      "question": "The current constitution of Nigeria is based on the model of which country?",
+      "options": {
+        "A": "Germany",
+        "B": "United States",
+        "C": "France",
+        "D": "United Kingdom"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2023 Government Question 23 (Nigerian Government — Nigerian Constitution). Syllabus objective: determine the conditions that necessitated withdrawal from the political scene. Verified answer: Option B (United States).",
+      "explanation_short": "Correct Option: B (United States) · Topic: Nigerian Government (Nigerian Constitution).",
+      "explanation_pidgin": "For dis JAMB 2023 Government question under Nigerian Government (Nigerian Constitution), the correct answer na Option B (United States)."
+    },
+    {
+      "question_number": 24,
+      "question_id": "GOV-2023-ORIG-Q24",
+      "canonical_id": "GOV-2023-Q24",
+      "aloc_id": "3c7116f6-57aa-4b86-b9f4-9e62296c8280",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2023,
+      "topic": "Political Concepts",
+      "subtopic": "Arms Of Government Legislature Executive Judiciary",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-POLITICAL-CONCEPTS",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "distinguish between the civil service and public service."
+      ],
+      "question": "The arm of government responsible for budget approval and oversight is the",
+      "options": {
+        "A": "judiciary",
+        "B": "executive",
+        "C": "administrative",
+        "D": "legislative"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2023 Government Question 24 (Political Concepts — Arms Of Government Legislature Executive Judiciary). Syllabus objective: distinguish between the civil service and public service. Verified answer: Option D (legislative).",
+      "explanation_short": "Correct Option: D (legislative) · Topic: Political Concepts (Arms Of Government Legislature Executive Judiciary).",
+      "explanation_pidgin": "For dis JAMB 2023 Government question under Political Concepts (Arms Of Government Legislature Executive Judiciary), the correct answer na Option D (legislative)."
+    },
+    {
+      "question_number": 25,
+      "question_id": "GOV-2023-ORIG-Q25",
+      "canonical_id": "GOV-2023-Q25",
+      "aloc_id": "ec007b1d-7cfa-42b2-be73-bfcf6a9eb15b",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2023,
+      "topic": "Political Thought",
+      "subtopic": "Socialism",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-POLITICAL-THOUGHT",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "contrast their modes of production."
+      ],
+      "question": "A key principle of the socialist system of government is the ___________.",
+      "options": {
+        "A": "minimal government intervention in the economy",
+        "B": "private ownership of the means of production",
+        "C": "power concentrated in the hands of a few elite individuals",
+        "D": "equality of opportunity and outcome"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2023 Government Question 25 (Political Thought — Socialism). Syllabus objective: contrast their modes of production. Verified answer: Option D (equality of opportunity and outcome).",
+      "explanation_short": "Correct Option: D (equality of opportunity and outcome) · Topic: Political Thought (Socialism).",
+      "explanation_pidgin": "For dis JAMB 2023 Government question under Political Thought (Socialism), the correct answer na Option D (equality of opportunity and outcome)."
+    },
+    {
+      "question_number": 26,
+      "question_id": "GOV-2023-ORIG-Q26",
+      "canonical_id": "GOV-2023-Q26",
+      "aloc_id": "e383d725-084b-4767-b266-43558703dfa0",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2023,
+      "topic": "Political Thought",
+      "subtopic": "Communism",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-POLITICAL-THOUGHT",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "contrast their modes of production."
+      ],
+      "question": "In a communist system, who owns and controls the means of production?",
+      "options": {
+        "A": "corporations",
+        "B": "The government",
+        "C": "private individuals",
+        "D": "non-profit organizations"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2023 Government Question 26 (Political Thought — Communism). Syllabus objective: contrast their modes of production. Verified answer: Option B (The government).",
+      "explanation_short": "Correct Option: B (The government) · Topic: Political Thought (Communism).",
+      "explanation_pidgin": "For dis JAMB 2023 Government question under Political Thought (Communism), the correct answer na Option B (The government)."
+    },
+    {
+      "question_number": 27,
+      "question_id": "GOV-2023-ORIG-Q27",
+      "canonical_id": "GOV-2023-Q27",
+      "aloc_id": "5fa44208-9aad-43d6-b314-f4f983b6dfc4",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2023,
+      "topic": "Nigerian Government",
+      "subtopic": "Arms Of Government",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-NIGERIAN-GOVERNMENT",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "determine the conditions that necessitated withdrawal from the political scene."
+      ],
+      "question": "The National assembly is composed of how many chambers?",
+      "options": {
+        "A": "Two",
+        "B": "Four",
+        "C": "One",
+        "D": "Three"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2023 Government Question 27 (Nigerian Government — Arms Of Government). Syllabus objective: determine the conditions that necessitated withdrawal from the political scene. Verified answer: Option A (Two).",
+      "explanation_short": "Correct Option: A (Two) · Topic: Nigerian Government (Arms Of Government).",
+      "explanation_pidgin": "For dis JAMB 2023 Government question under Nigerian Government (Arms Of Government), the correct answer na Option A (Two)."
+    },
+    {
+      "question_number": 28,
+      "question_id": "GOV-2023-ORIG-Q28",
+      "canonical_id": "GOV-2023-Q28",
+      "aloc_id": "30e80159-3ba4-4446-abdd-67657c35b0f5",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2023,
+      "topic": "Nigerian Government",
+      "subtopic": "Pre Colonial Polities Hausa Fulani Tiv Igbo Yoruba",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-NIGERIAN-GOVERNMENT",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "determine the conditions that necessitated withdrawal from the political scene."
+      ],
+      "question": "Which of the following was a significant trade commodity in the pre-colonial Kingdom of Benin?",
+      "options": {
+        "A": "Ivory",
+        "B": "Gold",
+        "C": "Rubber",
+        "D": "Salt"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2023 Government Question 28 (Nigerian Government — Pre Colonial Polities Hausa Fulani Tiv Igbo Yoruba). Syllabus objective: determine the conditions that necessitated withdrawal from the political scene. Verified answer: Option A (Ivory).",
+      "explanation_short": "Correct Option: A (Ivory) · Topic: Nigerian Government (Pre Colonial Polities Hausa Fulani Tiv Igbo Yoruba).",
+      "explanation_pidgin": "For dis JAMB 2023 Government question under Nigerian Government (Pre Colonial Polities Hausa Fulani Tiv Igbo Yoruba), the correct answer na Option A (Ivory)."
+    },
+    {
+      "question_number": 29,
+      "question_id": "GOV-2023-ORIG-Q29",
+      "canonical_id": "GOV-2023-Q29",
+      "aloc_id": "93b07bcc-c765-4f44-83fb-4a9a682bd1bd",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2023,
+      "topic": "Islamic History",
+      "subtopic": "UTME Objective",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "difficulty_score": 2,
+      "question": "__________ was a major factor that contributed to the rise of the Sokoto Caliphate.",
+      "options": {
+        "A": "Agricultural revolution.",
+        "B": "Slave trade",
+        "C": "European colonization",
+        "D": "Islamic Jihad"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2023 Government Question 29 (Islamic History — UTME Objective). Syllabus objective: Master Islamic History (UTME Objective) under JAMB UTME conditions. Verified answer: Option D (Islamic Jihad).",
+      "explanation_short": "Correct Option: D (Islamic Jihad) · Topic: Islamic History (UTME Objective).",
+      "explanation_pidgin": "For dis JAMB 2023 Government question under Islamic History (UTME Objective), the correct answer na Option D (Islamic Jihad)."
+    },
+    {
+      "question_number": 30,
+      "question_id": "GOV-2023-ORIG-Q30",
+      "canonical_id": "GOV-2023-Q30",
+      "aloc_id": "a97ef3bc-af4b-4543-ab1d-bd65acfdd0e9",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2023,
+      "topic": "Nigerian Government",
+      "subtopic": "Political Parties",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-NIGERIAN-GOVERNMENT",
+      "difficulty_score": 4,
+      "learning_objectives": [
+        "determine the conditions that necessitated withdrawal from the political scene."
+      ],
+      "question": "Which political party was known for its socialist ideology and populist policies in the 1980s?",
+      "options": {
+        "A": "People's Redemption party",
+        "B": "All Nigeria's People's Party",
+        "C": "National Party of Nigeria",
+        "D": "Nigerian National Democratic Party"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2023 Government Question 30 (Nigerian Government — Political Parties). Syllabus objective: determine the conditions that necessitated withdrawal from the political scene. Verified answer: Option A (People's Redemption party).",
+      "explanation_short": "Correct Option: A (People's Redemption party) · Topic: Nigerian Government (Political Parties).",
+      "explanation_pidgin": "For dis JAMB 2023 Government question under Nigerian Government (Political Parties), the correct answer na Option A (People's Redemption party)."
+    },
+    {
+      "question_number": 31,
+      "question_id": "GOV-2023-ORIG-Q31",
+      "canonical_id": "GOV-2023-Q31",
+      "aloc_id": "3a240297-58fb-4a30-b104-37917d8d0438",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2023,
+      "topic": "Political Concepts",
+      "subtopic": "Systems Of Governance Presidential Parliamentary Monarchical",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-POLITICAL-CONCEPTS",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "distinguish between the civil service and public service."
+      ],
+      "question": "In a parliamentary system, the head of government is usually the",
+      "options": {
+        "A": "Chief Justice",
+        "B": "King or Queen",
+        "C": "President",
+        "D": "Prime minister"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2023 Government Question 31 (Political Concepts — Systems Of Governance Presidential Parliamentary Monarchical). Syllabus objective: distinguish between the civil service and public service. Verified answer: Option D (Prime minister).",
+      "explanation_short": "Correct Option: D (Prime minister) · Topic: Political Concepts (Systems Of Governance Presidential Parliamentary Monarchical).",
+      "explanation_pidgin": "For dis JAMB 2023 Government question under Political Concepts (Systems Of Governance Presidential Parliamentary Monarchical), the correct answer na Option D (Prime minister)."
+    },
+    {
+      "question_number": 32,
+      "question_id": "GOV-2023-ORIG-Q32",
+      "canonical_id": "GOV-2023-Q32",
+      "aloc_id": "48a8ac9c-85b7-45a3-aa8d-8b3ca22ee059",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2023,
+      "topic": "Nigerian Government",
+      "subtopic": "Nationalism And Nationalist Movements",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-NIGERIAN-GOVERNMENT",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "determine the conditions that necessitated withdrawal from the political scene."
+      ],
+      "question": "A major event in Nigerian history that led to the suspension of Nigeria's constitution and the declaration of a state of emergency by the colonial authorities in 1953 was the ________.",
+      "options": {
+        "A": "Aba women's riot",
+        "B": "Zikist movement",
+        "C": "Kano riots",
+        "D": "Action group crisis"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2023 Government Question 32 (Nigerian Government — Nationalism And Nationalist Movements). Syllabus objective: determine the conditions that necessitated withdrawal from the political scene. Verified answer: Option C (Kano riots).",
+      "explanation_short": "Correct Option: C (Kano riots) · Topic: Nigerian Government (Nationalism And Nationalist Movements).",
+      "explanation_pidgin": "For dis JAMB 2023 Government question under Nigerian Government (Nationalism And Nationalist Movements), the correct answer na Option C (Kano riots)."
+    },
+    {
+      "question_number": 33,
+      "question_id": "GOV-2023-ORIG-Q33",
+      "canonical_id": "GOV-2023-Q33",
+      "aloc_id": "13cd2932-4e6a-456b-b48f-c55b417288bb",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2023,
+      "topic": "Political Concepts",
+      "subtopic": "UTME Objective",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-POLITICAL-CONCEPTS",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "distinguish between the civil service and public service."
+      ],
+      "question": "Which of the following countries operate a direct democracy?",
+      "options": {
+        "A": "Russia",
+        "B": "United Kingdom",
+        "C": "United States of America",
+        "D": "Switzerland"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2023 Government Question 33 (Political Concepts — UTME Objective). Syllabus objective: distinguish between the civil service and public service. Verified answer: Option D (Switzerland).",
+      "explanation_short": "Correct Option: D (Switzerland) · Topic: Political Concepts (UTME Objective).",
+      "explanation_pidgin": "For dis JAMB 2023 Government question under Political Concepts (UTME Objective), the correct answer na Option D (Switzerland)."
+    },
+    {
+      "question_number": 34,
+      "question_id": "GOV-2023-ORIG-Q34",
+      "canonical_id": "GOV-2023-Q34",
+      "aloc_id": "725a775d-9b9c-4bed-9fc5-bfd7b947d9bf",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2023,
+      "topic": "Nigerian Government",
+      "subtopic": "Local Government Administration And Reforms",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-NIGERIAN-GOVERNMENT",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "determine the conditions that necessitated withdrawal from the political scene."
+      ],
+      "question": "Which of the following is the basic unit of a local government in Nigeria?",
+      "options": {
+        "A": "State assembly",
+        "B": "Ward",
+        "C": "Local Council Development Area(LCDA)",
+        "D": "Ministry of Local government"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2023 Government Question 34 (Nigerian Government — Local Government Administration And Reforms). Syllabus objective: determine the conditions that necessitated withdrawal from the political scene. Verified answer: Option B (Ward).",
+      "explanation_short": "Correct Option: B (Ward) · Topic: Nigerian Government (Local Government Administration And Reforms).",
+      "explanation_pidgin": "For dis JAMB 2023 Government question under Nigerian Government (Local Government Administration And Reforms), the correct answer na Option B (Ward)."
+    },
+    {
+      "question_number": 35,
+      "question_id": "GOV-2023-ORIG-Q35",
+      "canonical_id": "GOV-2023-Q35",
+      "aloc_id": "6c4f8412-8fa6-4020-9731-cc71b1c19ebe",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2023,
+      "topic": "Nigerian Government",
+      "subtopic": "Public Commissions Civil Service Commission Icpc Efcc",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-NIGERIAN-GOVERNMENT",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "determine the conditions that necessitated withdrawal from the political scene."
+      ],
+      "question": "The civil service in Nigeria operates under the principle of",
+      "options": {
+        "A": "autonomy",
+        "B": "separation of powers",
+        "C": "none of the above",
+        "D": "meritocracy"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2023 Government Question 35 (Nigerian Government — Public Commissions Civil Service Commission Icpc Efcc). Syllabus objective: determine the conditions that necessitated withdrawal from the political scene. Verified answer: Option D (meritocracy).",
+      "explanation_short": "Correct Option: D (meritocracy) · Topic: Nigerian Government (Public Commissions Civil Service Commission Icpc Efcc).",
+      "explanation_pidgin": "For dis JAMB 2023 Government question under Nigerian Government (Public Commissions Civil Service Commission Icpc Efcc), the correct answer na Option D (meritocracy)."
+    },
+    {
+      "question_number": 36,
+      "question_id": "GOV-2023-ORIG-Q36",
+      "canonical_id": "GOV-2023-Q36",
+      "aloc_id": "0d7b19f3-1510-429d-a90a-c862ef650a36",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2023,
+      "topic": "International Relations",
+      "subtopic": "UTME Objective",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-INTERNATIONAL-RELATIONS",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "appreciate the challenges of these organizations and how they can be overcome."
+      ],
+      "question": "The Commonwealth of Nations was initially known as",
+      "options": {
+        "A": "British Commonwealth",
+        "B": "Imperial Commonwealth",
+        "C": "Commonwealth Realm",
+        "D": "League of Nations"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2023 Government Question 36 (International Relations — UTME Objective). Syllabus objective: appreciate the challenges of these organizations and how they can be overcome. Verified answer: Option A (British Commonwealth).",
+      "explanation_short": "Correct Option: A (British Commonwealth) · Topic: International Relations (UTME Objective).",
+      "explanation_pidgin": "For dis JAMB 2023 Government question under International Relations (UTME Objective), the correct answer na Option A (British Commonwealth)."
+    },
+    {
+      "question_number": 37,
+      "question_id": "GOV-2023-ORIG-Q37",
+      "canonical_id": "GOV-2023-Q37",
+      "aloc_id": "4c28caf9-ad76-4ef4-a174-2a19464716c3",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2023,
+      "topic": "Regional Geography",
+      "subtopic": "Nigeria Geography",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "difficulty_score": 1,
+      "question": "Nigeria shares its longest border with which West African country?",
+      "options": {
+        "A": "Niger",
+        "B": "Chad",
+        "C": "Ghana",
+        "D": "Benin"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2023 Government Question 37 (Regional Geography — Nigeria Geography). Syllabus objective: Master Regional Geography (Nigeria Geography) under JAMB UTME conditions. Verified answer: Option A (Niger).",
+      "explanation_short": "Correct Option: A (Niger) · Topic: Regional Geography (Nigeria Geography).",
+      "explanation_pidgin": "For dis JAMB 2023 Government question under Regional Geography (Nigeria Geography), the correct answer na Option A (Niger)."
+    },
+    {
+      "question_number": 38,
+      "question_id": "GOV-2023-ORIG-Q38",
+      "canonical_id": "GOV-2023-Q38",
+      "aloc_id": "f81a7388-55af-4cc6-889a-f46a74a5a9c1",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2023,
+      "topic": "Political Concepts",
+      "subtopic": "Electoral Systems",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-POLITICAL-CONCEPTS",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "distinguish between the civil service and public service."
+      ],
+      "question": "The electoral system used in Nigeria is primarily based on __________",
+      "options": {
+        "A": "mixed-member proportional",
+        "B": "preferential voting",
+        "C": "first-past-the-post",
+        "D": "proportional representation"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2023 Government Question 38 (Political Concepts — Electoral Systems). Syllabus objective: distinguish between the civil service and public service. Verified answer: Option C (first-past-the-post).",
+      "explanation_short": "Correct Option: C (first-past-the-post) · Topic: Political Concepts (Electoral Systems).",
+      "explanation_pidgin": "For dis JAMB 2023 Government question under Political Concepts (Electoral Systems), the correct answer na Option C (first-past-the-post)."
+    },
+    {
+      "question_number": 39,
+      "question_id": "GOV-2023-ORIG-Q39",
+      "canonical_id": "GOV-2023-Q39",
+      "aloc_id": "51d4b82a-f62e-45e2-a700-bd6a52823c27",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2023,
+      "topic": "Political Concepts",
+      "subtopic": "Political Parties And Party Systems",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-POLITICAL-CONCEPTS",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "distinguish between the civil service and public service."
+      ],
+      "question": "The process of selecting candidates to represent a political party in elections is known as",
+      "options": {
+        "A": "campaigning",
+        "B": "primaries",
+        "C": "electioneering",
+        "D": "lobbying"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2023 Government Question 39 (Political Concepts — Political Parties And Party Systems). Syllabus objective: distinguish between the civil service and public service. Verified answer: Option B (primaries).",
+      "explanation_short": "Correct Option: B (primaries) · Topic: Political Concepts (Political Parties And Party Systems).",
+      "explanation_pidgin": "For dis JAMB 2023 Government question under Political Concepts (Political Parties And Party Systems), the correct answer na Option B (primaries)."
+    },
+    {
+      "question_number": 40,
+      "question_id": "GOV-2023-ORIG-Q40",
+      "canonical_id": "GOV-2023-Q40",
+      "aloc_id": "f137f025-844e-487c-92ed-c6632be645bd",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2023,
+      "topic": "African Politics",
+      "subtopic": "Nepad",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-AFRICAN-POLITICS",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "assess the role of NEPAD in developing Africa."
+      ],
+      "question": "Which Nigerian leader advocated for the New Partnership for Africa's Development(NEPAD)?",
+      "options": {
+        "A": "Olusegun Obasanjo",
+        "B": "Yakubu Gowon",
+        "C": "Muhammadu Buhari",
+        "D": "Shehu Shagari"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2023 Government Question 40 (African Politics — Nepad). Syllabus objective: assess the role of NEPAD in developing Africa. Verified answer: Option A (Olusegun Obasanjo).",
+      "explanation_short": "Correct Option: A (Olusegun Obasanjo) · Topic: African Politics (Nepad).",
+      "explanation_pidgin": "For dis JAMB 2023 Government question under African Politics (Nepad), the correct answer na Option A (Olusegun Obasanjo)."
+    },
+    {
+      "question_number": 41,
+      "question_id": "GOV-2023-ORIG-Q41",
+      "canonical_id": "GOV-2023-Q41",
+      "aloc_id": "c3d1426f-e921-4a6a-829b-b1158b7e83e9",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2023,
+      "topic": "African Politics",
+      "subtopic": "Decolonisation",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-AFRICAN-POLITICS",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "assess the role of NEPAD in developing Africa."
+      ],
+      "question": "Which African country experienced a violent resistance movement against British colonial rule known as the Mau Mau rebellion?",
+      "options": {
+        "A": "Sudan",
+        "B": "Kenya",
+        "C": "Ghana",
+        "D": "Nigeria"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2023 Government Question 41 (African Politics — Decolonisation). Syllabus objective: assess the role of NEPAD in developing Africa. Verified answer: Option B (Kenya).",
+      "explanation_short": "Correct Option: B (Kenya) · Topic: African Politics (Decolonisation).",
+      "explanation_pidgin": "For dis JAMB 2023 Government question under African Politics (Decolonisation), the correct answer na Option B (Kenya)."
+    },
+    {
+      "question_number": 42,
+      "question_id": "GOV-2023-ORIG-Q42",
+      "canonical_id": "GOV-2023-Q42",
+      "aloc_id": "993fa653-af05-48f5-8b7b-07ccddf826df",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2023,
+      "topic": "Nigerian Government",
+      "subtopic": "Public Corporations And Parastatals",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-NIGERIAN-GOVERNMENT",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "determine the conditions that necessitated withdrawal from the political scene."
+      ],
+      "question": "Public corporations and parastatals are typically established by",
+      "options": {
+        "A": "private individuals",
+        "B": "legislative acts and statutes",
+        "C": "trade unions",
+        "D": "International organizations"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2023 Government Question 42 (Nigerian Government — Public Corporations And Parastatals). Syllabus objective: determine the conditions that necessitated withdrawal from the political scene. Verified answer: Option B (legislative acts and statutes).",
+      "explanation_short": "Correct Option: B (legislative acts and statutes) · Topic: Nigerian Government (Public Corporations And Parastatals).",
+      "explanation_pidgin": "For dis JAMB 2023 Government question under Nigerian Government (Public Corporations And Parastatals), the correct answer na Option B (legislative acts and statutes)."
+    },
+    {
+      "question_number": 43,
+      "question_id": "GOV-2023-ORIG-Q43",
+      "canonical_id": "GOV-2023-Q43",
+      "aloc_id": "78b7b3e0-47f4-41d3-8e32-c3cd2593c7d7",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2023,
+      "topic": "Nigerian Government",
+      "subtopic": "Pre Colonial Polities Hausa Fulani Tiv Igbo Yoruba",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-NIGERIAN-GOVERNMENT",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "determine the conditions that necessitated withdrawal from the political scene."
+      ],
+      "question": "The Ijaw people of pre-colonial Nigeria were organized into?",
+      "options": {
+        "A": "Grades",
+        "B": "Clans",
+        "C": "Federations",
+        "D": "Chiefdoms"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2023 Government Question 43 (Nigerian Government — Pre Colonial Polities Hausa Fulani Tiv Igbo Yoruba). Syllabus objective: determine the conditions that necessitated withdrawal from the political scene. Verified answer: Option B (Clans).",
+      "explanation_short": "Correct Option: B (Clans) · Topic: Nigerian Government (Pre Colonial Polities Hausa Fulani Tiv Igbo Yoruba).",
+      "explanation_pidgin": "For dis JAMB 2023 Government question under Nigerian Government (Pre Colonial Polities Hausa Fulani Tiv Igbo Yoruba), the correct answer na Option B (Clans)."
+    },
+    {
+      "question_number": 44,
+      "question_id": "GOV-2023-ORIG-Q44",
+      "canonical_id": "GOV-2023-Q44",
+      "aloc_id": "2da34a47-82e8-4f12-8668-b5ebef2fb9cc",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2023,
+      "topic": "Nigerian Government",
+      "subtopic": "Public Commissions Civil Service Commission Icpc Efcc",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-NIGERIAN-GOVERNMENT",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "determine the conditions that necessitated withdrawal from the political scene."
+      ],
+      "question": "Civil servants are typically protected by",
+      "options": {
+        "A": "Military forces and security agencies",
+        "B": "Civil service commission",
+        "C": "Trade union and labour laws",
+        "D": "Human rights organizations"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2023 Government Question 44 (Nigerian Government — Public Commissions Civil Service Commission Icpc Efcc). Syllabus objective: determine the conditions that necessitated withdrawal from the political scene. Verified answer: Option B (Civil service commission).",
+      "explanation_short": "Correct Option: B (Civil service commission) · Topic: Nigerian Government (Public Commissions Civil Service Commission Icpc Efcc).",
+      "explanation_pidgin": "For dis JAMB 2023 Government question under Nigerian Government (Public Commissions Civil Service Commission Icpc Efcc), the correct answer na Option B (Civil service commission)."
+    },
+    {
+      "question_number": 45,
+      "question_id": "GOV-2023-ORIG-Q45",
+      "canonical_id": "GOV-2023-Q45",
+      "aloc_id": "76735fd3-a2f1-496b-996b-512b24813ed4",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2023,
+      "topic": "Political Concepts",
+      "subtopic": "Separation Of Powers",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-POLITICAL-CONCEPTS",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "distinguish between the civil service and public service."
+      ],
+      "question": "The judiciary checks the other arms of government through",
+      "options": {
+        "A": "Judicial recall",
+        "B": "Judicial precedence",
+        "C": "Judicial review",
+        "D": "Judicial oversight"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2023 Government Question 45 (Political Concepts — Separation Of Powers). Syllabus objective: distinguish between the civil service and public service. Verified answer: Option C (Judicial review).",
+      "explanation_short": "Correct Option: C (Judicial review) · Topic: Political Concepts (Separation Of Powers).",
+      "explanation_pidgin": "For dis JAMB 2023 Government question under Political Concepts (Separation Of Powers), the correct answer na Option C (Judicial review)."
+    },
+    {
+      "question_number": 46,
+      "question_id": "GOV-2023-ORIG-Q46",
+      "canonical_id": "GOV-2023-Q46",
+      "aloc_id": "ce3c0a3b-0b6c-42f4-b4f5-9d6577565408",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2023,
+      "topic": "Nigerian Government",
+      "subtopic": "Local Government Administration And Reforms",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-NIGERIAN-GOVERNMENT",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "determine the conditions that necessitated withdrawal from the political scene."
+      ],
+      "question": "What is the primary source of revenue for the local government in Nigeria?",
+      "options": {
+        "A": "taxes",
+        "B": "grants from foreign countries",
+        "C": "oil revenue",
+        "D": "Federal government allocations"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2023 Government Question 46 (Nigerian Government — Local Government Administration And Reforms). Syllabus objective: determine the conditions that necessitated withdrawal from the political scene. Verified answer: Option D (Federal government allocations).",
+      "explanation_short": "Correct Option: D (Federal government allocations) · Topic: Nigerian Government (Local Government Administration And Reforms).",
+      "explanation_pidgin": "For dis JAMB 2023 Government question under Nigerian Government (Local Government Administration And Reforms), the correct answer na Option D (Federal government allocations)."
+    },
+    {
+      "question_number": 47,
+      "question_id": "GOV-2023-ORIG-Q47",
+      "canonical_id": "GOV-2023-Q47",
+      "aloc_id": "fda93ead-ea02-44e5-ad25-710dd9264213",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2023,
+      "topic": "Political Concepts",
+      "subtopic": "UTME Objective",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-POLITICAL-CONCEPTS",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "distinguish between the civil service and public service."
+      ],
+      "question": "Jus Sanguinis is a principle that grants citizenship based on",
+      "options": {
+        "A": "parental citizenship",
+        "B": "place of birth",
+        "C": "ethnic background",
+        "D": "length of residency"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2023 Government Question 47 (Political Concepts — UTME Objective). Syllabus objective: distinguish between the civil service and public service. Verified answer: Option A (parental citizenship).",
+      "explanation_short": "Correct Option: A (parental citizenship) · Topic: Political Concepts (UTME Objective).",
+      "explanation_pidgin": "For dis JAMB 2023 Government question under Political Concepts (UTME Objective), the correct answer na Option A (parental citizenship)."
+    },
+    {
+      "question_number": 48,
+      "question_id": "GOV-2023-ORIG-Q48",
+      "canonical_id": "GOV-2023-Q48",
+      "aloc_id": "1fff733f-0005-41c1-919c-5128c596fab1",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2023,
+      "topic": "Nigerian Government",
+      "subtopic": "Pre Colonial Polities Hausa Fulani Tiv Igbo Yoruba",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-NIGERIAN-GOVERNMENT",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "determine the conditions that necessitated withdrawal from the political scene."
+      ],
+      "question": "which pre-colonial Nigerian Kingdom was known for its artistic and cultural achievement?",
+      "options": {
+        "A": "Nupe",
+        "B": "Igbo",
+        "C": "Kanem-Bornu",
+        "D": "Benin"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2023 Government Question 48 (Nigerian Government — Pre Colonial Polities Hausa Fulani Tiv Igbo Yoruba). Syllabus objective: determine the conditions that necessitated withdrawal from the political scene. Verified answer: Option D (Benin).",
+      "explanation_short": "Correct Option: D (Benin) · Topic: Nigerian Government (Pre Colonial Polities Hausa Fulani Tiv Igbo Yoruba).",
+      "explanation_pidgin": "For dis JAMB 2023 Government question under Nigerian Government (Pre Colonial Polities Hausa Fulani Tiv Igbo Yoruba), the correct answer na Option D (Benin)."
+    },
+    {
+      "question_number": 49,
+      "question_id": "GOV-2023-ORIG-Q49",
+      "canonical_id": "GOV-2023-Q49",
+      "aloc_id": "e880942f-ffc7-4e8e-809b-85212e0fae2a",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2023,
+      "topic": "International Relations",
+      "subtopic": "Foreign Policy",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-INTERNATIONAL-RELATIONS",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "appreciate the challenges of these organizations and how they can be overcome."
+      ],
+      "question": "Nigeria's foreign policy is guided by the principle of",
+      "options": {
+        "A": "military dominance",
+        "B": "economic self-sufficiency",
+        "C": "national interest",
+        "D": "territorial expansion"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2023 Government Question 49 (International Relations — Foreign Policy). Syllabus objective: appreciate the challenges of these organizations and how they can be overcome. Verified answer: Option C (national interest).",
+      "explanation_short": "Correct Option: C (national interest) · Topic: International Relations (Foreign Policy).",
+      "explanation_pidgin": "For dis JAMB 2023 Government question under International Relations (Foreign Policy), the correct answer na Option C (national interest)."
+    },
+    {
+      "question_number": 50,
+      "question_id": "GOV-2023-ORIG-Q50",
+      "canonical_id": "GOV-2023-Q50",
+      "aloc_id": "800f52f8-930d-415f-9069-161a4f5017a1",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2023,
+      "topic": "Political Concepts",
+      "subtopic": "Rights Duties",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-POLITICAL-CONCEPTS",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "distinguish between the civil service and public service."
+      ],
+      "question": "The Nigerian constitution guarantees freedom of speech under which fundamental right?",
+      "options": {
+        "A": "Right to freedom of thought",
+        "B": "Right to privacy",
+        "C": "Right to freedom of expression",
+        "D": "Right to life"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2023 Government Question 50 (Political Concepts — Rights Duties). Syllabus objective: distinguish between the civil service and public service. Verified answer: Option C (Right to freedom of expression).",
+      "explanation_short": "Correct Option: C (Right to freedom of expression) · Topic: Political Concepts (Rights Duties).",
+      "explanation_pidgin": "For dis JAMB 2023 Government question under Political Concepts (Rights Duties), the correct answer na Option C (Right to freedom of expression)."
+    }
+  ]
+}

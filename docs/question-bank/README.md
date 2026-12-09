@@ -3,8 +3,8 @@
 This folder documents every JAMB subject extracted from ALOC Station v1, including exact missing question numbers (gaps ALOC does not carry) and missing years (compared to a 2000–2026 baseline) for manual/book backfill later.
 
 - **Total Subjects**: 14
-- **Total Original Questions Extracted**: **9128**
-- **Total Missing Question Gaps Tracked (Within Extracted Years)**: **795**
+- **Total Original Questions Extracted**: **10312**
+- **Total Missing Question Gaps Tracked (Within Extracted Years)**: **791**
 
 ## Subject Tracker
 
@@ -18,7 +18,7 @@ This folder documents every JAMB subject extracted from ALOC Station v1, includi
 | Economics | [economics.md](./economics.md) | 23 (2004–2026) | 1076 | 4 | 4 yrs (2000, 2001, 2002, 2003) | ALOC Complete (2004–2026) |
 | Financial Accounting | [accounting.md](./accounting.md) | 29 (1997–2025) | 1374 | 103 | 1 yrs (2026) | ALOC Complete (1997–2025) |
 | Commerce | [commerce.md](./commerce.md) | 15 (2000–2016) | 728 | 22 | 12 yrs (2014, 2015, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026) | ALOC Complete (2000–2016) |
-| Government | [government.md](./government.md) | 2 (2019–2020) | 70 | 10 | 25 yrs (2000, 2001, 2002, 2003, 2004, 2005, 2006, 2007, 2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2021, 2022, 2023, 2024, 2025, 2026) | Pending ALOC (2001–2026) |
+| Government | [government.md](./government.md) | 26 (2001–2026) | 1254 | 6 | 1 yrs (2000) | ALOC Complete (2001–2026) |
 | Literature-in-English | [literature-in-english.md](./literature-in-english.md) | 1 (2020–2020) | 40 | 0 | 26 yrs (2000, 2001, 2002, 2003, 2004, 2005, 2006, 2007, 2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2021, 2022, 2023, 2024, 2025, 2026) | Pending ALOC (2008–2020) |
 | Christian Religious Studies | [christian-religious-studies.md](./christian-religious-studies.md) | 1 (2019–2019) | 94 | 0 | 26 yrs (2000, 2001, 2002, 2003, 2004, 2005, 2006, 2007, 2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2020, 2021, 2022, 2023, 2024, 2025, 2026) | Pending ALOC (2009–2019) |
 | Islamic Religious Studies | [islamic-religious-studies.md](./islamic-religious-studies.md) | 1 (2020–2020) | 5 | 35 | 26 yrs (2000, 2001, 2002, 2003, 2004, 2005, 2006, 2007, 2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2021, 2022, 2023, 2024, 2025, 2026) | Not on ALOC |

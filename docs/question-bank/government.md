@@ -1,21 +1,50 @@
 # Government — JAMB Original Questions & Gap Audit
 
 - **Subject Slug**: `government`
-- **ALOC Extraction Status**: Partial (25 ALOC years still pending: 2001, 2002, 2003, 2004, 2005, 2006, 2007, 2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2021, 2022, 2023, 2024, 2025, 2026)
-- **Years Extracted Locally**: **2** (2019–2020)
-- **Total Original Questions Extracted**: **70**
-- **Total Missing Questions Inside Extracted Years (vs Standard JAMB Paper Counts)**: **10**
-- **Missing Years in 2000–2026 Baseline**: 25 years (2000, 2001, 2002, 2003, 2004, 2005, 2006, 2007, 2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2021, 2022, 2023, 2024, 2025, 2026)
+- **ALOC Extraction Status**: Complete (all 26 ALOC years 2001–2026 extracted)
+- **Years Extracted Locally**: **26** (2001–2026)
+- **Total Original Questions Extracted**: **1254**
+- **Total Missing Questions Inside Extracted Years (vs Standard JAMB Paper Counts)**: **6**
+- **Missing Years in 2000–2026 Baseline**: 1 years (2000)
 
 > Note: Missing question numbers listed below are gaps where ALOC either does not carry that item (e.g., diagram-heavy or omitted questions) or where a local item was quarantined/excluded. These exact question numbers can be backfilled later via past-question PDF/book import (`npm run questions:import-book`).
 
 ## Exact Missing Questions Summary (To Backfill Later)
 
-- **2019**: Extracted **30** / 40 expected (ALOC count: 50) — Missing: `Q31, Q32, Q33, Q34, Q35, Q36, Q37, Q38, Q39, Q40` _(ALOC has 50 (local has 30))_
+- **2008**: Extracted **49** / 50 expected (ALOC count: 49) — Missing: `Q7`
+- **2010**: Extracted **49** / 50 expected (ALOC count: 49) — Missing: `Q50`
+- **2011**: Extracted **49** / 50 expected (ALOC count: 49) — Missing: `Q1`
+- **2012**: Extracted **49** / 50 expected (ALOC count: 49) — Missing: `Q50`
+- **2013**: Extracted **49** / 50 expected (ALOC count: 49) — Missing: `Q50`
+- **2014**: Extracted **49** / 50 expected (ALOC count: 49) — Missing: `Q50`
 
 ## Year-by-Year Audit Table
 
 | Year | Extracted (Local) | ALOC Available | Expected JAMB Paper | Missing Count | Missing Question Numbers | Status |
 | ---: | ---: | ---: | ---: | ---: | :--- | :--- |
-| 2019 | 30 | 50 | 40 | 10 | Q31, Q32, Q33, Q34, Q35, Q36, Q37, Q38, Q39, Q40 | Gap (10 missing; ALOC has 50 (local has 30)) |
+| 2001 | 50 | 50 | 50 | 0 | None | Complete |
+| 2002 | 50 | 50 | 50 | 0 | None | Complete |
+| 2003 | 50 | 50 | 50 | 0 | None | Complete |
+| 2004 | 50 | 50 | 50 | 0 | None | Complete |
+| 2005 | 50 | 50 | 50 | 0 | None | Complete |
+| 2006 | 50 | 50 | 50 | 0 | None | Complete |
+| 2007 | 50 | 50 | 50 | 0 | None | Complete |
+| 2008 | 49 | 49 | 50 | 1 | Q7 | Missing 1 |
+| 2009 | 50 | 50 | 50 | 0 | None | Complete |
+| 2010 | 49 | 49 | 50 | 1 | Q50 | Missing 1 |
+| 2011 | 49 | 49 | 50 | 1 | Q1 | Missing 1 |
+| 2012 | 49 | 49 | 50 | 1 | Q50 | Missing 1 |
+| 2013 | 49 | 49 | 50 | 1 | Q50 | Missing 1 |
+| 2014 | 49 | 49 | 50 | 1 | Q50 | Missing 1 |
+| 2015 | 50 | 50 | 50 | 0 | None | Complete |
+| 2016 | 50 | 50 | 50 | 0 | None | Complete |
+| 2017 | 50 | 50 | 50 | 0 | None | Complete |
+| 2018 | 50 | 50 | 50 | 0 | None | Complete |
+| 2019 | 50 | 50 | 50 | 0 | None | Complete |
 | 2020 | 40 | 40 | 40 | 0 | None | Complete |
+| 2021 | 40 | 40 | 40 | 0 | None | Complete |
+| 2022 | 40 | 40 | 40 | 0 | None | Complete |
+| 2023 | 50 | 50 | 50 | 0 | None | Complete |
+| 2024 | 50 | 50 | 50 | 0 | None | Complete |
+| 2025 | 40 | 40 | 40 | 0 | None | Complete |
+| 2026 | 50 | 50 | 50 | 0 | None | Complete |

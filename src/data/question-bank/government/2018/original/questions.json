@@ -1,0 +1,1510 @@
+{
+  "id": "original",
+  "variant": "original",
+  "subject": "Government",
+  "subject_slug": "government",
+  "year": 2018,
+  "total_questions": 50,
+  "questions": [
+    {
+      "question_number": 1,
+      "question_id": "GOV-2018-ORIG-Q01",
+      "canonical_id": "GOV-2018-Q01",
+      "aloc_id": "b153be0f-f27a-4064-a99a-e94e41e64d96",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2018,
+      "topic": "Nigerian Government",
+      "subtopic": "Systems Of Governance Presidential Parliamentary Monarchical",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-NIGERIAN-GOVERNMENT",
+      "difficulty_score": 4,
+      "learning_objectives": [
+        "determine the conditions that necessitated withdrawal from the political scene."
+      ],
+      "question": "Between 1960 and 1980, Nigeria experienced all the following systems of government except",
+      "options": {
+        "A": "unitary",
+        "B": "federal",
+        "C": "confederal",
+        "D": "parliamentary"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2018 Government Question 1 (Nigerian Government — Systems Of Governance Presidential Parliamentary Monarchical). Syllabus objective: determine the conditions that necessitated withdrawal from the political scene. Verified answer: Option C (confederal).",
+      "explanation_short": "Correct Option: C (confederal) · Topic: Nigerian Government (Systems Of Governance Presidential Parliamentary Monarchical).",
+      "explanation_pidgin": "For dis JAMB 2018 Government question under Nigerian Government (Systems Of Governance Presidential Parliamentary Monarchical), the correct answer na Option C (confederal)."
+    },
+    {
+      "question_number": 2,
+      "question_id": "GOV-2018-ORIG-Q02",
+      "canonical_id": "GOV-2018-Q02",
+      "aloc_id": "ecba4e25-109d-432f-bfb1-dd20a308706f",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2018,
+      "topic": "Nigerian Government",
+      "subtopic": "Political Parties",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-NIGERIAN-GOVERNMENT",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "determine the conditions that necessitated withdrawal from the political scene."
+      ],
+      "question": "Which of the following was the first political party in Nigeria?",
+      "options": {
+        "A": "The Action Group (AG)",
+        "B": "Northern People's Congress (NPC)",
+        "C": "National Council of Nigeria and the Camerouns (NCNC)",
+        "D": "Nigerian National Democratic Party (NNDP)"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2018 Government Question 2 (Nigerian Government — Political Parties). Syllabus objective: determine the conditions that necessitated withdrawal from the political scene. Verified answer: Option D (Nigerian National Democratic Party (NNDP)).",
+      "explanation_short": "Correct Option: D (Nigerian National Democratic Party (NNDP)) · Topic: Nigerian Government (Political Parties).",
+      "explanation_pidgin": "For dis JAMB 2018 Government question under Nigerian Government (Political Parties), the correct answer na Option D (Nigerian National Democratic Party (NNDP))."
+    },
+    {
+      "question_number": 3,
+      "question_id": "GOV-2018-ORIG-Q03",
+      "canonical_id": "GOV-2018-Q03",
+      "aloc_id": "e70e86fe-a0f9-4d8b-b15f-20c248bde5e1",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2018,
+      "topic": "Political Concepts",
+      "subtopic": "UTME Objective",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-POLITICAL-CONCEPTS",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "distinguish between the civil service and public service."
+      ],
+      "question": "The primary function of government in a state is to ___",
+      "options": {
+        "A": "build schools and hospitals",
+        "B": "provide transport services",
+        "C": "engage in campaigns and rallies",
+        "D": "maintain law and order."
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2018 Government Question 3 (Political Concepts — UTME Objective). Syllabus objective: distinguish between the civil service and public service. Verified answer: Option D (maintain law and order.).",
+      "explanation_short": "Correct Option: D (maintain law and order.) · Topic: Political Concepts (UTME Objective).",
+      "explanation_pidgin": "For dis JAMB 2018 Government question under Political Concepts (UTME Objective), the correct answer na Option D (maintain law and order.)."
+    },
+    {
+      "question_number": 4,
+      "question_id": "GOV-2018-ORIG-Q04",
+      "canonical_id": "GOV-2018-Q04",
+      "aloc_id": "2108a2a9-36f5-4485-80e1-62512905265f",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2018,
+      "topic": "Political Concepts",
+      "subtopic": "Principles Of Democratic Government",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-POLITICAL-CONCEPTS",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "distinguish between the civil service and public service."
+      ],
+      "question": "A country is most likely to have a good government only if it has",
+      "options": {
+        "A": "a good constitution but bad operators",
+        "B": "good operators but bad constitution",
+        "C": "a good constitution and good operators",
+        "D": "illegitimate government."
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2018 Government Question 4 (Political Concepts — Principles Of Democratic Government). Syllabus objective: distinguish between the civil service and public service. Verified answer: Option C (a good constitution and good operators).",
+      "explanation_short": "Correct Option: C (a good constitution and good operators) · Topic: Political Concepts (Principles Of Democratic Government).",
+      "explanation_pidgin": "For dis JAMB 2018 Government question under Political Concepts (Principles Of Democratic Government), the correct answer na Option C (a good constitution and good operators)."
+    },
+    {
+      "question_number": 5,
+      "question_id": "GOV-2018-ORIG-Q05",
+      "canonical_id": "GOV-2018-Q05",
+      "aloc_id": "5c204caf-494e-40b7-a1af-3e18859fedb2",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2018,
+      "topic": "Political Concepts",
+      "subtopic": "Principles Of Democratic Government",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-POLITICAL-CONCEPTS",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "distinguish between the civil service and public service."
+      ],
+      "question": "Which of the following is a basic principle of democracy? Rule by",
+      "options": {
+        "A": "the majority and the right of the minority",
+        "B": "the minority at the expense of the majority",
+        "C": "the wealthy few",
+        "D": "two political parties."
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2018 Government Question 5 (Political Concepts — Principles Of Democratic Government). Syllabus objective: distinguish between the civil service and public service. Verified answer: Option A (the majority and the right of the minority).",
+      "explanation_short": "Correct Option: A (the majority and the right of the minority) · Topic: Political Concepts (Principles Of Democratic Government).",
+      "explanation_pidgin": "For dis JAMB 2018 Government question under Political Concepts (Principles Of Democratic Government), the correct answer na Option A (the majority and the right of the minority)."
+    },
+    {
+      "question_number": 6,
+      "question_id": "GOV-2018-ORIG-Q06",
+      "canonical_id": "GOV-2018-Q06",
+      "aloc_id": "65c5e775-0ac4-4345-968b-daaf082d52f2",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2018,
+      "topic": "Political Concepts",
+      "subtopic": "UTME Objective",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-POLITICAL-CONCEPTS",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "distinguish between the civil service and public service."
+      ],
+      "question": "Which of the following is a legal source of political authority?",
+      "options": {
+        "A": "Power from the gun",
+        "B": "Economic power",
+        "C": "Minority power",
+        "D": "Power from the electorate."
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2018 Government Question 6 (Political Concepts — UTME Objective). Syllabus objective: distinguish between the civil service and public service. Verified answer: Option D (Power from the electorate.).",
+      "explanation_short": "Correct Option: D (Power from the electorate.) · Topic: Political Concepts (UTME Objective).",
+      "explanation_pidgin": "For dis JAMB 2018 Government question under Political Concepts (UTME Objective), the correct answer na Option D (Power from the electorate.)."
+    },
+    {
+      "question_number": 7,
+      "question_id": "GOV-2018-ORIG-Q07",
+      "canonical_id": "GOV-2018-Q07",
+      "aloc_id": "e3c3e582-d4e5-46f7-af86-04cc0cc30244",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2018,
+      "topic": "Nigerian Government",
+      "subtopic": "Arms Of Government",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-NIGERIAN-GOVERNMENT",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "determine the conditions that necessitated withdrawal from the political scene."
+      ],
+      "question": "Which organ of government is vested with the responsibility of initiating bills and recommending them to the legislature for consideration?",
+      "options": {
+        "A": "Federal House of Representatives",
+        "B": "Executive",
+        "C": "Senate",
+        "D": "Judiciary"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2018 Government Question 7 (Nigerian Government — Arms Of Government). Syllabus objective: determine the conditions that necessitated withdrawal from the political scene. Verified answer: Option B (Executive).",
+      "explanation_short": "Correct Option: B (Executive) · Topic: Nigerian Government (Arms Of Government).",
+      "explanation_pidgin": "For dis JAMB 2018 Government question under Nigerian Government (Arms Of Government), the correct answer na Option B (Executive)."
+    },
+    {
+      "question_number": 8,
+      "question_id": "GOV-2018-ORIG-Q08",
+      "canonical_id": "GOV-2018-Q08",
+      "aloc_id": "a557dc93-8f87-4636-921e-3702c493d3b8",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2018,
+      "topic": "Political Concepts",
+      "subtopic": "Political Participation",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-POLITICAL-CONCEPTS",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "distinguish between the civil service and public service."
+      ],
+      "question": "n democracies, the political participation could be restricted on the basis of",
+      "options": {
+        "A": "religion",
+        "B": "age",
+        "C": "sex",
+        "D": "class"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2018 Government Question 8 (Political Concepts — Political Participation). Syllabus objective: distinguish between the civil service and public service. Verified answer: Option B (age).",
+      "explanation_short": "Correct Option: B (age) · Topic: Political Concepts (Political Participation).",
+      "explanation_pidgin": "For dis JAMB 2018 Government question under Political Concepts (Political Participation), the correct answer na Option B (age)."
+    },
+    {
+      "question_number": 9,
+      "question_id": "GOV-2018-ORIG-Q09",
+      "canonical_id": "GOV-2018-Q09",
+      "aloc_id": "34e2a367-f955-49b3-85a1-13f2f08aea15",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2018,
+      "topic": "Political Concepts",
+      "subtopic": "UTME Objective",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-POLITICAL-CONCEPTS",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "distinguish between the civil service and public service."
+      ],
+      "question": "Disenfranchisement refers to the",
+      "options": {
+        "A": "qualification of voters in an election",
+        "B": "Disqualification of fraudulent president aspirants",
+        "C": "denial of the right to vote in an election",
+        "D": "right to vote and be voted for."
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2018 Government Question 9 (Political Concepts — UTME Objective). Syllabus objective: distinguish between the civil service and public service. Verified answer: Option C (denial of the right to vote in an election).",
+      "explanation_short": "Correct Option: C (denial of the right to vote in an election) · Topic: Political Concepts (UTME Objective).",
+      "explanation_pidgin": "For dis JAMB 2018 Government question under Political Concepts (UTME Objective), the correct answer na Option C (denial of the right to vote in an election)."
+    },
+    {
+      "question_number": 10,
+      "question_id": "GOV-2018-ORIG-Q10",
+      "canonical_id": "GOV-2018-Q10",
+      "aloc_id": "ceeaacee-65d1-400f-a613-3d18f6ecf0ba",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2018,
+      "topic": "Political Concepts",
+      "subtopic": "Rights Duties",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-POLITICAL-CONCEPTS",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "distinguish between the civil service and public service."
+      ],
+      "question": "The limitation of the right to life can be found",
+      "options": {
+        "A": "among the people",
+        "B": "in the case of a convicted person",
+        "C": "n the executive",
+        "D": "in the government."
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2018 Government Question 10 (Political Concepts — Rights Duties). Syllabus objective: distinguish between the civil service and public service. Verified answer: Option B (in the case of a convicted person).",
+      "explanation_short": "Correct Option: B (in the case of a convicted person) · Topic: Political Concepts (Rights Duties).",
+      "explanation_pidgin": "For dis JAMB 2018 Government question under Political Concepts (Rights Duties), the correct answer na Option B (in the case of a convicted person)."
+    },
+    {
+      "question_number": 11,
+      "question_id": "GOV-2018-ORIG-Q11",
+      "canonical_id": "GOV-2018-Q11",
+      "aloc_id": "7eab7c66-e90e-43e3-bd0e-fd7b026a18eb",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2018,
+      "topic": "Political Concepts",
+      "subtopic": "Political Socialization",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-POLITICAL-CONCEPTS",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "distinguish between the civil service and public service."
+      ],
+      "question": "Which of the following is not an agent of political socialisation?",
+      "options": {
+        "A": "Tourism",
+        "B": "Mass media",
+        "C": "Peer group",
+        "D": "University"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2018 Government Question 11 (Political Concepts — Political Socialization). Syllabus objective: distinguish between the civil service and public service. Verified answer: Option A (Tourism).",
+      "explanation_short": "Correct Option: A (Tourism) · Topic: Political Concepts (Political Socialization).",
+      "explanation_pidgin": "For dis JAMB 2018 Government question under Political Concepts (Political Socialization), the correct answer na Option A (Tourism)."
+    },
+    {
+      "question_number": 12,
+      "question_id": "GOV-2018-ORIG-Q12",
+      "canonical_id": "GOV-2018-Q12",
+      "aloc_id": "3f3f5c3b-01ae-4b39-9bda-0222ea076fdc",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2018,
+      "topic": "Political Concepts",
+      "subtopic": "Sovereignty",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-POLITICAL-CONCEPTS",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "distinguish between the civil service and public service."
+      ],
+      "question": "Political sovereignty belongs to",
+      "options": {
+        "A": "the people",
+        "B": "government",
+        "C": "military",
+        "D": "the parliament"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2018 Government Question 12 (Political Concepts — Sovereignty). Syllabus objective: distinguish between the civil service and public service. Verified answer: Option A (the people).",
+      "explanation_short": "Correct Option: A (the people) · Topic: Political Concepts (Sovereignty).",
+      "explanation_pidgin": "For dis JAMB 2018 Government question under Political Concepts (Sovereignty), the correct answer na Option A (the people)."
+    },
+    {
+      "question_number": 13,
+      "question_id": "GOV-2018-ORIG-Q13",
+      "canonical_id": "GOV-2018-Q13",
+      "aloc_id": "97266bdf-f671-4a45-88de-4e5ccb1b7439",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2018,
+      "topic": "Citizenship",
+      "subtopic": "UTME Objective",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-NIGERIAN-GOVERNMENT",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "determine the conditions that necessitated withdrawal from the political scene."
+      ],
+      "question": "An alien who has lived in Nigeria for twenty years may acquire citizenship by",
+      "options": {
+        "A": "nationalisation",
+        "B": "naturalization",
+        "C": "registration",
+        "D": "marriage"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2018 Government Question 13 (Citizenship — UTME Objective). Syllabus objective: determine the conditions that necessitated withdrawal from the political scene. Verified answer: Option B (naturalization).",
+      "explanation_short": "Correct Option: B (naturalization) · Topic: Citizenship (UTME Objective).",
+      "explanation_pidgin": "For dis JAMB 2018 Government question under Citizenship (UTME Objective), the correct answer na Option B (naturalization)."
+    },
+    {
+      "question_number": 14,
+      "question_id": "GOV-2018-ORIG-Q14",
+      "canonical_id": "GOV-2018-Q14",
+      "aloc_id": "17ed8d04-67dc-4a0d-a106-3a1495848f8e",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2018,
+      "topic": "Political Concepts",
+      "subtopic": "Systems Of Governance Presidential Parliamentary Monarchical",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-POLITICAL-CONCEPTS",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "distinguish between the civil service and public service."
+      ],
+      "question": "In a republic parliamentary system of government, the ceremonial Head of State is the",
+      "options": {
+        "A": "Chief Justice",
+        "B": "Prime Minister",
+        "C": "President",
+        "D": "Queen"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2018 Government Question 14 (Political Concepts — Systems Of Governance Presidential Parliamentary Monarchical). Syllabus objective: distinguish between the civil service and public service. Verified answer: Option C (President).",
+      "explanation_short": "Correct Option: C (President) · Topic: Political Concepts (Systems Of Governance Presidential Parliamentary Monarchical).",
+      "explanation_pidgin": "For dis JAMB 2018 Government question under Political Concepts (Systems Of Governance Presidential Parliamentary Monarchical), the correct answer na Option C (President)."
+    },
+    {
+      "question_number": 15,
+      "question_id": "GOV-2018-ORIG-Q15",
+      "canonical_id": "GOV-2018-Q15",
+      "aloc_id": "2bd25d4a-8d11-4c93-b432-46b539c33c88",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2018,
+      "topic": "Political Concepts",
+      "subtopic": "Political Participation",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-POLITICAL-CONCEPTS",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "distinguish between the civil service and public service."
+      ],
+      "question": "A representative government can be established through",
+      "options": {
+        "A": "a general election",
+        "B": "a military coup",
+        "C": "apartheid",
+        "D": "espionage"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2018 Government Question 15 (Political Concepts — Political Participation). Syllabus objective: distinguish between the civil service and public service. Verified answer: Option A (a general election).",
+      "explanation_short": "Correct Option: A (a general election) · Topic: Political Concepts (Political Participation).",
+      "explanation_pidgin": "For dis JAMB 2018 Government question under Political Concepts (Political Participation), the correct answer na Option A (a general election)."
+    },
+    {
+      "question_number": 16,
+      "question_id": "GOV-2018-ORIG-Q16",
+      "canonical_id": "GOV-2018-Q16",
+      "aloc_id": "00124e45-f50e-464d-b16f-b67f191c28bd",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2018,
+      "topic": "Political Concepts",
+      "subtopic": "UTME Objective",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-POLITICAL-CONCEPTS",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "distinguish between the civil service and public service."
+      ],
+      "question": "Delegated legislation is suitable for",
+      "options": {
+        "A": "relieving the parliament of its workload",
+        "B": "enthroning the rule of law",
+        "C": "ensuring the fusion of powers",
+        "D": "checking the executive arm of government."
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2018 Government Question 16 (Political Concepts — UTME Objective). Syllabus objective: distinguish between the civil service and public service. Verified answer: Option A (relieving the parliament of its workload).",
+      "explanation_short": "Correct Option: A (relieving the parliament of its workload) · Topic: Political Concepts (UTME Objective).",
+      "explanation_pidgin": "For dis JAMB 2018 Government question under Political Concepts (UTME Objective), the correct answer na Option A (relieving the parliament of its workload)."
+    },
+    {
+      "question_number": 17,
+      "question_id": "GOV-2018-ORIG-Q17",
+      "canonical_id": "GOV-2018-Q17",
+      "aloc_id": "892208d6-f7c1-4f39-b51c-df2445d7018f",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2018,
+      "topic": "Nigerian Government",
+      "subtopic": "Pre Colonial Polities Hausa Fulani Tiv Igbo Yoruba",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-NIGERIAN-GOVERNMENT",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "determine the conditions that necessitated withdrawal from the political scene."
+      ],
+      "question": "The indirect rule system succeeded in the Hausa-Fulani society because the",
+      "options": {
+        "A": "A society had only one religion",
+        "B": "people received Quranic education",
+        "C": "people were descendants of Uthman dan Fodio",
+        "D": "existing administration favoured the system."
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2018 Government Question 17 (Nigerian Government — Pre Colonial Polities Hausa Fulani Tiv Igbo Yoruba). Syllabus objective: determine the conditions that necessitated withdrawal from the political scene. Verified answer: Option D (existing administration favoured the system.).",
+      "explanation_short": "Correct Option: D (existing administration favoured the system.) · Topic: Nigerian Government (Pre Colonial Polities Hausa Fulani Tiv Igbo Yoruba).",
+      "explanation_pidgin": "For dis JAMB 2018 Government question under Nigerian Government (Pre Colonial Polities Hausa Fulani Tiv Igbo Yoruba), the correct answer na Option D (existing administration favoured the system.)."
+    },
+    {
+      "question_number": 18,
+      "question_id": "GOV-2018-ORIG-Q18",
+      "canonical_id": "GOV-2018-Q18",
+      "aloc_id": "622cf7b2-086f-42f8-8a00-d700ec7b2b06",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2018,
+      "topic": "Nigerian Government",
+      "subtopic": "French Colonial Policy Assimilation Association",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-NIGERIAN-GOVERNMENT",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "determine the conditions that necessitated withdrawal from the political scene."
+      ],
+      "question": "The policy of Association was adopted by the.",
+      "options": {
+        "A": "British to replace their policy of Indirect Rule",
+        "B": "French to replace their policy of Assimilation",
+        "C": "British on their arrival in West Africa",
+        "D": "French on their departure from West Africa."
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2018 Government Question 18 (Nigerian Government — French Colonial Policy Assimilation Association). Syllabus objective: determine the conditions that necessitated withdrawal from the political scene. Verified answer: Option B (French to replace their policy of Assimilation).",
+      "explanation_short": "Correct Option: B (French to replace their policy of Assimilation) · Topic: Nigerian Government (French Colonial Policy Assimilation Association).",
+      "explanation_pidgin": "For dis JAMB 2018 Government question under Nigerian Government (French Colonial Policy Assimilation Association), the correct answer na Option B (French to replace their policy of Assimilation)."
+    },
+    {
+      "question_number": 19,
+      "question_id": "GOV-2018-ORIG-Q19",
+      "canonical_id": "GOV-2018-Q19",
+      "aloc_id": "a7c63038-138e-4669-98af-4e15c570141e",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2018,
+      "topic": "African Politics",
+      "subtopic": "Decolonisation",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-AFRICAN-POLITICS",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "assess the role of NEPAD in developing Africa."
+      ],
+      "question": "Nationalism in Africa eventually led to",
+      "options": {
+        "A": "a rapid political awareness among the colonialists",
+        "B": "the alignment of the new states",
+        "C": "de-colonisation",
+        "D": "international economic groupings."
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2018 Government Question 19 (African Politics — Decolonisation). Syllabus objective: assess the role of NEPAD in developing Africa. Verified answer: Option C (de-colonisation).",
+      "explanation_short": "Correct Option: C (de-colonisation) · Topic: African Politics (Decolonisation).",
+      "explanation_pidgin": "For dis JAMB 2018 Government question under African Politics (Decolonisation), the correct answer na Option C (de-colonisation)."
+    },
+    {
+      "question_number": 20,
+      "question_id": "GOV-2018-ORIG-Q20",
+      "canonical_id": "GOV-2018-Q20",
+      "aloc_id": "8245fdbe-87b0-4edd-aec2-59e3d158c7c6",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2018,
+      "topic": "Nigerian Government",
+      "subtopic": "Constitutional Development Clifford Richards Macpherson Lyttleton Independence",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-NIGERIAN-GOVERNMENT",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "determine the conditions that necessitated withdrawal from the political scene."
+      ],
+      "question": "One major achievement of the Richards Constitution of Nigeria was that it",
+      "options": {
+        "A": "united the North and South under a single legislature",
+        "B": "provided for official African members of the Executive Council",
+        "C": "allowed the participation of traditional rulers in government",
+        "D": "introduced the elective principle."
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2018 Government Question 20 (Nigerian Government — Constitutional Development Clifford Richards Macpherson Lyttleton Independence). Syllabus objective: determine the conditions that necessitated withdrawal from the political scene. Verified answer: Option A (united the North and South under a single legislature).",
+      "explanation_short": "Correct Option: A (united the North and South under a single legislature) · Topic: Nigerian Government (Constitutional Development Clifford Richards Macpherson Lyttleton Independence).",
+      "explanation_pidgin": "For dis JAMB 2018 Government question under Nigerian Government (Constitutional Development Clifford Richards Macpherson Lyttleton Independence), the correct answer na Option A (united the North and South under a single legislature)."
+    },
+    {
+      "question_number": 21,
+      "question_id": "GOV-2018-ORIG-Q21",
+      "canonical_id": "GOV-2018-Q21",
+      "aloc_id": "b6132b14-8055-433e-8e3c-0f28a38096f3",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2018,
+      "topic": "Nigerian Government",
+      "subtopic": "Constitutional Development Clifford Richards Macpherson Lyttleton Independence",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-NIGERIAN-GOVERNMENT",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "determine the conditions that necessitated withdrawal from the political scene."
+      ],
+      "question": "The 1954 Constitution of Nigeria made the country a true federation because it provided for",
+      "options": {
+        "A": "the abolition of representation of white officials",
+        "B": "the election of all members of parliament",
+        "C": "a division of functions between the centre and the regions",
+        "D": "the post of a Prime Minister at the centre."
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2018 Government Question 21 (Nigerian Government — Constitutional Development Clifford Richards Macpherson Lyttleton Independence). Syllabus objective: determine the conditions that necessitated withdrawal from the political scene. Verified answer: Option C (a division of functions between the centre and the regions).",
+      "explanation_short": "Correct Option: C (a division of functions between the centre and the regions) · Topic: Nigerian Government (Constitutional Development Clifford Richards Macpherson Lyttleton Independence).",
+      "explanation_pidgin": "For dis JAMB 2018 Government question under Nigerian Government (Constitutional Development Clifford Richards Macpherson Lyttleton Independence), the correct answer na Option C (a division of functions between the centre and the regions)."
+    },
+    {
+      "question_number": 22,
+      "question_id": "GOV-2018-ORIG-Q22",
+      "canonical_id": "GOV-2018-Q22",
+      "aloc_id": "70e0dd6b-53c7-4697-a781-8c48f17df661",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2018,
+      "topic": "Nigerian Government",
+      "subtopic": "Constitutional Development Clifford Richards Macpherson Lyttleton Independence",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-NIGERIAN-GOVERNMENT",
+      "difficulty_score": 4,
+      "learning_objectives": [
+        "determine the conditions that necessitated withdrawal from the political scene."
+      ],
+      "question": "The decision to separate Lagos from the Western Region and make it a neutral Territory was taken at the party constitutional conference",
+      "options": {
+        "A": "1950 general conference",
+        "B": "1953 constitutional conference",
+        "C": "1954 constitutional conference",
+        "D": "1963 All party constitutional conference"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2018 Government Question 22 (Nigerian Government — Constitutional Development Clifford Richards Macpherson Lyttleton Independence). Syllabus objective: determine the conditions that necessitated withdrawal from the political scene. Verified answer: Option C (1954 constitutional conference).",
+      "explanation_short": "Correct Option: C (1954 constitutional conference) · Topic: Nigerian Government (Constitutional Development Clifford Richards Macpherson Lyttleton Independence).",
+      "explanation_pidgin": "For dis JAMB 2018 Government question under Nigerian Government (Constitutional Development Clifford Richards Macpherson Lyttleton Independence), the correct answer na Option C (1954 constitutional conference)."
+    },
+    {
+      "question_number": 23,
+      "question_id": "GOV-2018-ORIG-Q23",
+      "canonical_id": "GOV-2018-Q23",
+      "aloc_id": "3bcabbe1-40d0-47d6-8c0e-82bf1ba3b3d8",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2018,
+      "topic": "Nigerian Government",
+      "subtopic": "Nigerian Constitution",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-NIGERIAN-GOVERNMENT",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "determine the conditions that necessitated withdrawal from the political scene."
+      ],
+      "question": "The first Head of State and Head of Government in Nigeria was",
+      "options": {
+        "A": "Lord Fredick Lugard",
+        "B": "Alhaji Abubakar Tafawa Balewa",
+        "C": "General J.T.U. Aguiyi Ironsi",
+        "D": "Alhaji Shehu Shagari"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2018 Government Question 23 (Nigerian Government — Nigerian Constitution). Syllabus objective: determine the conditions that necessitated withdrawal from the political scene. Verified answer: Option C (General J.T.U. Aguiyi Ironsi).",
+      "explanation_short": "Correct Option: C (General J.T.U. Aguiyi Ironsi) · Topic: Nigerian Government (Nigerian Constitution).",
+      "explanation_pidgin": "For dis JAMB 2018 Government question under Nigerian Government (Nigerian Constitution), the correct answer na Option C (General J.T.U. Aguiyi Ironsi)."
+    },
+    {
+      "question_number": 24,
+      "question_id": "GOV-2018-ORIG-Q24",
+      "canonical_id": "GOV-2018-Q24",
+      "aloc_id": "4ec5f08b-9df0-4a43-8950-ae069dc1d543",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2018,
+      "topic": "Nigerian Government",
+      "subtopic": "Elections",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-NIGERIAN-GOVERNMENT",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "determine the conditions that necessitated withdrawal from the political scene."
+      ],
+      "question": "Which of the following did not generate political crisis in Nigeria?",
+      "options": {
+        "A": "Adoption of Abuja as the New Federal General Elections Capital",
+        "B": "Motion for self government in 1956 by Enahoro",
+        "C": "1965 election in the Western Region",
+        "D": "1964 General Elections"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2018 Government Question 24 (Nigerian Government — Elections). Syllabus objective: determine the conditions that necessitated withdrawal from the political scene. Verified answer: Option A (Adoption of Abuja as the New Federal General Elections Capital).",
+      "explanation_short": "Correct Option: A (Adoption of Abuja as the New Federal General Elections Capital) · Topic: Nigerian Government (Elections).",
+      "explanation_pidgin": "For dis JAMB 2018 Government question under Nigerian Government (Elections), the correct answer na Option A (Adoption of Abuja as the New Federal General Elections Capital)."
+    },
+    {
+      "question_number": 25,
+      "question_id": "GOV-2018-ORIG-Q25",
+      "canonical_id": "GOV-2018-Q25",
+      "aloc_id": "a7f42bc5-160d-4ff7-8df9-62869bc6bd89",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2018,
+      "topic": "Political Concepts",
+      "subtopic": "Forms Of Government",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-POLITICAL-CONCEPTS",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "distinguish between the civil service and public service."
+      ],
+      "question": "A system of government where political powers are inherited is called",
+      "options": {
+        "A": "monarchy",
+        "B": "diarchy",
+        "C": "democracy",
+        "D": "aristocracy"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2018 Government Question 25 (Political Concepts — Forms Of Government). Syllabus objective: distinguish between the civil service and public service. Verified answer: Option A (monarchy).",
+      "explanation_short": "Correct Option: A (monarchy) · Topic: Political Concepts (Forms Of Government).",
+      "explanation_pidgin": "For dis JAMB 2018 Government question under Political Concepts (Forms Of Government), the correct answer na Option A (monarchy)."
+    },
+    {
+      "question_number": 26,
+      "question_id": "GOV-2018-ORIG-Q26",
+      "canonical_id": "GOV-2018-Q26",
+      "aloc_id": "81dad95e-fd3b-4e52-ac52-fc5fc4d6f65a",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2018,
+      "topic": "Political Concepts",
+      "subtopic": "Principles Of Democratic Government",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-POLITICAL-CONCEPTS",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "distinguish between the civil service and public service."
+      ],
+      "question": "Democracy can be promoted through",
+      "options": {
+        "A": "gerrymandering",
+        "B": "slander",
+        "C": "accountability",
+        "D": "lobbying"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2018 Government Question 26 (Political Concepts — Principles Of Democratic Government). Syllabus objective: distinguish between the civil service and public service. Verified answer: Option C (accountability).",
+      "explanation_short": "Correct Option: C (accountability) · Topic: Political Concepts (Principles Of Democratic Government).",
+      "explanation_pidgin": "For dis JAMB 2018 Government question under Political Concepts (Principles Of Democratic Government), the correct answer na Option C (accountability)."
+    },
+    {
+      "question_number": 27,
+      "question_id": "GOV-2018-ORIG-Q27",
+      "canonical_id": "GOV-2018-Q27",
+      "aloc_id": "8f1cca37-19c1-4e17-ae76-c78bd0e2c2c6",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2018,
+      "topic": "Political Concepts",
+      "subtopic": "Authority",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-POLITICAL-CONCEPTS",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "distinguish between the civil service and public service."
+      ],
+      "question": "The ability to command obedience is called",
+      "options": {
+        "A": "authority",
+        "B": "influence",
+        "C": "legitimacy",
+        "D": "mobilisation"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2018 Government Question 27 (Political Concepts — Authority). Syllabus objective: distinguish between the civil service and public service. Verified answer: Option A (authority).",
+      "explanation_short": "Correct Option: A (authority) · Topic: Political Concepts (Authority).",
+      "explanation_pidgin": "For dis JAMB 2018 Government question under Political Concepts (Authority), the correct answer na Option A (authority)."
+    },
+    {
+      "question_number": 28,
+      "question_id": "GOV-2018-ORIG-Q28",
+      "canonical_id": "GOV-2018-Q28",
+      "aloc_id": "d0092f29-b761-42b4-afa3-c75c31dbe363",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2018,
+      "topic": "Political Concepts",
+      "subtopic": "Legitimacy",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-POLITICAL-CONCEPTS",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "distinguish between the civil service and public service."
+      ],
+      "question": "Legitimacy is determined mainly by",
+      "options": {
+        "A": "charisma",
+        "B": "influence",
+        "C": "acceptance",
+        "D": "desire"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2018 Government Question 28 (Political Concepts — Legitimacy). Syllabus objective: distinguish between the civil service and public service. Verified answer: Option C (acceptance).",
+      "explanation_short": "Correct Option: C (acceptance) · Topic: Political Concepts (Legitimacy).",
+      "explanation_pidgin": "For dis JAMB 2018 Government question under Political Concepts (Legitimacy), the correct answer na Option C (acceptance)."
+    },
+    {
+      "question_number": 29,
+      "question_id": "GOV-2018-ORIG-Q29",
+      "canonical_id": "GOV-2018-Q29",
+      "aloc_id": "0bfb9ef4-e49b-4a7c-b092-30733e41cd84",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2018,
+      "topic": "Political Concepts",
+      "subtopic": "UTME Objective",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-POLITICAL-CONCEPTS",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "distinguish between the civil service and public service."
+      ],
+      "question": "A.V. Dicey popularised the principle of",
+      "options": {
+        "A": "rule of law",
+        "B": "democracy",
+        "C": "political vulture",
+        "D": "separation of powers"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2018 Government Question 29 (Political Concepts — UTME Objective). Syllabus objective: distinguish between the civil service and public service. Verified answer: Option A (rule of law).",
+      "explanation_short": "Correct Option: A (rule of law) · Topic: Political Concepts (UTME Objective).",
+      "explanation_pidgin": "For dis JAMB 2018 Government question under Political Concepts (UTME Objective), the correct answer na Option A (rule of law)."
+    },
+    {
+      "question_number": 30,
+      "question_id": "GOV-2018-ORIG-Q30",
+      "canonical_id": "GOV-2018-Q30",
+      "aloc_id": "43c2a7af-0775-4b97-9d3e-769d19030974",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2018,
+      "topic": "Political Thought",
+      "subtopic": "Feudalism",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-POLITICAL-THOUGHT",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "contrast their modes of production."
+      ],
+      "question": "Which of the following is the lowest in the hierarchy of feudal system?",
+      "options": {
+        "A": "Knights",
+        "B": "Serfs",
+        "C": "Nobles",
+        "D": "Lords"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2018 Government Question 30 (Political Thought — Feudalism). Syllabus objective: contrast their modes of production. Verified answer: Option B (Serfs).",
+      "explanation_short": "Correct Option: B (Serfs) · Topic: Political Thought (Feudalism).",
+      "explanation_pidgin": "For dis JAMB 2018 Government question under Political Thought (Feudalism), the correct answer na Option B (Serfs)."
+    },
+    {
+      "question_number": 31,
+      "question_id": "GOV-2018-ORIG-Q31",
+      "canonical_id": "GOV-2018-Q31",
+      "aloc_id": "1a800e90-1fed-443f-b061-dcf6903688cb",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2018,
+      "topic": "Political Thought",
+      "subtopic": "Theories Of Government",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-POLITICAL-THOUGHT",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "contrast their modes of production."
+      ],
+      "question": "In which of the following political systems is rule of law most enhanced?",
+      "options": {
+        "A": "Cabinet system",
+        "B": "Feudal system",
+        "C": "Fascist system",
+        "D": "Communist system"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2018 Government Question 31 (Political Thought — Theories Of Government). Syllabus objective: contrast their modes of production. Verified answer: Option A (Cabinet system).",
+      "explanation_short": "Correct Option: A (Cabinet system) · Topic: Political Thought (Theories Of Government).",
+      "explanation_pidgin": "For dis JAMB 2018 Government question under Political Thought (Theories Of Government), the correct answer na Option A (Cabinet system)."
+    },
+    {
+      "question_number": 32,
+      "question_id": "GOV-2018-ORIG-Q32",
+      "canonical_id": "GOV-2018-Q32",
+      "aloc_id": "acc172a8-9979-409f-a140-190623081dfa",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2018,
+      "topic": "Political Concepts",
+      "subtopic": "Forms Of Government",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-POLITICAL-CONCEPTS",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "distinguish between the civil service and public service."
+      ],
+      "question": "The concept of collective responsibility is synonymous with",
+      "options": {
+        "A": "presidential system of government",
+        "B": "military system of government",
+        "C": "unitary system of government",
+        "D": "parliamentary system of government."
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2018 Government Question 32 (Political Concepts — Forms Of Government). Syllabus objective: distinguish between the civil service and public service. Verified answer: Option D (parliamentary system of government.).",
+      "explanation_short": "Correct Option: D (parliamentary system of government.) · Topic: Political Concepts (Forms Of Government).",
+      "explanation_pidgin": "For dis JAMB 2018 Government question under Political Concepts (Forms Of Government), the correct answer na Option D (parliamentary system of government.)."
+    },
+    {
+      "question_number": 33,
+      "question_id": "GOV-2018-ORIG-Q33",
+      "canonical_id": "GOV-2018-Q33",
+      "aloc_id": "d8d61c56-46a0-4d55-bd87-8ef37475d054",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2018,
+      "topic": "Political Concepts",
+      "subtopic": "UTME Objective",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-POLITICAL-CONCEPTS",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "distinguish between the civil service and public service."
+      ],
+      "question": "A constitution is the",
+      "options": {
+        "A": "written document of traditional practices",
+        "B": "functional aspect of government activities",
+        "C": "supreme documents of the government",
+        "D": "fundamental laws of the land."
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2018 Government Question 33 (Political Concepts — UTME Objective). Syllabus objective: distinguish between the civil service and public service. Verified answer: Option D (fundamental laws of the land.).",
+      "explanation_short": "Correct Option: D (fundamental laws of the land.) · Topic: Political Concepts (UTME Objective).",
+      "explanation_pidgin": "For dis JAMB 2018 Government question under Political Concepts (UTME Objective), the correct answer na Option D (fundamental laws of the land.)."
+    },
+    {
+      "question_number": 34,
+      "question_id": "GOV-2018-ORIG-Q34",
+      "canonical_id": "GOV-2018-Q34",
+      "aloc_id": "3458b967-c564-4741-8a92-ade374cff0dd",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2018,
+      "topic": "Political Concepts",
+      "subtopic": "UTME Objective",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-POLITICAL-CONCEPTS",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "distinguish between the civil service and public service."
+      ],
+      "question": "Which of the following cannot be found in a constitution?",
+      "options": {
+        "A": "Fundamental Human Rights",
+        "B": "Manifestos of political parties",
+        "C": "Organs of government",
+        "D": "Duties and obligations of citizens"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2018 Government Question 34 (Political Concepts — UTME Objective). Syllabus objective: distinguish between the civil service and public service. Verified answer: Option B (Manifestos of political parties).",
+      "explanation_short": "Correct Option: B (Manifestos of political parties) · Topic: Political Concepts (UTME Objective).",
+      "explanation_pidgin": "For dis JAMB 2018 Government question under Political Concepts (UTME Objective), the correct answer na Option B (Manifestos of political parties)."
+    },
+    {
+      "question_number": 35,
+      "question_id": "GOV-2018-ORIG-Q35",
+      "canonical_id": "GOV-2018-Q35",
+      "aloc_id": "f77f7578-eac0-4e18-8064-5ffa823d3134",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2018,
+      "topic": "Nigerian Government",
+      "subtopic": "Federal System",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-NIGERIAN-GOVERNMENT",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "determine the conditions that necessitated withdrawal from the political scene."
+      ],
+      "question": "A rigid constitution is a feature of",
+      "options": {
+        "A": "unitary system",
+        "B": "monarchical system",
+        "C": "federal system",
+        "D": "confederal system"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2018 Government Question 35 (Nigerian Government — Federal System). Syllabus objective: determine the conditions that necessitated withdrawal from the political scene. Verified answer: Option C (federal system).",
+      "explanation_short": "Correct Option: C (federal system) · Topic: Nigerian Government (Federal System).",
+      "explanation_pidgin": "For dis JAMB 2018 Government question under Nigerian Government (Federal System), the correct answer na Option C (federal system)."
+    },
+    {
+      "question_number": 36,
+      "question_id": "GOV-2018-ORIG-Q36",
+      "canonical_id": "GOV-2018-Q36",
+      "aloc_id": "a50aa01d-6d7f-49eb-a71f-2dc221771f25",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2018,
+      "topic": "International Relations",
+      "subtopic": "Oau",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-INTERNATIONAL-RELATIONS",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "appreciate the challenges of these organizations and how they can be overcome."
+      ],
+      "question": "In 1973, following an OAU resolution, Nigeria broke diplomatic relations with",
+      "options": {
+        "A": "South Africa",
+        "B": "France",
+        "C": "lsreal",
+        "D": "Cuba"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2018 Government Question 36 (International Relations — Oau). Syllabus objective: appreciate the challenges of these organizations and how they can be overcome. Verified answer: Option C (lsreal).",
+      "explanation_short": "Correct Option: C (lsreal) · Topic: International Relations (Oau).",
+      "explanation_pidgin": "For dis JAMB 2018 Government question under International Relations (Oau), the correct answer na Option C (lsreal)."
+    },
+    {
+      "question_number": 37,
+      "question_id": "GOV-2018-ORIG-Q37",
+      "canonical_id": "GOV-2018-Q37",
+      "aloc_id": "fa59e6da-2f06-4026-89a5-e2781052229f",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2018,
+      "topic": "International Relations",
+      "subtopic": "Nigeria Non Alignment Policy",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-INTERNATIONAL-RELATIONS",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "appreciate the challenges of these organizations and how they can be overcome."
+      ],
+      "question": "Nigeria's foreign policy of non-alignment was a reaction to",
+      "options": {
+        "A": "British imperialism",
+        "B": "East-West ideological competition",
+        "C": "militarism of ex-colonial powers",
+        "D": "World poverty."
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2018 Government Question 37 (International Relations — Nigeria Non Alignment Policy). Syllabus objective: appreciate the challenges of these organizations and how they can be overcome. Verified answer: Option B (East-West ideological competition).",
+      "explanation_short": "Correct Option: B (East-West ideological competition) · Topic: International Relations (Nigeria Non Alignment Policy).",
+      "explanation_pidgin": "For dis JAMB 2018 Government question under International Relations (Nigeria Non Alignment Policy), the correct answer na Option B (East-West ideological competition)."
+    },
+    {
+      "question_number": 38,
+      "question_id": "GOV-2018-ORIG-Q38",
+      "canonical_id": "GOV-2018-Q38",
+      "aloc_id": "e1b5281a-506d-4881-b5ed-409d1cc1d361",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2018,
+      "topic": "International Relations",
+      "subtopic": "Nigeria Relations With Major Powers",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-INTERNATIONAL-RELATIONS",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "appreciate the challenges of these organizations and how they can be overcome."
+      ],
+      "question": "Which of the following countries had a strained relationship with Nigeria over the Angolan crisis of 1975?",
+      "options": {
+        "A": "The Soviet Union",
+        "B": "Tanzania",
+        "C": "The United States of America",
+        "D": "South Africa"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2018 Government Question 38 (International Relations — Nigeria Relations With Major Powers). Syllabus objective: appreciate the challenges of these organizations and how they can be overcome. Verified answer: Option C (The United States of America).",
+      "explanation_short": "Correct Option: C (The United States of America) · Topic: International Relations (Nigeria Relations With Major Powers).",
+      "explanation_pidgin": "For dis JAMB 2018 Government question under International Relations (Nigeria Relations With Major Powers), the correct answer na Option C (The United States of America)."
+    },
+    {
+      "question_number": 39,
+      "question_id": "GOV-2018-ORIG-Q39",
+      "canonical_id": "GOV-2018-Q39",
+      "aloc_id": "2170cb5b-fe70-42f0-ac97-52d442504330",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2018,
+      "topic": "African Politics",
+      "subtopic": "Decolonisation",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-AFRICAN-POLITICS",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "assess the role of NEPAD in developing Africa."
+      ],
+      "question": "The major liberation organisation which fought for Namibia's independence was",
+      "options": {
+        "A": "SWAPO",
+        "B": "ANC",
+        "C": "FRELIMO",
+        "D": "M.P.L.A"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2018 Government Question 39 (African Politics — Decolonisation). Syllabus objective: assess the role of NEPAD in developing Africa. Verified answer: Option A (SWAPO).",
+      "explanation_short": "Correct Option: A (SWAPO) · Topic: African Politics (Decolonisation).",
+      "explanation_pidgin": "For dis JAMB 2018 Government question under African Politics (Decolonisation), the correct answer na Option A (SWAPO)."
+    },
+    {
+      "question_number": 40,
+      "question_id": "GOV-2018-ORIG-Q40",
+      "canonical_id": "GOV-2018-Q40",
+      "aloc_id": "203920be-bb46-4af4-b10e-1013ea29b55c",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2018,
+      "topic": "International Relations",
+      "subtopic": "Un",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-INTERNATIONAL-RELATIONS",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "appreciate the challenges of these organizations and how they can be overcome."
+      ],
+      "question": "Which of these international organisations is the predecessor of the United Nations?",
+      "options": {
+        "A": "The European Economic Community",
+        "B": "The organisation of American Statess",
+        "C": "The League of Nations.",
+        "D": "The North Atlantic Treaty Organisation"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2018 Government Question 40 (International Relations — Un). Syllabus objective: appreciate the challenges of these organizations and how they can be overcome. Verified answer: Option C (The League of Nations.).",
+      "explanation_short": "Correct Option: C (The League of Nations.) · Topic: International Relations (Un).",
+      "explanation_pidgin": "For dis JAMB 2018 Government question under International Relations (Un), the correct answer na Option C (The League of Nations.)."
+    },
+    {
+      "question_number": 41,
+      "question_id": "GOV-2018-ORIG-Q41",
+      "canonical_id": "GOV-2018-Q41",
+      "aloc_id": "98918cd7-23c9-40c8-a687-7cb8286fc12a",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2018,
+      "topic": "Political Concepts",
+      "subtopic": "Electoral Systems",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-POLITICAL-CONCEPTS",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "distinguish between the civil service and public service."
+      ],
+      "question": "The second ballot is based on the principle that a successful candidate must obtain",
+      "options": {
+        "A": "absolute majority",
+        "B": "simple majority",
+        "C": "forty percent of the votes",
+        "D": "fifty percent of the votes"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2018 Government Question 41 (Political Concepts — Electoral Systems). Syllabus objective: distinguish between the civil service and public service. Verified answer: Option A (absolute majority).",
+      "explanation_short": "Correct Option: A (absolute majority) · Topic: Political Concepts (Electoral Systems).",
+      "explanation_pidgin": "For dis JAMB 2018 Government question under Political Concepts (Electoral Systems), the correct answer na Option A (absolute majority)."
+    },
+    {
+      "question_number": 42,
+      "question_id": "GOV-2018-ORIG-Q42",
+      "canonical_id": "GOV-2018-Q42",
+      "aloc_id": "1e0992e8-e334-4e86-b084-ef5eb4c28c50",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2018,
+      "topic": "International Relations",
+      "subtopic": "Un",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-INTERNATIONAL-RELATIONS",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "appreciate the challenges of these organizations and how they can be overcome."
+      ],
+      "question": "The tenure of the president of the UN Security Council is",
+      "options": {
+        "A": "one month",
+        "B": "six months",
+        "C": "two years",
+        "D": "one year"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2018 Government Question 42 (International Relations — Un). Syllabus objective: appreciate the challenges of these organizations and how they can be overcome. Verified answer: Option A (one month).",
+      "explanation_short": "Correct Option: A (one month) · Topic: International Relations (Un).",
+      "explanation_pidgin": "For dis JAMB 2018 Government question under International Relations (Un), the correct answer na Option A (one month)."
+    },
+    {
+      "question_number": 43,
+      "question_id": "GOV-2018-ORIG-Q43",
+      "canonical_id": "GOV-2018-Q43",
+      "aloc_id": "b3905523-0cb7-498c-8951-886b07710255",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2018,
+      "topic": "Political Concepts",
+      "subtopic": "Authority",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-POLITICAL-CONCEPTS",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "distinguish between the civil service and public service."
+      ],
+      "question": "Political authority is vested in the_________",
+      "options": {
+        "A": "state",
+        "B": "judiciary",
+        "C": "government",
+        "D": "armed forces"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2018 Government Question 43 (Political Concepts — Authority). Syllabus objective: distinguish between the civil service and public service. Verified answer: Option C (government).",
+      "explanation_short": "Correct Option: C (government) · Topic: Political Concepts (Authority).",
+      "explanation_pidgin": "For dis JAMB 2018 Government question under Political Concepts (Authority), the correct answer na Option C (government)."
+    },
+    {
+      "question_number": 44,
+      "question_id": "GOV-2018-ORIG-Q44",
+      "canonical_id": "GOV-2018-Q44",
+      "aloc_id": "bd79ddf9-4ab9-4ddc-ab7b-2c91d1e94cc4",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2018,
+      "topic": "Political Concepts",
+      "subtopic": "Structures Of Governance Unitary Federal Confederal",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-POLITICAL-CONCEPTS",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "distinguish between the civil service and public service."
+      ],
+      "question": "Unicameral legislatures are popular in",
+      "options": {
+        "A": "unitary system",
+        "B": "federal system",
+        "C": "confederal",
+        "D": "rigid system"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2018 Government Question 44 (Political Concepts — Structures Of Governance Unitary Federal Confederal). Syllabus objective: distinguish between the civil service and public service. Verified answer: Option A (unitary system).",
+      "explanation_short": "Correct Option: A (unitary system) · Topic: Political Concepts (Structures Of Governance Unitary Federal Confederal).",
+      "explanation_pidgin": "For dis JAMB 2018 Government question under Political Concepts (Structures Of Governance Unitary Federal Confederal), the correct answer na Option A (unitary system)."
+    },
+    {
+      "question_number": 45,
+      "question_id": "GOV-2018-ORIG-Q45",
+      "canonical_id": "GOV-2018-Q45",
+      "aloc_id": "708a4dfb-f109-405e-a554-fb8d54fdbe64",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2018,
+      "topic": "Political Concepts",
+      "subtopic": "Forms Of Government",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-POLITICAL-CONCEPTS",
+      "difficulty_score": 4,
+      "learning_objectives": [
+        "distinguish between the civil service and public service."
+      ],
+      "question": "In the cabinet system of government, individual responsibility of ministers means that ____________",
+      "options": {
+        "A": "only ministers can be held responsible for errors",
+        "B": "a minister must hold his subordinates responsible for his failures",
+        "C": "the prime ministers can remove an erring minister",
+        "D": "no individual can be held responsible for government decisions"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2018 Government Question 45 (Political Concepts — Forms Of Government). Syllabus objective: distinguish between the civil service and public service. Verified answer: Option C (the prime ministers can remove an erring minister).",
+      "explanation_short": "Correct Option: C (the prime ministers can remove an erring minister) · Topic: Political Concepts (Forms Of Government).",
+      "explanation_pidgin": "For dis JAMB 2018 Government question under Political Concepts (Forms Of Government), the correct answer na Option C (the prime ministers can remove an erring minister)."
+    },
+    {
+      "question_number": 46,
+      "question_id": "GOV-2018-ORIG-Q46",
+      "canonical_id": "GOV-2018-Q46",
+      "aloc_id": "2fd08df9-df85-48d1-85ba-729f56986947",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2018,
+      "topic": "Political Concepts",
+      "subtopic": "UTME Objective",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-POLITICAL-CONCEPTS",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "distinguish between the civil service and public service."
+      ],
+      "question": "An important aspect of an unwritten constitution is that it",
+      "options": {
+        "A": "is easy to understand to everybody",
+        "B": "safeguards the monarchy",
+        "C": "contains customary laws and conventions",
+        "D": "is not easily amended"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2018 Government Question 46 (Political Concepts — UTME Objective). Syllabus objective: distinguish between the civil service and public service. Verified answer: Option C (contains customary laws and conventions).",
+      "explanation_short": "Correct Option: C (contains customary laws and conventions) · Topic: Political Concepts (UTME Objective).",
+      "explanation_pidgin": "For dis JAMB 2018 Government question under Political Concepts (UTME Objective), the correct answer na Option C (contains customary laws and conventions)."
+    },
+    {
+      "question_number": 47,
+      "question_id": "GOV-2018-ORIG-Q47",
+      "canonical_id": "GOV-2018-Q47",
+      "aloc_id": "890b2611-fcd9-4b86-879c-ac6cde2088f8",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2018,
+      "topic": "International Relations",
+      "subtopic": "Peace Keeping Operations",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-INTERNATIONAL-RELATIONS",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "appreciate the challenges of these organizations and how they can be overcome."
+      ],
+      "question": "In 1993, Nigerian troops were on peace-keeping assignment to",
+      "options": {
+        "A": "Liberia and Burundi",
+        "B": "Rwanda and liberia",
+        "C": "Chad and Liberia",
+        "D": "Liberia and somalia"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2018 Government Question 47 (International Relations — Peace Keeping Operations). Syllabus objective: appreciate the challenges of these organizations and how they can be overcome. Verified answer: Option D (Liberia and somalia).",
+      "explanation_short": "Correct Option: D (Liberia and somalia) · Topic: International Relations (Peace Keeping Operations).",
+      "explanation_pidgin": "For dis JAMB 2018 Government question under International Relations (Peace Keeping Operations), the correct answer na Option D (Liberia and somalia)."
+    },
+    {
+      "question_number": 48,
+      "question_id": "GOV-2018-ORIG-Q48",
+      "canonical_id": "GOV-2018-Q48",
+      "aloc_id": "50ae7c06-b618-474d-94c7-c161149c8f64",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2018,
+      "topic": "Political Concepts",
+      "subtopic": "Power",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-POLITICAL-CONCEPTS",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "distinguish between the civil service and public service."
+      ],
+      "question": "Power refers to the__________",
+      "options": {
+        "A": "ability to impose one’s will upon others",
+        "B": "duties an individual imposes on himself",
+        "C": "legal nature of a constitution",
+        "D": "duties political parties demand of their registered members"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2018 Government Question 48 (Political Concepts — Power). Syllabus objective: distinguish between the civil service and public service. Verified answer: Option A (ability to impose one’s will upon others).",
+      "explanation_short": "Correct Option: A (ability to impose one’s will upon others) · Topic: Political Concepts (Power).",
+      "explanation_pidgin": "For dis JAMB 2018 Government question under Political Concepts (Power), the correct answer na Option A (ability to impose one’s will upon others)."
+    },
+    {
+      "question_number": 49,
+      "question_id": "GOV-2018-ORIG-Q49",
+      "canonical_id": "GOV-2018-Q49",
+      "aloc_id": "6fb75f2a-bc6a-45f5-86b5-43780b8d3225",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2018,
+      "topic": "Nigerian Government",
+      "subtopic": "Nigerian Federalism State Creation Revenue Allocation Federal Character",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-NIGERIAN-GOVERNMENT",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "determine the conditions that necessitated withdrawal from the political scene."
+      ],
+      "question": "The creation of more states in Nigeria has_______",
+      "options": {
+        "A": "eliminated ethnic and religious conflicts",
+        "B": "reduced the gap between the rich and poor states",
+        "C": "increased the powers of the federal government",
+        "D": "increased the powers of the states and local government"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2018 Government Question 49 (Nigerian Government — Nigerian Federalism State Creation Revenue Allocation Federal Character). Syllabus objective: determine the conditions that necessitated withdrawal from the political scene. Verified answer: Option A (eliminated ethnic and religious conflicts).",
+      "explanation_short": "Correct Option: A (eliminated ethnic and religious conflicts) · Topic: Nigerian Government (Nigerian Federalism State Creation Revenue Allocation Federal Character).",
+      "explanation_pidgin": "For dis JAMB 2018 Government question under Nigerian Government (Nigerian Federalism State Creation Revenue Allocation Federal Character), the correct answer na Option A (eliminated ethnic and religious conflicts)."
+    },
+    {
+      "question_number": 50,
+      "question_id": "GOV-2018-ORIG-Q50",
+      "canonical_id": "GOV-2018-Q50",
+      "aloc_id": "b7de7b33-4af8-4c92-be04-382e4404d3bd",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2018,
+      "topic": "International Relations",
+      "subtopic": "International Organisations",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-INTERNATIONAL-RELATIONS",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "appreciate the challenges of these organizations and how they can be overcome."
+      ],
+      "question": "An Agency of the united Nations which specializes in the welfare of children is the _______",
+      "options": {
+        "A": "WHO",
+        "B": "UNESCO",
+        "C": "UNICEF",
+        "D": "UNDP"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2018 Government Question 50 (International Relations — International Organisations). Syllabus objective: appreciate the challenges of these organizations and how they can be overcome. Verified answer: Option C (UNICEF).",
+      "explanation_short": "Correct Option: C (UNICEF) · Topic: International Relations (International Organisations).",
+      "explanation_pidgin": "For dis JAMB 2018 Government question under International Relations (International Organisations), the correct answer na Option C (UNICEF)."
+    }
+  ]
+}

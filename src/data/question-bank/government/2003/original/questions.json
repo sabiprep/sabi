@@ -1,0 +1,1510 @@
+{
+  "id": "original",
+  "variant": "original",
+  "subject": "Government",
+  "subject_slug": "government",
+  "year": 2003,
+  "total_questions": 50,
+  "questions": [
+    {
+      "question_number": 1,
+      "question_id": "GOV-2003-ORIG-Q01",
+      "canonical_id": "GOV-2003-Q01",
+      "aloc_id": "a7c6a9e5-b324-49ce-b87a-4edfecded5da",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2003,
+      "topic": "Political Concepts",
+      "subtopic": "Systems Of Governance Presidential Parliamentary Monarchical",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-POLITICAL-CONCEPTS",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "distinguish between the civil service and public service."
+      ],
+      "question": "In a parliamentary system, the functions of the head of state and the head of government are vested in",
+      "options": {
+        "A": "the inner cabinet",
+        "B": "an indidvidual",
+        "C": "two different individuals",
+        "D": "the ministerial council"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2003 Government Question 1 (Political Concepts — Systems Of Governance Presidential Parliamentary Monarchical). Syllabus objective: distinguish between the civil service and public service. Verified answer: Option C (two different individuals).",
+      "explanation_short": "Correct Option: C (two different individuals) · Topic: Political Concepts (Systems Of Governance Presidential Parliamentary Monarchical).",
+      "explanation_pidgin": "For dis JAMB 2003 Government question under Political Concepts (Systems Of Governance Presidential Parliamentary Monarchical), the correct answer na Option C (two different individuals)."
+    },
+    {
+      "question_number": 2,
+      "question_id": "GOV-2003-ORIG-Q02",
+      "canonical_id": "GOV-2003-Q02",
+      "aloc_id": "211aba1e-ec7d-4b3f-9214-bee72632337a",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2003,
+      "topic": "Political Concepts",
+      "subtopic": "Forms Of Government",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-POLITICAL-CONCEPTS",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "distinguish between the civil service and public service."
+      ],
+      "question": "Government by the wealthy is known as",
+      "options": {
+        "A": "plutocracy",
+        "B": "oligarchy",
+        "C": "aristocracy",
+        "D": "democracy"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2003 Government Question 2 (Political Concepts — Forms Of Government). Syllabus objective: distinguish between the civil service and public service. Verified answer: Option A (plutocracy).",
+      "explanation_short": "Correct Option: A (plutocracy) · Topic: Political Concepts (Forms Of Government).",
+      "explanation_pidgin": "For dis JAMB 2003 Government question under Political Concepts (Forms Of Government), the correct answer na Option A (plutocracy)."
+    },
+    {
+      "question_number": 3,
+      "question_id": "GOV-2003-ORIG-Q03",
+      "canonical_id": "GOV-2003-Q03",
+      "aloc_id": "2e0fec70-1909-43a3-ae03-242a8d16b641",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2003,
+      "topic": "Political Concepts",
+      "subtopic": "Forms Of Government",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-POLITICAL-CONCEPTS",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "distinguish between the civil service and public service."
+      ],
+      "question": "A collegial executive is a government in which power is vested in a",
+      "options": {
+        "A": "president",
+        "B": "monarch",
+        "C": "committee",
+        "D": "parliament"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2003 Government Question 3 (Political Concepts — Forms Of Government). Syllabus objective: distinguish between the civil service and public service. Verified answer: Option C (committee).",
+      "explanation_short": "Correct Option: C (committee) · Topic: Political Concepts (Forms Of Government).",
+      "explanation_pidgin": "For dis JAMB 2003 Government question under Political Concepts (Forms Of Government), the correct answer na Option C (committee)."
+    },
+    {
+      "question_number": 4,
+      "question_id": "GOV-2003-ORIG-Q04",
+      "canonical_id": "GOV-2003-Q04",
+      "aloc_id": "ea59a067-c697-4d7d-8e3f-9b583c486518",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2003,
+      "topic": "Political Concepts",
+      "subtopic": "Sovereignty",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-POLITICAL-CONCEPTS",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "distinguish between the civil service and public service."
+      ],
+      "question": "The unrestrained power of the state over its citizens is underlined by",
+      "options": {
+        "A": "sovereignty",
+        "B": "nationalism",
+        "C": "self-determination",
+        "D": "patriotism"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2003 Government Question 4 (Political Concepts — Sovereignty). Syllabus objective: distinguish between the civil service and public service. Verified answer: Option A (sovereignty).",
+      "explanation_short": "Correct Option: A (sovereignty) · Topic: Political Concepts (Sovereignty).",
+      "explanation_pidgin": "For dis JAMB 2003 Government question under Political Concepts (Sovereignty), the correct answer na Option A (sovereignty)."
+    },
+    {
+      "question_number": 5,
+      "question_id": "GOV-2003-ORIG-Q05",
+      "canonical_id": "GOV-2003-Q05",
+      "aloc_id": "92c6d6fa-4372-4b62-8952-af26c4f674eb",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2003,
+      "topic": "Nigerian Government",
+      "subtopic": "Arms Of Government",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-NIGERIAN-GOVERNMENT",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "determine the conditions that necessitated withdrawal from the political scene."
+      ],
+      "question": "Removal by impeachment applies to the position of a",
+      "options": {
+        "A": "president",
+        "B": "chief judge",
+        "C": "prime minister",
+        "D": "cabinet minister"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2003 Government Question 5 (Nigerian Government — Arms Of Government). Syllabus objective: determine the conditions that necessitated withdrawal from the political scene. Verified answer: Option A (president).",
+      "explanation_short": "Correct Option: A (president) · Topic: Nigerian Government (Arms Of Government).",
+      "explanation_pidgin": "For dis JAMB 2003 Government question under Nigerian Government (Arms Of Government), the correct answer na Option A (president)."
+    },
+    {
+      "question_number": 6,
+      "question_id": "GOV-2003-ORIG-Q06",
+      "canonical_id": "GOV-2003-Q06",
+      "aloc_id": "508de272-a909-4db3-949f-dfdb8f1305d8",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2003,
+      "topic": "Political Concepts",
+      "subtopic": "Arms Of Government Legislature Executive Judiciary",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-POLITICAL-CONCEPTS",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "distinguish between the civil service and public service."
+      ],
+      "question": "One of the duties of the legislature is to",
+      "options": {
+        "A": "implement laws",
+        "B": "adjudicate disputes",
+        "C": "promulgate decrees",
+        "D": "exercise oversigh"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2003 Government Question 6 (Political Concepts — Arms Of Government Legislature Executive Judiciary). Syllabus objective: distinguish between the civil service and public service. Verified answer: Option D (exercise oversigh).",
+      "explanation_short": "Correct Option: D (exercise oversigh) · Topic: Political Concepts (Arms Of Government Legislature Executive Judiciary).",
+      "explanation_pidgin": "For dis JAMB 2003 Government question under Political Concepts (Arms Of Government Legislature Executive Judiciary), the correct answer na Option D (exercise oversigh)."
+    },
+    {
+      "question_number": 7,
+      "question_id": "GOV-2003-ORIG-Q07",
+      "canonical_id": "GOV-2003-Q07",
+      "aloc_id": "9948f537-7540-4563-8584-a3e1251d95ca",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2003,
+      "topic": "Political Concepts",
+      "subtopic": "Separation Of Powers",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-POLITICAL-CONCEPTS",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "distinguish between the civil service and public service."
+      ],
+      "question": "The independence of the Judiciary can be undermined through the",
+      "options": {
+        "A": "politicization of the appointment of judges",
+        "B": "appointment of the minister of justice as the Attorney-General",
+        "C": "confirmation of the appointment of judges by the legislature",
+        "D": "payment of the salaries of judicial officers by the government"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2003 Government Question 7 (Political Concepts — Separation Of Powers). Syllabus objective: distinguish between the civil service and public service. Verified answer: Option A (politicization of the appointment of judges).",
+      "explanation_short": "Correct Option: A (politicization of the appointment of judges) · Topic: Political Concepts (Separation Of Powers).",
+      "explanation_pidgin": "For dis JAMB 2003 Government question under Political Concepts (Separation Of Powers), the correct answer na Option A (politicization of the appointment of judges)."
+    },
+    {
+      "question_number": 8,
+      "question_id": "GOV-2003-ORIG-Q08",
+      "canonical_id": "GOV-2003-Q08",
+      "aloc_id": "52090c1a-ed48-47fe-9940-9a1f7e4e3a21",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2003,
+      "topic": "Political Concepts",
+      "subtopic": "Principles Of Democratic Government",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-POLITICAL-CONCEPTS",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "distinguish between the civil service and public service."
+      ],
+      "question": "A common feature of government is",
+      "options": {
+        "A": "the separation of powers",
+        "B": "the making of public policy",
+        "C": "the independence of the judiciary",
+        "D": "a written constitution"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2003 Government Question 8 (Political Concepts — Principles Of Democratic Government). Syllabus objective: distinguish between the civil service and public service. Verified answer: Option B (the making of public policy).",
+      "explanation_short": "Correct Option: B (the making of public policy) · Topic: Political Concepts (Principles Of Democratic Government).",
+      "explanation_pidgin": "For dis JAMB 2003 Government question under Political Concepts (Principles Of Democratic Government), the correct answer na Option B (the making of public policy)."
+    },
+    {
+      "question_number": 9,
+      "question_id": "GOV-2003-ORIG-Q09",
+      "canonical_id": "GOV-2003-Q09",
+      "aloc_id": "1d60b9d2-be92-4d36-abf6-4141c9f1d9f5",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2003,
+      "topic": "Political Concepts",
+      "subtopic": "Structures Of Governance Unitary Federal Confederal",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-POLITICAL-CONCEPTS",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "distinguish between the civil service and public service."
+      ],
+      "question": "The best form of government for a heterogeneous society is a",
+      "options": {
+        "A": "quasi-federal system",
+        "B": "federal system",
+        "C": "confederal system",
+        "D": "unitary system"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2003 Government Question 9 (Political Concepts — Structures Of Governance Unitary Federal Confederal). Syllabus objective: distinguish between the civil service and public service. Verified answer: Option B (federal system).",
+      "explanation_short": "Correct Option: B (federal system) · Topic: Political Concepts (Structures Of Governance Unitary Federal Confederal).",
+      "explanation_pidgin": "For dis JAMB 2003 Government question under Political Concepts (Structures Of Governance Unitary Federal Confederal), the correct answer na Option B (federal system)."
+    },
+    {
+      "question_number": 10,
+      "question_id": "GOV-2003-ORIG-Q10",
+      "canonical_id": "GOV-2003-Q10",
+      "aloc_id": "793c6ea3-8401-4a0c-89a1-2e2b5d8eb731",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2003,
+      "topic": "Political Thought",
+      "subtopic": "Capitalism",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-POLITICAL-THOUGHT",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "contrast their modes of production."
+      ],
+      "question": "Capitalism is a system of economic organization based on",
+      "options": {
+        "A": "a mixed economy that takes all ineterests into consideration",
+        "B": "individual ownership of the means of production",
+        "C": "very fair distribution of the means of production",
+        "D": "trading among people who own and control their items of trade"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2003 Government Question 10 (Political Thought — Capitalism). Syllabus objective: contrast their modes of production. Verified answer: Option B (individual ownership of the means of production).",
+      "explanation_short": "Correct Option: B (individual ownership of the means of production) · Topic: Political Thought (Capitalism).",
+      "explanation_pidgin": "For dis JAMB 2003 Government question under Political Thought (Capitalism), the correct answer na Option B (individual ownership of the means of production)."
+    },
+    {
+      "question_number": 11,
+      "question_id": "GOV-2003-ORIG-Q11",
+      "canonical_id": "GOV-2003-Q11",
+      "aloc_id": "722e3707-4c58-4cbd-ba8a-e00af5b81eae",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2003,
+      "topic": "Political Processes",
+      "subtopic": "Electoral Process",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-POLITICAL-CONCEPTS",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "distinguish between the civil service and public service."
+      ],
+      "question": "Election as a political process is significant because it",
+      "options": {
+        "A": "is associated with campaigns for public office",
+        "B": "facilitates the recall process",
+        "C": "facilitates constitutional change of government",
+        "D": "enables citizens to vote"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2003 Government Question 11 (Political Processes — Electoral Process). Syllabus objective: distinguish between the civil service and public service. Verified answer: Option C (facilitates constitutional change of government).",
+      "explanation_short": "Correct Option: C (facilitates constitutional change of government) · Topic: Political Processes (Electoral Process).",
+      "explanation_pidgin": "For dis JAMB 2003 Government question under Political Processes (Electoral Process), the correct answer na Option C (facilitates constitutional change of government)."
+    },
+    {
+      "question_number": 12,
+      "question_id": "GOV-2003-ORIG-Q12",
+      "canonical_id": "GOV-2003-Q12",
+      "aloc_id": "231161d0-9010-448f-a2e1-42173141cd03",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2003,
+      "topic": "Political Concepts",
+      "subtopic": "Pressure Groups",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-POLITICAL-CONCEPTS",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "distinguish between the civil service and public service."
+      ],
+      "question": "Associations whose main interest is to influence public policies without having to capture power are",
+      "options": {
+        "A": "communal groups",
+        "B": "trade unions",
+        "C": "political parties",
+        "D": "pressure groups"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2003 Government Question 12 (Political Concepts — Pressure Groups). Syllabus objective: distinguish between the civil service and public service. Verified answer: Option D (pressure groups).",
+      "explanation_short": "Correct Option: D (pressure groups) · Topic: Political Concepts (Pressure Groups).",
+      "explanation_pidgin": "For dis JAMB 2003 Government question under Political Concepts (Pressure Groups), the correct answer na Option D (pressure groups)."
+    },
+    {
+      "question_number": 13,
+      "question_id": "GOV-2003-ORIG-Q13",
+      "canonical_id": "GOV-2003-Q13",
+      "aloc_id": "aed8d950-1e6b-41b1-b8a9-47b759fdb459",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2003,
+      "topic": "Political Concepts",
+      "subtopic": "Arms Of Government Legislature Executive Judiciary",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-POLITICAL-CONCEPTS",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "distinguish between the civil service and public service."
+      ],
+      "question": "Constitutional disputes in states with written constitutions are resolved by",
+      "options": {
+        "A": "ombudsman",
+        "B": "judiciary",
+        "C": "electorate",
+        "D": "legislature"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2003 Government Question 13 (Political Concepts — Arms Of Government Legislature Executive Judiciary). Syllabus objective: distinguish between the civil service and public service. Verified answer: Option B (judiciary).",
+      "explanation_short": "Correct Option: B (judiciary) · Topic: Political Concepts (Arms Of Government Legislature Executive Judiciary).",
+      "explanation_pidgin": "For dis JAMB 2003 Government question under Political Concepts (Arms Of Government Legislature Executive Judiciary), the correct answer na Option B (judiciary)."
+    },
+    {
+      "question_number": 14,
+      "question_id": "GOV-2003-ORIG-Q14",
+      "canonical_id": "GOV-2003-Q14",
+      "aloc_id": "1549e0c0-e4b1-40b7-94ae-9316433690cb",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2003,
+      "topic": "Citizenship",
+      "subtopic": "UTME Objective",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-POLITICAL-CONCEPTS",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "distinguish between the civil service and public service."
+      ],
+      "question": "The citizenship of a country could be acquired through",
+      "options": {
+        "A": "parliamentary legislation",
+        "B": "birth and naturalization",
+        "C": "registeration and arbitration",
+        "D": "presidential proclamation"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2003 Government Question 14 (Citizenship — UTME Objective). Syllabus objective: distinguish between the civil service and public service. Verified answer: Option B (birth and naturalization).",
+      "explanation_short": "Correct Option: B (birth and naturalization) · Topic: Citizenship (UTME Objective).",
+      "explanation_pidgin": "For dis JAMB 2003 Government question under Citizenship (UTME Objective), the correct answer na Option B (birth and naturalization)."
+    },
+    {
+      "question_number": 15,
+      "question_id": "GOV-2003-ORIG-Q15",
+      "canonical_id": "GOV-2003-Q15",
+      "aloc_id": "f76936ae-dbc0-42d8-8490-31e4cadfbd83",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2003,
+      "topic": "Political Concepts",
+      "subtopic": "Public Opinion",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-POLITICAL-CONCEPTS",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "distinguish between the civil service and public service."
+      ],
+      "question": "Public opinion becomes politically relevant when it",
+      "options": {
+        "A": "criticises people in power",
+        "B": "influences the decision of government",
+        "C": "aggregates views and interests",
+        "D": "is in support of government"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2003 Government Question 15 (Political Concepts — Public Opinion). Syllabus objective: distinguish between the civil service and public service. Verified answer: Option B (influences the decision of government).",
+      "explanation_short": "Correct Option: B (influences the decision of government) · Topic: Political Concepts (Public Opinion).",
+      "explanation_pidgin": "For dis JAMB 2003 Government question under Political Concepts (Public Opinion), the correct answer na Option B (influences the decision of government)."
+    },
+    {
+      "question_number": 16,
+      "question_id": "GOV-2003-ORIG-Q16",
+      "canonical_id": "GOV-2003-Q16",
+      "aloc_id": "8a699324-40af-4abc-a97d-39f59769ffbd",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2003,
+      "topic": "Political Thought",
+      "subtopic": "Socialism",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-POLITICAL-THOUGHT",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "contrast their modes of production."
+      ],
+      "question": "Socialism is a mode of production based on",
+      "options": {
+        "A": "state state ownership of the means of production",
+        "B": "collective ownership of the means of production",
+        "C": "national ownership of the means of productions",
+        "D": "mixed ownership of means of production"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2003 Government Question 16 (Political Thought — Socialism). Syllabus objective: contrast their modes of production. Verified answer: Option B (collective ownership of the means of production).",
+      "explanation_short": "Correct Option: B (collective ownership of the means of production) · Topic: Political Thought (Socialism).",
+      "explanation_pidgin": "For dis JAMB 2003 Government question under Political Thought (Socialism), the correct answer na Option B (collective ownership of the means of production)."
+    },
+    {
+      "question_number": 17,
+      "question_id": "GOV-2003-ORIG-Q17",
+      "canonical_id": "GOV-2003-Q17",
+      "aloc_id": "0dcbc80b-c1da-4323-b7e9-742f64aa63f9",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2003,
+      "topic": "Nigerian Government",
+      "subtopic": "UTME Objective",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-NIGERIAN-GOVERNMENT",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "determine the conditions that necessitated withdrawal from the political scene."
+      ],
+      "question": "The civil service embraces all workers in",
+      "options": {
+        "A": "all private corporations",
+        "B": "publica and private companies",
+        "C": "government ministries",
+        "D": "public corporations"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2003 Government Question 17 (Nigerian Government — UTME Objective). Syllabus objective: determine the conditions that necessitated withdrawal from the political scene. Verified answer: Option C (government ministries).",
+      "explanation_short": "Correct Option: C (government ministries) · Topic: Nigerian Government (UTME Objective).",
+      "explanation_pidgin": "For dis JAMB 2003 Government question under Nigerian Government (UTME Objective), the correct answer na Option C (government ministries)."
+    },
+    {
+      "question_number": 18,
+      "question_id": "GOV-2003-ORIG-Q18",
+      "canonical_id": "GOV-2003-Q18",
+      "aloc_id": "6e2bb71e-2500-4572-94f9-9fd58662a9af",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2003,
+      "topic": "Political Concepts",
+      "subtopic": "Arms Of Government Legislature Executive Judiciary",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-POLITICAL-CONCEPTS",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "distinguish between the civil service and public service."
+      ],
+      "question": "A meeting of the legislature is usually brought to an end with",
+      "options": {
+        "A": "a dissolution",
+        "B": "an adjournment",
+        "C": "suspension",
+        "D": "a prorogation"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2003 Government Question 18 (Political Concepts — Arms Of Government Legislature Executive Judiciary). Syllabus objective: distinguish between the civil service and public service. Verified answer: Option B (an adjournment).",
+      "explanation_short": "Correct Option: B (an adjournment) · Topic: Political Concepts (Arms Of Government Legislature Executive Judiciary).",
+      "explanation_pidgin": "For dis JAMB 2003 Government question under Political Concepts (Arms Of Government Legislature Executive Judiciary), the correct answer na Option B (an adjournment)."
+    },
+    {
+      "question_number": 19,
+      "question_id": "GOV-2003-ORIG-Q19",
+      "canonical_id": "GOV-2003-Q19",
+      "aloc_id": "34893751-5653-49e4-b06f-7baa3dab708e",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2003,
+      "topic": "Nigerian Government",
+      "subtopic": "UTME Objective",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-NIGERIAN-GOVERNMENT",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "determine the conditions that necessitated withdrawal from the political scene."
+      ],
+      "question": "What distinguishes a political party from other social institutions is the desire to",
+      "options": {
+        "A": "influence the international community on local issues",
+        "B": "promote the interest of party members",
+        "C": "win elections and form a government",
+        "D": "influence government policies in certain directions"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2003 Government Question 19 (Nigerian Government — UTME Objective). Syllabus objective: determine the conditions that necessitated withdrawal from the political scene. Verified answer: Option C (win elections and form a government).",
+      "explanation_short": "Correct Option: C (win elections and form a government) · Topic: Nigerian Government (UTME Objective).",
+      "explanation_pidgin": "For dis JAMB 2003 Government question under Nigerian Government (UTME Objective), the correct answer na Option C (win elections and form a government)."
+    },
+    {
+      "question_number": 20,
+      "question_id": "GOV-2003-ORIG-Q20",
+      "canonical_id": "GOV-2003-Q20",
+      "aloc_id": "6fef4fad-c010-44cb-9ce3-385c4fa72b2a",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2003,
+      "topic": "Political Concepts",
+      "subtopic": "Rule Of Law",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-POLITICAL-CONCEPTS",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "distinguish between the civil service and public service."
+      ],
+      "question": "The operation of the rule of law is undermined by the",
+      "options": {
+        "A": "unfriendly attitude of pressure groups",
+        "B": "existence of administrative tribunals and special immunities",
+        "C": "conspiracy by the two-houses of the legislature to impeach the president",
+        "D": "inability of the press to discharge its responsibilities"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2003 Government Question 20 (Political Concepts — Rule Of Law). Syllabus objective: distinguish between the civil service and public service. Verified answer: Option B (existence of administrative tribunals and special immunities).",
+      "explanation_short": "Correct Option: B (existence of administrative tribunals and special immunities) · Topic: Political Concepts (Rule Of Law).",
+      "explanation_pidgin": "For dis JAMB 2003 Government question under Political Concepts (Rule Of Law), the correct answer na Option B (existence of administrative tribunals and special immunities)."
+    },
+    {
+      "question_number": 21,
+      "question_id": "GOV-2003-ORIG-Q21",
+      "canonical_id": "GOV-2003-Q21",
+      "aloc_id": "5f87981a-8620-4c00-ac11-a02d980613c6",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2003,
+      "topic": "Nigerian Government",
+      "subtopic": "Arms Of Government",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-NIGERIAN-GOVERNMENT",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "determine the conditions that necessitated withdrawal from the political scene."
+      ],
+      "question": "The type of government operated in Nigeria between October 1st 1979 to December 31st 1983 is called a",
+      "options": {
+        "A": "collegial system of government",
+        "B": "presidential system of government",
+        "C": "unitary system of government",
+        "D": "parliamentary system of government"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2003 Government Question 21 (Nigerian Government — Arms Of Government). Syllabus objective: determine the conditions that necessitated withdrawal from the political scene. Verified answer: Option B (presidential system of government).",
+      "explanation_short": "Correct Option: B (presidential system of government) · Topic: Nigerian Government (Arms Of Government).",
+      "explanation_pidgin": "For dis JAMB 2003 Government question under Nigerian Government (Arms Of Government), the correct answer na Option B (presidential system of government)."
+    },
+    {
+      "question_number": 22,
+      "question_id": "GOV-2003-ORIG-Q22",
+      "canonical_id": "GOV-2003-Q22",
+      "aloc_id": "812072ac-d7fd-498c-ae4f-e0f0edeaad94",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2003,
+      "topic": "Nigerian Government",
+      "subtopic": "Constitutional Development Clifford Richards Macpherson Lyttleton Independence",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-NIGERIAN-GOVERNMENT",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "determine the conditions that necessitated withdrawal from the political scene."
+      ],
+      "question": "The Arthur Richards Constitution was designed to last for",
+      "options": {
+        "A": "nine years",
+        "B": "five years",
+        "C": "twelve years",
+        "D": "six years"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2003 Government Question 22 (Nigerian Government — Constitutional Development Clifford Richards Macpherson Lyttleton Independence). Syllabus objective: determine the conditions that necessitated withdrawal from the political scene. Verified answer: Option B (five years).",
+      "explanation_short": "Correct Option: B (five years) · Topic: Nigerian Government (Constitutional Development Clifford Richards Macpherson Lyttleton Independence).",
+      "explanation_pidgin": "For dis JAMB 2003 Government question under Nigerian Government (Constitutional Development Clifford Richards Macpherson Lyttleton Independence), the correct answer na Option B (five years)."
+    },
+    {
+      "question_number": 23,
+      "question_id": "GOV-2003-ORIG-Q23",
+      "canonical_id": "GOV-2003-Q23",
+      "aloc_id": "0e6c3ce3-8eed-4aee-8635-ce1177bf686b",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2003,
+      "topic": "Nigerian Government",
+      "subtopic": "Pre Colonial Polities Hausa Fulani Tiv Igbo Yoruba",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-NIGERIAN-GOVERNMENT",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "determine the conditions that necessitated withdrawal from the political scene."
+      ],
+      "question": "In the Pre-colonial Igbo society,the maintenance of peace and order was,the function of the",
+      "options": {
+        "A": "assembly of ezes",
+        "B": "clan elders",
+        "C": "age-grades",
+        "D": "assembly of title holders"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2003 Government Question 23 (Nigerian Government — Pre Colonial Polities Hausa Fulani Tiv Igbo Yoruba). Syllabus objective: determine the conditions that necessitated withdrawal from the political scene. Verified answer: Option C (age-grades).",
+      "explanation_short": "Correct Option: C (age-grades) · Topic: Nigerian Government (Pre Colonial Polities Hausa Fulani Tiv Igbo Yoruba).",
+      "explanation_pidgin": "For dis JAMB 2003 Government question under Nigerian Government (Pre Colonial Polities Hausa Fulani Tiv Igbo Yoruba), the correct answer na Option C (age-grades)."
+    },
+    {
+      "question_number": 24,
+      "question_id": "GOV-2003-ORIG-Q24",
+      "canonical_id": "GOV-2003-Q24",
+      "aloc_id": "f5c187a0-b4b0-4f4e-b13c-c3e4c524e13a",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2003,
+      "topic": "Nigerian Government",
+      "subtopic": "Public Commissions Civil Service Commission Icpc Efcc",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-NIGERIAN-GOVERNMENT",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "determine the conditions that necessitated withdrawal from the political scene."
+      ],
+      "question": "The smooth operation of the civil service in Nigeria is mostly hampered by",
+      "options": {
+        "A": "inadequate training of personnel",
+        "B": "corruption and inefficiency",
+        "C": "debt burden and redundancy",
+        "D": "poor infrastructure"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2003 Government Question 24 (Nigerian Government — Public Commissions Civil Service Commission Icpc Efcc). Syllabus objective: determine the conditions that necessitated withdrawal from the political scene. Verified answer: Option B (corruption and inefficiency).",
+      "explanation_short": "Correct Option: B (corruption and inefficiency) · Topic: Nigerian Government (Public Commissions Civil Service Commission Icpc Efcc).",
+      "explanation_pidgin": "For dis JAMB 2003 Government question under Nigerian Government (Public Commissions Civil Service Commission Icpc Efcc), the correct answer na Option B (corruption and inefficiency)."
+    },
+    {
+      "question_number": 25,
+      "question_id": "GOV-2003-ORIG-Q25",
+      "canonical_id": "GOV-2003-Q25",
+      "aloc_id": "b0a8939a-f9f6-4f17-a32a-8183e3f42520",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2003,
+      "topic": "Nigerian Government",
+      "subtopic": "Constitutional Development Clifford Richards Macpherson Lyttleton Independence",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-NIGERIAN-GOVERNMENT",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "determine the conditions that necessitated withdrawal from the political scene."
+      ],
+      "question": "The Eastern and Western regions of Nigeria achieved the status of self-government is",
+      "options": {
+        "A": "1959",
+        "B": "1957",
+        "C": "1950",
+        "D": "1955"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2003 Government Question 25 (Nigerian Government — Constitutional Development Clifford Richards Macpherson Lyttleton Independence). Syllabus objective: determine the conditions that necessitated withdrawal from the political scene. Verified answer: Option B (1957).",
+      "explanation_short": "Correct Option: B (1957) · Topic: Nigerian Government (Constitutional Development Clifford Richards Macpherson Lyttleton Independence).",
+      "explanation_pidgin": "For dis JAMB 2003 Government question under Nigerian Government (Constitutional Development Clifford Richards Macpherson Lyttleton Independence), the correct answer na Option B (1957)."
+    },
+    {
+      "question_number": 26,
+      "question_id": "GOV-2003-ORIG-Q26",
+      "canonical_id": "GOV-2003-Q26",
+      "aloc_id": "c3484c8a-16df-47bf-bfad-17096a20dad2",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2003,
+      "topic": "Nigerian Government",
+      "subtopic": "Imperialist Penetration",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-NIGERIAN-GOVERNMENT",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "determine the conditions that necessitated withdrawal from the political scene."
+      ],
+      "question": "One of the legacies of pre-colonial Nigeria destroyed by the British was the",
+      "options": {
+        "A": "peace and harmony in the land",
+        "B": "indigenous cultures of the people",
+        "C": "education of the local people",
+        "D": "nation's farmlands"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2003 Government Question 26 (Nigerian Government — Imperialist Penetration). Syllabus objective: determine the conditions that necessitated withdrawal from the political scene. Verified answer: Option B (indigenous cultures of the people).",
+      "explanation_short": "Correct Option: B (indigenous cultures of the people) · Topic: Nigerian Government (Imperialist Penetration).",
+      "explanation_pidgin": "For dis JAMB 2003 Government question under Nigerian Government (Imperialist Penetration), the correct answer na Option B (indigenous cultures of the people)."
+    },
+    {
+      "question_number": 27,
+      "question_id": "GOV-2003-ORIG-Q27",
+      "canonical_id": "GOV-2003-Q27",
+      "aloc_id": "0f367963-c9c9-48d2-9768-a6e2039a2ee1",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2003,
+      "topic": "Nigerian Government",
+      "subtopic": "UTME Objective",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-NIGERIAN-GOVERNMENT",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "determine the conditions that necessitated withdrawal from the political scene."
+      ],
+      "question": "The 1979 Constitution established the",
+      "options": {
+        "A": "National Human Rights Commission",
+        "B": "National Population Commission",
+        "C": "Federal Road Safety Commission",
+        "D": "Federal Civil Defense Corps"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2003 Government Question 27 (Nigerian Government — UTME Objective). Syllabus objective: determine the conditions that necessitated withdrawal from the political scene. Verified answer: Option B (National Population Commission).",
+      "explanation_short": "Correct Option: B (National Population Commission) · Topic: Nigerian Government (UTME Objective).",
+      "explanation_pidgin": "For dis JAMB 2003 Government question under Nigerian Government (UTME Objective), the correct answer na Option B (National Population Commission)."
+    },
+    {
+      "question_number": 28,
+      "question_id": "GOV-2003-ORIG-Q28",
+      "canonical_id": "GOV-2003-Q28",
+      "aloc_id": "d53ea5ce-e806-4418-81f8-81ac157f174c",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2003,
+      "topic": "Nigerian Government",
+      "subtopic": "Arms Of Government",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-NIGERIAN-GOVERNMENT",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "determine the conditions that necessitated withdrawal from the political scene."
+      ],
+      "question": "The expenditure of public funds by the executive in Nigeria is controlled by the",
+      "options": {
+        "A": "judiciary",
+        "B": "ministry of finance",
+        "C": "legislature",
+        "D": "president"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2003 Government Question 28 (Nigerian Government — Arms Of Government). Syllabus objective: determine the conditions that necessitated withdrawal from the political scene. Verified answer: Option C (legislature).",
+      "explanation_short": "Correct Option: C (legislature) · Topic: Nigerian Government (Arms Of Government).",
+      "explanation_pidgin": "For dis JAMB 2003 Government question under Nigerian Government (Arms Of Government), the correct answer na Option C (legislature)."
+    },
+    {
+      "question_number": 29,
+      "question_id": "GOV-2003-ORIG-Q29",
+      "canonical_id": "GOV-2003-Q29",
+      "aloc_id": "75e161aa-c8de-485d-8ff7-e539b6eeb443",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2003,
+      "topic": "Nigerian Government",
+      "subtopic": "Party Politics First To Fourth Republic",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-NIGERIAN-GOVERNMENT",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "determine the conditions that necessitated withdrawal from the political scene."
+      ],
+      "question": "The most important challenge facing the Fourth Republic is",
+      "options": {
+        "A": "the need to develop Nigeria culturally",
+        "B": "the successful conduct of the 2003 election",
+        "C": "how to develop Nigeria's social institutions",
+        "D": "how to deal with the military"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2003 Government Question 29 (Nigerian Government — Party Politics First To Fourth Republic). Syllabus objective: determine the conditions that necessitated withdrawal from the political scene. Verified answer: Option B (the successful conduct of the 2003 election).",
+      "explanation_short": "Correct Option: B (the successful conduct of the 2003 election) · Topic: Nigerian Government (Party Politics First To Fourth Republic).",
+      "explanation_pidgin": "For dis JAMB 2003 Government question under Nigerian Government (Party Politics First To Fourth Republic), the correct answer na Option B (the successful conduct of the 2003 election)."
+    },
+    {
+      "question_number": 30,
+      "question_id": "GOV-2003-ORIG-Q30",
+      "canonical_id": "GOV-2003-Q30",
+      "aloc_id": "3b586f77-93b5-4c69-97d2-16ad27415dae",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2003,
+      "topic": "Nigerian Government",
+      "subtopic": "Privatization Commercialization Deregulation",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-NIGERIAN-GOVERNMENT",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "determine the conditions that necessitated withdrawal from the political scene."
+      ],
+      "question": "The Bureau for Public Enterprises is charged with the responsibility for",
+      "options": {
+        "A": "privatization and commercialization",
+        "B": "generating revenue",
+        "C": "eradicating poverty",
+        "D": "providing employment opportunities"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2003 Government Question 30 (Nigerian Government — Privatization Commercialization Deregulation). Syllabus objective: determine the conditions that necessitated withdrawal from the political scene. Verified answer: Option A (privatization and commercialization).",
+      "explanation_short": "Correct Option: A (privatization and commercialization) · Topic: Nigerian Government (Privatization Commercialization Deregulation).",
+      "explanation_pidgin": "For dis JAMB 2003 Government question under Nigerian Government (Privatization Commercialization Deregulation), the correct answer na Option A (privatization and commercialization)."
+    },
+    {
+      "question_number": 31,
+      "question_id": "GOV-2003-ORIG-Q31",
+      "canonical_id": "GOV-2003-Q31",
+      "aloc_id": "107a31cd-afa1-4fdf-8b52-b8085499ab14",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2003,
+      "topic": "Nigerian Government",
+      "subtopic": "UTME Objective",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-NIGERIAN-GOVERNMENT",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "determine the conditions that necessitated withdrawal from the political scene."
+      ],
+      "question": "Financial allocations to local governments by the federal or the state government to supplement the cost of a project is called",
+      "options": {
+        "A": "revenue allocation",
+        "B": "reimbursement",
+        "C": "statutory allocation",
+        "D": "matching grant"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2003 Government Question 31 (Nigerian Government — UTME Objective). Syllabus objective: determine the conditions that necessitated withdrawal from the political scene. Verified answer: Option D (matching grant).",
+      "explanation_short": "Correct Option: D (matching grant) · Topic: Nigerian Government (UTME Objective).",
+      "explanation_pidgin": "For dis JAMB 2003 Government question under Nigerian Government (UTME Objective), the correct answer na Option D (matching grant)."
+    },
+    {
+      "question_number": 32,
+      "question_id": "GOV-2003-ORIG-Q32",
+      "canonical_id": "GOV-2003-Q32",
+      "aloc_id": "3fc3ef4d-ac77-4d9b-a589-cf2777e1048f",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2003,
+      "topic": "Nigerian Government",
+      "subtopic": "Nigerian Federalism State Creation Revenue Allocation Federal Character",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-NIGERIAN-GOVERNMENT",
+      "difficulty_score": 4,
+      "learning_objectives": [
+        "determine the conditions that necessitated withdrawal from the political scene."
+      ],
+      "question": "A problem of Nigeria federalism that was resolved by the supreme court between the federal government and littoral states centered on resource",
+      "options": {
+        "A": "maximization",
+        "B": "generation",
+        "C": "derivation",
+        "D": "control"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2003 Government Question 32 (Nigerian Government — Nigerian Federalism State Creation Revenue Allocation Federal Character). Syllabus objective: determine the conditions that necessitated withdrawal from the political scene. Verified answer: Option D (control).",
+      "explanation_short": "Correct Option: D (control) · Topic: Nigerian Government (Nigerian Federalism State Creation Revenue Allocation Federal Character).",
+      "explanation_pidgin": "For dis JAMB 2003 Government question under Nigerian Government (Nigerian Federalism State Creation Revenue Allocation Federal Character), the correct answer na Option D (control)."
+    },
+    {
+      "question_number": 33,
+      "question_id": "GOV-2003-ORIG-Q33",
+      "canonical_id": "GOV-2003-Q33",
+      "aloc_id": "571e592d-47e2-42d4-a4fb-b1a46321730b",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2003,
+      "topic": "Nigerian Government",
+      "subtopic": "Party Politics First To Fourth Republic",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-NIGERIAN-GOVERNMENT",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "determine the conditions that necessitated withdrawal from the political scene."
+      ],
+      "question": "The military Head of State during the Third Republic was",
+      "options": {
+        "A": "General Olusegun Obasanjo",
+        "B": "General Ibrahim Babangida",
+        "C": "General Murtala Muhammed",
+        "D": "General Sani Abacha"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2003 Government Question 33 (Nigerian Government — Party Politics First To Fourth Republic). Syllabus objective: determine the conditions that necessitated withdrawal from the political scene. Verified answer: Option B (General Ibrahim Babangida).",
+      "explanation_short": "Correct Option: B (General Ibrahim Babangida) · Topic: Nigerian Government (Party Politics First To Fourth Republic).",
+      "explanation_pidgin": "For dis JAMB 2003 Government question under Nigerian Government (Party Politics First To Fourth Republic), the correct answer na Option B (General Ibrahim Babangida)."
+    },
+    {
+      "question_number": 34,
+      "question_id": "GOV-2003-ORIG-Q34",
+      "canonical_id": "GOV-2003-Q34",
+      "aloc_id": "4f342633-0d89-40b0-9db5-c4a6533f0073",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2003,
+      "topic": "Nigerian Government",
+      "subtopic": "Party Politics First To Fourth Republic",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-NIGERIAN-GOVERNMENT",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "determine the conditions that necessitated withdrawal from the political scene."
+      ],
+      "question": "In the First Republic,politics in the Northern region was dominated by the",
+      "options": {
+        "A": "NEPU",
+        "B": "UMBC",
+        "C": "NCNC",
+        "D": "NPC"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2003 Government Question 34 (Nigerian Government — Party Politics First To Fourth Republic). Syllabus objective: determine the conditions that necessitated withdrawal from the political scene. Verified answer: Option D (NPC).",
+      "explanation_short": "Correct Option: D (NPC) · Topic: Nigerian Government (Party Politics First To Fourth Republic).",
+      "explanation_pidgin": "For dis JAMB 2003 Government question under Nigerian Government (Party Politics First To Fourth Republic), the correct answer na Option D (NPC)."
+    },
+    {
+      "question_number": 35,
+      "question_id": "GOV-2003-ORIG-Q35",
+      "canonical_id": "GOV-2003-Q35",
+      "aloc_id": "5d107892-dc9b-46df-a98d-d373c71f4095",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2003,
+      "topic": "Nigerian Government",
+      "subtopic": "Military In Nigerian Politics",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-NIGERIAN-GOVERNMENT",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "determine the conditions that necessitated withdrawal from the political scene."
+      ],
+      "question": "One of the reasons advanced for the overthrow of the Gowon Regime was its failure to",
+      "options": {
+        "A": "honour the promise to hand over power",
+        "B": "promote some officers by the armed forces",
+        "C": "try politicians in detention",
+        "D": "create new states"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2003 Government Question 35 (Nigerian Government — Military In Nigerian Politics). Syllabus objective: determine the conditions that necessitated withdrawal from the political scene. Verified answer: Option A (honour the promise to hand over power).",
+      "explanation_short": "Correct Option: A (honour the promise to hand over power) · Topic: Nigerian Government (Military In Nigerian Politics).",
+      "explanation_pidgin": "For dis JAMB 2003 Government question under Nigerian Government (Military In Nigerian Politics), the correct answer na Option A (honour the promise to hand over power)."
+    },
+    {
+      "question_number": 36,
+      "question_id": "GOV-2003-ORIG-Q36",
+      "canonical_id": "GOV-2003-Q36",
+      "aloc_id": "092469e3-22df-4a3d-8846-3a6e1598a930",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2003,
+      "topic": "Nigerian Government",
+      "subtopic": "UTME Objective",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-NIGERIAN-GOVERNMENT",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "determine the conditions that necessitated withdrawal from the political scene."
+      ],
+      "question": "The 1976 Reforms have been most beneficial to the",
+      "options": {
+        "A": "Nigerian police",
+        "B": "federal government",
+        "C": "local government",
+        "D": "civil service"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2003 Government Question 36 (Nigerian Government — UTME Objective). Syllabus objective: determine the conditions that necessitated withdrawal from the political scene. Verified answer: Option C (local government).",
+      "explanation_short": "Correct Option: C (local government) · Topic: Nigerian Government (UTME Objective).",
+      "explanation_pidgin": "For dis JAMB 2003 Government question under Nigerian Government (UTME Objective), the correct answer na Option C (local government)."
+    },
+    {
+      "question_number": 37,
+      "question_id": "GOV-2003-ORIG-Q37",
+      "canonical_id": "GOV-2003-Q37",
+      "aloc_id": "45247004-89e2-46a1-81e6-a7a309340d97",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2003,
+      "topic": "International Relations",
+      "subtopic": "Treaties",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-INTERNATIONAL-RELATIONS",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "appreciate the challenges of these organizations and how they can be overcome."
+      ],
+      "question": "The dispute between Nigeria and Cameroon is over",
+      "options": {
+        "A": "trade",
+        "B": "exploration rights",
+        "C": "territory",
+        "D": "fishing rights"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2003 Government Question 37 (International Relations — Treaties). Syllabus objective: appreciate the challenges of these organizations and how they can be overcome. Verified answer: Option C (territory).",
+      "explanation_short": "Correct Option: C (territory) · Topic: International Relations (Treaties).",
+      "explanation_pidgin": "For dis JAMB 2003 Government question under International Relations (Treaties), the correct answer na Option C (territory)."
+    },
+    {
+      "question_number": 38,
+      "question_id": "GOV-2003-ORIG-Q38",
+      "canonical_id": "GOV-2003-Q38",
+      "aloc_id": "a0ae9ef2-812b-4df9-82aa-3798fb9eac60",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2003,
+      "topic": "International Relations",
+      "subtopic": "Opec",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-INTERNATIONAL-RELATIONS",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "appreciate the challenges of these organizations and how they can be overcome."
+      ],
+      "question": "Nigeria's influence in OPEC is determined by the",
+      "options": {
+        "A": "volume of her oil revenue",
+        "B": "sizes of her refineries",
+        "C": "accesibility of her oil fields",
+        "D": "low sulphur content of her crude"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2003 Government Question 38 (International Relations — Opec). Syllabus objective: appreciate the challenges of these organizations and how they can be overcome. Verified answer: Option A (volume of her oil revenue).",
+      "explanation_short": "Correct Option: A (volume of her oil revenue) · Topic: International Relations (Opec).",
+      "explanation_pidgin": "For dis JAMB 2003 Government question under International Relations (Opec), the correct answer na Option A (volume of her oil revenue)."
+    },
+    {
+      "question_number": 39,
+      "question_id": "GOV-2003-ORIG-Q39",
+      "canonical_id": "GOV-2003-Q39",
+      "aloc_id": "5d0ad6f6-2fb0-4c30-bad4-8ce9e3005966",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2003,
+      "topic": "International Relations",
+      "subtopic": "Foreign Policy",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-INTERNATIONAL-RELATIONS",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "appreciate the challenges of these organizations and how they can be overcome."
+      ],
+      "question": "The activities of Nigeria in the international community are primarily influenced by",
+      "options": {
+        "A": "propaganda",
+        "B": "national interest",
+        "C": "military power",
+        "D": "diplomacy"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2003 Government Question 39 (International Relations — Foreign Policy). Syllabus objective: appreciate the challenges of these organizations and how they can be overcome. Verified answer: Option B (national interest).",
+      "explanation_short": "Correct Option: B (national interest) · Topic: International Relations (Foreign Policy).",
+      "explanation_pidgin": "For dis JAMB 2003 Government question under International Relations (Foreign Policy), the correct answer na Option B (national interest)."
+    },
+    {
+      "question_number": 40,
+      "question_id": "GOV-2003-ORIG-Q40",
+      "canonical_id": "GOV-2003-Q40",
+      "aloc_id": "77edaad9-7700-48a3-88c0-7e2d74335218",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2003,
+      "topic": "International Relations",
+      "subtopic": "Nigeria Relations With Major Powers",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-INTERNATIONAL-RELATIONS",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "appreciate the challenges of these organizations and how they can be overcome."
+      ],
+      "question": "Nigeria's relations with Britain was at a very low ebb under the",
+      "options": {
+        "A": "Shagari Regime",
+        "B": "Buhari Regime",
+        "C": "Gowon Regime",
+        "D": "Babangida Regime"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2003 Government Question 40 (International Relations — Nigeria Relations With Major Powers). Syllabus objective: appreciate the challenges of these organizations and how they can be overcome. Verified answer: Option B (Buhari Regime).",
+      "explanation_short": "Correct Option: B (Buhari Regime) · Topic: International Relations (Nigeria Relations With Major Powers).",
+      "explanation_pidgin": "For dis JAMB 2003 Government question under International Relations (Nigeria Relations With Major Powers), the correct answer na Option B (Buhari Regime)."
+    },
+    {
+      "question_number": 41,
+      "question_id": "GOV-2003-ORIG-Q41",
+      "canonical_id": "GOV-2003-Q41",
+      "aloc_id": "36484be3-ad69-4fbf-88da-6c99030d5d7c",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2003,
+      "topic": "International Relations",
+      "subtopic": "Un",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-INTERNATIONAL-RELATIONS",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "appreciate the challenges of these organizations and how they can be overcome."
+      ],
+      "question": "Nigeria's high standing in the UN General Assembly is underscored by her",
+      "options": {
+        "A": "military strenght",
+        "B": "successes in UN elective offices",
+        "C": "contribution to global peace",
+        "D": "financial contributions"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2003 Government Question 41 (International Relations — Un). Syllabus objective: appreciate the challenges of these organizations and how they can be overcome. Verified answer: Option C (contribution to global peace).",
+      "explanation_short": "Correct Option: C (contribution to global peace) · Topic: International Relations (Un).",
+      "explanation_pidgin": "For dis JAMB 2003 Government question under International Relations (Un), the correct answer na Option C (contribution to global peace)."
+    },
+    {
+      "question_number": 42,
+      "question_id": "GOV-2003-ORIG-Q42",
+      "canonical_id": "GOV-2003-Q42",
+      "aloc_id": "65048343-a710-4025-b610-3b5807ac9627",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2003,
+      "topic": "International Relations",
+      "subtopic": "Nigeria Non Alignment Policy",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-INTERNATIONAL-RELATIONS",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "appreciate the challenges of these organizations and how they can be overcome."
+      ],
+      "question": "Nigeria's Non-Alignment Policy is constrained by her",
+      "options": {
+        "A": "strong ties with Western powers",
+        "B": "membership of the ECOWAS",
+        "C": "Afrocentric posture",
+        "D": "membership of the UNO"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2003 Government Question 42 (International Relations — Nigeria Non Alignment Policy). Syllabus objective: appreciate the challenges of these organizations and how they can be overcome. Verified answer: Option A (strong ties with Western powers).",
+      "explanation_short": "Correct Option: A (strong ties with Western powers) · Topic: International Relations (Nigeria Non Alignment Policy).",
+      "explanation_pidgin": "For dis JAMB 2003 Government question under International Relations (Nigeria Non Alignment Policy), the correct answer na Option A (strong ties with Western powers)."
+    },
+    {
+      "question_number": 43,
+      "question_id": "GOV-2003-ORIG-Q43",
+      "canonical_id": "GOV-2003-Q43",
+      "aloc_id": "3f7e1331-05a5-4ce8-8836-56e4ffd0d7bc",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2003,
+      "topic": "International Relations",
+      "subtopic": "Nigeria Relations With Developing Countries",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-INTERNATIONAL-RELATIONS",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "appreciate the challenges of these organizations and how they can be overcome."
+      ],
+      "question": "The main constraint on Nigeria-Francophone West African cooperation is",
+      "options": {
+        "A": "cultural differences",
+        "B": "ideological differences",
+        "C": "economic differences",
+        "D": "poor road network"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2003 Government Question 43 (International Relations — Nigeria Relations With Developing Countries). Syllabus objective: appreciate the challenges of these organizations and how they can be overcome. Verified answer: Option A (cultural differences).",
+      "explanation_short": "Correct Option: A (cultural differences) · Topic: International Relations (Nigeria Relations With Developing Countries).",
+      "explanation_pidgin": "For dis JAMB 2003 Government question under International Relations (Nigeria Relations With Developing Countries), the correct answer na Option A (cultural differences)."
+    },
+    {
+      "question_number": 44,
+      "question_id": "GOV-2003-ORIG-Q44",
+      "canonical_id": "GOV-2003-Q44",
+      "aloc_id": "26418fbf-9fa4-4601-b530-74effce42d80",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2003,
+      "topic": "International Relations",
+      "subtopic": "International Organisations",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-INTERNATIONAL-RELATIONS",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "appreciate the challenges of these organizations and how they can be overcome."
+      ],
+      "question": "The majority of the OPEC members are from",
+      "options": {
+        "A": "Latin America",
+        "B": "The Middle East Countries",
+        "C": "Asia",
+        "D": "Africa"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2003 Government Question 44 (International Relations — International Organisations). Syllabus objective: appreciate the challenges of these organizations and how they can be overcome. Verified answer: Option B (The Middle East Countries).",
+      "explanation_short": "Correct Option: B (The Middle East Countries) · Topic: International Relations (International Organisations).",
+      "explanation_pidgin": "For dis JAMB 2003 Government question under International Relations (International Organisations), the correct answer na Option B (The Middle East Countries)."
+    },
+    {
+      "question_number": 45,
+      "question_id": "GOV-2003-ORIG-Q45",
+      "canonical_id": "GOV-2003-Q45",
+      "aloc_id": "8f3fc8e1-54f9-4f50-a154-2e0c9663c7f3",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2003,
+      "topic": "International Relations",
+      "subtopic": "Commonwealth",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-INTERNATIONAL-RELATIONS",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "appreciate the challenges of these organizations and how they can be overcome."
+      ],
+      "question": "The non-British colony which is a member of the Common wealth is",
+      "options": {
+        "A": "Rwanda",
+        "B": "Guinea-Bissau",
+        "C": "Mozambique",
+        "D": "Eritrea"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2003 Government Question 45 (International Relations — Commonwealth). Syllabus objective: appreciate the challenges of these organizations and how they can be overcome. Verified answer: Option C (Mozambique).",
+      "explanation_short": "Correct Option: C (Mozambique) · Topic: International Relations (Commonwealth).",
+      "explanation_pidgin": "For dis JAMB 2003 Government question under International Relations (Commonwealth), the correct answer na Option C (Mozambique)."
+    },
+    {
+      "question_number": 46,
+      "question_id": "GOV-2003-ORIG-Q46",
+      "canonical_id": "GOV-2003-Q46",
+      "aloc_id": "97ba0c17-beee-4a12-b138-71b341b393a1",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2003,
+      "topic": "African Politics",
+      "subtopic": "Ecowas",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-AFRICAN-POLITICS",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "assess the role of NEPAD in developing Africa."
+      ],
+      "question": "The major problem of the ECOWAS is lack of",
+      "options": {
+        "A": "a common currency",
+        "B": "commitment by members",
+        "C": "uniform ideology",
+        "D": "a common customs union"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2003 Government Question 46 (African Politics — Ecowas). Syllabus objective: assess the role of NEPAD in developing Africa. Verified answer: Option A (a common currency).",
+      "explanation_short": "Correct Option: A (a common currency) · Topic: African Politics (Ecowas).",
+      "explanation_pidgin": "For dis JAMB 2003 Government question under African Politics (Ecowas), the correct answer na Option A (a common currency)."
+    },
+    {
+      "question_number": 47,
+      "question_id": "GOV-2003-ORIG-Q47",
+      "canonical_id": "GOV-2003-Q47",
+      "aloc_id": "901baa49-51b0-4d6b-9827-56b5c2bfcb60",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2003,
+      "topic": "African Politics",
+      "subtopic": "Ecowas",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-AFRICAN-POLITICS",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "assess the role of NEPAD in developing Africa."
+      ],
+      "question": "The ECOWAS Treaty was reviewed in 1991 to",
+      "options": {
+        "A": "accomodate the interest of France",
+        "B": "make it responsive to new challenges",
+        "C": "accomodate extra sub-regional interests",
+        "D": "mobilize ECOMOG"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2003 Government Question 47 (African Politics — Ecowas). Syllabus objective: assess the role of NEPAD in developing Africa. Verified answer: Option C (accomodate extra sub-regional interests).",
+      "explanation_short": "Correct Option: C (accomodate extra sub-regional interests) · Topic: African Politics (Ecowas).",
+      "explanation_pidgin": "For dis JAMB 2003 Government question under African Politics (Ecowas), the correct answer na Option C (accomodate extra sub-regional interests)."
+    },
+    {
+      "question_number": 48,
+      "question_id": "GOV-2003-ORIG-Q48",
+      "canonical_id": "GOV-2003-Q48",
+      "aloc_id": "004311cc-80d2-4f35-bdf7-a42b8e57a095",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2003,
+      "topic": "International Relations",
+      "subtopic": "International Organisations",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-INTERNATIONAL-RELATIONS",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "appreciate the challenges of these organizations and how they can be overcome."
+      ],
+      "question": "The headquarters of the International Court of Justice is in",
+      "options": {
+        "A": "Washington, D.C",
+        "B": "Paris",
+        "C": "London",
+        "D": "The Hague"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2003 Government Question 48 (International Relations — International Organisations). Syllabus objective: appreciate the challenges of these organizations and how they can be overcome. Verified answer: Option D (The Hague).",
+      "explanation_short": "Correct Option: D (The Hague) · Topic: International Relations (International Organisations).",
+      "explanation_pidgin": "For dis JAMB 2003 Government question under International Relations (International Organisations), the correct answer na Option D (The Hague)."
+    },
+    {
+      "question_number": 49,
+      "question_id": "GOV-2003-ORIG-Q49",
+      "canonical_id": "GOV-2003-Q49",
+      "aloc_id": "97d49953-6b05-4949-b4a0-924f982b02ef",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2003,
+      "topic": "African Politics",
+      "subtopic": "Oau",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-AFRICAN-POLITICS",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "assess the role of NEPAD in developing Africa."
+      ],
+      "question": "The independent African countries that signed the OAU Charter on May 25th 1963 were",
+      "options": {
+        "A": "Togo and Sierra Leone",
+        "B": "Morocco and Angola",
+        "C": "Togo and Morocco",
+        "D": "none of the above"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2003 Government Question 49 (African Politics — Oau). Syllabus objective: assess the role of NEPAD in developing Africa. Verified answer: Option D (none of the above).",
+      "explanation_short": "Correct Option: D (none of the above) · Topic: African Politics (Oau).",
+      "explanation_pidgin": "For dis JAMB 2003 Government question under African Politics (Oau), the correct answer na Option D (none of the above)."
+    },
+    {
+      "question_number": 50,
+      "question_id": "GOV-2003-ORIG-Q50",
+      "canonical_id": "GOV-2003-Q50",
+      "aloc_id": "6e625fcc-6dfe-41fb-8011-b7c3520585b0",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2003,
+      "topic": "International Relations",
+      "subtopic": "Un",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-INTERNATIONAL-RELATIONS",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "appreciate the challenges of these organizations and how they can be overcome."
+      ],
+      "question": "The tenure of the President of the UN Security Council is",
+      "options": {
+        "A": "two years",
+        "B": "one month",
+        "C": "six months",
+        "D": "one year"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2003 Government Question 50 (International Relations — Un). Syllabus objective: appreciate the challenges of these organizations and how they can be overcome. Verified answer: Option B (one month).",
+      "explanation_short": "Correct Option: B (one month) · Topic: International Relations (Un).",
+      "explanation_pidgin": "For dis JAMB 2003 Government question under International Relations (Un), the correct answer na Option B (one month)."
+    }
+  ]
+}

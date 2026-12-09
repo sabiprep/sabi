@@ -4,7 +4,7 @@
   "subject": "Government",
   "subject_slug": "government",
   "year": 2019,
-  "total_questions": 30,
+  "total_questions": 50,
   "questions": [
     {
       "question_number": 1,
@@ -725,6 +725,606 @@
       "explanation": "Official JAMB 2019 Government Question 30 (Core Syllabus — UTME Objective). Syllabus objective: Master Core Syllabus (UTME Objective) under JAMB UTME conditions. Verified answer: Option A (2/3 majority of the National Assembly).",
       "explanation_short": "Correct Option: A (2/3 majority of the National Assembly) · Topic: Core Syllabus (UTME Objective).",
       "explanation_pidgin": "For dis JAMB 2019 Government question under Core Syllabus (UTME Objective), the correct answer na Option A (2/3 majority of the National Assembly)."
+    },
+    {
+      "question_number": 31,
+      "question_id": "GOV-2019-ORIG-Q31",
+      "canonical_id": "GOV-2019-Q31",
+      "aloc_id": "e20a8fba-b8b3-488a-afb3-92b537a91e2c",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2019,
+      "topic": "Nigerian Government",
+      "subtopic": "Nigerian Constitution",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-NIGERIAN-GOVERNMENT",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "determine the conditions that necessitated withdrawal from the political scene."
+      ],
+      "question": "Under the 1999 constitution, the Chief Law Officer and the Supreme Court Judge respectively are the_______",
+      "options": {
+        "A": "Chief Justice, Chief Judge",
+        "B": "Minister of Justice, Chief Judge",
+        "C": "Attorney-General, Chief Justice",
+        "D": "Chief Registrar of the Supreme Court, Chief Justice"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2019 Government Question 31 (Nigerian Government — Nigerian Constitution). Syllabus objective: determine the conditions that necessitated withdrawal from the political scene. Verified answer: Option C (Attorney-General, Chief Justice).",
+      "explanation_short": "Correct Option: C (Attorney-General, Chief Justice) · Topic: Nigerian Government (Nigerian Constitution).",
+      "explanation_pidgin": "For dis JAMB 2019 Government question under Nigerian Government (Nigerian Constitution), the correct answer na Option C (Attorney-General, Chief Justice)."
+    },
+    {
+      "question_number": 32,
+      "question_id": "GOV-2019-ORIG-Q32",
+      "canonical_id": "GOV-2019-Q32",
+      "aloc_id": "f0ddfe8e-7634-4afd-a54b-f226c3c05f68",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2019,
+      "topic": "Nigerian Government",
+      "subtopic": "Party Politics First To Fourth Republic",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-NIGERIAN-GOVERNMENT",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "determine the conditions that necessitated withdrawal from the political scene."
+      ],
+      "question": "Which of the following was not responsible for the coalition between A. G and N. C. N. C.?",
+      "options": {
+        "A": "The kano riot of 1953",
+        "B": "Awolowo's faction seeking to get N. P. C. out of power as opposed to Akintola's option",
+        "C": "contest for the federal election of 1964",
+        "D": "Akintola's faction which broke out of A. G. to form UPP"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2019 Government Question 32 (Nigerian Government — Party Politics First To Fourth Republic). Syllabus objective: determine the conditions that necessitated withdrawal from the political scene. Verified answer: Option A (The kano riot of 1953).",
+      "explanation_short": "Correct Option: A (The kano riot of 1953) · Topic: Nigerian Government (Party Politics First To Fourth Republic).",
+      "explanation_pidgin": "For dis JAMB 2019 Government question under Nigerian Government (Party Politics First To Fourth Republic), the correct answer na Option A (The kano riot of 1953)."
+    },
+    {
+      "question_number": 33,
+      "question_id": "GOV-2019-ORIG-Q33",
+      "canonical_id": "GOV-2019-Q33",
+      "aloc_id": "cbab43de-5d42-43a9-a865-2f823c9f97b6",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2019,
+      "topic": "Nigerian Government",
+      "subtopic": "Party Politics First To Fourth Republic",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-NIGERIAN-GOVERNMENT",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "determine the conditions that necessitated withdrawal from the political scene."
+      ],
+      "question": "In the 4th republic, the political parties were______",
+      "options": {
+        "A": "NAP, PDP and APGA",
+        "B": "PDP, APP, AD",
+        "C": "UPGA, NNA, CAN",
+        "D": "PDP, APGA, AD"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2019 Government Question 33 (Nigerian Government — Party Politics First To Fourth Republic). Syllabus objective: determine the conditions that necessitated withdrawal from the political scene. Verified answer: Option D (PDP, APGA, AD).",
+      "explanation_short": "Correct Option: D (PDP, APGA, AD) · Topic: Nigerian Government (Party Politics First To Fourth Republic).",
+      "explanation_pidgin": "For dis JAMB 2019 Government question under Nigerian Government (Party Politics First To Fourth Republic), the correct answer na Option D (PDP, APGA, AD)."
+    },
+    {
+      "question_number": 34,
+      "question_id": "GOV-2019-ORIG-Q34",
+      "canonical_id": "GOV-2019-Q34",
+      "aloc_id": "2381ddd3-f935-43ba-89e5-8c3490a9d025",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2019,
+      "topic": "Nigerian Government",
+      "subtopic": "Public Commissions Civil Service Commission Icpc Efcc",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-NIGERIAN-GOVERNMENT",
+      "difficulty_score": 4,
+      "learning_objectives": [
+        "determine the conditions that necessitated withdrawal from the political scene."
+      ],
+      "question": "The Economic and Financials Crime Commission (EFCC) scope and nature of duty may not extend to_______",
+      "options": {
+        "A": "arresting suspects of cyber crime and online fraud",
+        "B": "arresting the giver and the taker in a corruption case",
+        "C": "conducting trials and punishing persons involved in corruption matters",
+        "D": "investigating cases of substance and drug abuse intersecting with money laundering"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2019 Government Question 34 (Nigerian Government — Public Commissions Civil Service Commission Icpc Efcc). Syllabus objective: determine the conditions that necessitated withdrawal from the political scene. Verified answer: Option C (conducting trials and punishing persons involved in corruption matters).",
+      "explanation_short": "Correct Option: C (conducting trials and punishing persons involved in corruption matters) · Topic: Nigerian Government (Public Commissions Civil Service Commission Icpc Efcc).",
+      "explanation_pidgin": "For dis JAMB 2019 Government question under Nigerian Government (Public Commissions Civil Service Commission Icpc Efcc), the correct answer na Option C (conducting trials and punishing persons involved in corruption matters)."
+    },
+    {
+      "question_number": 35,
+      "question_id": "GOV-2019-ORIG-Q35",
+      "canonical_id": "GOV-2019-Q35",
+      "aloc_id": "80597d62-f89c-461f-99d3-7136f6bab3e6",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2019,
+      "topic": "Nigerian Government",
+      "subtopic": "Political Parties",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-NIGERIAN-GOVERNMENT",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "determine the conditions that necessitated withdrawal from the political scene."
+      ],
+      "question": "The Green Revolution programme was the effected manifesto of the ........ in 1979",
+      "options": {
+        "A": "UPN",
+        "B": "NPN",
+        "C": "NPP",
+        "D": "GNPP"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2019 Government Question 35 (Nigerian Government — Political Parties). Syllabus objective: determine the conditions that necessitated withdrawal from the political scene. Verified answer: Option B (NPN).",
+      "explanation_short": "Correct Option: B (NPN) · Topic: Nigerian Government (Political Parties).",
+      "explanation_pidgin": "For dis JAMB 2019 Government question under Nigerian Government (Political Parties), the correct answer na Option B (NPN)."
+    },
+    {
+      "question_number": 36,
+      "question_id": "GOV-2019-ORIG-Q36",
+      "canonical_id": "GOV-2019-Q36",
+      "aloc_id": "52caa0b4-94ae-460f-bdd1-df6801998394",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2019,
+      "topic": "Nigerian Government",
+      "subtopic": "Nigerian Federalism State Creation Revenue Allocation Federal Character",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-NIGERIAN-GOVERNMENT",
+      "difficulty_score": 4,
+      "learning_objectives": [
+        "determine the conditions that necessitated withdrawal from the political scene."
+      ],
+      "question": "Nigeria's federalism is often considered a flaw along the standard test of the Classical federalism ideology labelled along with_______",
+      "options": {
+        "A": "Abraham Lincoln",
+        "B": "K.C Wheare",
+        "C": "Thomas Hobbes",
+        "D": "Aristotle"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2019 Government Question 36 (Nigerian Government — Nigerian Federalism State Creation Revenue Allocation Federal Character). Syllabus objective: determine the conditions that necessitated withdrawal from the political scene. Verified answer: Option B (K.C Wheare).",
+      "explanation_short": "Correct Option: B (K.C Wheare) · Topic: Nigerian Government (Nigerian Federalism State Creation Revenue Allocation Federal Character).",
+      "explanation_pidgin": "For dis JAMB 2019 Government question under Nigerian Government (Nigerian Federalism State Creation Revenue Allocation Federal Character), the correct answer na Option B (K.C Wheare)."
+    },
+    {
+      "question_number": 37,
+      "question_id": "GOV-2019-ORIG-Q37",
+      "canonical_id": "GOV-2019-Q37",
+      "aloc_id": "8626b7aa-1055-42bb-8b2f-5a566b4ec637",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2019,
+      "topic": "International Relations",
+      "subtopic": "Un",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-INTERNATIONAL-RELATIONS",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "appreciate the challenges of these organizations and how they can be overcome."
+      ],
+      "question": "The most representative organ of the united nations is the_______",
+      "options": {
+        "A": "General Assembly",
+        "B": "Security Council",
+        "C": "Economic and Social Council",
+        "D": "International Court of Justice"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2019 Government Question 37 (International Relations — Un). Syllabus objective: appreciate the challenges of these organizations and how they can be overcome. Verified answer: Option A (General Assembly).",
+      "explanation_short": "Correct Option: A (General Assembly) · Topic: International Relations (Un).",
+      "explanation_pidgin": "For dis JAMB 2019 Government question under International Relations (Un), the correct answer na Option A (General Assembly)."
+    },
+    {
+      "question_number": 38,
+      "question_id": "GOV-2019-ORIG-Q38",
+      "canonical_id": "GOV-2019-Q38",
+      "aloc_id": "6523e3ff-60fa-4aef-8025-8fbf9158c32e",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2019,
+      "topic": "African Politics",
+      "subtopic": "African Union",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-AFRICAN-POLITICS",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "assess the role of NEPAD in developing Africa."
+      ],
+      "question": "Executive Council of the African Union makes decision by_______",
+      "options": {
+        "A": "1/3 majority vote",
+        "B": "discretion",
+        "C": "consensus",
+        "D": "the veto of the General Secretariat"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2019 Government Question 38 (African Politics — African Union). Syllabus objective: assess the role of NEPAD in developing Africa. Verified answer: Option C (consensus).",
+      "explanation_short": "Correct Option: C (consensus) · Topic: African Politics (African Union).",
+      "explanation_pidgin": "For dis JAMB 2019 Government question under African Politics (African Union), the correct answer na Option C (consensus)."
+    },
+    {
+      "question_number": 39,
+      "question_id": "GOV-2019-ORIG-Q39",
+      "canonical_id": "GOV-2019-Q39",
+      "aloc_id": "d0ed249b-e56f-4b28-baa9-6a5ca0574e14",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2019,
+      "topic": "International Relations",
+      "subtopic": "Un",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-INTERNATIONAL-RELATIONS",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "appreciate the challenges of these organizations and how they can be overcome."
+      ],
+      "question": "Amendment of the U. N. O. charter is the duty of the ........",
+      "options": {
+        "A": "Security Council",
+        "B": "Secretariat",
+        "C": "General Assembly",
+        "D": "Trusteeship Councils"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2019 Government Question 39 (International Relations — Un). Syllabus objective: appreciate the challenges of these organizations and how they can be overcome. Verified answer: Option C (General Assembly).",
+      "explanation_short": "Correct Option: C (General Assembly) · Topic: International Relations (Un).",
+      "explanation_pidgin": "For dis JAMB 2019 Government question under International Relations (Un), the correct answer na Option C (General Assembly)."
+    },
+    {
+      "question_number": 40,
+      "question_id": "GOV-2019-ORIG-Q40",
+      "canonical_id": "GOV-2019-Q40",
+      "aloc_id": "82ff2050-8f27-459b-87ca-f37e93dd3770",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2019,
+      "topic": "African Politics",
+      "subtopic": "Ecowas",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-AFRICAN-POLITICS",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "assess the role of NEPAD in developing Africa."
+      ],
+      "question": "The fact that the office of the Chairman is rotational in ECOWAS makes it a perfect example of a/an ........",
+      "options": {
+        "A": "Cartel",
+        "B": "Confederacy",
+        "C": "Economic and Egalitarian political mergers",
+        "D": "Collegiate"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2019 Government Question 40 (African Politics — Ecowas). Syllabus objective: assess the role of NEPAD in developing Africa. Verified answer: Option D (Collegiate).",
+      "explanation_short": "Correct Option: D (Collegiate) · Topic: African Politics (Ecowas).",
+      "explanation_pidgin": "For dis JAMB 2019 Government question under African Politics (Ecowas), the correct answer na Option D (Collegiate)."
+    },
+    {
+      "question_number": 41,
+      "question_id": "GOV-2019-ORIG-Q41",
+      "canonical_id": "GOV-2019-Q41",
+      "aloc_id": "e1b25ba9-6fa6-4d02-abbf-f9c52649d5e4",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2019,
+      "topic": "Nigerian Government",
+      "subtopic": "Nationalist Leaders",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-NIGERIAN-GOVERNMENT",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "determine the conditions that necessitated withdrawal from the political scene."
+      ],
+      "question": "The newspaper established by Dr. Nnamdi Azikiwe to project the interest of nationalists was__________",
+      "options": {
+        "A": "West African Pilot",
+        "B": "Lagos Weekly Record",
+        "C": "Daily Times",
+        "D": "The Comet"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2019 Government Question 41 (Nigerian Government — Nationalist Leaders). Syllabus objective: determine the conditions that necessitated withdrawal from the political scene. Verified answer: Option A (West African Pilot).",
+      "explanation_short": "Correct Option: A (West African Pilot) · Topic: Nigerian Government (Nationalist Leaders).",
+      "explanation_pidgin": "For dis JAMB 2019 Government question under Nigerian Government (Nationalist Leaders), the correct answer na Option A (West African Pilot)."
+    },
+    {
+      "question_number": 42,
+      "question_id": "GOV-2019-ORIG-Q42",
+      "canonical_id": "GOV-2019-Q42",
+      "aloc_id": "b410f7ed-e2e5-4cd6-a7a4-1761b2f7172e",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2019,
+      "topic": "Political Concepts",
+      "subtopic": "Electoral Process",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-POLITICAL-CONCEPTS",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "distinguish between the civil service and public service."
+      ],
+      "question": "The delineation of electoral constituencies for reasons of political advantage is termed___________",
+      "options": {
+        "A": "dissolution",
+        "B": "prorogation",
+        "C": "gerrymandering",
+        "D": "delimitation"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2019 Government Question 42 (Political Concepts — Electoral Process). Syllabus objective: distinguish between the civil service and public service. Verified answer: Option C (gerrymandering).",
+      "explanation_short": "Correct Option: C (gerrymandering) · Topic: Political Concepts (Electoral Process).",
+      "explanation_pidgin": "For dis JAMB 2019 Government question under Political Concepts (Electoral Process), the correct answer na Option C (gerrymandering)."
+    },
+    {
+      "question_number": 43,
+      "question_id": "GOV-2019-ORIG-Q43",
+      "canonical_id": "GOV-2019-Q43",
+      "aloc_id": "700d02a2-9f41-46da-b043-15efc844ab05",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2019,
+      "topic": "Nigerian Government",
+      "subtopic": "Pre Colonial Polities Hausa Fulani Tiv Igbo Yoruba",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-NIGERIAN-GOVERNMENT",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "determine the conditions that necessitated withdrawal from the political scene."
+      ],
+      "question": "A predominant feature of the Precolonial governance system was that_________",
+      "options": {
+        "A": "the British Indirect rule system penetrated it largely",
+        "B": "the governance structures were largely undefined",
+        "C": "the customary laws were prevalent",
+        "D": "theocratic system was widely embraced"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2019 Government Question 43 (Nigerian Government — Pre Colonial Polities Hausa Fulani Tiv Igbo Yoruba). Syllabus objective: determine the conditions that necessitated withdrawal from the political scene. Verified answer: Option C (the customary laws were prevalent).",
+      "explanation_short": "Correct Option: C (the customary laws were prevalent) · Topic: Nigerian Government (Pre Colonial Polities Hausa Fulani Tiv Igbo Yoruba).",
+      "explanation_pidgin": "For dis JAMB 2019 Government question under Nigerian Government (Pre Colonial Polities Hausa Fulani Tiv Igbo Yoruba), the correct answer na Option C (the customary laws were prevalent)."
+    },
+    {
+      "question_number": 44,
+      "question_id": "GOV-2019-ORIG-Q44",
+      "canonical_id": "GOV-2019-Q44",
+      "aloc_id": "b92b0e8b-59b0-493e-90d4-c84e538848f1",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2019,
+      "topic": "Nigerian Government",
+      "subtopic": "Nigerian Federalism State Creation Revenue Allocation Federal Character",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-NIGERIAN-GOVERNMENT",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "determine the conditions that necessitated withdrawal from the political scene."
+      ],
+      "question": "In most recent times, a seemingly workable solution to the Nigerian federal question is that of_______",
+      "options": {
+        "A": "state police",
+        "B": "restructuring",
+        "C": "terrorism",
+        "D": "revenue allocation"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2019 Government Question 44 (Nigerian Government — Nigerian Federalism State Creation Revenue Allocation Federal Character). Syllabus objective: determine the conditions that necessitated withdrawal from the political scene. Verified answer: Option B (restructuring).",
+      "explanation_short": "Correct Option: B (restructuring) · Topic: Nigerian Government (Nigerian Federalism State Creation Revenue Allocation Federal Character).",
+      "explanation_pidgin": "For dis JAMB 2019 Government question under Nigerian Government (Nigerian Federalism State Creation Revenue Allocation Federal Character), the correct answer na Option B (restructuring)."
+    },
+    {
+      "question_number": 45,
+      "question_id": "GOV-2019-ORIG-Q45",
+      "canonical_id": "GOV-2019-Q45",
+      "aloc_id": "89cd6986-b49b-4644-ab14-92540dd51a6b",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2019,
+      "topic": "Political Concepts",
+      "subtopic": "Separation Of Powers",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-POLITICAL-CONCEPTS",
+      "difficulty_score": 4,
+      "learning_objectives": [
+        "distinguish between the civil service and public service."
+      ],
+      "question": "The concept of delegated legislation is often criticised for all but one of the following reasons?",
+      "options": {
+        "A": "it may lead to abuse of the powers",
+        "B": "for reasons of sheer ignorance on legislative substance and procedure",
+        "C": "for reasons of expertise rule making on specific subject matters",
+        "D": "it is a clear violation of the separation of powers concept"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2019 Government Question 45 (Political Concepts — Separation Of Powers). Syllabus objective: distinguish between the civil service and public service. Verified answer: Option C (for reasons of expertise rule making on specific subject matters).",
+      "explanation_short": "Correct Option: C (for reasons of expertise rule making on specific subject matters) · Topic: Political Concepts (Separation Of Powers).",
+      "explanation_pidgin": "For dis JAMB 2019 Government question under Political Concepts (Separation Of Powers), the correct answer na Option C (for reasons of expertise rule making on specific subject matters)."
+    },
+    {
+      "question_number": 46,
+      "question_id": "GOV-2019-ORIG-Q46",
+      "canonical_id": "GOV-2019-Q46",
+      "aloc_id": "fe4dccc8-0292-4c89-a88e-828730a1fb07",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2019,
+      "topic": "Political Thought",
+      "subtopic": "UTME Objective",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-POLITICAL-THOUGHT",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "contrast their modes of production."
+      ],
+      "question": "____ is noted for having said \"man by nature is a political animal\"",
+      "options": {
+        "A": "Thomas Hobbes",
+        "B": "Aristotle",
+        "C": "Plato",
+        "D": "J.J Rosseau"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2019 Government Question 46 (Political Thought — UTME Objective). Syllabus objective: contrast their modes of production. Verified answer: Option B (Aristotle).",
+      "explanation_short": "Correct Option: B (Aristotle) · Topic: Political Thought (UTME Objective).",
+      "explanation_pidgin": "For dis JAMB 2019 Government question under Political Thought (UTME Objective), the correct answer na Option B (Aristotle)."
+    },
+    {
+      "question_number": 47,
+      "question_id": "GOV-2019-ORIG-Q47",
+      "canonical_id": "GOV-2019-Q47",
+      "aloc_id": "ae23792a-c224-4035-9479-c98cecad89d7",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2019,
+      "topic": "Political Concepts",
+      "subtopic": "UTME Objective",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-POLITICAL-CONCEPTS",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "distinguish between the civil service and public service."
+      ],
+      "question": "The term ultra vires means_________",
+      "options": {
+        "A": "the exercise of supervisory functions by the judiciary",
+        "B": "a situation where a public authority dutifully performs its functions",
+        "C": "a situation where a public authority acts beyond the scope of its duties",
+        "D": "the act of exercising administrative competence over a matter"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2019 Government Question 47 (Political Concepts — UTME Objective). Syllabus objective: distinguish between the civil service and public service. Verified answer: Option C (a situation where a public authority acts beyond the scope of its duties).",
+      "explanation_short": "Correct Option: C (a situation where a public authority acts beyond the scope of its duties) · Topic: Political Concepts (UTME Objective).",
+      "explanation_pidgin": "For dis JAMB 2019 Government question under Political Concepts (UTME Objective), the correct answer na Option C (a situation where a public authority acts beyond the scope of its duties)."
+    },
+    {
+      "question_number": 48,
+      "question_id": "GOV-2019-ORIG-Q48",
+      "canonical_id": "GOV-2019-Q48",
+      "aloc_id": "b75e411e-acc8-491f-aabc-f74cbf7c802c",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2019,
+      "topic": "Political Thought",
+      "subtopic": "Political Ideologies",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-POLITICAL-THOUGHT",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "contrast their modes of production."
+      ],
+      "question": "Class stratification is a peculiar feature of___________",
+      "options": {
+        "A": "capitalism",
+        "B": "communism",
+        "C": "socialism",
+        "D": "feudalism"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2019 Government Question 48 (Political Thought — Political Ideologies). Syllabus objective: contrast their modes of production. Verified answer: Option A (capitalism).",
+      "explanation_short": "Correct Option: A (capitalism) · Topic: Political Thought (Political Ideologies).",
+      "explanation_pidgin": "For dis JAMB 2019 Government question under Political Thought (Political Ideologies), the correct answer na Option A (capitalism)."
+    },
+    {
+      "question_number": 49,
+      "question_id": "GOV-2019-ORIG-Q49",
+      "canonical_id": "GOV-2019-Q49",
+      "aloc_id": "d6f47fd2-7c58-4c49-bd2f-d5c33d6cc561",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2019,
+      "topic": "Nigerian Government",
+      "subtopic": "Nigerian Federalism State Creation Revenue Allocation Federal Character",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-NIGERIAN-GOVERNMENT",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "determine the conditions that necessitated withdrawal from the political scene."
+      ],
+      "question": "One of the following reasons is unlikely to necessitate the emergence of a federal system?",
+      "options": {
+        "A": "social factors",
+        "B": "geographical factors",
+        "C": "cultural diversity",
+        "D": "political sovereignty"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2019 Government Question 49 (Nigerian Government — Nigerian Federalism State Creation Revenue Allocation Federal Character). Syllabus objective: determine the conditions that necessitated withdrawal from the political scene. Verified answer: Option D (political sovereignty).",
+      "explanation_short": "Correct Option: D (political sovereignty) · Topic: Nigerian Government (Nigerian Federalism State Creation Revenue Allocation Federal Character).",
+      "explanation_pidgin": "For dis JAMB 2019 Government question under Nigerian Government (Nigerian Federalism State Creation Revenue Allocation Federal Character), the correct answer na Option D (political sovereignty)."
+    },
+    {
+      "question_number": 50,
+      "question_id": "GOV-2019-ORIG-Q50",
+      "canonical_id": "GOV-2019-Q50",
+      "aloc_id": "8fdba384-4bfa-4b2e-a1f6-80916806ca39",
+      "difficulty_id": "original",
+      "subject": "Government",
+      "year": 2019,
+      "topic": "Political Concepts",
+      "subtopic": "Political Parties And Party Systems",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-GOVERNMENT-POLITICAL-CONCEPTS",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "distinguish between the civil service and public service."
+      ],
+      "question": "Lobbying is often a strategy adopted by________",
+      "options": {
+        "A": "political parties",
+        "B": "public corporations",
+        "C": "public authorities",
+        "D": "pressure groups"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2019 Government Question 50 (Political Concepts — Political Parties And Party Systems). Syllabus objective: distinguish between the civil service and public service. Verified answer: Option D (pressure groups).",
+      "explanation_short": "Correct Option: D (pressure groups) · Topic: Political Concepts (Political Parties And Party Systems).",
+      "explanation_pidgin": "For dis JAMB 2019 Government question under Political Concepts (Political Parties And Party Systems), the correct answer na Option D (pressure groups)."
     }
   ]
 }
