@@ -483,12 +483,96 @@ export const CATALOG_SUBJECT_METADATA: CatalogSubjectMeta[] = [
     "subjectSlug": "economics",
     "years": [
       {
+        "year": 2004,
+        "originalQuestions": 50
+      },
+      {
+        "year": 2005,
+        "originalQuestions": 50
+      },
+      {
+        "year": 2006,
+        "originalQuestions": 50
+      },
+      {
+        "year": 2007,
+        "originalQuestions": 50
+      },
+      {
+        "year": 2008,
+        "originalQuestions": 50
+      },
+      {
         "year": 2009,
         "originalQuestions": 50
       },
       {
         "year": 2010,
         "originalQuestions": 48
+      },
+      {
+        "year": 2011,
+        "originalQuestions": 49
+      },
+      {
+        "year": 2012,
+        "originalQuestions": 49
+      },
+      {
+        "year": 2013,
+        "originalQuestions": 50
+      },
+      {
+        "year": 2014,
+        "originalQuestions": 50
+      },
+      {
+        "year": 2015,
+        "originalQuestions": 50
+      },
+      {
+        "year": 2016,
+        "originalQuestions": 50
+      },
+      {
+        "year": 2017,
+        "originalQuestions": 40
+      },
+      {
+        "year": 2018,
+        "originalQuestions": 50
+      },
+      {
+        "year": 2019,
+        "originalQuestions": 50
+      },
+      {
+        "year": 2020,
+        "originalQuestions": 40
+      },
+      {
+        "year": 2021,
+        "originalQuestions": 40
+      },
+      {
+        "year": 2022,
+        "originalQuestions": 40
+      },
+      {
+        "year": 2023,
+        "originalQuestions": 40
+      },
+      {
+        "year": 2024,
+        "originalQuestions": 40
+      },
+      {
+        "year": 2025,
+        "originalQuestions": 40
+      },
+      {
+        "year": 2026,
+        "originalQuestions": 50
       }
     ]
   },

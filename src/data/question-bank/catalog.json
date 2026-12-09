@@ -1,10 +1,10 @@
 {
   "database": "SABI JAMB UTME Structured Question Bank",
   "total_subjects": 14,
-  "total_subject_years": 121,
-  "total_json_files": 484,
-  "total_original_questions": 6185,
-  "total_diagrams": 380,
+  "total_subject_years": 142,
+  "total_json_files": 568,
+  "total_original_questions": 7163,
+  "total_diagrams": 476,
   "subjects": [
     {
       "order": 1,
@@ -1379,13 +1379,89 @@
       "subject": "Economics",
       "subject_slug": "economics",
       "years_extracted": [
+        2004,
+        2005,
+        2006,
+        2007,
+        2008,
         2009,
-        2010
+        2010,
+        2011,
+        2012,
+        2013,
+        2014,
+        2015,
+        2016,
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025,
+        2026
       ],
-      "total_years": 2,
-      "total_original_questions": 98,
-      "total_diagrams": 0,
+      "total_years": 23,
+      "total_original_questions": 1076,
+      "total_diagrams": 96,
       "years": [
+        {
+          "year": 2004,
+          "original_questions": 50,
+          "diagrams": 6,
+          "paths": {
+            "original": "src/data/question-bank/economics/2004/original/questions.json",
+            "twin1_simple": "src/data/question-bank/economics/2004/twin/twin1/questions.json",
+            "twin2_medium": "src/data/question-bank/economics/2004/twin/twin2/questions.json",
+            "twin3_hard": "src/data/question-bank/economics/2004/twin/twin3/questions.json"
+          }
+        },
+        {
+          "year": 2005,
+          "original_questions": 50,
+          "diagrams": 6,
+          "paths": {
+            "original": "src/data/question-bank/economics/2005/original/questions.json",
+            "twin1_simple": "src/data/question-bank/economics/2005/twin/twin1/questions.json",
+            "twin2_medium": "src/data/question-bank/economics/2005/twin/twin2/questions.json",
+            "twin3_hard": "src/data/question-bank/economics/2005/twin/twin3/questions.json"
+          }
+        },
+        {
+          "year": 2006,
+          "original_questions": 50,
+          "diagrams": 5,
+          "paths": {
+            "original": "src/data/question-bank/economics/2006/original/questions.json",
+            "twin1_simple": "src/data/question-bank/economics/2006/twin/twin1/questions.json",
+            "twin2_medium": "src/data/question-bank/economics/2006/twin/twin2/questions.json",
+            "twin3_hard": "src/data/question-bank/economics/2006/twin/twin3/questions.json"
+          }
+        },
+        {
+          "year": 2007,
+          "original_questions": 50,
+          "diagrams": 5,
+          "paths": {
+            "original": "src/data/question-bank/economics/2007/original/questions.json",
+            "twin1_simple": "src/data/question-bank/economics/2007/twin/twin1/questions.json",
+            "twin2_medium": "src/data/question-bank/economics/2007/twin/twin2/questions.json",
+            "twin3_hard": "src/data/question-bank/economics/2007/twin/twin3/questions.json"
+          }
+        },
+        {
+          "year": 2008,
+          "original_questions": 50,
+          "diagrams": 3,
+          "paths": {
+            "original": "src/data/question-bank/economics/2008/original/questions.json",
+            "twin1_simple": "src/data/question-bank/economics/2008/twin/twin1/questions.json",
+            "twin2_medium": "src/data/question-bank/economics/2008/twin/twin2/questions.json",
+            "twin3_hard": "src/data/question-bank/economics/2008/twin/twin3/questions.json"
+          }
+        },
         {
           "year": 2009,
           "original_questions": 50,
@@ -1406,6 +1482,182 @@
             "twin1_simple": "src/data/question-bank/economics/2010/twin/twin1/questions.json",
             "twin2_medium": "src/data/question-bank/economics/2010/twin/twin2/questions.json",
             "twin3_hard": "src/data/question-bank/economics/2010/twin/twin3/questions.json"
+          }
+        },
+        {
+          "year": 2011,
+          "original_questions": 49,
+          "diagrams": 7,
+          "paths": {
+            "original": "src/data/question-bank/economics/2011/original/questions.json",
+            "twin1_simple": "src/data/question-bank/economics/2011/twin/twin1/questions.json",
+            "twin2_medium": "src/data/question-bank/economics/2011/twin/twin2/questions.json",
+            "twin3_hard": "src/data/question-bank/economics/2011/twin/twin3/questions.json"
+          }
+        },
+        {
+          "year": 2012,
+          "original_questions": 49,
+          "diagrams": 6,
+          "paths": {
+            "original": "src/data/question-bank/economics/2012/original/questions.json",
+            "twin1_simple": "src/data/question-bank/economics/2012/twin/twin1/questions.json",
+            "twin2_medium": "src/data/question-bank/economics/2012/twin/twin2/questions.json",
+            "twin3_hard": "src/data/question-bank/economics/2012/twin/twin3/questions.json"
+          }
+        },
+        {
+          "year": 2013,
+          "original_questions": 50,
+          "diagrams": 6,
+          "paths": {
+            "original": "src/data/question-bank/economics/2013/original/questions.json",
+            "twin1_simple": "src/data/question-bank/economics/2013/twin/twin1/questions.json",
+            "twin2_medium": "src/data/question-bank/economics/2013/twin/twin2/questions.json",
+            "twin3_hard": "src/data/question-bank/economics/2013/twin/twin3/questions.json"
+          }
+        },
+        {
+          "year": 2014,
+          "original_questions": 50,
+          "diagrams": 7,
+          "paths": {
+            "original": "src/data/question-bank/economics/2014/original/questions.json",
+            "twin1_simple": "src/data/question-bank/economics/2014/twin/twin1/questions.json",
+            "twin2_medium": "src/data/question-bank/economics/2014/twin/twin2/questions.json",
+            "twin3_hard": "src/data/question-bank/economics/2014/twin/twin3/questions.json"
+          }
+        },
+        {
+          "year": 2015,
+          "original_questions": 50,
+          "diagrams": 5,
+          "paths": {
+            "original": "src/data/question-bank/economics/2015/original/questions.json",
+            "twin1_simple": "src/data/question-bank/economics/2015/twin/twin1/questions.json",
+            "twin2_medium": "src/data/question-bank/economics/2015/twin/twin2/questions.json",
+            "twin3_hard": "src/data/question-bank/economics/2015/twin/twin3/questions.json"
+          }
+        },
+        {
+          "year": 2016,
+          "original_questions": 50,
+          "diagrams": 4,
+          "paths": {
+            "original": "src/data/question-bank/economics/2016/original/questions.json",
+            "twin1_simple": "src/data/question-bank/economics/2016/twin/twin1/questions.json",
+            "twin2_medium": "src/data/question-bank/economics/2016/twin/twin2/questions.json",
+            "twin3_hard": "src/data/question-bank/economics/2016/twin/twin3/questions.json"
+          }
+        },
+        {
+          "year": 2017,
+          "original_questions": 40,
+          "diagrams": 7,
+          "paths": {
+            "original": "src/data/question-bank/economics/2017/original/questions.json",
+            "twin1_simple": "src/data/question-bank/economics/2017/twin/twin1/questions.json",
+            "twin2_medium": "src/data/question-bank/economics/2017/twin/twin2/questions.json",
+            "twin3_hard": "src/data/question-bank/economics/2017/twin/twin3/questions.json"
+          }
+        },
+        {
+          "year": 2018,
+          "original_questions": 50,
+          "diagrams": 8,
+          "paths": {
+            "original": "src/data/question-bank/economics/2018/original/questions.json",
+            "twin1_simple": "src/data/question-bank/economics/2018/twin/twin1/questions.json",
+            "twin2_medium": "src/data/question-bank/economics/2018/twin/twin2/questions.json",
+            "twin3_hard": "src/data/question-bank/economics/2018/twin/twin3/questions.json"
+          }
+        },
+        {
+          "year": 2019,
+          "original_questions": 50,
+          "diagrams": 0,
+          "paths": {
+            "original": "src/data/question-bank/economics/2019/original/questions.json",
+            "twin1_simple": "src/data/question-bank/economics/2019/twin/twin1/questions.json",
+            "twin2_medium": "src/data/question-bank/economics/2019/twin/twin2/questions.json",
+            "twin3_hard": "src/data/question-bank/economics/2019/twin/twin3/questions.json"
+          }
+        },
+        {
+          "year": 2020,
+          "original_questions": 40,
+          "diagrams": 4,
+          "paths": {
+            "original": "src/data/question-bank/economics/2020/original/questions.json",
+            "twin1_simple": "src/data/question-bank/economics/2020/twin/twin1/questions.json",
+            "twin2_medium": "src/data/question-bank/economics/2020/twin/twin2/questions.json",
+            "twin3_hard": "src/data/question-bank/economics/2020/twin/twin3/questions.json"
+          }
+        },
+        {
+          "year": 2021,
+          "original_questions": 40,
+          "diagrams": 4,
+          "paths": {
+            "original": "src/data/question-bank/economics/2021/original/questions.json",
+            "twin1_simple": "src/data/question-bank/economics/2021/twin/twin1/questions.json",
+            "twin2_medium": "src/data/question-bank/economics/2021/twin/twin2/questions.json",
+            "twin3_hard": "src/data/question-bank/economics/2021/twin/twin3/questions.json"
+          }
+        },
+        {
+          "year": 2022,
+          "original_questions": 40,
+          "diagrams": 8,
+          "paths": {
+            "original": "src/data/question-bank/economics/2022/original/questions.json",
+            "twin1_simple": "src/data/question-bank/economics/2022/twin/twin1/questions.json",
+            "twin2_medium": "src/data/question-bank/economics/2022/twin/twin2/questions.json",
+            "twin3_hard": "src/data/question-bank/economics/2022/twin/twin3/questions.json"
+          }
+        },
+        {
+          "year": 2023,
+          "original_questions": 40,
+          "diagrams": 0,
+          "paths": {
+            "original": "src/data/question-bank/economics/2023/original/questions.json",
+            "twin1_simple": "src/data/question-bank/economics/2023/twin/twin1/questions.json",
+            "twin2_medium": "src/data/question-bank/economics/2023/twin/twin2/questions.json",
+            "twin3_hard": "src/data/question-bank/economics/2023/twin/twin3/questions.json"
+          }
+        },
+        {
+          "year": 2024,
+          "original_questions": 40,
+          "diagrams": 1,
+          "paths": {
+            "original": "src/data/question-bank/economics/2024/original/questions.json",
+            "twin1_simple": "src/data/question-bank/economics/2024/twin/twin1/questions.json",
+            "twin2_medium": "src/data/question-bank/economics/2024/twin/twin2/questions.json",
+            "twin3_hard": "src/data/question-bank/economics/2024/twin/twin3/questions.json"
+          }
+        },
+        {
+          "year": 2025,
+          "original_questions": 40,
+          "diagrams": 0,
+          "paths": {
+            "original": "src/data/question-bank/economics/2025/original/questions.json",
+            "twin1_simple": "src/data/question-bank/economics/2025/twin/twin1/questions.json",
+            "twin2_medium": "src/data/question-bank/economics/2025/twin/twin2/questions.json",
+            "twin3_hard": "src/data/question-bank/economics/2025/twin/twin3/questions.json"
+          }
+        },
+        {
+          "year": 2026,
+          "original_questions": 50,
+          "diagrams": 4,
+          "paths": {
+            "original": "src/data/question-bank/economics/2026/original/questions.json",
+            "twin1_simple": "src/data/question-bank/economics/2026/twin/twin1/questions.json",
+            "twin2_medium": "src/data/question-bank/economics/2026/twin/twin2/questions.json",
+            "twin3_hard": "src/data/question-bank/economics/2026/twin/twin3/questions.json"
           }
         }
       ]
