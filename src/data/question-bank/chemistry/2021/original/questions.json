@@ -1,0 +1,1206 @@
+{
+  "id": "original",
+  "variant": "original",
+  "subject": "Chemistry",
+  "subject_slug": "chemistry",
+  "year": 2021,
+  "total_questions": 40,
+  "questions": [
+    {
+      "question_number": 1,
+      "question_id": "CHM-2021-ORIG-Q01",
+      "canonical_id": "CHM-2021-Q01",
+      "aloc_id": "fa87479c-3389-404e-82ef-3d8257312761",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2021,
+      "topic": "Organic Chemistry",
+      "subtopic": "Functional Groups",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-ORGANIC-CHEMISTRY",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "distinguish between thermoplastic and thermosetting plastics"
+      ],
+      "question": "Give the common name for the following compound (CH₃)₂ CH CH₂ -Br",
+      "options": {
+        "A": "Isobutyl bromide",
+        "B": "Methyl bromide",
+        "C": "Propyl bromide",
+        "D": "Butyl bromide"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2021 Chemistry Question 1 (Organic Chemistry — Functional Groups). Syllabus objective: distinguish between thermoplastic and thermosetting plastics Verified answer: Option A (Isobutyl bromide).",
+      "explanation_short": "Correct Option: A (Isobutyl bromide) · Topic: Organic Chemistry (Functional Groups).",
+      "explanation_pidgin": "For dis JAMB 2021 Chemistry question under Organic Chemistry (Functional Groups), the correct answer na Option A (Isobutyl bromide)."
+    },
+    {
+      "question_number": 2,
+      "question_id": "CHM-2021-ORIG-Q02",
+      "canonical_id": "CHM-2021-Q02",
+      "aloc_id": "361f8ddb-cf0c-4425-9cea-9f05bf01a13a",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2021,
+      "topic": "Organic Chemistry",
+      "subtopic": "Reactions Of Organics",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-ORGANIC-CHEMISTRY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "distinguish between thermoplastic and thermosetting plastics"
+      ],
+      "question": "The enzyme that converts glucose to ethyl alcohol is?",
+      "options": {
+        "A": "Maltase",
+        "B": "Zymase",
+        "C": "Diatase",
+        "D": "Invertase"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2021 Chemistry Question 2 (Organic Chemistry — Reactions Of Organics). Syllabus objective: distinguish between thermoplastic and thermosetting plastics Verified answer: Option B (Zymase).",
+      "explanation_short": "Correct Option: B (Zymase) · Topic: Organic Chemistry (Reactions Of Organics).",
+      "explanation_pidgin": "For dis JAMB 2021 Chemistry question under Organic Chemistry (Reactions Of Organics), the correct answer na Option B (Zymase)."
+    },
+    {
+      "question_number": 3,
+      "question_id": "CHM-2021-ORIG-Q03",
+      "canonical_id": "CHM-2021-Q03",
+      "aloc_id": "977aa7a4-e250-40cc-9345-40f864fc1b5c",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2021,
+      "topic": "Modern Physics",
+      "subtopic": "UTME Objective",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "difficulty_score": 1,
+      "question": "The scientist who stated that matter can be converted into energy is?",
+      "options": {
+        "A": "Boyle",
+        "B": "Lavoiser",
+        "C": "Avogadro",
+        "D": "Einstein"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2021 Chemistry Question 3 (Modern Physics — UTME Objective). Syllabus objective: Master Modern Physics (UTME Objective) under JAMB UTME conditions. Verified answer: Option D (Einstein).",
+      "explanation_short": "Correct Option: D (Einstein) · Topic: Modern Physics (UTME Objective).",
+      "explanation_pidgin": "For dis JAMB 2021 Chemistry question under Modern Physics (UTME Objective), the correct answer na Option D (Einstein)."
+    },
+    {
+      "question_number": 4,
+      "question_id": "CHM-2021-ORIG-Q04",
+      "canonical_id": "CHM-2021-Q04",
+      "aloc_id": "32c98d82-d01b-4e2e-a05f-395c33ba9b60",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2021,
+      "topic": "Organic Chemistry",
+      "subtopic": "Alkynes",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-ORGANIC-CHEMISTRY",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "distinguish between thermoplastic and thermosetting plastics"
+      ],
+      "question": "What is the IUPAC name for the following compound? HC≡CCH₃",
+      "options": {
+        "A": "Acetylene",
+        "B": "Methyl acetylene",
+        "C": "Butanol",
+        "D": "Decanoic acid"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2021 Chemistry Question 4 (Organic Chemistry — Alkynes). Syllabus objective: distinguish between thermoplastic and thermosetting plastics Verified answer: Option B (Methyl acetylene).",
+      "explanation_short": "Correct Option: B (Methyl acetylene) · Topic: Organic Chemistry (Alkynes).",
+      "explanation_pidgin": "For dis JAMB 2021 Chemistry question under Organic Chemistry (Alkynes), the correct answer na Option B (Methyl acetylene)."
+    },
+    {
+      "question_number": 5,
+      "question_id": "CHM-2021-ORIG-Q05",
+      "canonical_id": "CHM-2021-Q05",
+      "aloc_id": "719b1c62-e00b-4650-bb68-8722609cfce4",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2021,
+      "topic": "Inorganic Chemistry",
+      "subtopic": "Acids Bases Salts",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-INORGANIC-CHEMISTRY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "compare the properties and uses of alloys to pure metals"
+      ],
+      "question": "What is the chemical name for the compound CuCO₃?",
+      "options": {
+        "A": "Copper (iii) carbonate",
+        "B": "Copper (ii) carbonate",
+        "C": "Copper (i) carbonate",
+        "D": "Copper"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2021 Chemistry Question 5 (Inorganic Chemistry — Acids Bases Salts). Syllabus objective: compare the properties and uses of alloys to pure metals Verified answer: Option B (Copper (ii) carbonate).",
+      "explanation_short": "Correct Option: B (Copper (ii) carbonate) · Topic: Inorganic Chemistry (Acids Bases Salts).",
+      "explanation_pidgin": "For dis JAMB 2021 Chemistry question under Inorganic Chemistry (Acids Bases Salts), the correct answer na Option B (Copper (ii) carbonate)."
+    },
+    {
+      "question_number": 6,
+      "question_id": "CHM-2021-ORIG-Q06",
+      "canonical_id": "CHM-2021-Q06",
+      "aloc_id": "51bf8495-0687-401b-a13c-178e0507c9c6",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2021,
+      "topic": "Inorganic Chemistry",
+      "subtopic": "Acids Bases Salts",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-INORGANIC-CHEMISTRY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "compare the properties and uses of alloys to pure metals"
+      ],
+      "question": "A breath test used by traffic police to check drunken driving uses?",
+      "options": {
+        "A": "Tumeric on filter paper",
+        "B": "Silica gel coated with saliva nitrate",
+        "C": "Potassium permanganate-sulphuric acid",
+        "D": "Potassium dichromate-sulphuric acid"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2021 Chemistry Question 6 (Inorganic Chemistry — Acids Bases Salts). Syllabus objective: compare the properties and uses of alloys to pure metals Verified answer: Option D (Potassium dichromate-sulphuric acid).",
+      "explanation_short": "Correct Option: D (Potassium dichromate-sulphuric acid) · Topic: Inorganic Chemistry (Acids Bases Salts).",
+      "explanation_pidgin": "For dis JAMB 2021 Chemistry question under Inorganic Chemistry (Acids Bases Salts), the correct answer na Option D (Potassium dichromate-sulphuric acid)."
+    },
+    {
+      "question_number": 7,
+      "question_id": "CHM-2021-ORIG-Q07",
+      "canonical_id": "CHM-2021-Q07",
+      "aloc_id": "a3cb1849-3e46-402c-804d-2ebb0f43ad99",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2021,
+      "topic": "Separation And Purification",
+      "subtopic": "Elements Compounds Mixtures",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-SEPARATION-AND-PURIFICATION",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "apply the basic principle of separation processes in everyday life"
+      ],
+      "question": "Which one of the following is not a mixture?",
+      "options": {
+        "A": "Air",
+        "B": "Mercury",
+        "C": "Milk",
+        "D": "Cement"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2021 Chemistry Question 7 (Separation And Purification — Elements Compounds Mixtures). Syllabus objective: apply the basic principle of separation processes in everyday life Verified answer: Option B (Mercury).",
+      "explanation_short": "Correct Option: B (Mercury) · Topic: Separation And Purification (Elements Compounds Mixtures).",
+      "explanation_pidgin": "For dis JAMB 2021 Chemistry question under Separation And Purification (Elements Compounds Mixtures), the correct answer na Option B (Mercury)."
+    },
+    {
+      "question_number": 8,
+      "question_id": "CHM-2021-ORIG-Q08",
+      "canonical_id": "CHM-2021-Q08",
+      "aloc_id": "a527b9e1-d38b-4830-89e3-eed46b672c3e",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2021,
+      "topic": "Inorganic Chemistry",
+      "subtopic": "Non Metals",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-INORGANIC-CHEMISTRY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "compare the properties and uses of alloys to pure metals"
+      ],
+      "question": "Which of the following is a non-metal that remains liquid at room temperature?",
+      "options": {
+        "A": "Chlorine",
+        "B": "Phosphorus",
+        "C": "Bromine",
+        "D": "Helium"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2021 Chemistry Question 8 (Inorganic Chemistry — Non Metals). Syllabus objective: compare the properties and uses of alloys to pure metals Verified answer: Option C (Bromine).",
+      "explanation_short": "Correct Option: C (Bromine) · Topic: Inorganic Chemistry (Non Metals).",
+      "explanation_pidgin": "For dis JAMB 2021 Chemistry question under Inorganic Chemistry (Non Metals), the correct answer na Option C (Bromine)."
+    },
+    {
+      "question_number": 9,
+      "question_id": "CHM-2021-ORIG-Q09",
+      "canonical_id": "CHM-2021-Q09",
+      "aloc_id": "2a93670e-80cb-4ee0-826b-2eba92e72c7a",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2021,
+      "topic": "Inorganic Chemistry",
+      "subtopic": "Physical And Chemical Changes",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-INORGANIC-CHEMISTRY",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "compare the properties and uses of alloys to pure metals"
+      ],
+      "question": "Which of the following are chemical changes? I. cooking of food II. digestion of food III. freezing of water IV. water is heated up",
+      "options": {
+        "A": "I and II",
+        "B": "I, II, and III",
+        "C": "III and IV",
+        "D": "all of the above"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2021 Chemistry Question 9 (Inorganic Chemistry — Physical And Chemical Changes). Syllabus objective: compare the properties and uses of alloys to pure metals Verified answer: Option A (I and II).",
+      "explanation_short": "Correct Option: A (I and II) · Topic: Inorganic Chemistry (Physical And Chemical Changes).",
+      "explanation_pidgin": "For dis JAMB 2021 Chemistry question under Inorganic Chemistry (Physical And Chemical Changes), the correct answer na Option A (I and II)."
+    },
+    {
+      "question_number": 10,
+      "question_id": "CHM-2021-ORIG-Q10",
+      "canonical_id": "CHM-2021-Q10",
+      "aloc_id": "699c3920-4a08-4775-92d4-9b75694f472d",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2021,
+      "topic": "Atomic Structure",
+      "subtopic": "Isotopes",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-ATOMIC-STRUCTURE",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "differentiate between the various shapes of molecules"
+      ],
+      "question": "The atomic weight of nitrogen is?",
+      "options": {
+        "A": "10",
+        "B": "12",
+        "C": "14",
+        "D": "16"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2021 Chemistry Question 10 (Atomic Structure — Isotopes). Syllabus objective: differentiate between the various shapes of molecules Verified answer: Option C (14).",
+      "explanation_short": "Correct Option: C (14) · Topic: Atomic Structure (Isotopes).",
+      "explanation_pidgin": "For dis JAMB 2021 Chemistry question under Atomic Structure (Isotopes), the correct answer na Option C (14)."
+    },
+    {
+      "question_number": 11,
+      "question_id": "CHM-2021-ORIG-Q11",
+      "canonical_id": "CHM-2021-Q11",
+      "aloc_id": "7113be3f-209d-40c1-a3be-2e40dcf2315d",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2021,
+      "topic": "Environmental Chemistry",
+      "subtopic": "Air Pollution",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-ENVIRONMENTAL-CHEMISTRY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "describe the processes involved in the treatment of water for town supply"
+      ],
+      "question": "The gas which causes global warming is?",
+      "options": {
+        "A": "O₂",
+        "B": "CO₂",
+        "C": "N₂",
+        "D": "He"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2021 Chemistry Question 11 (Environmental Chemistry — Air Pollution). Syllabus objective: describe the processes involved in the treatment of water for town supply Verified answer: Option B (CO₂).",
+      "explanation_short": "Correct Option: B (CO₂) · Topic: Environmental Chemistry (Air Pollution).",
+      "explanation_pidgin": "For dis JAMB 2021 Chemistry question under Environmental Chemistry (Air Pollution), the correct answer na Option B (CO₂)."
+    },
+    {
+      "question_number": 12,
+      "question_id": "CHM-2021-ORIG-Q12",
+      "canonical_id": "CHM-2021-Q12",
+      "aloc_id": "4d811897-8d06-47f2-a34b-5ed40635bffc",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2021,
+      "topic": "Inorganic Chemistry",
+      "subtopic": "Non Metals",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-INORGANIC-CHEMISTRY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "compare the properties and uses of alloys to pure metals"
+      ],
+      "question": "Oxygen is absent in?",
+      "options": {
+        "A": "Kerosene",
+        "B": "Soil",
+        "C": "Glass",
+        "D": "Cement"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2021 Chemistry Question 12 (Inorganic Chemistry — Non Metals). Syllabus objective: compare the properties and uses of alloys to pure metals Verified answer: Option A (Kerosene).",
+      "explanation_short": "Correct Option: A (Kerosene) · Topic: Inorganic Chemistry (Non Metals).",
+      "explanation_pidgin": "For dis JAMB 2021 Chemistry question under Inorganic Chemistry (Non Metals), the correct answer na Option A (Kerosene)."
+    },
+    {
+      "question_number": 13,
+      "question_id": "CHM-2021-ORIG-Q13",
+      "canonical_id": "CHM-2021-Q13",
+      "aloc_id": "0e56e3a3-75a3-4f51-a471-9f89d018826c",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2021,
+      "topic": "States Of Matter",
+      "subtopic": "Sublimation",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-STATES-OF-MATTER",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "provide typical examples of suspensions and colloids"
+      ],
+      "question": "A sample of any of the following substances disappears after some time when exposed to air like camphor, naphthalene, or dry ice. This phenomenon is called?",
+      "options": {
+        "A": "Sublimation",
+        "B": "Evaporation",
+        "C": "Diffusion",
+        "D": "Radiation"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2021 Chemistry Question 13 (States Of Matter — Sublimation). Syllabus objective: provide typical examples of suspensions and colloids Verified answer: Option A (Sublimation).",
+      "explanation_short": "Correct Option: A (Sublimation) · Topic: States Of Matter (Sublimation).",
+      "explanation_pidgin": "For dis JAMB 2021 Chemistry question under States Of Matter (Sublimation), the correct answer na Option A (Sublimation)."
+    },
+    {
+      "question_number": 14,
+      "question_id": "CHM-2021-ORIG-Q14",
+      "canonical_id": "CHM-2021-Q14",
+      "aloc_id": "b15909c7-2005-4ffb-be66-7848c1b1e1ee",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2021,
+      "topic": "Atomic Structure",
+      "subtopic": "Electron Configuration",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-ATOMIC-STRUCTURE",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "differentiate between the various shapes of molecules"
+      ],
+      "question": "The maximum number of electrons in the N shell is?",
+      "options": {
+        "A": "2",
+        "B": "8",
+        "C": "18",
+        "D": "32"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2021 Chemistry Question 14 (Atomic Structure — Electron Configuration). Syllabus objective: differentiate between the various shapes of molecules Verified answer: Option D (32).",
+      "explanation_short": "Correct Option: D (32) · Topic: Atomic Structure (Electron Configuration).",
+      "explanation_pidgin": "For dis JAMB 2021 Chemistry question under Atomic Structure (Electron Configuration), the correct answer na Option D (32)."
+    },
+    {
+      "question_number": 15,
+      "question_id": "CHM-2021-ORIG-Q15",
+      "canonical_id": "CHM-2021-Q15",
+      "aloc_id": "adbe0e39-e13d-4aab-b240-180d0b8aeaef",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2021,
+      "topic": "Atomic Structure",
+      "subtopic": "Isotopes",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-ATOMIC-STRUCTURE",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "differentiate between the various shapes of molecules"
+      ],
+      "question": "Neutrons were discovered by?",
+      "options": {
+        "A": "James Chadwick",
+        "B": "Ernest Rutherford",
+        "C": "J.J Thompson",
+        "D": "John Dalton"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2021 Chemistry Question 15 (Atomic Structure — Isotopes). Syllabus objective: differentiate between the various shapes of molecules Verified answer: Option A (James Chadwick).",
+      "explanation_short": "Correct Option: A (James Chadwick) · Topic: Atomic Structure (Isotopes).",
+      "explanation_pidgin": "For dis JAMB 2021 Chemistry question under Atomic Structure (Isotopes), the correct answer na Option A (James Chadwick)."
+    },
+    {
+      "question_number": 16,
+      "question_id": "CHM-2021-ORIG-Q16",
+      "canonical_id": "CHM-2021-Q16",
+      "aloc_id": "3eee6efb-c9c7-4ed8-9403-ec08acb5bf3e",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2021,
+      "topic": "Inorganic Chemistry",
+      "subtopic": "Metals",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-INORGANIC-CHEMISTRY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "compare the properties and uses of alloys to pure metals"
+      ],
+      "question": "Which of the following is a form of calcium carbonate? I. limestone II. marble III. chalk IV. egg-shells",
+      "options": {
+        "A": "I only",
+        "B": "I, II and IV",
+        "C": "I and II only",
+        "D": "I, II, III, and IV"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2021 Chemistry Question 16 (Inorganic Chemistry — Metals). Syllabus objective: compare the properties and uses of alloys to pure metals Verified answer: Option D (I, II, III, and IV).",
+      "explanation_short": "Correct Option: D (I, II, III, and IV) · Topic: Inorganic Chemistry (Metals).",
+      "explanation_pidgin": "For dis JAMB 2021 Chemistry question under Inorganic Chemistry (Metals), the correct answer na Option D (I, II, III, and IV)."
+    },
+    {
+      "question_number": 17,
+      "question_id": "CHM-2021-ORIG-Q17",
+      "canonical_id": "CHM-2021-Q17",
+      "aloc_id": "ca3188df-9287-42c3-9c67-5ea9e39b6d59",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2021,
+      "topic": "Environmental Chemistry",
+      "subtopic": "Water Pollution",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-ENVIRONMENTAL-CHEMISTRY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "describe the processes involved in the treatment of water for town supply"
+      ],
+      "question": "Soaps clean surfaces on the principle based on?",
+      "options": {
+        "A": "Viscosity",
+        "B": "Floatation",
+        "C": "Elasticity",
+        "D": "Surface tension"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2021 Chemistry Question 17 (Environmental Chemistry — Water Pollution). Syllabus objective: describe the processes involved in the treatment of water for town supply Verified answer: Option D (Surface tension).",
+      "explanation_short": "Correct Option: D (Surface tension) · Topic: Environmental Chemistry (Water Pollution).",
+      "explanation_pidgin": "For dis JAMB 2021 Chemistry question under Environmental Chemistry (Water Pollution), the correct answer na Option D (Surface tension)."
+    },
+    {
+      "question_number": 18,
+      "question_id": "CHM-2021-ORIG-Q18",
+      "canonical_id": "CHM-2021-Q18",
+      "aloc_id": "42945413-0022-4151-93f7-2425a3cdc0bb",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2021,
+      "topic": "Inorganic Chemistry",
+      "subtopic": "Non Metals",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-INORGANIC-CHEMISTRY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "compare the properties and uses of alloys to pure metals"
+      ],
+      "question": "The reactivity of fluorine is due to?",
+      "options": {
+        "A": "Its high electronegativity",
+        "B": "Small size of fluorine atom",
+        "C": "Availability of D-orbitals",
+        "D": "Strong f-f bond"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2021 Chemistry Question 18 (Inorganic Chemistry — Non Metals). Syllabus objective: compare the properties and uses of alloys to pure metals Verified answer: Option B (Small size of fluorine atom).",
+      "explanation_short": "Correct Option: B (Small size of fluorine atom) · Topic: Inorganic Chemistry (Non Metals).",
+      "explanation_pidgin": "For dis JAMB 2021 Chemistry question under Inorganic Chemistry (Non Metals), the correct answer na Option B (Small size of fluorine atom)."
+    },
+    {
+      "question_number": 19,
+      "question_id": "CHM-2021-ORIG-Q19",
+      "canonical_id": "CHM-2021-Q19",
+      "aloc_id": "81765d05-40b4-4e18-afc6-f726ce71f87f",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2021,
+      "topic": "Atomic Structure",
+      "subtopic": "Isotopes",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-ATOMIC-STRUCTURE",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "differentiate between the various shapes of molecules"
+      ],
+      "question": "The mass number of a nucleus is?",
+      "options": {
+        "A": "Always less than its atomic number",
+        "B": "The sum of the number of protons and neutrons present in the nucleus",
+        "C": "Always more than the atomic weight",
+        "D": "A fraction"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2021 Chemistry Question 19 (Atomic Structure — Isotopes). Syllabus objective: differentiate between the various shapes of molecules Verified answer: Option B (The sum of the number of protons and neutrons present in the nucleus).",
+      "explanation_short": "Correct Option: B (The sum of the number of protons and neutrons present in the nucleus) · Topic: Atomic Structure (Isotopes).",
+      "explanation_pidgin": "For dis JAMB 2021 Chemistry question under Atomic Structure (Isotopes), the correct answer na Option B (The sum of the number of protons and neutrons present in the nucleus)."
+    },
+    {
+      "question_number": 20,
+      "question_id": "CHM-2021-ORIG-Q20",
+      "canonical_id": "CHM-2021-Q20",
+      "aloc_id": "9033e756-1f5a-4e99-9037-62ba97f6fd0d",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2021,
+      "topic": "Stoichiometry",
+      "subtopic": "Mole Concept",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-STOICHIOMETRY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "perform simple calculations based on the mole concept"
+      ],
+      "question": "The mass of one Avogadro number of helium atoms is?",
+      "options": {
+        "A": "1.00 gram",
+        "B": "4.00 grams",
+        "C": "8.00 grams",
+        "D": "6.00 grams"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2021 Chemistry Question 20 (Stoichiometry — Mole Concept). Syllabus objective: perform simple calculations based on the mole concept Verified answer: Option B (4.00 grams).",
+      "explanation_short": "Correct Option: B (4.00 grams) · Topic: Stoichiometry (Mole Concept).",
+      "explanation_pidgin": "For dis JAMB 2021 Chemistry question under Stoichiometry (Mole Concept), the correct answer na Option B (4.00 grams)."
+    },
+    {
+      "question_number": 21,
+      "question_id": "CHM-2021-ORIG-Q21",
+      "canonical_id": "CHM-2021-Q21",
+      "aloc_id": "95caea19-1c6e-4305-9084-74dcf003ade3",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2021,
+      "topic": "Stoichiometry",
+      "subtopic": "Mole Concept",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-STOICHIOMETRY",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "perform simple calculations based on the mole concept"
+      ],
+      "question": "220g of carbon dioxide contains how many moles?",
+      "options": {
+        "A": "5",
+        "B": "6",
+        "C": "3",
+        "D": "4"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2021 Chemistry Question 21 (Stoichiometry — Mole Concept). Syllabus objective: perform simple calculations based on the mole concept Verified answer: Option A (5).",
+      "explanation_short": "Correct Option: A (5) · Topic: Stoichiometry (Mole Concept).",
+      "explanation_pidgin": "For dis JAMB 2021 Chemistry question under Stoichiometry (Mole Concept), the correct answer na Option A (5)."
+    },
+    {
+      "question_number": 22,
+      "question_id": "CHM-2021-ORIG-Q22",
+      "canonical_id": "CHM-2021-Q22",
+      "aloc_id": "92b76633-9c52-48c7-a8e0-de5533711b77",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2021,
+      "topic": "Organic Chemistry",
+      "subtopic": "Functional Groups",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-ORGANIC-CHEMISTRY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "distinguish between thermoplastic and thermosetting plastics"
+      ],
+      "question": "The inherited traits of an organism are controlled by?",
+      "options": {
+        "A": "RNA molecules",
+        "B": "Nucleotides",
+        "C": "DNA molecules",
+        "D": "Enzymes"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2021 Chemistry Question 22 (Organic Chemistry — Functional Groups). Syllabus objective: distinguish between thermoplastic and thermosetting plastics Verified answer: Option C (DNA molecules).",
+      "explanation_short": "Correct Option: C (DNA molecules) · Topic: Organic Chemistry (Functional Groups).",
+      "explanation_pidgin": "For dis JAMB 2021 Chemistry question under Organic Chemistry (Functional Groups), the correct answer na Option C (DNA molecules)."
+    },
+    {
+      "question_number": 23,
+      "question_id": "CHM-2021-ORIG-Q23",
+      "canonical_id": "CHM-2021-Q23",
+      "aloc_id": "ad9b62e2-23a2-4704-ba27-0bcb27c931d1",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2021,
+      "topic": "Inorganic Chemistry",
+      "subtopic": "Non Metals",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-INORGANIC-CHEMISTRY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "compare the properties and uses of alloys to pure metals"
+      ],
+      "question": "The most abundant rare gas in the atmosphere is?",
+      "options": {
+        "A": "He",
+        "B": "Ne",
+        "C": "Ar",
+        "D": "Xe"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2021 Chemistry Question 23 (Inorganic Chemistry — Non Metals). Syllabus objective: compare the properties and uses of alloys to pure metals Verified answer: Option C (Ar).",
+      "explanation_short": "Correct Option: C (Ar) · Topic: Inorganic Chemistry (Non Metals).",
+      "explanation_pidgin": "For dis JAMB 2021 Chemistry question under Inorganic Chemistry (Non Metals), the correct answer na Option C (Ar)."
+    },
+    {
+      "question_number": 24,
+      "question_id": "CHM-2021-ORIG-Q24",
+      "canonical_id": "CHM-2021-Q24",
+      "aloc_id": "955a3213-acc1-416c-a77c-33eddd773f09",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2021,
+      "topic": "Energetics",
+      "subtopic": "Thermochemistry",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-ENERGETICS",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "determine the effects of these factors on equilibrium constant"
+      ],
+      "question": "The heat required to raise the temperature of a body by 1K is called?",
+      "options": {
+        "A": "Specific heat",
+        "B": "Thermal capacity",
+        "C": "Water equivalent",
+        "D": "None of the above"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2021 Chemistry Question 24 (Energetics — Thermochemistry). Syllabus objective: determine the effects of these factors on equilibrium constant Verified answer: Option B (Thermal capacity).",
+      "explanation_short": "Correct Option: B (Thermal capacity) · Topic: Energetics (Thermochemistry).",
+      "explanation_pidgin": "For dis JAMB 2021 Chemistry question under Energetics (Thermochemistry), the correct answer na Option B (Thermal capacity)."
+    },
+    {
+      "question_number": 25,
+      "question_id": "CHM-2021-ORIG-Q25",
+      "canonical_id": "CHM-2021-Q25",
+      "aloc_id": "83494d5b-2975-46c3-a00b-09adcd5522c2",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2021,
+      "topic": "Atomic Structure",
+      "subtopic": "Atomic Models",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-ATOMIC-STRUCTURE",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "differentiate between the various shapes of molecules"
+      ],
+      "question": "The nucleus of a hydrogen atom consists of a?",
+      "options": {
+        "A": "1 proton only",
+        "B": "1 proton, 2 neutrons",
+        "C": "1 neutron only",
+        "D": "1 electron only"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2021 Chemistry Question 25 (Atomic Structure — Atomic Models). Syllabus objective: differentiate between the various shapes of molecules Verified answer: Option A (1 proton only).",
+      "explanation_short": "Correct Option: A (1 proton only) · Topic: Atomic Structure (Atomic Models).",
+      "explanation_pidgin": "For dis JAMB 2021 Chemistry question under Atomic Structure (Atomic Models), the correct answer na Option A (1 proton only)."
+    },
+    {
+      "question_number": 26,
+      "question_id": "CHM-2021-ORIG-Q26",
+      "canonical_id": "CHM-2021-Q26",
+      "aloc_id": "2e4b0250-bbdb-420b-b485-f9ade982ec5f",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2021,
+      "topic": "Inorganic Chemistry",
+      "subtopic": "Oxidation Reduction",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-INORGANIC-CHEMISTRY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "compare the properties and uses of alloys to pure metals"
+      ],
+      "question": "The metal used to recover copper from a solution of copper sulphate is?",
+      "options": {
+        "A": "Na",
+        "B": "Ag",
+        "C": "Hg",
+        "D": "Fe"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2021 Chemistry Question 26 (Inorganic Chemistry — Oxidation Reduction). Syllabus objective: compare the properties and uses of alloys to pure metals Verified answer: Option D (Fe).",
+      "explanation_short": "Correct Option: D (Fe) · Topic: Inorganic Chemistry (Oxidation Reduction).",
+      "explanation_pidgin": "For dis JAMB 2021 Chemistry question under Inorganic Chemistry (Oxidation Reduction), the correct answer na Option D (Fe)."
+    },
+    {
+      "question_number": 27,
+      "question_id": "CHM-2021-ORIG-Q27",
+      "canonical_id": "CHM-2021-Q27",
+      "aloc_id": "3d2be232-1139-47d1-8710-bf277ba1f55b",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2021,
+      "topic": "Atomic Structure",
+      "subtopic": "Atomic Models",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-ATOMIC-STRUCTURE",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "differentiate between the various shapes of molecules"
+      ],
+      "question": "The nucleus of an atom consists of?",
+      "options": {
+        "A": "Electrons and neutrons",
+        "B": "Electrons and protons",
+        "C": "Protons and neutrons",
+        "D": "None of the above"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2021 Chemistry Question 27 (Atomic Structure — Atomic Models). Syllabus objective: differentiate between the various shapes of molecules Verified answer: Option C (Protons and neutrons).",
+      "explanation_short": "Correct Option: C (Protons and neutrons) · Topic: Atomic Structure (Atomic Models).",
+      "explanation_pidgin": "For dis JAMB 2021 Chemistry question under Atomic Structure (Atomic Models), the correct answer na Option C (Protons and neutrons)."
+    },
+    {
+      "question_number": 28,
+      "question_id": "CHM-2021-ORIG-Q28",
+      "canonical_id": "CHM-2021-Q28",
+      "aloc_id": "72687efc-d664-422f-a7b8-4a95a7e1895f",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2021,
+      "topic": "States Of Matter",
+      "subtopic": "Solutions",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-STATES-OF-MATTER",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "provide typical examples of suspensions and colloids"
+      ],
+      "question": "A solution contains 20g of solute in 180g of solvent. If the solvent is water, what is the concentration of the solution in terms of mass by mass percentage?",
+      "options": {
+        "A": "11%",
+        "B": "22.20%",
+        "C": "10%",
+        "D": "20%"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2021 Chemistry Question 28 (States Of Matter — Solutions). Syllabus objective: provide typical examples of suspensions and colloids Verified answer: Option C (10%).",
+      "explanation_short": "Correct Option: C (10%) · Topic: States Of Matter (Solutions).",
+      "explanation_pidgin": "For dis JAMB 2021 Chemistry question under States Of Matter (Solutions), the correct answer na Option C (10%)."
+    },
+    {
+      "question_number": 29,
+      "question_id": "CHM-2021-ORIG-Q29",
+      "canonical_id": "CHM-2021-Q29",
+      "aloc_id": "d0f98db7-5721-4aae-9d3d-4dd835e2ea12",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2021,
+      "topic": "Inorganic Chemistry",
+      "subtopic": "Metals",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-INORGANIC-CHEMISTRY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "compare the properties and uses of alloys to pure metals"
+      ],
+      "question": "The only metal that is anti-bacterial is?",
+      "options": {
+        "A": "Iron",
+        "B": "Sodium",
+        "C": "Aluminium",
+        "D": "Copper"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2021 Chemistry Question 29 (Inorganic Chemistry — Metals). Syllabus objective: compare the properties and uses of alloys to pure metals Verified answer: Option D (Copper).",
+      "explanation_short": "Correct Option: D (Copper) · Topic: Inorganic Chemistry (Metals).",
+      "explanation_pidgin": "For dis JAMB 2021 Chemistry question under Inorganic Chemistry (Metals), the correct answer na Option D (Copper)."
+    },
+    {
+      "question_number": 30,
+      "question_id": "CHM-2021-ORIG-Q30",
+      "canonical_id": "CHM-2021-Q30",
+      "aloc_id": "9838b080-7ca6-4ba8-ae02-bdaa59312be5",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2021,
+      "topic": "Atomic Structure",
+      "subtopic": "Periodic Table",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-ATOMIC-STRUCTURE",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "differentiate between the various shapes of molecules"
+      ],
+      "question": "An element having the atomic number 17 will resemble which of the following elements having atomic number as given below?",
+      "options": {
+        "A": "33",
+        "B": "35",
+        "C": "18",
+        "D": "19"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2021 Chemistry Question 30 (Atomic Structure — Periodic Table). Syllabus objective: differentiate between the various shapes of molecules Verified answer: Option B (35).",
+      "explanation_short": "Correct Option: B (35) · Topic: Atomic Structure (Periodic Table).",
+      "explanation_pidgin": "For dis JAMB 2021 Chemistry question under Atomic Structure (Periodic Table), the correct answer na Option B (35)."
+    },
+    {
+      "question_number": 31,
+      "question_id": "CHM-2021-ORIG-Q31",
+      "canonical_id": "CHM-2021-Q31",
+      "aloc_id": "ef1ac14c-c7a1-44a0-a6cb-82ef3667b44e",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2021,
+      "topic": "Inorganic Chemistry",
+      "subtopic": "Oxidation Reduction",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-INORGANIC-CHEMISTRY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "compare the properties and uses of alloys to pure metals"
+      ],
+      "question": "A chemical process in which there is a gain of electrons is known as?",
+      "options": {
+        "A": "Sublimation",
+        "B": "Reduction",
+        "C": "Oxidation",
+        "D": "Distillation"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2021 Chemistry Question 31 (Inorganic Chemistry — Oxidation Reduction). Syllabus objective: compare the properties and uses of alloys to pure metals Verified answer: Option B (Reduction).",
+      "explanation_short": "Correct Option: B (Reduction) · Topic: Inorganic Chemistry (Oxidation Reduction).",
+      "explanation_pidgin": "For dis JAMB 2021 Chemistry question under Inorganic Chemistry (Oxidation Reduction), the correct answer na Option B (Reduction)."
+    },
+    {
+      "question_number": 32,
+      "question_id": "CHM-2021-ORIG-Q32",
+      "canonical_id": "CHM-2021-Q32",
+      "aloc_id": "458bf67b-b540-4c29-8803-479a379ec1b4",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2021,
+      "topic": "Inorganic Chemistry",
+      "subtopic": "UTME Objective",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-INORGANIC-CHEMISTRY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "compare the properties and uses of alloys to pure metals"
+      ],
+      "question": "The reactions involving simultaneous oxidation and reduction are called?",
+      "options": {
+        "A": "Automatic reactions",
+        "B": "Alternate reactions",
+        "C": "Reduction agency",
+        "D": "Redox reactions"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2021 Chemistry Question 32 (Inorganic Chemistry — UTME Objective). Syllabus objective: compare the properties and uses of alloys to pure metals Verified answer: Option D (Redox reactions).",
+      "explanation_short": "Correct Option: D (Redox reactions) · Topic: Inorganic Chemistry (UTME Objective).",
+      "explanation_pidgin": "For dis JAMB 2021 Chemistry question under Inorganic Chemistry (UTME Objective), the correct answer na Option D (Redox reactions)."
+    },
+    {
+      "question_number": 33,
+      "question_id": "CHM-2021-ORIG-Q33",
+      "canonical_id": "CHM-2021-Q33",
+      "aloc_id": "c51c23a6-5ab3-47c4-8005-7f8d4775b88e",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2021,
+      "topic": "Inorganic Chemistry",
+      "subtopic": "Acids Bases Salts",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-INORGANIC-CHEMISTRY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "compare the properties and uses of alloys to pure metals"
+      ],
+      "question": "A binary compound of oxygen with another element is referred to as?",
+      "options": {
+        "A": "Oxide",
+        "B": "Element",
+        "C": "Carbon",
+        "D": "Nitrogen"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2021 Chemistry Question 33 (Inorganic Chemistry — Acids Bases Salts). Syllabus objective: compare the properties and uses of alloys to pure metals Verified answer: Option A (Oxide).",
+      "explanation_short": "Correct Option: A (Oxide) · Topic: Inorganic Chemistry (Acids Bases Salts).",
+      "explanation_pidgin": "For dis JAMB 2021 Chemistry question under Inorganic Chemistry (Acids Bases Salts), the correct answer na Option A (Oxide)."
+    },
+    {
+      "question_number": 34,
+      "question_id": "CHM-2021-ORIG-Q34",
+      "canonical_id": "CHM-2021-Q34",
+      "aloc_id": "57957c42-0e90-490a-b161-3289d2c9a2aa",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2021,
+      "topic": "Inorganic Chemistry",
+      "subtopic": "Metals",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-INORGANIC-CHEMISTRY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "compare the properties and uses of alloys to pure metals"
+      ],
+      "question": "The process or act of extracting a metal from its ore and refining it is called?",
+      "options": {
+        "A": "Extraction",
+        "B": "Metal mining",
+        "C": "Metallurgy",
+        "D": "Prospecting"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2021 Chemistry Question 34 (Inorganic Chemistry — Metals). Syllabus objective: compare the properties and uses of alloys to pure metals Verified answer: Option C (Metallurgy).",
+      "explanation_short": "Correct Option: C (Metallurgy) · Topic: Inorganic Chemistry (Metals).",
+      "explanation_pidgin": "For dis JAMB 2021 Chemistry question under Inorganic Chemistry (Metals), the correct answer na Option C (Metallurgy)."
+    },
+    {
+      "question_number": 35,
+      "question_id": "CHM-2021-ORIG-Q35",
+      "canonical_id": "CHM-2021-Q35",
+      "aloc_id": "6f91c8de-8069-4378-ae2e-48bd2caf5d5a",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2021,
+      "topic": "Organic Chemistry",
+      "subtopic": "Alkanes Alkenes Alkynes",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-ORGANIC-CHEMISTRY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "distinguish between thermoplastic and thermosetting plastics"
+      ],
+      "question": "The compounds made up of only carbon and hydrogen are called?",
+      "options": {
+        "A": "Carbon compounds",
+        "B": "Hydrocarbons",
+        "C": "Atoms",
+        "D": "Carbon hydrolysis"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2021 Chemistry Question 35 (Organic Chemistry — Alkanes Alkenes Alkynes). Syllabus objective: distinguish between thermoplastic and thermosetting plastics Verified answer: Option B (Hydrocarbons).",
+      "explanation_short": "Correct Option: B (Hydrocarbons) · Topic: Organic Chemistry (Alkanes Alkenes Alkynes).",
+      "explanation_pidgin": "For dis JAMB 2021 Chemistry question under Organic Chemistry (Alkanes Alkenes Alkynes), the correct answer na Option B (Hydrocarbons)."
+    },
+    {
+      "question_number": 36,
+      "question_id": "CHM-2021-ORIG-Q36",
+      "canonical_id": "CHM-2021-Q36",
+      "aloc_id": "49da5d0c-d1f0-43da-9e34-0713e0d83231",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2021,
+      "topic": "Organic Chemistry",
+      "subtopic": "Carbohydrates",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-ORGANIC-CHEMISTRY",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "distinguish between thermoplastic and thermosetting plastics"
+      ],
+      "question": "One of the following is not a physical property of monosaccharides?",
+      "options": {
+        "A": "Monosaccharides get charred when heated",
+        "B": "Monosaccharides are water-soluble, sweet substances",
+        "C": "They are highly vital to the exploration of metals",
+        "D": "They can be reduced to sugar alcohols"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2021 Chemistry Question 36 (Organic Chemistry — Carbohydrates). Syllabus objective: distinguish between thermoplastic and thermosetting plastics Verified answer: Option C (They are highly vital to the exploration of metals).",
+      "explanation_short": "Correct Option: C (They are highly vital to the exploration of metals) · Topic: Organic Chemistry (Carbohydrates).",
+      "explanation_pidgin": "For dis JAMB 2021 Chemistry question under Organic Chemistry (Carbohydrates), the correct answer na Option C (They are highly vital to the exploration of metals)."
+    },
+    {
+      "question_number": 37,
+      "question_id": "CHM-2021-ORIG-Q37",
+      "canonical_id": "CHM-2021-Q37",
+      "aloc_id": "45cc8410-8881-4257-bcd7-e1e4cf09cfc1",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2021,
+      "topic": "Environmental Chemistry",
+      "subtopic": "Air Pollution",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-ENVIRONMENTAL-CHEMISTRY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "describe the processes involved in the treatment of water for town supply"
+      ],
+      "question": "In the troposphere, the two types of pollutants are?",
+      "options": {
+        "A": "Gaseous and particulate pollutants",
+        "B": "Carbon and metallic pollutants",
+        "C": "Natural and man-made pollutants",
+        "D": "Sulphuric and nitrogenous pollutants"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2021 Chemistry Question 37 (Environmental Chemistry — Air Pollution). Syllabus objective: describe the processes involved in the treatment of water for town supply Verified answer: Option A (Gaseous and particulate pollutants).",
+      "explanation_short": "Correct Option: A (Gaseous and particulate pollutants) · Topic: Environmental Chemistry (Air Pollution).",
+      "explanation_pidgin": "For dis JAMB 2021 Chemistry question under Environmental Chemistry (Air Pollution), the correct answer na Option A (Gaseous and particulate pollutants)."
+    },
+    {
+      "question_number": 38,
+      "question_id": "CHM-2021-ORIG-Q38",
+      "canonical_id": "CHM-2021-Q38",
+      "aloc_id": "5ebaf519-6abb-48d4-a084-3d4b3796cef9",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2021,
+      "topic": "Energetics",
+      "subtopic": "Enthalpy",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-ENERGETICS",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "determine the effects of these factors on equilibrium constant"
+      ],
+      "question": "The molar enthalpy change accompanying the removal of an electron from a gas phase atom or ion in its ground state is called?",
+      "options": {
+        "A": "Electron gain enthalpy",
+        "B": "Ionization enthalpy",
+        "C": "Enthalpy change",
+        "D": "Enthalpic gas removal"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2021 Chemistry Question 38 (Energetics — Enthalpy). Syllabus objective: determine the effects of these factors on equilibrium constant Verified answer: Option B (Ionization enthalpy).",
+      "explanation_short": "Correct Option: B (Ionization enthalpy) · Topic: Energetics (Enthalpy).",
+      "explanation_pidgin": "For dis JAMB 2021 Chemistry question under Energetics (Enthalpy), the correct answer na Option B (Ionization enthalpy)."
+    },
+    {
+      "question_number": 39,
+      "question_id": "CHM-2021-ORIG-Q39",
+      "canonical_id": "CHM-2021-Q39",
+      "aloc_id": "58bc4658-e63d-49b0-9d4e-cad0380bfb0b",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2021,
+      "topic": "Atomic Structure",
+      "subtopic": "Periodic Table",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-ATOMIC-STRUCTURE",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "differentiate between the various shapes of molecules"
+      ],
+      "question": "The fourteen elements (atomic number 90-103) after actinium are called?",
+      "options": {
+        "A": "Actinoids",
+        "B": "Nucleotides",
+        "C": "Pre-actinum elements",
+        "D": "Atomic elements"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2021 Chemistry Question 39 (Atomic Structure — Periodic Table). Syllabus objective: differentiate between the various shapes of molecules Verified answer: Option A (Actinoids).",
+      "explanation_short": "Correct Option: A (Actinoids) · Topic: Atomic Structure (Periodic Table).",
+      "explanation_pidgin": "For dis JAMB 2021 Chemistry question under Atomic Structure (Periodic Table), the correct answer na Option A (Actinoids)."
+    },
+    {
+      "question_number": 40,
+      "question_id": "CHM-2021-ORIG-Q40",
+      "canonical_id": "CHM-2021-Q40",
+      "aloc_id": "45ce751b-f2d2-4c2e-9c6c-e4e4a9d22b15",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2021,
+      "topic": "Inorganic Chemistry",
+      "subtopic": "Hydrolysis Of Salts",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-INORGANIC-CHEMISTRY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "compare the properties and uses of alloys to pure metals"
+      ],
+      "question": "The process by which salt and water react in a limited way to form an acid or a base is?",
+      "options": {
+        "A": "Neutral process",
+        "B": "Basic acidic process",
+        "C": "Hydrolysis",
+        "D": "Sublimation"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2021 Chemistry Question 40 (Inorganic Chemistry — Hydrolysis Of Salts). Syllabus objective: compare the properties and uses of alloys to pure metals Verified answer: Option C (Hydrolysis).",
+      "explanation_short": "Correct Option: C (Hydrolysis) · Topic: Inorganic Chemistry (Hydrolysis Of Salts).",
+      "explanation_pidgin": "For dis JAMB 2021 Chemistry question under Inorganic Chemistry (Hydrolysis Of Salts), the correct answer na Option C (Hydrolysis)."
+    }
+  ]
+}

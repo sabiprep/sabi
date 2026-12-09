@@ -1,0 +1,910 @@
+{
+  "id": "original",
+  "variant": "original",
+  "subject": "Chemistry",
+  "subject_slug": "chemistry",
+  "year": 2002,
+  "total_questions": 30,
+  "questions": [
+    {
+      "question_number": 1,
+      "question_id": "CHM-2002-ORIG-Q01",
+      "canonical_id": "CHM-2002-Q01",
+      "aloc_id": "134e890d-346c-4492-8bac-99db56223390",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2002,
+      "topic": "States Of Matter",
+      "subtopic": "Gas Laws",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-STATES-OF-MATTER",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "provide typical examples of suspensions and colloids"
+      ],
+      "question": "Which of the following gases contains the least number of atoms at s.t.p",
+      "options": {
+        "A": "4 moles of chlorine",
+        "B": "3 moles of ozone",
+        "C": "1 mole of butane",
+        "D": "7 moles of argon"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2002 Chemistry Question 1 (States Of Matter — Gas Laws). Syllabus objective: provide typical examples of suspensions and colloids Verified answer: Option C (1 mole of butane).",
+      "explanation_short": "Correct Option: C (1 mole of butane) · Topic: States Of Matter (Gas Laws).",
+      "explanation_pidgin": "For dis JAMB 2002 Chemistry question under States Of Matter (Gas Laws), the correct answer na Option C (1 mole of butane)."
+    },
+    {
+      "question_number": 2,
+      "question_id": "CHM-2002-ORIG-Q02",
+      "canonical_id": "CHM-2002-Q02",
+      "aloc_id": "408ae96b-a4d5-4639-846f-925f4135a855",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2002,
+      "topic": "Stoichiometry",
+      "subtopic": "Percentage Composition",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-STOICHIOMETRY",
+      "difficulty_score": 4,
+      "learning_objectives": [
+        "perform simple calculations based on the mole concept"
+      ],
+      "question": "A compound contains 31.91% potassium, 28.93% chlorine and the rest oxygen. What is the chemical formular of the compound",
+      "options": {
+        "A": "KCLO3",
+        "B": "KCLO4",
+        "C": "KCLO",
+        "D": "KCLO2"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2002 Chemistry Question 2 (Stoichiometry — Percentage Composition). Syllabus objective: perform simple calculations based on the mole concept Verified answer: Option A (KCLO3).",
+      "explanation_short": "Correct Option: A (KCLO3) · Topic: Stoichiometry (Percentage Composition).",
+      "explanation_pidgin": "For dis JAMB 2002 Chemistry question under Stoichiometry (Percentage Composition), the correct answer na Option A (KCLO3)."
+    },
+    {
+      "question_number": 3,
+      "question_id": "CHM-2002-ORIG-Q03",
+      "canonical_id": "CHM-2002-Q03",
+      "aloc_id": "ea134b0e-c4a6-47f5-8d25-0bbdd6f49b5b",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2002,
+      "topic": "Organic Chemistry",
+      "subtopic": "Functional Groups",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-ORGANIC-CHEMISTRY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "distinguish between thermoplastic and thermosetting plastics"
+      ],
+      "question": "The formula CH2O for ethanoic acid is regarded as its",
+      "options": {
+        "A": "General formula",
+        "B": "Structural formula",
+        "C": "Molecular formula",
+        "D": "Empirical formula"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2002 Chemistry Question 3 (Organic Chemistry — Functional Groups). Syllabus objective: distinguish between thermoplastic and thermosetting plastics Verified answer: Option D (Empirical formula).",
+      "explanation_short": "Correct Option: D (Empirical formula) · Topic: Organic Chemistry (Functional Groups).",
+      "explanation_pidgin": "For dis JAMB 2002 Chemistry question under Organic Chemistry (Functional Groups), the correct answer na Option D (Empirical formula)."
+    },
+    {
+      "question_number": 4,
+      "question_id": "CHM-2002-ORIG-Q04",
+      "canonical_id": "CHM-2002-Q04",
+      "aloc_id": "c5554b3f-9c8c-4091-a420-ade30648f6aa",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2002,
+      "topic": "States Of Matter",
+      "subtopic": "Solutions",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-STATES-OF-MATTER",
+      "difficulty_score": 4,
+      "learning_objectives": [
+        "provide typical examples of suspensions and colloids"
+      ],
+      "question": "A little quantity of Trichloromethane (b.pt.600C) was added to a large quantity of ethanol (b.pt.780C). the most probable boiling point of the resultant mixture is from",
+      "options": {
+        "A": "699C – 700C",
+        "B": "820C – 840C",
+        "C": "600C – 780C",
+        "D": "700C – 744C"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2002 Chemistry Question 4 (States Of Matter — Solutions). Syllabus objective: provide typical examples of suspensions and colloids Verified answer: Option D (700C – 744C).",
+      "explanation_short": "Correct Option: D (700C – 744C) · Topic: States Of Matter (Solutions).",
+      "explanation_pidgin": "For dis JAMB 2002 Chemistry question under States Of Matter (Solutions), the correct answer na Option D (700C – 744C)."
+    },
+    {
+      "question_number": 5,
+      "question_id": "CHM-2002-ORIG-Q05",
+      "canonical_id": "CHM-2002-Q05",
+      "aloc_id": "f05e9251-956d-4780-98d7-22588911289f",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2002,
+      "topic": "Separation And Purification",
+      "subtopic": "Separation Techniques",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-SEPARATION-AND-PURIFICATION",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "apply the basic principle of separation processes in everyday life"
+      ],
+      "question": "The chromatographic separation of ink is based on the ability of the components to",
+      "options": {
+        "A": "React with each other",
+        "B": "React with the solvent",
+        "C": "Dissolve in each other in the column",
+        "D": "Move at different speeds in the column"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2002 Chemistry Question 5 (Separation And Purification — Separation Techniques). Syllabus objective: apply the basic principle of separation processes in everyday life Verified answer: Option D (Move at different speeds in the column).",
+      "explanation_short": "Correct Option: D (Move at different speeds in the column) · Topic: Separation And Purification (Separation Techniques).",
+      "explanation_pidgin": "For dis JAMB 2002 Chemistry question under Separation And Purification (Separation Techniques), the correct answer na Option D (Move at different speeds in the column)."
+    },
+    {
+      "question_number": 6,
+      "question_id": "CHM-2002-ORIG-Q06",
+      "canonical_id": "CHM-2002-Q06",
+      "aloc_id": "782f22b4-0e3c-4fc8-9cbd-3e65f6a652a8",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2002,
+      "topic": "Inorganic Chemistry",
+      "subtopic": "Acids Bases Salts",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-INORGANIC-CHEMISTRY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "compare the properties and uses of alloys to pure metals"
+      ],
+      "question": "Steam changes the colour of anhydrous cobalt(II) chloride from",
+      "options": {
+        "A": "White to red",
+        "B": "Blue to white",
+        "C": "White to green",
+        "D": "Blue to pink"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2002 Chemistry Question 6 (Inorganic Chemistry — Acids Bases Salts). Syllabus objective: compare the properties and uses of alloys to pure metals Verified answer: Option D (Blue to pink).",
+      "explanation_short": "Correct Option: D (Blue to pink) · Topic: Inorganic Chemistry (Acids Bases Salts).",
+      "explanation_pidgin": "For dis JAMB 2002 Chemistry question under Inorganic Chemistry (Acids Bases Salts), the correct answer na Option D (Blue to pink)."
+    },
+    {
+      "question_number": 7,
+      "question_id": "CHM-2002-ORIG-Q07",
+      "canonical_id": "CHM-2002-Q07",
+      "aloc_id": "556f9c4d-281f-4e61-bae1-4882488fbdcf",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2002,
+      "topic": "Inorganic Chemistry",
+      "subtopic": "Acids Bases Salts",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-INORGANIC-CHEMISTRY",
+      "difficulty_score": 4,
+      "learning_objectives": [
+        "compare the properties and uses of alloys to pure metals"
+      ],
+      "question": "Which of the following solutions containing only hydroxyl ions will liberate hydrogen gas when reacted with magnesium metal",
+      "options": {
+        "A": "1.0 x 10-2 mol dm-3",
+        "B": "1.0 x 10-4 mol dm -3",
+        "C": "1.0 x 10-5 mol dm-3",
+        "D": "1.0 x 10-12 mol dm-3"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2002 Chemistry Question 7 (Inorganic Chemistry — Acids Bases Salts). Syllabus objective: compare the properties and uses of alloys to pure metals Verified answer: Option D (1.0 x 10-12 mol dm-3).",
+      "explanation_short": "Correct Option: D (1.0 x 10-12 mol dm-3) · Topic: Inorganic Chemistry (Acids Bases Salts).",
+      "explanation_pidgin": "For dis JAMB 2002 Chemistry question under Inorganic Chemistry (Acids Bases Salts), the correct answer na Option D (1.0 x 10-12 mol dm-3)."
+    },
+    {
+      "question_number": 8,
+      "question_id": "CHM-2002-ORIG-Q08",
+      "canonical_id": "CHM-2002-Q08",
+      "aloc_id": "ca6aba02-af7b-4ce0-9d2a-db1ef97c95da",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2002,
+      "topic": "Environmental Chemistry",
+      "subtopic": "Pollution",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-ENVIRONMENTAL-CHEMISTRY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "describe the processes involved in the treatment of water for town supply"
+      ],
+      "question": "The substance least considered as a source of environmental pollution is",
+      "options": {
+        "A": "Silicate minerals",
+        "B": "Uranium",
+        "C": "Lead compounds",
+        "D": "Organophosphorous compounds"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2002 Chemistry Question 8 (Environmental Chemistry — Pollution). Syllabus objective: describe the processes involved in the treatment of water for town supply Verified answer: Option A (Silicate minerals).",
+      "explanation_short": "Correct Option: A (Silicate minerals) · Topic: Environmental Chemistry (Pollution).",
+      "explanation_pidgin": "For dis JAMB 2002 Chemistry question under Environmental Chemistry (Pollution), the correct answer na Option A (Silicate minerals)."
+    },
+    {
+      "question_number": 9,
+      "question_id": "CHM-2002-ORIG-Q09",
+      "canonical_id": "CHM-2002-Q09",
+      "aloc_id": "856c5375-b091-47ee-973c-d98892ca6d94",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2002,
+      "topic": "Organic Chemistry",
+      "subtopic": "Functional Groups",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-ORGANIC-CHEMISTRY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "distinguish between thermoplastic and thermosetting plastics"
+      ],
+      "question": "The property which makes alcohol soluble in water is the",
+      "options": {
+        "A": "Hydrogen bonding",
+        "B": "Covalent nature",
+        "C": "Ionic character",
+        "D": "Boiling point"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2002 Chemistry Question 9 (Organic Chemistry — Functional Groups). Syllabus objective: distinguish between thermoplastic and thermosetting plastics Verified answer: Option C (Ionic character).",
+      "explanation_short": "Correct Option: C (Ionic character) · Topic: Organic Chemistry (Functional Groups).",
+      "explanation_pidgin": "For dis JAMB 2002 Chemistry question under Organic Chemistry (Functional Groups), the correct answer na Option C (Ionic character)."
+    },
+    {
+      "question_number": 10,
+      "question_id": "CHM-2002-ORIG-Q10",
+      "canonical_id": "CHM-2002-Q10",
+      "aloc_id": "de0eccc5-c8fa-496d-8708-c7d2a4ab8520",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2002,
+      "topic": "Inorganic Chemistry",
+      "subtopic": "Hard And Soft Water",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-INORGANIC-CHEMISTRY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "compare the properties and uses of alloys to pure metals"
+      ],
+      "question": "The furring of kettles is caused by the presence in water of",
+      "options": {
+        "A": "Calcium trioxocarbonate(IV)",
+        "B": "Calcium tetraoxosulphate(VI)",
+        "C": "CALCIUM HYDROXIDE",
+        "D": "Calcium hydrofentrioxocarbonate(IV)"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2002 Chemistry Question 10 (Inorganic Chemistry — Hard And Soft Water). Syllabus objective: compare the properties and uses of alloys to pure metals Verified answer: Option D (Calcium hydrofentrioxocarbonate(IV)).",
+      "explanation_short": "Correct Option: D (Calcium hydrofentrioxocarbonate(IV)) · Topic: Inorganic Chemistry (Hard And Soft Water).",
+      "explanation_pidgin": "For dis JAMB 2002 Chemistry question under Inorganic Chemistry (Hard And Soft Water), the correct answer na Option D (Calcium hydrofentrioxocarbonate(IV))."
+    },
+    {
+      "question_number": 11,
+      "question_id": "CHM-2002-ORIG-Q11",
+      "canonical_id": "CHM-2002-Q11",
+      "aloc_id": "08e8e57c-4824-41e2-bea6-9dcf9fdd8eeb",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2002,
+      "topic": "Inorganic Chemistry",
+      "subtopic": "UTME Objective",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-INORGANIC-CHEMISTRY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "compare the properties and uses of alloys to pure metals"
+      ],
+      "question": "Tetraoxosulphate(VI) acid burns the skin by",
+      "options": {
+        "A": "Heating",
+        "B": "Hydration",
+        "C": "Dehydration",
+        "D": "Hydrolysis"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2002 Chemistry Question 11 (Inorganic Chemistry — UTME Objective). Syllabus objective: compare the properties and uses of alloys to pure metals Verified answer: Option C (Dehydration).",
+      "explanation_short": "Correct Option: C (Dehydration) · Topic: Inorganic Chemistry (UTME Objective).",
+      "explanation_pidgin": "For dis JAMB 2002 Chemistry question under Inorganic Chemistry (UTME Objective), the correct answer na Option C (Dehydration)."
+    },
+    {
+      "question_number": 12,
+      "question_id": "CHM-2002-ORIG-Q12",
+      "canonical_id": "CHM-2002-Q12",
+      "aloc_id": "3b8f60fa-3c7d-4c66-8be4-144b7ea3bf6e",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2002,
+      "topic": "Inorganic Chemistry",
+      "subtopic": "Acids Bases Salts",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-INORGANIC-CHEMISTRY",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "compare the properties and uses of alloys to pure metals"
+      ],
+      "question": "When a salt loses its water of crystallization to the atmosphere on exposure, the process is said to be",
+      "options": {
+        "A": "Deliquescence",
+        "B": "Effervescence",
+        "C": "Efflorescence",
+        "D": "Fluorescence"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2002 Chemistry Question 12 (Inorganic Chemistry — Acids Bases Salts). Syllabus objective: compare the properties and uses of alloys to pure metals Verified answer: Option C (Efflorescence).",
+      "explanation_short": "Correct Option: C (Efflorescence) · Topic: Inorganic Chemistry (Acids Bases Salts).",
+      "explanation_pidgin": "For dis JAMB 2002 Chemistry question under Inorganic Chemistry (Acids Bases Salts), the correct answer na Option C (Efflorescence)."
+    },
+    {
+      "question_number": 13,
+      "question_id": "CHM-2002-ORIG-Q13",
+      "canonical_id": "CHM-2002-Q13",
+      "aloc_id": "85d8ecdc-676a-4ed8-a8cf-8bdfacbc5191",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2002,
+      "topic": "Inorganic Chemistry",
+      "subtopic": "Acids Bases Salts",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-INORGANIC-CHEMISTRY",
+      "difficulty_score": 4,
+      "learning_objectives": [
+        "compare the properties and uses of alloys to pure metals"
+      ],
+      "question": "Three drops of a 1.0 mol dm-3 solution of Na OH are added to 20cm3 of a solution of pH8.4. the pH of the resulting solution will be",
+      "options": {
+        "A": "Greater than 8.4",
+        "B": "Unaltered",
+        "C": "Close to that of pure water",
+        "D": "Less than 8.4"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2002 Chemistry Question 13 (Inorganic Chemistry — Acids Bases Salts). Syllabus objective: compare the properties and uses of alloys to pure metals Verified answer: Option A (Greater than 8.4).",
+      "explanation_short": "Correct Option: A (Greater than 8.4) · Topic: Inorganic Chemistry (Acids Bases Salts).",
+      "explanation_pidgin": "For dis JAMB 2002 Chemistry question under Inorganic Chemistry (Acids Bases Salts), the correct answer na Option A (Greater than 8.4)."
+    },
+    {
+      "question_number": 14,
+      "question_id": "CHM-2002-ORIG-Q14",
+      "canonical_id": "CHM-2002-Q14",
+      "aloc_id": "7ddb4c7d-7eec-4e88-b334-63cceb66a0c5",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2002,
+      "topic": "States Of Matter",
+      "subtopic": "Solubility",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-STATES-OF-MATTER",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "provide typical examples of suspensions and colloids"
+      ],
+      "question": "The solubility of a salt of molar mass 101g at 200C is 0.34mol dm-3. If 3.40g of the salt is dissolved completely in 250cm3 of water in a beaker, the resulting solution is",
+      "options": {
+        "A": "Unsaturated",
+        "B": "A suspension",
+        "C": "Saturated",
+        "D": "Supersaturated"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2002 Chemistry Question 14 (States Of Matter — Solubility). Syllabus objective: provide typical examples of suspensions and colloids Verified answer: Option A (Unsaturated).",
+      "explanation_short": "Correct Option: A (Unsaturated) · Topic: States Of Matter (Solubility).",
+      "explanation_pidgin": "For dis JAMB 2002 Chemistry question under States Of Matter (Solubility), the correct answer na Option A (Unsaturated)."
+    },
+    {
+      "question_number": 15,
+      "question_id": "CHM-2002-ORIG-Q15",
+      "canonical_id": "CHM-2002-Q15",
+      "aloc_id": "43e7c4ae-ca55-44a1-839b-76c1ee89ccb6",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2002,
+      "topic": "Stoichiometry",
+      "subtopic": "Mole Concept",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-STOICHIOMETRY",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "perform simple calculations based on the mole concept"
+      ],
+      "question": "25cm3 of a 0.2mol dm-3 solution of Na2CO3 requires 20cm3 of solution of HCl for neutralization. The concentration of the solution is",
+      "options": {
+        "A": "0.6 mol dm-3",
+        "B": "0.5 mol dm-3",
+        "C": "0.4 mol dm-3",
+        "D": "0.2 mol dm-3"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2002 Chemistry Question 15 (Stoichiometry — Mole Concept). Syllabus objective: perform simple calculations based on the mole concept Verified answer: Option B (0.5 mol dm-3).",
+      "explanation_short": "Correct Option: B (0.5 mol dm-3) · Topic: Stoichiometry (Mole Concept).",
+      "explanation_pidgin": "For dis JAMB 2002 Chemistry question under Stoichiometry (Mole Concept), the correct answer na Option B (0.5 mol dm-3)."
+    },
+    {
+      "question_number": 16,
+      "question_id": "CHM-2002-ORIG-Q16",
+      "canonical_id": "CHM-2002-Q16",
+      "aloc_id": "d70c7454-e33a-4816-a09a-bfdbfb26f71f",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2002,
+      "topic": "Inorganic Chemistry",
+      "subtopic": "Acids Bases Salts",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-INORGANIC-CHEMISTRY",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "compare the properties and uses of alloys to pure metals"
+      ],
+      "question": "which of the following chlorides would exhibit the least ionic character",
+      "options": {
+        "A": "AlCl3",
+        "B": "CaCl2",
+        "C": "MgCi2",
+        "D": "LiCl"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2002 Chemistry Question 16 (Inorganic Chemistry — Acids Bases Salts). Syllabus objective: compare the properties and uses of alloys to pure metals Verified answer: Option A (AlCl3).",
+      "explanation_short": "Correct Option: A (AlCl3) · Topic: Inorganic Chemistry (Acids Bases Salts).",
+      "explanation_pidgin": "For dis JAMB 2002 Chemistry question under Inorganic Chemistry (Acids Bases Salts), the correct answer na Option A (AlCl3)."
+    },
+    {
+      "question_number": 17,
+      "question_id": "CHM-2002-ORIG-Q17",
+      "canonical_id": "CHM-2002-Q17",
+      "aloc_id": "ec3e6200-4da7-4f2e-a197-d654d2a53848",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2002,
+      "topic": "States Of Matter",
+      "subtopic": "Gas Laws",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-STATES-OF-MATTER",
+      "difficulty_score": 4,
+      "learning_objectives": [
+        "provide typical examples of suspensions and colloids"
+      ],
+      "question": "If 0.75 mole of cyclopropane and 0.66 mole of oxygen are mixed in a vessel with a total pressure of 0.7 atmosphere. What is the partial pressure of oxygen in the mixture",
+      "options": {
+        "A": "0.55 atmosphere",
+        "B": "0.44 atmosphere",
+        "C": "0.33 atmosphere",
+        "D": "0.22 atmosphere"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2002 Chemistry Question 17 (States Of Matter — Gas Laws). Syllabus objective: provide typical examples of suspensions and colloids Verified answer: Option C (0.33 atmosphere).",
+      "explanation_short": "Correct Option: C (0.33 atmosphere) · Topic: States Of Matter (Gas Laws).",
+      "explanation_pidgin": "For dis JAMB 2002 Chemistry question under States Of Matter (Gas Laws), the correct answer na Option C (0.33 atmosphere)."
+    },
+    {
+      "question_number": 18,
+      "question_id": "CHM-2002-ORIG-Q18",
+      "canonical_id": "CHM-2002-Q18",
+      "aloc_id": "0b7f8d97-5f82-4ebd-abaa-f973de2a8b42",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2002,
+      "topic": "Inorganic Chemistry",
+      "subtopic": "UTME Objective",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-INORGANIC-CHEMISTRY",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "compare the properties and uses of alloys to pure metals"
+      ],
+      "question": "The processes which return carbon(IV) oxide to the atmosphere include",
+      "options": {
+        "A": "Photosynthesis, decay and respiration",
+        "B": "Photosynthesis, respiration and transpiration",
+        "C": "Respiration, decay and combustion",
+        "D": "Ozone, depletion, combustion and decay"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2002 Chemistry Question 18 (Inorganic Chemistry — UTME Objective). Syllabus objective: compare the properties and uses of alloys to pure metals Verified answer: Option C (Respiration, decay and combustion).",
+      "explanation_short": "Correct Option: C (Respiration, decay and combustion) · Topic: Inorganic Chemistry (UTME Objective).",
+      "explanation_pidgin": "For dis JAMB 2002 Chemistry question under Inorganic Chemistry (UTME Objective), the correct answer na Option C (Respiration, decay and combustion)."
+    },
+    {
+      "question_number": 19,
+      "question_id": "CHM-2002-ORIG-Q19",
+      "canonical_id": "CHM-2002-Q19",
+      "aloc_id": "1279ddfb-73ef-463b-b8e5-5f107033273b",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2002,
+      "topic": "Atomic Structure",
+      "subtopic": "Electron Configuration",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-ATOMIC-STRUCTURE",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "differentiate between the various shapes of molecules"
+      ],
+      "question": "Which of the following statements is true of a proton.",
+      "options": {
+        "A": "The total mass of the protons in a particular nucleus always half the nuclear mass",
+        "B": "The mass of a proton is 1840 times the mass of an electron",
+        "C": "The mass proton is 1.0008g",
+        "D": "The mass of a proton is one-twelfth the molar mass of carbon"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2002 Chemistry Question 19 (Atomic Structure — Electron Configuration). Syllabus objective: differentiate between the various shapes of molecules Verified answer: Option B (The mass of a proton is 1840 times the mass of an electron).",
+      "explanation_short": "Correct Option: B (The mass of a proton is 1840 times the mass of an electron) · Topic: Atomic Structure (Electron Configuration).",
+      "explanation_pidgin": "For dis JAMB 2002 Chemistry question under Atomic Structure (Electron Configuration), the correct answer na Option B (The mass of a proton is 1840 times the mass of an electron)."
+    },
+    {
+      "question_number": 20,
+      "question_id": "CHM-2002-ORIG-Q20",
+      "canonical_id": "CHM-2002-Q20",
+      "aloc_id": "1860b877-7457-423c-8728-0143394c8d2f",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2002,
+      "topic": "States Of Matter",
+      "subtopic": "Gas Laws",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-STATES-OF-MATTER",
+      "difficulty_score": 4,
+      "learning_objectives": [
+        "provide typical examples of suspensions and colloids"
+      ],
+      "question": "A gas X diffuses twice as fast as gas Y under the same conditions. If the relative molecular mass of X is 28. Calculate the relative molecular mass of Y",
+      "options": {
+        "A": "120",
+        "B": "14",
+        "C": "56",
+        "D": "112"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2002 Chemistry Question 20 (States Of Matter — Gas Laws). Syllabus objective: provide typical examples of suspensions and colloids Verified answer: Option D (112).",
+      "explanation_short": "Correct Option: D (112) · Topic: States Of Matter (Gas Laws).",
+      "explanation_pidgin": "For dis JAMB 2002 Chemistry question under States Of Matter (Gas Laws), the correct answer na Option D (112)."
+    },
+    {
+      "question_number": 21,
+      "question_id": "CHM-2002-ORIG-Q21",
+      "canonical_id": "CHM-2002-Q21",
+      "aloc_id": "a6ebe127-41ca-4d3e-aabf-8dc9dec344f7",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2002,
+      "topic": "States Of Matter",
+      "subtopic": "Gas Laws",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-STATES-OF-MATTER",
+      "difficulty_score": 4,
+      "learning_objectives": [
+        "provide typical examples of suspensions and colloids"
+      ],
+      "question": "A fixed mass of gas has a volume of 92cm3 at 30C. What will be be its volume at 180C if the pressure remains constant",
+      "options": {
+        "A": "15.3cm3",
+        "B": "87.3cm3",
+        "C": "97.0cm3",
+        "D": "552.0cm3"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2002 Chemistry Question 21 (States Of Matter — Gas Laws). Syllabus objective: provide typical examples of suspensions and colloids Verified answer: Option C (97.0cm3).",
+      "explanation_short": "Correct Option: C (97.0cm3) · Topic: States Of Matter (Gas Laws).",
+      "explanation_pidgin": "For dis JAMB 2002 Chemistry question under States Of Matter (Gas Laws), the correct answer na Option C (97.0cm3)."
+    },
+    {
+      "question_number": 22,
+      "question_id": "CHM-2002-ORIG-Q22",
+      "canonical_id": "CHM-2002-Q22",
+      "aloc_id": "9def6222-6aec-46ce-9f51-86929be55e23",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2002,
+      "topic": "Atomic Structure",
+      "subtopic": "Atomic Models",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-ATOMIC-STRUCTURE",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "differentiate between the various shapes of molecules"
+      ],
+      "question": "The postulate of Dalton’s atomic theory which still holds is that",
+      "options": {
+        "A": "Particles of different elements combine in a simple whole number ratio",
+        "B": "Atoms can neither be created nor destroyed",
+        "C": "The particles of the same element are exactly alike",
+        "D": "All elements are made of small indivisible particles"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2002 Chemistry Question 22 (Atomic Structure — Atomic Models). Syllabus objective: differentiate between the various shapes of molecules Verified answer: Option A (Particles of different elements combine in a simple whole number ratio).",
+      "explanation_short": "Correct Option: A (Particles of different elements combine in a simple whole number ratio) · Topic: Atomic Structure (Atomic Models).",
+      "explanation_pidgin": "For dis JAMB 2002 Chemistry question under Atomic Structure (Atomic Models), the correct answer na Option A (Particles of different elements combine in a simple whole number ratio)."
+    },
+    {
+      "question_number": 23,
+      "question_id": "CHM-2002-ORIG-Q23",
+      "canonical_id": "CHM-2002-Q23",
+      "aloc_id": "e5f23556-63c9-4e39-8be3-18f22c761ea6",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2002,
+      "topic": "Inorganic Chemistry",
+      "subtopic": "Metals",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-INORGANIC-CHEMISTRY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "compare the properties and uses of alloys to pure metals"
+      ],
+      "question": "Ordinary glass is manufactured from silica, Ca CO3 and",
+      "options": {
+        "A": "K2CO3",
+        "B": "NaHCO3",
+        "C": "Na2CO3",
+        "D": "K2SO4"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2002 Chemistry Question 23 (Inorganic Chemistry — Metals). Syllabus objective: compare the properties and uses of alloys to pure metals Verified answer: Option C (Na2CO3).",
+      "explanation_short": "Correct Option: C (Na2CO3) · Topic: Inorganic Chemistry (Metals).",
+      "explanation_pidgin": "For dis JAMB 2002 Chemistry question under Inorganic Chemistry (Metals), the correct answer na Option C (Na2CO3)."
+    },
+    {
+      "question_number": 24,
+      "question_id": "CHM-2002-ORIG-Q24",
+      "canonical_id": "CHM-2002-Q24",
+      "aloc_id": "cf5bcaf9-cf5f-4cdd-ad66-acf55b8c60fe",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2002,
+      "topic": "Inorganic Chemistry",
+      "subtopic": "Oxidation Reduction",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-INORGANIC-CHEMISTRY",
+      "difficulty_score": 4,
+      "learning_objectives": [
+        "compare the properties and uses of alloys to pure metals"
+      ],
+      "question": "A rock sample was added to cold dilute HNMO3. The gas evolved was passed into a solution of acidified K2Cr2O7 and the solution turned green. The rock sample contains",
+      "options": {
+        "A": "NO3-",
+        "B": "Cl-",
+        "C": "SO42-",
+        "D": "SO32-"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2002 Chemistry Question 24 (Inorganic Chemistry — Oxidation Reduction). Syllabus objective: compare the properties and uses of alloys to pure metals Verified answer: Option D (SO32-).",
+      "explanation_short": "Correct Option: D (SO32-) · Topic: Inorganic Chemistry (Oxidation Reduction).",
+      "explanation_pidgin": "For dis JAMB 2002 Chemistry question under Inorganic Chemistry (Oxidation Reduction), the correct answer na Option D (SO32-)."
+    },
+    {
+      "question_number": 25,
+      "question_id": "CHM-2002-ORIG-Q25",
+      "canonical_id": "CHM-2002-Q25",
+      "aloc_id": "98e63fa4-696a-427f-a194-94dad10970d3",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2002,
+      "topic": "Inorganic Chemistry",
+      "subtopic": "Acids Bases Salts",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-INORGANIC-CHEMISTRY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "compare the properties and uses of alloys to pure metals"
+      ],
+      "question": "Hydrogen is readily released when dilute hydrochloric acid reacts with",
+      "options": {
+        "A": "Au",
+        "B": "Cu",
+        "C": "Na",
+        "D": "Ag"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2002 Chemistry Question 25 (Inorganic Chemistry — Acids Bases Salts). Syllabus objective: compare the properties and uses of alloys to pure metals Verified answer: Option C (Na).",
+      "explanation_short": "Correct Option: C (Na) · Topic: Inorganic Chemistry (Acids Bases Salts).",
+      "explanation_pidgin": "For dis JAMB 2002 Chemistry question under Inorganic Chemistry (Acids Bases Salts), the correct answer na Option C (Na)."
+    },
+    {
+      "question_number": 26,
+      "question_id": "CHM-2002-ORIG-Q26",
+      "canonical_id": "CHM-2002-Q26",
+      "aloc_id": "4d171af7-c19a-4b8b-bd0d-c01254afc5bf",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2002,
+      "topic": "Inorganic Chemistry",
+      "subtopic": "Acids Bases Salts",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-INORGANIC-CHEMISTRY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "compare the properties and uses of alloys to pure metals"
+      ],
+      "question": "The most important use of hydrogen is in the",
+      "options": {
+        "A": "Hydrogenation of oils",
+        "B": "Manufacture of methyl alcohol",
+        "C": "Manufacture of ammonia",
+        "D": "Manufacture of ethyl alcohol"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2002 Chemistry Question 26 (Inorganic Chemistry — Acids Bases Salts). Syllabus objective: compare the properties and uses of alloys to pure metals Verified answer: Option C (Manufacture of ammonia).",
+      "explanation_short": "Correct Option: C (Manufacture of ammonia) · Topic: Inorganic Chemistry (Acids Bases Salts).",
+      "explanation_pidgin": "For dis JAMB 2002 Chemistry question under Inorganic Chemistry (Acids Bases Salts), the correct answer na Option C (Manufacture of ammonia)."
+    },
+    {
+      "question_number": 27,
+      "question_id": "CHM-2002-ORIG-Q27",
+      "canonical_id": "CHM-2002-Q27",
+      "aloc_id": "ef8330dc-8506-4e92-b15d-c409019ef1e6",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2002,
+      "topic": "Inorganic Chemistry",
+      "subtopic": "Acids Bases Salts",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-INORGANIC-CHEMISTRY",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "compare the properties and uses of alloys to pure metals"
+      ],
+      "question": "Which of the following gives a precipitate when treated with NaOH solution",
+      "options": {
+        "A": "Na2CO3",
+        "B": "CH3COONa",
+        "C": "NH4Cl",
+        "D": "AlCl3"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2002 Chemistry Question 27 (Inorganic Chemistry — Acids Bases Salts). Syllabus objective: compare the properties and uses of alloys to pure metals Verified answer: Option D (AlCl3).",
+      "explanation_short": "Correct Option: D (AlCl3) · Topic: Inorganic Chemistry (Acids Bases Salts).",
+      "explanation_pidgin": "For dis JAMB 2002 Chemistry question under Inorganic Chemistry (Acids Bases Salts), the correct answer na Option D (AlCl3)."
+    },
+    {
+      "question_number": 28,
+      "question_id": "CHM-2002-ORIG-Q28",
+      "canonical_id": "CHM-2002-Q28",
+      "aloc_id": "2d0e348d-28ae-4de2-87fc-f7c22853ed41",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2002,
+      "topic": "Organic Chemistry",
+      "subtopic": "Reactions Of Organics",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-ORGANIC-CHEMISTRY",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "distinguish between thermoplastic and thermosetting plastics"
+      ],
+      "question": "The intermediate product formed when ethanol is progressively oxidized to ethanoic acid with potassium heptaoxodichromate(VI) is",
+      "options": {
+        "A": "Ethanol",
+        "B": "Methanol",
+        "C": "Butanal",
+        "D": "Propanal"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2002 Chemistry Question 28 (Organic Chemistry — Reactions Of Organics). Syllabus objective: distinguish between thermoplastic and thermosetting plastics Verified answer: Option A (Ethanol).",
+      "explanation_short": "Correct Option: A (Ethanol) · Topic: Organic Chemistry (Reactions Of Organics).",
+      "explanation_pidgin": "For dis JAMB 2002 Chemistry question under Organic Chemistry (Reactions Of Organics), the correct answer na Option A (Ethanol)."
+    },
+    {
+      "question_number": 29,
+      "question_id": "CHM-2002-ORIG-Q29",
+      "canonical_id": "CHM-2002-Q29",
+      "aloc_id": "9b5943ea-bd53-4b40-be32-780b42b51410",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2002,
+      "topic": "Inorganic Chemistry",
+      "subtopic": "Acids Bases Salts",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-INORGANIC-CHEMISTRY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "compare the properties and uses of alloys to pure metals"
+      ],
+      "question": "The gas that gives brown colouration in brown ring test",
+      "options": {
+        "A": "Co2",
+        "B": "NO2",
+        "C": "NO",
+        "D": "CO"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2002 Chemistry Question 29 (Inorganic Chemistry — Acids Bases Salts). Syllabus objective: compare the properties and uses of alloys to pure metals Verified answer: Option B (NO2).",
+      "explanation_short": "Correct Option: B (NO2) · Topic: Inorganic Chemistry (Acids Bases Salts).",
+      "explanation_pidgin": "For dis JAMB 2002 Chemistry question under Inorganic Chemistry (Acids Bases Salts), the correct answer na Option B (NO2)."
+    },
+    {
+      "question_number": 30,
+      "question_id": "CHM-2002-ORIG-Q30",
+      "canonical_id": "CHM-2002-Q30",
+      "aloc_id": "4317f92c-8c71-4f9e-9411-13ce1ea7fcad",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2002,
+      "topic": "Organic Chemistry",
+      "subtopic": "Reactions Of Organics",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-ORGANIC-CHEMISTRY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "distinguish between thermoplastic and thermosetting plastics"
+      ],
+      "question": "The boiling of fat and aqueous caustic soda is referred as",
+      "options": {
+        "A": "Saponification",
+        "B": "Esterification",
+        "C": "Acidification",
+        "D": "Hydrolysis"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2002 Chemistry Question 30 (Organic Chemistry — Reactions Of Organics). Syllabus objective: distinguish between thermoplastic and thermosetting plastics Verified answer: Option A (Saponification).",
+      "explanation_short": "Correct Option: A (Saponification) · Topic: Organic Chemistry (Reactions Of Organics).",
+      "explanation_pidgin": "For dis JAMB 2002 Chemistry question under Organic Chemistry (Reactions Of Organics), the correct answer na Option A (Saponification)."
+    }
+  ]
+}

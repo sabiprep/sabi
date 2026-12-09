@@ -41,10 +41,9 @@ function inferStandardPaperCount(
   subjectSlug: string,
   year: number,
   maxObservedQNum: number,
-  localCount: number,
-  alocCount: number | null
+  localCount: number
 ): number {
-  const highestSeen = Math.max(maxObservedQNum, localCount, alocCount ?? 0);
+  const highestSeen = Math.max(maxObservedQNum, localCount);
 
   if (subjectSlug === 'english-language') {
     if (year >= 2015 && highestSeen <= 65) return 60;
@@ -52,7 +51,7 @@ function inferStandardPaperCount(
     return Math.max(100, highestSeen);
   }
 
-  // CBT transition (2015+): 40-question papers stay 40 unless observed numbering/ALOC exceeds 40 (i.e. 50-question archival editions)
+  // CBT transition (2015+): 40-question papers stay 40 unless observed numbering exceeds 40 (e.g. 50-question archival editions)
   if (year >= 2015 && highestSeen <= 40) {
     return 40;
   }
@@ -137,8 +136,7 @@ function auditSubject(
       subjectSlug,
       yr,
       maxObserved,
-      qs.length,
-      alocCount
+      qs.length
     );
     const missingNums: number[] = [];
     for (let n = 1; n <= expectedCount; n += 1) {

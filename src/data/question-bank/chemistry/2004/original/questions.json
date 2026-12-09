@@ -1,0 +1,1390 @@
+{
+  "id": "original",
+  "variant": "original",
+  "subject": "Chemistry",
+  "subject_slug": "chemistry",
+  "year": 2004,
+  "total_questions": 46,
+  "questions": [
+    {
+      "question_number": 1,
+      "question_id": "CHM-2004-ORIG-Q01",
+      "canonical_id": "CHM-2004-Q01",
+      "aloc_id": "e5346041-04a5-4065-87f6-4d16782f6ac1",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2004,
+      "topic": "States Of Matter",
+      "subtopic": "Kinetic Theory Of Matter",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-STATES-OF-MATTER",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "provide typical examples of suspensions and colloids"
+      ],
+      "question": "When a solid substance disappears completely as a gas on heating, the substance is said to have under gone",
+      "options": {
+        "A": "Evaporation",
+        "B": "Distillation",
+        "C": "Crystallization",
+        "D": "Sublimation"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2004 Chemistry Question 1 (States Of Matter — Kinetic Theory Of Matter). Syllabus objective: provide typical examples of suspensions and colloids Verified answer: Option D (Sublimation).",
+      "explanation_short": "Correct Option: D (Sublimation) · Topic: States Of Matter (Kinetic Theory Of Matter).",
+      "explanation_pidgin": "For dis JAMB 2004 Chemistry question under States Of Matter (Kinetic Theory Of Matter), the correct answer na Option D (Sublimation)."
+    },
+    {
+      "question_number": 2,
+      "question_id": "CHM-2004-ORIG-Q02",
+      "canonical_id": "CHM-2004-Q02",
+      "aloc_id": "65426830-c800-4533-9815-db04573ac6f6",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2004,
+      "topic": "Energetics",
+      "subtopic": "Spontaneity Of Reactions",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-ENERGETICS",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "determine the effects of these factors on equilibrium constant"
+      ],
+      "question": "A chemical reaction is always associated with",
+      "options": {
+        "A": "An increase in the composition of one of the substances",
+        "B": "A change in the volume of the reactants",
+        "C": "A change in the nature of the reactants",
+        "D": "The formation of new substances"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2004 Chemistry Question 2 (Energetics — Spontaneity Of Reactions). Syllabus objective: determine the effects of these factors on equilibrium constant Verified answer: Option D (The formation of new substances).",
+      "explanation_short": "Correct Option: D (The formation of new substances) · Topic: Energetics (Spontaneity Of Reactions).",
+      "explanation_pidgin": "For dis JAMB 2004 Chemistry question under Energetics (Spontaneity Of Reactions), the correct answer na Option D (The formation of new substances)."
+    },
+    {
+      "question_number": 3,
+      "question_id": "CHM-2004-ORIG-Q03",
+      "canonical_id": "CHM-2004-Q03",
+      "aloc_id": "39bb84b6-887d-4a32-9074-8d0c8cbfef9a",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2004,
+      "topic": "Stoichiometry",
+      "subtopic": "Mole Concept",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-STOICHIOMETRY",
+      "difficulty_score": 4,
+      "learning_objectives": [
+        "perform simple calculations based on the mole concept"
+      ],
+      "question": "If a solution contains 4.8g of Tetraoxosulphate (VI) acid. Calculate the amount of copper(II) oxide that will react with it [CU = 64, O = 16, S = 32, H = 1]",
+      "options": {
+        "A": "0.8g",
+        "B": "4.0g",
+        "C": "40.0g",
+        "D": "80.0g"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2004 Chemistry Question 3 (Stoichiometry — Mole Concept). Syllabus objective: perform simple calculations based on the mole concept Verified answer: Option B (4.0g).",
+      "explanation_short": "Correct Option: B (4.0g) · Topic: Stoichiometry (Mole Concept).",
+      "explanation_pidgin": "For dis JAMB 2004 Chemistry question under Stoichiometry (Mole Concept), the correct answer na Option B (4.0g)."
+    },
+    {
+      "question_number": 4,
+      "question_id": "CHM-2004-ORIG-Q04",
+      "canonical_id": "CHM-2004-Q04",
+      "aloc_id": "4d44a2cd-3204-4720-880d-e9af4bdaa920",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2004,
+      "topic": "Stoichiometry",
+      "subtopic": "Mole Concept",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-STOICHIOMETRY",
+      "difficulty_score": 4,
+      "learning_objectives": [
+        "perform simple calculations based on the mole concept"
+      ],
+      "question": "What volume of gas is evolved at s.t.p. if 2g of calcium trioxocarbonate(IV) is added to a solution of hydrochloric acid [Ca = 40, C = 12, O = 16, CI = 35.5, H = 1, Molar volume of a gas at s.t.p = 22.4dm3]",
+      "options": {
+        "A": "112cm3",
+        "B": "224cm3",
+        "C": "448cm3",
+        "D": "224cm3"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2004 Chemistry Question 4 (Stoichiometry — Mole Concept). Syllabus objective: perform simple calculations based on the mole concept Verified answer: Option C (448cm3).",
+      "explanation_short": "Correct Option: C (448cm3) · Topic: Stoichiometry (Mole Concept).",
+      "explanation_pidgin": "For dis JAMB 2004 Chemistry question under Stoichiometry (Mole Concept), the correct answer na Option C (448cm3)."
+    },
+    {
+      "question_number": 5,
+      "question_id": "CHM-2004-ORIG-Q05",
+      "canonical_id": "CHM-2004-Q05",
+      "aloc_id": "1e49809d-6720-454b-aad0-182091577fe9",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2004,
+      "topic": "States Of Matter",
+      "subtopic": "Gas Laws",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-STATES-OF-MATTER",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "provide typical examples of suspensions and colloids"
+      ],
+      "question": "According to Charles law, the volume of a gas becomes zero at",
+      "options": {
+        "A": "00C",
+        "B": "-1000C",
+        "C": "-2730C",
+        "D": "-3730C"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2004 Chemistry Question 5 (States Of Matter — Gas Laws). Syllabus objective: provide typical examples of suspensions and colloids Verified answer: Option C (-2730C).",
+      "explanation_short": "Correct Option: C (-2730C) · Topic: States Of Matter (Gas Laws).",
+      "explanation_pidgin": "For dis JAMB 2004 Chemistry question under States Of Matter (Gas Laws), the correct answer na Option C (-2730C)."
+    },
+    {
+      "question_number": 6,
+      "question_id": "CHM-2004-ORIG-Q06",
+      "canonical_id": "CHM-2004-Q06",
+      "aloc_id": "a0696244-09b3-496e-baa3-b097d92513e4",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2004,
+      "topic": "States Of Matter",
+      "subtopic": "Kinetic Theory Of Matter",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-STATES-OF-MATTER",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "provide typical examples of suspensions and colloids"
+      ],
+      "question": "It is difficult to achieve an orderly arrangement of the molecules of a gas because they",
+      "options": {
+        "A": "Have no definite shape",
+        "B": "Have little force attraction between them",
+        "C": "Can collide with one another in the container",
+        "D": "Are too small in size"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2004 Chemistry Question 6 (States Of Matter — Kinetic Theory Of Matter). Syllabus objective: provide typical examples of suspensions and colloids Verified answer: Option B (Have little force attraction between them).",
+      "explanation_short": "Correct Option: B (Have little force attraction between them) · Topic: States Of Matter (Kinetic Theory Of Matter).",
+      "explanation_pidgin": "For dis JAMB 2004 Chemistry question under States Of Matter (Kinetic Theory Of Matter), the correct answer na Option B (Have little force attraction between them)."
+    },
+    {
+      "question_number": 7,
+      "question_id": "CHM-2004-ORIG-Q07",
+      "canonical_id": "CHM-2004-Q07",
+      "aloc_id": "e0550dea-e120-42a7-9882-6b4f420c1631",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2004,
+      "topic": "States Of Matter",
+      "subtopic": "Gas Laws",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-STATES-OF-MATTER",
+      "difficulty_score": 4,
+      "learning_objectives": [
+        "provide typical examples of suspensions and colloids"
+      ],
+      "question": "A given volume of methane diffuses in 20s. how long will it take the same volume of sulphur(IV) oxide to diffuse under the same conditions [C = 12, H = 1, S = 32, O = 16]",
+      "options": {
+        "A": "5s",
+        "B": "20s",
+        "C": "40s",
+        "D": "60s"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2004 Chemistry Question 7 (States Of Matter — Gas Laws). Syllabus objective: provide typical examples of suspensions and colloids Verified answer: Option C (40s).",
+      "explanation_short": "Correct Option: C (40s) · Topic: States Of Matter (Gas Laws).",
+      "explanation_pidgin": "For dis JAMB 2004 Chemistry question under States Of Matter (Gas Laws), the correct answer na Option C (40s)."
+    },
+    {
+      "question_number": 8,
+      "question_id": "CHM-2004-ORIG-Q08",
+      "canonical_id": "CHM-2004-Q08",
+      "aloc_id": "5d96ca21-7076-4154-9c8c-37b595b39e84",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2004,
+      "topic": "Atomic Structure",
+      "subtopic": "Electron Configuration",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-ATOMIC-STRUCTURE",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "differentiate between the various shapes of molecules"
+      ],
+      "question": "An electron can be added to a halogen atom to form a halide ion with",
+      "options": {
+        "A": "2 valence electrons",
+        "B": "3 valence electrons",
+        "C": "7 valence electrons",
+        "D": "Valence electrons"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2004 Chemistry Question 8 (Atomic Structure — Electron Configuration). Syllabus objective: differentiate between the various shapes of molecules Verified answer: Option D (Valence electrons).",
+      "explanation_short": "Correct Option: D (Valence electrons) · Topic: Atomic Structure (Electron Configuration).",
+      "explanation_pidgin": "For dis JAMB 2004 Chemistry question under Atomic Structure (Electron Configuration), the correct answer na Option D (Valence electrons)."
+    },
+    {
+      "question_number": 9,
+      "question_id": "CHM-2004-ORIG-Q09",
+      "canonical_id": "CHM-2004-Q09",
+      "aloc_id": "d2a8868f-dfa4-432a-9abd-f4a0437955ee",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2004,
+      "topic": "Atomic Structure",
+      "subtopic": "Atomic Models",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-ATOMIC-STRUCTURE",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "differentiate between the various shapes of molecules"
+      ],
+      "question": "The shape of the s-orbital is",
+      "options": {
+        "A": "Spherical",
+        "B": "Elliptical",
+        "C": "Spiral",
+        "D": "Circular"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2004 Chemistry Question 9 (Atomic Structure — Atomic Models). Syllabus objective: differentiate between the various shapes of molecules Verified answer: Option A (Spherical).",
+      "explanation_short": "Correct Option: A (Spherical) · Topic: Atomic Structure (Atomic Models).",
+      "explanation_pidgin": "For dis JAMB 2004 Chemistry question under Atomic Structure (Atomic Models), the correct answer na Option A (Spherical)."
+    },
+    {
+      "question_number": 10,
+      "question_id": "CHM-2004-ORIG-Q10",
+      "canonical_id": "CHM-2004-Q10",
+      "aloc_id": "ffe1331f-cb2a-40db-99aa-e8ff7f120bb9",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2004,
+      "topic": "Atomic Structure",
+      "subtopic": "UTME Objective",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-ATOMIC-STRUCTURE",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "differentiate between the various shapes of molecules"
+      ],
+      "question": "The property of chlorine which causes hydrogen chloride to be more ionic than the chlorine molecule is its",
+      "options": {
+        "A": "Electrovalency",
+        "B": "Electron affinity",
+        "C": "Electropositivity",
+        "D": "Electronegativity"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2004 Chemistry Question 10 (Atomic Structure — UTME Objective). Syllabus objective: differentiate between the various shapes of molecules Verified answer: Option D (Electronegativity).",
+      "explanation_short": "Correct Option: D (Electronegativity) · Topic: Atomic Structure (UTME Objective).",
+      "explanation_pidgin": "For dis JAMB 2004 Chemistry question under Atomic Structure (UTME Objective), the correct answer na Option D (Electronegativity)."
+    },
+    {
+      "question_number": 11,
+      "question_id": "CHM-2004-ORIG-Q11",
+      "canonical_id": "CHM-2004-Q11",
+      "aloc_id": "f5ababbb-6132-4c9c-ab5e-03573a48bc92",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2004,
+      "topic": "Atomic Structure",
+      "subtopic": "Isotopes",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-ATOMIC-STRUCTURE",
+      "difficulty_score": 4,
+      "learning_objectives": [
+        "differentiate between the various shapes of molecules"
+      ],
+      "question": "Chlorine consisting of two isotopes of mass numbers 35 and 37 in the ratio 3:1 has an atomic mass of 35.5. Calculate the relative abundance of the isotope of mass number 37.",
+      "options": {
+        "A": "20",
+        "B": "25",
+        "C": "60",
+        "D": "75"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2004 Chemistry Question 11 (Atomic Structure — Isotopes). Syllabus objective: differentiate between the various shapes of molecules Verified answer: Option B (25).",
+      "explanation_short": "Correct Option: B (25) · Topic: Atomic Structure (Isotopes).",
+      "explanation_pidgin": "For dis JAMB 2004 Chemistry question under Atomic Structure (Isotopes), the correct answer na Option B (25)."
+    },
+    {
+      "question_number": 12,
+      "question_id": "CHM-2004-ORIG-Q12",
+      "canonical_id": "CHM-2004-Q12",
+      "aloc_id": "d3a4ce4f-65c2-40d9-89fb-807b8776afa3",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2004,
+      "topic": "States Of Matter",
+      "subtopic": "Gas Laws",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-STATES-OF-MATTER",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "provide typical examples of suspensions and colloids"
+      ],
+      "question": "Which of the following mixtures of gases is likely to burn in flame",
+      "options": {
+        "A": "Neon and hydrogen",
+        "B": "Nitrogen and helium",
+        "C": "Helium and neon",
+        "D": "Neon and nitrogen"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2004 Chemistry Question 12 (States Of Matter — Gas Laws). Syllabus objective: provide typical examples of suspensions and colloids Verified answer: Option A (Neon and hydrogen).",
+      "explanation_short": "Correct Option: A (Neon and hydrogen) · Topic: States Of Matter (Gas Laws).",
+      "explanation_pidgin": "For dis JAMB 2004 Chemistry question under States Of Matter (Gas Laws), the correct answer na Option A (Neon and hydrogen)."
+    },
+    {
+      "question_number": 13,
+      "question_id": "CHM-2004-ORIG-Q13",
+      "canonical_id": "CHM-2004-Q13",
+      "aloc_id": "df1bdf99-7650-412a-ada7-7d5a81d89155",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2004,
+      "topic": "Inorganic Chemistry",
+      "subtopic": "Hard And Soft Water",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-INORGANIC-CHEMISTRY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "compare the properties and uses of alloys to pure metals"
+      ],
+      "question": "Hardness of water is caused by the presence of the ions of",
+      "options": {
+        "A": "Magnesium and silver",
+        "B": "Calcium and magnesium",
+        "C": "Sodium and potassium",
+        "D": "Calcium and sodium"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2004 Chemistry Question 13 (Inorganic Chemistry — Hard And Soft Water). Syllabus objective: compare the properties and uses of alloys to pure metals Verified answer: Option B (Calcium and magnesium).",
+      "explanation_short": "Correct Option: B (Calcium and magnesium) · Topic: Inorganic Chemistry (Hard And Soft Water).",
+      "explanation_pidgin": "For dis JAMB 2004 Chemistry question under Inorganic Chemistry (Hard And Soft Water), the correct answer na Option B (Calcium and magnesium)."
+    },
+    {
+      "question_number": 14,
+      "question_id": "CHM-2004-ORIG-Q14",
+      "canonical_id": "CHM-2004-Q14",
+      "aloc_id": "3e97b088-68fc-4c25-bcf8-772c91168398",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2004,
+      "topic": "Environmental Chemistry",
+      "subtopic": "Soil Pollution",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-ENVIRONMENTAL-CHEMISTRY",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "describe the processes involved in the treatment of water for town supply"
+      ],
+      "question": "Pollution of underground water by metal ions is very likely in a soil that has high",
+      "options": {
+        "A": "Acidity",
+        "B": "Alkalinity",
+        "C": "Chloride content",
+        "D": "Nitrate content"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2004 Chemistry Question 14 (Environmental Chemistry — Soil Pollution). Syllabus objective: describe the processes involved in the treatment of water for town supply Verified answer: Option A (Acidity).",
+      "explanation_short": "Correct Option: A (Acidity) · Topic: Environmental Chemistry (Soil Pollution).",
+      "explanation_pidgin": "For dis JAMB 2004 Chemistry question under Environmental Chemistry (Soil Pollution), the correct answer na Option A (Acidity)."
+    },
+    {
+      "question_number": 15,
+      "question_id": "CHM-2004-ORIG-Q15",
+      "canonical_id": "CHM-2004-Q15",
+      "aloc_id": "39ed508c-b4db-47e6-8f8c-966f83550824",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2004,
+      "topic": "Inorganic Chemistry",
+      "subtopic": "Acids Bases Salts",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-INORGANIC-CHEMISTRY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "compare the properties and uses of alloys to pure metals"
+      ],
+      "question": "A carcinogenic substance is",
+      "options": {
+        "A": "Asbestos dust",
+        "B": "Sawdust",
+        "C": "Nitrogen(II) oxide",
+        "D": "Carbon (II) oxide"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2004 Chemistry Question 15 (Inorganic Chemistry — Acids Bases Salts). Syllabus objective: compare the properties and uses of alloys to pure metals Verified answer: Option A (Asbestos dust).",
+      "explanation_short": "Correct Option: A (Asbestos dust) · Topic: Inorganic Chemistry (Acids Bases Salts).",
+      "explanation_pidgin": "For dis JAMB 2004 Chemistry question under Inorganic Chemistry (Acids Bases Salts), the correct answer na Option A (Asbestos dust)."
+    },
+    {
+      "question_number": 16,
+      "question_id": "CHM-2004-ORIG-Q16",
+      "canonical_id": "CHM-2004-Q16",
+      "aloc_id": "256a022f-8188-4ce5-9782-0a06ef61f2f4",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2004,
+      "topic": "States Of Matter",
+      "subtopic": "Solubility",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-STATES-OF-MATTER",
+      "difficulty_score": 4,
+      "learning_objectives": [
+        "provide typical examples of suspensions and colloids"
+      ],
+      "question": "The solubility in mol dm-3 of 20g of CuSO4 dissolved in 100g of water at 1800C is [Cu = 64, S = 32, O = 16]",
+      "options": {
+        "A": "0.13",
+        "B": "0.25",
+        "C": "1.25",
+        "D": "2"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2004 Chemistry Question 16 (States Of Matter — Solubility). Syllabus objective: provide typical examples of suspensions and colloids Verified answer: Option C (1.25).",
+      "explanation_short": "Correct Option: C (1.25) · Topic: States Of Matter (Solubility).",
+      "explanation_pidgin": "For dis JAMB 2004 Chemistry question under States Of Matter (Solubility), the correct answer na Option C (1.25)."
+    },
+    {
+      "question_number": 17,
+      "question_id": "CHM-2004-ORIG-Q17",
+      "canonical_id": "CHM-2004-Q17",
+      "aloc_id": "ec811a12-8df7-40d4-95b9-597b395294c7",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2004,
+      "topic": "States Of Matter",
+      "subtopic": "Solutions",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-STATES-OF-MATTER",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "provide typical examples of suspensions and colloids"
+      ],
+      "question": "Calcium Tetraoxosulphate(VI) dissolves in water only sparingly to form a",
+      "options": {
+        "A": "Solution",
+        "B": "Suspension",
+        "C": "Precipitate",
+        "D": "Colloid"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2004 Chemistry Question 17 (States Of Matter — Solutions). Syllabus objective: provide typical examples of suspensions and colloids Verified answer: Option D (Colloid).",
+      "explanation_short": "Correct Option: D (Colloid) · Topic: States Of Matter (Solutions).",
+      "explanation_pidgin": "For dis JAMB 2004 Chemistry question under States Of Matter (Solutions), the correct answer na Option D (Colloid)."
+    },
+    {
+      "question_number": 18,
+      "question_id": "CHM-2004-ORIG-Q18",
+      "canonical_id": "CHM-2004-Q18",
+      "aloc_id": "1a53f3f2-0256-460e-a36a-80accbf3e20c",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2004,
+      "topic": "Inorganic Chemistry",
+      "subtopic": "Acids Bases Salts",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-INORGANIC-CHEMISTRY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "compare the properties and uses of alloys to pure metals"
+      ],
+      "question": "Which of these compounds is a normal salt",
+      "options": {
+        "A": "NaHS",
+        "B": "NaSO4",
+        "C": "NaHCO3",
+        "D": "Na2CO3"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2004 Chemistry Question 18 (Inorganic Chemistry — Acids Bases Salts). Syllabus objective: compare the properties and uses of alloys to pure metals Verified answer: Option D (Na2CO3).",
+      "explanation_short": "Correct Option: D (Na2CO3) · Topic: Inorganic Chemistry (Acids Bases Salts).",
+      "explanation_pidgin": "For dis JAMB 2004 Chemistry question under Inorganic Chemistry (Acids Bases Salts), the correct answer na Option D (Na2CO3)."
+    },
+    {
+      "question_number": 19,
+      "question_id": "CHM-2004-ORIG-Q19",
+      "canonical_id": "CHM-2004-Q19",
+      "aloc_id": "e548ba5f-78a6-4342-b623-a8289bb99e9d",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2004,
+      "topic": "Stoichiometry",
+      "subtopic": "Mole Concept",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-STOICHIOMETRY",
+      "difficulty_score": 4,
+      "learning_objectives": [
+        "perform simple calculations based on the mole concept"
+      ],
+      "question": "What volume of 0.5mol dm-3 H2SO4 will exactly neutralize 20cm3 of 0.1 mol dm-3 NaOH solution",
+      "options": {
+        "A": "2.0cm3",
+        "B": "5.0cm3",
+        "C": "6.8cm3",
+        "D": "8.3cm3"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2004 Chemistry Question 19 (Stoichiometry — Mole Concept). Syllabus objective: perform simple calculations based on the mole concept Verified answer: Option A (2.0cm3).",
+      "explanation_short": "Correct Option: A (2.0cm3) · Topic: Stoichiometry (Mole Concept).",
+      "explanation_pidgin": "For dis JAMB 2004 Chemistry question under Stoichiometry (Mole Concept), the correct answer na Option A (2.0cm3)."
+    },
+    {
+      "question_number": 20,
+      "question_id": "CHM-2004-ORIG-Q20",
+      "canonical_id": "CHM-2004-Q20",
+      "aloc_id": "e003e776-7af2-409a-b09c-b2a41cb5b73e",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2004,
+      "topic": "Inorganic Chemistry",
+      "subtopic": "Oxidation Reduction",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-INORGANIC-CHEMISTRY",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "compare the properties and uses of alloys to pure metals"
+      ],
+      "question": "The oxidation state of chlorine in HClO4 is",
+      "options": {
+        "A": "-5",
+        "B": "-1",
+        "C": "1",
+        "D": "7"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2004 Chemistry Question 20 (Inorganic Chemistry — Oxidation Reduction). Syllabus objective: compare the properties and uses of alloys to pure metals Verified answer: Option D (7).",
+      "explanation_short": "Correct Option: D (7) · Topic: Inorganic Chemistry (Oxidation Reduction).",
+      "explanation_pidgin": "For dis JAMB 2004 Chemistry question under Inorganic Chemistry (Oxidation Reduction), the correct answer na Option D (7)."
+    },
+    {
+      "question_number": 21,
+      "question_id": "CHM-2004-ORIG-Q21",
+      "canonical_id": "CHM-2004-Q21",
+      "aloc_id": "9062bd8d-a1f6-41d2-bf8e-95db97ce3385",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2004,
+      "topic": "Inorganic Chemistry",
+      "subtopic": "Oxidation Reduction",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-INORGANIC-CHEMISTRY",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "compare the properties and uses of alloys to pure metals"
+      ],
+      "question": "ZnO(s) + CO (g) → Zn(s) + CO2 (g).",
+      "options": {
+        "A": "Decomposed",
+        "B": "Displaced",
+        "C": "Oxidized",
+        "D": "Reduced"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2004 Chemistry Question 21 (Inorganic Chemistry — Oxidation Reduction). Syllabus objective: compare the properties and uses of alloys to pure metals Verified answer: Option D (Reduced).",
+      "explanation_short": "Correct Option: D (Reduced) · Topic: Inorganic Chemistry (Oxidation Reduction).",
+      "explanation_pidgin": "For dis JAMB 2004 Chemistry question under Inorganic Chemistry (Oxidation Reduction), the correct answer na Option D (Reduced)."
+    },
+    {
+      "question_number": 22,
+      "question_id": "CHM-2004-ORIG-Q22",
+      "canonical_id": "CHM-2004-Q22",
+      "aloc_id": "b313b6e7-a147-40f3-808b-33cee7a16c47",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2004,
+      "topic": "Inorganic Chemistry",
+      "subtopic": "Oxidation Reduction",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-INORGANIC-CHEMISTRY",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "compare the properties and uses of alloys to pure metals"
+      ],
+      "question": "Which of the following acts as both a reducing and an oxidizing agent",
+      "options": {
+        "A": "H2",
+        "B": "SO2",
+        "C": "H2S",
+        "D": "CO2"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2004 Chemistry Question 22 (Inorganic Chemistry — Oxidation Reduction). Syllabus objective: compare the properties and uses of alloys to pure metals Verified answer: Option B (SO2).",
+      "explanation_short": "Correct Option: B (SO2) · Topic: Inorganic Chemistry (Oxidation Reduction).",
+      "explanation_pidgin": "For dis JAMB 2004 Chemistry question under Inorganic Chemistry (Oxidation Reduction), the correct answer na Option B (SO2)."
+    },
+    {
+      "question_number": 23,
+      "question_id": "CHM-2004-ORIG-Q23",
+      "canonical_id": "CHM-2004-Q23",
+      "aloc_id": "6b9d8c91-5b18-4ac4-868c-07ea2fd1e0cd",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2004,
+      "topic": "Inorganic Chemistry",
+      "subtopic": "Electrolysis",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-INORGANIC-CHEMISTRY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "compare the properties and uses of alloys to pure metals"
+      ],
+      "question": "In the electrolysis of brine, the anode is",
+      "options": {
+        "A": "Platinum",
+        "B": "Copper",
+        "C": "Zinc",
+        "D": "Carbon"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2004 Chemistry Question 23 (Inorganic Chemistry — Electrolysis). Syllabus objective: compare the properties and uses of alloys to pure metals Verified answer: Option D (Carbon).",
+      "explanation_short": "Correct Option: D (Carbon) · Topic: Inorganic Chemistry (Electrolysis).",
+      "explanation_pidgin": "For dis JAMB 2004 Chemistry question under Inorganic Chemistry (Electrolysis), the correct answer na Option D (Carbon)."
+    },
+    {
+      "question_number": 24,
+      "question_id": "CHM-2004-ORIG-Q24",
+      "canonical_id": "CHM-2004-Q24",
+      "aloc_id": "5148087e-12d6-46df-8958-a1288e5ab2bb",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2004,
+      "topic": "Inorganic Chemistry",
+      "subtopic": "Electrolysis",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-INORGANIC-CHEMISTRY",
+      "difficulty_score": 4,
+      "learning_objectives": [
+        "compare the properties and uses of alloys to pure metals"
+      ],
+      "question": "The mass of silver deposited when a current of 10A is passed through a solution of silver salt for 4830s is [Ag = 108, F = 96500 Cmol-1]",
+      "options": {
+        "A": "108.0g",
+        "B": "54.0g",
+        "C": "27.0g",
+        "D": "13.5g"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2004 Chemistry Question 24 (Inorganic Chemistry — Electrolysis). Syllabus objective: compare the properties and uses of alloys to pure metals Verified answer: Option B (54.0g).",
+      "explanation_short": "Correct Option: B (54.0g) · Topic: Inorganic Chemistry (Electrolysis).",
+      "explanation_pidgin": "For dis JAMB 2004 Chemistry question under Inorganic Chemistry (Electrolysis), the correct answer na Option B (54.0g)."
+    },
+    {
+      "question_number": 25,
+      "question_id": "CHM-2004-ORIG-Q25",
+      "canonical_id": "CHM-2004-Q25",
+      "aloc_id": "18168376-4592-47d2-afa8-c0497df0fe1c",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2004,
+      "topic": "Energetics",
+      "subtopic": "Enthalpy",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-ENERGETICS",
+      "difficulty_score": 4,
+      "learning_objectives": [
+        "determine the effects of these factors on equilibrium constant"
+      ],
+      "question": "2CO(g) + O2(g) → 2CO2(g)\nGiven that Δ H [CO] is 110.4kJ mol-1 and Δ H [CO2] is -393.0kJ mol-1, the energy change for the reaction above is",
+      "options": {
+        "A": "-503.7kJ",
+        "B": "-282.6kJ",
+        "C": "+282.6kJ",
+        "D": "+503.7kJ"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2004 Chemistry Question 25 (Energetics — Enthalpy). Syllabus objective: determine the effects of these factors on equilibrium constant Verified answer: Option A (-503.7kJ).",
+      "explanation_short": "Correct Option: A (-503.7kJ) · Topic: Energetics (Enthalpy).",
+      "explanation_pidgin": "For dis JAMB 2004 Chemistry question under Energetics (Enthalpy), the correct answer na Option A (-503.7kJ)."
+    },
+    {
+      "question_number": 26,
+      "question_id": "CHM-2004-ORIG-Q26",
+      "canonical_id": "CHM-2004-Q26",
+      "aloc_id": "92fd2b6f-0d1d-439a-b5ba-8a7adf566b37",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2004,
+      "topic": "Energetics",
+      "subtopic": "Entropy",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-ENERGETICS",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "determine the effects of these factors on equilibrium constant"
+      ],
+      "question": "Which of the following hydrogen halides has the highest entropy value",
+      "options": {
+        "A": "HF",
+        "B": "HCl",
+        "C": "HBr",
+        "D": "Hl"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2004 Chemistry Question 26 (Energetics — Entropy). Syllabus objective: determine the effects of these factors on equilibrium constant Verified answer: Option A (HF).",
+      "explanation_short": "Correct Option: A (HF) · Topic: Energetics (Entropy).",
+      "explanation_pidgin": "For dis JAMB 2004 Chemistry question under Energetics (Entropy), the correct answer na Option A (HF)."
+    },
+    {
+      "question_number": 27,
+      "question_id": "CHM-2004-ORIG-Q27",
+      "canonical_id": "CHM-2004-Q27",
+      "aloc_id": "a986b171-eff9-4349-8fb6-262908b115c2",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2004,
+      "topic": "Energetics",
+      "subtopic": "Equilibrium",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-ENERGETICS",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "determine the effects of these factors on equilibrium constant"
+      ],
+      "question": "N2O4(g) ⇌ 2NO2(g)",
+      "options": {
+        "A": "A constant volume",
+        "B": "An increase in pressure",
+        "C": "A decrease in pressure",
+        "D": "A decrease in volume"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2004 Chemistry Question 27 (Energetics — Equilibrium). Syllabus objective: determine the effects of these factors on equilibrium constant Verified answer: Option C (A decrease in pressure).",
+      "explanation_short": "Correct Option: C (A decrease in pressure) · Topic: Energetics (Equilibrium).",
+      "explanation_pidgin": "For dis JAMB 2004 Chemistry question under Energetics (Equilibrium), the correct answer na Option C (A decrease in pressure)."
+    },
+    {
+      "question_number": 28,
+      "question_id": "CHM-2004-ORIG-Q28",
+      "canonical_id": "CHM-2004-Q28",
+      "aloc_id": "1c37beac-590b-49e7-a227-f2ae5f63aecc",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2004,
+      "topic": "Energetics",
+      "subtopic": "Equilibrium",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-ENERGETICS",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "determine the effects of these factors on equilibrium constant"
+      ],
+      "question": "Which of the following shows little or no net reaction when the volume of the system is decreased",
+      "options": {
+        "A": "H2(g) + l2(g) ⇌ 2Hl(g)",
+        "B": "2NO2(g) ⇌ N2O4(g)",
+        "C": "PCl5(g) ⇌ PCl3(g) + Cl2(g)",
+        "D": "203(g) ⇌ 3O2(g)"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2004 Chemistry Question 28 (Energetics — Equilibrium). Syllabus objective: determine the effects of these factors on equilibrium constant Verified answer: Option A (H2(g) + l2(g) ⇌ 2Hl(g)).",
+      "explanation_short": "Correct Option: A (H2(g) + l2(g) ⇌ 2Hl(g)) · Topic: Energetics (Equilibrium).",
+      "explanation_pidgin": "For dis JAMB 2004 Chemistry question under Energetics (Equilibrium), the correct answer na Option A (H2(g) + l2(g) ⇌ 2Hl(g))."
+    },
+    {
+      "question_number": 29,
+      "question_id": "CHM-2004-ORIG-Q29",
+      "canonical_id": "CHM-2004-Q29",
+      "aloc_id": "d9bec914-4ee8-4d7c-b37e-0d0e60f96ed3",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2004,
+      "topic": "Inorganic Chemistry",
+      "subtopic": "Non Metals",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-INORGANIC-CHEMISTRY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "compare the properties and uses of alloys to pure metals"
+      ],
+      "question": "The allotrope of carbon used in the decolourization of sugar is",
+      "options": {
+        "A": "Graphite",
+        "B": "Soot",
+        "C": "Charcoal",
+        "D": "Lampblack"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2004 Chemistry Question 29 (Inorganic Chemistry — Non Metals). Syllabus objective: compare the properties and uses of alloys to pure metals Verified answer: Option C (Charcoal).",
+      "explanation_short": "Correct Option: C (Charcoal) · Topic: Inorganic Chemistry (Non Metals).",
+      "explanation_pidgin": "For dis JAMB 2004 Chemistry question under Inorganic Chemistry (Non Metals), the correct answer na Option C (Charcoal)."
+    },
+    {
+      "question_number": 30,
+      "question_id": "CHM-2004-ORIG-Q30",
+      "canonical_id": "CHM-2004-Q30",
+      "aloc_id": "39abe0b5-22e0-4740-b3b0-4bc30d40ebce",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2004,
+      "topic": "States Of Matter",
+      "subtopic": "Gas Laws",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-STATES-OF-MATTER",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "provide typical examples of suspensions and colloids"
+      ],
+      "question": "Which of the following gases can be collected by the method of downward delivery",
+      "options": {
+        "A": "Chlorine",
+        "B": "Oxygen",
+        "C": "Ammonia",
+        "D": "Hydrogen"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2004 Chemistry Question 30 (States Of Matter — Gas Laws). Syllabus objective: provide typical examples of suspensions and colloids Verified answer: Option A (Chlorine).",
+      "explanation_short": "Correct Option: A (Chlorine) · Topic: States Of Matter (Gas Laws).",
+      "explanation_pidgin": "For dis JAMB 2004 Chemistry question under States Of Matter (Gas Laws), the correct answer na Option A (Chlorine)."
+    },
+    {
+      "question_number": 31,
+      "question_id": "CHM-2004-ORIG-Q31",
+      "canonical_id": "CHM-2004-Q31",
+      "aloc_id": "96617557-3589-4213-b169-f61b9d042fb0",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2004,
+      "topic": "Inorganic Chemistry",
+      "subtopic": "Oxidation Reduction",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-INORGANIC-CHEMISTRY",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "compare the properties and uses of alloys to pure metals"
+      ],
+      "question": "Which steam is passed over red-hot carbon, the substances produced are",
+      "options": {
+        "A": "Hydrogen and trioxocarbonate(IV) acid",
+        "B": "Hydrogen, oxygen and carbon(IV) oxide",
+        "C": "Hydrogen and carbon (II) oxide",
+        "D": "Hydrogen and carbon (IV) oxide"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2004 Chemistry Question 31 (Inorganic Chemistry — Oxidation Reduction). Syllabus objective: compare the properties and uses of alloys to pure metals Verified answer: Option C (Hydrogen and carbon (II) oxide).",
+      "explanation_short": "Correct Option: C (Hydrogen and carbon (II) oxide) · Topic: Inorganic Chemistry (Oxidation Reduction).",
+      "explanation_pidgin": "For dis JAMB 2004 Chemistry question under Inorganic Chemistry (Oxidation Reduction), the correct answer na Option C (Hydrogen and carbon (II) oxide)."
+    },
+    {
+      "question_number": 32,
+      "question_id": "CHM-2004-ORIG-Q32",
+      "canonical_id": "CHM-2004-Q32",
+      "aloc_id": "67a4ef87-d9dc-45c1-89df-fd64b6c21fab",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2004,
+      "topic": "Inorganic Chemistry",
+      "subtopic": "Acids Bases Salts",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-INORGANIC-CHEMISTRY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "compare the properties and uses of alloys to pure metals"
+      ],
+      "question": "sulphur (IV) oxide bleaches by",
+      "options": {
+        "A": "Reduction",
+        "B": "Oxidation",
+        "C": "Hydration",
+        "D": "Absorption"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2004 Chemistry Question 32 (Inorganic Chemistry — Acids Bases Salts). Syllabus objective: compare the properties and uses of alloys to pure metals Verified answer: Option A (Reduction).",
+      "explanation_short": "Correct Option: A (Reduction) · Topic: Inorganic Chemistry (Acids Bases Salts).",
+      "explanation_pidgin": "For dis JAMB 2004 Chemistry question under Inorganic Chemistry (Acids Bases Salts), the correct answer na Option A (Reduction)."
+    },
+    {
+      "question_number": 33,
+      "question_id": "CHM-2004-ORIG-Q33",
+      "canonical_id": "CHM-2004-Q33",
+      "aloc_id": "a441ef28-25c3-40c8-bd9f-2655d057f496",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2004,
+      "topic": "Atomic Structure",
+      "subtopic": "Electron Configuration",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-ATOMIC-STRUCTURE",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "differentiate between the various shapes of molecules"
+      ],
+      "question": "Carbon is tetravalent because",
+      "options": {
+        "A": "The electrons in both the 2s and 2p orbitals are equivalent",
+        "B": "The electrons in all the orbitals of carbon are equivalent",
+        "C": "The 2s and 2p atomic orbitals hybridize",
+        "D": "All the atomic orbitals of carbon hybridize"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2004 Chemistry Question 33 (Atomic Structure — Electron Configuration). Syllabus objective: differentiate between the various shapes of molecules Verified answer: Option C (The 2s and 2p atomic orbitals hybridize).",
+      "explanation_short": "Correct Option: C (The 2s and 2p atomic orbitals hybridize) · Topic: Atomic Structure (Electron Configuration).",
+      "explanation_pidgin": "For dis JAMB 2004 Chemistry question under Atomic Structure (Electron Configuration), the correct answer na Option C (The 2s and 2p atomic orbitals hybridize)."
+    },
+    {
+      "question_number": 34,
+      "question_id": "CHM-2004-ORIG-Q34",
+      "canonical_id": "CHM-2004-Q34",
+      "aloc_id": "c968686b-87ac-44b2-bef2-33c167a3fad5",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2004,
+      "topic": "Inorganic Chemistry",
+      "subtopic": "Acids Bases Salts",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-INORGANIC-CHEMISTRY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "compare the properties and uses of alloys to pure metals"
+      ],
+      "question": "Aluminium hydroxide is used in the dyeing industry as a",
+      "options": {
+        "A": "Salt",
+        "B": "Dye",
+        "C": "Mordant",
+        "D": "Dispersant"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2004 Chemistry Question 34 (Inorganic Chemistry — Acids Bases Salts). Syllabus objective: compare the properties and uses of alloys to pure metals Verified answer: Option C (Mordant).",
+      "explanation_short": "Correct Option: C (Mordant) · Topic: Inorganic Chemistry (Acids Bases Salts).",
+      "explanation_pidgin": "For dis JAMB 2004 Chemistry question under Inorganic Chemistry (Acids Bases Salts), the correct answer na Option C (Mordant)."
+    },
+    {
+      "question_number": 35,
+      "question_id": "CHM-2004-ORIG-Q35",
+      "canonical_id": "CHM-2004-Q35",
+      "aloc_id": "efb24625-9866-44cd-946c-fd2a646bcfee",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2004,
+      "topic": "Inorganic Chemistry",
+      "subtopic": "Alloys",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-INORGANIC-CHEMISTRY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "compare the properties and uses of alloys to pure metals"
+      ],
+      "question": "Alloys are best prepared by",
+      "options": {
+        "A": "Electroplating",
+        "B": "Arc-welding",
+        "C": "Reducing a mixture of their metallic oxides",
+        "D": "Cooling a molten mixture of the metals"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2004 Chemistry Question 35 (Inorganic Chemistry — Alloys). Syllabus objective: compare the properties and uses of alloys to pure metals Verified answer: Option D (Cooling a molten mixture of the metals).",
+      "explanation_short": "Correct Option: D (Cooling a molten mixture of the metals) · Topic: Inorganic Chemistry (Alloys).",
+      "explanation_pidgin": "For dis JAMB 2004 Chemistry question under Inorganic Chemistry (Alloys), the correct answer na Option D (Cooling a molten mixture of the metals)."
+    },
+    {
+      "question_number": 36,
+      "question_id": "CHM-2004-ORIG-Q36",
+      "canonical_id": "CHM-2004-Q36",
+      "aloc_id": "6023da16-8c14-4fa8-b186-4318923e5fb6",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2004,
+      "topic": "Inorganic Chemistry",
+      "subtopic": "Transition Metals",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-INORGANIC-CHEMISTRY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "compare the properties and uses of alloys to pure metals"
+      ],
+      "question": "Transition metals posses variable oxidation states because they have",
+      "options": {
+        "A": "Electrons in the d orbitals",
+        "B": "Electrons in the s orbitals",
+        "C": "A variable number of electrons in the p orbitals",
+        "D": "Partially filled p orbitals"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2004 Chemistry Question 36 (Inorganic Chemistry — Transition Metals). Syllabus objective: compare the properties and uses of alloys to pure metals Verified answer: Option D (Partially filled p orbitals).",
+      "explanation_short": "Correct Option: D (Partially filled p orbitals) · Topic: Inorganic Chemistry (Transition Metals).",
+      "explanation_pidgin": "For dis JAMB 2004 Chemistry question under Inorganic Chemistry (Transition Metals), the correct answer na Option D (Partially filled p orbitals)."
+    },
+    {
+      "question_number": 37,
+      "question_id": "CHM-2004-ORIG-Q37",
+      "canonical_id": "CHM-2004-Q37",
+      "aloc_id": "60a274da-70f2-41a4-b01b-9bd299d2b1a0",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2004,
+      "topic": "Inorganic Chemistry",
+      "subtopic": "Metals",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-INORGANIC-CHEMISTRY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "compare the properties and uses of alloys to pure metals"
+      ],
+      "question": "Sodium metal is always kept under oil because it",
+      "options": {
+        "A": "Readily reacts with water",
+        "B": "Is reduced by atmospheric nitrogen",
+        "C": "Reacts vigorously on exposure to air",
+        "D": "Reacts with oxygen and carbon(IV) oxide"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2004 Chemistry Question 37 (Inorganic Chemistry — Metals). Syllabus objective: compare the properties and uses of alloys to pure metals Verified answer: Option C (Reacts vigorously on exposure to air).",
+      "explanation_short": "Correct Option: C (Reacts vigorously on exposure to air) · Topic: Inorganic Chemistry (Metals).",
+      "explanation_pidgin": "For dis JAMB 2004 Chemistry question under Inorganic Chemistry (Metals), the correct answer na Option C (Reacts vigorously on exposure to air)."
+    },
+    {
+      "question_number": 38,
+      "question_id": "CHM-2004-ORIG-Q38",
+      "canonical_id": "CHM-2004-Q38",
+      "aloc_id": "78d176f1-5f43-4ade-aef3-c8ffe177098e",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2004,
+      "topic": "Energetics",
+      "subtopic": "Enthalpy",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-ENERGETICS",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "determine the effects of these factors on equilibrium constant"
+      ],
+      "question": "Oxyacetylene flame is used for iron-welding because it",
+      "options": {
+        "A": "makes the iron metal solidity very quickly",
+        "B": "Combines with oxygen to give a pop sound",
+        "C": "Evolves a lot of heat when burnt",
+        "D": "Dissociates to produce carbon (IV) oxide and oxygen"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2004 Chemistry Question 38 (Energetics — Enthalpy). Syllabus objective: determine the effects of these factors on equilibrium constant Verified answer: Option C (Evolves a lot of heat when burnt).",
+      "explanation_short": "Correct Option: C (Evolves a lot of heat when burnt) · Topic: Energetics (Enthalpy).",
+      "explanation_pidgin": "For dis JAMB 2004 Chemistry question under Energetics (Enthalpy), the correct answer na Option C (Evolves a lot of heat when burnt)."
+    },
+    {
+      "question_number": 39,
+      "question_id": "CHM-2004-ORIG-Q39",
+      "canonical_id": "CHM-2004-Q39",
+      "aloc_id": "c566d32a-cbd9-4cdb-aa52-f7a54040c1ed",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2004,
+      "topic": "Organic Chemistry",
+      "subtopic": "Alkanes Alkenes Alkynes",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-ORGANIC-CHEMISTRY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "distinguish between thermoplastic and thermosetting plastics"
+      ],
+      "question": "The alkyl group can be represented by the general formula",
+      "options": {
+        "A": "CnH2n+1",
+        "B": "CnH2n",
+        "C": "CnH2n+2",
+        "D": "CnH2n-2"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2004 Chemistry Question 39 (Organic Chemistry — Alkanes Alkenes Alkynes). Syllabus objective: distinguish between thermoplastic and thermosetting plastics Verified answer: Option A (CnH2n+1).",
+      "explanation_short": "Correct Option: A (CnH2n+1) · Topic: Organic Chemistry (Alkanes Alkenes Alkynes).",
+      "explanation_pidgin": "For dis JAMB 2004 Chemistry question under Organic Chemistry (Alkanes Alkenes Alkynes), the correct answer na Option A (CnH2n+1)."
+    },
+    {
+      "question_number": 40,
+      "question_id": "CHM-2004-ORIG-Q40",
+      "canonical_id": "CHM-2004-Q40",
+      "aloc_id": "b84f4506-3ca7-4b9b-9f27-e0d78c4f5d19",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2004,
+      "topic": "Organic Chemistry",
+      "subtopic": "Isomerism",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-ORGANIC-CHEMISTRY",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "distinguish between thermoplastic and thermosetting plastics"
+      ],
+      "question": "An isomer of C5H12 is",
+      "options": {
+        "A": "Butane",
+        "B": "2-methylbutane",
+        "C": "2-methylprpane",
+        "D": "2-ethylbutane"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2004 Chemistry Question 40 (Organic Chemistry — Isomerism). Syllabus objective: distinguish between thermoplastic and thermosetting plastics Verified answer: Option B (2-methylbutane).",
+      "explanation_short": "Correct Option: B (2-methylbutane) · Topic: Organic Chemistry (Isomerism).",
+      "explanation_pidgin": "For dis JAMB 2004 Chemistry question under Organic Chemistry (Isomerism), the correct answer na Option B (2-methylbutane)."
+    },
+    {
+      "question_number": 41,
+      "question_id": "CHM-2004-ORIG-Q41",
+      "canonical_id": "CHM-2004-Q41",
+      "aloc_id": "f268491b-b1e5-4696-892d-e0bd449be7ef",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2004,
+      "topic": "Organic Chemistry",
+      "subtopic": "Alkanes Alkenes Alkynes",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-ORGANIC-CHEMISTRY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "distinguish between thermoplastic and thermosetting plastics"
+      ],
+      "question": "A characteristic of the alkane family is",
+      "options": {
+        "A": "Addition reaction",
+        "B": "Elimination reaction",
+        "C": "Substitution reaction",
+        "D": "Neutralization reaction"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2004 Chemistry Question 41 (Organic Chemistry — Alkanes Alkenes Alkynes). Syllabus objective: distinguish between thermoplastic and thermosetting plastics Verified answer: Option C (Substitution reaction).",
+      "explanation_short": "Correct Option: C (Substitution reaction) · Topic: Organic Chemistry (Alkanes Alkenes Alkynes).",
+      "explanation_pidgin": "For dis JAMB 2004 Chemistry question under Organic Chemistry (Alkanes Alkenes Alkynes), the correct answer na Option C (Substitution reaction)."
+    },
+    {
+      "question_number": 42,
+      "question_id": "CHM-2004-ORIG-Q42",
+      "canonical_id": "CHM-2004-Q42",
+      "aloc_id": "dadba551-7818-4c0c-877e-255cfde11ca7",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2004,
+      "topic": "Organic Chemistry",
+      "subtopic": "Reactions Of Organics",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-ORGANIC-CHEMISTRY",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "distinguish between thermoplastic and thermosetting plastics"
+      ],
+      "question": "Which of these reagents can confirm the presence of a triple bond",
+      "options": {
+        "A": "Bromine water",
+        "B": "Acidified KMnO4",
+        "C": "Copper (I) chloride",
+        "D": "Bromine gas"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2004 Chemistry Question 42 (Organic Chemistry — Reactions Of Organics). Syllabus objective: distinguish between thermoplastic and thermosetting plastics Verified answer: Option C (Copper (I) chloride).",
+      "explanation_short": "Correct Option: C (Copper (I) chloride) · Topic: Organic Chemistry (Reactions Of Organics).",
+      "explanation_pidgin": "For dis JAMB 2004 Chemistry question under Organic Chemistry (Reactions Of Organics), the correct answer na Option C (Copper (I) chloride)."
+    },
+    {
+      "question_number": 43,
+      "question_id": "CHM-2004-ORIG-Q43",
+      "canonical_id": "CHM-2004-Q43",
+      "aloc_id": "f3d03d04-dd08-4cb7-806d-f6ec74d545cf",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2004,
+      "topic": "Organic Chemistry",
+      "subtopic": "Reactions Of Organics",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-ORGANIC-CHEMISTRY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "distinguish between thermoplastic and thermosetting plastics"
+      ],
+      "question": "Vulcanization involves the removal of",
+      "options": {
+        "A": "A monomer",
+        "B": "The single bond",
+        "C": "The double bond",
+        "D": "A polymer"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2004 Chemistry Question 43 (Organic Chemistry — Reactions Of Organics). Syllabus objective: distinguish between thermoplastic and thermosetting plastics Verified answer: Option C (The double bond).",
+      "explanation_short": "Correct Option: C (The double bond) · Topic: Organic Chemistry (Reactions Of Organics).",
+      "explanation_pidgin": "For dis JAMB 2004 Chemistry question under Organic Chemistry (Reactions Of Organics), the correct answer na Option C (The double bond)."
+    },
+    {
+      "question_number": 44,
+      "question_id": "CHM-2004-ORIG-Q44",
+      "canonical_id": "CHM-2004-Q44",
+      "aloc_id": "1b799fca-1202-498e-b279-16a976efe853",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2004,
+      "topic": "Organic Chemistry",
+      "subtopic": "Reactions Of Organics",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-ORGANIC-CHEMISTRY",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "distinguish between thermoplastic and thermosetting plastics"
+      ],
+      "question": "The reaction above is",
+      "options": {
+        "A": "Carboxylation",
+        "B": "Decarboxylation",
+        "C": "Acidification",
+        "D": "Esterification"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2004 Chemistry Question 44 (Organic Chemistry — Reactions Of Organics). Syllabus objective: distinguish between thermoplastic and thermosetting plastics Verified answer: Option B (Decarboxylation).",
+      "explanation_short": "Correct Option: B (Decarboxylation) · Topic: Organic Chemistry (Reactions Of Organics).",
+      "explanation_pidgin": "For dis JAMB 2004 Chemistry question under Organic Chemistry (Reactions Of Organics), the correct answer na Option B (Decarboxylation)."
+    },
+    {
+      "question_number": 45,
+      "question_id": "CHM-2004-ORIG-Q45",
+      "canonical_id": "CHM-2004-Q45",
+      "aloc_id": "15370ecb-c8e6-4388-a812-a75df9baacdb",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2004,
+      "topic": "Organic Chemistry",
+      "subtopic": "Reactions Of Organics",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-ORGANIC-CHEMISTRY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "distinguish between thermoplastic and thermosetting plastics"
+      ],
+      "question": "Alkanol + Alkanoic acid ⇌ Ester + water.\nThe reverse reaction of the equation above is known as",
+      "options": {
+        "A": "Hydrolysis",
+        "B": "Saponification",
+        "C": "Hydration",
+        "D": "Fermentation"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2004 Chemistry Question 45 (Organic Chemistry — Reactions Of Organics). Syllabus objective: distinguish between thermoplastic and thermosetting plastics Verified answer: Option A (Hydrolysis).",
+      "explanation_short": "Correct Option: A (Hydrolysis) · Topic: Organic Chemistry (Reactions Of Organics).",
+      "explanation_pidgin": "For dis JAMB 2004 Chemistry question under Organic Chemistry (Reactions Of Organics), the correct answer na Option A (Hydrolysis)."
+    },
+    {
+      "question_number": 46,
+      "question_id": "CHM-2004-ORIG-Q46",
+      "canonical_id": "CHM-2004-Q46",
+      "aloc_id": "6fede54d-03d2-4da1-9a85-ab7ddddd0e1e",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2004,
+      "topic": "States Of Matter",
+      "subtopic": "Solubility",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-STATES-OF-MATTER",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "provide typical examples of suspensions and colloids"
+      ],
+      "question": "In the production of soap, concentrated sodium chloride solution is added to",
+      "options": {
+        "A": "Increase the solubility of the soap",
+        "B": "Decrease the solubility of the soap",
+        "C": "Saponify the soap",
+        "D": "Emulsify the soap"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2004 Chemistry Question 46 (States Of Matter — Solubility). Syllabus objective: provide typical examples of suspensions and colloids Verified answer: Option B (Decrease the solubility of the soap).",
+      "explanation_short": "Correct Option: B (Decrease the solubility of the soap) · Topic: States Of Matter (Solubility).",
+      "explanation_pidgin": "For dis JAMB 2004 Chemistry question under States Of Matter (Solubility), the correct answer na Option B (Decrease the solubility of the soap)."
+    }
+  ]
+}

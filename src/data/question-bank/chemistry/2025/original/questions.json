@@ -1,0 +1,1210 @@
+{
+  "id": "original",
+  "variant": "original",
+  "subject": "Chemistry",
+  "subject_slug": "chemistry",
+  "year": 2025,
+  "total_questions": 40,
+  "questions": [
+    {
+      "question_number": 1,
+      "question_id": "CHM-2025-ORIG-Q01",
+      "canonical_id": "CHM-2025-Q01",
+      "aloc_id": "6294b942-5a27-4758-a0e8-5b53c3d699a7",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2025,
+      "topic": "Atomic Structure",
+      "subtopic": "Molecular Shapes",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-ATOMIC-STRUCTURE",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "differentiate between the various shapes of molecules"
+      ],
+      "question": "The molecule with the highest number of lone pair of electrons is",
+      "options": {
+        "A": "H₂O",
+        "B": "NH₃",
+        "C": "CH₄",
+        "D": "CO₂"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2025 Chemistry Question 1 (Atomic Structure — Molecular Shapes). Syllabus objective: differentiate between the various shapes of molecules Verified answer: Option D (CO₂).",
+      "explanation_short": "Correct Option: D (CO₂) · Topic: Atomic Structure (Molecular Shapes).",
+      "explanation_pidgin": "For dis JAMB 2025 Chemistry question under Atomic Structure (Molecular Shapes), the correct answer na Option D (CO₂)."
+    },
+    {
+      "question_number": 2,
+      "question_id": "CHM-2025-ORIG-Q02",
+      "canonical_id": "CHM-2025-Q02",
+      "aloc_id": "d4bfdaa7-877e-488b-bf70-38e6f28a2aee",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2025,
+      "topic": "Organic Chemistry",
+      "subtopic": "Elements Compounds Mixtures",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-ORGANIC-CHEMISTRY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "distinguish between thermoplastic and thermosetting plastics"
+      ],
+      "question": "The composition of petroleum varies because it is a",
+      "options": {
+        "A": "hydrocarbon",
+        "B": "liquid",
+        "C": "mixture",
+        "D": "natural resource"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2025 Chemistry Question 2 (Organic Chemistry — Elements Compounds Mixtures). Syllabus objective: distinguish between thermoplastic and thermosetting plastics Verified answer: Option C (mixture).",
+      "explanation_short": "Correct Option: C (mixture) · Topic: Organic Chemistry (Elements Compounds Mixtures).",
+      "explanation_pidgin": "For dis JAMB 2025 Chemistry question under Organic Chemistry (Elements Compounds Mixtures), the correct answer na Option C (mixture)."
+    },
+    {
+      "question_number": 3,
+      "question_id": "CHM-2025-ORIG-Q03",
+      "canonical_id": "CHM-2025-Q03",
+      "aloc_id": "e145e0f8-83f3-412a-a501-b21f45d47c93",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2025,
+      "topic": "Organic Chemistry",
+      "subtopic": "Reactions Of Organics",
+      "section": null,
+      "image_url": "https://res.cloudinary.com/aloc-ng/image/upload/v1777640735/ALOC-Questions/Chemistry/UTME/2025/Chemistry_2025_Q34_sawho2.png",
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-ORGANIC-CHEMISTRY",
+      "difficulty_score": 4,
+      "learning_objectives": [
+        "distinguish between thermoplastic and thermosetting plastics"
+      ],
+      "question": "In the table above, the two compounds that will combine in the presence of an acid catalyst to form compound V are",
+      "options": {
+        "A": "I and IV",
+        "B": "III and IV",
+        "C": "I and II",
+        "D": "II and III"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2025 Chemistry Question 3 (Organic Chemistry — Reactions Of Organics). Syllabus objective: distinguish between thermoplastic and thermosetting plastics Verified answer: Option A (I and IV).",
+      "explanation_short": "Correct Option: A (I and IV) · Topic: Organic Chemistry (Reactions Of Organics).",
+      "explanation_pidgin": "For dis JAMB 2025 Chemistry question under Organic Chemistry (Reactions Of Organics), the correct answer na Option A (I and IV)."
+    },
+    {
+      "question_number": 4,
+      "question_id": "CHM-2025-ORIG-Q04",
+      "canonical_id": "CHM-2025-Q04",
+      "aloc_id": "cf04d8ff-a069-4484-8ada-a9d46efd1591",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2025,
+      "topic": "Inorganic Chemistry",
+      "subtopic": "Acids Bases Salts",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-INORGANIC-CHEMISTRY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "compare the properties and uses of alloys to pure metals"
+      ],
+      "question": "An example of an alkaline gas is",
+      "options": {
+        "A": "HCl",
+        "B": "N₂",
+        "C": "NH₃",
+        "D": "NO₂"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2025 Chemistry Question 4 (Inorganic Chemistry — Acids Bases Salts). Syllabus objective: compare the properties and uses of alloys to pure metals Verified answer: Option C (NH₃).",
+      "explanation_short": "Correct Option: C (NH₃) · Topic: Inorganic Chemistry (Acids Bases Salts).",
+      "explanation_pidgin": "For dis JAMB 2025 Chemistry question under Inorganic Chemistry (Acids Bases Salts), the correct answer na Option C (NH₃)."
+    },
+    {
+      "question_number": 5,
+      "question_id": "CHM-2025-ORIG-Q05",
+      "canonical_id": "CHM-2025-Q05",
+      "aloc_id": "173467bd-6eae-49a1-bd66-36a82ddc7783",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2025,
+      "topic": "States Of Matter",
+      "subtopic": "Colloids",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-STATES-OF-MATTER",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "provide typical examples of suspensions and colloids"
+      ],
+      "question": "The dusty and sand particles present in the air is an example of",
+      "options": {
+        "A": "a suspension",
+        "B": "a dispersion",
+        "C": "an emulsion",
+        "D": "a saturated solution"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2025 Chemistry Question 5 (States Of Matter — Colloids). Syllabus objective: provide typical examples of suspensions and colloids Verified answer: Option A (a suspension).",
+      "explanation_short": "Correct Option: A (a suspension) · Topic: States Of Matter (Colloids).",
+      "explanation_pidgin": "For dis JAMB 2025 Chemistry question under States Of Matter (Colloids), the correct answer na Option A (a suspension)."
+    },
+    {
+      "question_number": 6,
+      "question_id": "CHM-2025-ORIG-Q06",
+      "canonical_id": "CHM-2025-Q06",
+      "aloc_id": "ae0d8908-a7cb-453b-b734-77d660ad4aba",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2025,
+      "topic": "Inorganic Chemistry",
+      "subtopic": "Transition Metals",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-INORGANIC-CHEMISTRY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "compare the properties and uses of alloys to pure metals"
+      ],
+      "question": "The property of metal that makes it suitable as a catalyst is",
+      "options": {
+        "A": "filled f-orbital",
+        "B": "partially filled d-orbitals",
+        "C": "partially filled f-orbital",
+        "D": "filled d-orbital"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2025 Chemistry Question 6 (Inorganic Chemistry — Transition Metals). Syllabus objective: compare the properties and uses of alloys to pure metals Verified answer: Option B (partially filled d-orbitals).",
+      "explanation_short": "Correct Option: B (partially filled d-orbitals) · Topic: Inorganic Chemistry (Transition Metals).",
+      "explanation_pidgin": "For dis JAMB 2025 Chemistry question under Inorganic Chemistry (Transition Metals), the correct answer na Option B (partially filled d-orbitals)."
+    },
+    {
+      "question_number": 7,
+      "question_id": "CHM-2025-ORIG-Q07",
+      "canonical_id": "CHM-2025-Q07",
+      "aloc_id": "a5971de0-0b24-4a6a-90d1-067360216c02",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2025,
+      "topic": "Energetics",
+      "subtopic": "Spontaneity Of Reactions",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-ENERGETICS",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "determine the effects of these factors on equilibrium constant"
+      ],
+      "question": "When ΔH is positive and small, and ΔS is positive and large, the reaction will be",
+      "options": {
+        "A": "Non-spontaneous",
+        "B": "favour forward reaction only",
+        "C": "favour backward reaction only",
+        "D": "spontaneous"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2025 Chemistry Question 7 (Energetics — Spontaneity Of Reactions). Syllabus objective: determine the effects of these factors on equilibrium constant Verified answer: Option D (spontaneous).",
+      "explanation_short": "Correct Option: D (spontaneous) · Topic: Energetics (Spontaneity Of Reactions).",
+      "explanation_pidgin": "For dis JAMB 2025 Chemistry question under Energetics (Spontaneity Of Reactions), the correct answer na Option D (spontaneous)."
+    },
+    {
+      "question_number": 8,
+      "question_id": "CHM-2025-ORIG-Q08",
+      "canonical_id": "CHM-2025-Q08",
+      "aloc_id": "a1ffd975-b6de-4245-8b2c-aaa7274995f1",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2025,
+      "topic": "Inorganic Chemistry",
+      "subtopic": "Ph And Poh",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-INORGANIC-CHEMISTRY",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "compare the properties and uses of alloys to pure metals"
+      ],
+      "question": "Calculate the pH of 0.001 M KOH solution.",
+      "options": {
+        "A": "11",
+        "B": "14",
+        "C": "12",
+        "D": "3"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2025 Chemistry Question 8 (Inorganic Chemistry — Ph And Poh). Syllabus objective: compare the properties and uses of alloys to pure metals Verified answer: Option A (11).",
+      "explanation_short": "Correct Option: A (11) · Topic: Inorganic Chemistry (Ph And Poh).",
+      "explanation_pidgin": "For dis JAMB 2025 Chemistry question under Inorganic Chemistry (Ph And Poh), the correct answer na Option A (11)."
+    },
+    {
+      "question_number": 9,
+      "question_id": "CHM-2025-ORIG-Q09",
+      "canonical_id": "CHM-2025-Q09",
+      "aloc_id": "036e7a97-9751-47c8-b912-181822bd3a9a",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2025,
+      "topic": "Inorganic Chemistry",
+      "subtopic": "UTME Objective",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-INORGANIC-CHEMISTRY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "compare the properties and uses of alloys to pure metals"
+      ],
+      "question": "The acid used in making baking soda and soft drink is",
+      "options": {
+        "A": "tartaric acid",
+        "B": "fatty acid",
+        "C": "boric acid",
+        "D": "citric acid"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2025 Chemistry Question 9 (Inorganic Chemistry — UTME Objective). Syllabus objective: compare the properties and uses of alloys to pure metals Verified answer: Option D (citric acid).",
+      "explanation_short": "Correct Option: D (citric acid) · Topic: Inorganic Chemistry (UTME Objective).",
+      "explanation_pidgin": "For dis JAMB 2025 Chemistry question under Inorganic Chemistry (UTME Objective), the correct answer na Option D (citric acid)."
+    },
+    {
+      "question_number": 10,
+      "question_id": "CHM-2025-ORIG-Q10",
+      "canonical_id": "CHM-2025-Q10",
+      "aloc_id": "1b06ddb4-0923-4f7a-9292-95a3929accdb",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2025,
+      "topic": "Energetics",
+      "subtopic": "Equilibrium",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-ENERGETICS",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "determine the effects of these factors on equilibrium constant"
+      ],
+      "question": "NH₃(g) + HCl(g) → NH₄Cl(g). In the reaction above, increase in pressure will",
+      "options": {
+        "A": "lower the equilibrium constant",
+        "B": "favour the product",
+        "C": "favour the reactant",
+        "D": "increase the equilibrium constant"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2025 Chemistry Question 10 (Energetics — Equilibrium). Syllabus objective: determine the effects of these factors on equilibrium constant Verified answer: Option B (favour the product).",
+      "explanation_short": "Correct Option: B (favour the product) · Topic: Energetics (Equilibrium).",
+      "explanation_pidgin": "For dis JAMB 2025 Chemistry question under Energetics (Equilibrium), the correct answer na Option B (favour the product)."
+    },
+    {
+      "question_number": 11,
+      "question_id": "CHM-2025-ORIG-Q11",
+      "canonical_id": "CHM-2025-Q11",
+      "aloc_id": "00109b0c-0a33-4408-9d54-21972dbd4573",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2025,
+      "topic": "Organic Chemistry",
+      "subtopic": "Functional Groups",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-ORGANIC-CHEMISTRY",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "distinguish between thermoplastic and thermosetting plastics"
+      ],
+      "question": "The compound CH₃CH(NH₂)CH₂CH₂CH₃ is an example of a",
+      "options": {
+        "A": "primary amine",
+        "B": "tertiary amine",
+        "C": "quaternary amine",
+        "D": "secondary amine"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2025 Chemistry Question 11 (Organic Chemistry — Functional Groups). Syllabus objective: distinguish between thermoplastic and thermosetting plastics Verified answer: Option A (primary amine).",
+      "explanation_short": "Correct Option: A (primary amine) · Topic: Organic Chemistry (Functional Groups).",
+      "explanation_pidgin": "For dis JAMB 2025 Chemistry question under Organic Chemistry (Functional Groups), the correct answer na Option A (primary amine)."
+    },
+    {
+      "question_number": 12,
+      "question_id": "CHM-2025-ORIG-Q12",
+      "canonical_id": "CHM-2025-Q12",
+      "aloc_id": "aefe937e-6798-46cf-8023-7f0859a60c7e",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2025,
+      "topic": "Chemistry And Industry",
+      "subtopic": "Chemical Industries",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-CHEMISTRY-AND-INDUSTRY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "relate industrial processes to biotechnology"
+      ],
+      "question": "Nitrogen, a component of air is used for",
+      "options": {
+        "A": "production of cooling agent",
+        "B": "production of margarine",
+        "C": "production of HNO₃",
+        "D": "manufacturing of oil"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2025 Chemistry Question 12 (Chemistry And Industry — Chemical Industries). Syllabus objective: relate industrial processes to biotechnology Verified answer: Option C (production of HNO₃).",
+      "explanation_short": "Correct Option: C (production of HNO₃) · Topic: Chemistry And Industry (Chemical Industries).",
+      "explanation_pidgin": "For dis JAMB 2025 Chemistry question under Chemistry And Industry (Chemical Industries), the correct answer na Option C (production of HNO₃)."
+    },
+    {
+      "question_number": 13,
+      "question_id": "CHM-2025-ORIG-Q13",
+      "canonical_id": "CHM-2025-Q13",
+      "aloc_id": "2255b9c7-1f79-4dab-bfb1-38b68f0034ff",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2025,
+      "topic": "Inorganic Chemistry",
+      "subtopic": "Oxidation Reduction",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-INORGANIC-CHEMISTRY",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "compare the properties and uses of alloys to pure metals"
+      ],
+      "question": "2Na + Cl₂ → 2NaCl. In the reaction above, the species that undergoes reduction is",
+      "options": {
+        "A": "Na",
+        "B": "NaCl",
+        "C": "Cl⁻",
+        "D": "Cl₂"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2025 Chemistry Question 13 (Inorganic Chemistry — Oxidation Reduction). Syllabus objective: compare the properties and uses of alloys to pure metals Verified answer: Option D (Cl₂).",
+      "explanation_short": "Correct Option: D (Cl₂) · Topic: Inorganic Chemistry (Oxidation Reduction).",
+      "explanation_pidgin": "For dis JAMB 2025 Chemistry question under Inorganic Chemistry (Oxidation Reduction), the correct answer na Option D (Cl₂)."
+    },
+    {
+      "question_number": 14,
+      "question_id": "CHM-2025-ORIG-Q14",
+      "canonical_id": "CHM-2025-Q14",
+      "aloc_id": "0dac2f96-a64a-41b4-8570-de18496b1f57",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2025,
+      "topic": "States Of Matter",
+      "subtopic": "Kinetic Theory Of Matter",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-STATES-OF-MATTER",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "provide typical examples of suspensions and colloids"
+      ],
+      "question": "The sublimation of solid to gas involves",
+      "options": {
+        "A": "energy absorption",
+        "B": "vapourization",
+        "C": "melting",
+        "D": "osmotic diffusion"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2025 Chemistry Question 14 (States Of Matter — Kinetic Theory Of Matter). Syllabus objective: provide typical examples of suspensions and colloids Verified answer: Option A (energy absorption).",
+      "explanation_short": "Correct Option: A (energy absorption) · Topic: States Of Matter (Kinetic Theory Of Matter).",
+      "explanation_pidgin": "For dis JAMB 2025 Chemistry question under States Of Matter (Kinetic Theory Of Matter), the correct answer na Option A (energy absorption)."
+    },
+    {
+      "question_number": 15,
+      "question_id": "CHM-2025-ORIG-Q15",
+      "canonical_id": "CHM-2025-Q15",
+      "aloc_id": "d3f63a70-e94f-483b-a0c0-c1dd8199a8e7",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2025,
+      "topic": "Inorganic Chemistry",
+      "subtopic": "Acids Bases Salts",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-INORGANIC-CHEMISTRY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "compare the properties and uses of alloys to pure metals"
+      ],
+      "question": "The products of the thermal decomposition of ammonium trioxonitrate(v) are",
+      "options": {
+        "A": "N₂O and H₂O",
+        "B": "NO₂ and H₂O",
+        "C": "N₂O and O₂",
+        "D": "NO₃ and H₂O"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2025 Chemistry Question 15 (Inorganic Chemistry — Acids Bases Salts). Syllabus objective: compare the properties and uses of alloys to pure metals Verified answer: Option A (N₂O and H₂O).",
+      "explanation_short": "Correct Option: A (N₂O and H₂O) · Topic: Inorganic Chemistry (Acids Bases Salts).",
+      "explanation_pidgin": "For dis JAMB 2025 Chemistry question under Inorganic Chemistry (Acids Bases Salts), the correct answer na Option A (N₂O and H₂O)."
+    },
+    {
+      "question_number": 16,
+      "question_id": "CHM-2025-ORIG-Q16",
+      "canonical_id": "CHM-2025-Q16",
+      "aloc_id": "0704541a-e78d-4153-9479-cf4747d23c10",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2025,
+      "topic": "Inorganic Chemistry",
+      "subtopic": "UTME Objective",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-INORGANIC-CHEMISTRY",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "compare the properties and uses of alloys to pure metals"
+      ],
+      "question": "2X + 2HCl → 2XCl + H₂. In the equation above, X is",
+      "options": {
+        "A": "K",
+        "B": "Mg",
+        "C": "Ca",
+        "D": "Ba"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2025 Chemistry Question 16 (Inorganic Chemistry — UTME Objective). Syllabus objective: compare the properties and uses of alloys to pure metals Verified answer: Option A (K).",
+      "explanation_short": "Correct Option: A (K) · Topic: Inorganic Chemistry (UTME Objective).",
+      "explanation_pidgin": "For dis JAMB 2025 Chemistry question under Inorganic Chemistry (UTME Objective), the correct answer na Option A (K)."
+    },
+    {
+      "question_number": 17,
+      "question_id": "CHM-2025-ORIG-Q17",
+      "canonical_id": "CHM-2025-Q17",
+      "aloc_id": "2a9a91c3-7da3-487c-9063-8eb3f19c8348",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2025,
+      "topic": "Organic Chemistry",
+      "subtopic": "Alkanoic Acids And Alkanoates",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-ORGANIC-CHEMISTRY",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "distinguish between thermoplastic and thermosetting plastics"
+      ],
+      "question": "Alkanoic acids have higher boiling points than alkanols because",
+      "options": {
+        "A": "alkanoic acids are more volatile than alkanols",
+        "B": "alkanols are more polar than alkanoic acids",
+        "C": "alkanoic acids are larger molecules",
+        "D": "alkanoic acids form stronger hydrogen bonds"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2025 Chemistry Question 17 (Organic Chemistry — Alkanoic Acids And Alkanoates). Syllabus objective: distinguish between thermoplastic and thermosetting plastics Verified answer: Option D (alkanoic acids form stronger hydrogen bonds).",
+      "explanation_short": "Correct Option: D (alkanoic acids form stronger hydrogen bonds) · Topic: Organic Chemistry (Alkanoic Acids And Alkanoates).",
+      "explanation_pidgin": "For dis JAMB 2025 Chemistry question under Organic Chemistry (Alkanoic Acids And Alkanoates), the correct answer na Option D (alkanoic acids form stronger hydrogen bonds)."
+    },
+    {
+      "question_number": 18,
+      "question_id": "CHM-2025-ORIG-Q18",
+      "canonical_id": "CHM-2025-Q18",
+      "aloc_id": "cce53134-762f-4de4-8c06-33544f29ddc1",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2025,
+      "topic": "States Of Matter",
+      "subtopic": "Kinetic Theory Of Matter",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-STATES-OF-MATTER",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "provide typical examples of suspensions and colloids"
+      ],
+      "question": "Water drops are spherical in shape because of",
+      "options": {
+        "A": "polarity",
+        "B": "viscosity",
+        "C": "density",
+        "D": "surface tension"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2025 Chemistry Question 18 (States Of Matter — Kinetic Theory Of Matter). Syllabus objective: provide typical examples of suspensions and colloids Verified answer: Option D (surface tension).",
+      "explanation_short": "Correct Option: D (surface tension) · Topic: States Of Matter (Kinetic Theory Of Matter).",
+      "explanation_pidgin": "For dis JAMB 2025 Chemistry question under States Of Matter (Kinetic Theory Of Matter), the correct answer na Option D (surface tension)."
+    },
+    {
+      "question_number": 19,
+      "question_id": "CHM-2025-ORIG-Q19",
+      "canonical_id": "CHM-2025-Q19",
+      "aloc_id": "062690d7-7060-46e0-a2a9-f935e220ebfb",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2025,
+      "topic": "Inorganic Chemistry",
+      "subtopic": "UTME Objective",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-INORGANIC-CHEMISTRY",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "compare the properties and uses of alloys to pure metals"
+      ],
+      "question": "In the electrolysis of brine using neutral electrodes, which ion is discharged at the anode?",
+      "options": {
+        "A": "2H⁺",
+        "B": "Na⁺",
+        "C": "Cl⁻",
+        "D": "OH⁻"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2025 Chemistry Question 19 (Inorganic Chemistry — UTME Objective). Syllabus objective: compare the properties and uses of alloys to pure metals Verified answer: Option C (Cl⁻).",
+      "explanation_short": "Correct Option: C (Cl⁻) · Topic: Inorganic Chemistry (UTME Objective).",
+      "explanation_pidgin": "For dis JAMB 2025 Chemistry question under Inorganic Chemistry (UTME Objective), the correct answer na Option C (Cl⁻)."
+    },
+    {
+      "question_number": 20,
+      "question_id": "CHM-2025-ORIG-Q20",
+      "canonical_id": "CHM-2025-Q20",
+      "aloc_id": "1caec13e-a4fb-428c-9ca0-c91455d131db",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2025,
+      "topic": "Inorganic Chemistry",
+      "subtopic": "Electrolysis",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-INORGANIC-CHEMISTRY",
+      "difficulty_score": 4,
+      "learning_objectives": [
+        "compare the properties and uses of alloys to pure metals"
+      ],
+      "question": "The time required to deposit 4.5 g of copper from CuSO₄ solution by passing a current of 2.5 Amperes is (Cu = 64 g; 1F = 96500 C/mol)",
+      "options": {
+        "A": "2714 sec",
+        "B": "2527 sec",
+        "C": "5428 sec",
+        "D": "6785 sec"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2025 Chemistry Question 20 (Inorganic Chemistry — Electrolysis). Syllabus objective: compare the properties and uses of alloys to pure metals Verified answer: Option C (5428 sec).",
+      "explanation_short": "Correct Option: C (5428 sec) · Topic: Inorganic Chemistry (Electrolysis).",
+      "explanation_pidgin": "For dis JAMB 2025 Chemistry question under Inorganic Chemistry (Electrolysis), the correct answer na Option C (5428 sec)."
+    },
+    {
+      "question_number": 21,
+      "question_id": "CHM-2025-ORIG-Q21",
+      "canonical_id": "CHM-2025-Q21",
+      "aloc_id": "cb27b8bd-0f1d-433f-8b79-175e160360b8",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2025,
+      "topic": "Inorganic Chemistry",
+      "subtopic": "Metals",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-INORGANIC-CHEMISTRY",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "compare the properties and uses of alloys to pure metals"
+      ],
+      "question": "Which of the following pairs of elements will exhibit diagonal relationship?",
+      "options": {
+        "A": "Be and Si",
+        "B": "Na and Be",
+        "C": "Li and Al",
+        "D": "B and Si"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2025 Chemistry Question 21 (Inorganic Chemistry — Metals). Syllabus objective: compare the properties and uses of alloys to pure metals Verified answer: Option D (B and Si).",
+      "explanation_short": "Correct Option: D (B and Si) · Topic: Inorganic Chemistry (Metals).",
+      "explanation_pidgin": "For dis JAMB 2025 Chemistry question under Inorganic Chemistry (Metals), the correct answer na Option D (B and Si)."
+    },
+    {
+      "question_number": 22,
+      "question_id": "CHM-2025-ORIG-Q22",
+      "canonical_id": "CHM-2025-Q22",
+      "aloc_id": "318204cb-e687-4685-a3ed-dd2ab832316b",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2025,
+      "topic": "Environmental Chemistry",
+      "subtopic": "Water Pollution",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-ENVIRONMENTAL-CHEMISTRY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "describe the processes involved in the treatment of water for town supply"
+      ],
+      "question": "The following is not a water pollutant?",
+      "options": {
+        "A": "warm water affluent",
+        "B": "inorganic fertilizers",
+        "C": "oxygen gas",
+        "D": "biodegradable waste"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2025 Chemistry Question 22 (Environmental Chemistry — Water Pollution). Syllabus objective: describe the processes involved in the treatment of water for town supply Verified answer: Option C (oxygen gas).",
+      "explanation_short": "Correct Option: C (oxygen gas) · Topic: Environmental Chemistry (Water Pollution).",
+      "explanation_pidgin": "For dis JAMB 2025 Chemistry question under Environmental Chemistry (Water Pollution), the correct answer na Option C (oxygen gas)."
+    },
+    {
+      "question_number": 23,
+      "question_id": "CHM-2025-ORIG-Q23",
+      "canonical_id": "CHM-2025-Q23",
+      "aloc_id": "bc925d6e-5eca-4ed4-b0b1-87ff92263821",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2025,
+      "topic": "Inorganic Chemistry",
+      "subtopic": "Acids Bases Salts",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-INORGANIC-CHEMISTRY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "compare the properties and uses of alloys to pure metals"
+      ],
+      "question": "Acid radicals are present in",
+      "options": {
+        "A": "CO₃²⁻, PO₄³⁻, Mg²⁺",
+        "B": "CO₃²⁻, SO₄²⁻, Na⁺",
+        "C": "CO₃²⁻, SO₄²⁻, NO₃⁻",
+        "D": "CO₃²⁻, SO₄²⁻, K⁺"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2025 Chemistry Question 23 (Inorganic Chemistry — Acids Bases Salts). Syllabus objective: compare the properties and uses of alloys to pure metals Verified answer: Option C (CO₃²⁻, SO₄²⁻, NO₃⁻).",
+      "explanation_short": "Correct Option: C (CO₃²⁻, SO₄²⁻, NO₃⁻) · Topic: Inorganic Chemistry (Acids Bases Salts).",
+      "explanation_pidgin": "For dis JAMB 2025 Chemistry question under Inorganic Chemistry (Acids Bases Salts), the correct answer na Option C (CO₃²⁻, SO₄²⁻, NO₃⁻)."
+    },
+    {
+      "question_number": 24,
+      "question_id": "CHM-2025-ORIG-Q24",
+      "canonical_id": "CHM-2025-Q24",
+      "aloc_id": "6ea4b14a-a167-4ff1-9452-1eabf590d299",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2025,
+      "topic": "Chemical Bonding",
+      "subtopic": "Molecular Shapes",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-STATES-OF-MATTER",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "provide typical examples of suspensions and colloids"
+      ],
+      "question": "What accounts for the low melting and boiling points of covalent molecules?",
+      "options": {
+        "A": "They have weak intermolecular forces",
+        "B": "They have definite shapes",
+        "C": "They are three dimensional structures",
+        "D": "They possess shared electron pairs"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2025 Chemistry Question 24 (Chemical Bonding — Molecular Shapes). Syllabus objective: provide typical examples of suspensions and colloids Verified answer: Option A (They have weak intermolecular forces).",
+      "explanation_short": "Correct Option: A (They have weak intermolecular forces) · Topic: Chemical Bonding (Molecular Shapes).",
+      "explanation_pidgin": "For dis JAMB 2025 Chemistry question under Chemical Bonding (Molecular Shapes), the correct answer na Option A (They have weak intermolecular forces)."
+    },
+    {
+      "question_number": 25,
+      "question_id": "CHM-2025-ORIG-Q25",
+      "canonical_id": "CHM-2025-Q25",
+      "aloc_id": "9d468231-4007-4f91-b08b-58b404c3a722",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2025,
+      "topic": "Inorganic Chemistry",
+      "subtopic": "Metals",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-INORGANIC-CHEMISTRY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "compare the properties and uses of alloys to pure metals"
+      ],
+      "question": "Iron produced directly from a blast furnace is",
+      "options": {
+        "A": "wrought iron",
+        "B": "cast iron",
+        "C": "pig iron",
+        "D": "carbon steel"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2025 Chemistry Question 25 (Inorganic Chemistry — Metals). Syllabus objective: compare the properties and uses of alloys to pure metals Verified answer: Option C (pig iron).",
+      "explanation_short": "Correct Option: C (pig iron) · Topic: Inorganic Chemistry (Metals).",
+      "explanation_pidgin": "For dis JAMB 2025 Chemistry question under Inorganic Chemistry (Metals), the correct answer na Option C (pig iron)."
+    },
+    {
+      "question_number": 26,
+      "question_id": "CHM-2025-ORIG-Q26",
+      "canonical_id": "CHM-2025-Q26",
+      "aloc_id": "1c194ad7-31eb-4a15-bab4-7249757fb7d5",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2025,
+      "topic": "Organic Chemistry",
+      "subtopic": "Alkanoic Acids And Alkanoates",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-ORGANIC-CHEMISTRY",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "distinguish between thermoplastic and thermosetting plastics"
+      ],
+      "question": "What is the molecular mass of an alkanoic acid, if 0.5 mole of the acid weighs 44 g?",
+      "options": {
+        "A": "72",
+        "B": "88",
+        "C": "60",
+        "D": "46"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2025 Chemistry Question 26 (Organic Chemistry — Alkanoic Acids And Alkanoates). Syllabus objective: distinguish between thermoplastic and thermosetting plastics Verified answer: Option B (88).",
+      "explanation_short": "Correct Option: B (88) · Topic: Organic Chemistry (Alkanoic Acids And Alkanoates).",
+      "explanation_pidgin": "For dis JAMB 2025 Chemistry question under Organic Chemistry (Alkanoic Acids And Alkanoates), the correct answer na Option B (88)."
+    },
+    {
+      "question_number": 27,
+      "question_id": "CHM-2025-ORIG-Q27",
+      "canonical_id": "CHM-2025-Q27",
+      "aloc_id": "0845a363-baae-4fa6-930e-72904329851e",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2025,
+      "topic": "Organic Chemistry",
+      "subtopic": "UTME Objective",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-ORGANIC-CHEMISTRY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "distinguish between thermoplastic and thermosetting plastics"
+      ],
+      "question": "Alkenes are represented with the general molecular formula",
+      "options": {
+        "A": "CₙH₂ₙ",
+        "B": "CₙH₂ₙ₋₂",
+        "C": "CₙH₂ₙ₊₂",
+        "D": "CₙH₂ₙ₊₁OH"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2025 Chemistry Question 27 (Organic Chemistry — UTME Objective). Syllabus objective: distinguish between thermoplastic and thermosetting plastics Verified answer: Option A (CₙH₂ₙ).",
+      "explanation_short": "Correct Option: A (CₙH₂ₙ) · Topic: Organic Chemistry (UTME Objective).",
+      "explanation_pidgin": "For dis JAMB 2025 Chemistry question under Organic Chemistry (UTME Objective), the correct answer na Option A (CₙH₂ₙ)."
+    },
+    {
+      "question_number": 28,
+      "question_id": "CHM-2025-ORIG-Q28",
+      "canonical_id": "CHM-2025-Q28",
+      "aloc_id": "2ca2b123-6274-45db-994c-78be2aa7c141",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2025,
+      "topic": "Organic Chemistry",
+      "subtopic": "Reactions Of Organics",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-ORGANIC-CHEMISTRY",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "distinguish between thermoplastic and thermosetting plastics"
+      ],
+      "question": "The major product when 2-methylpropene reacts with HCl is",
+      "options": {
+        "A": "2-chloro-2-methylpropane",
+        "B": "1-chloro-2-methylpropane",
+        "C": "3-chloro-2-methylpropane",
+        "D": "2-chloro-3-methylbutane"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2025 Chemistry Question 28 (Organic Chemistry — Reactions Of Organics). Syllabus objective: distinguish between thermoplastic and thermosetting plastics Verified answer: Option A (2-chloro-2-methylpropane).",
+      "explanation_short": "Correct Option: A (2-chloro-2-methylpropane) · Topic: Organic Chemistry (Reactions Of Organics).",
+      "explanation_pidgin": "For dis JAMB 2025 Chemistry question under Organic Chemistry (Reactions Of Organics), the correct answer na Option A (2-chloro-2-methylpropane)."
+    },
+    {
+      "question_number": 29,
+      "question_id": "CHM-2025-ORIG-Q29",
+      "canonical_id": "CHM-2025-Q29",
+      "aloc_id": "8c97d4c4-2359-4ecf-8f44-b94665f4fb01",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2025,
+      "topic": "Inorganic Chemistry",
+      "subtopic": "Acids Bases Salts",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-INORGANIC-CHEMISTRY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "compare the properties and uses of alloys to pure metals"
+      ],
+      "question": "In the laboratory preparation of Chlorine, the gas is passed through a wash bottle of water to",
+      "options": {
+        "A": "dilute it",
+        "B": "absorb HCl gas",
+        "C": "neutralize it",
+        "D": "absorb the Cl₂ gas"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2025 Chemistry Question 29 (Inorganic Chemistry — Acids Bases Salts). Syllabus objective: compare the properties and uses of alloys to pure metals Verified answer: Option B (absorb HCl gas).",
+      "explanation_short": "Correct Option: B (absorb HCl gas) · Topic: Inorganic Chemistry (Acids Bases Salts).",
+      "explanation_pidgin": "For dis JAMB 2025 Chemistry question under Inorganic Chemistry (Acids Bases Salts), the correct answer na Option B (absorb HCl gas)."
+    },
+    {
+      "question_number": 30,
+      "question_id": "CHM-2025-ORIG-Q30",
+      "canonical_id": "CHM-2025-Q30",
+      "aloc_id": "9c3f7f2c-a4b8-4278-9cf8-361c8c1abfd6",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2025,
+      "topic": "Organic Chemistry",
+      "subtopic": "Carbohydrates",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-ORGANIC-CHEMISTRY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "distinguish between thermoplastic and thermosetting plastics"
+      ],
+      "question": "Carbohydrates can generally be represented by the general formula Cₓ(H₂O)ᵧ. For fructose the value of x is",
+      "options": {
+        "A": "3",
+        "B": "12",
+        "C": "5",
+        "D": "6"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2025 Chemistry Question 30 (Organic Chemistry — Carbohydrates). Syllabus objective: distinguish between thermoplastic and thermosetting plastics Verified answer: Option D (6).",
+      "explanation_short": "Correct Option: D (6) · Topic: Organic Chemistry (Carbohydrates).",
+      "explanation_pidgin": "For dis JAMB 2025 Chemistry question under Organic Chemistry (Carbohydrates), the correct answer na Option D (6)."
+    },
+    {
+      "question_number": 31,
+      "question_id": "CHM-2025-ORIG-Q31",
+      "canonical_id": "CHM-2025-Q31",
+      "aloc_id": "08822551-4964-494f-8339-abbccb0b75ab",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2025,
+      "topic": "States Of Matter",
+      "subtopic": "UTME Objective",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-STATES-OF-MATTER",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "provide typical examples of suspensions and colloids"
+      ],
+      "question": "If a gold bar and a silver bar are tied together firmly and left for years, some of the gold particles will be found in the silver bar due to",
+      "options": {
+        "A": "Brownian movement",
+        "B": "diffusion",
+        "C": "displacement",
+        "D": "osmosis"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2025 Chemistry Question 31 (States Of Matter — UTME Objective). Syllabus objective: provide typical examples of suspensions and colloids Verified answer: Option B (diffusion).",
+      "explanation_short": "Correct Option: B (diffusion) · Topic: States Of Matter (UTME Objective).",
+      "explanation_pidgin": "For dis JAMB 2025 Chemistry question under States Of Matter (UTME Objective), the correct answer na Option B (diffusion)."
+    },
+    {
+      "question_number": 32,
+      "question_id": "CHM-2025-ORIG-Q32",
+      "canonical_id": "CHM-2025-Q32",
+      "aloc_id": "5e885f0e-0a14-4bf8-81ce-5f0964be009f",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2025,
+      "topic": "Inorganic Chemistry",
+      "subtopic": "Metals",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-INORGANIC-CHEMISTRY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "compare the properties and uses of alloys to pure metals"
+      ],
+      "question": "A metal that can be found in the free state in nature is",
+      "options": {
+        "A": "silver",
+        "B": "Zinc",
+        "C": "Iron",
+        "D": "copper"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2025 Chemistry Question 32 (Inorganic Chemistry — Metals). Syllabus objective: compare the properties and uses of alloys to pure metals Verified answer: Option A (silver).",
+      "explanation_short": "Correct Option: A (silver) · Topic: Inorganic Chemistry (Metals).",
+      "explanation_pidgin": "For dis JAMB 2025 Chemistry question under Inorganic Chemistry (Metals), the correct answer na Option A (silver)."
+    },
+    {
+      "question_number": 33,
+      "question_id": "CHM-2025-ORIG-Q33",
+      "canonical_id": "CHM-2025-Q33",
+      "aloc_id": "bc5951ce-e4c3-408c-97e7-30b954c8ff43",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2025,
+      "topic": "Organic Chemistry",
+      "subtopic": "Reactions Of Organics",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-ORGANIC-CHEMISTRY",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "distinguish between thermoplastic and thermosetting plastics"
+      ],
+      "question": "Which of the following has the highest boiling point?",
+      "options": {
+        "A": "CH₃CH₂OH",
+        "B": "CH₃CH₂CH₂Cl",
+        "C": "CH₃CH₂CH₂CH₂CH₂CH₃",
+        "D": "CH₃CH₂CH₂OH"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2025 Chemistry Question 33 (Organic Chemistry — Reactions Of Organics). Syllabus objective: distinguish between thermoplastic and thermosetting plastics Verified answer: Option D (CH₃CH₂CH₂OH).",
+      "explanation_short": "Correct Option: D (CH₃CH₂CH₂OH) · Topic: Organic Chemistry (Reactions Of Organics).",
+      "explanation_pidgin": "For dis JAMB 2025 Chemistry question under Organic Chemistry (Reactions Of Organics), the correct answer na Option D (CH₃CH₂CH₂OH)."
+    },
+    {
+      "question_number": 34,
+      "question_id": "CHM-2025-ORIG-Q34",
+      "canonical_id": "CHM-2025-Q34",
+      "aloc_id": "bd6e7acb-a963-4910-a9ab-ebb4317a7596",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2025,
+      "topic": "States Of Matter",
+      "subtopic": "Solubility",
+      "section": null,
+      "image_url": "https://res.cloudinary.com/aloc-ng/image/upload/v1777640735/ALOC-Questions/Chemistry/UTME/2025/Chemistry_2025_Q34_sawho2.png",
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-STATES-OF-MATTER",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "provide typical examples of suspensions and colloids"
+      ],
+      "question": "From the graph, it can be inferred that",
+      "options": {
+        "A": "the solubility of X and Y is the same at all temperatures",
+        "B": "the solubility of X, Y and Z is temperature dependent",
+        "C": "solubility of Z increases as temperature increases",
+        "D": "solubility of Y increases steadily as temperature increases"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2025 Chemistry Question 34 (States Of Matter — Solubility). Syllabus objective: provide typical examples of suspensions and colloids Verified answer: Option D (solubility of Y increases steadily as temperature increases).",
+      "explanation_short": "Correct Option: D (solubility of Y increases steadily as temperature increases) · Topic: States Of Matter (Solubility).",
+      "explanation_pidgin": "For dis JAMB 2025 Chemistry question under States Of Matter (Solubility), the correct answer na Option D (solubility of Y increases steadily as temperature increases)."
+    },
+    {
+      "question_number": 35,
+      "question_id": "CHM-2025-ORIG-Q35",
+      "canonical_id": "CHM-2025-Q35",
+      "aloc_id": "20211337-5413-483f-ae68-85606184377d",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2025,
+      "topic": "States Of Matter",
+      "subtopic": "Gas Laws",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-STATES-OF-MATTER",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "provide typical examples of suspensions and colloids"
+      ],
+      "question": "The gas that is commonly used to demonstrate the fountain experiment is",
+      "options": {
+        "A": "hydrogen chloride",
+        "B": "hydrogen sulphide",
+        "C": "dinitrogen(I) oxide",
+        "D": "nitrogen(II) oxide"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2025 Chemistry Question 35 (States Of Matter — Gas Laws). Syllabus objective: provide typical examples of suspensions and colloids Verified answer: Option A (hydrogen chloride).",
+      "explanation_short": "Correct Option: A (hydrogen chloride) · Topic: States Of Matter (Gas Laws).",
+      "explanation_pidgin": "For dis JAMB 2025 Chemistry question under States Of Matter (Gas Laws), the correct answer na Option A (hydrogen chloride)."
+    },
+    {
+      "question_number": 36,
+      "question_id": "CHM-2025-ORIG-Q36",
+      "canonical_id": "CHM-2025-Q36",
+      "aloc_id": "50d6899c-2ea8-4bc0-ba83-c60a01e9824e",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2025,
+      "topic": "Environmental Chemistry",
+      "subtopic": "Hard And Soft Water",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-ENVIRONMENTAL-CHEMISTRY",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "describe the processes involved in the treatment of water for town supply"
+      ],
+      "question": "Which of the following statements is false about hard water?",
+      "options": {
+        "A": "Helps animals to build strong teeth",
+        "B": "Cannot be supplied in pipes made of lead",
+        "C": "Tastes better than soft water",
+        "D": "Helps animals to build strong bones"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2025 Chemistry Question 36 (Environmental Chemistry — Hard And Soft Water). Syllabus objective: describe the processes involved in the treatment of water for town supply Verified answer: Option B (Cannot be supplied in pipes made of lead).",
+      "explanation_short": "Correct Option: B (Cannot be supplied in pipes made of lead) · Topic: Environmental Chemistry (Hard And Soft Water).",
+      "explanation_pidgin": "For dis JAMB 2025 Chemistry question under Environmental Chemistry (Hard And Soft Water), the correct answer na Option B (Cannot be supplied in pipes made of lead)."
+    },
+    {
+      "question_number": 37,
+      "question_id": "CHM-2025-ORIG-Q37",
+      "canonical_id": "CHM-2025-Q37",
+      "aloc_id": "49311c9c-9df1-418f-ba38-3170a0ea9a44",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2025,
+      "topic": "Stoichiometry",
+      "subtopic": "Percentage Composition",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-STOICHIOMETRY",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "perform simple calculations based on the mole concept"
+      ],
+      "question": "The empirical mass of C₆H₁₂O₆ is [H = 1, C = 12, O = 16]",
+      "options": {
+        "A": "90",
+        "B": "180",
+        "C": "45",
+        "D": "30"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2025 Chemistry Question 37 (Stoichiometry — Percentage Composition). Syllabus objective: perform simple calculations based on the mole concept Verified answer: Option D (30).",
+      "explanation_short": "Correct Option: D (30) · Topic: Stoichiometry (Percentage Composition).",
+      "explanation_pidgin": "For dis JAMB 2025 Chemistry question under Stoichiometry (Percentage Composition), the correct answer na Option D (30)."
+    },
+    {
+      "question_number": 38,
+      "question_id": "CHM-2025-ORIG-Q38",
+      "canonical_id": "CHM-2025-Q38",
+      "aloc_id": "04343095-db80-4954-aec8-2bb1366c53a0",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2025,
+      "topic": "Inorganic Chemistry",
+      "subtopic": "UTME Objective",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-INORGANIC-CHEMISTRY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "compare the properties and uses of alloys to pure metals"
+      ],
+      "question": "The nitrogenous compound in dead materials in the soil is converted to",
+      "options": {
+        "A": "ammonia",
+        "B": "trioxonitrate(V)",
+        "C": "ammonium salts",
+        "D": "dioxonitrate(III)"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2025 Chemistry Question 38 (Inorganic Chemistry — UTME Objective). Syllabus objective: compare the properties and uses of alloys to pure metals Verified answer: Option A (ammonia).",
+      "explanation_short": "Correct Option: A (ammonia) · Topic: Inorganic Chemistry (UTME Objective).",
+      "explanation_pidgin": "For dis JAMB 2025 Chemistry question under Inorganic Chemistry (UTME Objective), the correct answer na Option A (ammonia)."
+    },
+    {
+      "question_number": 39,
+      "question_id": "CHM-2025-ORIG-Q39",
+      "canonical_id": "CHM-2025-Q39",
+      "aloc_id": "4bffff6c-cab6-4d3e-aed5-33172dcf547f",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2025,
+      "topic": "Organic Chemistry",
+      "subtopic": "Functional Groups",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-ORGANIC-CHEMISTRY",
+      "difficulty_score": 4,
+      "learning_objectives": [
+        "distinguish between thermoplastic and thermosetting plastics"
+      ],
+      "question": "CH₃C≡CCH(CH₃)₂. The IUPAC nomenclature of the compound above is",
+      "options": {
+        "A": "3-ethyl but-2-yne",
+        "B": "4-methylpent-2-yne",
+        "C": "2-ethyl but-2-yne",
+        "D": "2-methylpent-2-yne"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2025 Chemistry Question 39 (Organic Chemistry — Functional Groups). Syllabus objective: distinguish between thermoplastic and thermosetting plastics Verified answer: Option B (4-methylpent-2-yne).",
+      "explanation_short": "Correct Option: B (4-methylpent-2-yne) · Topic: Organic Chemistry (Functional Groups).",
+      "explanation_pidgin": "For dis JAMB 2025 Chemistry question under Organic Chemistry (Functional Groups), the correct answer na Option B (4-methylpent-2-yne)."
+    },
+    {
+      "question_number": 40,
+      "question_id": "CHM-2025-ORIG-Q40",
+      "canonical_id": "CHM-2025-Q40",
+      "aloc_id": "8a5be1fc-d5ea-44de-a891-61149ae1081c",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2025,
+      "topic": "Inorganic Chemistry",
+      "subtopic": "Acids Bases Salts",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-INORGANIC-CHEMISTRY",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "compare the properties and uses of alloys to pure metals"
+      ],
+      "question": "In the laboratory preparation of oxygen using potassium trioxochlorate(V), tetraoxomanganate(VII) is usually not recommended in modern laboratory because",
+      "options": {
+        "A": "it forms explosive mixture with carbonaceous materials",
+        "B": "it is explosive",
+        "C": "it reacts with the catalyst",
+        "D": "it is hazardous"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2025 Chemistry Question 40 (Inorganic Chemistry — Acids Bases Salts). Syllabus objective: compare the properties and uses of alloys to pure metals Verified answer: Option A (it forms explosive mixture with carbonaceous materials).",
+      "explanation_short": "Correct Option: A (it forms explosive mixture with carbonaceous materials) · Topic: Inorganic Chemistry (Acids Bases Salts).",
+      "explanation_pidgin": "For dis JAMB 2025 Chemistry question under Inorganic Chemistry (Acids Bases Salts), the correct answer na Option A (it forms explosive mixture with carbonaceous materials)."
+    }
+  ]
+}

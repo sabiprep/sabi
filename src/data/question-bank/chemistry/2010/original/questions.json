@@ -1,0 +1,1330 @@
+{
+  "id": "original",
+  "variant": "original",
+  "subject": "Chemistry",
+  "subject_slug": "chemistry",
+  "year": 2010,
+  "total_questions": 44,
+  "questions": [
+    {
+      "question_number": 1,
+      "question_id": "CHM-2010-ORIG-Q01",
+      "canonical_id": "CHM-2010-Q01",
+      "aloc_id": "36356e57-da92-4e94-94e0-a94d8e82072b",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2010,
+      "topic": "Separation And Purification",
+      "subtopic": "Elements Compounds Mixtures",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-SEPARATION-AND-PURIFICATION",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "apply the basic principle of separation processes in everyday life"
+      ],
+      "question": "Which of the following is an example of a mixture",
+      "options": {
+        "A": "Blood",
+        "B": "Sand",
+        "C": "Washing soda",
+        "D": "Common salt"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2010 Chemistry Question 1 (Separation And Purification — Elements Compounds Mixtures). Syllabus objective: apply the basic principle of separation processes in everyday life Verified answer: Option A (Blood).",
+      "explanation_short": "Correct Option: A (Blood) · Topic: Separation And Purification (Elements Compounds Mixtures).",
+      "explanation_pidgin": "For dis JAMB 2010 Chemistry question under Separation And Purification (Elements Compounds Mixtures), the correct answer na Option A (Blood)."
+    },
+    {
+      "question_number": 2,
+      "question_id": "CHM-2010-ORIG-Q02",
+      "canonical_id": "CHM-2010-Q02",
+      "aloc_id": "dd3e671d-fce2-417d-aa8c-362ea83a3fb1",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2010,
+      "topic": "Stoichiometry",
+      "subtopic": "Percentage Composition",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-STOICHIOMETRY",
+      "difficulty_score": 4,
+      "learning_objectives": [
+        "perform simple calculations based on the mole concept"
+      ],
+      "question": "Calculate the percentage by mass of nitrogen in calcium trioxonitrate (V) {Ca = 40, N = 14, O = 16}",
+      "options": {
+        "A": "13.10%",
+        "B": "17.10%",
+        "C": "27.60%",
+        "D": "8.5"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2010 Chemistry Question 2 (Stoichiometry — Percentage Composition). Syllabus objective: perform simple calculations based on the mole concept Verified answer: Option D (8.5).",
+      "explanation_short": "Correct Option: D (8.5) · Topic: Stoichiometry (Percentage Composition).",
+      "explanation_pidgin": "For dis JAMB 2010 Chemistry question under Stoichiometry (Percentage Composition), the correct answer na Option D (8.5)."
+    },
+    {
+      "question_number": 3,
+      "question_id": "CHM-2010-ORIG-Q03",
+      "canonical_id": "CHM-2010-Q03",
+      "aloc_id": "79c067f5-3b61-4fe8-8692-3c198bf23dde",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2010,
+      "topic": "States Of Matter",
+      "subtopic": "Kinetic Theory Of Matter",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-STATES-OF-MATTER",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "provide typical examples of suspensions and colloids"
+      ],
+      "question": "The droplets of water observed around a bottle of milk taken out of though refrigerator is due to the fact that the",
+      "options": {
+        "A": "Temperature of the milk drops as it loses heat into the surroundings",
+        "B": "Saturated vapour pressure of the milk is equal to the atmospheric pressure",
+        "C": "Water vapour in the air around loses some of its energy to the bottle",
+        "D": "Water vapour in the air around the bottle gains some energy from the bottle"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2010 Chemistry Question 3 (States Of Matter — Kinetic Theory Of Matter). Syllabus objective: provide typical examples of suspensions and colloids Verified answer: Option C (Water vapour in the air around loses some of its energy to the bottle).",
+      "explanation_short": "Correct Option: C (Water vapour in the air around loses some of its energy to the bottle) · Topic: States Of Matter (Kinetic Theory Of Matter).",
+      "explanation_pidgin": "For dis JAMB 2010 Chemistry question under States Of Matter (Kinetic Theory Of Matter), the correct answer na Option C (Water vapour in the air around loses some of its energy to the bottle)."
+    },
+    {
+      "question_number": 4,
+      "question_id": "CHM-2010-ORIG-Q04",
+      "canonical_id": "CHM-2010-Q04",
+      "aloc_id": "23f2671a-ed72-467c-a886-2693b4f38a95",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2010,
+      "topic": "States Of Matter",
+      "subtopic": "Gas Laws",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-STATES-OF-MATTER",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "provide typical examples of suspensions and colloids"
+      ],
+      "question": "The volume of a gas is Vcm3 at P mm Hg. What is the new volume of the gas if the pressure is reduced to half at constant temperature",
+      "options": {
+        "A": "2 V cm3",
+        "B": "V 2cm3",
+        "C": "V cm3",
+        "D": "4 V cm3"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2010 Chemistry Question 4 (States Of Matter — Gas Laws). Syllabus objective: provide typical examples of suspensions and colloids Verified answer: Option A (2 V cm3).",
+      "explanation_short": "Correct Option: A (2 V cm3) · Topic: States Of Matter (Gas Laws).",
+      "explanation_pidgin": "For dis JAMB 2010 Chemistry question under States Of Matter (Gas Laws), the correct answer na Option A (2 V cm3)."
+    },
+    {
+      "question_number": 5,
+      "question_id": "CHM-2010-ORIG-Q05",
+      "canonical_id": "CHM-2010-Q05",
+      "aloc_id": "362ebfab-d686-4ed7-bfb8-e6695d0d54f2",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2010,
+      "topic": "Atomic Structure",
+      "subtopic": "Ionization Energy",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-ATOMIC-STRUCTURE",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "differentiate between the various shapes of molecules"
+      ],
+      "question": "Moving from left to right across a period, the general rise in the first ionization energy can be attributed to the",
+      "options": {
+        "A": "Increase in nuclear charge",
+        "B": "Decrease in screening effect",
+        "C": "Increase in screening effect",
+        "D": "Decrease in nuclear charge"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2010 Chemistry Question 5 (Atomic Structure — Ionization Energy). Syllabus objective: differentiate between the various shapes of molecules Verified answer: Option A (Increase in nuclear charge).",
+      "explanation_short": "Correct Option: A (Increase in nuclear charge) · Topic: Atomic Structure (Ionization Energy).",
+      "explanation_pidgin": "For dis JAMB 2010 Chemistry question under Atomic Structure (Ionization Energy), the correct answer na Option A (Increase in nuclear charge)."
+    },
+    {
+      "question_number": 6,
+      "question_id": "CHM-2010-ORIG-Q06",
+      "canonical_id": "CHM-2010-Q06",
+      "aloc_id": "fabbe3b3-63cf-444f-a1ad-b3b5c3da928b",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2010,
+      "topic": "Atomic Structure",
+      "subtopic": "Electron Configuration",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-ATOMIC-STRUCTURE",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "differentiate between the various shapes of molecules"
+      ],
+      "question": "How many unpaired electron(s) are there in the nitrogen sub - levels",
+      "options": {
+        "A": "2",
+        "B": "1",
+        "C": "0",
+        "D": "3"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2010 Chemistry Question 6 (Atomic Structure — Electron Configuration). Syllabus objective: differentiate between the various shapes of molecules Verified answer: Option D (3).",
+      "explanation_short": "Correct Option: D (3) · Topic: Atomic Structure (Electron Configuration).",
+      "explanation_pidgin": "For dis JAMB 2010 Chemistry question under Atomic Structure (Electron Configuration), the correct answer na Option D (3)."
+    },
+    {
+      "question_number": 7,
+      "question_id": "CHM-2010-ORIG-Q07",
+      "canonical_id": "CHM-2010-Q07",
+      "aloc_id": "ccfb770a-3e97-4196-a62f-e338e79c03a9",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2010,
+      "topic": "Atomic Structure",
+      "subtopic": "Electron Configuration",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-ATOMIC-STRUCTURE",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "differentiate between the various shapes of molecules"
+      ],
+      "question": "The stability of the noble gases is due to the fact that they",
+      "options": {
+        "A": "Have duplet or octet electron configurations",
+        "B": "Belong to group zero of the periodic table",
+        "C": "Are volatile in nature",
+        "D": "Have no electron in their outermost shells"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2010 Chemistry Question 7 (Atomic Structure — Electron Configuration). Syllabus objective: differentiate between the various shapes of molecules Verified answer: Option A (Have duplet or octet electron configurations).",
+      "explanation_short": "Correct Option: A (Have duplet or octet electron configurations) · Topic: Atomic Structure (Electron Configuration).",
+      "explanation_pidgin": "For dis JAMB 2010 Chemistry question under Atomic Structure (Electron Configuration), the correct answer na Option A (Have duplet or octet electron configurations)."
+    },
+    {
+      "question_number": 8,
+      "question_id": "CHM-2010-ORIG-Q08",
+      "canonical_id": "CHM-2010-Q08",
+      "aloc_id": "4dd1d354-33e4-4440-a1df-ac146a09e03f",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2010,
+      "topic": "Atomic Structure",
+      "subtopic": "Electron Configuration",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-ATOMIC-STRUCTURE",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "differentiate between the various shapes of molecules"
+      ],
+      "question": "The maximum number of electrons in the L shell of an atom is",
+      "options": {
+        "A": "8",
+        "B": "18",
+        "C": "32",
+        "D": "2"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2010 Chemistry Question 8 (Atomic Structure — Electron Configuration). Syllabus objective: differentiate between the various shapes of molecules Verified answer: Option A (8).",
+      "explanation_short": "Correct Option: A (8) · Topic: Atomic Structure (Electron Configuration).",
+      "explanation_pidgin": "For dis JAMB 2010 Chemistry question under Atomic Structure (Electron Configuration), the correct answer na Option A (8)."
+    },
+    {
+      "question_number": 9,
+      "question_id": "CHM-2010-ORIG-Q09",
+      "canonical_id": "CHM-2010-Q09",
+      "aloc_id": "baf0600c-820a-4335-8c01-8c799d850872",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2010,
+      "topic": "Atomic Structure",
+      "subtopic": "Periodic Table",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-ATOMIC-STRUCTURE",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "differentiate between the various shapes of molecules"
+      ],
+      "question": "Elements in the same periodic table have the same",
+      "options": {
+        "A": "Atomic number",
+        "B": "Chemical properties",
+        "C": "Physical properties",
+        "D": "Number of shells"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2010 Chemistry Question 9 (Atomic Structure — Periodic Table). Syllabus objective: differentiate between the various shapes of molecules Verified answer: Option D (Number of shells).",
+      "explanation_short": "Correct Option: D (Number of shells) · Topic: Atomic Structure (Periodic Table).",
+      "explanation_pidgin": "For dis JAMB 2010 Chemistry question under Atomic Structure (Periodic Table), the correct answer na Option D (Number of shells)."
+    },
+    {
+      "question_number": 10,
+      "question_id": "CHM-2010-ORIG-Q10",
+      "canonical_id": "CHM-2010-Q10",
+      "aloc_id": "9000fb31-4688-4fbc-8d62-d10f76f99d5a",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2010,
+      "topic": "Inorganic Chemistry",
+      "subtopic": "Noble Gases",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-INORGANIC-CHEMISTRY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "compare the properties and uses of alloys to pure metals"
+      ],
+      "question": "A noble gas with a high power of fog penetration used in aerodrome beacons is",
+      "options": {
+        "A": "Argon",
+        "B": "Helium",
+        "C": "Neon",
+        "D": "Krypton"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2010 Chemistry Question 10 (Inorganic Chemistry — Noble Gases). Syllabus objective: compare the properties and uses of alloys to pure metals Verified answer: Option C (Neon).",
+      "explanation_short": "Correct Option: C (Neon) · Topic: Inorganic Chemistry (Noble Gases).",
+      "explanation_pidgin": "For dis JAMB 2010 Chemistry question under Inorganic Chemistry (Noble Gases), the correct answer na Option C (Neon)."
+    },
+    {
+      "question_number": 11,
+      "question_id": "CHM-2010-ORIG-Q11",
+      "canonical_id": "CHM-2010-Q11",
+      "aloc_id": "fb0de400-9771-41aa-ab23-a8ad786008c8",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2010,
+      "topic": "Inorganic Chemistry",
+      "subtopic": "Hard And Soft Water",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-INORGANIC-CHEMISTRY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "compare the properties and uses of alloys to pure metals"
+      ],
+      "question": "Permanent hardness of water can be removed by",
+      "options": {
+        "A": "Adding slaked lime",
+        "B": "Adding caustic soda",
+        "C": "Boiling",
+        "D": "Filtration"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2010 Chemistry Question 11 (Inorganic Chemistry — Hard And Soft Water). Syllabus objective: compare the properties and uses of alloys to pure metals Verified answer: Option B (Adding caustic soda).",
+      "explanation_short": "Correct Option: B (Adding caustic soda) · Topic: Inorganic Chemistry (Hard And Soft Water).",
+      "explanation_pidgin": "For dis JAMB 2010 Chemistry question under Inorganic Chemistry (Hard And Soft Water), the correct answer na Option B (Adding caustic soda)."
+    },
+    {
+      "question_number": 12,
+      "question_id": "CHM-2010-ORIG-Q12",
+      "canonical_id": "CHM-2010-Q12",
+      "aloc_id": "5317ac03-ac53-48f0-800d-8a97cced346b",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2010,
+      "topic": "Inorganic Chemistry",
+      "subtopic": "Acids Bases Salts",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-INORGANIC-CHEMISTRY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "compare the properties and uses of alloys to pure metals"
+      ],
+      "question": "Substances employed as drying agents are usually",
+      "options": {
+        "A": "Hygroscopic",
+        "B": "Efflorescent",
+        "C": "Acidic",
+        "D": "Amphoteric"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2010 Chemistry Question 12 (Inorganic Chemistry — Acids Bases Salts). Syllabus objective: compare the properties and uses of alloys to pure metals Verified answer: Option A (Hygroscopic).",
+      "explanation_short": "Correct Option: A (Hygroscopic) · Topic: Inorganic Chemistry (Acids Bases Salts).",
+      "explanation_pidgin": "For dis JAMB 2010 Chemistry question under Inorganic Chemistry (Acids Bases Salts), the correct answer na Option A (Hygroscopic)."
+    },
+    {
+      "question_number": 13,
+      "question_id": "CHM-2010-ORIG-Q13",
+      "canonical_id": "CHM-2010-Q13",
+      "aloc_id": "634de76a-1144-4bc9-9f07-c15883d2cb6b",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2010,
+      "topic": "States Of Matter",
+      "subtopic": "Solubility",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-STATES-OF-MATTER",
+      "difficulty_score": 4,
+      "learning_objectives": [
+        "provide typical examples of suspensions and colloids"
+      ],
+      "question": "Calculate the solubility in mol dm -3 of 40g of Cu So4 dissolved in 100g of water at 1200C {Cu = 64, S = 32, 0 = 16}",
+      "options": {
+        "A": "2.5",
+        "B": "0.4",
+        "C": "0.25",
+        "D": "4"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2010 Chemistry Question 13 (States Of Matter — Solubility). Syllabus objective: provide typical examples of suspensions and colloids Verified answer: Option A (2.5).",
+      "explanation_short": "Correct Option: A (2.5) · Topic: States Of Matter (Solubility).",
+      "explanation_pidgin": "For dis JAMB 2010 Chemistry question under States Of Matter (Solubility), the correct answer na Option A (2.5)."
+    },
+    {
+      "question_number": 14,
+      "question_id": "CHM-2010-ORIG-Q14",
+      "canonical_id": "CHM-2010-Q14",
+      "aloc_id": "99ea60cc-7a26-447f-ba0d-ff9b32cbfd8f",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2010,
+      "topic": "Environmental Chemistry",
+      "subtopic": "Water Pollution",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-ENVIRONMENTAL-CHEMISTRY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "describe the processes involved in the treatment of water for town supply"
+      ],
+      "question": "Coffee stains can best be removed by",
+      "options": {
+        "A": "Turpentine",
+        "B": "A solution of borax in water",
+        "C": "Ammonia solution",
+        "D": "Kerosene"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2010 Chemistry Question 14 (Environmental Chemistry — Water Pollution). Syllabus objective: describe the processes involved in the treatment of water for town supply Verified answer: Option B (A solution of borax in water).",
+      "explanation_short": "Correct Option: B (A solution of borax in water) · Topic: Environmental Chemistry (Water Pollution).",
+      "explanation_pidgin": "For dis JAMB 2010 Chemistry question under Environmental Chemistry (Water Pollution), the correct answer na Option B (A solution of borax in water)."
+    },
+    {
+      "question_number": 15,
+      "question_id": "CHM-2010-ORIG-Q15",
+      "canonical_id": "CHM-2010-Q15",
+      "aloc_id": "5127b8fb-0693-4812-a019-2e898e831cc2",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2010,
+      "topic": "Inorganic Chemistry",
+      "subtopic": "Acids Bases Salts",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-INORGANIC-CHEMISTRY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "compare the properties and uses of alloys to pure metals"
+      ],
+      "question": "Carbon (II) oxide is considered dangerous if inhaled mainly because it",
+      "options": {
+        "A": "Competes with oxygen in the blood",
+        "B": "Competes with carbon (IV) oxide in the blood",
+        "C": "Can cause lung cancer",
+        "D": "Can cause injury to the nervous system"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2010 Chemistry Question 15 (Inorganic Chemistry — Acids Bases Salts). Syllabus objective: compare the properties and uses of alloys to pure metals Verified answer: Option A (Competes with oxygen in the blood).",
+      "explanation_short": "Correct Option: A (Competes with oxygen in the blood) · Topic: Inorganic Chemistry (Acids Bases Salts).",
+      "explanation_pidgin": "For dis JAMB 2010 Chemistry question under Inorganic Chemistry (Acids Bases Salts), the correct answer na Option A (Competes with oxygen in the blood)."
+    },
+    {
+      "question_number": 16,
+      "question_id": "CHM-2010-ORIG-Q16",
+      "canonical_id": "CHM-2010-Q16",
+      "aloc_id": "c7192945-f8e6-4015-893b-4ab595dc9998",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2010,
+      "topic": "Inorganic Chemistry",
+      "subtopic": "Acids Bases Salts",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-INORGANIC-CHEMISTRY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "compare the properties and uses of alloys to pure metals"
+      ],
+      "question": "The acid that is used to remove rust is",
+      "options": {
+        "A": "Hydrochloric",
+        "B": "Trioxonitrate (V)",
+        "C": "Tetraoxosulphate (VI)",
+        "D": "Boric"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2010 Chemistry Question 16 (Inorganic Chemistry — Acids Bases Salts). Syllabus objective: compare the properties and uses of alloys to pure metals Verified answer: Option B (Trioxonitrate (V)).",
+      "explanation_short": "Correct Option: B (Trioxonitrate (V)) · Topic: Inorganic Chemistry (Acids Bases Salts).",
+      "explanation_pidgin": "For dis JAMB 2010 Chemistry question under Inorganic Chemistry (Acids Bases Salts), the correct answer na Option B (Trioxonitrate (V))."
+    },
+    {
+      "question_number": 17,
+      "question_id": "CHM-2010-ORIG-Q17",
+      "canonical_id": "CHM-2010-Q17",
+      "aloc_id": "7a1cd18a-6273-4bfe-94dd-034df979ad56",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2010,
+      "topic": "Stoichiometry",
+      "subtopic": "Mole Concept",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-STOICHIOMETRY",
+      "difficulty_score": 4,
+      "learning_objectives": [
+        "perform simple calculations based on the mole concept"
+      ],
+      "question": "Calculate the volume of 0.5 mol dm-3 H2SO4 that is neutralized by 25cm3 of 0.1 mol dm-3 NaOH",
+      "options": {
+        "A": "2.5cm3",
+        "B": "0.4cm3",
+        "C": "0.1cm3",
+        "D": "5.0cm3"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2010 Chemistry Question 17 (Stoichiometry — Mole Concept). Syllabus objective: perform simple calculations based on the mole concept Verified answer: Option A (2.5cm3).",
+      "explanation_short": "Correct Option: A (2.5cm3) · Topic: Stoichiometry (Mole Concept).",
+      "explanation_pidgin": "For dis JAMB 2010 Chemistry question under Stoichiometry (Mole Concept), the correct answer na Option A (2.5cm3)."
+    },
+    {
+      "question_number": 18,
+      "question_id": "CHM-2010-ORIG-Q18",
+      "canonical_id": "CHM-2010-Q18",
+      "aloc_id": "b97c5b6f-f616-4df1-a785-4c8b56c1f7d3",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2010,
+      "topic": "Inorganic Chemistry",
+      "subtopic": "Acids Bases Salts",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-INORGANIC-CHEMISTRY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "compare the properties and uses of alloys to pure metals"
+      ],
+      "question": "The colour of methyl orange in alkaline medium is",
+      "options": {
+        "A": "Pink",
+        "B": "Orange",
+        "C": "Red",
+        "D": "Yellow"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2010 Chemistry Question 18 (Inorganic Chemistry — Acids Bases Salts). Syllabus objective: compare the properties and uses of alloys to pure metals Verified answer: Option D (Yellow).",
+      "explanation_short": "Correct Option: D (Yellow) · Topic: Inorganic Chemistry (Acids Bases Salts).",
+      "explanation_pidgin": "For dis JAMB 2010 Chemistry question under Inorganic Chemistry (Acids Bases Salts), the correct answer na Option D (Yellow)."
+    },
+    {
+      "question_number": 19,
+      "question_id": "CHM-2010-ORIG-Q19",
+      "canonical_id": "CHM-2010-Q19",
+      "aloc_id": "51d4d67f-95b5-4281-8413-38f547766b63",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2010,
+      "topic": "Inorganic Chemistry",
+      "subtopic": "Solubility",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-INORGANIC-CHEMISTRY",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "compare the properties and uses of alloys to pure metals"
+      ],
+      "question": "Which of the following salts is slightly soluble in water",
+      "options": {
+        "A": "CaSO4",
+        "B": "Na2CO3",
+        "C": "PbCl2",
+        "D": "AgCl"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2010 Chemistry Question 19 (Inorganic Chemistry — Solubility). Syllabus objective: compare the properties and uses of alloys to pure metals Verified answer: Option A (CaSO4).",
+      "explanation_short": "Correct Option: A (CaSO4) · Topic: Inorganic Chemistry (Solubility).",
+      "explanation_pidgin": "For dis JAMB 2010 Chemistry question under Inorganic Chemistry (Solubility), the correct answer na Option A (CaSO4)."
+    },
+    {
+      "question_number": 20,
+      "question_id": "CHM-2010-ORIG-Q20",
+      "canonical_id": "CHM-2010-Q20",
+      "aloc_id": "2177c175-2894-4578-8c71-0092082f6a7d",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2010,
+      "topic": "Inorganic Chemistry",
+      "subtopic": "Oxidation Reduction",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-INORGANIC-CHEMISTRY",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "compare the properties and uses of alloys to pure metals"
+      ],
+      "question": "6AgNO3(aq) + PH3(g) + 3H2O(l) → 6Ag(s)+ H3PO3(aq) + 6HNO3(aq) In the reaction above, the reducing agent is",
+      "options": {
+        "A": "H2O(l)",
+        "B": "PH3(g)",
+        "C": "AgNO3(aq)",
+        "D": "HNO3(AQ)"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2010 Chemistry Question 20 (Inorganic Chemistry — Oxidation Reduction). Syllabus objective: compare the properties and uses of alloys to pure metals Verified answer: Option B (PH3(g)).",
+      "explanation_short": "Correct Option: B (PH3(g)) · Topic: Inorganic Chemistry (Oxidation Reduction).",
+      "explanation_pidgin": "For dis JAMB 2010 Chemistry question under Inorganic Chemistry (Oxidation Reduction), the correct answer na Option B (PH3(g))."
+    },
+    {
+      "question_number": 21,
+      "question_id": "CHM-2010-ORIG-Q21",
+      "canonical_id": "CHM-2010-Q21",
+      "aloc_id": "e0ec8644-0554-4913-8a1d-cfc3a2296a3f",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2010,
+      "topic": "Organic Chemistry",
+      "subtopic": "Functional Groups",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-ORGANIC-CHEMISTRY",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "distinguish between thermoplastic and thermosetting plastics"
+      ],
+      "question": "The IUPAC nomencalatyre of the compound LiAIH4 is",
+      "options": {
+        "A": "Aluminium tetrahydrido lithium",
+        "B": "Tetrahydrido lithium aluminate (III)",
+        "C": "Lithium aluminium hydride",
+        "D": "Lithium tetrahydridoaluminate (III)"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2010 Chemistry Question 21 (Organic Chemistry — Functional Groups). Syllabus objective: distinguish between thermoplastic and thermosetting plastics Verified answer: Option D (Lithium tetrahydridoaluminate (III)).",
+      "explanation_short": "Correct Option: D (Lithium tetrahydridoaluminate (III)) · Topic: Organic Chemistry (Functional Groups).",
+      "explanation_pidgin": "For dis JAMB 2010 Chemistry question under Organic Chemistry (Functional Groups), the correct answer na Option D (Lithium tetrahydridoaluminate (III))."
+    },
+    {
+      "question_number": 22,
+      "question_id": "CHM-2010-ORIG-Q22",
+      "canonical_id": "CHM-2010-Q22",
+      "aloc_id": "fa4d542e-6580-4c35-8e15-8374b24ec825",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2010,
+      "topic": "Inorganic Chemistry",
+      "subtopic": "Corrosion",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-INORGANIC-CHEMISTRY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "compare the properties and uses of alloys to pure metals"
+      ],
+      "question": "Iron can be protected from corrosion by coating the surface with",
+      "options": {
+        "A": "Silver",
+        "B": "Copper",
+        "C": "Zinc",
+        "D": "Gold"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2010 Chemistry Question 22 (Inorganic Chemistry — Corrosion). Syllabus objective: compare the properties and uses of alloys to pure metals Verified answer: Option C (Zinc).",
+      "explanation_short": "Correct Option: C (Zinc) · Topic: Inorganic Chemistry (Corrosion).",
+      "explanation_pidgin": "For dis JAMB 2010 Chemistry question under Inorganic Chemistry (Corrosion), the correct answer na Option C (Zinc)."
+    },
+    {
+      "question_number": 23,
+      "question_id": "CHM-2010-ORIG-Q23",
+      "canonical_id": "CHM-2010-Q23",
+      "aloc_id": "017ea14c-cd5a-4fd8-8aa3-a0ef81d0537b",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2010,
+      "topic": "Stoichiometry",
+      "subtopic": "UTME Objective",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-STOICHIOMETRY",
+      "difficulty_score": 4,
+      "learning_objectives": [
+        "perform simple calculations based on the mole concept"
+      ],
+      "question": "What quantity of aluminum is deposited when a current of 10A is passed through a solution of an aluminum salt for 1930s {AI = 27, F = 96500 C mol-}",
+      "options": {
+        "A": "1.8g",
+        "B": "5.4g",
+        "C": "14.2g",
+        "D": "0.2g"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2010 Chemistry Question 23 (Stoichiometry — UTME Objective). Syllabus objective: perform simple calculations based on the mole concept Verified answer: Option A (1.8g).",
+      "explanation_short": "Correct Option: A (1.8g) · Topic: Stoichiometry (UTME Objective).",
+      "explanation_pidgin": "For dis JAMB 2010 Chemistry question under Stoichiometry (UTME Objective), the correct answer na Option A (1.8g)."
+    },
+    {
+      "question_number": 24,
+      "question_id": "CHM-2010-ORIG-Q24",
+      "canonical_id": "CHM-2010-Q24",
+      "aloc_id": "bf23a639-2536-4d88-b95c-fbd4da7be862",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2010,
+      "topic": "Energetics",
+      "subtopic": "Entropy",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-ENERGETICS",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "determine the effects of these factors on equilibrium constant"
+      ],
+      "question": "In which of the following is the entropy change positive",
+      "options": {
+        "A": "Reaction between an acid and a base",
+        "B": "Addition of concentrated acid to water",
+        "C": "Dissolution of sodium metal in water",
+        "D": "Thermal dissociation of ammonium chloride"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2010 Chemistry Question 24 (Energetics — Entropy). Syllabus objective: determine the effects of these factors on equilibrium constant Verified answer: Option C (Dissolution of sodium metal in water).",
+      "explanation_short": "Correct Option: C (Dissolution of sodium metal in water) · Topic: Energetics (Entropy).",
+      "explanation_pidgin": "For dis JAMB 2010 Chemistry question under Energetics (Entropy), the correct answer na Option C (Dissolution of sodium metal in water)."
+    },
+    {
+      "question_number": 25,
+      "question_id": "CHM-2010-ORIG-Q25",
+      "canonical_id": "CHM-2010-Q25",
+      "aloc_id": "1d5ac8b2-e134-4b0a-99e5-511a20af9b41",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2010,
+      "topic": "Energetics",
+      "subtopic": "Spontaneity Of Reactions",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-ENERGETICS",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "determine the effects of these factors on equilibrium constant"
+      ],
+      "question": "If a reaction is exothermic and thee is a great disorder, it means that",
+      "options": {
+        "A": "The reaction is in a state of equilibrium",
+        "B": "There will be a large increase in free energy",
+        "C": "There will be a large decrease in free energy",
+        "D": "The reaction is static"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2010 Chemistry Question 25 (Energetics — Spontaneity Of Reactions). Syllabus objective: determine the effects of these factors on equilibrium constant Verified answer: Option B (There will be a large increase in free energy).",
+      "explanation_short": "Correct Option: B (There will be a large increase in free energy) · Topic: Energetics (Spontaneity Of Reactions).",
+      "explanation_pidgin": "For dis JAMB 2010 Chemistry question under Energetics (Spontaneity Of Reactions), the correct answer na Option B (There will be a large increase in free energy)."
+    },
+    {
+      "question_number": 26,
+      "question_id": "CHM-2010-ORIG-Q26",
+      "canonical_id": "CHM-2010-Q26",
+      "aloc_id": "2e10f063-2cb8-45b2-96ec-9f0156937c5e",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2010,
+      "topic": "Energetics",
+      "subtopic": "Activation Energy",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-ENERGETICS",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "determine the effects of these factors on equilibrium constant"
+      ],
+      "question": "In the preparation of oxygen by heating KCIO3 in the presence of MnC2, only moderate hear is needed because the catalyst acts by",
+      "options": {
+        "A": "Increasing the surface area of the reactant",
+        "B": "Increasing the rate of the reaction",
+        "C": "Lowering the energy barrier of the reaction",
+        "D": "Lowering the pressure of the reaction"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2010 Chemistry Question 26 (Energetics — Activation Energy). Syllabus objective: determine the effects of these factors on equilibrium constant Verified answer: Option C (Lowering the energy barrier of the reaction).",
+      "explanation_short": "Correct Option: C (Lowering the energy barrier of the reaction) · Topic: Energetics (Activation Energy).",
+      "explanation_pidgin": "For dis JAMB 2010 Chemistry question under Energetics (Activation Energy), the correct answer na Option C (Lowering the energy barrier of the reaction)."
+    },
+    {
+      "question_number": 27,
+      "question_id": "CHM-2010-ORIG-Q27",
+      "canonical_id": "CHM-2010-Q27",
+      "aloc_id": "e2eb7573-3614-4531-a32e-0670592f8854",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2010,
+      "topic": "Energetics",
+      "subtopic": "Equilibrium",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-ENERGETICS",
+      "difficulty_score": 4,
+      "learning_objectives": [
+        "determine the effects of these factors on equilibrium constant"
+      ],
+      "question": "2H2(g) + O2(g) ⇌ 2H2O(g) ΔH = - ve What happens to the equilibrium constant of the reaction above if the temperature is increased?",
+      "options": {
+        "A": "It becomes zero",
+        "B": "It decreases",
+        "C": "It increases",
+        "D": "It is unaffected"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2010 Chemistry Question 27 (Energetics — Equilibrium). Syllabus objective: determine the effects of these factors on equilibrium constant Verified answer: Option B (It decreases).",
+      "explanation_short": "Correct Option: B (It decreases) · Topic: Energetics (Equilibrium).",
+      "explanation_pidgin": "For dis JAMB 2010 Chemistry question under Energetics (Equilibrium), the correct answer na Option B (It decreases)."
+    },
+    {
+      "question_number": 28,
+      "question_id": "CHM-2010-ORIG-Q28",
+      "canonical_id": "CHM-2010-Q28",
+      "aloc_id": "0bc7b3ca-18b3-46d4-8dee-490842407151",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2010,
+      "topic": "Inorganic Chemistry",
+      "subtopic": "UTME Objective",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-INORGANIC-CHEMISTRY",
+      "difficulty_score": 4,
+      "learning_objectives": [
+        "compare the properties and uses of alloys to pure metals"
+      ],
+      "question": "To a solution of an unknown compound, a little dilute Tetraoxosulphate (IV) acid was added with some freshly prepared (II) Tetraoxosulphate (VI) Solution. The brown ring observed after the addition of a stream of concentrated Tetraoxosulphate (VI) acid confirmed the presence of",
+      "options": {
+        "A": "CI",
+        "B": "SO",
+        "C": "NO",
+        "D": "CO"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2010 Chemistry Question 28 (Inorganic Chemistry — UTME Objective). Syllabus objective: compare the properties and uses of alloys to pure metals Verified answer: Option C (NO).",
+      "explanation_short": "Correct Option: C (NO) · Topic: Inorganic Chemistry (UTME Objective).",
+      "explanation_pidgin": "For dis JAMB 2010 Chemistry question under Inorganic Chemistry (UTME Objective), the correct answer na Option C (NO)."
+    },
+    {
+      "question_number": 29,
+      "question_id": "CHM-2010-ORIG-Q29",
+      "canonical_id": "CHM-2010-Q29",
+      "aloc_id": "da3b840c-f550-47cf-bf33-153532e2a0db",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2010,
+      "topic": "Organic Chemistry",
+      "subtopic": "Reactions Of Organics",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-ORGANIC-CHEMISTRY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "distinguish between thermoplastic and thermosetting plastics"
+      ],
+      "question": "Which of the following is used as a rocket fuel",
+      "options": {
+        "A": "CH3COOH",
+        "B": "H2SO4",
+        "C": "HCL",
+        "D": "HNO3"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2010 Chemistry Question 29 (Organic Chemistry — Reactions Of Organics). Syllabus objective: distinguish between thermoplastic and thermosetting plastics Verified answer: Option D (HNO3).",
+      "explanation_short": "Correct Option: D (HNO3) · Topic: Organic Chemistry (Reactions Of Organics).",
+      "explanation_pidgin": "For dis JAMB 2010 Chemistry question under Organic Chemistry (Reactions Of Organics), the correct answer na Option D (HNO3)."
+    },
+    {
+      "question_number": 30,
+      "question_id": "CHM-2010-ORIG-Q30",
+      "canonical_id": "CHM-2010-Q30",
+      "aloc_id": "03decbf3-7020-417a-8e7e-7e5ef0db3c23",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2010,
+      "topic": "Inorganic Chemistry",
+      "subtopic": "UTME Objective",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-INORGANIC-CHEMISTRY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "compare the properties and uses of alloys to pure metals"
+      ],
+      "question": "A constituent common to moist air, it gradually rusts. This is due to the formation of",
+      "options": {
+        "A": "Silver",
+        "B": "Copper",
+        "C": "Tin",
+        "D": "Lead"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2010 Chemistry Question 30 (Inorganic Chemistry — UTME Objective). Syllabus objective: compare the properties and uses of alloys to pure metals Verified answer: Option C (Tin).",
+      "explanation_short": "Correct Option: C (Tin) · Topic: Inorganic Chemistry (UTME Objective).",
+      "explanation_pidgin": "For dis JAMB 2010 Chemistry question under Inorganic Chemistry (UTME Objective), the correct answer na Option C (Tin)."
+    },
+    {
+      "question_number": 31,
+      "question_id": "CHM-2010-ORIG-Q31",
+      "canonical_id": "CHM-2010-Q31",
+      "aloc_id": "53c97ec7-0178-4cd7-a07b-dde0fbe6813e",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2010,
+      "topic": "Inorganic Chemistry",
+      "subtopic": "Oxidation Reduction",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-INORGANIC-CHEMISTRY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "compare the properties and uses of alloys to pure metals"
+      ],
+      "question": "When iron is exposed to moist air, it gradually rusts. This is due to the formation of",
+      "options": {
+        "A": "Anahydrous iron (III) oxide",
+        "B": "Anhydrous iron (II) oxide",
+        "C": "Hydrated iron (II) oxide",
+        "D": "Hydrated iron (III) oxide"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2010 Chemistry Question 31 (Inorganic Chemistry — Oxidation Reduction). Syllabus objective: compare the properties and uses of alloys to pure metals Verified answer: Option D (Hydrated iron (III) oxide).",
+      "explanation_short": "Correct Option: D (Hydrated iron (III) oxide) · Topic: Inorganic Chemistry (Oxidation Reduction).",
+      "explanation_pidgin": "For dis JAMB 2010 Chemistry question under Inorganic Chemistry (Oxidation Reduction), the correct answer na Option D (Hydrated iron (III) oxide)."
+    },
+    {
+      "question_number": 32,
+      "question_id": "CHM-2010-ORIG-Q32",
+      "canonical_id": "CHM-2010-Q32",
+      "aloc_id": "6d588ce9-1817-468a-8759-f74c8ef2588c",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2010,
+      "topic": "Inorganic Chemistry",
+      "subtopic": "Metals",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-INORGANIC-CHEMISTRY",
+      "difficulty_score": 2,
+      "learning_objectives": [
+        "compare the properties and uses of alloys to pure metals"
+      ],
+      "question": "A compound gives an orange red colour to a non luminous flame. This compound is likely to contain",
+      "options": {
+        "A": "Ca2+",
+        "B": "Fe3+",
+        "C": "Fe2+",
+        "D": "Na+"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2010 Chemistry Question 32 (Inorganic Chemistry — Metals). Syllabus objective: compare the properties and uses of alloys to pure metals Verified answer: Option A (Ca2+).",
+      "explanation_short": "Correct Option: A (Ca2+) · Topic: Inorganic Chemistry (Metals).",
+      "explanation_pidgin": "For dis JAMB 2010 Chemistry question under Inorganic Chemistry (Metals), the correct answer na Option A (Ca2+)."
+    },
+    {
+      "question_number": 33,
+      "question_id": "CHM-2010-ORIG-Q33",
+      "canonical_id": "CHM-2010-Q33",
+      "aloc_id": "306b6687-3351-4a4b-8552-758d53e58160",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2010,
+      "topic": "Chemistry And Industry",
+      "subtopic": "Chemical Industries",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-CHEMISTRY-AND-INDUSTRY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "relate industrial processes to biotechnology"
+      ],
+      "question": "Stainless steel is used for making",
+      "options": {
+        "A": "Tools",
+        "B": "Coins and medals",
+        "C": "Moving parts of clocks",
+        "D": "Magnets"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2010 Chemistry Question 33 (Chemistry And Industry — Chemical Industries). Syllabus objective: relate industrial processes to biotechnology Verified answer: Option A (Tools).",
+      "explanation_short": "Correct Option: A (Tools) · Topic: Chemistry And Industry (Chemical Industries).",
+      "explanation_pidgin": "For dis JAMB 2010 Chemistry question under Chemistry And Industry (Chemical Industries), the correct answer na Option A (Tools)."
+    },
+    {
+      "question_number": 34,
+      "question_id": "CHM-2010-ORIG-Q34",
+      "canonical_id": "CHM-2010-Q34",
+      "aloc_id": "fa165ca5-e0c2-410d-b535-e203b8d5adeb",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2010,
+      "topic": "Chemistry And Industry",
+      "subtopic": "Raw Materials",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-CHEMISTRY-AND-INDUSTRY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "relate industrial processes to biotechnology"
+      ],
+      "question": "The residual solids from the fractional distillation of petroleum are used as",
+      "options": {
+        "A": "Raw materials for the cracking process",
+        "B": "Fuel for driving tractors",
+        "C": "Fuel for jet engines",
+        "D": "Coatings for pipes"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2010 Chemistry Question 34 (Chemistry And Industry — Raw Materials). Syllabus objective: relate industrial processes to biotechnology Verified answer: Option D (Coatings for pipes).",
+      "explanation_short": "Correct Option: D (Coatings for pipes) · Topic: Chemistry And Industry (Raw Materials).",
+      "explanation_pidgin": "For dis JAMB 2010 Chemistry question under Chemistry And Industry (Raw Materials), the correct answer na Option D (Coatings for pipes)."
+    },
+    {
+      "question_number": 35,
+      "question_id": "CHM-2010-ORIG-Q35",
+      "canonical_id": "CHM-2010-Q35",
+      "aloc_id": "bf6ce8e8-0ea4-4314-97c5-924af24f3c70",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2010,
+      "topic": "Organic Chemistry",
+      "subtopic": "Alkanes Alkenes Alkynes",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-ORGANIC-CHEMISTRY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "distinguish between thermoplastic and thermosetting plastics"
+      ],
+      "question": "Which of the following is used as fuel in miners’ lamp",
+      "options": {
+        "A": "Ethyne",
+        "B": "Ethane",
+        "C": "Ethane",
+        "D": "Ethanol"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2010 Chemistry Question 35 (Organic Chemistry — Alkanes Alkenes Alkynes). Syllabus objective: distinguish between thermoplastic and thermosetting plastics Verified answer: Option A (Ethyne).",
+      "explanation_short": "Correct Option: A (Ethyne) · Topic: Organic Chemistry (Alkanes Alkenes Alkynes).",
+      "explanation_pidgin": "For dis JAMB 2010 Chemistry question under Organic Chemistry (Alkanes Alkenes Alkynes), the correct answer na Option A (Ethyne)."
+    },
+    {
+      "question_number": 36,
+      "question_id": "CHM-2010-ORIG-Q36",
+      "canonical_id": "CHM-2010-Q36",
+      "aloc_id": "07acac92-6367-4509-a3c1-a47a042b1ca2",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2010,
+      "topic": "Organic Chemistry",
+      "subtopic": "UTME Objective",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-ORGANIC-CHEMISTRY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "distinguish between thermoplastic and thermosetting plastics"
+      ],
+      "question": "Which of the following organic compounds is very soluble in water",
+      "options": {
+        "A": "C2H2",
+        "B": "C2H4",
+        "C": "CH3COOC2H5",
+        "D": "CH3COOH"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2010 Chemistry Question 36 (Organic Chemistry — UTME Objective). Syllabus objective: distinguish between thermoplastic and thermosetting plastics Verified answer: Option D (CH3COOH).",
+      "explanation_short": "Correct Option: D (CH3COOH) · Topic: Organic Chemistry (UTME Objective).",
+      "explanation_pidgin": "For dis JAMB 2010 Chemistry question under Organic Chemistry (UTME Objective), the correct answer na Option D (CH3COOH)."
+    },
+    {
+      "question_number": 37,
+      "question_id": "CHM-2010-ORIG-Q37",
+      "canonical_id": "CHM-2010-Q37",
+      "aloc_id": "cc2b557b-acf7-4cf8-adea-31c5b9d92e86",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2010,
+      "topic": "Organic Chemistry",
+      "subtopic": "Reactions Of Organics",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-ORGANIC-CHEMISTRY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "distinguish between thermoplastic and thermosetting plastics"
+      ],
+      "question": "Benzene reacts with hydrogen in the presence of nickel catalyst at 1800C to give",
+      "options": {
+        "A": "Toluene",
+        "B": "Cyclopentane",
+        "C": "Cyclohexane",
+        "D": "Xylene"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2010 Chemistry Question 37 (Organic Chemistry — Reactions Of Organics). Syllabus objective: distinguish between thermoplastic and thermosetting plastics Verified answer: Option C (Cyclohexane).",
+      "explanation_short": "Correct Option: C (Cyclohexane) · Topic: Organic Chemistry (Reactions Of Organics).",
+      "explanation_pidgin": "For dis JAMB 2010 Chemistry question under Organic Chemistry (Reactions Of Organics), the correct answer na Option C (Cyclohexane)."
+    },
+    {
+      "question_number": 38,
+      "question_id": "CHM-2010-ORIG-Q38",
+      "canonical_id": "CHM-2010-Q38",
+      "aloc_id": "28d22c5f-d1f2-49e7-a38e-38e9fd86e547",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2010,
+      "topic": "Organic Chemistry",
+      "subtopic": "Functional Groups",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-ORGANIC-CHEMISTRY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "distinguish between thermoplastic and thermosetting plastics"
+      ],
+      "question": "Which of the following is used to hasten the ripening of fruit",
+      "options": {
+        "A": "Ethanol",
+        "B": "Ethyne",
+        "C": "Ethane",
+        "D": "Ethane"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2010 Chemistry Question 38 (Organic Chemistry — Functional Groups). Syllabus objective: distinguish between thermoplastic and thermosetting plastics Verified answer: Option D (Ethane).",
+      "explanation_short": "Correct Option: D (Ethane) · Topic: Organic Chemistry (Functional Groups).",
+      "explanation_pidgin": "For dis JAMB 2010 Chemistry question under Organic Chemistry (Functional Groups), the correct answer na Option D (Ethane)."
+    },
+    {
+      "question_number": 39,
+      "question_id": "CHM-2010-ORIG-Q39",
+      "canonical_id": "CHM-2010-Q39",
+      "aloc_id": "195babdc-8359-4915-9bbf-a9ed005c6de1",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2010,
+      "topic": "Organic Chemistry",
+      "subtopic": "Reactions Of Organics",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-ORGANIC-CHEMISTRY",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "distinguish between thermoplastic and thermosetting plastics"
+      ],
+      "question": "The final products of the reaction between methane and chloride in the presence of ultraviolet light are hydrogen chloride and",
+      "options": {
+        "A": "Dichloromethane",
+        "B": "Tetrachloromethane",
+        "C": "Chloromethane",
+        "D": "Trichloromethane"
+      },
+      "answer": "B",
+      "explanation": "Official JAMB 2010 Chemistry Question 39 (Organic Chemistry — Reactions Of Organics). Syllabus objective: distinguish between thermoplastic and thermosetting plastics Verified answer: Option B (Tetrachloromethane).",
+      "explanation_short": "Correct Option: B (Tetrachloromethane) · Topic: Organic Chemistry (Reactions Of Organics).",
+      "explanation_pidgin": "For dis JAMB 2010 Chemistry question under Organic Chemistry (Reactions Of Organics), the correct answer na Option B (Tetrachloromethane)."
+    },
+    {
+      "question_number": 40,
+      "question_id": "CHM-2010-ORIG-Q40",
+      "canonical_id": "CHM-2010-Q40",
+      "aloc_id": "0b774fef-085a-45ca-9e4c-db36b06286af",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2010,
+      "topic": "States Of Matter",
+      "subtopic": "UTME Objective",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-STATES-OF-MATTER",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "provide typical examples of suspensions and colloids"
+      ],
+      "question": "The correct order of increasing boiling points of the following compounds C3H7OH, C7H16 and C4H10 is",
+      "options": {
+        "A": "C4H10 → C7H16 → C3H7OH",
+        "B": "C7H16 → C3H7OH → C4H16",
+        "C": "C4H10 → C3H7OH → C4H10",
+        "D": "C3H7OH → C4H10 → C7H16"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2010 Chemistry Question 40 (States Of Matter — UTME Objective). Syllabus objective: provide typical examples of suspensions and colloids Verified answer: Option A (C4H10 → C7H16 → C3H7OH).",
+      "explanation_short": "Correct Option: A (C4H10 → C7H16 → C3H7OH) · Topic: States Of Matter (UTME Objective).",
+      "explanation_pidgin": "For dis JAMB 2010 Chemistry question under States Of Matter (UTME Objective), the correct answer na Option A (C4H10 → C7H16 → C3H7OH)."
+    },
+    {
+      "question_number": 41,
+      "question_id": "CHM-2010-ORIG-Q41",
+      "canonical_id": "CHM-2010-Q41",
+      "aloc_id": "b46c0940-3a21-47b9-ad8d-30736cce2073",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2010,
+      "topic": "Organic Chemistry",
+      "subtopic": "Alkanes Alkenes Alkynes",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-ORGANIC-CHEMISTRY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "distinguish between thermoplastic and thermosetting plastics"
+      ],
+      "question": "One of the major uses of Alkanes is",
+      "options": {
+        "A": "In the hydrogenation of oils",
+        "B": "In the textile industries",
+        "C": "In the production of plastics",
+        "D": "As domestic and industrial fuels"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2010 Chemistry Question 41 (Organic Chemistry — Alkanes Alkenes Alkynes). Syllabus objective: distinguish between thermoplastic and thermosetting plastics Verified answer: Option D (As domestic and industrial fuels).",
+      "explanation_short": "Correct Option: D (As domestic and industrial fuels) · Topic: Organic Chemistry (Alkanes Alkenes Alkynes).",
+      "explanation_pidgin": "For dis JAMB 2010 Chemistry question under Organic Chemistry (Alkanes Alkenes Alkynes), the correct answer na Option D (As domestic and industrial fuels)."
+    },
+    {
+      "question_number": 42,
+      "question_id": "CHM-2010-ORIG-Q42",
+      "canonical_id": "CHM-2010-Q42",
+      "aloc_id": "8f98be83-e6b6-487d-9a1e-c40736b61fcb",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2010,
+      "topic": "Organic Chemistry",
+      "subtopic": "Functional Groups",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-ORGANIC-CHEMISTRY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "distinguish between thermoplastic and thermosetting plastics"
+      ],
+      "question": "The haloalkanes used in the dry cleaning industries are",
+      "options": {
+        "A": "Chloroethane and dichloroethene",
+        "B": "trichloroethene and tetrachloroethene",
+        "C": "chloromethane and dichloroethene",
+        "D": "Trichloromethane and tetrachloromethane"
+      },
+      "answer": "D",
+      "explanation": "Official JAMB 2010 Chemistry Question 42 (Organic Chemistry — Functional Groups). Syllabus objective: distinguish between thermoplastic and thermosetting plastics Verified answer: Option D (Trichloromethane and tetrachloromethane).",
+      "explanation_short": "Correct Option: D (Trichloromethane and tetrachloromethane) · Topic: Organic Chemistry (Functional Groups).",
+      "explanation_pidgin": "For dis JAMB 2010 Chemistry question under Organic Chemistry (Functional Groups), the correct answer na Option D (Trichloromethane and tetrachloromethane)."
+    },
+    {
+      "question_number": 43,
+      "question_id": "CHM-2010-ORIG-Q43",
+      "canonical_id": "CHM-2010-Q43",
+      "aloc_id": "4a269760-293b-456a-b40e-df9e441eab3b",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2010,
+      "topic": "Organic Chemistry",
+      "subtopic": "Alkanes Alkenes Alkynes",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-ORGANIC-CHEMISTRY",
+      "difficulty_score": 3,
+      "learning_objectives": [
+        "distinguish between thermoplastic and thermosetting plastics"
+      ],
+      "question": "Two hydrocarbons X and Y were treated with bromine water. Decolorized the solution and Y did not. Which class of compound does Y belong",
+      "options": {
+        "A": "Alkynes",
+        "B": "Alkenes",
+        "C": "Alkanes",
+        "D": "Benzene"
+      },
+      "answer": "C",
+      "explanation": "Official JAMB 2010 Chemistry Question 43 (Organic Chemistry — Alkanes Alkenes Alkynes). Syllabus objective: distinguish between thermoplastic and thermosetting plastics Verified answer: Option C (Alkanes).",
+      "explanation_short": "Correct Option: C (Alkanes) · Topic: Organic Chemistry (Alkanes Alkenes Alkynes).",
+      "explanation_pidgin": "For dis JAMB 2010 Chemistry question under Organic Chemistry (Alkanes Alkenes Alkynes), the correct answer na Option C (Alkanes)."
+    },
+    {
+      "question_number": 44,
+      "question_id": "CHM-2010-ORIG-Q44",
+      "canonical_id": "CHM-2010-Q44",
+      "aloc_id": "264b50ce-1a2e-45dc-863c-abdf768b291d",
+      "difficulty_id": "original",
+      "subject": "Chemistry",
+      "year": 2010,
+      "topic": "Organic Chemistry",
+      "subtopic": "Reactions Of Organics",
+      "section": null,
+      "image_url": null,
+      "aloc_category": "others",
+      "curriculum_alignment": "JAMB-SS3-CHEMISTRY-ORGANIC-CHEMISTRY",
+      "difficulty_score": 1,
+      "learning_objectives": [
+        "distinguish between thermoplastic and thermosetting plastics"
+      ],
+      "question": "The compound that is used as an anaesthetic is",
+      "options": {
+        "A": "CHCI3",
+        "B": "CH2C2",
+        "C": "CH3CI",
+        "D": "CCI4"
+      },
+      "answer": "A",
+      "explanation": "Official JAMB 2010 Chemistry Question 44 (Organic Chemistry — Reactions Of Organics). Syllabus objective: distinguish between thermoplastic and thermosetting plastics Verified answer: Option A (CHCI3).",
+      "explanation_short": "Correct Option: A (CHCI3) · Topic: Organic Chemistry (Reactions Of Organics).",
+      "explanation_pidgin": "For dis JAMB 2010 Chemistry question under Organic Chemistry (Reactions Of Organics), the correct answer na Option A (CHCI3)."
+    }
+  ]
+}
