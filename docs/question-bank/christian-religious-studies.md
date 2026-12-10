@@ -1,7 +1,7 @@
 # Christian Religious Studies — JAMB Original Questions & Gap Audit
 
 - **Subject Slug**: `christian-religious-studies`
-- **ALOC Extraction Status**: Complete (all 6 ALOC years 2009–2019 extracted)
+- **ALOC Extraction Status**: Not available in ALOC JAMB catalog
 - **Years Extracted Locally**: **6** (2009–2019)
 - **Total Original Questions Extracted**: **343**
 - **Total Missing Questions Inside Extracted Years (vs Standard JAMB Paper Counts)**: **1**
@@ -11,15 +11,15 @@
 
 ## Exact Missing Questions Summary (To Backfill Later)
 
-- **2013**: Extracted **49** / 50 expected (ALOC count: 49) — Missing: `Q50`
+- **2013**: Extracted **49** / 50 expected — Missing: `Q50`
 
 ## Year-by-Year Audit Table
 
 | Year | Extracted (Local) | ALOC Available | Expected JAMB Paper | Missing Count | Missing Question Numbers | Status |
 | ---: | ---: | ---: | ---: | ---: | :--- | :--- |
-| 2009 | 50 | 50 | 50 | 0 | None | Complete |
-| 2010 | 50 | 50 | 50 | 0 | None | Complete |
-| 2011 | 50 | 50 | 50 | 0 | None | Complete |
-| 2013 | 49 | 49 | 50 | 1 | Q50 | Missing 1 |
-| 2015 | 50 | 50 | 50 | 0 | None | Complete |
-| 2019 | 94 | 94 | 94 | 0 | None | Complete |
+| 2009 | 50 | — | 50 | 0 | None | Complete |
+| 2010 | 50 | — | 50 | 0 | None | Complete |
+| 2011 | 50 | — | 50 | 0 | None | Complete |
+| 2013 | 49 | — | 50 | 1 | Q50 | Missing 1 |
+| 2015 | 50 | — | 50 | 0 | None | Complete |
+| 2019 | 94 | — | 94 | 0 | None | Complete |

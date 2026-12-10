@@ -10,19 +10,19 @@ This folder documents every JAMB subject extracted from ALOC Station v1, includi
 
 | Subject | Doc | Years Extracted | Local Qs | Gaps Within Extracted Years | Missing Years (2000–2026) | ALOC Status |
 | :--- | :--- | :--- | ---: | ---: | :--- | :--- |
-| English Language | [english-language.md](./english-language.md) | 23 (2000–2022) | 1798 | 352 | 4 yrs (2023, 2024, 2025, 2026) | ALOC Complete (2000–2022) |
-| Mathematics | [mathematics.md](./mathematics.md) | 27 (2000–2026) | 1264 | 36 | None | ALOC Complete (2000–2026) |
-| Physics | [physics.md](./physics.md) | 23 (2004–2026) | 1067 | 35 | 4 yrs (2000, 2001, 2002, 2003) | ALOC Complete (2004–2026) |
-| Chemistry | [chemistry.md](./chemistry.md) | 26 (2001–2026) | 1184 | 46 | 1 yrs (2000) | ALOC Complete (2001–2026) |
-| Biology | [biology.md](./biology.md) | 10 (2003–2012) | 383 | 117 | 17 yrs (2000, 2001, 2002, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026) | ALOC Complete (2003–2012) |
-| Economics | [economics.md](./economics.md) | 23 (2004–2026) | 1076 | 4 | 4 yrs (2000, 2001, 2002, 2003) | ALOC Complete (2004–2026) |
-| Financial Accounting | [accounting.md](./accounting.md) | 29 (1997–2025) | 1374 | 103 | 1 yrs (2026) | ALOC Complete (1997–2025) |
-| Commerce | [commerce.md](./commerce.md) | 15 (2000–2016) | 728 | 22 | 12 yrs (2014, 2015, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026) | ALOC Complete (2000–2016) |
-| Government | [government.md](./government.md) | 26 (2001–2026) | 1254 | 6 | 1 yrs (2000) | ALOC Complete (2001–2026) |
-| Literature-in-English | [literature-in-english.md](./literature-in-english.md) | 8 (2008–2020) | 337 | 13 | 19 yrs (2000, 2001, 2002, 2003, 2004, 2005, 2006, 2007, 2011, 2012, 2013, 2014, 2015, 2021, 2022, 2023, 2024, 2025, 2026) | ALOC Complete (2008–2020) |
-| Christian Religious Studies | [christian-religious-studies.md](./christian-religious-studies.md) | 6 (2009–2019) | 343 | 1 | 21 yrs (2000, 2001, 2002, 2003, 2004, 2005, 2006, 2007, 2008, 2012, 2014, 2016, 2017, 2018, 2020, 2021, 2022, 2023, 2024, 2025, 2026) | ALOC Complete (2009–2019) |
+| English Language | [english-language.md](./english-language.md) | 23 (2000–2022) | 1798 | 352 | 4 yrs (2023, 2024, 2025, 2026) | Not on ALOC |
+| Mathematics | [mathematics.md](./mathematics.md) | 27 (2000–2026) | 1264 | 36 | None | Not on ALOC |
+| Physics | [physics.md](./physics.md) | 23 (2004–2026) | 1067 | 35 | 4 yrs (2000, 2001, 2002, 2003) | Not on ALOC |
+| Chemistry | [chemistry.md](./chemistry.md) | 26 (2001–2026) | 1184 | 46 | 1 yrs (2000) | Not on ALOC |
+| Biology | [biology.md](./biology.md) | 10 (2003–2012) | 383 | 117 | 17 yrs (2000, 2001, 2002, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026) | Not on ALOC |
+| Economics | [economics.md](./economics.md) | 23 (2004–2026) | 1076 | 4 | 4 yrs (2000, 2001, 2002, 2003) | Not on ALOC |
+| Financial Accounting | [accounting.md](./accounting.md) | 29 (1997–2025) | 1374 | 103 | 1 yrs (2026) | Not on ALOC |
+| Commerce | [commerce.md](./commerce.md) | 15 (2000–2016) | 728 | 22 | 12 yrs (2014, 2015, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026) | Not on ALOC |
+| Government | [government.md](./government.md) | 26 (2001–2026) | 1254 | 6 | 1 yrs (2000) | Not on ALOC |
+| Literature-in-English | [literature-in-english.md](./literature-in-english.md) | 8 (2008–2020) | 337 | 13 | 19 yrs (2000, 2001, 2002, 2003, 2004, 2005, 2006, 2007, 2011, 2012, 2013, 2014, 2015, 2021, 2022, 2023, 2024, 2025, 2026) | Not on ALOC |
+| Christian Religious Studies | [christian-religious-studies.md](./christian-religious-studies.md) | 6 (2009–2019) | 343 | 1 | 21 yrs (2000, 2001, 2002, 2003, 2004, 2005, 2006, 2007, 2008, 2012, 2014, 2016, 2017, 2018, 2020, 2021, 2022, 2023, 2024, 2025, 2026) | Not on ALOC |
 | Islamic Religious Studies | [islamic-religious-studies.md](./islamic-religious-studies.md) | 1 (2020–2020) | 5 | 35 | 26 yrs (2000, 2001, 2002, 2003, 2004, 2005, 2006, 2007, 2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2021, 2022, 2023, 2024, 2025, 2026) | Not on ALOC |
-| Geography | [geography.md](./geography.md) | 5 (2016–2020) | 200 | 0 | 22 yrs (2000, 2001, 2002, 2003, 2004, 2005, 2006, 2007, 2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2021, 2022, 2023, 2024, 2025, 2026) | ALOC Complete (2016–2020) |
+| Geography | [geography.md](./geography.md) | 5 (2016–2020) | 200 | 0 | 22 yrs (2000, 2001, 2002, 2003, 2004, 2005, 2006, 2007, 2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2021, 2022, 2023, 2024, 2025, 2026) | Not on ALOC |
 | Agricultural Science | [agricultural-science.md](./agricultural-science.md) | 1 (2020–2020) | 5 | 35 | 26 yrs (2000, 2001, 2002, 2003, 2004, 2005, 2006, 2007, 2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2021, 2022, 2023, 2024, 2025, 2026) | Not on ALOC |
 
 ## How to Refresh After Any Subject Batch

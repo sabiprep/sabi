@@ -1,7 +1,7 @@
 # Geography — JAMB Original Questions & Gap Audit
 
 - **Subject Slug**: `geography`
-- **ALOC Extraction Status**: Complete (all 5 ALOC years 2016–2020 extracted)
+- **ALOC Extraction Status**: Not available in ALOC JAMB catalog
 - **Years Extracted Locally**: **5** (2016–2020)
 - **Total Original Questions Extracted**: **200**
 - **Total Missing Questions Inside Extracted Years (vs Standard JAMB Paper Counts)**: **0**
@@ -17,8 +17,8 @@
 
 | Year | Extracted (Local) | ALOC Available | Expected JAMB Paper | Missing Count | Missing Question Numbers | Status |
 | ---: | ---: | ---: | ---: | ---: | :--- | :--- |
-| 2016 | 40 | 40 | 40 | 0 | None | Complete |
-| 2017 | 40 | 40 | 40 | 0 | None | Complete |
-| 2018 | 40 | 40 | 40 | 0 | None | Complete |
-| 2019 | 40 | 40 | 40 | 0 | None | Complete |
-| 2020 | 40 | 40 | 40 | 0 | None | Complete |
+| 2016 | 40 | — | 40 | 0 | None | Complete |
+| 2017 | 40 | — | 40 | 0 | None | Complete |
+| 2018 | 40 | — | 40 | 0 | None | Complete |
+| 2019 | 40 | — | 40 | 0 | None | Complete |
+| 2020 | 40 | — | 40 | 0 | None | Complete |
