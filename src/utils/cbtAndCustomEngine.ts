@@ -322,6 +322,19 @@ function normalizeBaseQuestionId(id: string): string {
   return id.replace(/-(cbt-\d+|r\d+|y\d+)$/i, '');
 }
 
+function extractCanonicalQuestionNumber(id: string): number {
+  const baseId = normalizeBaseQuestionId(id);
+  const qMatch = baseId.match(/-Q(\d+)$/i);
+  if (qMatch) {
+    return Number.parseInt(qMatch[1], 10);
+  }
+  const trailingMatch = baseId.match(/(\d+)$/);
+  if (trailingMatch) {
+    return Number.parseInt(trailingMatch[1], 10);
+  }
+  return Number.MAX_SAFE_INTEGER;
+}
+
 function filterUniqueSubjectQuestions(
   subjectCanonical: string,
   options?: {
@@ -400,6 +413,18 @@ export function getQuestionsForSubject(
   const uniquePool = filterUniqueSubjectQuestions(subjectCanonical, options);
   if (uniquePool.length === 0 || count <= 0) {
     return [];
+  }
+
+  // Specific Past JAMB Year papers must NEVER be shuffled or re-ordered by seen/weak history:
+  // restarting the same year must always open at Question 1 in exact canonical paper sequence.
+  if (typeof options?.year === 'number' && options.year > 0) {
+    const canonicalOrdered = [...uniquePool].sort((a, b) => {
+      const numDiff =
+        extractCanonicalQuestionNumber(a.id) - extractCanonicalQuestionNumber(b.id);
+      if (numDiff !== 0) return numDiff;
+      return normalizeBaseQuestionId(a.id).localeCompare(normalizeBaseQuestionId(b.id));
+    });
+    return canonicalOrdered.slice(0, Math.min(count, canonicalOrdered.length));
   }
 
   const targetTier =
