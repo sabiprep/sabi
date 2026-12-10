@@ -20,7 +20,10 @@ import {
   getCbtAvailabilityReport,
 } from './cbtAndCustomEngine';
 import { resolvePublicQuestionByIdAsync } from './questionSnapshotStore';
-import { buildSupabaseRowsFromFolders } from '../../scripts/sync-question-bank-supabase';
+import {
+  buildSupabaseRowsFromFolders,
+  normalizeSupabaseProjectUrl,
+} from '../../scripts/sync-question-bank-supabase';
 import {
   auditQuestionForMathOrMediaRepair,
   generateThreeTierTwinsForQuestion,
@@ -369,6 +372,21 @@ describe('Stage E — 14-Subject Question Bank, 23-Subject JAMB Coverage & Lazy 
     expect(result.rejectedTwins).toHaveLength(1);
     expect(result.rejectedTwins[0].variant).toBe('twin2');
     expect(result.rejectedTwins[0].reason).toContain('mismatch');
+  });
+
+  it('normalizes SUPABASE_URL inputs so /rest/v1 or dashboard URLs do not trigger Invalid path specified in request URL', () => {
+    expect(normalizeSupabaseProjectUrl('https://dnrzixaasphxiswjyglj.supabase.co')).toBe(
+      'https://dnrzixaasphxiswjyglj.supabase.co'
+    );
+    expect(normalizeSupabaseProjectUrl('https://dnrzixaasphxiswjyglj.supabase.co/rest/v1/')).toBe(
+      'https://dnrzixaasphxiswjyglj.supabase.co'
+    );
+    expect(normalizeSupabaseProjectUrl('"https://dnrzixaasphxiswjyglj.supabase.co/auth/v1"')).toBe(
+      'https://dnrzixaasphxiswjyglj.supabase.co'
+    );
+    expect(
+      normalizeSupabaseProjectUrl('https://supabase.com/dashboard/project/dnrzixaasphxiswjyglj/settings/api')
+    ).toBe('https://dnrzixaasphxiswjyglj.supabase.co');
   });
 });
 

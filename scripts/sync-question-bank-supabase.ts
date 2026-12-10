@@ -324,6 +324,32 @@ function parseCliArgs(argv: string[]) {
   return { dryRun, subjectFilter, variantFilter };
 }
 
+export function normalizeSupabaseProjectUrl(raw: string | undefined): string {
+  const cleaned = (raw || '')
+    .trim()
+    .replace(/^['"]+|['"]+$/g, '')
+    .replace(/\/rest\/v1\/?$/i, '')
+    .replace(/\/auth\/v1\/?$/i, '')
+    .replace(/\/+$/, '');
+  if (!cleaned) return '';
+
+  try {
+    const parsed = new URL(cleaned);
+    // If someone pasted a Supabase Dashboard URL (https://supabase.com/dashboard/project/<ref>/...),
+    // extract the project ref automatically into https://<ref>.supabase.co
+    if (/^(www\.)?supabase\.com$/i.test(parsed.hostname)) {
+      const match = parsed.pathname.match(/\/project\/([a-z0-9]{15,30})/i);
+      if (match?.[1]) {
+        return `https://${match[1]}.supabase.co`;
+      }
+      return '';
+    }
+    return parsed.origin;
+  } catch {
+    return cleaned;
+  }
+}
+
 async function runCli() {
   const { dryRun, subjectFilter, variantFilter } = parseCliArgs(process.argv.slice(2));
   console.log('[SABI Question Sync] Scanning ordered local question bank...');
@@ -353,14 +379,25 @@ async function runCli() {
     return;
   }
 
-  const supabaseUrl = process.env.SUPABASE_URL?.trim();
-  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
-  if (!supabaseUrl || !serviceRoleKey) {
+  const supabaseUrl = normalizeSupabaseProjectUrl(
+    process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL
+  );
+  const serviceRoleKey = (
+    process.env.SUPABASE_SERVICE_ROLE_KEY ||
+    process.env.SUPABASE_SECRET_KEY ||
+    ''
+  )
+    .trim()
+    .replace(/^['"]+|['"]+$/g, '');
+
+  if (!supabaseUrl || !/^https?:\/\/[^/]+$/i.test(supabaseUrl) || !serviceRoleKey) {
     console.error(
-      '[SABI Question Sync] Missing SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY in environment. Set them in .env before running live sync.'
+      '[SABI Question Sync] Missing or invalid SUPABASE_URL (expected https://<project-ref>.supabase.co with no /rest/v1 path) or SUPABASE_SERVICE_ROLE_KEY in .env.'
     );
     process.exit(1);
   }
+
+  console.log(`[SABI Question Sync] Target Supabase host: ${supabaseUrl}`);
 
   const supabase = createClient(supabaseUrl, serviceRoleKey, {
     auth: { autoRefreshToken: false, persistSession: false },
