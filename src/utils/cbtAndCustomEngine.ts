@@ -2,6 +2,7 @@ import {
   getCatalogAvailableCbtYears,
   getClientSeedQuestions,
   getClientSeedQuestionsRevision,
+  getLoadedSubjectSlugs,
   isStarterPlaceholderQuestionId,
 } from '../data/clientQuestionBank';
 import { CATALOG_SUBJECT_METADATA } from '../data/question-bank/subjectLoaders';
@@ -203,14 +204,34 @@ let cachedSeedQuestions: (PracticeFeedQuestion & {
 })[] | null = null;
 let cachedSeedRevision = -1;
 
+function isPlayableQuestionItem(q: {
+  question?: string;
+  options?: Partial<Record<'A' | 'B' | 'C' | 'D', string>>;
+  answer?: string;
+  imageUrl?: string | null;
+  mediaPayload?: QuestionMediaPayload | null;
+}): boolean {
+  const stem = String(q.question || '').trim();
+  const ans = String(q.answer || '').trim().toUpperCase();
+  const opts = q.options;
+  if (!stem || !['A', 'B', 'C', 'D'].includes(ans) || !opts) return false;
+  if (
+    !String(opts.A || '').trim() ||
+    !String(opts.B || '').trim() ||
+    !String(opts.C || '').trim() ||
+    !String(opts.D || '').trim()
+  ) {
+    return false;
+  }
+  return !isQuestionMissingRequiredMedia(stem, q.imageUrl, q.mediaPayload);
+}
+
 export function getAllNormalizedQuestions() {
   const currentRevision = getClientSeedQuestionsRevision();
   if (!cachedSeedQuestions || cachedSeedRevision !== currentRevision) {
     cachedSeedQuestions = getClientSeedQuestions()
       .map(normalizeQuestion)
-      .filter(
-        q => !isQuestionMissingRequiredMedia(q.question, q.imageUrl, q.mediaPayload)
-      );
+      .filter(isPlayableQuestionItem);
     cachedSeedRevision = currentRevision;
   }
   const liveCached = loadCachedLiveQuestions();
@@ -222,7 +243,12 @@ export function getAllNormalizedQuestions() {
     PracticeFeedQuestion & { difficulty: 'easy' | 'medium' | 'hard'; year?: number }
   >();
   for (const item of liveCached) {
-    if (isQuestionMissingRequiredMedia(item.question, item.imageUrl, item.mediaPayload)) {
+    if (
+      isStarterPlaceholderQuestionId(item.id) ||
+      item.source === 'seed' ||
+      item.source === 'curated' ||
+      !isPlayableQuestionItem(item)
+    ) {
       continue;
     }
     byId.set(item.id, {
@@ -244,13 +270,7 @@ export function getAllNormalizedQuestions() {
  * candidate's 4 chosen subjects so the CBT Year Picker shows truthful coverage.
  */
 export function getAvailableCbtYearsForSubjects(chosenSubjects: string[]): CbtYearOption[] {
-  const orderedSubjects = Array.from(
-    new Set([
-      'English Language',
-      ...chosenSubjects.filter(s => s && s !== 'English Language'),
-    ])
-  ).slice(0, 4);
-  const subjectSet = new Set(orderedSubjects.map(s => s.toLowerCase()));
+  const orderedSubjects = getOrderedCbtSubjects(chosenSubjects);
   const byYear = new Map<number, { subjects: Set<string>; count: number }>();
 
   // 1. Seed with lightweight pre-indexed catalog metadata (covers all 14 subjects & years synchronously)
@@ -261,15 +281,24 @@ export function getAvailableCbtYearsForSubjects(chosenSubjects: string[]): CbtYe
     });
   }
 
-  // 2. Merge any live Supabase cached questions not already counted
+  // 2. Merge any verified live Supabase cached originals not already represented
   const liveCached = loadCachedLiveQuestions();
   for (const q of liveCached) {
     if (!isOriginalVariant(q.variant)) continue;
-    if (!q.year || q.year < 2000) continue;
-    if (!subjectSet.has(q.subjectCanonical.toLowerCase())) continue;
+    if (
+      isStarterPlaceholderQuestionId(q.id) ||
+      q.source === 'seed' ||
+      q.source === 'curated' ||
+      !isPlayableQuestionItem(q)
+    ) {
+      continue;
+    }
+    if (!q.year || q.year < 1978) continue;
+    const matchedSubject = orderedSubjects.find((s) => subjectMatches(s, q.subjectCanonical));
+    if (!matchedSubject) continue;
     const entry = byYear.get(q.year) || { subjects: new Set<string>(), count: 0 };
-    if (!entry.subjects.has(q.subjectCanonical)) {
-      entry.subjects.add(q.subjectCanonical);
+    if (!entry.subjects.has(matchedSubject)) {
+      entry.subjects.add(matchedSubject);
       entry.count += 1;
       byYear.set(q.year, entry);
     }
@@ -441,16 +470,18 @@ export function getCbtAvailabilityReport(
   const orderedSubjects = getOrderedCbtSubjects(chosenSubjects);
   const targetYear = sourceMode === 'year' && typeof year === 'number' && year > 0 ? year : null;
 
+  const loadedSlugs = new Set(getLoadedSubjectSlugs());
+
   const perSubject: CbtSubjectAvailability[] = orderedSubjects.map((subject) => {
     const targetCount = preset === 'full_180' ? (subject === 'English Language' ? 60 : 40) : 10;
+    const slug = toSubjectSlug(subject);
     const hydratedCount = filterUniqueSubjectQuestions(subject, {
       year: targetYear,
       sourcePool: 'original_past_years',
     }).length;
 
     let rawAuthenticCount = hydratedCount;
-    if (rawAuthenticCount === 0) {
-      const slug = toSubjectSlug(subject);
+    if (rawAuthenticCount === 0 && !loadedSlugs.has(slug)) {
       const meta = CATALOG_SUBJECT_METADATA.find((m) => m.subjectSlug === slug);
       if (meta) {
         if (targetYear) {

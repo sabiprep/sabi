@@ -78,16 +78,29 @@ export function Screen13CbtHubWonderland() {
     () => getAvailableCbtYearsForSubjects(subjectNames),
     [subjectNames, bankRev]
   );
+  const chronologicalYears = useMemo(
+    () => [...availableYears].sort((a, b) => b.year - a.year),
+    [availableYears]
+  );
   const [sourceMode, setSourceMode] = useState<CbtSourceMode>('shuffle');
   const [selectedYear, setSelectedYear] = useState<number>(
     () => availableYears[0]?.year || 2020
   );
 
+  useEffect(() => {
+    if (availableYears.length > 0 && !availableYears.some(y => y.year === selectedYear)) {
+      setSelectedYear(availableYears[0].year);
+    }
+  }, [availableYears, selectedYear]);
+
+  const effectiveSelectedYear = availableYears.some(y => y.year === selectedYear)
+    ? selectedYear
+    : availableYears[0]?.year || selectedYear;
   const selectedYearMeta =
-    availableYears.find(y => y.year === selectedYear) || availableYears[0] || null;
+    availableYears.find(y => y.year === effectiveSelectedYear) || availableYears[0] || null;
   const cbtReport = useMemo(
-    () => getCbtAvailabilityReport(subjectNames, preset, sourceMode, selectedYear),
-    [subjectNames, preset, sourceMode, selectedYear, bankRev]
+    () => getCbtAvailabilityReport(subjectNames, preset, sourceMode, effectiveSelectedYear),
+    [subjectNames, preset, sourceMode, effectiveSelectedYear, bankRev]
   );
 
   const bestScore = useMemo(() => {
@@ -123,8 +136,8 @@ export function Screen13CbtHubWonderland() {
       preset,
       source: sourceMode,
     });
-    if (sourceMode === 'year' && selectedYear) {
-      params.set('year', String(selectedYear));
+    if (sourceMode === 'year' && effectiveSelectedYear) {
+      params.set('year', String(effectiveSelectedYear));
     }
     navigate(`/cbt/exam?${params.toString()}`);
   };
@@ -168,7 +181,7 @@ export function Screen13CbtHubWonderland() {
                 <div className="min-w-0">
                   <div className="text-[11px] font-extrabold uppercase tracking-[0.07em] text-[#FFE51E]">
                     {sourceMode === 'year'
-                      ? `${selectedYear} PAST JAMB PAPER`
+                      ? `${effectiveSelectedYear} PAST JAMB PAPER`
                       : 'FULL CURRICULUM SHUFFLE'}
                   </div>
                   <h2 className="mt-0.5 text-[17.5px] sm:text-[20px] font-extrabold text-white leading-snug">
@@ -344,11 +357,14 @@ export function Screen13CbtHubWonderland() {
                 </button>
               </div>
 
-              {/* Year Selector Chips (visible when Past Year is active) */}
-              {sourceMode === 'year' && availableYears.length > 0 && (
-                <div className="pt-1 space-y-2">
-                  <div className="flex items-center justify-between text-[11.5px] font-extrabold uppercase tracking-wider text-[#5A467A]">
-                    <span>SELECT EXAM YEAR</span>
+              {/* Year Selector Grid (visible when Past Year is active — shows ALL true years chronologically) */}
+              {sourceMode === 'year' && chronologicalYears.length > 0 && (
+                <div className="pt-1 space-y-2.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-[11.5px] font-extrabold uppercase tracking-wider text-[#5A467A]">
+                    <span>
+                      SELECT EXAM YEAR ({chronologicalYears[chronologicalYears.length - 1].year}–
+                      {chronologicalYears[0].year} · {chronologicalYears.length} YRS)
+                    </span>
                     {selectedYearMeta && (
                       <span className="text-[#6C19E5] normal-case tracking-normal">
                         {selectedYearMeta.matchedSubjectsCount}/4 subjects have direct{' '}
@@ -356,9 +372,13 @@ export function Screen13CbtHubWonderland() {
                       </span>
                     )}
                   </div>
-                  <div className="flex flex-wrap gap-2">
-                    {availableYears.slice(0, 12).map(opt => {
-                      const isPicked = opt.year === selectedYear;
+                  <div
+                    className="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-6 gap-2 max-h-[260px] overflow-y-auto pr-1"
+                    data-testid="cbt-year-selector-grid"
+                  >
+                    {chronologicalYears.map(opt => {
+                      const isPicked = opt.year === effectiveSelectedYear;
+                      const isFull = opt.matchedSubjectsCount === 4;
                       return (
                         <button
                           key={opt.year}
@@ -371,10 +391,13 @@ export function Screen13CbtHubWonderland() {
                             }
                             setSelectedYear(opt.year);
                           }}
-                          className={`px-3.5 py-2 rounded-full text-[13px] font-extrabold tabular-nums transition-transform active:translate-y-[1px] cursor-pointer inline-flex items-center gap-1.5 ${
+                          aria-pressed={isPicked}
+                          className={`px-2.5 py-2 rounded-[14px] text-[13px] font-extrabold tabular-nums transition-transform active:translate-y-[1px] cursor-pointer inline-flex items-center justify-between gap-1 ${
                             isPicked
                               ? 'bg-[#2A085E] text-[#FFE51E]'
-                              : 'bg-[#F4EFFC] text-[#260559] hover:bg-[#E7DCFA]'
+                              : isFull
+                              ? 'bg-[#F4EFFC] text-[#260559] hover:bg-[#E7DCFA]'
+                              : 'bg-[#FFF7ED] text-[#7C2D12] border border-[#FED7AA] hover:bg-[#FFEDD5]'
                           }`}
                           style={isPicked ? { boxShadow: '0 3px 0 #170338' } : undefined}
                         >
@@ -382,8 +405,12 @@ export function Screen13CbtHubWonderland() {
                           <span
                             className={`text-[10.5px] px-1.5 py-0.5 rounded-full ${
                               isPicked
-                                ? 'bg-white/15 text-[#FFE51E]'
-                                : 'bg-white text-[#6C19E5]'
+                                ? isFull
+                                  ? 'bg-white/15 text-[#FFE51E]'
+                                  : 'bg-[#FF7A00] text-white'
+                                : isFull
+                                ? 'bg-white text-[#6C19E5]'
+                                : 'bg-white text-[#C2410C]'
                             }`}
                           >
                             {opt.matchedSubjectsCount}/4
@@ -449,7 +476,7 @@ export function Screen13CbtHubWonderland() {
                         }`}
                       >
                         {missingPaper
-                          ? `No ${selectedYear} paper`
+                          ? `No ${effectiveSelectedYear} paper`
                           : availableCount < targetCount
                           ? `${availableCount}/${targetCount} authentic Qs`
                           : `${availableCount} questions`}
@@ -462,7 +489,7 @@ export function Screen13CbtHubWonderland() {
               {cbtReport.isPartial && (
                 <p className="mt-3 text-[12px] font-bold text-[#9A3412] bg-[#FFF7ED] border border-[#FED7AA] rounded-[12px] px-3 py-2">
                   {sourceMode === 'year'
-                    ? `Only authentic ${selectedYear} JAMB questions are loaded (${cbtReport.totalAvailable}/${cbtReport.totalTarget} across ${cbtReport.matchedSubjectsCount}/4 subjects). SABI never mixes in other years.`
+                    ? `Only authentic ${effectiveSelectedYear} JAMB questions are loaded (${cbtReport.totalAvailable}/${cbtReport.totalTarget} across ${cbtReport.matchedSubjectsCount}/4 subjects). SABI never mixes in other years.`
                     : `Showing ${cbtReport.totalAvailable} unique authentic JAMB past questions available across your chosen subjects (zero repeated questions).`}
                 </p>
               )}
@@ -481,9 +508,9 @@ export function Screen13CbtHubWonderland() {
             >
               <span>
                 {cbtReport.totalAvailable === 0
-                  ? `NO ${selectedYear} QUESTIONS AVAILABLE`
+                  ? `NO ${effectiveSelectedYear} QUESTIONS AVAILABLE`
                   : `START ${cbtReport.totalAvailable}-Q · ${
-                      sourceMode === 'year' ? `${selectedYear} PAPER` : 'CURRICULUM SHUFFLE'
+                      sourceMode === 'year' ? `${effectiveSelectedYear} PAPER` : 'CURRICULUM SHUFFLE'
                     }`}
               </span>
               <ArrowRight size={20} strokeWidth={2.8} />

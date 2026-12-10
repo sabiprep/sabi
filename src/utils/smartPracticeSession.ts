@@ -535,10 +535,24 @@ export function buildSmartPracticeDeck(
     progress,
   });
 
-  // Deduplicate by ID and cross-year concept fingerprint (`contentHash`), excluding incomplete missing-diagram questions
+  // Deduplicate by ID and cross-year concept fingerprint (`contentHash`), excluding incomplete/blank-option or missing-diagram questions
   const uniqueMap = new Map<string, PracticeFeedQuestion>();
   const seenHashes = new Set<string>();
   for (const item of allPool) {
+    const stem = String(item.question || '').trim();
+    const ans = String(item.answer || '').trim().toUpperCase();
+    const opts = item.options;
+    if (
+      !stem ||
+      !['A', 'B', 'C', 'D'].includes(ans) ||
+      !opts ||
+      !String(opts.A || '').trim() ||
+      !String(opts.B || '').trim() ||
+      !String(opts.C || '').trim() ||
+      !String(opts.D || '').trim()
+    ) {
+      continue;
+    }
     if (isQuestionMissingRequiredMedia(item.question, item.imageUrl, item.mediaPayload)) {
       continue;
     }

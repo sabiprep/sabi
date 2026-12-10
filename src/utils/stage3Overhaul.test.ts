@@ -201,17 +201,17 @@ describe('Stage 3 — Adaptive Graduation Queue, Custom & CBT Standardization, S
   it('standardizes CBT Simulator with pure authentic originals, honest availability reports, and zero silent cross-year backfill', async () => {
     await preloadQuestionBankSubjects(DEFAULT_SUBJECTS);
 
-    // Year 2023 has Mathematics (49Q), while Physics/Chemistry/English lack 2023 packs -> ZERO backfill from 2019/2020/2022!
+    // Year 2023 has Mathematics, Physics & Chemistry (3/4 subjects), while English lacks a 2023 pack -> ZERO backfill!
     const report2023 = getCbtAvailabilityReport(DEFAULT_SUBJECTS, 'quick_40', 'year', 2023);
     expect(report2023.isPartial).toBe(true);
-    expect(report2023.matchedSubjectsCount).toBe(1);
-    expect(report2023.totalAvailable).toBe(10);
+    expect(report2023.matchedSubjectsCount).toBe(3);
+    expect(report2023.totalAvailable).toBe(30);
 
     const deck2023 = buildCbtMockDeck(DEFAULT_SUBJECTS, 'quick_40', {
       source: 'year',
       year: 2023,
     });
-    expect(deck2023).toHaveLength(10);
+    expect(deck2023).toHaveLength(30);
     expect(deck2023.every((q) => q.year === 2023)).toBe(true);
     expect(deck2023.every((q) => !isStarterPlaceholderQuestionId(q.id))).toBe(true);
     expect(deck2023.every((q) => (q.variant || 'original') === 'original')).toBe(true);

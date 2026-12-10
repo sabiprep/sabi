@@ -195,7 +195,7 @@ export function getCatalogAvailableCbtYears(chosenSubjects: string[]): Array<{
     const matchedName = slugToChosen.get(meta.subjectSlug);
     if (!matchedName) continue;
     for (const yr of meta.years) {
-      if (!yr || yr.year < 2000 || yr.originalQuestions <= 0) continue;
+      if (!yr || yr.year < 1978 || yr.originalQuestions <= 0) continue;
       const entry = byYear.get(yr.year) || { subjects: new Set<string>(), count: 0 };
       entry.subjects.add(meta.subject || matchedName);
       entry.count += yr.originalQuestions;

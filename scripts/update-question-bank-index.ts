@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { isQuestionMissingRequiredMedia } from '../src/utils/questionFingerprinting';
 
 /**
  * Automatically scans src/data/question-bank/<subject>/<year>/,
@@ -46,6 +47,24 @@ interface DiscoveredFile {
 
 function makeVarPrefix(subjectSlug: string): string {
   return subjectSlug.replace(/[^a-zA-Z0-9]/g, '_');
+}
+
+function isPlayableStructuredQuestion(q: any): boolean {
+  const id = String(q?.question_id || q?.id || '').trim();
+  const ans = String(q?.answer || '').trim().toUpperCase();
+  const stem = String(q?.question || '').trim();
+  const optA = String(q?.options?.A ?? '').trim();
+  const optB = String(q?.options?.B ?? '').trim();
+  const optC = String(q?.options?.C ?? '').trim();
+  const optD = String(q?.options?.D ?? '').trim();
+  if (!id || !['A', 'B', 'C', 'D'].includes(ans) || !stem || !optA || !optB || !optC || !optD) {
+    return false;
+  }
+  const imageUrl =
+    typeof q?.image_url === 'string' && q.image_url.trim().length > 0 ? q.image_url.trim() : null;
+  const mediaPayload =
+    q?.media_payload && typeof q.media_payload === 'object' ? q.media_payload : null;
+  return !isQuestionMissingRequiredMedia(stem, imageUrl, mediaPayload);
 }
 
 function normalizeAndSortEnvelopeFile(filePath: string) {
@@ -114,6 +133,7 @@ function main() {
       const yrNum = Number(year);
       const origPath = path.join(subjectDir, year, 'original', 'questions.json');
       let origCount = 0;
+      let playableOrigCount = 0;
       let diagCount = 0;
 
       if (fs.existsSync(origPath)) {
@@ -121,6 +141,15 @@ function main() {
         if (env) {
           subjectDisplayName = env.subject || subjectDisplayName;
           origCount = env.total_questions;
+          const seenPlayableIds = new Set<string>();
+          for (const q of env.questions) {
+            if (!isPlayableStructuredQuestion(q)) continue;
+            const qid = String(q?.question_id || q?.id || '').trim();
+            if (!seenPlayableIds.has(qid)) {
+              seenPlayableIds.add(qid);
+              playableOrigCount += 1;
+            }
+          }
           diagCount = env.questions.filter((q: any) => Boolean(q.image_url)).length;
           subjectQuestionsTotal += origCount;
           subjectDiagramsTotal += diagCount;
@@ -163,6 +192,7 @@ function main() {
       yearEntries.push({
         year: yrNum,
         original_questions: origCount,
+        playable_original_questions: playableOrigCount,
         diagrams: diagCount,
         paths: {
           original: `src/data/question-bank/${subject}/${year}/original/questions.json`,
@@ -248,7 +278,7 @@ export function loadSubjectQuestions(): Question[] {
     subjectSlug: s.subject_slug,
     years: s.years.map((y: any) => ({
       year: y.year,
-      originalQuestions: y.original_questions,
+      originalQuestions: y.playable_original_questions ?? y.original_questions,
     })),
   }));
 

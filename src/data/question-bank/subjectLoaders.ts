@@ -140,7 +140,7 @@ export const CATALOG_SUBJECT_METADATA: CatalogSubjectMeta[] = [
       },
       {
         "year": 2006,
-        "originalQuestions": 50
+        "originalQuestions": 49
       },
       {
         "year": 2007,
@@ -172,7 +172,7 @@ export const CATALOG_SUBJECT_METADATA: CatalogSubjectMeta[] = [
       },
       {
         "year": 2014,
-        "originalQuestions": 48
+        "originalQuestions": 47
       },
       {
         "year": 2015,
@@ -192,7 +192,7 @@ export const CATALOG_SUBJECT_METADATA: CatalogSubjectMeta[] = [
       },
       {
         "year": 2019,
-        "originalQuestions": 49
+        "originalQuestions": 48
       },
       {
         "year": 2020,
@@ -242,7 +242,7 @@ export const CATALOG_SUBJECT_METADATA: CatalogSubjectMeta[] = [
       },
       {
         "year": 2007,
-        "originalQuestions": 50
+        "originalQuestions": 49
       },
       {
         "year": 2008,
@@ -254,7 +254,7 @@ export const CATALOG_SUBJECT_METADATA: CatalogSubjectMeta[] = [
       },
       {
         "year": 2010,
-        "originalQuestions": 51
+        "originalQuestions": 50
       },
       {
         "year": 2011,
@@ -328,7 +328,7 @@ export const CATALOG_SUBJECT_METADATA: CatalogSubjectMeta[] = [
     "years": [
       {
         "year": 2001,
-        "originalQuestions": 44
+        "originalQuestions": 43
       },
       {
         "year": 2002,
@@ -348,7 +348,7 @@ export const CATALOG_SUBJECT_METADATA: CatalogSubjectMeta[] = [
       },
       {
         "year": 2006,
-        "originalQuestions": 45
+        "originalQuestions": 44
       },
       {
         "year": 2007,
@@ -446,11 +446,11 @@ export const CATALOG_SUBJECT_METADATA: CatalogSubjectMeta[] = [
       },
       {
         "year": 2005,
-        "originalQuestions": 38
+        "originalQuestions": 37
       },
       {
         "year": 2006,
-        "originalQuestions": 32
+        "originalQuestions": 31
       },
       {
         "year": 2007,
@@ -470,7 +470,7 @@ export const CATALOG_SUBJECT_METADATA: CatalogSubjectMeta[] = [
       },
       {
         "year": 2011,
-        "originalQuestions": 44
+        "originalQuestions": 43
       },
       {
         "year": 2012,
@@ -544,7 +544,7 @@ export const CATALOG_SUBJECT_METADATA: CatalogSubjectMeta[] = [
       },
       {
         "year": 2019,
-        "originalQuestions": 50
+        "originalQuestions": 49
       },
       {
         "year": 2020,
@@ -568,11 +568,11 @@ export const CATALOG_SUBJECT_METADATA: CatalogSubjectMeta[] = [
       },
       {
         "year": 2025,
-        "originalQuestions": 40
+        "originalQuestions": 38
       },
       {
         "year": 2026,
-        "originalQuestions": 50
+        "originalQuestions": 45
       }
     ]
   },
@@ -724,7 +724,7 @@ export const CATALOG_SUBJECT_METADATA: CatalogSubjectMeta[] = [
       },
       {
         "year": 2005,
-        "originalQuestions": 50
+        "originalQuestions": 49
       },
       {
         "year": 2006,
@@ -892,7 +892,7 @@ export const CATALOG_SUBJECT_METADATA: CatalogSubjectMeta[] = [
       },
       {
         "year": 2016,
-        "originalQuestions": 40
+        "originalQuestions": 39
       },
       {
         "year": 2017,
@@ -900,11 +900,11 @@ export const CATALOG_SUBJECT_METADATA: CatalogSubjectMeta[] = [
       },
       {
         "year": 2018,
-        "originalQuestions": 40
+        "originalQuestions": 39
       },
       {
         "year": 2019,
-        "originalQuestions": 39
+        "originalQuestions": 37
       },
       {
         "year": 2020,

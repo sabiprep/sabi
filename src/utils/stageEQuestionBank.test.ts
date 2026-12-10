@@ -1,3 +1,5 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import catalog from '../data/question-bank/catalog.json';
 import {
@@ -15,6 +17,7 @@ import {
   buildCbtMockDeck,
   getAllNormalizedQuestions,
   getAvailableCbtYearsForSubjects,
+  getCbtAvailabilityReport,
 } from './cbtAndCustomEngine';
 import { resolvePublicQuestionByIdAsync } from './questionSnapshotStore';
 import { buildSupabaseRowsFromFolders } from '../../scripts/sync-question-bank-supabase';
@@ -194,6 +197,95 @@ describe('Stage E — 14-Subject Question Bank, 23-Subject JAMB Coverage & Lazy 
     expect(sharedGeo?.subjectCanonical).toBe('Geography');
   });
 
+  it('shows truthful 2000-2026 CBT year coverage (4/4, 3/4, 2/4, 1/4), matches published counts, and blocks starter cache pollution', async () => {
+    // 1. Every subject-year playable count in CATALOG_SUBJECT_METADATA matches published original rows 100%
+    const scan = buildSupabaseRowsFromFolders();
+    const publishedBySlugYear = new Map<string, number>();
+    for (const row of scan.rows) {
+      if (row.variant_type !== 'original' || row.status !== 'published') continue;
+      const key = `${row.subject_slug}::${row.year}`;
+      publishedBySlugYear.set(key, (publishedBySlugYear.get(key) || 0) + 1);
+    }
+    for (const meta of CATALOG_SUBJECT_METADATA) {
+      for (const yr of meta.years) {
+        expect(yr.originalQuestions).toBe(
+          publishedBySlugYear.get(`${meta.subjectSlug}::${yr.year}`) || 0
+        );
+      }
+    }
+
+    // 2. Cached seed/starter questions in localStorage must NOT fabricate CBT paper years (e.g. Biology 2020)
+    localStorage.setItem(
+      'sabi_question_bank_cache_v1',
+      JSON.stringify([
+        {
+          id: 'BIO-E-1',
+          subjectCanonical: 'Biology',
+          subjectLabel: 'Biology',
+          topicLabel: 'Ecology',
+          year: 2020,
+          variant: 'original',
+          source: 'seed',
+          question: 'Starter biology question',
+          options: { A: 'One', B: 'Two', C: 'Three', D: 'Four' },
+          answer: 'A',
+          explanationShort: 'Starter',
+          explanationFull: 'Starter',
+          explanationPidgin: 'Starter',
+        },
+      ])
+    );
+
+    const stemCombo = ['English Language', 'Mathematics', 'Physics', 'Chemistry'];
+    const stemYears = getAvailableCbtYearsForSubjects(stemCombo);
+    expect(stemYears.map((y) => y.year)).toEqual(
+      expect.arrayContaining([2000, 2001, 2002, 2003, 2004, 2010, 2011, 2022, 2023, 2024, 2025, 2026])
+    );
+    expect(stemYears).toHaveLength(27);
+    expect(stemYears.find((y) => y.year === 2026)?.matchedSubjectsCount).toBe(3);
+    expect(stemYears.find((y) => y.year === 2022)?.matchedSubjectsCount).toBe(4);
+    expect(stemYears.find((y) => y.year === 2003)?.matchedSubjectsCount).toBe(3);
+    expect(stemYears.find((y) => y.year === 2000)?.matchedSubjectsCount).toBe(2);
+
+    const bioCombo = ['English Language', 'Mathematics', 'Biology', 'Chemistry'];
+    const bioYears = getAvailableCbtYearsForSubjects(bioCombo);
+    // 2020 has English, Math, Chemistry (3/4) — Biology starter 2020 MUST NOT inflate it to 4/4
+    expect(bioYears.find((y) => y.year === 2020)?.matchedSubjectsCount).toBe(3);
+    expect(bioYears.find((y) => y.year === 2020)?.matchedSubjects).not.toContain('Biology');
+
+    const acctYears = getAvailableCbtYearsForSubjects([
+      'English Language',
+      'Mathematics',
+      'Economics',
+      'Financial Accounting',
+    ]);
+    expect(acctYears.find((y) => y.year === 1997)?.matchedSubjectsCount).toBe(1);
+
+    // 3. Hydrated CBT decks for partial years (2000 & 2026) contain ONLY exact-year authentic playable originals
+    await preloadQuestionBankSubjects(stemCombo);
+    const report2000 = getCbtAvailabilityReport(stemCombo, 'full_180', 'year', 2000);
+    expect(report2000.matchedSubjectsCount).toBe(2);
+    // 37 raw items in Math 2000, deduplicated to 36 unique questions (Q32 & Q34 are upstream ALOC duplicates)
+    expect(report2000.perSubject.find((s) => s.subjectCanonical === 'Mathematics')?.availableCount).toBe(36);
+    expect(report2000.perSubject.find((s) => s.subjectCanonical === 'Physics')?.hasDirectPaper).toBe(false);
+
+    const deck2000 = buildCbtMockDeck(stemCombo, 'quick_40', { source: 'year', year: 2000 });
+    expect(deck2000).toHaveLength(20);
+    expect(deck2000.every((q) => q.year === 2000 && (q.variant || 'original') === 'original')).toBe(true);
+
+    const deck2026 = buildCbtMockDeck(stemCombo, 'quick_40', { source: 'year', year: 2026 });
+    expect(deck2026).toHaveLength(30);
+    expect(deck2026.every((q) => q.year === 2026 && (q.variant || 'original') === 'original')).toBe(true);
+
+    // 4. Screen13 CBT Hub renders all chronological years without `.slice(0, 12)`
+    const screen13Src = fs.readFileSync(
+      path.resolve(process.cwd(), 'src/pages/Screen13CbtHubWonderland.tsx'),
+      'utf8'
+    );
+    expect(screen13Src).not.toContain('availableYears.slice(0, 12)');
+    expect(screen13Src).toContain('chronologicalYears.map');
+  });
+
   it('enforces blind-solver agreement when generating three-tier AI twins', async () => {
     let callIdx = 0;
     const mockRunner = vi.fn(async () => {
@@ -279,3 +371,4 @@ describe('Stage E — 14-Subject Question Bank, 23-Subject JAMB Coverage & Lazy 
     expect(result.rejectedTwins[0].reason).toContain('mismatch');
   });
 });
+

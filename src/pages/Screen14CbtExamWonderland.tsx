@@ -194,7 +194,7 @@ export function Screen14CbtExamWonderland() {
     searchParams.get('source') === 'year' ? 'year' : 'shuffle';
   const parsedYear = Number(searchParams.get('year'));
   const selectedYear =
-    sourceMode === 'year' && Number.isFinite(parsedYear) && parsedYear >= 2000
+    sourceMode === 'year' && Number.isFinite(parsedYear) && parsedYear >= 1978
       ? parsedYear
       : null;
   const timeLimitSeconds = preset === 'full_180' ? 120 * 60 : 30 * 60;
@@ -251,6 +251,13 @@ export function Screen14CbtExamWonderland() {
   useEffect(() => {
     let active = true;
     const subjectsForMock = Array.from(new Set(['English Language', ...subjectNames]));
+    while (subjectsForMock.length < 4) {
+      const fallback = ['Mathematics', 'Physics', 'Chemistry', 'Biology'].find(
+        (s) => !subjectsForMock.includes(s)
+      );
+      if (fallback) subjectsForMock.push(fallback);
+      else break;
+    }
     void preloadQuestionBankSubjects(subjectsForMock).then(() => {
       if (!active) return;
       if (answersCountRef.current === 0 && !submittedRef.current) {

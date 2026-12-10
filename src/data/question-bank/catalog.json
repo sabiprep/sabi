@@ -42,6 +42,7 @@
         {
           "year": 2000,
           "original_questions": 98,
+          "playable_original_questions": 98,
           "diagrams": 0,
           "paths": {
             "original": "src/data/question-bank/english-language/2000/original/questions.json",
@@ -53,6 +54,7 @@
         {
           "year": 2001,
           "original_questions": 95,
+          "playable_original_questions": 95,
           "diagrams": 0,
           "paths": {
             "original": "src/data/question-bank/english-language/2001/original/questions.json",
@@ -64,6 +66,7 @@
         {
           "year": 2002,
           "original_questions": 96,
+          "playable_original_questions": 96,
           "diagrams": 0,
           "paths": {
             "original": "src/data/question-bank/english-language/2002/original/questions.json",
@@ -75,6 +78,7 @@
         {
           "year": 2003,
           "original_questions": 72,
+          "playable_original_questions": 72,
           "diagrams": 0,
           "paths": {
             "original": "src/data/question-bank/english-language/2003/original/questions.json",
@@ -86,6 +90,7 @@
         {
           "year": 2004,
           "original_questions": 72,
+          "playable_original_questions": 72,
           "diagrams": 0,
           "paths": {
             "original": "src/data/question-bank/english-language/2004/original/questions.json",
@@ -97,6 +102,7 @@
         {
           "year": 2005,
           "original_questions": 71,
+          "playable_original_questions": 71,
           "diagrams": 0,
           "paths": {
             "original": "src/data/question-bank/english-language/2005/original/questions.json",
@@ -108,6 +114,7 @@
         {
           "year": 2006,
           "original_questions": 73,
+          "playable_original_questions": 73,
           "diagrams": 0,
           "paths": {
             "original": "src/data/question-bank/english-language/2006/original/questions.json",
@@ -119,6 +126,7 @@
         {
           "year": 2007,
           "original_questions": 71,
+          "playable_original_questions": 71,
           "diagrams": 0,
           "paths": {
             "original": "src/data/question-bank/english-language/2007/original/questions.json",
@@ -130,6 +138,7 @@
         {
           "year": 2008,
           "original_questions": 71,
+          "playable_original_questions": 71,
           "diagrams": 0,
           "paths": {
             "original": "src/data/question-bank/english-language/2008/original/questions.json",
@@ -141,6 +150,7 @@
         {
           "year": 2009,
           "original_questions": 74,
+          "playable_original_questions": 74,
           "diagrams": 0,
           "paths": {
             "original": "src/data/question-bank/english-language/2009/original/questions.json",
@@ -152,6 +162,7 @@
         {
           "year": 2010,
           "original_questions": 75,
+          "playable_original_questions": 75,
           "diagrams": 0,
           "paths": {
             "original": "src/data/question-bank/english-language/2010/original/questions.json",
@@ -163,6 +174,7 @@
         {
           "year": 2011,
           "original_questions": 99,
+          "playable_original_questions": 99,
           "diagrams": 0,
           "paths": {
             "original": "src/data/question-bank/english-language/2011/original/questions.json",
@@ -174,6 +186,7 @@
         {
           "year": 2012,
           "original_questions": 97,
+          "playable_original_questions": 97,
           "diagrams": 0,
           "paths": {
             "original": "src/data/question-bank/english-language/2012/original/questions.json",
@@ -185,6 +198,7 @@
         {
           "year": 2013,
           "original_questions": 98,
+          "playable_original_questions": 98,
           "diagrams": 0,
           "paths": {
             "original": "src/data/question-bank/english-language/2013/original/questions.json",
@@ -196,6 +210,7 @@
         {
           "year": 2014,
           "original_questions": 82,
+          "playable_original_questions": 82,
           "diagrams": 0,
           "paths": {
             "original": "src/data/question-bank/english-language/2014/original/questions.json",
@@ -207,6 +222,7 @@
         {
           "year": 2015,
           "original_questions": 70,
+          "playable_original_questions": 70,
           "diagrams": 0,
           "paths": {
             "original": "src/data/question-bank/english-language/2015/original/questions.json",
@@ -218,6 +234,7 @@
         {
           "year": 2016,
           "original_questions": 75,
+          "playable_original_questions": 75,
           "diagrams": 0,
           "paths": {
             "original": "src/data/question-bank/english-language/2016/original/questions.json",
@@ -229,6 +246,7 @@
         {
           "year": 2017,
           "original_questions": 49,
+          "playable_original_questions": 49,
           "diagrams": 0,
           "paths": {
             "original": "src/data/question-bank/english-language/2017/original/questions.json",
@@ -240,6 +258,7 @@
         {
           "year": 2018,
           "original_questions": 79,
+          "playable_original_questions": 79,
           "diagrams": 0,
           "paths": {
             "original": "src/data/question-bank/english-language/2018/original/questions.json",
@@ -251,6 +270,7 @@
         {
           "year": 2019,
           "original_questions": 108,
+          "playable_original_questions": 108,
           "diagrams": 0,
           "paths": {
             "original": "src/data/question-bank/english-language/2019/original/questions.json",
@@ -262,6 +282,7 @@
         {
           "year": 2020,
           "original_questions": 58,
+          "playable_original_questions": 58,
           "diagrams": 0,
           "paths": {
             "original": "src/data/question-bank/english-language/2020/original/questions.json",
@@ -273,6 +294,7 @@
         {
           "year": 2021,
           "original_questions": 57,
+          "playable_original_questions": 57,
           "diagrams": 0,
           "paths": {
             "original": "src/data/question-bank/english-language/2021/original/questions.json",
@@ -284,6 +306,7 @@
         {
           "year": 2022,
           "original_questions": 58,
+          "playable_original_questions": 58,
           "diagrams": 0,
           "paths": {
             "original": "src/data/question-bank/english-language/2022/original/questions.json",
@@ -334,6 +357,7 @@
         {
           "year": 2000,
           "original_questions": 37,
+          "playable_original_questions": 37,
           "diagrams": 7,
           "paths": {
             "original": "src/data/question-bank/mathematics/2000/original/questions.json",
@@ -345,6 +369,7 @@
         {
           "year": 2001,
           "original_questions": 50,
+          "playable_original_questions": 50,
           "diagrams": 11,
           "paths": {
             "original": "src/data/question-bank/mathematics/2001/original/questions.json",
@@ -356,6 +381,7 @@
         {
           "year": 2002,
           "original_questions": 50,
+          "playable_original_questions": 50,
           "diagrams": 10,
           "paths": {
             "original": "src/data/question-bank/mathematics/2002/original/questions.json",
@@ -367,6 +393,7 @@
         {
           "year": 2003,
           "original_questions": 50,
+          "playable_original_questions": 50,
           "diagrams": 10,
           "paths": {
             "original": "src/data/question-bank/mathematics/2003/original/questions.json",
@@ -378,6 +405,7 @@
         {
           "year": 2004,
           "original_questions": 49,
+          "playable_original_questions": 49,
           "diagrams": 12,
           "paths": {
             "original": "src/data/question-bank/mathematics/2004/original/questions.json",
@@ -389,6 +417,7 @@
         {
           "year": 2005,
           "original_questions": 48,
+          "playable_original_questions": 48,
           "diagrams": 13,
           "paths": {
             "original": "src/data/question-bank/mathematics/2005/original/questions.json",
@@ -400,6 +429,7 @@
         {
           "year": 2006,
           "original_questions": 50,
+          "playable_original_questions": 49,
           "diagrams": 9,
           "paths": {
             "original": "src/data/question-bank/mathematics/2006/original/questions.json",
@@ -411,6 +441,7 @@
         {
           "year": 2007,
           "original_questions": 49,
+          "playable_original_questions": 49,
           "diagrams": 11,
           "paths": {
             "original": "src/data/question-bank/mathematics/2007/original/questions.json",
@@ -422,6 +453,7 @@
         {
           "year": 2008,
           "original_questions": 50,
+          "playable_original_questions": 50,
           "diagrams": 12,
           "paths": {
             "original": "src/data/question-bank/mathematics/2008/original/questions.json",
@@ -433,6 +465,7 @@
         {
           "year": 2009,
           "original_questions": 50,
+          "playable_original_questions": 50,
           "diagrams": 15,
           "paths": {
             "original": "src/data/question-bank/mathematics/2009/original/questions.json",
@@ -444,6 +477,7 @@
         {
           "year": 2010,
           "original_questions": 48,
+          "playable_original_questions": 48,
           "diagrams": 11,
           "paths": {
             "original": "src/data/question-bank/mathematics/2010/original/questions.json",
@@ -455,6 +489,7 @@
         {
           "year": 2011,
           "original_questions": 48,
+          "playable_original_questions": 48,
           "diagrams": 9,
           "paths": {
             "original": "src/data/question-bank/mathematics/2011/original/questions.json",
@@ -466,6 +501,7 @@
         {
           "year": 2012,
           "original_questions": 48,
+          "playable_original_questions": 48,
           "diagrams": 7,
           "paths": {
             "original": "src/data/question-bank/mathematics/2012/original/questions.json",
@@ -477,6 +513,7 @@
         {
           "year": 2013,
           "original_questions": 46,
+          "playable_original_questions": 46,
           "diagrams": 8,
           "paths": {
             "original": "src/data/question-bank/mathematics/2013/original/questions.json",
@@ -488,6 +525,7 @@
         {
           "year": 2014,
           "original_questions": 48,
+          "playable_original_questions": 47,
           "diagrams": 12,
           "paths": {
             "original": "src/data/question-bank/mathematics/2014/original/questions.json",
@@ -499,6 +537,7 @@
         {
           "year": 2015,
           "original_questions": 50,
+          "playable_original_questions": 50,
           "diagrams": 0,
           "paths": {
             "original": "src/data/question-bank/mathematics/2015/original/questions.json",
@@ -510,6 +549,7 @@
         {
           "year": 2016,
           "original_questions": 50,
+          "playable_original_questions": 50,
           "diagrams": 14,
           "paths": {
             "original": "src/data/question-bank/mathematics/2016/original/questions.json",
@@ -521,6 +561,7 @@
         {
           "year": 2017,
           "original_questions": 48,
+          "playable_original_questions": 48,
           "diagrams": 8,
           "paths": {
             "original": "src/data/question-bank/mathematics/2017/original/questions.json",
@@ -532,6 +573,7 @@
         {
           "year": 2018,
           "original_questions": 49,
+          "playable_original_questions": 49,
           "diagrams": 10,
           "paths": {
             "original": "src/data/question-bank/mathematics/2018/original/questions.json",
@@ -543,6 +585,7 @@
         {
           "year": 2019,
           "original_questions": 49,
+          "playable_original_questions": 48,
           "diagrams": 8,
           "paths": {
             "original": "src/data/question-bank/mathematics/2019/original/questions.json",
@@ -554,6 +597,7 @@
         {
           "year": 2020,
           "original_questions": 50,
+          "playable_original_questions": 50,
           "diagrams": 17,
           "paths": {
             "original": "src/data/question-bank/mathematics/2020/original/questions.json",
@@ -565,6 +609,7 @@
         {
           "year": 2021,
           "original_questions": 39,
+          "playable_original_questions": 39,
           "diagrams": 1,
           "paths": {
             "original": "src/data/question-bank/mathematics/2021/original/questions.json",
@@ -576,6 +621,7 @@
         {
           "year": 2022,
           "original_questions": 39,
+          "playable_original_questions": 39,
           "diagrams": 6,
           "paths": {
             "original": "src/data/question-bank/mathematics/2022/original/questions.json",
@@ -587,6 +633,7 @@
         {
           "year": 2023,
           "original_questions": 49,
+          "playable_original_questions": 49,
           "diagrams": 8,
           "paths": {
             "original": "src/data/question-bank/mathematics/2023/original/questions.json",
@@ -598,6 +645,7 @@
         {
           "year": 2024,
           "original_questions": 40,
+          "playable_original_questions": 40,
           "diagrams": 3,
           "paths": {
             "original": "src/data/question-bank/mathematics/2024/original/questions.json",
@@ -609,6 +657,7 @@
         {
           "year": 2025,
           "original_questions": 40,
+          "playable_original_questions": 40,
           "diagrams": 3,
           "paths": {
             "original": "src/data/question-bank/mathematics/2025/original/questions.json",
@@ -620,6 +669,7 @@
         {
           "year": 2026,
           "original_questions": 40,
+          "playable_original_questions": 40,
           "diagrams": 6,
           "paths": {
             "original": "src/data/question-bank/mathematics/2026/original/questions.json",
@@ -666,6 +716,7 @@
         {
           "year": 2004,
           "original_questions": 50,
+          "playable_original_questions": 50,
           "diagrams": 4,
           "paths": {
             "original": "src/data/question-bank/physics/2004/original/questions.json",
@@ -677,6 +728,7 @@
         {
           "year": 2005,
           "original_questions": 50,
+          "playable_original_questions": 50,
           "diagrams": 8,
           "paths": {
             "original": "src/data/question-bank/physics/2005/original/questions.json",
@@ -688,6 +740,7 @@
         {
           "year": 2006,
           "original_questions": 50,
+          "playable_original_questions": 50,
           "diagrams": 5,
           "paths": {
             "original": "src/data/question-bank/physics/2006/original/questions.json",
@@ -699,6 +752,7 @@
         {
           "year": 2007,
           "original_questions": 50,
+          "playable_original_questions": 49,
           "diagrams": 6,
           "paths": {
             "original": "src/data/question-bank/physics/2007/original/questions.json",
@@ -710,6 +764,7 @@
         {
           "year": 2008,
           "original_questions": 50,
+          "playable_original_questions": 50,
           "diagrams": 6,
           "paths": {
             "original": "src/data/question-bank/physics/2008/original/questions.json",
@@ -721,6 +776,7 @@
         {
           "year": 2009,
           "original_questions": 50,
+          "playable_original_questions": 50,
           "diagrams": 5,
           "paths": {
             "original": "src/data/question-bank/physics/2009/original/questions.json",
@@ -732,6 +788,7 @@
         {
           "year": 2010,
           "original_questions": 51,
+          "playable_original_questions": 50,
           "diagrams": 5,
           "paths": {
             "original": "src/data/question-bank/physics/2010/original/questions.json",
@@ -743,6 +800,7 @@
         {
           "year": 2011,
           "original_questions": 50,
+          "playable_original_questions": 50,
           "diagrams": 3,
           "paths": {
             "original": "src/data/question-bank/physics/2011/original/questions.json",
@@ -754,6 +812,7 @@
         {
           "year": 2012,
           "original_questions": 40,
+          "playable_original_questions": 40,
           "diagrams": 0,
           "paths": {
             "original": "src/data/question-bank/physics/2012/original/questions.json",
@@ -765,6 +824,7 @@
         {
           "year": 2013,
           "original_questions": 40,
+          "playable_original_questions": 40,
           "diagrams": 0,
           "paths": {
             "original": "src/data/question-bank/physics/2013/original/questions.json",
@@ -776,6 +836,7 @@
         {
           "year": 2014,
           "original_questions": 40,
+          "playable_original_questions": 40,
           "diagrams": 0,
           "paths": {
             "original": "src/data/question-bank/physics/2014/original/questions.json",
@@ -787,6 +848,7 @@
         {
           "year": 2015,
           "original_questions": 49,
+          "playable_original_questions": 49,
           "diagrams": 0,
           "paths": {
             "original": "src/data/question-bank/physics/2015/original/questions.json",
@@ -798,6 +860,7 @@
         {
           "year": 2016,
           "original_questions": 50,
+          "playable_original_questions": 50,
           "diagrams": 4,
           "paths": {
             "original": "src/data/question-bank/physics/2016/original/questions.json",
@@ -809,6 +872,7 @@
         {
           "year": 2017,
           "original_questions": 50,
+          "playable_original_questions": 50,
           "diagrams": 3,
           "paths": {
             "original": "src/data/question-bank/physics/2017/original/questions.json",
@@ -820,6 +884,7 @@
         {
           "year": 2018,
           "original_questions": 50,
+          "playable_original_questions": 50,
           "diagrams": 8,
           "paths": {
             "original": "src/data/question-bank/physics/2018/original/questions.json",
@@ -831,6 +896,7 @@
         {
           "year": 2019,
           "original_questions": 48,
+          "playable_original_questions": 48,
           "diagrams": 2,
           "paths": {
             "original": "src/data/question-bank/physics/2019/original/questions.json",
@@ -842,6 +908,7 @@
         {
           "year": 2020,
           "original_questions": 39,
+          "playable_original_questions": 39,
           "diagrams": 8,
           "paths": {
             "original": "src/data/question-bank/physics/2020/original/questions.json",
@@ -853,6 +920,7 @@
         {
           "year": 2021,
           "original_questions": 40,
+          "playable_original_questions": 40,
           "diagrams": 0,
           "paths": {
             "original": "src/data/question-bank/physics/2021/original/questions.json",
@@ -864,6 +932,7 @@
         {
           "year": 2022,
           "original_questions": 40,
+          "playable_original_questions": 40,
           "diagrams": 1,
           "paths": {
             "original": "src/data/question-bank/physics/2022/original/questions.json",
@@ -875,6 +944,7 @@
         {
           "year": 2023,
           "original_questions": 50,
+          "playable_original_questions": 50,
           "diagrams": 10,
           "paths": {
             "original": "src/data/question-bank/physics/2023/original/questions.json",
@@ -886,6 +956,7 @@
         {
           "year": 2024,
           "original_questions": 50,
+          "playable_original_questions": 50,
           "diagrams": 2,
           "paths": {
             "original": "src/data/question-bank/physics/2024/original/questions.json",
@@ -897,6 +968,7 @@
         {
           "year": 2025,
           "original_questions": 40,
+          "playable_original_questions": 40,
           "diagrams": 2,
           "paths": {
             "original": "src/data/question-bank/physics/2025/original/questions.json",
@@ -908,6 +980,7 @@
         {
           "year": 2026,
           "original_questions": 40,
+          "playable_original_questions": 40,
           "diagrams": 1,
           "paths": {
             "original": "src/data/question-bank/physics/2026/original/questions.json",
@@ -957,6 +1030,7 @@
         {
           "year": 2001,
           "original_questions": 44,
+          "playable_original_questions": 43,
           "diagrams": 0,
           "paths": {
             "original": "src/data/question-bank/chemistry/2001/original/questions.json",
@@ -968,6 +1042,7 @@
         {
           "year": 2002,
           "original_questions": 30,
+          "playable_original_questions": 30,
           "diagrams": 0,
           "paths": {
             "original": "src/data/question-bank/chemistry/2002/original/questions.json",
@@ -979,6 +1054,7 @@
         {
           "year": 2003,
           "original_questions": 48,
+          "playable_original_questions": 48,
           "diagrams": 0,
           "paths": {
             "original": "src/data/question-bank/chemistry/2003/original/questions.json",
@@ -990,6 +1066,7 @@
         {
           "year": 2004,
           "original_questions": 46,
+          "playable_original_questions": 46,
           "diagrams": 0,
           "paths": {
             "original": "src/data/question-bank/chemistry/2004/original/questions.json",
@@ -1001,6 +1078,7 @@
         {
           "year": 2005,
           "original_questions": 47,
+          "playable_original_questions": 47,
           "diagrams": 0,
           "paths": {
             "original": "src/data/question-bank/chemistry/2005/original/questions.json",
@@ -1012,6 +1090,7 @@
         {
           "year": 2006,
           "original_questions": 45,
+          "playable_original_questions": 44,
           "diagrams": 0,
           "paths": {
             "original": "src/data/question-bank/chemistry/2006/original/questions.json",
@@ -1023,6 +1102,7 @@
         {
           "year": 2007,
           "original_questions": 50,
+          "playable_original_questions": 50,
           "diagrams": 4,
           "paths": {
             "original": "src/data/question-bank/chemistry/2007/original/questions.json",
@@ -1034,6 +1114,7 @@
         {
           "year": 2008,
           "original_questions": 50,
+          "playable_original_questions": 50,
           "diagrams": 6,
           "paths": {
             "original": "src/data/question-bank/chemistry/2008/original/questions.json",
@@ -1045,6 +1126,7 @@
         {
           "year": 2009,
           "original_questions": 50,
+          "playable_original_questions": 50,
           "diagrams": 1,
           "paths": {
             "original": "src/data/question-bank/chemistry/2009/original/questions.json",
@@ -1056,6 +1138,7 @@
         {
           "year": 2010,
           "original_questions": 44,
+          "playable_original_questions": 44,
           "diagrams": 0,
           "paths": {
             "original": "src/data/question-bank/chemistry/2010/original/questions.json",
@@ -1067,6 +1150,7 @@
         {
           "year": 2011,
           "original_questions": 50,
+          "playable_original_questions": 50,
           "diagrams": 8,
           "paths": {
             "original": "src/data/question-bank/chemistry/2011/original/questions.json",
@@ -1078,6 +1162,7 @@
         {
           "year": 2012,
           "original_questions": 50,
+          "playable_original_questions": 50,
           "diagrams": 1,
           "paths": {
             "original": "src/data/question-bank/chemistry/2012/original/questions.json",
@@ -1089,6 +1174,7 @@
         {
           "year": 2013,
           "original_questions": 50,
+          "playable_original_questions": 50,
           "diagrams": 6,
           "paths": {
             "original": "src/data/question-bank/chemistry/2013/original/questions.json",
@@ -1100,6 +1186,7 @@
         {
           "year": 2014,
           "original_questions": 50,
+          "playable_original_questions": 50,
           "diagrams": 5,
           "paths": {
             "original": "src/data/question-bank/chemistry/2014/original/questions.json",
@@ -1111,6 +1198,7 @@
         {
           "year": 2015,
           "original_questions": 50,
+          "playable_original_questions": 50,
           "diagrams": 1,
           "paths": {
             "original": "src/data/question-bank/chemistry/2015/original/questions.json",
@@ -1122,6 +1210,7 @@
         {
           "year": 2016,
           "original_questions": 50,
+          "playable_original_questions": 50,
           "diagrams": 6,
           "paths": {
             "original": "src/data/question-bank/chemistry/2016/original/questions.json",
@@ -1133,6 +1222,7 @@
         {
           "year": 2017,
           "original_questions": 50,
+          "playable_original_questions": 50,
           "diagrams": 3,
           "paths": {
             "original": "src/data/question-bank/chemistry/2017/original/questions.json",
@@ -1144,6 +1234,7 @@
         {
           "year": 2018,
           "original_questions": 50,
+          "playable_original_questions": 50,
           "diagrams": 2,
           "paths": {
             "original": "src/data/question-bank/chemistry/2018/original/questions.json",
@@ -1155,6 +1246,7 @@
         {
           "year": 2019,
           "original_questions": 50,
+          "playable_original_questions": 50,
           "diagrams": 0,
           "paths": {
             "original": "src/data/question-bank/chemistry/2019/original/questions.json",
@@ -1166,6 +1258,7 @@
         {
           "year": 2020,
           "original_questions": 40,
+          "playable_original_questions": 40,
           "diagrams": 1,
           "paths": {
             "original": "src/data/question-bank/chemistry/2020/original/questions.json",
@@ -1177,6 +1270,7 @@
         {
           "year": 2021,
           "original_questions": 40,
+          "playable_original_questions": 40,
           "diagrams": 0,
           "paths": {
             "original": "src/data/question-bank/chemistry/2021/original/questions.json",
@@ -1188,6 +1282,7 @@
         {
           "year": 2022,
           "original_questions": 40,
+          "playable_original_questions": 40,
           "diagrams": 2,
           "paths": {
             "original": "src/data/question-bank/chemistry/2022/original/questions.json",
@@ -1199,6 +1294,7 @@
         {
           "year": 2023,
           "original_questions": 40,
+          "playable_original_questions": 40,
           "diagrams": 0,
           "paths": {
             "original": "src/data/question-bank/chemistry/2023/original/questions.json",
@@ -1210,6 +1306,7 @@
         {
           "year": 2024,
           "original_questions": 40,
+          "playable_original_questions": 40,
           "diagrams": 2,
           "paths": {
             "original": "src/data/question-bank/chemistry/2024/original/questions.json",
@@ -1221,6 +1318,7 @@
         {
           "year": 2025,
           "original_questions": 40,
+          "playable_original_questions": 40,
           "diagrams": 2,
           "paths": {
             "original": "src/data/question-bank/chemistry/2025/original/questions.json",
@@ -1232,6 +1330,7 @@
         {
           "year": 2026,
           "original_questions": 40,
+          "playable_original_questions": 40,
           "diagrams": 4,
           "paths": {
             "original": "src/data/question-bank/chemistry/2026/original/questions.json",
@@ -1265,6 +1364,7 @@
         {
           "year": 2003,
           "original_questions": 41,
+          "playable_original_questions": 41,
           "diagrams": 0,
           "paths": {
             "original": "src/data/question-bank/biology/2003/original/questions.json",
@@ -1276,6 +1376,7 @@
         {
           "year": 2004,
           "original_questions": 40,
+          "playable_original_questions": 40,
           "diagrams": 0,
           "paths": {
             "original": "src/data/question-bank/biology/2004/original/questions.json",
@@ -1287,6 +1388,7 @@
         {
           "year": 2005,
           "original_questions": 38,
+          "playable_original_questions": 37,
           "diagrams": 0,
           "paths": {
             "original": "src/data/question-bank/biology/2005/original/questions.json",
@@ -1298,6 +1400,7 @@
         {
           "year": 2006,
           "original_questions": 32,
+          "playable_original_questions": 31,
           "diagrams": 0,
           "paths": {
             "original": "src/data/question-bank/biology/2006/original/questions.json",
@@ -1309,6 +1412,7 @@
         {
           "year": 2007,
           "original_questions": 34,
+          "playable_original_questions": 34,
           "diagrams": 0,
           "paths": {
             "original": "src/data/question-bank/biology/2007/original/questions.json",
@@ -1320,6 +1424,7 @@
         {
           "year": 2008,
           "original_questions": 36,
+          "playable_original_questions": 36,
           "diagrams": 0,
           "paths": {
             "original": "src/data/question-bank/biology/2008/original/questions.json",
@@ -1331,6 +1436,7 @@
         {
           "year": 2009,
           "original_questions": 39,
+          "playable_original_questions": 39,
           "diagrams": 0,
           "paths": {
             "original": "src/data/question-bank/biology/2009/original/questions.json",
@@ -1342,6 +1448,7 @@
         {
           "year": 2010,
           "original_questions": 40,
+          "playable_original_questions": 40,
           "diagrams": 0,
           "paths": {
             "original": "src/data/question-bank/biology/2010/original/questions.json",
@@ -1353,6 +1460,7 @@
         {
           "year": 2011,
           "original_questions": 44,
+          "playable_original_questions": 43,
           "diagrams": 0,
           "paths": {
             "original": "src/data/question-bank/biology/2011/original/questions.json",
@@ -1364,6 +1472,7 @@
         {
           "year": 2012,
           "original_questions": 39,
+          "playable_original_questions": 39,
           "diagrams": 0,
           "paths": {
             "original": "src/data/question-bank/biology/2012/original/questions.json",
@@ -1410,6 +1519,7 @@
         {
           "year": 2004,
           "original_questions": 50,
+          "playable_original_questions": 50,
           "diagrams": 6,
           "paths": {
             "original": "src/data/question-bank/economics/2004/original/questions.json",
@@ -1421,6 +1531,7 @@
         {
           "year": 2005,
           "original_questions": 50,
+          "playable_original_questions": 50,
           "diagrams": 6,
           "paths": {
             "original": "src/data/question-bank/economics/2005/original/questions.json",
@@ -1432,6 +1543,7 @@
         {
           "year": 2006,
           "original_questions": 50,
+          "playable_original_questions": 50,
           "diagrams": 5,
           "paths": {
             "original": "src/data/question-bank/economics/2006/original/questions.json",
@@ -1443,6 +1555,7 @@
         {
           "year": 2007,
           "original_questions": 50,
+          "playable_original_questions": 50,
           "diagrams": 5,
           "paths": {
             "original": "src/data/question-bank/economics/2007/original/questions.json",
@@ -1454,6 +1567,7 @@
         {
           "year": 2008,
           "original_questions": 50,
+          "playable_original_questions": 50,
           "diagrams": 3,
           "paths": {
             "original": "src/data/question-bank/economics/2008/original/questions.json",
@@ -1465,6 +1579,7 @@
         {
           "year": 2009,
           "original_questions": 50,
+          "playable_original_questions": 50,
           "diagrams": 0,
           "paths": {
             "original": "src/data/question-bank/economics/2009/original/questions.json",
@@ -1476,6 +1591,7 @@
         {
           "year": 2010,
           "original_questions": 48,
+          "playable_original_questions": 48,
           "diagrams": 0,
           "paths": {
             "original": "src/data/question-bank/economics/2010/original/questions.json",
@@ -1487,6 +1603,7 @@
         {
           "year": 2011,
           "original_questions": 49,
+          "playable_original_questions": 49,
           "diagrams": 7,
           "paths": {
             "original": "src/data/question-bank/economics/2011/original/questions.json",
@@ -1498,6 +1615,7 @@
         {
           "year": 2012,
           "original_questions": 49,
+          "playable_original_questions": 49,
           "diagrams": 6,
           "paths": {
             "original": "src/data/question-bank/economics/2012/original/questions.json",
@@ -1509,6 +1627,7 @@
         {
           "year": 2013,
           "original_questions": 50,
+          "playable_original_questions": 50,
           "diagrams": 6,
           "paths": {
             "original": "src/data/question-bank/economics/2013/original/questions.json",
@@ -1520,6 +1639,7 @@
         {
           "year": 2014,
           "original_questions": 50,
+          "playable_original_questions": 50,
           "diagrams": 7,
           "paths": {
             "original": "src/data/question-bank/economics/2014/original/questions.json",
@@ -1531,6 +1651,7 @@
         {
           "year": 2015,
           "original_questions": 50,
+          "playable_original_questions": 50,
           "diagrams": 5,
           "paths": {
             "original": "src/data/question-bank/economics/2015/original/questions.json",
@@ -1542,6 +1663,7 @@
         {
           "year": 2016,
           "original_questions": 50,
+          "playable_original_questions": 50,
           "diagrams": 4,
           "paths": {
             "original": "src/data/question-bank/economics/2016/original/questions.json",
@@ -1553,6 +1675,7 @@
         {
           "year": 2017,
           "original_questions": 40,
+          "playable_original_questions": 40,
           "diagrams": 7,
           "paths": {
             "original": "src/data/question-bank/economics/2017/original/questions.json",
@@ -1564,6 +1687,7 @@
         {
           "year": 2018,
           "original_questions": 50,
+          "playable_original_questions": 50,
           "diagrams": 8,
           "paths": {
             "original": "src/data/question-bank/economics/2018/original/questions.json",
@@ -1575,6 +1699,7 @@
         {
           "year": 2019,
           "original_questions": 50,
+          "playable_original_questions": 49,
           "diagrams": 0,
           "paths": {
             "original": "src/data/question-bank/economics/2019/original/questions.json",
@@ -1586,6 +1711,7 @@
         {
           "year": 2020,
           "original_questions": 40,
+          "playable_original_questions": 40,
           "diagrams": 4,
           "paths": {
             "original": "src/data/question-bank/economics/2020/original/questions.json",
@@ -1597,6 +1723,7 @@
         {
           "year": 2021,
           "original_questions": 40,
+          "playable_original_questions": 40,
           "diagrams": 4,
           "paths": {
             "original": "src/data/question-bank/economics/2021/original/questions.json",
@@ -1608,6 +1735,7 @@
         {
           "year": 2022,
           "original_questions": 40,
+          "playable_original_questions": 40,
           "diagrams": 8,
           "paths": {
             "original": "src/data/question-bank/economics/2022/original/questions.json",
@@ -1619,6 +1747,7 @@
         {
           "year": 2023,
           "original_questions": 40,
+          "playable_original_questions": 40,
           "diagrams": 0,
           "paths": {
             "original": "src/data/question-bank/economics/2023/original/questions.json",
@@ -1630,6 +1759,7 @@
         {
           "year": 2024,
           "original_questions": 40,
+          "playable_original_questions": 40,
           "diagrams": 1,
           "paths": {
             "original": "src/data/question-bank/economics/2024/original/questions.json",
@@ -1641,6 +1771,7 @@
         {
           "year": 2025,
           "original_questions": 40,
+          "playable_original_questions": 38,
           "diagrams": 0,
           "paths": {
             "original": "src/data/question-bank/economics/2025/original/questions.json",
@@ -1652,6 +1783,7 @@
         {
           "year": 2026,
           "original_questions": 50,
+          "playable_original_questions": 45,
           "diagrams": 4,
           "paths": {
             "original": "src/data/question-bank/economics/2026/original/questions.json",
@@ -1704,6 +1836,7 @@
         {
           "year": 1997,
           "original_questions": 50,
+          "playable_original_questions": 50,
           "diagrams": 7,
           "paths": {
             "original": "src/data/question-bank/accounting/1997/original/questions.json",
@@ -1715,6 +1848,7 @@
         {
           "year": 1998,
           "original_questions": 16,
+          "playable_original_questions": 16,
           "diagrams": 0,
           "paths": {
             "original": "src/data/question-bank/accounting/1998/original/questions.json",
@@ -1726,6 +1860,7 @@
         {
           "year": 1999,
           "original_questions": 49,
+          "playable_original_questions": 49,
           "diagrams": 2,
           "paths": {
             "original": "src/data/question-bank/accounting/1999/original/questions.json",
@@ -1737,6 +1872,7 @@
         {
           "year": 2000,
           "original_questions": 49,
+          "playable_original_questions": 49,
           "diagrams": 0,
           "paths": {
             "original": "src/data/question-bank/accounting/2000/original/questions.json",
@@ -1748,6 +1884,7 @@
         {
           "year": 2001,
           "original_questions": 50,
+          "playable_original_questions": 50,
           "diagrams": 2,
           "paths": {
             "original": "src/data/question-bank/accounting/2001/original/questions.json",
@@ -1759,6 +1896,7 @@
         {
           "year": 2002,
           "original_questions": 50,
+          "playable_original_questions": 50,
           "diagrams": 8,
           "paths": {
             "original": "src/data/question-bank/accounting/2002/original/questions.json",
@@ -1770,6 +1908,7 @@
         {
           "year": 2003,
           "original_questions": 50,
+          "playable_original_questions": 50,
           "diagrams": 8,
           "paths": {
             "original": "src/data/question-bank/accounting/2003/original/questions.json",
@@ -1781,6 +1920,7 @@
         {
           "year": 2004,
           "original_questions": 89,
+          "playable_original_questions": 89,
           "diagrams": 8,
           "paths": {
             "original": "src/data/question-bank/accounting/2004/original/questions.json",
@@ -1792,6 +1932,7 @@
         {
           "year": 2005,
           "original_questions": 50,
+          "playable_original_questions": 50,
           "diagrams": 6,
           "paths": {
             "original": "src/data/question-bank/accounting/2005/original/questions.json",
@@ -1803,6 +1944,7 @@
         {
           "year": 2006,
           "original_questions": 49,
+          "playable_original_questions": 49,
           "diagrams": 13,
           "paths": {
             "original": "src/data/question-bank/accounting/2006/original/questions.json",
@@ -1814,6 +1956,7 @@
         {
           "year": 2007,
           "original_questions": 42,
+          "playable_original_questions": 42,
           "diagrams": 0,
           "paths": {
             "original": "src/data/question-bank/accounting/2007/original/questions.json",
@@ -1825,6 +1968,7 @@
         {
           "year": 2008,
           "original_questions": 50,
+          "playable_original_questions": 50,
           "diagrams": 5,
           "paths": {
             "original": "src/data/question-bank/accounting/2008/original/questions.json",
@@ -1836,6 +1980,7 @@
         {
           "year": 2009,
           "original_questions": 39,
+          "playable_original_questions": 39,
           "diagrams": 0,
           "paths": {
             "original": "src/data/question-bank/accounting/2009/original/questions.json",
@@ -1847,6 +1992,7 @@
         {
           "year": 2010,
           "original_questions": 33,
+          "playable_original_questions": 33,
           "diagrams": 2,
           "paths": {
             "original": "src/data/question-bank/accounting/2010/original/questions.json",
@@ -1858,6 +2004,7 @@
         {
           "year": 2011,
           "original_questions": 49,
+          "playable_original_questions": 49,
           "diagrams": 2,
           "paths": {
             "original": "src/data/question-bank/accounting/2011/original/questions.json",
@@ -1869,6 +2016,7 @@
         {
           "year": 2012,
           "original_questions": 49,
+          "playable_original_questions": 49,
           "diagrams": 8,
           "paths": {
             "original": "src/data/question-bank/accounting/2012/original/questions.json",
@@ -1880,6 +2028,7 @@
         {
           "year": 2013,
           "original_questions": 48,
+          "playable_original_questions": 48,
           "diagrams": 0,
           "paths": {
             "original": "src/data/question-bank/accounting/2013/original/questions.json",
@@ -1891,6 +2040,7 @@
         {
           "year": 2014,
           "original_questions": 50,
+          "playable_original_questions": 50,
           "diagrams": 3,
           "paths": {
             "original": "src/data/question-bank/accounting/2014/original/questions.json",
@@ -1902,6 +2052,7 @@
         {
           "year": 2015,
           "original_questions": 49,
+          "playable_original_questions": 49,
           "diagrams": 0,
           "paths": {
             "original": "src/data/question-bank/accounting/2015/original/questions.json",
@@ -1913,6 +2064,7 @@
         {
           "year": 2016,
           "original_questions": 74,
+          "playable_original_questions": 74,
           "diagrams": 0,
           "paths": {
             "original": "src/data/question-bank/accounting/2016/original/questions.json",
@@ -1924,6 +2076,7 @@
         {
           "year": 2017,
           "original_questions": 50,
+          "playable_original_questions": 50,
           "diagrams": 0,
           "paths": {
             "original": "src/data/question-bank/accounting/2017/original/questions.json",
@@ -1935,6 +2088,7 @@
         {
           "year": 2018,
           "original_questions": 50,
+          "playable_original_questions": 50,
           "diagrams": 0,
           "paths": {
             "original": "src/data/question-bank/accounting/2018/original/questions.json",
@@ -1946,6 +2100,7 @@
         {
           "year": 2019,
           "original_questions": 49,
+          "playable_original_questions": 49,
           "diagrams": 0,
           "paths": {
             "original": "src/data/question-bank/accounting/2019/original/questions.json",
@@ -1957,6 +2112,7 @@
         {
           "year": 2020,
           "original_questions": 40,
+          "playable_original_questions": 40,
           "diagrams": 0,
           "paths": {
             "original": "src/data/question-bank/accounting/2020/original/questions.json",
@@ -1968,6 +2124,7 @@
         {
           "year": 2021,
           "original_questions": 40,
+          "playable_original_questions": 40,
           "diagrams": 0,
           "paths": {
             "original": "src/data/question-bank/accounting/2021/original/questions.json",
@@ -1979,6 +2136,7 @@
         {
           "year": 2022,
           "original_questions": 40,
+          "playable_original_questions": 40,
           "diagrams": 0,
           "paths": {
             "original": "src/data/question-bank/accounting/2022/original/questions.json",
@@ -1990,6 +2148,7 @@
         {
           "year": 2023,
           "original_questions": 40,
+          "playable_original_questions": 40,
           "diagrams": 0,
           "paths": {
             "original": "src/data/question-bank/accounting/2023/original/questions.json",
@@ -2001,6 +2160,7 @@
         {
           "year": 2024,
           "original_questions": 40,
+          "playable_original_questions": 40,
           "diagrams": 0,
           "paths": {
             "original": "src/data/question-bank/accounting/2024/original/questions.json",
@@ -2012,6 +2172,7 @@
         {
           "year": 2025,
           "original_questions": 40,
+          "playable_original_questions": 40,
           "diagrams": 5,
           "paths": {
             "original": "src/data/question-bank/accounting/2025/original/questions.json",
@@ -2050,6 +2211,7 @@
         {
           "year": 2000,
           "original_questions": 47,
+          "playable_original_questions": 47,
           "diagrams": 0,
           "paths": {
             "original": "src/data/question-bank/commerce/2000/original/questions.json",
@@ -2061,6 +2223,7 @@
         {
           "year": 2001,
           "original_questions": 48,
+          "playable_original_questions": 48,
           "diagrams": 0,
           "paths": {
             "original": "src/data/question-bank/commerce/2001/original/questions.json",
@@ -2072,6 +2235,7 @@
         {
           "year": 2002,
           "original_questions": 50,
+          "playable_original_questions": 50,
           "diagrams": 0,
           "paths": {
             "original": "src/data/question-bank/commerce/2002/original/questions.json",
@@ -2083,6 +2247,7 @@
         {
           "year": 2003,
           "original_questions": 48,
+          "playable_original_questions": 48,
           "diagrams": 0,
           "paths": {
             "original": "src/data/question-bank/commerce/2003/original/questions.json",
@@ -2094,6 +2259,7 @@
         {
           "year": 2004,
           "original_questions": 50,
+          "playable_original_questions": 50,
           "diagrams": 0,
           "paths": {
             "original": "src/data/question-bank/commerce/2004/original/questions.json",
@@ -2105,6 +2271,7 @@
         {
           "year": 2005,
           "original_questions": 50,
+          "playable_original_questions": 49,
           "diagrams": 0,
           "paths": {
             "original": "src/data/question-bank/commerce/2005/original/questions.json",
@@ -2116,6 +2283,7 @@
         {
           "year": 2006,
           "original_questions": 47,
+          "playable_original_questions": 47,
           "diagrams": 0,
           "paths": {
             "original": "src/data/question-bank/commerce/2006/original/questions.json",
@@ -2127,6 +2295,7 @@
         {
           "year": 2007,
           "original_questions": 48,
+          "playable_original_questions": 48,
           "diagrams": 0,
           "paths": {
             "original": "src/data/question-bank/commerce/2007/original/questions.json",
@@ -2138,6 +2307,7 @@
         {
           "year": 2008,
           "original_questions": 50,
+          "playable_original_questions": 50,
           "diagrams": 0,
           "paths": {
             "original": "src/data/question-bank/commerce/2008/original/questions.json",
@@ -2149,6 +2319,7 @@
         {
           "year": 2009,
           "original_questions": 48,
+          "playable_original_questions": 48,
           "diagrams": 0,
           "paths": {
             "original": "src/data/question-bank/commerce/2009/original/questions.json",
@@ -2160,6 +2331,7 @@
         {
           "year": 2010,
           "original_questions": 49,
+          "playable_original_questions": 49,
           "diagrams": 0,
           "paths": {
             "original": "src/data/question-bank/commerce/2010/original/questions.json",
@@ -2171,6 +2343,7 @@
         {
           "year": 2011,
           "original_questions": 48,
+          "playable_original_questions": 48,
           "diagrams": 0,
           "paths": {
             "original": "src/data/question-bank/commerce/2011/original/questions.json",
@@ -2182,6 +2355,7 @@
         {
           "year": 2012,
           "original_questions": 49,
+          "playable_original_questions": 49,
           "diagrams": 0,
           "paths": {
             "original": "src/data/question-bank/commerce/2012/original/questions.json",
@@ -2193,6 +2367,7 @@
         {
           "year": 2013,
           "original_questions": 48,
+          "playable_original_questions": 48,
           "diagrams": 0,
           "paths": {
             "original": "src/data/question-bank/commerce/2013/original/questions.json",
@@ -2204,6 +2379,7 @@
         {
           "year": 2016,
           "original_questions": 48,
+          "playable_original_questions": 48,
           "diagrams": 0,
           "paths": {
             "original": "src/data/question-bank/commerce/2016/original/questions.json",
@@ -2253,6 +2429,7 @@
         {
           "year": 2001,
           "original_questions": 50,
+          "playable_original_questions": 50,
           "diagrams": 0,
           "paths": {
             "original": "src/data/question-bank/government/2001/original/questions.json",
@@ -2264,6 +2441,7 @@
         {
           "year": 2002,
           "original_questions": 50,
+          "playable_original_questions": 50,
           "diagrams": 0,
           "paths": {
             "original": "src/data/question-bank/government/2002/original/questions.json",
@@ -2275,6 +2453,7 @@
         {
           "year": 2003,
           "original_questions": 50,
+          "playable_original_questions": 50,
           "diagrams": 0,
           "paths": {
             "original": "src/data/question-bank/government/2003/original/questions.json",
@@ -2286,6 +2465,7 @@
         {
           "year": 2004,
           "original_questions": 50,
+          "playable_original_questions": 50,
           "diagrams": 0,
           "paths": {
             "original": "src/data/question-bank/government/2004/original/questions.json",
@@ -2297,6 +2477,7 @@
         {
           "year": 2005,
           "original_questions": 50,
+          "playable_original_questions": 50,
           "diagrams": 0,
           "paths": {
             "original": "src/data/question-bank/government/2005/original/questions.json",
@@ -2308,6 +2489,7 @@
         {
           "year": 2006,
           "original_questions": 50,
+          "playable_original_questions": 50,
           "diagrams": 0,
           "paths": {
             "original": "src/data/question-bank/government/2006/original/questions.json",
@@ -2319,6 +2501,7 @@
         {
           "year": 2007,
           "original_questions": 50,
+          "playable_original_questions": 50,
           "diagrams": 0,
           "paths": {
             "original": "src/data/question-bank/government/2007/original/questions.json",
@@ -2330,6 +2513,7 @@
         {
           "year": 2008,
           "original_questions": 49,
+          "playable_original_questions": 49,
           "diagrams": 0,
           "paths": {
             "original": "src/data/question-bank/government/2008/original/questions.json",
@@ -2341,6 +2525,7 @@
         {
           "year": 2009,
           "original_questions": 50,
+          "playable_original_questions": 50,
           "diagrams": 0,
           "paths": {
             "original": "src/data/question-bank/government/2009/original/questions.json",
@@ -2352,6 +2537,7 @@
         {
           "year": 2010,
           "original_questions": 49,
+          "playable_original_questions": 49,
           "diagrams": 0,
           "paths": {
             "original": "src/data/question-bank/government/2010/original/questions.json",
@@ -2363,6 +2549,7 @@
         {
           "year": 2011,
           "original_questions": 49,
+          "playable_original_questions": 49,
           "diagrams": 0,
           "paths": {
             "original": "src/data/question-bank/government/2011/original/questions.json",
@@ -2374,6 +2561,7 @@
         {
           "year": 2012,
           "original_questions": 49,
+          "playable_original_questions": 49,
           "diagrams": 0,
           "paths": {
             "original": "src/data/question-bank/government/2012/original/questions.json",
@@ -2385,6 +2573,7 @@
         {
           "year": 2013,
           "original_questions": 49,
+          "playable_original_questions": 49,
           "diagrams": 0,
           "paths": {
             "original": "src/data/question-bank/government/2013/original/questions.json",
@@ -2396,6 +2585,7 @@
         {
           "year": 2014,
           "original_questions": 49,
+          "playable_original_questions": 49,
           "diagrams": 0,
           "paths": {
             "original": "src/data/question-bank/government/2014/original/questions.json",
@@ -2407,6 +2597,7 @@
         {
           "year": 2015,
           "original_questions": 50,
+          "playable_original_questions": 50,
           "diagrams": 0,
           "paths": {
             "original": "src/data/question-bank/government/2015/original/questions.json",
@@ -2418,6 +2609,7 @@
         {
           "year": 2016,
           "original_questions": 50,
+          "playable_original_questions": 50,
           "diagrams": 0,
           "paths": {
             "original": "src/data/question-bank/government/2016/original/questions.json",
@@ -2429,6 +2621,7 @@
         {
           "year": 2017,
           "original_questions": 50,
+          "playable_original_questions": 50,
           "diagrams": 0,
           "paths": {
             "original": "src/data/question-bank/government/2017/original/questions.json",
@@ -2440,6 +2633,7 @@
         {
           "year": 2018,
           "original_questions": 50,
+          "playable_original_questions": 50,
           "diagrams": 0,
           "paths": {
             "original": "src/data/question-bank/government/2018/original/questions.json",
@@ -2451,6 +2645,7 @@
         {
           "year": 2019,
           "original_questions": 50,
+          "playable_original_questions": 50,
           "diagrams": 0,
           "paths": {
             "original": "src/data/question-bank/government/2019/original/questions.json",
@@ -2462,6 +2657,7 @@
         {
           "year": 2020,
           "original_questions": 40,
+          "playable_original_questions": 40,
           "diagrams": 0,
           "paths": {
             "original": "src/data/question-bank/government/2020/original/questions.json",
@@ -2473,6 +2669,7 @@
         {
           "year": 2021,
           "original_questions": 40,
+          "playable_original_questions": 40,
           "diagrams": 0,
           "paths": {
             "original": "src/data/question-bank/government/2021/original/questions.json",
@@ -2484,6 +2681,7 @@
         {
           "year": 2022,
           "original_questions": 40,
+          "playable_original_questions": 40,
           "diagrams": 0,
           "paths": {
             "original": "src/data/question-bank/government/2022/original/questions.json",
@@ -2495,6 +2693,7 @@
         {
           "year": 2023,
           "original_questions": 50,
+          "playable_original_questions": 50,
           "diagrams": 0,
           "paths": {
             "original": "src/data/question-bank/government/2023/original/questions.json",
@@ -2506,6 +2705,7 @@
         {
           "year": 2024,
           "original_questions": 50,
+          "playable_original_questions": 50,
           "diagrams": 0,
           "paths": {
             "original": "src/data/question-bank/government/2024/original/questions.json",
@@ -2517,6 +2717,7 @@
         {
           "year": 2025,
           "original_questions": 40,
+          "playable_original_questions": 40,
           "diagrams": 0,
           "paths": {
             "original": "src/data/question-bank/government/2025/original/questions.json",
@@ -2528,6 +2729,7 @@
         {
           "year": 2026,
           "original_questions": 50,
+          "playable_original_questions": 50,
           "diagrams": 0,
           "paths": {
             "original": "src/data/question-bank/government/2026/original/questions.json",
@@ -2559,6 +2761,7 @@
         {
           "year": 2008,
           "original_questions": 50,
+          "playable_original_questions": 50,
           "diagrams": 0,
           "paths": {
             "original": "src/data/question-bank/literature-in-english/2008/original/questions.json",
@@ -2570,6 +2773,7 @@
         {
           "year": 2009,
           "original_questions": 50,
+          "playable_original_questions": 50,
           "diagrams": 0,
           "paths": {
             "original": "src/data/question-bank/literature-in-english/2009/original/questions.json",
@@ -2581,6 +2785,7 @@
         {
           "year": 2010,
           "original_questions": 38,
+          "playable_original_questions": 38,
           "diagrams": 0,
           "paths": {
             "original": "src/data/question-bank/literature-in-english/2010/original/questions.json",
@@ -2592,6 +2797,7 @@
         {
           "year": 2016,
           "original_questions": 40,
+          "playable_original_questions": 39,
           "diagrams": 0,
           "paths": {
             "original": "src/data/question-bank/literature-in-english/2016/original/questions.json",
@@ -2603,6 +2809,7 @@
         {
           "year": 2017,
           "original_questions": 40,
+          "playable_original_questions": 40,
           "diagrams": 0,
           "paths": {
             "original": "src/data/question-bank/literature-in-english/2017/original/questions.json",
@@ -2614,6 +2821,7 @@
         {
           "year": 2018,
           "original_questions": 40,
+          "playable_original_questions": 39,
           "diagrams": 0,
           "paths": {
             "original": "src/data/question-bank/literature-in-english/2018/original/questions.json",
@@ -2625,6 +2833,7 @@
         {
           "year": 2019,
           "original_questions": 39,
+          "playable_original_questions": 37,
           "diagrams": 0,
           "paths": {
             "original": "src/data/question-bank/literature-in-english/2019/original/questions.json",
@@ -2636,6 +2845,7 @@
         {
           "year": 2020,
           "original_questions": 40,
+          "playable_original_questions": 40,
           "diagrams": 0,
           "paths": {
             "original": "src/data/question-bank/literature-in-english/2020/original/questions.json",
@@ -2665,6 +2875,7 @@
         {
           "year": 2009,
           "original_questions": 50,
+          "playable_original_questions": 50,
           "diagrams": 0,
           "paths": {
             "original": "src/data/question-bank/christian-religious-studies/2009/original/questions.json",
@@ -2676,6 +2887,7 @@
         {
           "year": 2010,
           "original_questions": 50,
+          "playable_original_questions": 50,
           "diagrams": 0,
           "paths": {
             "original": "src/data/question-bank/christian-religious-studies/2010/original/questions.json",
@@ -2687,6 +2899,7 @@
         {
           "year": 2011,
           "original_questions": 50,
+          "playable_original_questions": 50,
           "diagrams": 0,
           "paths": {
             "original": "src/data/question-bank/christian-religious-studies/2011/original/questions.json",
@@ -2698,6 +2911,7 @@
         {
           "year": 2013,
           "original_questions": 49,
+          "playable_original_questions": 49,
           "diagrams": 0,
           "paths": {
             "original": "src/data/question-bank/christian-religious-studies/2013/original/questions.json",
@@ -2709,6 +2923,7 @@
         {
           "year": 2015,
           "original_questions": 50,
+          "playable_original_questions": 50,
           "diagrams": 0,
           "paths": {
             "original": "src/data/question-bank/christian-religious-studies/2015/original/questions.json",
@@ -2720,6 +2935,7 @@
         {
           "year": 2019,
           "original_questions": 94,
+          "playable_original_questions": 94,
           "diagrams": 0,
           "paths": {
             "original": "src/data/question-bank/christian-religious-studies/2019/original/questions.json",
@@ -2744,6 +2960,7 @@
         {
           "year": 2020,
           "original_questions": 5,
+          "playable_original_questions": 5,
           "diagrams": 0,
           "paths": {
             "original": "src/data/question-bank/islamic-religious-studies/2020/original/questions.json",
@@ -2772,6 +2989,7 @@
         {
           "year": 2016,
           "original_questions": 40,
+          "playable_original_questions": 40,
           "diagrams": 6,
           "paths": {
             "original": "src/data/question-bank/geography/2016/original/questions.json",
@@ -2783,6 +3001,7 @@
         {
           "year": 2017,
           "original_questions": 40,
+          "playable_original_questions": 40,
           "diagrams": 5,
           "paths": {
             "original": "src/data/question-bank/geography/2017/original/questions.json",
@@ -2794,6 +3013,7 @@
         {
           "year": 2018,
           "original_questions": 40,
+          "playable_original_questions": 40,
           "diagrams": 13,
           "paths": {
             "original": "src/data/question-bank/geography/2018/original/questions.json",
@@ -2805,6 +3025,7 @@
         {
           "year": 2019,
           "original_questions": 40,
+          "playable_original_questions": 40,
           "diagrams": 9,
           "paths": {
             "original": "src/data/question-bank/geography/2019/original/questions.json",
@@ -2816,6 +3037,7 @@
         {
           "year": 2020,
           "original_questions": 40,
+          "playable_original_questions": 40,
           "diagrams": 2,
           "paths": {
             "original": "src/data/question-bank/geography/2020/original/questions.json",
@@ -2840,6 +3062,7 @@
         {
           "year": 2020,
           "original_questions": 5,
+          "playable_original_questions": 5,
           "diagrams": 0,
           "paths": {
             "original": "src/data/question-bank/agricultural-science/2020/original/questions.json",
