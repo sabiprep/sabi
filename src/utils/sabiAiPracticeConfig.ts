@@ -4,6 +4,7 @@ import { apiPutJson, getAccessToken } from './apiClient';
 import { requestStudyPlanCoach, type MasterySnapshotInput } from './sabiAiTutorClient';
 import { getRealUserProgress } from './userProgressStore';
 import { classifyMasteryStage, computeBayesianSubjectMastery } from './adaptiveTwinEngine';
+import { readScopedItem, writeScopedItem } from './accountStorage';
 
 export type ConcentrationLevel = 'light' | 'balanced' | 'deep' | 'sprint';
 export type ConcentrationMode = 'guided_first' | 'blitz_heavy' | 'balanced_mix' | 'cbt_readiness';
@@ -329,7 +330,7 @@ export function loadPracticeAiConfig(
   const fallback = getDefaultPracticeAiConfig(chosenSubjects, defaultFocusSubject);
   if (typeof window === 'undefined') return fallback;
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = readScopedItem(STORAGE_KEY);
     if (!raw) return fallback;
     const parsed = JSON.parse(raw) as Partial<SabiPracticeAiConfig>;
     return {
@@ -352,7 +353,7 @@ export function loadPracticeAiConfig(
 export function savePracticeAiConfig(config: SabiPracticeAiConfig): void {
   if (typeof window === 'undefined') return;
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
+    writeScopedItem(STORAGE_KEY, JSON.stringify(config), { mirrorUnscoped: true });
     if (typeof window.dispatchEvent === 'function' && typeof CustomEvent === 'function') {
       window.dispatchEvent(new CustomEvent('sabi-ai-config-updated'));
     }
@@ -598,9 +599,11 @@ export interface OnboardingAiSeed {
   fullName?: string;
   chosenSubjects?: string[];
   currentClass?: string;
+  yearsOutOfSchool?: string;
   attempts?: string;
   targetCourse?: string;
   targetUniversity?: string;
+  targetScore?: number;
   subjectConfidence?: Record<string, number>;
   prioritySubject?: string;
   prioritySubjects?: string[];
@@ -610,6 +613,7 @@ export interface OnboardingAiSeed {
   studyStyle?: string;
   dailyStudyHours?: string;
   explanationPreference?: string;
+  languagePreference?: 'english' | 'mixed' | 'pidgin' | string;
 }
 
 /**
@@ -692,25 +696,35 @@ export function buildPracticeAiConfigFromOnboarding(
     : 'guided_first';
 
   const focusRating = Number(confidence[focusSubjectCanonical] || 3);
+  const explicitTargetScore =
+    typeof answers.targetScore === 'number' &&
+    Number.isFinite(answers.targetScore) &&
+    answers.targetScore >= 100 &&
+    answers.targetScore <= 400
+      ? Math.round(answers.targetScore)
+      : null;
   const difficultyPosture: DifficultyPosture =
     focusRating <= 2 || struggleLower.includes('method') || struggleLower.includes('concept')
       ? 'confidence'
-      : focusRating >= 4
+      : focusRating >= 4 || (explicitTargetScore !== null && explicitTargetScore >= 300)
       ? 'challenge'
       : 'adaptive';
 
   const explLower = (answers.explanationPreference || '').toLowerCase();
+  const langLower = String(answers.languagePreference || '').toLowerCase();
   const explanationStyle: ExplanationStyle =
-    explLower.includes('brief') || explLower.includes('straight')
+    langLower === 'pidgin'
+      ? 'pidgin_friendly'
+      : explLower.includes('brief') || explLower.includes('straight')
       ? 'brief'
       : explLower.includes('pidgin')
       ? 'pidgin_friendly'
       : 'step_by_step';
 
   const hoursLower = (answers.dailyStudyHours || '').toLowerCase();
-  const dailyMinutes = hoursLower.includes('4')
+  const dailyMinutes = /4\s*hour|4\+|\b4\b/i.test(hoursLower)
     ? 90
-    : hoursLower.includes('2') || hoursLower.includes('3')
+    : /2\s*[–-]\s*3|\b2\b|\b3\b/i.test(hoursLower)
     ? 60
     : 30;
 
@@ -722,8 +736,19 @@ export function buildPracticeAiConfigFromOnboarding(
       : '';
     instructionParts.push(`Goal: ${coursePart}${uniPart}`);
   }
+  if (explicitTargetScore !== null) {
+    instructionParts.push(`Target UTME: ${explicitTargetScore}/400`);
+  }
   if (answers.currentClass?.trim()) {
-    instructionParts.push(`Status: ${answers.currentClass.trim()}`);
+    const outDetail = answers.yearsOutOfSchool?.trim()
+      ? ` (${answers.yearsOutOfSchool.trim()})`
+      : '';
+    instructionParts.push(`Status: ${answers.currentClass.trim()}${outDetail}`);
+  }
+  if (langLower === 'mixed') {
+    instructionParts.push('Language: English + relatable Naija Pidgin mix');
+  } else if (langLower === 'pidgin') {
+    instructionParts.push('Language: Naija Pidgin friendly');
   }
   if (answers.struggleType?.trim()) {
     instructionParts.push(`Main challenge: ${answers.struggleType.trim()}`);

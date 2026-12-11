@@ -30,6 +30,11 @@ import {
 } from '../context/AuthContext';
 import { apiPostJson, describeApiFailure } from '../utils/apiClient';
 import { saveRealUserProgress } from '../utils/userProgressStore';
+import {
+  readScopedItem,
+  setActiveStorageUserId,
+  writeScopedItem,
+} from '../utils/accountStorage';
 
 /**
  * Generates or retrieves a deterministic 5-character SABI Unique ID (4 digits + 1 letter, e.g. "4829K")
@@ -197,27 +202,28 @@ export function Screen3AuthWonderland({ mode: initialMode = 'sign-up' }: { mode?
     fallbackName?: string
   ) => {
     if (!synced?.id) return null;
+    setActiveStorageUserId(String(synced.id));
     const email = (synced?.email || fallbackEmail || '').trim().toLowerCase();
     const uniqueId = synced?.sabi_unique_id || getOrGenerateSabiUniqueId(email);
     const fullName =
       synced?.full_name ||
       fallbackName ||
-      localStorage.getItem('sabi_user_name') ||
+      readScopedItem('sabi_user_name') ||
       'Candidate';
     const phone =
-      synced?.phone || phoneInput.trim() || localStorage.getItem('sabi_user_phone') || '';
+      synced?.phone || phoneInput.trim() || readScopedItem('sabi_user_phone') || '';
     const state =
       synced?.state_of_origin ||
       stateOfOriginInput ||
-      localStorage.getItem('sabi_user_state') ||
+      readScopedItem('sabi_user_state') ||
       'Lagos';
 
-    localStorage.setItem('sabi_user_email', email);
-    localStorage.setItem('sabi_user_name', fullName);
-    localStorage.setItem('sabi_user_phone', phone);
-    localStorage.setItem('sabi_user_state', state);
-    localStorage.setItem('sabi_unique_id', uniqueId);
-    localStorage.setItem('sabi_user_signed_in', 'true');
+    writeScopedItem('sabi_user_email', email, { mirrorUnscoped: true });
+    writeScopedItem('sabi_user_name', fullName, { mirrorUnscoped: true });
+    writeScopedItem('sabi_user_phone', phone, { mirrorUnscoped: true });
+    writeScopedItem('sabi_user_state', state, { mirrorUnscoped: true });
+    writeScopedItem('sabi_unique_id', uniqueId, { mirrorUnscoped: true });
+    writeScopedItem('sabi_user_signed_in', 'true', { mirrorUnscoped: true });
 
     if (
       synced?.onboarding_completed &&
@@ -226,9 +232,10 @@ export function Screen3AuthWonderland({ mode: initialMode = 'sign-up' }: { mode?
     ) {
       const { live_progress, ai_config: _aiCfg, ...onboardingOnly } = synced.onboarding_answers;
       if (Object.keys(onboardingOnly).length > 0) {
-        localStorage.setItem('sabi_onboarding_v3_answers', JSON.stringify(onboardingOnly));
-        localStorage.setItem('sabi_onboarding_v2_10q', JSON.stringify(onboardingOnly));
-        localStorage.setItem('sabi_onboarding_v2_answers', JSON.stringify(onboardingOnly));
+        const serialized = JSON.stringify(onboardingOnly);
+        writeScopedItem('sabi_onboarding_v3_answers', serialized, { mirrorUnscoped: true });
+        writeScopedItem('sabi_onboarding_v2_10q', serialized, { mirrorUnscoped: true });
+        writeScopedItem('sabi_onboarding_v2_answers', serialized, { mirrorUnscoped: true });
       }
       if (live_progress && typeof live_progress === 'object') {
         saveRealUserProgress(live_progress, { skipRemoteSync: true });
@@ -240,8 +247,8 @@ export function Screen3AuthWonderland({ mode: initialMode = 'sign-up' }: { mode?
   useEffect(() => {
     if (typeof window === 'undefined') return;
 
-    const savedId = localStorage.getItem('sabi_unique_id');
-    const savedMail = localStorage.getItem('sabi_user_email');
+    const savedId = readScopedItem('sabi_unique_id');
+    const savedMail = readScopedItem('sabi_user_email');
     if (savedId && !generatedUniqueId) {
       setGeneratedUniqueId(savedId);
     }
@@ -655,14 +662,14 @@ export function Screen3AuthWonderland({ mode: initialMode = 'sign-up' }: { mode?
 
   // Download Official SABI Recovery ID Document (.txt)
   const handleDownloadUniqueIdDoc = async () => {
-    const idToSave = generatedUniqueId || localStorage.getItem('sabi_unique_id') || '4829K';
+    const idToSave = generatedUniqueId || readScopedItem('sabi_unique_id') || '4829K';
     const docContent = [
       '==========================================================',
       '        SABI JAMB CBT - OFFICIAL CANDIDATE RECOVERY DOC   ',
       '==========================================================',
       '',
-      `Candidate Full Name : ${fullNameInput || localStorage.getItem('sabi_user_name') || 'Candidate'}`,
-      `Registered Email    : ${emailInput || localStorage.getItem('sabi_user_email') || 'scholar@sabi.ng'}`,
+      `Candidate Full Name : ${fullNameInput || readScopedItem('sabi_user_name') || 'Candidate'}`,
+      `Registered Email    : ${emailInput || readScopedItem('sabi_user_email') || 'scholar@sabi.ng'}`,
       '----------------------------------------------------------',
       `UNIQUE SABI ID      : ${idToSave}`,
       '----------------------------------------------------------',

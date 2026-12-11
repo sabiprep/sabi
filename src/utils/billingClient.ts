@@ -1,4 +1,5 @@
 import { apiGetJson, apiPostJson } from './apiClient';
+import { writeScopedItem } from './accountStorage';
 import { getRealUserProgress, saveRealUserProgress } from './userProgressStore';
 
 export interface BillingPlanItem {
@@ -151,8 +152,8 @@ export function syncBillingSummaryToLocalProgress(summary: BillingAccountSummary
   try {
     const activePlanKey = summary.activePlanKey || 'free';
     const activePlanName = resolvePlanDisplayName(activePlanKey, summary.activePlanName);
-    localStorage.setItem('sabi_plan_id', activePlanKey);
-    localStorage.setItem('sabi_plan_label', activePlanName);
+    writeScopedItem('sabi_plan_id', activePlanKey, { mirrorUnscoped: true });
+    writeScopedItem('sabi_plan_label', activePlanName, { mirrorUnscoped: true });
 
     const current = getRealUserProgress();
     const serverPaidCredits = Math.max(0, Math.floor(Number(summary.aiCredits || 0)));

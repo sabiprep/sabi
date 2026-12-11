@@ -1,6 +1,7 @@
 import type { SubjectName } from '../types';
 import { apiFetch } from './apiClient';
 import { topicsMatch } from './topicAliasMapper';
+import { readScopedItem, writeScopedItem } from './accountStorage';
 
 export interface SubjectProgressStat {
   solved: number;
@@ -215,6 +216,13 @@ const OFFLINE_QUEUE_KEY = 'sabi_offline_activity_queue_v1';
 const MAX_OFFLINE_QUEUE = 500;
 let profileSyncTimer: ReturnType<typeof setTimeout> | null = null;
 
+export function clearPendingProgressSync(): void {
+  if (profileSyncTimer) {
+    clearTimeout(profileSyncTimer);
+    profileSyncTimer = null;
+  }
+}
+
 function formatLagosDate(date: Date): string {
   try {
     const parts = new Intl.DateTimeFormat('en-CA', {
@@ -356,7 +364,7 @@ function appendOfflineActivityOutbox(event: {
 }): void {
   if (typeof window === 'undefined') return;
   try {
-    const raw = localStorage.getItem(OFFLINE_QUEUE_KEY);
+    const raw = readScopedItem(OFFLINE_QUEUE_KEY);
     const parsed = raw ? JSON.parse(raw) : [];
     const queue = Array.isArray(parsed) ? parsed : [];
     const rand = Math.random().toString(36).slice(2, 10);
@@ -367,7 +375,7 @@ function appendOfflineActivityOutbox(event: {
       clientEventId: id,
       occurredAt: new Date().toISOString(),
     });
-    localStorage.setItem(OFFLINE_QUEUE_KEY, JSON.stringify(queue.slice(-MAX_OFFLINE_QUEUE)));
+    writeScopedItem(OFFLINE_QUEUE_KEY, JSON.stringify(queue.slice(-MAX_OFFLINE_QUEUE)));
     if (typeof window.dispatchEvent === 'function') {
       window.dispatchEvent(new Event('sabi-activity-queued'));
     }
@@ -427,7 +435,7 @@ function applyXpToLimitedDiamonds(progress: UserRealProgress, today: string): Us
 export function getRealUserProgress(): UserRealProgress {
   if (typeof window === 'undefined') return DEFAULT_PROGRESS;
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = readScopedItem(STORAGE_KEY);
     if (!raw) return DEFAULT_PROGRESS;
     const parsed = JSON.parse(raw) as Partial<UserRealProgress>;
     const today = getTodayIsoDate();
@@ -543,7 +551,7 @@ export function saveRealUserProgress(
 
   if (typeof window === 'undefined') return normalized;
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(normalized));
+    writeScopedItem(STORAGE_KEY, JSON.stringify(normalized));
     if (typeof window.dispatchEvent === 'function') {
       window.dispatchEvent(new Event('sabi-progress-updated'));
     }

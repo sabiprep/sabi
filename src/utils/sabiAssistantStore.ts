@@ -19,6 +19,7 @@ import {
   scheduleStudyVaultCloudSync,
   syncAssistantSessionToServer,
 } from './studyVaultSync';
+import { readScopedItem, removeScopedItem, writeScopedItem } from './accountStorage';
 
 export { hydrateAssistantSessionsFromServer };
 
@@ -390,12 +391,10 @@ function writeSessions(sessions: AssistantChatSession[]): AssistantChatSession[]
       ...s,
       messages: sanitizeMessages(s.messages),
     }));
-  if (typeof window !== 'undefined') {
-    try {
-      localStorage.setItem(SESSIONS_STORAGE_KEY, JSON.stringify(trimmed));
-    } catch {
-      // ignore storage quota errors
-    }
+  try {
+    writeScopedItem(SESSIONS_STORAGE_KEY, JSON.stringify(trimmed));
+  } catch {
+    // ignore storage quota errors
   }
   return trimmed;
 }
@@ -752,9 +751,8 @@ export function buildAutomatedCoachBriefingMessage(
  * Automatically migrates any legacy single-thread history into Session 1.
  */
 export function loadAssistantSessions(): AssistantChatSession[] {
-  if (typeof window === 'undefined') return [];
   try {
-    const raw = localStorage.getItem(SESSIONS_STORAGE_KEY);
+    const raw = readScopedItem(SESSIONS_STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
       if (Array.isArray(parsed)) {
@@ -781,7 +779,7 @@ export function loadAssistantSessions(): AssistantChatSession[] {
     }
 
     // One-time migration from legacy v1 flat chat array
-    const legacyRaw = localStorage.getItem(LEGACY_MESSAGES_KEY);
+    const legacyRaw = readScopedItem(LEGACY_MESSAGES_KEY);
     if (legacyRaw) {
       const legacyMsgs = sanitizeMessages(JSON.parse(legacyRaw));
       if (legacyMsgs.length > 0) {
@@ -807,21 +805,11 @@ export function loadAssistantSessions(): AssistantChatSession[] {
 }
 
 export function getActiveAssistantSessionId(): string | null {
-  if (typeof window === 'undefined') return null;
-  try {
-    return localStorage.getItem(ACTIVE_SESSION_KEY);
-  } catch {
-    return null;
-  }
+  return readScopedItem(ACTIVE_SESSION_KEY);
 }
 
 export function setActiveAssistantSessionId(sessionId: string): void {
-  if (typeof window === 'undefined') return;
-  try {
-    localStorage.setItem(ACTIVE_SESSION_KEY, sessionId);
-  } catch {
-    // ignore
-  }
+  writeScopedItem(ACTIVE_SESSION_KEY, sessionId);
 }
 
 /**
@@ -1337,9 +1325,8 @@ export function searchAssistantSessions(
 
 // --- Settings Store ---
 export function loadAssistantSettings(): AssistantSettings {
-  if (typeof window === 'undefined') return DEFAULT_SETTINGS;
   try {
-    const raw = localStorage.getItem(SETTINGS_STORAGE_KEY);
+    const raw = readScopedItem(SETTINGS_STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw) as Partial<AssistantSettings>;
       return {
@@ -1351,7 +1338,7 @@ export function loadAssistantSettings(): AssistantSettings {
             : 'All Subjects',
       };
     }
-    const legacyLang = localStorage.getItem(LANGUAGE_STORAGE_KEY);
+    const legacyLang = readScopedItem(LANGUAGE_STORAGE_KEY);
     return {
       ...DEFAULT_SETTINGS,
       language: legacyLang === 'pidgin' ? 'pidgin' : 'english',
@@ -1369,12 +1356,8 @@ export function saveAssistantSettings(partial: Partial<AssistantSettings>): Assi
     defaultSubject: partial.defaultSubject ?? current.defaultSubject,
   };
   if (typeof window !== 'undefined') {
-    try {
-      localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(next));
-      localStorage.setItem(LANGUAGE_STORAGE_KEY, next.language);
-    } catch {
-      // ignore
-    }
+    writeScopedItem(SETTINGS_STORAGE_KEY, JSON.stringify(next));
+    writeScopedItem(LANGUAGE_STORAGE_KEY, next.language);
     scheduleStudyVaultCloudSync({ assistantSettings: next });
   }
   return next;
@@ -1415,13 +1398,7 @@ export function clearAssistantConversation(): void {
   if (activeId) {
     clearAssistantSessionMessages(activeId);
   }
-  if (typeof window !== 'undefined') {
-    try {
-      localStorage.removeItem(LEGACY_MESSAGES_KEY);
-    } catch {
-      // ignore
-    }
-  }
+  removeScopedItem(LEGACY_MESSAGES_KEY);
 }
 
 export function loadAssistantLanguage(): AssistantLanguage {
@@ -1433,9 +1410,8 @@ export function saveAssistantLanguage(language: AssistantLanguage): void {
 }
 
 export function loadTopicMemory(scopeKey: string): string {
-  if (typeof window === 'undefined') return '';
   try {
-    const raw = localStorage.getItem(MEMORY_STORAGE_KEY);
+    const raw = readScopedItem(MEMORY_STORAGE_KEY);
     if (!raw) return '';
     const map = JSON.parse(raw) as Record<string, string>;
     return typeof map[scopeKey] === 'string' ? map[scopeKey] : '';
@@ -1445,12 +1421,12 @@ export function loadTopicMemory(scopeKey: string): string {
 }
 
 export function saveTopicMemory(scopeKey: string, summary: string): void {
-  if (typeof window === 'undefined' || !summary.trim()) return;
+  if (!summary.trim()) return;
   try {
-    const raw = localStorage.getItem(MEMORY_STORAGE_KEY);
+    const raw = readScopedItem(MEMORY_STORAGE_KEY);
     const map: Record<string, string> = raw ? JSON.parse(raw) : {};
     map[scopeKey] = summary.trim().slice(0, 1500);
-    localStorage.setItem(MEMORY_STORAGE_KEY, JSON.stringify(map));
+    writeScopedItem(MEMORY_STORAGE_KEY, JSON.stringify(map));
   } catch {
     // ignore
   }

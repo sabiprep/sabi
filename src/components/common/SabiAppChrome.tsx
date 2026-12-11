@@ -35,6 +35,7 @@ import {
   resolveDesktopSectionTitle,
   saveDesktopSidebarCollapsed,
 } from '../../utils/desktopLayout';
+import { readScopedItem } from '../../utils/accountStorage';
 
 export type SabiNavTab =
   | 'home'
@@ -228,16 +229,15 @@ export function SabiAppChrome({
 
   const studentName =
     profile?.full_name ||
-    (typeof window !== 'undefined' && localStorage.getItem('sabi_user_name')) ||
+    readScopedItem('sabi_user_name') ||
     'Candidate';
   const firstName = studentName.trim().split(/\s+/)[0] || 'Candidate';
   const studentUniqueId =
     profile?.sabi_unique_id ||
-    (typeof window !== 'undefined' && localStorage.getItem('sabi_unique_id')) ||
+    readScopedItem('sabi_unique_id') ||
     'PENDING';
   const [currentPlanLabel, setCurrentPlanLabel] = useState<string>(
-    () =>
-      (typeof window !== 'undefined' && localStorage.getItem('sabi_plan_label')) || 'Free Scholar'
+    () => readScopedItem('sabi_plan_label') || 'Free Scholar'
   );
   const sectionTitle = resolveDesktopSectionTitle(activeTab, location.pathname);
 
@@ -245,7 +245,7 @@ export function SabiAppChrome({
   useEffect(() => {
     const syncPlanLabel = () => {
       if (typeof window === 'undefined') return;
-      setCurrentPlanLabel(localStorage.getItem('sabi_plan_label') || 'Free Scholar');
+      setCurrentPlanLabel(readScopedItem('sabi_plan_label') || 'Free Scholar');
     };
     syncPlanLabel();
     window.addEventListener(BILLING_UPDATED_EVENT, syncPlanLabel);

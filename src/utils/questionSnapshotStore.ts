@@ -15,6 +15,7 @@ import type {
 import { stripMathToReadableText } from '../components/MathText';
 import { extractInlineMarkdownTable } from '../components/common/QuestionContentRenderer';
 import { apiFetch, apiPostJson, getAccessToken, isPreviewProxyHost, resolveApiUrl } from './apiClient';
+import { getActiveStorageUserId, readScopedItem, writeScopedItem } from './accountStorage';
 import {
   getCuratedStarterQuestions,
   getShortSubjectLabel,
@@ -244,7 +245,7 @@ function syncLegacySavedIds(snapshots: QuestionSnapshotRecord[]): void {
   if (typeof window === 'undefined') return;
   try {
     const ids = Array.from(new Set(snapshots.map((s) => s.canonicalQuestionId || s.questionId)));
-    localStorage.setItem(SAVED_IDS_STORAGE_KEY, JSON.stringify(ids));
+    writeScopedItem(SAVED_IDS_STORAGE_KEY, JSON.stringify(ids));
   } catch {
     // ignore
   }
@@ -254,7 +255,7 @@ function writeSnapshots(snapshots: QuestionSnapshotRecord[]): QuestionSnapshotRe
   const trimmed = snapshots.slice(0, MAX_SNAPSHOTS);
   if (typeof window !== 'undefined') {
     try {
-      localStorage.setItem(SNAPSHOTS_STORAGE_KEY, JSON.stringify(trimmed));
+      writeScopedItem(SNAPSHOTS_STORAGE_KEY, JSON.stringify(trimmed));
       syncLegacySavedIds(trimmed);
     } catch {
       // ignore storage quota errors
@@ -270,7 +271,7 @@ function writeSnapshots(snapshots: QuestionSnapshotRecord[]): QuestionSnapshotRe
 export function loadSavedQuestionSnapshots(): QuestionSnapshotRecord[] {
   if (typeof window === 'undefined') return [];
   try {
-    const raw = localStorage.getItem(SNAPSHOTS_STORAGE_KEY);
+    const raw = readScopedItem(SNAPSHOTS_STORAGE_KEY);
     const stored: QuestionSnapshotRecord[] = raw ? JSON.parse(raw) : [];
     const validStored = Array.isArray(stored)
       ? stored.filter(
@@ -543,6 +544,7 @@ export async function hydrateSavedSnapshotsFromServer(): Promise<{
   source: 'supabase' | 'local';
   snapshots: QuestionSnapshotRecord[];
 }> {
+  const userIdAtStart = getActiveStorageUserId();
   const local = loadSavedQuestionSnapshots();
   try {
     const token = await getAccessToken();
@@ -550,6 +552,9 @@ export async function hydrateSavedSnapshotsFromServer(): Promise<{
 
     const res = await apiFetch('/api/snapshots', { method: 'GET' });
     if (!res.ok) return { source: 'local', snapshots: local };
+    if (getActiveStorageUserId() !== userIdAtStart) {
+      return { source: 'local', snapshots: [] };
+    }
 
     const data = await res.json();
     const remote: QuestionSnapshotRecord[] = Array.isArray(data?.snapshots) ? data.snapshots : [];

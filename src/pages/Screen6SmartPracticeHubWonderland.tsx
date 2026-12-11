@@ -11,6 +11,7 @@ import {
   togglePracticeSubjectSelection,
 } from '../utils/smartPracticeSession';
 import { sound } from '../utils/soundEffects';
+import { readScopedItem } from '../utils/accountStorage';
 
 type PracticePace = 'guided' | 'blitz';
 
@@ -76,10 +77,7 @@ export function Screen6SmartPracticeHubWonderland() {
     if (searchParams.get('focus')) {
       return [matchedInitialSubject.canonicalName];
     }
-    const savedScopePref =
-      typeof window !== 'undefined'
-        ? window.localStorage.getItem('sabi_practice_scope_pref_v1')
-        : null;
+    const savedScopePref = readScopedItem('sabi_practice_scope_pref_v1');
     if (savedScopePref === 'merged') {
       return loadSavedPracticeSubjects(
         allCanonicalSubjects,

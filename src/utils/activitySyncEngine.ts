@@ -4,6 +4,11 @@ import type { PracticeFeedQuestion } from './smartPracticeSession';
 import { topicsMatch } from './topicAliasMapper';
 import { reconcileServerProgressSummary } from './userProgressStore';
 import { getWonderlandDashboardState } from './wonderlandStudentState';
+import {
+  getActiveStorageUserId,
+  readScopedItem,
+  writeScopedItem,
+} from './accountStorage';
 
 export type SyncActivityMode = 'blitz' | 'smart' | 'custom' | 'cbt' | 'diagnostic';
 
@@ -70,15 +75,22 @@ const FLUSH_DEBOUNCE_MS = 1600;
 let scheduledFlushTimer: ReturnType<typeof setTimeout> | null = null;
 let activeFlushPromise: Promise<{ synced: number; remaining: number }> | null = null;
 
+export function clearPendingActivitySync(): void {
+  if (scheduledFlushTimer !== null) {
+    clearTimeout(scheduledFlushTimer);
+    scheduledFlushTimer = null;
+  }
+  activeFlushPromise = null;
+}
+
 function generateClientEventId(prefix: string): string {
   const rand = Math.random().toString(36).slice(2, 10);
   return `${prefix}-${Date.now()}-${rand}`;
 }
 
 export function loadOfflineActivityQueue(): QueuedActivityEvent[] {
-  if (typeof window === 'undefined') return [];
   try {
-    const raw = localStorage.getItem(OFFLINE_ACTIVITY_QUEUE_KEY);
+    const raw = readScopedItem(OFFLINE_ACTIVITY_QUEUE_KEY);
     if (!raw) return [];
     const parsed = JSON.parse(raw);
     return Array.isArray(parsed) ? (parsed as QueuedActivityEvent[]) : [];
@@ -88,9 +100,8 @@ export function loadOfflineActivityQueue(): QueuedActivityEvent[] {
 }
 
 function saveOfflineActivityQueue(queue: QueuedActivityEvent[]): void {
-  if (typeof window === 'undefined') return;
   try {
-    localStorage.setItem(
+    writeScopedItem(
       OFFLINE_ACTIVITY_QUEUE_KEY,
       JSON.stringify(queue.slice(-MAX_QUEUED_EVENTS))
     );
@@ -149,6 +160,7 @@ export async function flushOfflineActivityQueue(): Promise<{
   if (typeof window === 'undefined') return { synced: 0, remaining: 0 };
   if (activeFlushPromise) return activeFlushPromise;
 
+  const userIdAtStart = getActiveStorageUserId();
   activeFlushPromise = (async () => {
     const pending = loadOfflineActivityQueue();
     if (pending.length === 0) return { synced: 0, remaining: 0 };
@@ -159,7 +171,7 @@ export async function flushOfflineActivityQueue(): Promise<{
     }
 
     const token = await getAccessToken();
-    if (!token) {
+    if (!token || getActiveStorageUserId() !== userIdAtStart) {
       return { synced: 0, remaining: pending.length };
     }
 
@@ -167,12 +179,19 @@ export async function flushOfflineActivityQueue(): Promise<{
     let remaining = pending;
 
     while (remaining.length > 0) {
+      if (getActiveStorageUserId() !== userIdAtStart) {
+        return { synced: totalSynced, remaining: remaining.length };
+      }
       const batch = remaining.slice(0, 100);
       const res = await apiPostJson<{
         status?: string;
         syncedEventIds?: string[];
         summary?: ServerActivitySummaryPayload;
       }>('/api/learning/activity/sync', { events: batch });
+
+      if (getActiveStorageUserId() !== userIdAtStart) {
+        return { synced: totalSynced, remaining: remaining.length };
+      }
 
       if (!res.ok || !res.data) {
         break;
@@ -199,7 +218,7 @@ export async function flushOfflineActivityQueue(): Promise<{
       if (batch.length < 100) break;
     }
 
-    if (totalSynced > 0) {
+    if (totalSynced > 0 && getActiveStorageUserId() === userIdAtStart) {
       const dash = getWonderlandDashboardState();
       const targetTier = dash.leagueTier === 'unranked' ? 'novice' : dash.leagueTier;
       void syncGamificationSnapshot(targetTier).catch(() => {});
@@ -223,14 +242,23 @@ export async function hydrateProgressFromServer(): Promise<{
 }> {
   if (typeof window === 'undefined') return { source: 'local', summary: null };
 
+  const userIdAtStart = getActiveStorageUserId();
   // First flush any unsynced local events so the server summary reflects offline work too
   await flushOfflineActivityQueue();
+  if (getActiveStorageUserId() !== userIdAtStart) {
+    return { source: 'local', summary: null };
+  }
 
   try {
     const token = await getAccessToken();
-    if (!token) return { source: 'local', summary: null };
+    if (!token || getActiveStorageUserId() !== userIdAtStart) {
+      return { source: 'local', summary: null };
+    }
 
     const res = await apiGetJson<ServerActivitySummaryPayload>('/api/learning/activity/summary');
+    if (getActiveStorageUserId() !== userIdAtStart) {
+      return { source: 'local', summary: null };
+    }
     if (!res.ok || !res.data || res.data.source !== 'supabase') {
       return { source: 'local', summary: null };
     }
@@ -250,9 +278,8 @@ export async function hydrateProgressFromServer(): Promise<{
 // =============================================================================
 
 export function loadCachedLiveQuestions(): LiveQuestionFeedItem[] {
-  if (typeof window === 'undefined') return [];
   try {
-    const raw = localStorage.getItem(QUESTION_BANK_CACHE_KEY);
+    const raw = readScopedItem(QUESTION_BANK_CACHE_KEY);
     if (!raw) return [];
     const parsed = JSON.parse(raw);
     return Array.isArray(parsed) ? (parsed as LiveQuestionFeedItem[]) : [];
@@ -262,7 +289,7 @@ export function loadCachedLiveQuestions(): LiveQuestionFeedItem[] {
 }
 
 function saveCachedLiveQuestions(questions: LiveQuestionFeedItem[]): void {
-  if (typeof window === 'undefined' || questions.length === 0) return;
+  if (questions.length === 0) return;
   try {
     const existing = loadCachedLiveQuestions();
     const byId = new Map<string, LiveQuestionFeedItem>();
@@ -273,7 +300,7 @@ function saveCachedLiveQuestions(questions: LiveQuestionFeedItem[]): void {
       if (!byId.has(q.id)) byId.set(q.id, q);
     }
     const merged = Array.from(byId.values()).slice(0, MAX_CACHED_QUESTIONS);
-    localStorage.setItem(QUESTION_BANK_CACHE_KEY, JSON.stringify(merged));
+    writeScopedItem(QUESTION_BANK_CACHE_KEY, JSON.stringify(merged));
   } catch {
     // ignore storage quota errors
   }
@@ -448,21 +475,19 @@ export async function reportQuestionIssue(input: {
     // Save local record below when offline
   }
 
-  if (typeof window !== 'undefined') {
-    try {
-      const raw = localStorage.getItem(LOCAL_REPORTED_QUESTIONS_KEY);
-      const list = raw ? JSON.parse(raw) : [];
-      const next = Array.isArray(list) ? list : [];
-      next.push({
-        questionId: cleanId,
-        reason: input.reason,
-        details: input.details?.trim().slice(0, 400) || '',
-        reportedAt: new Date().toISOString(),
-      });
-      localStorage.setItem(LOCAL_REPORTED_QUESTIONS_KEY, JSON.stringify(next.slice(-100)));
-    } catch {
-      // ignore storage failure
-    }
+  try {
+    const raw = readScopedItem(LOCAL_REPORTED_QUESTIONS_KEY);
+    const list = raw ? JSON.parse(raw) : [];
+    const next = Array.isArray(list) ? list : [];
+    next.push({
+      questionId: cleanId,
+      reason: input.reason,
+      details: input.details?.trim().slice(0, 400) || '',
+      reportedAt: new Date().toISOString(),
+    });
+    writeScopedItem(LOCAL_REPORTED_QUESTIONS_KEY, JSON.stringify(next.slice(-100)));
+  } catch {
+    // ignore storage failure
   }
 
   return {

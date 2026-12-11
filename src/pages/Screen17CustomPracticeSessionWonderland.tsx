@@ -25,6 +25,7 @@ import {
   recordMistakeInVault,
   type CustomPracticeConfig,
 } from '../utils/cbtAndCustomEngine';
+import { recordTopicPracticeCooldown } from '../utils/dailyFailurePlan';
 import { getShortSubjectLabel } from '../data/curatedStarterQuestions';
 import type { PracticeFeedQuestion } from '../utils/smartPracticeSession';
 import { recordCustomPracticeSolutions } from '../utils/sessionSolutionsStore';
@@ -279,6 +280,18 @@ export function Screen17CustomPracticeSessionWonderland() {
     });
 
     if (answeredCount > 0) {
+      const cooledPairs = new Set<string>();
+      deck.forEach((q, idx) => {
+        if (!answers[idx]) return;
+        const subj = q.subjectCanonical?.trim();
+        const topic = q.topicLabel?.trim();
+        if (!subj || !topic) return;
+        const pairKey = `${subj.toLowerCase()}::${topic.toLowerCase()}`;
+        if (!cooledPairs.has(pairKey)) {
+          cooledPairs.add(pairKey);
+          recordTopicPracticeCooldown(subj, topic);
+        }
+      });
       recordSessionDurationBonus({
         mode: 'custom',
         durationSeconds: totalElapsedSec,

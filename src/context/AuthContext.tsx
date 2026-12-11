@@ -20,23 +20,39 @@ import {
 } from '../lib/supabase';
 import { apiGetJson, apiPostJson } from '../utils/apiClient';
 import {
+  clearPendingActivitySync,
   flushOfflineActivityQueue,
   hydrateProgressFromServer,
   scheduleBackgroundActivityFlush,
 } from '../utils/activitySyncEngine';
-import { claimDailyLoginXp, saveRealUserProgress } from '../utils/userProgressStore';
+import {
+  claimDailyLoginXp,
+  clearPendingProgressSync,
+  saveRealUserProgress,
+} from '../utils/userProgressStore';
 import {
   buildPracticeAiConfigFromOnboarding,
   savePracticeAiConfig,
   type SabiPracticeAiConfig,
 } from '../utils/sabiAiPracticeConfig';
 import {
+  clearPendingStudyVaultSync,
   flushStudyVaultCloudSync,
   hydrateAssistantSessionsFromServer,
   hydrateStudyVaultFromServer,
 } from '../utils/studyVaultSync';
 import { hydrateSavedSnapshotsFromServer } from '../utils/questionSnapshotStore';
 import { hydrateBillingFromServer } from '../utils/billingClient';
+import { resetInMemorySmartPracticeCaches } from '../utils/smartPracticeSession';
+import { clearSessionSolutionRecords } from '../utils/sessionSolutionsStore';
+import {
+  getActiveStorageUserId,
+  purgeAccountScopedStorageKeys,
+  readScopedItem,
+  removeScopedItem,
+  setActiveStorageUserId,
+  writeScopedItem,
+} from '../utils/accountStorage';
 
 export type AuthStatus = 'loading' | 'authenticated' | 'unauthenticated';
 export type ProfileHydrationStatus = 'idle' | 'hydrating' | 'verified' | 'degraded';
@@ -117,21 +133,20 @@ export const ACCOUNT_SCOPED_STORAGE_KEYS = [
   'sabi_league_previous_tier_v1',
   'sabi_remote_league_cache_v1',
   'sabi_learning_boost_cache_v1',
+  'sabi_topic_cooldown_v1',
 ] as const;
 
 /**
- * Purges every account-scoped localStorage entry so signing out on a shared PC
- * or mobile device never leaks the previous student's profile, progress, or snapshots.
+ * Purges every account-scoped localStorage entry and pending in-memory caches/timers
+ * so signing out or switching accounts on a shared device never leaks the previous student's data.
  */
-export function clearUserDeviceCache(): void {
-  if (typeof window === 'undefined') return;
-  try {
-    for (const key of ACCOUNT_SCOPED_STORAGE_KEYS) {
-      localStorage.removeItem(key);
-    }
-  } catch {
-    // Ignore storage access errors in restricted environments
-  }
+export function clearUserDeviceCache(extraUserIds?: Array<string | null | undefined>): void {
+  clearPendingStudyVaultSync();
+  clearPendingProgressSync();
+  clearPendingActivitySync();
+  resetInMemorySmartPracticeCaches();
+  clearSessionSolutionRecords();
+  purgeAccountScopedStorageKeys(ACCOUNT_SCOPED_STORAGE_KEYS, extraUserIds);
 }
 
 /**
@@ -147,35 +162,36 @@ export function applyProfileToDeviceCache(
   if (typeof window === 'undefined') return;
   try {
     const isServerVerified = options?.verified !== false;
-    const previousUserId = localStorage.getItem('sabi_active_user_id');
+    const previousUserId = getActiveStorageUserId();
     const switchingAccounts = Boolean(profile.id && previousUserId && previousUserId !== profile.id);
     const freshUnonboardedAccount = Boolean(
       isServerVerified && profile.id && previousUserId !== profile.id && !profile.onboarding_completed
     );
 
     if (switchingAccounts || freshUnonboardedAccount) {
-      clearUserDeviceCache();
+      clearUserDeviceCache([previousUserId]);
     }
 
     const email = (profile.email || fallbackEmail || '').trim().toLowerCase();
-    if (profile.id) localStorage.setItem('sabi_active_user_id', profile.id);
-    if (email) localStorage.setItem('sabi_user_email', email);
-    if (profile.full_name) localStorage.setItem('sabi_user_name', profile.full_name);
-    if (profile.phone) localStorage.setItem('sabi_user_phone', profile.phone);
-    if (profile.state_of_origin) localStorage.setItem('sabi_user_state', profile.state_of_origin);
-    if (profile.sabi_unique_id) localStorage.setItem('sabi_unique_id', profile.sabi_unique_id);
+    if (profile.id) setActiveStorageUserId(profile.id);
+    if (email) writeScopedItem('sabi_user_email', email, { mirrorUnscoped: true });
+    if (profile.full_name) writeScopedItem('sabi_user_name', profile.full_name, { mirrorUnscoped: true });
+    if (profile.phone) writeScopedItem('sabi_user_phone', profile.phone, { mirrorUnscoped: true });
+    if (profile.state_of_origin) writeScopedItem('sabi_user_state', profile.state_of_origin, { mirrorUnscoped: true });
+    if (profile.sabi_unique_id) writeScopedItem('sabi_unique_id', profile.sabi_unique_id, { mirrorUnscoped: true });
     if (Array.isArray(profile.auth_providers) && profile.auth_providers.length > 0) {
-      localStorage.setItem('sabi_auth_provider', profile.auth_providers.join(','));
+      writeScopedItem('sabi_auth_provider', profile.auth_providers.join(','), { mirrorUnscoped: true });
     }
-    localStorage.setItem('sabi_user_signed_in', 'true');
+    writeScopedItem('sabi_user_signed_in', 'true', { mirrorUnscoped: true });
 
     if (isServerVerified) {
-      localStorage.setItem(
+      writeScopedItem(
         'sabi_onboarding_completed',
-        profile.onboarding_completed ? 'true' : 'false'
+        profile.onboarding_completed ? 'true' : 'false',
+        { mirrorUnscoped: true }
       );
     } else if (profile.onboarding_completed) {
-      localStorage.setItem('sabi_onboarding_completed', 'true');
+      writeScopedItem('sabi_onboarding_completed', 'true', { mirrorUnscoped: true });
     }
 
     if (!profile.onboarding_completed) {
@@ -183,13 +199,13 @@ export function applyProfileToDeviceCache(
         return;
       }
       // Guarantee a server-verified un-onboarded account starts cleanly without stale onboarding/AI configs
-      localStorage.removeItem('sabi_onboarding_v3_answers');
-      localStorage.removeItem('sabi_onboarding_v2_answers');
-      localStorage.removeItem('sabi_onboarding_v2_10q');
-      localStorage.removeItem('sabi_onboarding_profile_v1');
-      localStorage.removeItem('sabi_ai_practice_config_v1');
+      removeScopedItem('sabi_onboarding_v3_answers', { mirrorUnscoped: true });
+      removeScopedItem('sabi_onboarding_v2_answers', { mirrorUnscoped: true });
+      removeScopedItem('sabi_onboarding_v2_10q', { mirrorUnscoped: true });
+      removeScopedItem('sabi_onboarding_profile_v1', { mirrorUnscoped: true });
+      removeScopedItem('sabi_ai_practice_config_v1', { mirrorUnscoped: true });
       if (switchingAccounts) {
-        localStorage.removeItem('sabi_onboarding_wonderland_v3_draft');
+        removeScopedItem('sabi_onboarding_wonderland_v3_draft', { mirrorUnscoped: true });
       }
       return;
     }
@@ -205,14 +221,15 @@ export function applyProfileToDeviceCache(
             : {}),
           ...(profile.full_name ? { fullName: profile.full_name } : {}),
         };
-        localStorage.setItem('sabi_onboarding_v3_answers', JSON.stringify(normalizedOnboarding));
-        localStorage.setItem('sabi_onboarding_v2_answers', JSON.stringify(normalizedOnboarding));
-        localStorage.setItem('sabi_onboarding_v2_10q', JSON.stringify(normalizedOnboarding));
+        const serializedOnboarding = JSON.stringify(normalizedOnboarding);
+        writeScopedItem('sabi_onboarding_v3_answers', serializedOnboarding, { mirrorUnscoped: true });
+        writeScopedItem('sabi_onboarding_v2_answers', serializedOnboarding, { mirrorUnscoped: true });
+        writeScopedItem('sabi_onboarding_v2_10q', serializedOnboarding, { mirrorUnscoped: true });
       }
 
       if (ai_config && typeof ai_config === 'object' && 'focusSubjectCanonical' in ai_config) {
         savePracticeAiConfig(ai_config as SabiPracticeAiConfig);
-      } else if (normalizedOnboarding && !localStorage.getItem('sabi_ai_practice_config_v1')) {
+      } else if (normalizedOnboarding && !readScopedItem('sabi_ai_practice_config_v1')) {
         savePracticeAiConfig(buildPracticeAiConfigFromOnboarding(normalizedOnboarding));
       }
 
@@ -220,7 +237,7 @@ export function applyProfileToDeviceCache(
         saveRealUserProgress(live_progress as any, { skipRemoteSync: true });
       }
     } else if (Array.isArray(profile.registered_subjects) && profile.registered_subjects.length === 4) {
-      if (!localStorage.getItem('sabi_ai_practice_config_v1')) {
+      if (!readScopedItem('sabi_ai_practice_config_v1')) {
         savePracticeAiConfig(
           buildPracticeAiConfigFromOnboarding({
             fullName: profile.full_name,
@@ -310,8 +327,8 @@ export function canBootWithOptimisticProfile(userId?: string | null): boolean {
   if (typeof window === 'undefined' || !userId) return false;
   try {
     return (
-      localStorage.getItem('sabi_active_user_id') === userId &&
-      localStorage.getItem('sabi_user_signed_in') === 'true'
+      getActiveStorageUserId() === userId &&
+      readScopedItem('sabi_user_signed_in') === 'true'
     );
   } catch {
     return false;
@@ -324,7 +341,7 @@ function readCachedOnboardingSnapshot(isSameCachedUser: boolean): {
 } {
   if (!isSameCachedUser || typeof window === 'undefined') return {};
   try {
-    const raw = localStorage.getItem('sabi_onboarding_v3_answers');
+    const raw = readScopedItem('sabi_onboarding_v3_answers');
     if (!raw) return {};
     const parsed = JSON.parse(raw) as Record<string, any>;
     const registeredSubjects = Array.isArray(parsed?.chosenSubjects)
@@ -346,9 +363,9 @@ export function buildFallbackProfileFromUser(user: User): SabiCandidateProfile {
   const isSameCachedUser =
     typeof window !== 'undefined' &&
     Boolean(user.id) &&
-    localStorage.getItem('sabi_active_user_id') === user.id;
+    getActiveStorageUserId() === user.id;
   const cachedOnboardingCompleted =
-    isSameCachedUser && localStorage.getItem('sabi_onboarding_completed') === 'true';
+    isSameCachedUser && readScopedItem('sabi_onboarding_completed') === 'true';
   const cachedSnapshot = readCachedOnboardingSnapshot(isSameCachedUser);
   const metaName =
     (typeof meta.full_name === 'string' && meta.full_name.trim()) ||
@@ -360,16 +377,16 @@ export function buildFallbackProfileFromUser(user: User): SabiCandidateProfile {
     email,
     sabi_unique_id:
       (typeof meta.sabi_unique_id === 'string' && meta.sabi_unique_id) ||
-      (isSameCachedUser && localStorage.getItem('sabi_unique_id')) ||
+      (isSameCachedUser && readScopedItem('sabi_unique_id')) ||
       deriveDeterministicUniqueId(email || user.id),
     full_name:
       metaName ||
-      (isSameCachedUser && localStorage.getItem('sabi_user_name')) ||
+      (isSameCachedUser && readScopedItem('sabi_user_name')) ||
       'Candidate',
     phone: typeof meta.phone === 'string' ? meta.phone : '',
     state_of_origin:
       (typeof meta.state_of_origin === 'string' && meta.state_of_origin.trim()) ||
-      (isSameCachedUser && localStorage.getItem('sabi_user_state')) ||
+      (isSameCachedUser && readScopedItem('sabi_user_state')) ||
       null,
     auth_providers: extractUserProviders(user),
     onboarding_completed: cachedOnboardingCompleted,
@@ -465,7 +482,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         setProfileHydrationStatus((prev) =>
           prev === 'verified' &&
           typeof window !== 'undefined' &&
-          localStorage.getItem('sabi_active_user_id') === activeUser.id
+          getActiveStorageUserId() === activeUser.id
             ? 'verified'
             : 'hydrating'
         );
@@ -617,7 +634,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const markOnboardingCompleted = useCallback(
     (updatedAnswers?: Record<string, any>, subjects?: string[]) => {
       if (typeof window !== 'undefined') {
-        localStorage.setItem('sabi_onboarding_completed', 'true');
+        writeScopedItem('sabi_onboarding_completed', 'true', { mirrorUnscoped: true });
       }
       setProfileHydrationStatus('verified');
       setProfileSyncError(null);
@@ -882,8 +899,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     if (profile) return Boolean(profile.onboarding_completed);
     if (typeof window !== 'undefined' && user?.id) {
       return (
-        localStorage.getItem('sabi_active_user_id') === user.id &&
-        localStorage.getItem('sabi_onboarding_completed') === 'true'
+        getActiveStorageUserId() === user.id &&
+        readScopedItem('sabi_onboarding_completed') === 'true'
       );
     }
     return false;

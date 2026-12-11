@@ -73,6 +73,33 @@ export const CURRENT_CLASS_OPTIONS = [
 
 export const JAMB_ATTEMPT_OPTIONS = ['0', '1', '2+'] as const;
 
+export const YEARS_OUT_OF_SCHOOL_OPTIONS = [
+  'Less than 1 year',
+  '1 year',
+  '2 years',
+  '3+ years',
+] as const;
+
+export const TARGET_SCORE_PRESETS = [220, 260, 300, 340] as const;
+
+export const LANGUAGE_STYLE_OPTIONS = [
+  {
+    id: 'english' as const,
+    label: 'English (Standard)',
+    hint: 'Clear academic explanations',
+  },
+  {
+    id: 'mixed' as const,
+    label: 'English + Pidgin Mix',
+    hint: 'Standard steps with relatable Naija examples',
+  },
+  {
+    id: 'pidgin' as const,
+    label: 'Naija Pidgin Friendly',
+    hint: 'Easy everyday Pidgin breakdown',
+  },
+] as const;
+
 /**
  * Renovated SABI Wonderland Onboarding Questions
  * The following 4 legacy questions have been removed per product specification:

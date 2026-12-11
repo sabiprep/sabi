@@ -22,6 +22,7 @@ import { StatusBar, Style } from '@capacitor/status-bar';
 import confetti from 'canvas-confetti';
 import { preloadQuestionBankSubjects } from '../data/clientQuestionBank';
 import { getWonderlandDashboardState } from '../utils/wonderlandStudentState';
+import { recordTopicPracticeCooldown } from '../utils/dailyFailurePlan';
 import {
   buildSmartPracticeBatchSlots,
   buildSmartPracticeDeck,
@@ -831,6 +832,9 @@ export function Screen8SmartPracticeFeedWonderland() {
         records: finalRecords,
         startedAtMs: sessionStartMs,
       });
+      for (const topicRow of result.topics) {
+        recordTopicPracticeCooldown(topicRow.subjectCanonical, topicRow.topicLabel);
+      }
       saveSmartPracticeResult(result);
       const solutionRecord = recordSmartPracticeSolutions({
         pace,

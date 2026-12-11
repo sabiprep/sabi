@@ -35,6 +35,7 @@ import {
   type DiagnosticBaselineResult,
 } from './dailyFailurePlan';
 import { scheduleStudyVaultCloudSync } from './studyVaultSync';
+import { readScopedItem, writeScopedItem } from './accountStorage';
 
 export { loadDiagnosticBaseline, saveDiagnosticBaseline };
 export type { DiagnosticBaselineResult };
@@ -705,9 +706,8 @@ export function gradeCbtExam(params: {
 }
 
 export function saveCbtMockResult(result: CbtMockResult): void {
-  if (typeof window === 'undefined') return;
   try {
-    localStorage.setItem(CBT_LAST_RESULT_KEY, JSON.stringify(result));
+    writeScopedItem(CBT_LAST_RESULT_KEY, JSON.stringify(result));
     const existing = loadCbtMockHistory();
     // Store summary copy in history (without full 180-item array to keep localStorage fast)
     const compact: CbtMockResult = {
@@ -715,7 +715,7 @@ export function saveCbtMockResult(result: CbtMockResult): void {
       reviewItems: result.reviewItems.slice(0, 40),
     };
     const nextHistory = [compact, ...existing].slice(0, 12);
-    localStorage.setItem(CBT_HISTORY_KEY, JSON.stringify(nextHistory));
+    writeScopedItem(CBT_HISTORY_KEY, JSON.stringify(nextHistory));
     scheduleStudyVaultCloudSync({
       cbtHistory: nextHistory,
       cbtLastResult: compact,
@@ -734,9 +734,8 @@ export function saveCbtMockResult(result: CbtMockResult): void {
 }
 
 export function loadLastCbtMockResult(): CbtMockResult | null {
-  if (typeof window === 'undefined') return null;
   try {
-    const raw = localStorage.getItem(CBT_LAST_RESULT_KEY);
+    const raw = readScopedItem(CBT_LAST_RESULT_KEY);
     return raw ? (JSON.parse(raw) as CbtMockResult) : null;
   } catch {
     return null;
@@ -744,9 +743,8 @@ export function loadLastCbtMockResult(): CbtMockResult | null {
 }
 
 export function loadCbtMockHistory(): CbtMockResult[] {
-  if (typeof window === 'undefined') return [];
   try {
-    const raw = localStorage.getItem(CBT_HISTORY_KEY);
+    const raw = readScopedItem(CBT_HISTORY_KEY);
     if (!raw) return [];
     const parsed = JSON.parse(raw);
     return Array.isArray(parsed) ? (parsed as CbtMockResult[]) : [];
@@ -759,9 +757,8 @@ export function loadCbtMockHistory(): CbtMockResult[] {
 // CUSTOM PRACTICE CONFIG & DECK BUILDER
 // =========================================================================
 export function saveCustomPracticeConfig(config: CustomPracticeConfig): void {
-  if (typeof window === 'undefined') return;
   try {
-    localStorage.setItem(CUSTOM_CONFIG_KEY, JSON.stringify(config));
+    writeScopedItem(CUSTOM_CONFIG_KEY, JSON.stringify(config));
     scheduleStudyVaultCloudSync({ customPracticeConfig: config });
   } catch {
     // ignore
@@ -778,9 +775,8 @@ export function loadCustomPracticeConfig(defaultSubjects: string[]): CustomPract
     feedbackTiming: 'instant',
     timerMinutes: null,
   };
-  if (typeof window === 'undefined') return fallback;
   try {
-    const raw = localStorage.getItem(CUSTOM_CONFIG_KEY);
+    const raw = readScopedItem(CUSTOM_CONFIG_KEY);
     if (!raw) return fallback;
     const parsed = JSON.parse(raw) as Partial<CustomPracticeConfig>;
     return {
@@ -977,11 +973,10 @@ export interface CustomRunSummary {
 }
 
 export function recordCustomRunSummary(summary: CustomRunSummary): void {
-  if (typeof window === 'undefined') return;
   try {
     const prev = loadCustomRunHistory();
     const next = [summary, ...prev].slice(0, 8);
-    localStorage.setItem(CUSTOM_HISTORY_KEY, JSON.stringify(next));
+    writeScopedItem(CUSTOM_HISTORY_KEY, JSON.stringify(next));
     scheduleStudyVaultCloudSync({ customPracticeHistory: next });
   } catch {
     // ignore
@@ -989,9 +984,8 @@ export function recordCustomRunSummary(summary: CustomRunSummary): void {
 }
 
 export function loadCustomRunHistory(): CustomRunSummary[] {
-  if (typeof window === 'undefined') return [];
   try {
-    const raw = localStorage.getItem(CUSTOM_HISTORY_KEY);
+    const raw = readScopedItem(CUSTOM_HISTORY_KEY);
     if (!raw) return [];
     const parsed = JSON.parse(raw);
     return Array.isArray(parsed) ? (parsed as CustomRunSummary[]) : [];
@@ -1004,9 +998,8 @@ export function loadCustomRunHistory(): CustomRunSummary[] {
 // MISTAKES VAULT & SAVED QUESTIONS
 // =========================================================================
 export function loadMistakesVault(): MistakeVaultEntry[] {
-  if (typeof window === 'undefined') return [];
   try {
-    const raw = localStorage.getItem(MISTAKES_VAULT_KEY);
+    const raw = readScopedItem(MISTAKES_VAULT_KEY);
     if (!raw) return [];
     const parsed = JSON.parse(raw);
     return Array.isArray(parsed) ? (parsed as MistakeVaultEntry[]) : [];
@@ -1019,7 +1012,6 @@ export function recordMistakeInVault(
   q: PracticeFeedQuestion,
   selectedOption?: 'A' | 'B' | 'C' | 'D'
 ): void {
-  if (typeof window === 'undefined') return;
   try {
     const current = loadMistakesVault();
     const existingIdx = current.findIndex(item => item.questionId === q.id);
@@ -1049,7 +1041,7 @@ export function recordMistakeInVault(
       });
     }
     const nextVault = current.slice(0, 60);
-    localStorage.setItem(MISTAKES_VAULT_KEY, JSON.stringify(nextVault));
+    writeScopedItem(MISTAKES_VAULT_KEY, JSON.stringify(nextVault));
     scheduleStudyVaultCloudSync({ mistakesVault: nextVault });
   } catch {
     // ignore
@@ -1058,13 +1050,11 @@ export function recordMistakeInVault(
 
 export function removeMistakeFromVault(questionId: string): MistakeVaultEntry[] {
   const next = loadMistakesVault().filter(m => m.questionId !== questionId);
-  if (typeof window !== 'undefined') {
-    try {
-      localStorage.setItem(MISTAKES_VAULT_KEY, JSON.stringify(next));
-      scheduleStudyVaultCloudSync({ mistakesVault: next });
-    } catch {
-      // ignore
-    }
+  try {
+    writeScopedItem(MISTAKES_VAULT_KEY, JSON.stringify(next));
+    scheduleStudyVaultCloudSync({ mistakesVault: next });
+  } catch {
+    // ignore
   }
   return next;
 }
@@ -1148,9 +1138,8 @@ const DEFAULT_NOTIFICATIONS: SabiNotificationItem[] = [
 ];
 
 export function loadNotifications(): SabiNotificationItem[] {
-  if (typeof window === 'undefined') return DEFAULT_NOTIFICATIONS;
   try {
-    const raw = localStorage.getItem(NOTIFICATIONS_KEY);
+    const raw = readScopedItem(NOTIFICATIONS_KEY);
     if (!raw) return DEFAULT_NOTIFICATIONS;
     const parsed = JSON.parse(raw);
     return Array.isArray(parsed) && parsed.length > 0
@@ -1162,9 +1151,8 @@ export function loadNotifications(): SabiNotificationItem[] {
 }
 
 export function saveNotifications(items: SabiNotificationItem[]): void {
-  if (typeof window === 'undefined') return;
   try {
-    localStorage.setItem(NOTIFICATIONS_KEY, JSON.stringify(items));
+    writeScopedItem(NOTIFICATIONS_KEY, JSON.stringify(items));
   } catch {
     // ignore
   }

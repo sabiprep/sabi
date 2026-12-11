@@ -4,6 +4,7 @@ import {
   saveNotifications,
   type SabiNotificationItem,
 } from './cbtAndCustomEngine';
+import { readScopedItem, writeScopedItem } from './accountStorage';
 
 const UUID_REGEX =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -111,13 +112,12 @@ export function mapServerNotificationToItem(
 }
 
 function mirrorNotificationPrefsLocally(prefs: NotificationPrefsSnapshot): void {
-  if (typeof window === 'undefined') return;
   try {
-    localStorage.setItem('sabi_streak_alerts_v1', String(prefs.dailyStreakReminders));
-    localStorage.setItem('sabi_quiet_hours_v1', String(prefs.quietHoursEnabled));
-    const raw = localStorage.getItem(PREFS_STORAGE_KEY);
+    writeScopedItem('sabi_streak_alerts_v1', String(prefs.dailyStreakReminders));
+    writeScopedItem('sabi_quiet_hours_v1', String(prefs.quietHoursEnabled));
+    const raw = readScopedItem(PREFS_STORAGE_KEY);
     const parsed = raw ? JSON.parse(raw) : {};
-    localStorage.setItem(
+    writeScopedItem(
       PREFS_STORAGE_KEY,
       JSON.stringify({
         soundEnabled: true,

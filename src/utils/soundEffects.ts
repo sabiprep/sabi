@@ -1,22 +1,22 @@
 // Lightweight Web Audio API sound synthesizer for native mobile app feel
+import { readScopedItem } from './accountStorage';
+
 class SoundEffects {
   private ctx: AudioContext | null = null;
   private enabled: boolean = true;
 
   constructor() {
     // Load persisted sound preference if available
-    if (typeof window !== 'undefined') {
-      try {
-        const raw = localStorage.getItem('sabi_wonderland_prefs_v1');
-        if (raw) {
-          const parsed = JSON.parse(raw) as { soundEnabled?: boolean };
-          if (typeof parsed.soundEnabled === 'boolean') {
-            this.enabled = parsed.soundEnabled;
-          }
+    try {
+      const raw = readScopedItem('sabi_wonderland_prefs_v1');
+      if (raw) {
+        const parsed = JSON.parse(raw) as { soundEnabled?: boolean };
+        if (typeof parsed.soundEnabled === 'boolean') {
+          this.enabled = parsed.soundEnabled;
         }
-      } catch {
-        // default enabled
       }
+    } catch {
+      // default enabled
     }
   }
 

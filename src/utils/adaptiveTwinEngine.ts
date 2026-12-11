@@ -1,4 +1,5 @@
 import type { QuestionVariantType } from '../types';
+import { readScopedItem, removeScopedItem, writeScopedItem } from './accountStorage';
 import { getRealUserProgress } from './userProgressStore';
 
 type RealUserProgress = ReturnType<typeof getRealUserProgress>;
@@ -208,7 +209,7 @@ function readSeenPayload(): StoredSeenQuestionsPayload {
     return { ids: [], hashes: [], updatedAt: '' };
   }
   try {
-    const raw = localStorage.getItem(SEEN_QUESTIONS_STORAGE_KEY);
+    const raw = readScopedItem(SEEN_QUESTIONS_STORAGE_KEY);
     if (!raw) return { ids: [], hashes: [], updatedAt: '' };
     const parsed = JSON.parse(raw) as Partial<StoredSeenQuestionsPayload>;
     return {
@@ -226,7 +227,7 @@ function readSeenPayload(): StoredSeenQuestionsPayload {
 function writeSeenPayload(payload: StoredSeenQuestionsPayload): void {
   if (typeof window === 'undefined') return;
   try {
-    localStorage.setItem(
+    writeScopedItem(
       SEEN_QUESTIONS_STORAGE_KEY,
       JSON.stringify({
         ids: payload.ids.slice(-MAX_SEEN_IDS),
@@ -275,7 +276,7 @@ export function recordSeenQuestion(questionId: string, contentHash?: string | nu
 export function clearSeenQuestionMemory(): void {
   if (typeof window === 'undefined') return;
   try {
-    localStorage.removeItem(SEEN_QUESTIONS_STORAGE_KEY);
+    removeScopedItem(SEEN_QUESTIONS_STORAGE_KEY);
   } catch {
     // ignore
   }

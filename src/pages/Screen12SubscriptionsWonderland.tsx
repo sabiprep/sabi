@@ -29,6 +29,7 @@ import {
   type BillingTransactionItem,
 } from '../utils/billingClient';
 import { sound } from '../utils/soundEffects';
+import { readScopedItem } from '../utils/accountStorage';
 
 interface PlanCardItem {
   id: string;
@@ -54,49 +55,60 @@ const DEFAULT_SABI_PLANS: PlanCardItem[] = [
     name: 'Free Scholar',
     priceNgn: '₦0',
     cadence: 'Forever free',
-    tagline: 'Daily Practice Hub fundamentals & limited XP assistance bonus.',
+    tagline: 'Zero ads · Daily Practice Hub fundamentals & limited XP assistance bonus.',
     features: [
-      'Practice Hub (Smart Practice & Blitz feed)',
+      'Zero ads across Practice & CBT views',
+      'Practice Hub (Smart Practice feed)',
       'Real subject mastery estimate rings',
       'Daily streak & League promotion ladders',
-      'Earn limited Assistance Diamonds via XP (up to 3/day)',
     ],
   },
   {
-    id: 'season_unlock',
-    name: 'JAMB Season Unlock',
-    priceNgn: '₦4,000',
-    cadence: 'One-time payment',
-    tagline: 'Complete access through your entire JAMB sitting.',
+    id: 'basic_pass',
+    name: 'Basic Pass',
+    priceNgn: '₦4,500',
+    cadence: 'Per 3 months',
+    tagline: 'Focused 3-month sprint with full CBT mocks & weak-topic coaching.',
+    features: [
+      'Full 180-Q UTME & 40-Q Quick CBT Simulator',
+      'SABI AI Practice Studio & Study Blueprint',
+      'Step-by-step & Pidgin AI explanations',
+      'Saved Questions & Mistake Vault',
+    ],
+  },
+  {
+    id: 'standard_pass',
+    name: 'Standard Pass',
+    priceNgn: '₦9,500',
+    cadence: 'Per 6 months',
+    tagline: 'Most popular 6-month coverage for thorough JAMB preparation.',
     badge: 'MOST POPULAR',
     highlighted: true,
     features: [
-      'Unlimited 180-Q Full Mock & 40-Q Quick CBT Simulator',
-      'Full SABI AI Practice Studio & Study Blueprint',
-      'Deep step-by-step & Pidgin AI explanations',
-      'Saved Questions & Mistake Vault + Offline review',
-      '250 SABI AI Coach credits included',
+      'Everything in Basic Pass for 6 months',
+      'Unlimited CBT Simulator & topic drills',
+      'Priority SABI AI Coach walkthroughs',
+      'Offline-ready study vault & analytics',
     ],
   },
   {
-    id: 'monthly_pass',
-    name: 'Monthly Pass',
-    priceNgn: '₦1,500',
-    cadence: 'Per month · 7-day trial',
-    tagline: 'Flexible month-to-month full exam readiness.',
+    id: 'premium_jambite',
+    name: 'Premium / Jambite Pass',
+    priceNgn: '₦19,500',
+    cadence: 'Full access until JAMB ends',
+    tagline: 'Complete unrestricted access until your entire JAMB sitting ends.',
     features: [
-      'Everything in JAMB Season Unlock',
-      'Start with a 7-day free trial',
-      '100 SABI AI Coach credits refreshed monthly',
-      'Cancel anytime with zero lock-in',
+      'Full access until JAMB ends',
+      'All CBT mocks, twins & past questions',
+      'Expanded SABI AI Coach credit allowance',
+      'Priority support & full exam-day toolkit',
     ],
   },
 ];
 
 const DEFAULT_AI_CREDIT_PACKS: CreditPackItem[] = [
-  { id: 'pack_50', credits: 50, price: '₦500', label: 'Quick Top-Up' },
-  { id: 'pack_150', credits: 150, price: '₦1,200', label: 'Exam Boost' },
-  { id: 'pack_400', credits: 400, price: '₦2,500', label: 'Power Scholar' },
+  { id: 'pack_2500', credits: 250, price: '₦2,500', label: 'Quick Top-Up' },
+  { id: 'pack_4500', credits: 500, price: '₦4,500', label: 'Power Scholar' },
 ];
 
 function formatNaira(amount: number): string {
@@ -140,7 +152,7 @@ export function Screen12SubscriptionsWonderland() {
   const data = useMemo(() => getWonderlandDashboardState(), []);
 
   const [activePlanId, setActivePlanId] = useState<string>(
-    () => (typeof window !== 'undefined' && localStorage.getItem('sabi_plan_id')) || 'free',
+    () => readScopedItem('sabi_plan_id') || 'free',
   );
   const [billingSummary, setBillingSummary] = useState<BillingAccountSummary | null>(null);
   const [serverPlans, setServerPlans] = useState<BillingPlanItem[]>([]);
@@ -433,8 +445,8 @@ export function Screen12SubscriptionsWonderland() {
           </div>
         </section>
 
-        {/* 3. PLANS GRID (1-Col Mobile, 3-Col Tablet/Desktop) */}
-        <section className="grid grid-cols-1 md:grid-cols-3 gap-4 lg:gap-5 mb-6 items-stretch">
+        {/* 3. PLANS GRID (1-Col Mobile, 2-Col Tablet, 4-Col Desktop) */}
+        <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-5 mb-6 items-stretch">
           {plans.map((plan) => {
             const isCurrent = plan.id === activePlanId;
             const isFreeOnPaidAccount = plan.id === 'free' && activePlanId !== 'free';
@@ -547,7 +559,7 @@ export function Screen12SubscriptionsWonderland() {
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {creditPacks.map((pack) => (
                 <button
                   key={pack.id}

@@ -14,6 +14,12 @@ import {
   type PracticeFeedQuestion,
   type SmartPracticePace,
 } from './smartPracticeSession';
+import {
+  getActiveStorageUserId,
+  readScopedItem,
+  removeScopedItem,
+  writeScopedItem,
+} from './accountStorage';
 
 export type SessionSolutionMode = 'smart' | 'blitz' | 'custom' | 'cbt';
 export type SolutionStatusFilter = 'all' | 'missed' | 'correct' | 'unanswered' | 'flagged';
@@ -224,51 +230,31 @@ export function buildSubjectTabsForItems(
 }
 
 let memorySessionRecords: SessionSolutionRecord[] = [];
-
-function getStorageSafe(): Storage | null {
-  try {
-    if (typeof localStorage !== 'undefined' && localStorage) {
-      return localStorage;
-    }
-    if (typeof window !== 'undefined' && window.localStorage) {
-      return window.localStorage;
-    }
-  } catch {
-    // ignore
-  }
-  return null;
-}
+let memorySessionRecordsOwner: string | null = null;
 
 export function clearSessionSolutionRecords(): void {
   memorySessionRecords = [];
-  const storage = getStorageSafe();
-  if (storage) {
-    try {
-      storage.removeItem(SESSION_SOLUTIONS_STORAGE_KEY);
-    } catch {
-      // ignore
-    }
-  }
+  memorySessionRecordsOwner = null;
+  removeScopedItem(SESSION_SOLUTIONS_STORAGE_KEY);
 }
 
 export function loadSessionSolutionRecords(): SessionSolutionRecord[] {
-  const storage = getStorageSafe();
-  if (!storage) {
-    return [...memorySessionRecords];
-  }
+  const currentOwner = getActiveStorageUserId();
+  const cached = memorySessionRecordsOwner === currentOwner ? [...memorySessionRecords] : [];
   try {
-    const raw = storage.getItem(SESSION_SOLUTIONS_STORAGE_KEY);
-    if (!raw) return [...memorySessionRecords];
+    const raw = readScopedItem(SESSION_SOLUTIONS_STORAGE_KEY);
+    if (!raw) return cached;
     const parsed = JSON.parse(raw);
-    if (!Array.isArray(parsed)) return [...memorySessionRecords];
+    if (!Array.isArray(parsed)) return cached;
     const valid = parsed.filter(
       (item): item is SessionSolutionRecord =>
         Boolean(item && typeof item.sessionId === 'string' && Array.isArray(item.items))
     );
     memorySessionRecords = valid;
+    memorySessionRecordsOwner = currentOwner;
     return valid;
   } catch {
-    return [...memorySessionRecords];
+    return cached;
   }
 }
 
@@ -278,14 +264,8 @@ export function saveSessionSolutionRecord(record: SessionSolutionRecord): Sessio
   );
   const next = [record, ...current].slice(0, MAX_STORED_SOLUTION_SESSIONS);
   memorySessionRecords = next;
-  const storage = getStorageSafe();
-  if (storage) {
-    try {
-      storage.setItem(SESSION_SOLUTIONS_STORAGE_KEY, JSON.stringify(next));
-    } catch {
-      // ignore storage errors
-    }
-  }
+  memorySessionRecordsOwner = getActiveStorageUserId();
+  writeScopedItem(SESSION_SOLUTIONS_STORAGE_KEY, JSON.stringify(next));
   return record;
 }
 

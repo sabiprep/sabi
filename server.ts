@@ -1303,19 +1303,61 @@ app.post(
       onboardingAnswers,
       registeredSubjects,
       targetScore,
+      languagePreference,
       submissionKey,
       questionSetVersion,
     } = req.body;
     const canonicalSubjects = registeredSubjects;
+    const rawAnswers = (onboardingAnswers ?? {}) as Record<string, any>;
+    const rawLanguageStr =
+      typeof rawAnswers.languagePreference === 'string'
+        ? rawAnswers.languagePreference.trim()
+        : '';
+    const resolvedLanguage =
+      languagePreference ??
+      (rawLanguageStr
+        ? /mix/i.test(rawLanguageStr)
+          ? 'mixed'
+          : /pidgin/i.test(rawLanguageStr)
+          ? 'pidgin'
+          : 'english'
+        : undefined);
+    const rawPrioritySubjects = Array.isArray(rawAnswers.prioritySubjects)
+      ? rawAnswers.prioritySubjects.filter(
+          (s: unknown): s is string => typeof s === 'string' && canonicalSubjects.includes(s)
+        )
+      : typeof rawAnswers.prioritySubject === 'string' &&
+        canonicalSubjects.includes(rawAnswers.prioritySubject)
+      ? [rawAnswers.prioritySubject]
+      : [];
     const normalizedAnswers: Record<string, any> = {
-      ...(onboardingAnswers ?? {}),
+      ...rawAnswers,
       chosenSubjects: canonicalSubjects,
+      ...(rawPrioritySubjects.length > 0
+        ? {
+            prioritySubjects: Array.from(new Set(rawPrioritySubjects)),
+            prioritySubject: rawPrioritySubjects[0],
+          }
+        : {}),
+      ...(resolvedLanguage ? { languagePreference: resolvedLanguage } : {}),
     };
-    const resolvedTargetScore = Number(targetScore ?? normalizedAnswers.targetScore ?? 320);
-    const boundedTargetScore =
-      Number.isFinite(resolvedTargetScore) && resolvedTargetScore >= 0 && resolvedTargetScore <= 400
-        ? Math.round(resolvedTargetScore)
-        : 320;
+    const rawTargetScore = targetScore ?? normalizedAnswers.targetScore;
+    const parsedTargetScore =
+      rawTargetScore !== undefined && rawTargetScore !== null && rawTargetScore !== ''
+        ? Number(rawTargetScore)
+        : null;
+    const explicitTargetScore =
+      parsedTargetScore !== null &&
+      Number.isFinite(parsedTargetScore) &&
+      parsedTargetScore >= 0 &&
+      parsedTargetScore <= 400
+        ? Math.round(parsedTargetScore)
+        : null;
+    if (explicitTargetScore !== null) {
+      normalizedAnswers.targetScore = explicitTargetScore;
+    } else {
+      delete normalizedAnswers.targetScore;
+    }
     const nowIso = new Date().toISOString();
     const currentExamYear = new Date().getUTCFullYear();
 
@@ -1326,7 +1368,7 @@ app.post(
           onboarding_completed: true,
           onboarding_answers: normalizedAnswers,
           registered_subjects: canonicalSubjects,
-          target_score: boundedTargetScore,
+          target_score: explicitTargetScore,
           updated_at: nowIso,
         })
         .eq('id', user.id)
@@ -1368,7 +1410,7 @@ app.post(
               onboarding_completed: true,
               onboarding_answers: normalizedAnswers,
               registered_subjects: canonicalSubjects,
-              target_score: boundedTargetScore,
+              target_score: explicitTargetScore,
               updated_at: nowIso,
             },
             { onConflict: 'id' }
@@ -1389,7 +1431,7 @@ app.post(
             p_user_id: user.id,
             p_exam_year: currentExamYear,
             p_registered_subjects: canonicalSubjects,
-            p_target_score: boundedTargetScore,
+            p_target_score: explicitTargetScore,
             p_answers: normalizedAnswers,
           });
         } catch {
@@ -1411,7 +1453,7 @@ app.post(
         await supabaseAdmin.from('student_goals').insert({
           user_id: user.id,
           exam_year: currentExamYear,
-          target_score: boundedTargetScore,
+          target_score: explicitTargetScore,
           target_course: targetCourse,
           target_institution: targetUniversity,
           status: 'active',
@@ -1420,23 +1462,70 @@ app.post(
         // Optional structured projection table
       }
 
+      if (resolvedLanguage) {
+        try {
+          const preferredLanguageCode =
+            resolvedLanguage === 'pidgin'
+              ? 'en-pidgin'
+              : resolvedLanguage === 'mixed'
+              ? 'en-pidgin-mix'
+              : 'en';
+          const currentClassStr = String(normalizedAnswers.currentClass ?? '');
+          const attemptsStr = String(normalizedAnswers.attempts ?? '');
+          const educationLevel = /out of school|re-sitting|resitter|post-secondary/i.test(
+            currentClassStr
+          )
+            ? 'post_secondary'
+            : /ss2|ss3|senior secondary/i.test(currentClassStr)
+            ? 'senior_secondary'
+            : 'other';
+          const previousAttempts = /^2\+/.test(attemptsStr)
+            ? 2
+            : /^1\b/.test(attemptsStr)
+            ? 1
+            : 0;
+          await supabaseAdmin.from('student_academic_profiles').upsert(
+            {
+              user_id: user.id,
+              exam_year: currentExamYear,
+              education_level: educationLevel,
+              current_class: currentClassStr || null,
+              previous_utme_attempts: previousAttempts,
+              preferred_language: preferredLanguageCode,
+              updated_at: nowIso,
+            },
+            { onConflict: 'user_id' }
+          );
+        } catch {
+          // Optional structured projection table
+        }
+      }
+
       const dailyCommitment = String(normalizedAnswers.dailyStudyHours ?? '');
       const explanationPref = String(normalizedAnswers.explanationPreference ?? '');
-      const dailyGoalMinutes = /3\+/.test(dailyCommitment)
+      const dailyGoalMinutes = /4\s*hour|4\+|3\+/i.test(dailyCommitment)
         ? 180
-        : /1\s/.test(dailyCommitment)
+        : /2\s*[–-]\s*3/i.test(dailyCommitment)
+        ? 120
+        : /1\s*[–-]\s*2/i.test(dailyCommitment)
         ? 90
+        : /1\s*hour\s*or\s*less|^\s*1\s*hour\s*$/i.test(dailyCommitment)
+        ? 45
         : /30/.test(dailyCommitment)
         ? 45
         : 30;
-      const preferredSessionMinutes = /3\+/.test(dailyCommitment)
+      const preferredSessionMinutes = /4\s*hour|4\+|3\+/i.test(dailyCommitment)
         ? 45
-        : /1\s/.test(dailyCommitment)
+        : /2\s*[–-]\s*3/i.test(dailyCommitment)
         ? 30
-        : /30/.test(dailyCommitment)
+        : /1\s*[–-]\s*2/i.test(dailyCommitment)
+        ? 30
+        : /1\s*hour\s*or\s*less|^\s*1\s*hour\s*$|30/i.test(dailyCommitment)
         ? 25
         : 20;
-      const explanationStyle = /^concise/i.test(explanationPref)
+      // student_learning_preferences.explanation_style SQL check constraint strictly allows:
+      // ('concise','step_by_step','detailed','examples_first')
+      const explanationStyle = /concise|brief|straight to the point/i.test(explanationPref)
         ? 'concise'
         : /^detailed/i.test(explanationPref)
         ? 'detailed'

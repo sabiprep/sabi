@@ -31,6 +31,12 @@ import {
 } from './sabiAiPracticeConfig';
 import { resolveCanonicalTopic, topicsMatch } from './topicAliasMapper';
 import { normalizeAlocMathAndMarkup } from './mathNormalization';
+import {
+  getActiveStorageUserId,
+  readScopedItem,
+  removeScopedItem,
+  writeScopedItem,
+} from './accountStorage';
 
 export { getRecentSeenQuestionIds };
 
@@ -232,15 +238,19 @@ const PRACTICE_SCOPE_PREF_KEY = 'sabi_practice_scope_pref_v1';
 const PRACTICE_SELECTED_SUBJECTS_PREF_KEY = 'sabi_practice_selected_subjects_v1';
 
 let memorySelectedPracticeSubjects: string[] | null = null;
+let memorySelectedPracticeSubjectsOwner: string | null = null;
 
-function getLocalStorageSafe(): Storage | null {
-  try {
-    if (typeof localStorage !== 'undefined' && localStorage) return localStorage;
-    if (typeof window !== 'undefined' && window.localStorage) return window.localStorage;
-  } catch {
-    // ignore
+export function resetInMemorySmartPracticeCaches(): void {
+  memorySelectedPracticeSubjects = null;
+  memorySelectedPracticeSubjectsOwner = null;
+  memoryActiveSmartPracticeSession = null;
+  memoryActiveSessionOwner = null;
+  memoryAiPreparedDirectory = null;
+  memoryAiPreparedDirectoryOwner = null;
+  if (pendingActiveSessionTimer !== null) {
+    clearTimeout(pendingActiveSessionTimer);
+    pendingActiveSessionTimer = null;
   }
-  return null;
 }
 
 export function loadSavedPracticeSubjects(
@@ -252,16 +262,15 @@ export function loadSavedPracticeSubjects(
       ? availableSubjects
       : ['English Language', 'Mathematics', 'Physics', 'Chemistry'];
 
-  const storage = getLocalStorageSafe();
-  let rawList: string[] | null = memorySelectedPracticeSubjects;
-  if (storage) {
+  const currentUserId = getActiveStorageUserId();
+  let rawList: string[] | null =
+    memorySelectedPracticeSubjectsOwner === currentUserId ? memorySelectedPracticeSubjects : null;
+  const raw = readScopedItem(PRACTICE_SELECTED_SUBJECTS_PREF_KEY);
+  if (raw) {
     try {
-      const raw = storage.getItem(PRACTICE_SELECTED_SUBJECTS_PREF_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed)) {
-          rawList = parsed.filter((s): s is string => typeof s === 'string');
-        }
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) {
+        rawList = parsed.filter((s): s is string => typeof s === 'string');
       }
     } catch {
       // ignore
@@ -298,14 +307,8 @@ export function savePracticeSubjectsPref(selectedSubjects: string[]): void {
   );
   if (cleaned.length === 0) return;
   memorySelectedPracticeSubjects = cleaned;
-  const storage = getLocalStorageSafe();
-  if (storage) {
-    try {
-      storage.setItem(PRACTICE_SELECTED_SUBJECTS_PREF_KEY, JSON.stringify(cleaned));
-    } catch {
-      // ignore
-    }
-  }
+  memorySelectedPracticeSubjectsOwner = getActiveStorageUserId();
+  writeScopedItem(PRACTICE_SELECTED_SUBJECTS_PREF_KEY, JSON.stringify(cleaned));
 }
 
 /**
@@ -366,9 +369,8 @@ interface StoredMistakeLite {
 }
 
 function readMistakesVaultSafe(): StoredMistakeLite[] {
-  if (typeof window === 'undefined') return [];
   try {
-    const raw = localStorage.getItem(MISTAKES_VAULT_KEY);
+    const raw = readScopedItem(MISTAKES_VAULT_KEY);
     if (!raw) return [];
     const parsed = JSON.parse(raw);
     return Array.isArray(parsed) ? (parsed as StoredMistakeLite[]) : [];
@@ -378,22 +380,12 @@ function readMistakesVaultSafe(): StoredMistakeLite[] {
 }
 
 export function loadSavedPracticeScope(): PracticeScope {
-  if (typeof window === 'undefined') return 'merged';
-  try {
-    const raw = localStorage.getItem(PRACTICE_SCOPE_PREF_KEY);
-    return raw === 'single' ? 'single' : 'merged';
-  } catch {
-    return 'merged';
-  }
+  const raw = readScopedItem(PRACTICE_SCOPE_PREF_KEY);
+  return raw === 'single' ? 'single' : 'merged';
 }
 
 export function savePracticeScopePref(scope: PracticeScope): void {
-  if (typeof window === 'undefined') return;
-  try {
-    localStorage.setItem(PRACTICE_SCOPE_PREF_KEY, scope);
-  } catch {
-    // ignore
-  }
+  writeScopedItem(PRACTICE_SCOPE_PREF_KEY, scope);
 }
 
 // Curated starter questions and short labels are imported from `src/data/curatedStarterQuestions.ts`.
@@ -1072,9 +1064,8 @@ export function buildSmartPracticeResult(params: {
 }
 
 export function saveSmartPracticeResult(result: SmartPracticeSessionResult): void {
-  if (typeof window === 'undefined') return;
   try {
-    localStorage.setItem(LAST_RESULT_STORAGE_KEY, JSON.stringify(result));
+    writeScopedItem(LAST_RESULT_STORAGE_KEY, JSON.stringify(result));
     recordSessionDurationBonus({
       mode: result.pace === 'blitz' ? 'blitz' : 'smart',
       durationSeconds: Math.max(30, result.durationMinutes * 60),
@@ -1086,18 +1077,16 @@ export function saveSmartPracticeResult(result: SmartPracticeSessionResult): voi
 }
 
 export function loadLastSmartPracticeResult(firstName: string): SmartPracticeSessionResult {
-  if (typeof window !== 'undefined') {
-    try {
-      const raw = localStorage.getItem(LAST_RESULT_STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw) as SmartPracticeSessionResult;
-        if (parsed && Array.isArray(parsed.topics) && parsed.topics.length > 0) {
-          return parsed;
-        }
+  try {
+    const raw = readScopedItem(LAST_RESULT_STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw) as SmartPracticeSessionResult;
+      if (parsed && Array.isArray(parsed.topics) && parsed.topics.length > 0) {
+        return parsed;
       }
-    } catch {
-      // fall through to preview default
     }
+  } catch {
+    // fall through to preview default
   }
 
   // Honest empty state when no real practice session has been completed yet (zero fake preview numbers)
@@ -1126,9 +1115,8 @@ export function loadLastSmartPracticeResult(firstName: string): SmartPracticeSes
 }
 
 export function loadSavedQuestionIds(): string[] {
-  if (typeof window === 'undefined') return [];
   try {
-    const raw = localStorage.getItem(SAVED_QUESTIONS_STORAGE_KEY);
+    const raw = readScopedItem(SAVED_QUESTIONS_STORAGE_KEY);
     const parsed = raw ? JSON.parse(raw) : [];
     return Array.isArray(parsed) ? parsed : [];
   } catch {
@@ -1144,13 +1132,7 @@ export function toggleSavedQuestionId(questionId: string): string[] {
     current.add(questionId);
   }
   const next = Array.from(current);
-  if (typeof window !== 'undefined') {
-    try {
-      localStorage.setItem(SAVED_QUESTIONS_STORAGE_KEY, JSON.stringify(next));
-    } catch {
-      // ignore
-    }
-  }
+  writeScopedItem(SAVED_QUESTIONS_STORAGE_KEY, JSON.stringify(next));
   return next;
 }
 
@@ -1196,6 +1178,7 @@ export interface SmartPracticeActiveSessionState {
 const ACTIVE_SESSION_STORAGE_KEY = 'sabi_smart_practice_active_session_v1';
 const ACTIVE_SESSION_TTL_MS = 12 * 60 * 60 * 1000;
 let memoryActiveSmartPracticeSession: SmartPracticeActiveSessionState | null = null;
+let memoryActiveSessionOwner: string | null = null;
 
 export function buildSmartPracticeSessionSignature(params: {
   scope: PracticeScope;
@@ -1227,11 +1210,12 @@ export function buildSmartPracticeSessionSignature(params: {
 export function loadActiveSmartPracticeSession(
   expectedSignature?: string
 ): SmartPracticeActiveSessionState | null {
-  let candidate: SmartPracticeActiveSessionState | null = memoryActiveSmartPracticeSession;
-  const storage = getLocalStorageSafe();
-  if (storage && (!candidate || pendingActiveSessionTimer === null)) {
+  const currentUserId = getActiveStorageUserId();
+  let candidate: SmartPracticeActiveSessionState | null =
+    memoryActiveSessionOwner === currentUserId ? memoryActiveSmartPracticeSession : null;
+  if (!candidate || pendingActiveSessionTimer === null) {
     try {
-      const raw = storage.getItem(ACTIVE_SESSION_STORAGE_KEY);
+      const raw = readScopedItem(ACTIVE_SESSION_STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw) as SmartPracticeActiveSessionState;
         if (!candidate || (parsed?.updatedAt || 0) > (candidate.updatedAt || 0)) {
@@ -1239,7 +1223,7 @@ export function loadActiveSmartPracticeSession(
         }
       }
     } catch {
-      candidate = memoryActiveSmartPracticeSession;
+      candidate = memoryActiveSessionOwner === currentUserId ? memoryActiveSmartPracticeSession : null;
     }
   }
 
@@ -1289,10 +1273,9 @@ export function flushActiveSmartPracticeSession(): void {
     pendingActiveSessionTimer = null;
   }
   if (!memoryActiveSmartPracticeSession) return;
-  const storage = getLocalStorageSafe();
-  if (!storage) return;
+  if (memoryActiveSessionOwner !== getActiveStorageUserId()) return;
   try {
-    storage.setItem(
+    writeScopedItem(
       ACTIVE_SESSION_STORAGE_KEY,
       JSON.stringify(memoryActiveSmartPracticeSession)
     );
@@ -1327,6 +1310,7 @@ export function saveActiveSmartPracticeSession(
     updatedAt: Date.now(),
   };
   memoryActiveSmartPracticeSession = normalized;
+  memoryActiveSessionOwner = getActiveStorageUserId();
   ensureSessionFlushListeners();
 
   if (options?.immediate) {
@@ -1349,14 +1333,8 @@ export function clearActiveSmartPracticeSession(): void {
     pendingActiveSessionTimer = null;
   }
   memoryActiveSmartPracticeSession = null;
-  const storage = getLocalStorageSafe();
-  if (storage) {
-    try {
-      storage.removeItem(ACTIVE_SESSION_STORAGE_KEY);
-    } catch {
-      // ignore
-    }
-  }
+  memoryActiveSessionOwner = null;
+  removeScopedItem(ACTIVE_SESSION_STORAGE_KEY);
 }
 
 export function resolveSmartPracticeNavBounds(params: {
@@ -1463,6 +1441,7 @@ export interface AiPreparedSmartPracticeDirectory {
 const AI_PREPARED_DIRECTORY_KEY = 'sabi_ai_prepared_practice_directory_v1';
 const AI_PREPARED_DIRECTORY_TTL_MS = 2 * 60 * 60 * 1000;
 let memoryAiPreparedDirectory: AiPreparedSmartPracticeDirectory | null = null;
+let memoryAiPreparedDirectoryOwner: string | null = null;
 
 export function queueAiPreparedSmartPracticeDirectory(params: {
   subjectCanonical: string;
@@ -1489,40 +1468,31 @@ export function queueAiPreparedSmartPracticeDirectory(params: {
     createdAt: Date.now(),
   };
   memoryAiPreparedDirectory = payload;
-  const storage = getLocalStorageSafe();
-  if (storage) {
-    try {
-      storage.setItem(AI_PREPARED_DIRECTORY_KEY, JSON.stringify(payload));
-    } catch {
-      // ignore storage errors
-    }
-  }
+  memoryAiPreparedDirectoryOwner = getActiveStorageUserId();
+  writeScopedItem(AI_PREPARED_DIRECTORY_KEY, JSON.stringify(payload));
   return payload;
 }
 
 export function clearAiPreparedSmartPracticeDirectory(): void {
   memoryAiPreparedDirectory = null;
-  const storage = getLocalStorageSafe();
-  if (storage) {
-    try {
-      storage.removeItem(AI_PREPARED_DIRECTORY_KEY);
-    } catch {
-      // ignore
-    }
-  }
+  memoryAiPreparedDirectoryOwner = null;
+  removeScopedItem(AI_PREPARED_DIRECTORY_KEY);
 }
 
 function readMatchedAiPreparedDirectory(
   subjectCanonical: string,
   topicLabel?: string
 ): AiPreparedSmartPracticeDirectory | null {
-  let candidate: AiPreparedSmartPracticeDirectory | null = memoryAiPreparedDirectory;
-  const storage = getLocalStorageSafe();
-  if (!candidate && storage) {
+  const activeOwner = getActiveStorageUserId();
+  let candidate: AiPreparedSmartPracticeDirectory | null =
+    memoryAiPreparedDirectoryOwner === activeOwner ? memoryAiPreparedDirectory : null;
+  if (!candidate) {
     try {
-      const raw = storage.getItem(AI_PREPARED_DIRECTORY_KEY);
+      const raw = readScopedItem(AI_PREPARED_DIRECTORY_KEY);
       if (raw) {
         candidate = JSON.parse(raw) as AiPreparedSmartPracticeDirectory;
+        memoryAiPreparedDirectory = candidate;
+        memoryAiPreparedDirectoryOwner = activeOwner;
       }
     } catch {
       candidate = null;

@@ -23,6 +23,7 @@ import {
   savePracticeSubjectsPref,
 } from '../utils/smartPracticeSession';
 import { sound } from '../utils/soundEffects';
+import { readScopedItem, writeScopedItem } from '../utils/accountStorage';
 
 /**
  * SCREEN 19 (`/subjects`): SUBJECT SELECTION & SYLLABUS OVERVIEW
@@ -71,9 +72,9 @@ export function Screen19SubjectsWonderland() {
 
     let mergedAnswers: Record<string, any> = {};
     try {
-      const rawV3 = localStorage.getItem('sabi_onboarding_v3_answers');
+      const rawV3 = readScopedItem('sabi_onboarding_v3_answers');
       const v3 = rawV3 ? JSON.parse(rawV3) : {};
-      const rawProfile = localStorage.getItem('sabi_onboarding_profile_v1');
+      const rawProfile = readScopedItem('sabi_onboarding_profile_v1');
       const prof = rawProfile ? JSON.parse(rawProfile) : {};
       mergedAnswers = {
         ...(profile?.onboarding_answers || {}),
@@ -82,13 +83,15 @@ export function Screen19SubjectsWonderland() {
         chosenSubjects: selected,
       };
 
-      localStorage.setItem(
+      writeScopedItem(
         'sabi_onboarding_profile_v1',
-        JSON.stringify({ ...(prof && typeof prof === 'object' ? prof : {}), chosenSubjects: selected })
+        JSON.stringify({ ...(prof && typeof prof === 'object' ? prof : {}), chosenSubjects: selected }),
+        { mirrorUnscoped: true }
       );
-      localStorage.setItem('sabi_onboarding_v3_answers', JSON.stringify(mergedAnswers));
-      localStorage.setItem('sabi_onboarding_v2_answers', JSON.stringify(mergedAnswers));
-      localStorage.setItem('sabi_onboarding_v2_10q', JSON.stringify(mergedAnswers));
+      const serializedMerged = JSON.stringify(mergedAnswers);
+      writeScopedItem('sabi_onboarding_v3_answers', serializedMerged, { mirrorUnscoped: true });
+      writeScopedItem('sabi_onboarding_v2_answers', serializedMerged, { mirrorUnscoped: true });
+      writeScopedItem('sabi_onboarding_v2_10q', serializedMerged, { mirrorUnscoped: true });
     } catch {
       mergedAnswers = { chosenSubjects: selected };
     }
@@ -102,7 +105,7 @@ export function Screen19SubjectsWonderland() {
     if (!selected.includes(activeSyllabusSubject)) {
       setActiveSyllabusSubject(selected[0] || 'English Language');
     }
-    if (typeof window !== 'undefined' && localStorage.getItem('sabi_practice_scope_pref_v1') === null) {
+    if (readScopedItem('sabi_practice_scope_pref_v1') === null) {
       savePracticeScopePref('single');
     }
 

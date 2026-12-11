@@ -11,9 +11,11 @@ import {
 import { loadPracticeAiConfig } from './sabiAiPracticeConfig';
 import {
   getDailyFailureDrillPlan,
+  isTopicInCooldown,
   isTopicRecoveredAfterMiss,
   loadDiagnosticBaseline,
 } from './dailyFailurePlan';
+import { readScopedItem } from './accountStorage';
 import {
   CALIBRATION_MIN_SOLVED,
   computeBayesianSubjectMastery,
@@ -182,14 +184,13 @@ const SUBJECT_TOPIC_DEFAULTS: Record<string, string> = {
 };
 
 function readStoredOnboarding(): Record<string, any> | null {
-  if (typeof window === 'undefined') return null;
   try {
     const raw =
-      localStorage.getItem('sabi_onboarding_v3_answers') ||
-      localStorage.getItem('sabi_onboarding_wonderland_v3_draft') ||
-      localStorage.getItem('sabi_onboarding_v2_answers');
+      readScopedItem('sabi_onboarding_v3_answers') ||
+      readScopedItem('sabi_onboarding_wonderland_v3_draft') ||
+      readScopedItem('sabi_onboarding_v2_answers');
     const base = raw ? JSON.parse(raw) : {};
-    const profileRaw = localStorage.getItem('sabi_onboarding_profile_v1');
+    const profileRaw = readScopedItem('sabi_onboarding_profile_v1');
     const profileOverride = profileRaw ? JSON.parse(profileRaw) : {};
     return { ...base, ...profileOverride };
   } catch {
@@ -260,12 +261,7 @@ export function computeClientPerformanceLeagueScore(params: {
 }
 
 function readStoredPreviousLeagueTier(): LeagueTierId | undefined {
-  if (typeof window === 'undefined') return undefined;
-  try {
-    return normalizeClientLeagueTier(localStorage.getItem('sabi_league_last_tier_v1'));
-  } catch {
-    return undefined;
-  }
+  return normalizeClientLeagueTier(readScopedItem('sabi_league_last_tier_v1'));
 }
 
 function resolveLeagueTier(params: {
@@ -348,9 +344,9 @@ function resolveLeagueTier(params: {
 function readCachedRemoteLeagueRowsForTier(
   tier: LeagueTierId
 ): LeagueRow[] | null {
-  if (typeof window === 'undefined' || tier === 'unranked') return null;
+  if (tier === 'unranked') return null;
   try {
-    const raw = localStorage.getItem('sabi_remote_league_cache_v1');
+    const raw = readScopedItem('sabi_remote_league_cache_v1');
     if (!raw) return null;
     const parsed = JSON.parse(raw);
     const rows = parsed?.tables?.[tier];
@@ -447,7 +443,7 @@ export function getWonderlandDashboardState(): WonderlandDashboardState {
   const todayIso = getTodayIsoDate();
 
   const rawFullName =
-    (typeof window !== 'undefined' && localStorage.getItem('sabi_user_name')) ||
+    readScopedItem('sabi_user_name') ||
     onboarding?.fullName ||
     'Scholar';
   const cleanedFullName =
@@ -520,22 +516,59 @@ export function getWonderlandDashboardState(): WonderlandDashboardState {
   const blueprintTopic = activeBlueprint?.recommendedTopic?.trim() || null;
   const blueprintActive =
     Boolean(blueprintSubject && blueprintTopic) &&
-    !isTopicRecoveredAfterMiss(blueprintSubject!, blueprintTopic!);
+    !isTopicRecoveredAfterMiss(blueprintSubject!, blueprintTopic!) &&
+    !isTopicInCooldown(blueprintSubject!, blueprintTopic!);
 
-  const onboardingSubject =
-    typeof onboarding?.prioritySubject === 'string' &&
-    rawSubjects.includes(onboarding.prioritySubject)
-      ? onboarding.prioritySubject
-      : null;
-  const onboardingTopic =
-    typeof onboarding?.troubleTopic === 'string' && onboarding.troubleTopic.trim().length >= 3
-      ? onboarding.troubleTopic.trim()
-      : null;
-  const onboardingActive =
-    Boolean(onboardingSubject && onboardingTopic) &&
-    !isTopicRecoveredAfterMiss(onboardingSubject!, onboardingTopic!);
+  const onboardingPriorityList: string[] = Array.isArray(onboarding?.prioritySubjects)
+    ? onboarding.prioritySubjects.filter(
+        (s: unknown): s is string => typeof s === 'string' && rawSubjects.includes(s)
+      )
+    : typeof onboarding?.prioritySubject === 'string' &&
+      rawSubjects.includes(onboarding.prioritySubject)
+    ? [onboarding.prioritySubject]
+    : [];
+  const onboardingTroubleList: string[] = Array.isArray(onboarding?.troubleTopics)
+    ? onboarding.troubleTopics.filter(
+        (t: unknown): t is string => typeof t === 'string' && t.trim().length >= 3
+      )
+    : typeof onboarding?.troubleTopic === 'string' && onboarding.troubleTopic.trim().length >= 3
+    ? [onboarding.troubleTopic.trim()]
+    : [];
 
-  const lowestSubject = [...subjects].sort((a, b) => a.percent - b.percent)[0] || subjects[0];
+  let onboardingSubject: string | null = null;
+  let onboardingTopic: string | null = null;
+  for (const subj of onboardingPriorityList) {
+    for (const rawTopic of onboardingTroubleList) {
+      const topic = rawTopic.trim();
+      if (!isTopicRecoveredAfterMiss(subj, topic) && !isTopicInCooldown(subj, topic)) {
+        onboardingSubject = subj;
+        onboardingTopic = topic;
+        break;
+      }
+    }
+    if (onboardingSubject && onboardingTopic) break;
+  }
+  const onboardingActive = Boolean(onboardingSubject && onboardingTopic);
+
+  const rawConfMap =
+    onboarding?.subjectConfidence && typeof onboarding.subjectConfidence === 'object'
+      ? (onboarding.subjectConfidence as Record<string, unknown>)
+      : {};
+  const onboardingPrioritySet = new Set(
+    onboardingPriorityList.map((s) => s.trim().toLowerCase())
+  );
+  const lowestSubject =
+    [...subjects].sort((a, b) => {
+      if (a.percent !== b.percent) return a.percent - b.percent;
+      const aConf =
+        typeof rawConfMap[a.canonicalName] === 'number' ? Number(rawConfMap[a.canonicalName]) : 3;
+      const bConf =
+        typeof rawConfMap[b.canonicalName] === 'number' ? Number(rawConfMap[b.canonicalName]) : 3;
+      if (aConf !== bConf) return aConf - bConf;
+      const aPri = onboardingPrioritySet.has(a.canonicalName.toLowerCase()) ? 0 : 1;
+      const bPri = onboardingPrioritySet.has(b.canonicalName.toLowerCase()) ? 0 : 1;
+      return aPri - bPri;
+    })[0] || subjects[0];
   const priorityCanonical =
     ((failurePlan.isFailureDriven || failurePlan.isSpacedReviewDue || failurePlan.graduatedCount > 0) &&
       failurePlan.subjectCanonical) ||
@@ -600,16 +633,14 @@ export function getWonderlandDashboardState(): WonderlandDashboardState {
     0
   );
   let storedExamsCount = 0;
-  if (typeof window !== 'undefined') {
-    try {
-      const cbtHist = JSON.parse(localStorage.getItem('sabi_cbt_history_v1') || '[]');
-      const customHist = JSON.parse(localStorage.getItem('sabi_custom_run_history_v1') || '[]');
-      storedExamsCount =
-        (Array.isArray(cbtHist) ? cbtHist.length : 0) +
-        (Array.isArray(customHist) ? customHist.length : 0);
-    } catch {
-      storedExamsCount = 0;
-    }
+  try {
+    const cbtHist = JSON.parse(readScopedItem('sabi_cbt_history_v1') || '[]');
+    const customHist = JSON.parse(readScopedItem('sabi_custom_run_history_v1') || '[]');
+    storedExamsCount =
+      (Array.isArray(cbtHist) ? cbtHist.length : 0) +
+      (Array.isArray(customHist) ? customHist.length : 0);
+  } catch {
+    storedExamsCount = 0;
   }
   const sessionsCompleted = Math.max(sessionsFromLog, storedExamsCount);
   const activeDaysCount = dailyEntries.filter((entry) => isQualifyingStudyDayEntry(entry)).length;

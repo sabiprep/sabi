@@ -21,6 +21,7 @@ import {
   type PracticeScope,
 } from '../utils/smartPracticeSession';
 import { sound } from '../utils/soundEffects';
+import { readScopedItem } from '../utils/accountStorage';
 
 /**
  * SCREEN 6B (`/practice/setup`): PRE-SESSION SUBJECT SCOPE SETUP
@@ -92,10 +93,7 @@ export function Screen6bPracticeScopeSetupWonderland() {
     if (explicitScope === 'merged') {
       return loadSavedPracticeSubjects(allCanonicalSubjects, matchedInitial.canonicalName);
     }
-    const savedScope =
-      typeof window !== 'undefined'
-        ? localStorage.getItem('sabi_practice_scope_pref_v1')
-        : null;
+    const savedScope = readScopedItem('sabi_practice_scope_pref_v1');
     if (savedScope === 'merged') {
       return loadSavedPracticeSubjects(allCanonicalSubjects, matchedInitial.canonicalName);
     }

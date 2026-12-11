@@ -12,6 +12,13 @@ import {
   apiPutJson,
   getAccessToken,
 } from './apiClient';
+import {
+  getActiveStorageUserId,
+  readScopedItem,
+  readScopedJson,
+  writeScopedItem,
+  writeScopedJson,
+} from './accountStorage';
 import type {
   AssistantChatMessage,
   AssistantChatSession,
@@ -64,22 +71,12 @@ interface AssistantSessionsGetResponse {
 
 function readJsonStorage<T>(key: string, fallback: T): T {
   if (typeof window === 'undefined') return fallback;
-  try {
-    const raw = localStorage.getItem(key);
-    if (!raw) return fallback;
-    return JSON.parse(raw) as T;
-  } catch {
-    return fallback;
-  }
+  return readScopedJson<T>(key, fallback);
 }
 
 function writeJsonStorage(key: string, value: unknown): void {
   if (typeof window === 'undefined') return;
-  try {
-    localStorage.setItem(key, JSON.stringify(value));
-  } catch {
-    // ignore quota issues
-  }
+  writeScopedJson(key, value);
 }
 
 function dispatchWindowEvent(name: string): void {
@@ -255,6 +252,20 @@ let pendingVaultPatch: StudyVaultCloudPayload = {};
 let vaultSyncTimer: ReturnType<typeof setTimeout> | null = null;
 let inflightVaultHydration: Promise<boolean> | null = null;
 
+export function clearPendingStudyVaultSync(): void {
+  if (vaultSyncTimer !== null) {
+    clearTimeout(vaultSyncTimer);
+    vaultSyncTimer = null;
+  }
+  pendingVaultPatch = {};
+  inflightVaultHydration = null;
+  for (const timer of pendingSessionTimers.values()) {
+    clearTimeout(timer);
+  }
+  pendingSessionTimers.clear();
+  inflightSessionsHydration = null;
+}
+
 export async function flushStudyVaultCloudSync(): Promise<boolean> {
   if (vaultSyncTimer !== null) {
     clearTimeout(vaultSyncTimer);
@@ -291,12 +302,16 @@ export async function hydrateStudyVaultFromServer(): Promise<boolean> {
   if (inflightVaultHydration) return inflightVaultHydration;
 
   inflightVaultHydration = (async () => {
+    const userIdAtStart = getActiveStorageUserId();
     try {
       const token = await getAccessToken();
       if (!token) return false;
 
       const res = await apiGetJson<StudyVaultGetResponse>('/api/study-vault');
       if (!res.ok || !res.data?.vault || res.data.synced === false) {
+        return false;
+      }
+      if (getActiveStorageUserId() !== userIdAtStart) {
         return false;
       }
 
@@ -358,7 +373,7 @@ export async function hydrateStudyVaultFromServer(): Promise<boolean> {
       if (mergedAssistantSettings) {
         writeJsonStorage(ASSISTANT_SETTINGS_KEY, mergedAssistantSettings);
         try {
-          localStorage.setItem(ASSISTANT_LANGUAGE_KEY, mergedAssistantSettings.language);
+          writeScopedItem(ASSISTANT_LANGUAGE_KEY, mergedAssistantSettings.language);
         } catch {
           // ignore
         }
@@ -488,12 +503,16 @@ export async function hydrateAssistantSessionsFromServer(): Promise<AssistantCha
   if (inflightSessionsHydration) return inflightSessionsHydration;
 
   inflightSessionsHydration = (async () => {
+    const userIdAtStart = getActiveStorageUserId();
     try {
       const token = await getAccessToken();
       if (!token) return null;
 
       const res = await apiGetJson<AssistantSessionsGetResponse>('/api/assistant/sessions');
       if (!res.ok || !Array.isArray(res.data?.sessions) || res.data?.synced === false) {
+        return null;
+      }
+      if (getActiveStorageUserId() !== userIdAtStart) {
         return null;
       }
 
@@ -506,9 +525,9 @@ export async function hydrateAssistantSessionsFromServer(): Promise<AssistantCha
 
       writeJsonStorage(ASSISTANT_SESSIONS_KEY, merged);
 
-      const activeId = localStorage.getItem(ASSISTANT_ACTIVE_SESSION_KEY);
+      const activeId = readScopedItem(ASSISTANT_ACTIVE_SESSION_KEY);
       if ((!activeId || !merged.some((s) => s.id === activeId)) && merged[0]) {
-        localStorage.setItem(ASSISTANT_ACTIVE_SESSION_KEY, merged[0].id);
+        writeScopedItem(ASSISTANT_ACTIVE_SESSION_KEY, merged[0].id);
       }
 
       dispatchWindowEvent(ASSISTANT_SESSIONS_UPDATED_EVENT);

@@ -7,8 +7,11 @@ import confetti from 'canvas-confetti';
 import {
   CURRENT_CLASS_OPTIONS,
   JAMB_ATTEMPT_OPTIONS,
+  LANGUAGE_STYLE_OPTIONS,
   ONBOARDING_QUESTIONS,
+  TARGET_SCORE_PRESETS,
   WONDERLAND_ONBOARDING_SUBJECTS,
+  YEARS_OUT_OF_SCHOOL_OPTIONS,
 } from '../data/onboardingQuestions';
 import {
   SabiGraduationBooksIllustration,
@@ -18,6 +21,8 @@ import MathText from '../components/MathText';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
 import { apiPostJson } from '../utils/apiClient';
+import { readScopedItem, removeScopedItem, writeScopedItem } from '../utils/accountStorage';
+import { saveAssistantSettings } from '../utils/sabiAssistantStore';
 import { sound } from '../utils/soundEffects';
 import {
   getDynamicTroubleTopicsForWeakSubjects,
@@ -34,6 +39,7 @@ export interface WonderlandOnboardingAnswers {
   yearsOutOfSchool?: string;
   targetCourse: string;
   targetUniversity: string;
+  targetScore?: number;
   subjectConfidence: Record<string, number>;
   prioritySubject: string;
   prioritySubjects: string[];
@@ -43,6 +49,7 @@ export interface WonderlandOnboardingAnswers {
   studyStyle: string;
   dailyStudyHours: string;
   explanationPreference: string;
+  languagePreference?: 'english' | 'mixed' | 'pidgin';
 }
 
 const DRAFT_STORAGE_KEY = 'sabi_onboarding_wonderland_v3_draft';
@@ -57,6 +64,7 @@ const DEFAULT_ANSWERS: WonderlandOnboardingAnswers = {
   attempts: '',
   targetCourse: '',
   targetUniversity: '',
+  targetScore: undefined,
   subjectConfidence: {},
   prioritySubject: '',
   prioritySubjects: [],
@@ -66,16 +74,17 @@ const DEFAULT_ANSWERS: WonderlandOnboardingAnswers = {
   studyStyle: '',
   dailyStudyHours: '',
   explanationPreference: '',
+  languagePreference: 'english',
 };
 
 function loadSavedOnboardingAnswers(): WonderlandOnboardingAnswers {
   if (typeof window === 'undefined') return DEFAULT_ANSWERS;
   try {
-    const savedName = localStorage.getItem('sabi_user_name') || '';
+    const savedName = readScopedItem('sabi_user_name') || '';
     const raw =
-      localStorage.getItem(DRAFT_STORAGE_KEY) ||
-      localStorage.getItem(COMPLETED_STORAGE_KEY) ||
-      localStorage.getItem(LEGACY_STORAGE_KEY);
+      readScopedItem(DRAFT_STORAGE_KEY) ||
+      readScopedItem(COMPLETED_STORAGE_KEY) ||
+      readScopedItem(LEGACY_STORAGE_KEY);
     if (!raw) {
       return {
         ...DEFAULT_ANSWERS,
@@ -169,12 +178,20 @@ export function Screen4OnboardingWonderland() {
   const [answers, setAnswers] = useState<WonderlandOnboardingAnswers>(
     loadSavedOnboardingAnswers
   );
+  const [priorityManuallyEdited, setPriorityManuallyEdited] = useState<boolean>(() => {
+    const initial = loadSavedOnboardingAnswers();
+    return Array.isArray(initial.prioritySubjects) && initial.prioritySubjects.length > 0;
+  });
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [generatedAiConfig, setGeneratedAiConfig] = useState<SabiPracticeAiConfig | null>(null);
 
   useEffect(() => {
-    setAnswers(loadSavedOnboardingAnswers());
+    const reloaded = loadSavedOnboardingAnswers();
+    setAnswers(reloaded);
+    setPriorityManuallyEdited(
+      Array.isArray(reloaded.prioritySubjects) && reloaded.prioritySubjects.length > 0
+    );
   }, [profile?.id]);
 
   // Sync native Android status bar to #FFE51E yellow
@@ -201,7 +218,7 @@ export function Screen4OnboardingWonderland() {
   useEffect(() => {
     if (typeof window === 'undefined') return;
     try {
-      localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(answers));
+      writeScopedItem(DRAFT_STORAGE_KEY, JSON.stringify(answers));
     } catch {
       // Ignore storage quota issues
     }
@@ -220,10 +237,16 @@ export function Screen4OnboardingWonderland() {
       // ignore audio errors
     }
     setSubmitError(null);
-    setAnswers(prev => ({
-      ...prev,
-      [key]: value,
-    }));
+    setAnswers(prev => {
+      const next: WonderlandOnboardingAnswers = {
+        ...prev,
+        [key]: value,
+      };
+      if (key === 'currentClass' && value !== 'Out of school / re-sitting') {
+        next.yearsOutOfSchool = undefined;
+      }
+      return next;
+    });
   };
 
   const handleToggleSubject = (canonicalName: string) => {
@@ -282,6 +305,7 @@ export function Screen4OnboardingWonderland() {
       // ignore
     }
     setSubmitError(null);
+    setPriorityManuallyEdited(true);
     setAnswers((prev) => {
       const currentList =
         Array.isArray(prev.prioritySubjects) && prev.prioritySubjects.length > 0
@@ -350,13 +374,28 @@ export function Screen4OnboardingWonderland() {
     } catch {
       // ignore
     }
-    setAnswers(prev => ({
-      ...prev,
-      subjectConfidence: {
+    setAnswers(prev => {
+      const nextConfidence = {
         ...prev.subjectConfidence,
         [canonicalSubject]: rating,
-      },
-    }));
+      };
+      if (priorityManuallyEdited) {
+        return {
+          ...prev,
+          subjectConfidence: nextConfidence,
+        };
+      }
+      const weakFromConfidence = (prev.chosenSubjects || []).filter((subj) => {
+        const score = nextConfidence[subj];
+        return typeof score === 'number' && score >= 1 && score <= 2;
+      });
+      return {
+        ...prev,
+        subjectConfidence: nextConfidence,
+        prioritySubjects: weakFromConfidence,
+        prioritySubject: weakFromConfidence[0] || '',
+      };
+    });
   };
 
   const activeWeakSubjects = useMemo(() => {
@@ -380,13 +419,27 @@ export function Screen4OnboardingWonderland() {
     switch (question.key) {
       case 'chosenSubjects':
         return selectedSubjects.length === 4;
-      case 'academicStatus':
-        return Boolean(answers.currentClass.trim() && answers.attempts.trim());
-      case 'targetCourse':
+      case 'academicStatus': {
+        const needsYearsOut = answers.currentClass === 'Out of school / re-sitting';
+        const hasYearsOut = Boolean(answers.yearsOutOfSchool && answers.yearsOutOfSchool.trim());
+        return Boolean(
+          answers.currentClass.trim() &&
+            answers.attempts.trim() &&
+            (!needsYearsOut || hasYearsOut)
+        );
+      }
+      case 'targetCourse': {
+        const scoreOk =
+          answers.targetScore === undefined ||
+          (Number.isFinite(answers.targetScore) &&
+            answers.targetScore >= 160 &&
+            answers.targetScore <= 400);
         return Boolean(
           answers.targetCourse.trim().length >= 2 &&
-            answers.targetUniversity.trim().length >= 2
+            answers.targetUniversity.trim().length >= 2 &&
+            scoreOk
         );
+      }
       case 'subjectConfidence':
         return (
           selectedSubjects.length === 4 &&
@@ -423,15 +476,29 @@ export function Screen4OnboardingWonderland() {
 
     const resolvedName =
       profile?.full_name ||
-      (typeof window !== 'undefined' && localStorage.getItem('sabi_user_name')) ||
+      (typeof window !== 'undefined' && readScopedItem('sabi_user_name')) ||
       answers.fullName ||
       'Candidate';
+
+    const cleanTargetScore =
+      typeof answers.targetScore === 'number' &&
+      Number.isFinite(answers.targetScore) &&
+      answers.targetScore >= 160 &&
+      answers.targetScore <= 400
+        ? Math.round(answers.targetScore)
+        : undefined;
+    const cleanLanguage = answers.languagePreference || 'english';
 
     const finalPayload: WonderlandOnboardingAnswers = {
       ...answers,
       fullName: resolvedName.trim().length >= 2 ? resolvedName.trim() : 'Candidate',
       chosenSubjects: selectedSubjects,
+      languagePreference: cleanLanguage,
+      ...(cleanTargetScore !== undefined ? { targetScore: cleanTargetScore } : {}),
     };
+    if (cleanTargetScore === undefined) {
+      delete finalPayload.targetScore;
+    }
 
     try {
       // 1. Run SABI AI Configuration Engine directly from the candidate's onboarding profile
@@ -463,12 +530,14 @@ export function Screen4OnboardingWonderland() {
       }
 
       const submissionKey =
-        localStorage.getItem(SUBMISSION_KEY) || crypto.randomUUID();
-      localStorage.setItem(SUBMISSION_KEY, submissionKey);
+        readScopedItem(SUBMISSION_KEY) || crypto.randomUUID();
+      writeScopedItem(SUBMISSION_KEY, submissionKey);
 
       const saveRes = await apiPostJson('/api/profile/onboarding', {
         questionSetVersion: 'v3',
         submissionKey,
+        ...(cleanTargetScore !== undefined ? { targetScore: cleanTargetScore } : {}),
+        languagePreference: cleanLanguage,
         onboardingAnswers: serverPayload,
         registeredSubjects: selectedSubjects,
       });
@@ -498,11 +567,17 @@ export function Screen4OnboardingWonderland() {
         return;
       }
 
-      localStorage.removeItem(SUBMISSION_KEY);
-      localStorage.setItem(COMPLETED_STORAGE_KEY, JSON.stringify(finalPayload));
-      localStorage.setItem(LEGACY_STORAGE_KEY, JSON.stringify(finalPayload));
-      localStorage.setItem('sabi_onboarding_completed', 'true');
-      localStorage.removeItem(DRAFT_STORAGE_KEY);
+      removeScopedItem(SUBMISSION_KEY, { mirrorUnscoped: true });
+      writeScopedItem(COMPLETED_STORAGE_KEY, JSON.stringify(finalPayload), { mirrorUnscoped: true });
+      writeScopedItem(LEGACY_STORAGE_KEY, JSON.stringify(finalPayload), { mirrorUnscoped: true });
+      writeScopedItem('sabi_onboarding_completed', 'true', { mirrorUnscoped: true });
+      removeScopedItem(DRAFT_STORAGE_KEY, { mirrorUnscoped: true });
+      saveAssistantSettings({
+        language: cleanLanguage === 'pidgin' ? 'pidgin' : 'english',
+        explanationDepth: /brief|straight/i.test(finalPayload.explanationPreference)
+          ? 'short'
+          : 'detailed',
+      });
       setGeneratedAiConfig(configuredAi);
 
       markOnboardingCompleted(serverPayload, selectedSubjects);
@@ -748,6 +823,38 @@ export function Screen4OnboardingWonderland() {
                     </div>
                   </div>
 
+                  {answers.currentClass === 'Out of school / re-sitting' && (
+                    <div>
+                      <div className="text-[0.9375rem] sm:text-[1rem] font-extrabold text-[#260559] mb-2">
+                        How long have you been out of school?
+                      </div>
+                      <div className="grid grid-cols-2 gap-2.5">
+                        {YEARS_OUT_OF_SCHOOL_OPTIONS.map(duration => {
+                          const isSelected = answers.yearsOutOfSchool === duration;
+                          return (
+                            <button
+                              key={duration}
+                              type="button"
+                              onClick={() => updateAnswer('yearsOutOfSchool', duration)}
+                              className={`rounded-[1.0625rem] px-3 py-3 text-center font-extrabold text-[0.875rem] sm:text-[0.95rem] transition-transform duration-100 active:translate-y-[1.5px] cursor-pointer ${
+                                isSelected
+                                  ? 'bg-[#6C19E5] text-white'
+                                  : 'bg-white text-[#260559] hover:bg-[#FFFDF4]'
+                              }`}
+                              style={{
+                                boxShadow: isSelected
+                                  ? '0 4px 0 #46099E'
+                                  : '0 4px 0 #E2C700',
+                              }}
+                            >
+                              {duration}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+
                   <div>
                     <div className="text-[0.9375rem] sm:text-[1rem] font-extrabold text-[#260559] mb-2">
                       Times you’ve written JAMB before
@@ -825,6 +932,75 @@ export function Screen4OnboardingWonderland() {
                         onChange={e => updateAnswer('targetUniversity', e.target.value)}
                         placeholder="University of Uyo"
                         className="w-full bg-transparent text-[16px] sm:text-[17px] font-extrabold text-[#260559] placeholder:text-[#260559]/40 focus:outline-none"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <div className="flex items-center justify-between gap-2 mb-2">
+                      <label
+                        htmlFor="sabi-target-utme-score"
+                        className="block text-[15px] sm:text-[15.5px] font-extrabold text-[#260559]"
+                      >
+                        Target UTME score (optional)
+                      </label>
+                      <span className="text-[12px] font-bold text-[#463266]">
+                        160 – 400
+                      </span>
+                    </div>
+                    <div className="grid grid-cols-4 gap-2 mb-2.5">
+                      {TARGET_SCORE_PRESETS.map(preset => {
+                        const isSelected = answers.targetScore === preset;
+                        return (
+                          <button
+                            key={preset}
+                            type="button"
+                            onClick={() =>
+                              updateAnswer(
+                                'targetScore',
+                                isSelected ? undefined : preset
+                              )
+                            }
+                            className={`rounded-[14px] py-2.5 text-center font-extrabold text-[13.5px] sm:text-[14.5px] transition-transform duration-100 active:translate-y-[1px] cursor-pointer ${
+                              isSelected
+                                ? 'bg-[#6C19E5] text-white'
+                                : 'bg-white text-[#260559] hover:bg-[#FFFDF4]'
+                            }`}
+                            style={{
+                              boxShadow: isSelected
+                                ? '0 3px 0 #46099E'
+                                : '0 3px 0 #E2C700',
+                            }}
+                          >
+                            {preset}+
+                          </button>
+                        );
+                      })}
+                    </div>
+                    <div
+                      className="bg-white rounded-[18px] px-5 py-3.5 focus-within:ring-2 focus-within:ring-[#6C19E5]"
+                      style={{ boxShadow: '0 4px 0 #E2C700' }}
+                    >
+                      <input
+                        id="sabi-target-utme-score"
+                        type="number"
+                        min={160}
+                        max={400}
+                        inputMode="numeric"
+                        value={answers.targetScore ?? ''}
+                        onChange={e => {
+                          const raw = e.target.value.trim();
+                          if (!raw) {
+                            updateAnswer('targetScore', undefined);
+                            return;
+                          }
+                          const num = Number(raw);
+                          if (Number.isFinite(num)) {
+                            updateAnswer('targetScore', Math.round(num));
+                          }
+                        }}
+                        placeholder="Optional exact target (e.g. 295)"
+                        className="w-full bg-transparent text-[15.5px] sm:text-[16.5px] font-extrabold text-[#260559] placeholder:text-[#260559]/40 focus:outline-none"
                       />
                     </div>
                   </div>
@@ -989,48 +1165,92 @@ export function Screen4OnboardingWonderland() {
               {/* Q6, Q8, Q9, Q10: SINGLE-SELECT RADIO CARDS                */}
               {/* --------------------------------------------------------- */}
               {question.type === 'radio' && question.options && (
-                <div>
-                  <div className="text-[15.5px] sm:text-[16px] font-extrabold text-[#260559] mb-2.5">
-                    {question.sectionLabel}
+                <div className="space-y-4">
+                  <div>
+                    <div className="text-[15.5px] sm:text-[16px] font-extrabold text-[#260559] mb-2.5">
+                      {question.sectionLabel}
+                    </div>
+                    <div className="space-y-2.5">
+                      {question.options.map(option => {
+                        const currentVal =
+                          answers[question.key as keyof WonderlandOnboardingAnswers];
+                        const isSelected = currentVal === option;
+                        return (
+                          <button
+                            key={option}
+                            type="button"
+                            onClick={() =>
+                              updateAnswer(
+                                question.key as keyof WonderlandOnboardingAnswers,
+                                option as never
+                              )
+                            }
+                            className={`w-full rounded-[1.0625rem] px-4 sm:px-5 py-3 sm:py-4 flex items-center justify-between gap-3 text-left font-extrabold text-[0.9375rem] sm:text-[1.03rem] transition-transform duration-100 active:translate-y-[1.5px] cursor-pointer ${
+                              isSelected
+                                ? 'bg-[#6C19E5] text-white'
+                                : 'bg-white text-[#260559] hover:bg-[#FFFDF4]'
+                            }`}
+                            style={{
+                              boxShadow: isSelected
+                                ? '0 4px 0 #46099E'
+                                : '0 4px 0 #E2C700',
+                            }}
+                          >
+                            <span className="leading-snug">{option}</span>
+                            {isSelected && (
+                              <Check
+                                size={18}
+                                strokeWidth={2.8}
+                                className="shrink-0 text-white"
+                              />
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
-                  <div className="space-y-2.5">
-                    {question.options.map(option => {
-                      const currentVal =
-                        answers[question.key as keyof WonderlandOnboardingAnswers];
-                      const isSelected = currentVal === option;
-                      return (
-                        <button
-                          key={option}
-                          type="button"
-                          onClick={() =>
-                            updateAnswer(
-                              question.key as keyof WonderlandOnboardingAnswers,
-                              option as never
-                            )
-                          }
-                          className={`w-full rounded-[1.0625rem] px-4 sm:px-5 py-3 sm:py-4 flex items-center justify-between gap-3 text-left font-extrabold text-[0.9375rem] sm:text-[1.03rem] transition-transform duration-100 active:translate-y-[1.5px] cursor-pointer ${
-                            isSelected
-                              ? 'bg-[#6C19E5] text-white'
-                              : 'bg-white text-[#260559] hover:bg-[#FFFDF4]'
-                          }`}
-                          style={{
-                            boxShadow: isSelected
-                              ? '0 4px 0 #46099E'
-                              : '0 4px 0 #E2C700',
-                          }}
-                        >
-                          <span className="leading-snug">{option}</span>
-                          {isSelected && (
-                            <Check
-                              size={18}
-                              strokeWidth={2.8}
-                              className="shrink-0 text-white"
-                            />
-                          )}
-                        </button>
-                      );
-                    })}
-                  </div>
+
+                  {question.key === 'explanationPreference' && (
+                    <div>
+                      <div className="text-[14.5px] sm:text-[15.5px] font-extrabold text-[#260559] mb-2">
+                        Preferred language style
+                      </div>
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                        {LANGUAGE_STYLE_OPTIONS.map(langOpt => {
+                          const isSelected =
+                            (answers.languagePreference || 'english') === langOpt.id;
+                          return (
+                            <button
+                              key={langOpt.id}
+                              type="button"
+                              onClick={() => updateAnswer('languagePreference', langOpt.id)}
+                              className={`rounded-[1rem] px-3.5 py-3 text-left transition-transform duration-100 active:translate-y-[1px] cursor-pointer ${
+                                isSelected
+                                  ? 'bg-[#6C19E5] text-white'
+                                  : 'bg-white text-[#260559] hover:bg-[#FFFDF4]'
+                              }`}
+                              style={{
+                                boxShadow: isSelected
+                                  ? '0 4px 0 #46099E'
+                                  : '0 4px 0 #E2C700',
+                              }}
+                            >
+                              <div className="text-[13.5px] font-extrabold leading-snug">
+                                {langOpt.label}
+                              </div>
+                              <div
+                                className={`mt-0.5 text-[11.5px] font-semibold leading-tight ${
+                                  isSelected ? 'text-white/85' : 'text-[#5A467A]'
+                                }`}
+                              >
+                                {langOpt.hint}
+                              </div>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
                 </div>
               )}
 

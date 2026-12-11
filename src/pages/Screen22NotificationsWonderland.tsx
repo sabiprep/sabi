@@ -25,6 +25,7 @@ import {
   markNotificationReadOnServer,
   saveNotificationPreferencesToServer,
 } from '../utils/notificationsClient';
+import { readScopedItem } from '../utils/accountStorage';
 
 /**
  * SCREEN 22 (`/notifications`): NOTIFICATIONS & STUDY REMINDERS
@@ -35,10 +36,10 @@ export function Screen22NotificationsWonderland() {
   const data = useMemo(() => getWonderlandDashboardState(), []);
   const [items, setItems] = useState<SabiNotificationItem[]>(() => loadNotifications());
   const [quietHours, setQuietHours] = useState(
-    () => localStorage.getItem('sabi_quiet_hours_v1') !== 'false'
+    () => readScopedItem('sabi_quiet_hours_v1') !== 'false'
   );
   const [streakAlerts, setStreakAlerts] = useState(
-    () => localStorage.getItem('sabi_streak_alerts_v1') !== 'false'
+    () => readScopedItem('sabi_streak_alerts_v1') !== 'false'
   );
   const [refreshing, setRefreshing] = useState(false);
   const [prefsNotice, setPrefsNotice] = useState('');

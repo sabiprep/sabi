@@ -58,6 +58,7 @@ const onboardingBaseSchema = z.strictObject({
   onboardingAnswers: z.record(z.string(), z.unknown()).default({}),
   registeredSubjects: registeredSubjectsSchema.optional(),
   targetScore: z.number().min(0).max(400).optional(),
+  languagePreference: z.enum(['english', 'mixed', 'pidgin']).optional(),
   submissionKey: z.string().uuid().optional(),
   questionSetVersion: z.enum(['v2', 'v3']).optional(),
 });
@@ -90,9 +91,28 @@ export const onboardingSchema = onboardingBaseSchema.transform((input, ctx) => {
       invalidV3 = true;
       ctx.addIssue({ code: 'custom', path: ['onboardingAnswers','fullName'], message: 'Enter your full name.' });
     }
-    if (a.currentClass === 'Currently out of school' && (typeof a.yearsOutOfSchool !== 'string' || !a.yearsOutOfSchool.trim())) {
+    const isOutOfSchool =
+      a.currentClass === 'Currently out of school' ||
+      a.currentClass === 'Out of school / re-sitting';
+    if (isOutOfSchool && (typeof a.yearsOutOfSchool !== 'string' || !a.yearsOutOfSchool.trim())) {
       invalidV3 = true;
       ctx.addIssue({ code: 'custom', path: ['onboardingAnswers','yearsOutOfSchool'], message: 'Tell us how long you have been out of school.' });
+    }
+    if (a.targetScore !== undefined && a.targetScore !== null && a.targetScore !== '') {
+      const numScore = Number(a.targetScore);
+      if (!Number.isFinite(numScore) || numScore < 100 || numScore > 400) {
+        invalidV3 = true;
+        ctx.addIssue({ code: 'custom', path: ['onboardingAnswers', 'targetScore'], message: 'Target UTME score must be between 100 and 400.' });
+      }
+    }
+    if (
+      a.languagePreference !== undefined &&
+      (typeof a.languagePreference !== 'string' ||
+        a.languagePreference.trim().length === 0 ||
+        a.languagePreference.trim().length > 80)
+    ) {
+      invalidV3 = true;
+      ctx.addIssue({ code: 'custom', path: ['onboardingAnswers', 'languagePreference'], message: 'Invalid language preference.' });
     }
     const confidence = a.subjectConfidence;
     if (

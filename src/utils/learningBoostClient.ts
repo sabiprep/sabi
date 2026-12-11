@@ -9,9 +9,10 @@ import {
   type MasteryStage,
 } from './adaptiveTwinEngine';
 import { buildScorePrediction } from '../../shared/scorePrediction';
-import { buildPostLoginAdaptiveQueue } from './dailyFailurePlan';
+import { buildPostLoginAdaptiveQueue, isTopicInCooldown } from './dailyFailurePlan';
 import { topicsMatch } from './topicAliasMapper';
 import { getEvidenceGateState, getRealUserProgress, isTopicGraduated } from './userProgressStore';
+import { readScopedItem, writeScopedItem } from './accountStorage';
 
 export const LEARNING_BOOST_CACHE_KEY = 'sabi_learning_boost_cache_v1';
 
@@ -196,7 +197,12 @@ export function buildLocalBoostSnapshot(chosenSubjects: string[]): UnifiedBoostS
     }
   }
 
-  focusCandidates.sort((a, b) => a.masteryScore - b.masteryScore);
+  focusCandidates.sort((a, b) => {
+    const aCooled = isTopicInCooldown(a.subject, a.topic) ? 1 : 0;
+    const bCooled = isTopicInCooldown(b.subject, b.topic) ? 1 : 0;
+    if (aCooled !== bCooled) return aCooled - bCooled;
+    return a.masteryScore - b.masteryScore;
+  });
 
   const localDueReviews: BoostDueReviewItem[] = adaptiveQueue.dueGraduatedReviews.map((item) => {
     const scorePct = item.accuracyPercent ?? 80;
@@ -319,7 +325,7 @@ export function getCachedLearningBoostSnapshot(chosenSubjects: string[]): Unifie
   if (typeof window === 'undefined') return local;
 
   try {
-    const raw = localStorage.getItem(LEARNING_BOOST_CACHE_KEY);
+    const raw = readScopedItem(LEARNING_BOOST_CACHE_KEY);
     if (!raw) return local;
     const cached = JSON.parse(raw) as UnifiedBoostSnapshot;
     if (!cached || cached.source !== 'supabase') return local;
@@ -352,9 +358,8 @@ export function getCachedLearningBoostSnapshot(chosenSubjects: string[]): Unifie
 }
 
 export function saveLearningBoostCache(snapshot: UnifiedBoostSnapshot): void {
-  if (typeof window === 'undefined') return;
   try {
-    localStorage.setItem(LEARNING_BOOST_CACHE_KEY, JSON.stringify(snapshot));
+    writeScopedItem(LEARNING_BOOST_CACHE_KEY, JSON.stringify(snapshot));
   } catch {
     // ignore storage quota errors
   }

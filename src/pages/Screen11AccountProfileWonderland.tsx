@@ -29,6 +29,7 @@ import {
 import { getWonderlandDashboardState } from '../utils/wonderlandStudentState';
 import { loadPracticeAiConfig } from '../utils/sabiAiPracticeConfig';
 import { sound } from '../utils/soundEffects';
+import { readScopedItem, writeScopedItem } from '../utils/accountStorage';
 
 interface AppPreferencesState {
   soundEnabled: boolean;
@@ -46,9 +47,8 @@ function loadPrefs(): AppPreferencesState {
     quietHours: true,
     aiExplanationsConsent: true,
   };
-  if (typeof window === 'undefined') return defaults;
   try {
-    const raw = localStorage.getItem(PREFS_STORAGE_KEY);
+    const raw = readScopedItem(PREFS_STORAGE_KEY);
     return raw ? { ...defaults, ...JSON.parse(raw) } : defaults;
   } catch {
     return defaults;
@@ -87,9 +87,9 @@ export function Screen11AccountProfileWonderland() {
     if (typeof window === 'undefined') return null;
     try {
       const raw =
-        localStorage.getItem('sabi_onboarding_v3_answers') ||
-        localStorage.getItem('sabi_onboarding_wonderland_v3_draft') ||
-        localStorage.getItem('sabi_onboarding_v2_answers');
+        readScopedItem('sabi_onboarding_v3_answers') ||
+        readScopedItem('sabi_onboarding_wonderland_v3_draft') ||
+        readScopedItem('sabi_onboarding_v2_answers');
       return raw ? JSON.parse(raw) : null;
     } catch {
       return null;
@@ -100,11 +100,11 @@ export function Screen11AccountProfileWonderland() {
   const email =
     profile?.email ||
     user?.email ||
-    (typeof window !== 'undefined' && localStorage.getItem('sabi_user_email')) ||
+    readScopedItem('sabi_user_email') ||
     '';
   const uniqueId =
     profile?.sabi_unique_id ||
-    (typeof window !== 'undefined' && localStorage.getItem('sabi_unique_id')) ||
+    readScopedItem('sabi_unique_id') ||
     'PENDING';
   const [targetCourse, setTargetCourse] = useState(
     storedOnboarding?.targetCourse || ''
@@ -154,9 +154,7 @@ export function Screen11AccountProfileWonderland() {
             ? { aiExplanationsConsent: aiConsent.granted }
             : {}),
         };
-        if (typeof window !== 'undefined') {
-          localStorage.setItem(PREFS_STORAGE_KEY, JSON.stringify(next));
-        }
+        writeScopedItem(PREFS_STORAGE_KEY, JSON.stringify(next));
         return next;
       });
     });
@@ -166,8 +164,7 @@ export function Screen11AccountProfileWonderland() {
   }, []);
 
   const currentPlanLabel = useMemo(
-    () =>
-      (typeof window !== 'undefined' && localStorage.getItem('sabi_plan_label')) || 'Free Scholar',
+    () => readScopedItem('sabi_plan_label') || 'Free Scholar',
     [planRev, progressRev, profile]
   );
 
@@ -177,9 +174,7 @@ export function Screen11AccountProfileWonderland() {
       if (key === 'soundEnabled') {
         sound.setEnabled(next.soundEnabled);
       }
-      if (typeof window !== 'undefined') {
-        localStorage.setItem(PREFS_STORAGE_KEY, JSON.stringify(next));
-      }
+      writeScopedItem(PREFS_STORAGE_KEY, JSON.stringify(next));
       if (key === 'dailyReminder' || key === 'quietHours') {
         void saveNotificationPreferencesToServer({
           dailyStreakReminders: next.dailyReminder,
@@ -243,7 +238,7 @@ export function Screen11AccountProfileWonderland() {
     }
 
     if (typeof window !== 'undefined') {
-      localStorage.setItem('sabi_user_name', cleanedName);
+      writeScopedItem('sabi_user_name', cleanedName, { mirrorUnscoped: true });
       const nextOnboarding = {
         ...(storedOnboarding || {}),
         fullName: cleanedName,
@@ -251,7 +246,9 @@ export function Screen11AccountProfileWonderland() {
         ...(cleanedCourse ? { targetCourse: cleanedCourse } : {}),
         ...(cleanedUniversity ? { targetUniversity: cleanedUniversity } : {}),
       };
-      localStorage.setItem('sabi_onboarding_v3_answers', JSON.stringify(nextOnboarding));
+      writeScopedItem('sabi_onboarding_v3_answers', JSON.stringify(nextOnboarding), {
+        mirrorUnscoped: true,
+      });
     }
 
     void refreshProfile();

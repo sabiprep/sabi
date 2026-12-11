@@ -6,6 +6,7 @@ import {
   type MistakeVaultEntry,
 } from './cbtAndCustomEngine';
 import { getEvidenceGateState, getRealUserProgress } from './userProgressStore';
+import { readScopedItem, writeScopedItem } from './accountStorage';
 import {
   getWonderlandDashboardState,
   normalizeClientLeagueTier,
@@ -226,11 +227,8 @@ export function loadCachedRemoteLeagueTables(): {
   tables: Partial<Record<PlacedLeagueTier, LeagueRow[]>>;
   source: 'supabase' | 'local';
 } {
-  if (typeof window === 'undefined') {
-    return { tables: {}, source: 'local' };
-  }
   try {
-    const raw = localStorage.getItem(REMOTE_LEAGUE_CACHE_KEY);
+    const raw = readScopedItem(REMOTE_LEAGUE_CACHE_KEY);
     if (!raw) return { tables: {}, source: 'local' };
     const parsed = JSON.parse(raw);
     if (!parsed || typeof parsed !== 'object' || !parsed.tables) {
@@ -257,7 +255,6 @@ export function saveCachedRemoteLeagueTables(
   tables: Partial<Record<PlacedLeagueTier | 'blue' | 'silver' | 'gold', LeagueRow[]>>,
   source: 'supabase' | 'local' = 'supabase'
 ): void {
-  if (typeof window === 'undefined') return;
   try {
     const existing = loadCachedRemoteLeagueTables();
     const incomingNormalized: Partial<Record<PlacedLeagueTier, LeagueRow[]>> = {};
@@ -271,7 +268,7 @@ export function saveCachedRemoteLeagueTables(
       ...existing.tables,
       ...incomingNormalized,
     };
-    localStorage.setItem(
+    writeScopedItem(
       REMOTE_LEAGUE_CACHE_KEY,
       JSON.stringify({
         tables: merged,
@@ -329,21 +326,11 @@ function buildTierTable(
 }
 
 function readPreviousTier(): LeagueTierId {
-  if (typeof window === 'undefined') return 'unranked';
-  try {
-    return normalizeClientLeagueTier(localStorage.getItem(LAST_LEAGUE_TIER_KEY)) || 'unranked';
-  } catch {
-    return 'unranked';
-  }
+  return normalizeClientLeagueTier(readScopedItem(LAST_LEAGUE_TIER_KEY)) || 'unranked';
 }
 
 function writePreviousTier(tier: LeagueTierId): void {
-  if (typeof window === 'undefined') return;
-  try {
-    localStorage.setItem(LAST_LEAGUE_TIER_KEY, tier);
-  } catch {
-    // ignore
-  }
+  writeScopedItem(LAST_LEAGUE_TIER_KEY, tier);
 }
 
 export function getMultiTierLeagueSnapshot(options?: {
