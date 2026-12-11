@@ -1752,7 +1752,7 @@ var questions_default = {
       year: 2e3,
       topic: "Comprehension",
       subtopic: "Implied Meaning",
-      section: "Time was when boys used to point toy guns and say \u2018Bang\u2019. Now, they aim real guns and shoot one another. Nearly 4,200 teenagers were killed by firearms in 1990. Only motor vehicle accidents kill most teenagers than firearms and the firearms figures are rising. The chance that a black male between the ages of 15 and 19 will be killed by a gun has almost tripled since 1985 and almost double for white males, according to the National Centre for Health Statistics.\n\nWho could disagree with Health and Human services secretary, Donna\u2028Shalala, when she pronounced these statistics \u2018frightening and intolerable?\u2019. In the shameful light of this \u2018waste of young lives\u2019 in Ms Shalala\u2019s words, an often-asked question seems urgently due to be raised again. Would less violence on television, the surrounding environment for most children and young adults make violence in actual life less normal, less accepted, less horrifying?\n\nIt may be difficult to prove an exact correlation between the viewer of fantasized violence and the criminal who acts out violence after turning off the set. But if the premise of education is granted-that good models can influence the young-then it follows that bad models can have an equivalent harmful effects. This is the reasonable hypothesis held, by 80 per cent of the respondents to a recent Time Mirror [poll who think that violent entertainment is \u2018harmful\u2019 to the society. Witness enough mimed shootouts; see enough \u2018corpses\u2019 fall across the screen and the taking of a human life seems no big deal. Even if a simple causal relationship cannot be established between watching violence and acting it out, is not this numbed sensitivity reason enough for cutting back on the overkill in films and TV?",
+      section: "Time was when boys used to point toy guns and say \u2018Bang\u2019. Now, they aim real guns and shoot one another. Nearly 4,200 teenagers were killed by firearms in 1990. Only motor vehicle accidents kill most teenagers than firearms and the firearms figures are rising. The chance that a black male between the ages of 15 and 19 will be killed by a gun has almost tripled since 1985 and almost double for white males, according to the National Centre for Health Statistics.\n\nWho could disagree with Health and Human services secretary, DonnaShalala, when she pronounced these statistics \u2018frightening and intolerable?\u2019. In the shameful light of this \u2018waste of young lives\u2019 in Ms Shalala\u2019s words, an often-asked question seems urgently due to be raised again. Would less violence on television, the surrounding environment for most children and young adults make violence in actual life less normal, less accepted, less horrifying?\n\nIt may be difficult to prove an exact correlation between the viewer of fantasized violence and the criminal who acts out violence after turning off the set. But if the premise of education is granted-that good models can influence the young-then it follows that bad models can have an equivalent harmful effects. This is the reasonable hypothesis held, by 80 per cent of the respondents to a recent Time Mirror [poll who think that violent entertainment is \u2018harmful\u2019 to the society. Witness enough mimed shootouts; see enough \u2018corpses\u2019 fall across the screen and the taking of a human life seems no big deal. Even if a simple causal relationship cannot be established between watching violence and acting it out, is not this numbed sensitivity reason enough for cutting back on the overkill in films and TV?",
       image_url: null,
       aloc_category: "passage-a",
       has_passage: true,
@@ -1783,7 +1783,7 @@ var questions_default = {
       year: 2e3,
       topic: "Comprehension",
       subtopic: "Synthesis Of Ideas",
-      section: "Time was when boys used to point toy guns and say \u2018Bang\u2019. Now, they aim real guns and shoot one another. Nearly 4,200 teenagers were killed by firearms in 1990. Only motor vehicle accidents kill most teenagers than firearms and the firearms figures are rising. The chance that a black male between the ages of 15 and 19 will be killed by a gun has almost tripled since 1985 and almost double for white males, according to the National Centre for Health Statistics.\n\nWho could disagree with Health and Human services secretary, Donna\u2028Shalala, when she pronounced these statistics \u2018frightening and intolerable?\u2019. In the shameful light of this \u2018waste of young lives\u2019 in Ms Shalala\u2019s words, an often-asked question seems urgently due to be raised again. Would less violence on television, the surrounding environment for most children and young adults make violence in actual life less normal, less accepted, less horrifying?\n\nIt may be difficult to prove an exact correlation between the viewer of fantasized violence and the criminal who acts out violence after turning off the set. But if the premise of education is granted-that good models can influence the young-then it follows that bad models can have an equivalent harmful effects. This is the reasonable hypothesis held, by 80 per cent of the respondents to a recent Time Mirror [poll who think that violent entertainment is \u2018harmful\u2019 to the society. Witness enough mimed shootouts; see enough \u2018corpses\u2019 fall across the screen and the taking of a human life seems no big deal. Even if a simple causal relationship cannot be established between watching violence and acting it out, is not this numbed sensitivity reason enough for cutting back on the overkill in films and TV?",
+      section: "Time was when boys used to point toy guns and say \u2018Bang\u2019. Now, they aim real guns and shoot one another. Nearly 4,200 teenagers were killed by firearms in 1990. Only motor vehicle accidents kill most teenagers than firearms and the firearms figures are rising. The chance that a black male between the ages of 15 and 19 will be killed by a gun has almost tripled since 1985 and almost double for white males, according to the National Centre for Health Statistics.\n\nWho could disagree with Health and Human services secretary, DonnaShalala, when she pronounced these statistics \u2018frightening and intolerable?\u2019. In the shameful light of this \u2018waste of young lives\u2019 in Ms Shalala\u2019s words, an often-asked question seems urgently due to be raised again. Would less violence on television, the surrounding environment for most children and young adults make violence in actual life less normal, less accepted, less horrifying?\n\nIt may be difficult to prove an exact correlation between the viewer of fantasized violence and the criminal who acts out violence after turning off the set. But if the premise of education is granted-that good models can influence the young-then it follows that bad models can have an equivalent harmful effects. This is the reasonable hypothesis held, by 80 per cent of the respondents to a recent Time Mirror [poll who think that violent entertainment is \u2018harmful\u2019 to the society. Witness enough mimed shootouts; see enough \u2018corpses\u2019 fall across the screen and the taking of a human life seems no big deal. Even if a simple causal relationship cannot be established between watching violence and acting it out, is not this numbed sensitivity reason enough for cutting back on the overkill in films and TV?",
       image_url: null,
       aloc_category: "passage-a",
       has_passage: true,
@@ -1814,7 +1814,7 @@ var questions_default = {
       year: 2e3,
       topic: "Comprehension",
       subtopic: "Implied Meaning",
-      section: "Time was when boys used to point toy guns and say \u2018Bang\u2019. Now, they aim real guns and shoot one another. Nearly 4,200 teenagers were killed by firearms in 1990. Only motor vehicle accidents kill most teenagers than firearms and the firearms figures are rising. The chance that a black male between the ages of 15 and 19 will be killed by a gun has almost tripled since 1985 and almost double for white males, according to the National Centre for Health Statistics.\n\nWho could disagree with Health and Human services secretary, Donna\u2028Shalala, when she pronounced these statistics \u2018frightening and intolerable?\u2019. In the shameful light of this \u2018waste of young lives\u2019 in Ms Shalala\u2019s words, an often-asked question seems urgently due to be raised again. Would less violence on television, the surrounding environment for most children and young adults make violence in actual life less normal, less accepted, less horrifying?\n\nIt may be difficult to prove an exact correlation between the viewer of fantasized violence and the criminal who acts out violence after turning off the set. But if the premise of education is granted-that good models can influence the young-then it follows that bad models can have an equivalent harmful effects. This is the reasonable hypothesis held, by 80 per cent of the respondents to a recent Time Mirror [poll who think that violent entertainment is \u2018harmful\u2019 to the society. Witness enough mimed shootouts; see enough \u2018corpses\u2019 fall across the screen and the taking of a human life seems no big deal. Even if a simple causal relationship cannot be established between watching violence and acting it out, is not this numbed sensitivity reason enough for cutting back on the overkill in films and TV?",
+      section: "Time was when boys used to point toy guns and say \u2018Bang\u2019. Now, they aim real guns and shoot one another. Nearly 4,200 teenagers were killed by firearms in 1990. Only motor vehicle accidents kill most teenagers than firearms and the firearms figures are rising. The chance that a black male between the ages of 15 and 19 will be killed by a gun has almost tripled since 1985 and almost double for white males, according to the National Centre for Health Statistics.\n\nWho could disagree with Health and Human services secretary, DonnaShalala, when she pronounced these statistics \u2018frightening and intolerable?\u2019. In the shameful light of this \u2018waste of young lives\u2019 in Ms Shalala\u2019s words, an often-asked question seems urgently due to be raised again. Would less violence on television, the surrounding environment for most children and young adults make violence in actual life less normal, less accepted, less horrifying?\n\nIt may be difficult to prove an exact correlation between the viewer of fantasized violence and the criminal who acts out violence after turning off the set. But if the premise of education is granted-that good models can influence the young-then it follows that bad models can have an equivalent harmful effects. This is the reasonable hypothesis held, by 80 per cent of the respondents to a recent Time Mirror [poll who think that violent entertainment is \u2018harmful\u2019 to the society. Witness enough mimed shootouts; see enough \u2018corpses\u2019 fall across the screen and the taking of a human life seems no big deal. Even if a simple causal relationship cannot be established between watching violence and acting it out, is not this numbed sensitivity reason enough for cutting back on the overkill in films and TV?",
       image_url: null,
       aloc_category: "passage-a",
       has_passage: true,
@@ -1845,7 +1845,7 @@ var questions_default = {
       year: 2e3,
       topic: "Comprehension",
       subtopic: "Reading Comprehension",
-      section: "Time was when boys used to point toy guns and say \u2018Bang\u2019. Now, they aim real guns and shoot one another. Nearly 4,200 teenagers were killed by firearms in 1990. Only motor vehicle accidents kill most teenagers than firearms and the firearms figures are rising. The chance that a black male between the ages of 15 and 19 will be killed by a gun has almost tripled since 1985 and almost double for white males, according to the National Centre for Health Statistics.\n\nWho could disagree with Health and Human services secretary, Donna\u2028Shalala, when she pronounced these statistics \u2018frightening and intolerable?\u2019. In the shameful light of this \u2018waste of young lives\u2019 in Ms Shalala\u2019s words, an often-asked question seems urgently due to be raised again. Would less violence on television, the surrounding environment for most children and young adults make violence in actual life less normal, less accepted, less horrifying?\n\nIt may be difficult to prove an exact correlation between the viewer of fantasized violence and the criminal who acts out violence after turning off the set. But if the premise of education is granted-that good models can influence the young-then it follows that bad models can have an equivalent harmful effects. This is the reasonable hypothesis held, by 80 per cent of the respondents to a recent Time Mirror [poll who think that violent entertainment is \u2018harmful\u2019 to the society. Witness enough mimed shootouts; see enough \u2018corpses\u2019 fall across the screen and the taking of a human life seems no big deal. Even if a simple causal relationship cannot be established between watching violence and acting it out, is not this numbed sensitivity reason enough for cutting back on the overkill in films and TV?",
+      section: "Time was when boys used to point toy guns and say \u2018Bang\u2019. Now, they aim real guns and shoot one another. Nearly 4,200 teenagers were killed by firearms in 1990. Only motor vehicle accidents kill most teenagers than firearms and the firearms figures are rising. The chance that a black male between the ages of 15 and 19 will be killed by a gun has almost tripled since 1985 and almost double for white males, according to the National Centre for Health Statistics.\n\nWho could disagree with Health and Human services secretary, DonnaShalala, when she pronounced these statistics \u2018frightening and intolerable?\u2019. In the shameful light of this \u2018waste of young lives\u2019 in Ms Shalala\u2019s words, an often-asked question seems urgently due to be raised again. Would less violence on television, the surrounding environment for most children and young adults make violence in actual life less normal, less accepted, less horrifying?\n\nIt may be difficult to prove an exact correlation between the viewer of fantasized violence and the criminal who acts out violence after turning off the set. But if the premise of education is granted-that good models can influence the young-then it follows that bad models can have an equivalent harmful effects. This is the reasonable hypothesis held, by 80 per cent of the respondents to a recent Time Mirror [poll who think that violent entertainment is \u2018harmful\u2019 to the society. Witness enough mimed shootouts; see enough \u2018corpses\u2019 fall across the screen and the taking of a human life seems no big deal. Even if a simple causal relationship cannot be established between watching violence and acting it out, is not this numbed sensitivity reason enough for cutting back on the overkill in films and TV?",
       image_url: null,
       aloc_category: "passage-a",
       has_passage: true,
@@ -1876,7 +1876,7 @@ var questions_default = {
       year: 2e3,
       topic: "Comprehension",
       subtopic: "Implied Meaning",
-      section: "Time was when boys used to point toy guns and say \u2018Bang\u2019. Now, they aim real guns and shoot one another. Nearly 4,200 teenagers were killed by firearms in 1990. Only motor vehicle accidents kill most teenagers than firearms and the firearms figures are rising. The chance that a black male between the ages of 15 and 19 will be killed by a gun has almost tripled since 1985 and almost double for white males, according to the National Centre for Health Statistics.\n\nWho could disagree with Health and Human services secretary, Donna\u2028Shalala, when she pronounced these statistics \u2018frightening and intolerable?\u2019. In the shameful light of this \u2018waste of young lives\u2019 in Ms Shalala\u2019s words, an often-asked question seems urgently due to be raised again. Would less violence on television, the surrounding environment for most children and young adults make violence in actual life less normal, less accepted, less horrifying?\n\nIt may be difficult to prove an exact correlation between the viewer of fantasized violence and the criminal who acts out violence after turning off the set. But if the premise of education is granted-that good models can influence the young-then it follows that bad models can have an equivalent harmful effects. This is the reasonable hypothesis held, by 80 per cent of the respondents to a recent Time Mirror [poll who think that violent entertainment is \u2018harmful\u2019 to the society. Witness enough mimed shootouts; see enough \u2018corpses\u2019 fall across the screen and the taking of a human life seems no big deal. Even if a simple causal relationship cannot be established between watching violence and acting it out, is not this numbed sensitivity reason enough for cutting back on the overkill in films and TV?",
+      section: "Time was when boys used to point toy guns and say \u2018Bang\u2019. Now, they aim real guns and shoot one another. Nearly 4,200 teenagers were killed by firearms in 1990. Only motor vehicle accidents kill most teenagers than firearms and the firearms figures are rising. The chance that a black male between the ages of 15 and 19 will be killed by a gun has almost tripled since 1985 and almost double for white males, according to the National Centre for Health Statistics.\n\nWho could disagree with Health and Human services secretary, DonnaShalala, when she pronounced these statistics \u2018frightening and intolerable?\u2019. In the shameful light of this \u2018waste of young lives\u2019 in Ms Shalala\u2019s words, an often-asked question seems urgently due to be raised again. Would less violence on television, the surrounding environment for most children and young adults make violence in actual life less normal, less accepted, less horrifying?\n\nIt may be difficult to prove an exact correlation between the viewer of fantasized violence and the criminal who acts out violence after turning off the set. But if the premise of education is granted-that good models can influence the young-then it follows that bad models can have an equivalent harmful effects. This is the reasonable hypothesis held, by 80 per cent of the respondents to a recent Time Mirror [poll who think that violent entertainment is \u2018harmful\u2019 to the society. Witness enough mimed shootouts; see enough \u2018corpses\u2019 fall across the screen and the taking of a human life seems no big deal. Even if a simple causal relationship cannot be established between watching violence and acting it out, is not this numbed sensitivity reason enough for cutting back on the overkill in films and TV?",
       image_url: null,
       aloc_category: "passage-a",
       has_passage: true,
@@ -4775,41 +4775,8 @@ var questions_default = {
   ]
 };
 
-// src/data/question-bank/english-language/2000/twin/twin1/questions.json
-var questions_default2 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "English Language",
-  subject_slug: "english-language",
-  year: 2e3,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/english-language/2000/twin/twin2/questions.json
-var questions_default3 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "English Language",
-  subject_slug: "english-language",
-  year: 2e3,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/english-language/2000/twin/twin3/questions.json
-var questions_default4 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "English Language",
-  subject_slug: "english-language",
-  year: 2e3,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/english-language/2001/original/questions.json
-var questions_default5 = {
+var questions_default2 = {
   id: "original",
   variant: "original",
   subject: "English Language",
@@ -7761,41 +7728,8 @@ var questions_default5 = {
   ]
 };
 
-// src/data/question-bank/english-language/2001/twin/twin1/questions.json
-var questions_default6 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "English Language",
-  subject_slug: "english-language",
-  year: 2001,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/english-language/2001/twin/twin2/questions.json
-var questions_default7 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "English Language",
-  subject_slug: "english-language",
-  year: 2001,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/english-language/2001/twin/twin3/questions.json
-var questions_default8 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "English Language",
-  subject_slug: "english-language",
-  year: 2001,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/english-language/2002/original/questions.json
-var questions_default9 = {
+var questions_default3 = {
   id: "original",
   variant: "original",
   subject: "English Language",
@@ -10779,41 +10713,8 @@ var questions_default9 = {
   ]
 };
 
-// src/data/question-bank/english-language/2002/twin/twin1/questions.json
-var questions_default10 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "English Language",
-  subject_slug: "english-language",
-  year: 2002,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/english-language/2002/twin/twin2/questions.json
-var questions_default11 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "English Language",
-  subject_slug: "english-language",
-  year: 2002,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/english-language/2002/twin/twin3/questions.json
-var questions_default12 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "English Language",
-  subject_slug: "english-language",
-  year: 2002,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/english-language/2003/original/questions.json
-var questions_default13 = {
+var questions_default4 = {
   id: "original",
   variant: "original",
   subject: "English Language",
@@ -13056,41 +12957,8 @@ var questions_default13 = {
   ]
 };
 
-// src/data/question-bank/english-language/2003/twin/twin1/questions.json
-var questions_default14 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "English Language",
-  subject_slug: "english-language",
-  year: 2003,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/english-language/2003/twin/twin2/questions.json
-var questions_default15 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "English Language",
-  subject_slug: "english-language",
-  year: 2003,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/english-language/2003/twin/twin3/questions.json
-var questions_default16 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "English Language",
-  subject_slug: "english-language",
-  year: 2003,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/english-language/2004/original/questions.json
-var questions_default17 = {
+var questions_default5 = {
   id: "original",
   variant: "original",
   subject: "English Language",
@@ -15333,41 +15201,8 @@ var questions_default17 = {
   ]
 };
 
-// src/data/question-bank/english-language/2004/twin/twin1/questions.json
-var questions_default18 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "English Language",
-  subject_slug: "english-language",
-  year: 2004,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/english-language/2004/twin/twin2/questions.json
-var questions_default19 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "English Language",
-  subject_slug: "english-language",
-  year: 2004,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/english-language/2004/twin/twin3/questions.json
-var questions_default20 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "English Language",
-  subject_slug: "english-language",
-  year: 2004,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/english-language/2005/original/questions.json
-var questions_default21 = {
+var questions_default6 = {
   id: "original",
   variant: "original",
   subject: "English Language",
@@ -17575,41 +17410,8 @@ var questions_default21 = {
   ]
 };
 
-// src/data/question-bank/english-language/2005/twin/twin1/questions.json
-var questions_default22 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "English Language",
-  subject_slug: "english-language",
-  year: 2005,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/english-language/2005/twin/twin2/questions.json
-var questions_default23 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "English Language",
-  subject_slug: "english-language",
-  year: 2005,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/english-language/2005/twin/twin3/questions.json
-var questions_default24 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "English Language",
-  subject_slug: "english-language",
-  year: 2005,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/english-language/2006/original/questions.json
-var questions_default25 = {
+var questions_default7 = {
   id: "original",
   variant: "original",
   subject: "English Language",
@@ -19880,41 +19682,8 @@ var questions_default25 = {
   ]
 };
 
-// src/data/question-bank/english-language/2006/twin/twin1/questions.json
-var questions_default26 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "English Language",
-  subject_slug: "english-language",
-  year: 2006,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/english-language/2006/twin/twin2/questions.json
-var questions_default27 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "English Language",
-  subject_slug: "english-language",
-  year: 2006,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/english-language/2006/twin/twin3/questions.json
-var questions_default28 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "English Language",
-  subject_slug: "english-language",
-  year: 2006,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/english-language/2007/original/questions.json
-var questions_default29 = {
+var questions_default8 = {
   id: "original",
   variant: "original",
   subject: "English Language",
@@ -22126,41 +21895,8 @@ var questions_default29 = {
   ]
 };
 
-// src/data/question-bank/english-language/2007/twin/twin1/questions.json
-var questions_default30 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "English Language",
-  subject_slug: "english-language",
-  year: 2007,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/english-language/2007/twin/twin2/questions.json
-var questions_default31 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "English Language",
-  subject_slug: "english-language",
-  year: 2007,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/english-language/2007/twin/twin3/questions.json
-var questions_default32 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "English Language",
-  subject_slug: "english-language",
-  year: 2007,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/english-language/2008/original/questions.json
-var questions_default33 = {
+var questions_default9 = {
   id: "original",
   variant: "original",
   subject: "English Language",
@@ -24372,41 +24108,8 @@ var questions_default33 = {
   ]
 };
 
-// src/data/question-bank/english-language/2008/twin/twin1/questions.json
-var questions_default34 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "English Language",
-  subject_slug: "english-language",
-  year: 2008,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/english-language/2008/twin/twin2/questions.json
-var questions_default35 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "English Language",
-  subject_slug: "english-language",
-  year: 2008,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/english-language/2008/twin/twin3/questions.json
-var questions_default36 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "English Language",
-  subject_slug: "english-language",
-  year: 2008,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/english-language/2009/original/questions.json
-var questions_default37 = {
+var questions_default10 = {
   id: "original",
   variant: "original",
   subject: "English Language",
@@ -26711,41 +26414,8 @@ var questions_default37 = {
   ]
 };
 
-// src/data/question-bank/english-language/2009/twin/twin1/questions.json
-var questions_default38 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "English Language",
-  subject_slug: "english-language",
-  year: 2009,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/english-language/2009/twin/twin2/questions.json
-var questions_default39 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "English Language",
-  subject_slug: "english-language",
-  year: 2009,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/english-language/2009/twin/twin3/questions.json
-var questions_default40 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "English Language",
-  subject_slug: "english-language",
-  year: 2009,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/english-language/2010/original/questions.json
-var questions_default41 = {
+var questions_default11 = {
   id: "original",
   variant: "original",
   subject: "English Language",
@@ -28556,41 +28226,8 @@ var questions_default41 = {
   ]
 };
 
-// src/data/question-bank/english-language/2010/twin/twin1/questions.json
-var questions_default42 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "English Language",
-  subject_slug: "english-language",
-  year: 2010,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/english-language/2010/twin/twin2/questions.json
-var questions_default43 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "English Language",
-  subject_slug: "english-language",
-  year: 2010,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/english-language/2010/twin/twin3/questions.json
-var questions_default44 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "English Language",
-  subject_slug: "english-language",
-  year: 2010,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/english-language/2011/original/questions.json
-var questions_default45 = {
+var questions_default12 = {
   id: "original",
   variant: "original",
   subject: "English Language",
@@ -30977,41 +30614,8 @@ var questions_default45 = {
   ]
 };
 
-// src/data/question-bank/english-language/2011/twin/twin1/questions.json
-var questions_default46 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "English Language",
-  subject_slug: "english-language",
-  year: 2011,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/english-language/2011/twin/twin2/questions.json
-var questions_default47 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "English Language",
-  subject_slug: "english-language",
-  year: 2011,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/english-language/2011/twin/twin3/questions.json
-var questions_default48 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "English Language",
-  subject_slug: "english-language",
-  year: 2011,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/english-language/2012/original/questions.json
-var questions_default49 = {
+var questions_default13 = {
   id: "original",
   variant: "original",
   subject: "English Language",
@@ -33385,41 +32989,8 @@ Adapted from DAILY INDEPENDENT, Monday, 20 August, 2011`,
   ]
 };
 
-// src/data/question-bank/english-language/2012/twin/twin1/questions.json
-var questions_default50 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "English Language",
-  subject_slug: "english-language",
-  year: 2012,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/english-language/2012/twin/twin2/questions.json
-var questions_default51 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "English Language",
-  subject_slug: "english-language",
-  year: 2012,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/english-language/2012/twin/twin3/questions.json
-var questions_default52 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "English Language",
-  subject_slug: "english-language",
-  year: 2012,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/english-language/2013/original/questions.json
-var questions_default53 = {
+var questions_default14 = {
   id: "original",
   variant: "original",
   subject: "English Language",
@@ -35782,41 +35353,8 @@ var questions_default53 = {
   ]
 };
 
-// src/data/question-bank/english-language/2013/twin/twin1/questions.json
-var questions_default54 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "English Language",
-  subject_slug: "english-language",
-  year: 2013,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/english-language/2013/twin/twin2/questions.json
-var questions_default55 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "English Language",
-  subject_slug: "english-language",
-  year: 2013,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/english-language/2013/twin/twin3/questions.json
-var questions_default56 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "English Language",
-  subject_slug: "english-language",
-  year: 2013,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/english-language/2014/original/questions.json
-var questions_default57 = {
+var questions_default15 = {
   id: "original",
   variant: "original",
   subject: "English Language",
@@ -37795,41 +37333,8 @@ var questions_default57 = {
   ]
 };
 
-// src/data/question-bank/english-language/2014/twin/twin1/questions.json
-var questions_default58 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "English Language",
-  subject_slug: "english-language",
-  year: 2014,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/english-language/2014/twin/twin2/questions.json
-var questions_default59 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "English Language",
-  subject_slug: "english-language",
-  year: 2014,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/english-language/2014/twin/twin3/questions.json
-var questions_default60 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "English Language",
-  subject_slug: "english-language",
-  year: 2014,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/english-language/2015/original/questions.json
-var questions_default61 = {
+var questions_default16 = {
   id: "original",
   variant: "original",
   subject: "English Language",
@@ -39520,41 +39025,8 @@ var questions_default61 = {
   ]
 };
 
-// src/data/question-bank/english-language/2015/twin/twin1/questions.json
-var questions_default62 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "English Language",
-  subject_slug: "english-language",
-  year: 2015,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/english-language/2015/twin/twin2/questions.json
-var questions_default63 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "English Language",
-  subject_slug: "english-language",
-  year: 2015,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/english-language/2015/twin/twin3/questions.json
-var questions_default64 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "English Language",
-  subject_slug: "english-language",
-  year: 2015,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/english-language/2016/original/questions.json
-var questions_default65 = {
+var questions_default17 = {
   id: "original",
   variant: "original",
   subject: "English Language",
@@ -41365,41 +40837,8 @@ var questions_default65 = {
   ]
 };
 
-// src/data/question-bank/english-language/2016/twin/twin1/questions.json
-var questions_default66 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "English Language",
-  subject_slug: "english-language",
-  year: 2016,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/english-language/2016/twin/twin2/questions.json
-var questions_default67 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "English Language",
-  subject_slug: "english-language",
-  year: 2016,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/english-language/2016/twin/twin3/questions.json
-var questions_default68 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "English Language",
-  subject_slug: "english-language",
-  year: 2016,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/english-language/2017/original/questions.json
-var questions_default69 = {
+var questions_default18 = {
   id: "original",
   variant: "original",
   subject: "English Language",
@@ -42586,41 +42025,8 @@ var questions_default69 = {
   ]
 };
 
-// src/data/question-bank/english-language/2017/twin/twin1/questions.json
-var questions_default70 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "English Language",
-  subject_slug: "english-language",
-  year: 2017,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/english-language/2017/twin/twin2/questions.json
-var questions_default71 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "English Language",
-  subject_slug: "english-language",
-  year: 2017,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/english-language/2017/twin/twin3/questions.json
-var questions_default72 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "English Language",
-  subject_slug: "english-language",
-  year: 2017,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/english-language/2018/original/questions.json
-var questions_default73 = {
+var questions_default19 = {
   id: "original",
   variant: "original",
   subject: "English Language",
@@ -44542,41 +43948,8 @@ var questions_default73 = {
   ]
 };
 
-// src/data/question-bank/english-language/2018/twin/twin1/questions.json
-var questions_default74 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "English Language",
-  subject_slug: "english-language",
-  year: 2018,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/english-language/2018/twin/twin2/questions.json
-var questions_default75 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "English Language",
-  subject_slug: "english-language",
-  year: 2018,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/english-language/2018/twin/twin3/questions.json
-var questions_default76 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "English Language",
-  subject_slug: "english-language",
-  year: 2018,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/english-language/2019/original/questions.json
-var questions_default77 = {
+var questions_default20 = {
   id: "original",
   variant: "original",
   subject: "English Language",
@@ -47179,41 +46552,8 @@ var questions_default77 = {
   ]
 };
 
-// src/data/question-bank/english-language/2019/twin/twin1/questions.json
-var questions_default78 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "English Language",
-  subject_slug: "english-language",
-  year: 2019,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/english-language/2019/twin/twin2/questions.json
-var questions_default79 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "English Language",
-  subject_slug: "english-language",
-  year: 2019,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/english-language/2019/twin/twin3/questions.json
-var questions_default80 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "English Language",
-  subject_slug: "english-language",
-  year: 2019,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/english-language/2020/original/questions.json
-var questions_default81 = {
+var questions_default21 = {
   id: "original",
   variant: "original",
   subject: "English Language",
@@ -48616,41 +47956,8 @@ var questions_default81 = {
   ]
 };
 
-// src/data/question-bank/english-language/2020/twin/twin1/questions.json
-var questions_default82 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "English Language",
-  subject_slug: "english-language",
-  year: 2020,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/english-language/2020/twin/twin2/questions.json
-var questions_default83 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "English Language",
-  subject_slug: "english-language",
-  year: 2020,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/english-language/2020/twin/twin3/questions.json
-var questions_default84 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "English Language",
-  subject_slug: "english-language",
-  year: 2020,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/english-language/2021/original/questions.json
-var questions_default85 = {
+var questions_default22 = {
   id: "original",
   variant: "original",
   subject: "English Language",
@@ -50029,41 +49336,8 @@ var questions_default85 = {
   ]
 };
 
-// src/data/question-bank/english-language/2021/twin/twin1/questions.json
-var questions_default86 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "English Language",
-  subject_slug: "english-language",
-  year: 2021,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/english-language/2021/twin/twin2/questions.json
-var questions_default87 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "English Language",
-  subject_slug: "english-language",
-  year: 2021,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/english-language/2021/twin/twin3/questions.json
-var questions_default88 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "English Language",
-  subject_slug: "english-language",
-  year: 2021,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/english-language/2022/original/questions.json
-var questions_default89 = {
+var questions_default23 = {
   id: "original",
   variant: "original",
   subject: "English Language",
@@ -51552,41 +50826,8 @@ Passage B, 45 - 46`,
   ]
 };
 
-// src/data/question-bank/english-language/2022/twin/twin1/questions.json
-var questions_default90 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "English Language",
-  subject_slug: "english-language",
-  year: 2022,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/english-language/2022/twin/twin2/questions.json
-var questions_default91 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "English Language",
-  subject_slug: "english-language",
-  year: 2022,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/english-language/2022/twin/twin3/questions.json
-var questions_default92 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "English Language",
-  subject_slug: "english-language",
-  year: 2022,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/mathematics/2000/original/questions.json
-var questions_default93 = {
+var questions_default24 = {
   id: "original",
   variant: "original",
   subject: "Mathematics",
@@ -52485,41 +51726,8 @@ var questions_default93 = {
   ]
 };
 
-// src/data/question-bank/mathematics/2000/twin/twin1/questions.json
-var questions_default94 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Mathematics",
-  subject_slug: "mathematics",
-  year: 2e3,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/mathematics/2000/twin/twin2/questions.json
-var questions_default95 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Mathematics",
-  subject_slug: "mathematics",
-  year: 2e3,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/mathematics/2000/twin/twin3/questions.json
-var questions_default96 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Mathematics",
-  subject_slug: "mathematics",
-  year: 2e3,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/mathematics/2001/original/questions.json
-var questions_default97 = {
+var questions_default25 = {
   id: "original",
   variant: "original",
   subject: "Mathematics",
@@ -53730,41 +52938,8 @@ var questions_default97 = {
   ]
 };
 
-// src/data/question-bank/mathematics/2001/twin/twin1/questions.json
-var questions_default98 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Mathematics",
-  subject_slug: "mathematics",
-  year: 2001,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/mathematics/2001/twin/twin2/questions.json
-var questions_default99 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Mathematics",
-  subject_slug: "mathematics",
-  year: 2001,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/mathematics/2001/twin/twin3/questions.json
-var questions_default100 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Mathematics",
-  subject_slug: "mathematics",
-  year: 2001,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/mathematics/2002/original/questions.json
-var questions_default101 = {
+var questions_default26 = {
   id: "original",
   variant: "original",
   subject: "Mathematics",
@@ -54975,41 +54150,8 @@ var questions_default101 = {
   ]
 };
 
-// src/data/question-bank/mathematics/2002/twin/twin1/questions.json
-var questions_default102 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Mathematics",
-  subject_slug: "mathematics",
-  year: 2002,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/mathematics/2002/twin/twin2/questions.json
-var questions_default103 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Mathematics",
-  subject_slug: "mathematics",
-  year: 2002,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/mathematics/2002/twin/twin3/questions.json
-var questions_default104 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Mathematics",
-  subject_slug: "mathematics",
-  year: 2002,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/mathematics/2003/original/questions.json
-var questions_default105 = {
+var questions_default27 = {
   id: "original",
   variant: "original",
   subject: "Mathematics",
@@ -56220,41 +55362,8 @@ var questions_default105 = {
   ]
 };
 
-// src/data/question-bank/mathematics/2003/twin/twin1/questions.json
-var questions_default106 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Mathematics",
-  subject_slug: "mathematics",
-  year: 2003,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/mathematics/2003/twin/twin2/questions.json
-var questions_default107 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Mathematics",
-  subject_slug: "mathematics",
-  year: 2003,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/mathematics/2003/twin/twin3/questions.json
-var questions_default108 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Mathematics",
-  subject_slug: "mathematics",
-  year: 2003,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/mathematics/2004/original/questions.json
-var questions_default109 = {
+var questions_default28 = {
   id: "original",
   variant: "original",
   subject: "Mathematics",
@@ -57441,41 +56550,8 @@ var questions_default109 = {
   ]
 };
 
-// src/data/question-bank/mathematics/2004/twin/twin1/questions.json
-var questions_default110 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Mathematics",
-  subject_slug: "mathematics",
-  year: 2004,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/mathematics/2004/twin/twin2/questions.json
-var questions_default111 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Mathematics",
-  subject_slug: "mathematics",
-  year: 2004,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/mathematics/2004/twin/twin3/questions.json
-var questions_default112 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Mathematics",
-  subject_slug: "mathematics",
-  year: 2004,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/mathematics/2005/original/questions.json
-var questions_default113 = {
+var questions_default29 = {
   id: "original",
   variant: "original",
   subject: "Mathematics",
@@ -58638,41 +57714,8 @@ var questions_default113 = {
   ]
 };
 
-// src/data/question-bank/mathematics/2005/twin/twin1/questions.json
-var questions_default114 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Mathematics",
-  subject_slug: "mathematics",
-  year: 2005,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/mathematics/2005/twin/twin2/questions.json
-var questions_default115 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Mathematics",
-  subject_slug: "mathematics",
-  year: 2005,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/mathematics/2005/twin/twin3/questions.json
-var questions_default116 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Mathematics",
-  subject_slug: "mathematics",
-  year: 2005,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/mathematics/2006/original/questions.json
-var questions_default117 = {
+var questions_default30 = {
   id: "original",
   variant: "original",
   subject: "Mathematics",
@@ -59883,41 +58926,8 @@ var questions_default117 = {
   ]
 };
 
-// src/data/question-bank/mathematics/2006/twin/twin1/questions.json
-var questions_default118 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Mathematics",
-  subject_slug: "mathematics",
-  year: 2006,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/mathematics/2006/twin/twin2/questions.json
-var questions_default119 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Mathematics",
-  subject_slug: "mathematics",
-  year: 2006,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/mathematics/2006/twin/twin3/questions.json
-var questions_default120 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Mathematics",
-  subject_slug: "mathematics",
-  year: 2006,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/mathematics/2007/original/questions.json
-var questions_default121 = {
+var questions_default31 = {
   id: "original",
   variant: "original",
   subject: "Mathematics",
@@ -61104,41 +60114,8 @@ var questions_default121 = {
   ]
 };
 
-// src/data/question-bank/mathematics/2007/twin/twin1/questions.json
-var questions_default122 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Mathematics",
-  subject_slug: "mathematics",
-  year: 2007,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/mathematics/2007/twin/twin2/questions.json
-var questions_default123 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Mathematics",
-  subject_slug: "mathematics",
-  year: 2007,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/mathematics/2007/twin/twin3/questions.json
-var questions_default124 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Mathematics",
-  subject_slug: "mathematics",
-  year: 2007,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/mathematics/2008/original/questions.json
-var questions_default125 = {
+var questions_default32 = {
   id: "original",
   variant: "original",
   subject: "Mathematics",
@@ -62349,41 +61326,8 @@ var questions_default125 = {
   ]
 };
 
-// src/data/question-bank/mathematics/2008/twin/twin1/questions.json
-var questions_default126 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Mathematics",
-  subject_slug: "mathematics",
-  year: 2008,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/mathematics/2008/twin/twin2/questions.json
-var questions_default127 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Mathematics",
-  subject_slug: "mathematics",
-  year: 2008,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/mathematics/2008/twin/twin3/questions.json
-var questions_default128 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Mathematics",
-  subject_slug: "mathematics",
-  year: 2008,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/mathematics/2009/original/questions.json
-var questions_default129 = {
+var questions_default33 = {
   id: "original",
   variant: "original",
   subject: "Mathematics",
@@ -63594,41 +62538,8 @@ var questions_default129 = {
   ]
 };
 
-// src/data/question-bank/mathematics/2009/twin/twin1/questions.json
-var questions_default130 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Mathematics",
-  subject_slug: "mathematics",
-  year: 2009,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/mathematics/2009/twin/twin2/questions.json
-var questions_default131 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Mathematics",
-  subject_slug: "mathematics",
-  year: 2009,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/mathematics/2009/twin/twin3/questions.json
-var questions_default132 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Mathematics",
-  subject_slug: "mathematics",
-  year: 2009,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/mathematics/2010/original/questions.json
-var questions_default133 = {
+var questions_default34 = {
   id: "original",
   variant: "original",
   subject: "Mathematics",
@@ -64743,41 +63654,8 @@ var questions_default133 = {
   ]
 };
 
-// src/data/question-bank/mathematics/2010/twin/twin1/questions.json
-var questions_default134 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Mathematics",
-  subject_slug: "mathematics",
-  year: 2010,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/mathematics/2010/twin/twin2/questions.json
-var questions_default135 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Mathematics",
-  subject_slug: "mathematics",
-  year: 2010,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/mathematics/2010/twin/twin3/questions.json
-var questions_default136 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Mathematics",
-  subject_slug: "mathematics",
-  year: 2010,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/mathematics/2011/original/questions.json
-var questions_default137 = {
+var questions_default35 = {
   id: "original",
   variant: "original",
   subject: "Mathematics",
@@ -65892,41 +64770,8 @@ var questions_default137 = {
   ]
 };
 
-// src/data/question-bank/mathematics/2011/twin/twin1/questions.json
-var questions_default138 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Mathematics",
-  subject_slug: "mathematics",
-  year: 2011,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/mathematics/2011/twin/twin2/questions.json
-var questions_default139 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Mathematics",
-  subject_slug: "mathematics",
-  year: 2011,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/mathematics/2011/twin/twin3/questions.json
-var questions_default140 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Mathematics",
-  subject_slug: "mathematics",
-  year: 2011,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/mathematics/2012/original/questions.json
-var questions_default141 = {
+var questions_default36 = {
   id: "original",
   variant: "original",
   subject: "Mathematics",
@@ -67041,41 +65886,8 @@ var questions_default141 = {
   ]
 };
 
-// src/data/question-bank/mathematics/2012/twin/twin1/questions.json
-var questions_default142 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Mathematics",
-  subject_slug: "mathematics",
-  year: 2012,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/mathematics/2012/twin/twin2/questions.json
-var questions_default143 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Mathematics",
-  subject_slug: "mathematics",
-  year: 2012,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/mathematics/2012/twin/twin3/questions.json
-var questions_default144 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Mathematics",
-  subject_slug: "mathematics",
-  year: 2012,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/mathematics/2013/original/questions.json
-var questions_default145 = {
+var questions_default37 = {
   id: "original",
   variant: "original",
   subject: "Mathematics",
@@ -68144,41 +66956,8 @@ var questions_default145 = {
   ]
 };
 
-// src/data/question-bank/mathematics/2013/twin/twin1/questions.json
-var questions_default146 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Mathematics",
-  subject_slug: "mathematics",
-  year: 2013,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/mathematics/2013/twin/twin2/questions.json
-var questions_default147 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Mathematics",
-  subject_slug: "mathematics",
-  year: 2013,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/mathematics/2013/twin/twin3/questions.json
-var questions_default148 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Mathematics",
-  subject_slug: "mathematics",
-  year: 2013,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/mathematics/2014/original/questions.json
-var questions_default149 = {
+var questions_default38 = {
   id: "original",
   variant: "original",
   subject: "Mathematics",
@@ -69624,41 +68403,8 @@ var questions_default149 = {
   ]
 };
 
-// src/data/question-bank/mathematics/2014/twin/twin1/questions.json
-var questions_default150 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Mathematics",
-  subject_slug: "mathematics",
-  year: 2014,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/mathematics/2014/twin/twin2/questions.json
-var questions_default151 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Mathematics",
-  subject_slug: "mathematics",
-  year: 2014,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/mathematics/2014/twin/twin3/questions.json
-var questions_default152 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Mathematics",
-  subject_slug: "mathematics",
-  year: 2014,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/mathematics/2015/original/questions.json
-var questions_default153 = {
+var questions_default39 = {
   id: "original",
   variant: "original",
   subject: "Mathematics",
@@ -70819,41 +69565,8 @@ var questions_default153 = {
   ]
 };
 
-// src/data/question-bank/mathematics/2015/twin/twin1/questions.json
-var questions_default154 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Mathematics",
-  subject_slug: "mathematics",
-  year: 2015,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/mathematics/2015/twin/twin2/questions.json
-var questions_default155 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Mathematics",
-  subject_slug: "mathematics",
-  year: 2015,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/mathematics/2015/twin/twin3/questions.json
-var questions_default156 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Mathematics",
-  subject_slug: "mathematics",
-  year: 2015,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/mathematics/2016/original/questions.json
-var questions_default157 = {
+var questions_default40 = {
   id: "original",
   variant: "original",
   subject: "Mathematics",
@@ -72014,41 +70727,8 @@ var questions_default157 = {
   ]
 };
 
-// src/data/question-bank/mathematics/2016/twin/twin1/questions.json
-var questions_default158 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Mathematics",
-  subject_slug: "mathematics",
-  year: 2016,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/mathematics/2016/twin/twin2/questions.json
-var questions_default159 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Mathematics",
-  subject_slug: "mathematics",
-  year: 2016,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/mathematics/2016/twin/twin3/questions.json
-var questions_default160 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Mathematics",
-  subject_slug: "mathematics",
-  year: 2016,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/mathematics/2017/original/questions.json
-var questions_default161 = {
+var questions_default41 = {
   id: "original",
   variant: "original",
   subject: "Mathematics",
@@ -73163,41 +71843,8 @@ var questions_default161 = {
   ]
 };
 
-// src/data/question-bank/mathematics/2017/twin/twin1/questions.json
-var questions_default162 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Mathematics",
-  subject_slug: "mathematics",
-  year: 2017,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/mathematics/2017/twin/twin2/questions.json
-var questions_default163 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Mathematics",
-  subject_slug: "mathematics",
-  year: 2017,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/mathematics/2017/twin/twin3/questions.json
-var questions_default164 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Mathematics",
-  subject_slug: "mathematics",
-  year: 2017,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/mathematics/2018/original/questions.json
-var questions_default165 = {
+var questions_default42 = {
   id: "original",
   variant: "original",
   subject: "Mathematics",
@@ -74335,41 +72982,8 @@ var questions_default165 = {
   ]
 };
 
-// src/data/question-bank/mathematics/2018/twin/twin1/questions.json
-var questions_default166 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Mathematics",
-  subject_slug: "mathematics",
-  year: 2018,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/mathematics/2018/twin/twin2/questions.json
-var questions_default167 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Mathematics",
-  subject_slug: "mathematics",
-  year: 2018,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/mathematics/2018/twin/twin3/questions.json
-var questions_default168 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Mathematics",
-  subject_slug: "mathematics",
-  year: 2018,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/mathematics/2019/original/questions.json
-var questions_default169 = {
+var questions_default43 = {
   id: "original",
   variant: "original",
   subject: "Mathematics",
@@ -75850,41 +74464,8 @@ var questions_default169 = {
   ]
 };
 
-// src/data/question-bank/mathematics/2019/twin/twin1/questions.json
-var questions_default170 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Mathematics",
-  subject_slug: "mathematics",
-  year: 2019,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/mathematics/2019/twin/twin2/questions.json
-var questions_default171 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Mathematics",
-  subject_slug: "mathematics",
-  year: 2019,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/mathematics/2019/twin/twin3/questions.json
-var questions_default172 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Mathematics",
-  subject_slug: "mathematics",
-  year: 2019,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/mathematics/2020/original/questions.json
-var questions_default173 = {
+var questions_default44 = {
   id: "original",
   variant: "original",
   subject: "Mathematics",
@@ -77045,41 +75626,8 @@ var questions_default173 = {
   ]
 };
 
-// src/data/question-bank/mathematics/2020/twin/twin1/questions.json
-var questions_default174 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Mathematics",
-  subject_slug: "mathematics",
-  year: 2020,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/mathematics/2020/twin/twin2/questions.json
-var questions_default175 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Mathematics",
-  subject_slug: "mathematics",
-  year: 2020,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/mathematics/2020/twin/twin3/questions.json
-var questions_default176 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Mathematics",
-  subject_slug: "mathematics",
-  year: 2020,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/mathematics/2021/original/questions.json
-var questions_default177 = {
+var questions_default45 = {
   id: "original",
   variant: "original",
   subject: "Mathematics",
@@ -77987,41 +76535,8 @@ var questions_default177 = {
   ]
 };
 
-// src/data/question-bank/mathematics/2021/twin/twin1/questions.json
-var questions_default178 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Mathematics",
-  subject_slug: "mathematics",
-  year: 2021,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/mathematics/2021/twin/twin2/questions.json
-var questions_default179 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Mathematics",
-  subject_slug: "mathematics",
-  year: 2021,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/mathematics/2021/twin/twin3/questions.json
-var questions_default180 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Mathematics",
-  subject_slug: "mathematics",
-  year: 2021,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/mathematics/2022/original/questions.json
-var questions_default181 = {
+var questions_default46 = {
   id: "original",
   variant: "original",
   subject: "Mathematics",
@@ -78929,41 +77444,8 @@ var questions_default181 = {
   ]
 };
 
-// src/data/question-bank/mathematics/2022/twin/twin1/questions.json
-var questions_default182 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Mathematics",
-  subject_slug: "mathematics",
-  year: 2022,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/mathematics/2022/twin/twin2/questions.json
-var questions_default183 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Mathematics",
-  subject_slug: "mathematics",
-  year: 2022,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/mathematics/2022/twin/twin3/questions.json
-var questions_default184 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Mathematics",
-  subject_slug: "mathematics",
-  year: 2022,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/mathematics/2023/original/questions.json
-var questions_default185 = {
+var questions_default47 = {
   id: "original",
   variant: "original",
   subject: "Mathematics",
@@ -80440,41 +78922,8 @@ var questions_default185 = {
   ]
 };
 
-// src/data/question-bank/mathematics/2023/twin/twin1/questions.json
-var questions_default186 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Mathematics",
-  subject_slug: "mathematics",
-  year: 2023,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/mathematics/2023/twin/twin2/questions.json
-var questions_default187 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Mathematics",
-  subject_slug: "mathematics",
-  year: 2023,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/mathematics/2023/twin/twin3/questions.json
-var questions_default188 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Mathematics",
-  subject_slug: "mathematics",
-  year: 2023,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/mathematics/2024/original/questions.json
-var questions_default189 = {
+var questions_default48 = {
   id: "original",
   variant: "original",
   subject: "Mathematics",
@@ -81445,41 +79894,8 @@ var questions_default189 = {
   ]
 };
 
-// src/data/question-bank/mathematics/2024/twin/twin1/questions.json
-var questions_default190 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Mathematics",
-  subject_slug: "mathematics",
-  year: 2024,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/mathematics/2024/twin/twin2/questions.json
-var questions_default191 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Mathematics",
-  subject_slug: "mathematics",
-  year: 2024,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/mathematics/2024/twin/twin3/questions.json
-var questions_default192 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Mathematics",
-  subject_slug: "mathematics",
-  year: 2024,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/mathematics/2025/original/questions.json
-var questions_default193 = {
+var questions_default49 = {
   id: "original",
   variant: "original",
   subject: "Mathematics",
@@ -82450,41 +80866,8 @@ var questions_default193 = {
   ]
 };
 
-// src/data/question-bank/mathematics/2025/twin/twin1/questions.json
-var questions_default194 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Mathematics",
-  subject_slug: "mathematics",
-  year: 2025,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/mathematics/2025/twin/twin2/questions.json
-var questions_default195 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Mathematics",
-  subject_slug: "mathematics",
-  year: 2025,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/mathematics/2025/twin/twin3/questions.json
-var questions_default196 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Mathematics",
-  subject_slug: "mathematics",
-  year: 2025,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/mathematics/2026/original/questions.json
-var questions_default197 = {
+var questions_default50 = {
   id: "original",
   variant: "original",
   subject: "Mathematics",
@@ -83455,41 +81838,8 @@ var questions_default197 = {
   ]
 };
 
-// src/data/question-bank/mathematics/2026/twin/twin1/questions.json
-var questions_default198 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Mathematics",
-  subject_slug: "mathematics",
-  year: 2026,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/mathematics/2026/twin/twin2/questions.json
-var questions_default199 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Mathematics",
-  subject_slug: "mathematics",
-  year: 2026,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/mathematics/2026/twin/twin3/questions.json
-var questions_default200 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Mathematics",
-  subject_slug: "mathematics",
-  year: 2026,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/physics/2004/original/questions.json
-var questions_default201 = {
+var questions_default51 = {
   id: "original",
   variant: "original",
   subject: "Physics",
@@ -84996,41 +83346,8 @@ var questions_default201 = {
   ]
 };
 
-// src/data/question-bank/physics/2004/twin/twin1/questions.json
-var questions_default202 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Physics",
-  subject_slug: "physics",
-  year: 2004,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/physics/2004/twin/twin2/questions.json
-var questions_default203 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Physics",
-  subject_slug: "physics",
-  year: 2004,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/physics/2004/twin/twin3/questions.json
-var questions_default204 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Physics",
-  subject_slug: "physics",
-  year: 2004,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/physics/2005/original/questions.json
-var questions_default205 = {
+var questions_default52 = {
   id: "original",
   variant: "original",
   subject: "Physics",
@@ -86533,41 +84850,8 @@ var questions_default205 = {
   ]
 };
 
-// src/data/question-bank/physics/2005/twin/twin1/questions.json
-var questions_default206 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Physics",
-  subject_slug: "physics",
-  year: 2005,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/physics/2005/twin/twin2/questions.json
-var questions_default207 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Physics",
-  subject_slug: "physics",
-  year: 2005,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/physics/2005/twin/twin3/questions.json
-var questions_default208 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Physics",
-  subject_slug: "physics",
-  year: 2005,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/physics/2006/original/questions.json
-var questions_default209 = {
+var questions_default53 = {
   id: "original",
   variant: "original",
   subject: "Physics",
@@ -88070,41 +86354,8 @@ var questions_default209 = {
   ]
 };
 
-// src/data/question-bank/physics/2006/twin/twin1/questions.json
-var questions_default210 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Physics",
-  subject_slug: "physics",
-  year: 2006,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/physics/2006/twin/twin2/questions.json
-var questions_default211 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Physics",
-  subject_slug: "physics",
-  year: 2006,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/physics/2006/twin/twin3/questions.json
-var questions_default212 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Physics",
-  subject_slug: "physics",
-  year: 2006,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/physics/2007/original/questions.json
-var questions_default213 = {
+var questions_default54 = {
   id: "original",
   variant: "original",
   subject: "Physics",
@@ -89611,41 +87862,8 @@ var questions_default213 = {
   ]
 };
 
-// src/data/question-bank/physics/2007/twin/twin1/questions.json
-var questions_default214 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Physics",
-  subject_slug: "physics",
-  year: 2007,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/physics/2007/twin/twin2/questions.json
-var questions_default215 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Physics",
-  subject_slug: "physics",
-  year: 2007,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/physics/2007/twin/twin3/questions.json
-var questions_default216 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Physics",
-  subject_slug: "physics",
-  year: 2007,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/physics/2008/original/questions.json
-var questions_default217 = {
+var questions_default55 = {
   id: "original",
   variant: "original",
   subject: "Physics",
@@ -91152,41 +89370,8 @@ var questions_default217 = {
   ]
 };
 
-// src/data/question-bank/physics/2008/twin/twin1/questions.json
-var questions_default218 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Physics",
-  subject_slug: "physics",
-  year: 2008,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/physics/2008/twin/twin2/questions.json
-var questions_default219 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Physics",
-  subject_slug: "physics",
-  year: 2008,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/physics/2008/twin/twin3/questions.json
-var questions_default220 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Physics",
-  subject_slug: "physics",
-  year: 2008,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/physics/2009/original/questions.json
-var questions_default221 = {
+var questions_default56 = {
   id: "original",
   variant: "original",
   subject: "Physics",
@@ -92689,41 +90874,8 @@ var questions_default221 = {
   ]
 };
 
-// src/data/question-bank/physics/2009/twin/twin1/questions.json
-var questions_default222 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Physics",
-  subject_slug: "physics",
-  year: 2009,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/physics/2009/twin/twin2/questions.json
-var questions_default223 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Physics",
-  subject_slug: "physics",
-  year: 2009,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/physics/2009/twin/twin3/questions.json
-var questions_default224 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Physics",
-  subject_slug: "physics",
-  year: 2009,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/physics/2010/original/questions.json
-var questions_default225 = {
+var questions_default57 = {
   id: "original",
   variant: "original",
   subject: "Physics",
@@ -94252,41 +92404,8 @@ var questions_default225 = {
   ]
 };
 
-// src/data/question-bank/physics/2010/twin/twin1/questions.json
-var questions_default226 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Physics",
-  subject_slug: "physics",
-  year: 2010,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/physics/2010/twin/twin2/questions.json
-var questions_default227 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Physics",
-  subject_slug: "physics",
-  year: 2010,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/physics/2010/twin/twin3/questions.json
-var questions_default228 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Physics",
-  subject_slug: "physics",
-  year: 2010,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/physics/2011/original/questions.json
-var questions_default229 = {
+var questions_default58 = {
   id: "original",
   variant: "original",
   subject: "Physics",
@@ -95785,41 +93904,8 @@ var questions_default229 = {
   ]
 };
 
-// src/data/question-bank/physics/2011/twin/twin1/questions.json
-var questions_default230 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Physics",
-  subject_slug: "physics",
-  year: 2011,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/physics/2011/twin/twin2/questions.json
-var questions_default231 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Physics",
-  subject_slug: "physics",
-  year: 2011,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/physics/2011/twin/twin3/questions.json
-var questions_default232 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Physics",
-  subject_slug: "physics",
-  year: 2011,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/physics/2012/original/questions.json
-var questions_default233 = {
+var questions_default59 = {
   id: "original",
   variant: "original",
   subject: "Physics",
@@ -97030,41 +95116,8 @@ var questions_default233 = {
   ]
 };
 
-// src/data/question-bank/physics/2012/twin/twin1/questions.json
-var questions_default234 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Physics",
-  subject_slug: "physics",
-  year: 2012,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/physics/2012/twin/twin2/questions.json
-var questions_default235 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Physics",
-  subject_slug: "physics",
-  year: 2012,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/physics/2012/twin/twin3/questions.json
-var questions_default236 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Physics",
-  subject_slug: "physics",
-  year: 2012,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/physics/2013/original/questions.json
-var questions_default237 = {
+var questions_default60 = {
   id: "original",
   variant: "original",
   subject: "Physics",
@@ -98275,41 +96328,8 @@ var questions_default237 = {
   ]
 };
 
-// src/data/question-bank/physics/2013/twin/twin1/questions.json
-var questions_default238 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Physics",
-  subject_slug: "physics",
-  year: 2013,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/physics/2013/twin/twin2/questions.json
-var questions_default239 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Physics",
-  subject_slug: "physics",
-  year: 2013,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/physics/2013/twin/twin3/questions.json
-var questions_default240 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Physics",
-  subject_slug: "physics",
-  year: 2013,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/physics/2014/original/questions.json
-var questions_default241 = {
+var questions_default61 = {
   id: "original",
   variant: "original",
   subject: "Physics",
@@ -99512,41 +97532,8 @@ var questions_default241 = {
   ]
 };
 
-// src/data/question-bank/physics/2014/twin/twin1/questions.json
-var questions_default242 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Physics",
-  subject_slug: "physics",
-  year: 2014,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/physics/2014/twin/twin2/questions.json
-var questions_default243 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Physics",
-  subject_slug: "physics",
-  year: 2014,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/physics/2014/twin/twin3/questions.json
-var questions_default244 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Physics",
-  subject_slug: "physics",
-  year: 2014,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/physics/2015/original/questions.json
-var questions_default245 = {
+var questions_default62 = {
   id: "original",
   variant: "original",
   subject: "Physics",
@@ -101019,41 +99006,8 @@ var questions_default245 = {
   ]
 };
 
-// src/data/question-bank/physics/2015/twin/twin1/questions.json
-var questions_default246 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Physics",
-  subject_slug: "physics",
-  year: 2015,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/physics/2015/twin/twin2/questions.json
-var questions_default247 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Physics",
-  subject_slug: "physics",
-  year: 2015,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/physics/2015/twin/twin3/questions.json
-var questions_default248 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Physics",
-  subject_slug: "physics",
-  year: 2015,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/physics/2016/original/questions.json
-var questions_default249 = {
+var questions_default63 = {
   id: "original",
   variant: "original",
   subject: "Physics",
@@ -102560,41 +100514,8 @@ var questions_default249 = {
   ]
 };
 
-// src/data/question-bank/physics/2016/twin/twin1/questions.json
-var questions_default250 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Physics",
-  subject_slug: "physics",
-  year: 2016,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/physics/2016/twin/twin2/questions.json
-var questions_default251 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Physics",
-  subject_slug: "physics",
-  year: 2016,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/physics/2016/twin/twin3/questions.json
-var questions_default252 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Physics",
-  subject_slug: "physics",
-  year: 2016,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/physics/2017/original/questions.json
-var questions_default253 = {
+var questions_default64 = {
   id: "original",
   variant: "original",
   subject: "Physics",
@@ -104093,41 +102014,8 @@ var questions_default253 = {
   ]
 };
 
-// src/data/question-bank/physics/2017/twin/twin1/questions.json
-var questions_default254 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Physics",
-  subject_slug: "physics",
-  year: 2017,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/physics/2017/twin/twin2/questions.json
-var questions_default255 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Physics",
-  subject_slug: "physics",
-  year: 2017,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/physics/2017/twin/twin3/questions.json
-var questions_default256 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Physics",
-  subject_slug: "physics",
-  year: 2017,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/physics/2018/original/questions.json
-var questions_default257 = {
+var questions_default65 = {
   id: "original",
   variant: "original",
   subject: "Physics",
@@ -105622,41 +103510,8 @@ var questions_default257 = {
   ]
 };
 
-// src/data/question-bank/physics/2018/twin/twin1/questions.json
-var questions_default258 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Physics",
-  subject_slug: "physics",
-  year: 2018,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/physics/2018/twin/twin2/questions.json
-var questions_default259 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Physics",
-  subject_slug: "physics",
-  year: 2018,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/physics/2018/twin/twin3/questions.json
-var questions_default260 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Physics",
-  subject_slug: "physics",
-  year: 2018,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/physics/2019/original/questions.json
-var questions_default261 = {
+var questions_default66 = {
   id: "original",
   variant: "original",
   subject: "Physics",
@@ -106819,41 +104674,8 @@ var questions_default261 = {
   ]
 };
 
-// src/data/question-bank/physics/2019/twin/twin1/questions.json
-var questions_default262 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Physics",
-  subject_slug: "physics",
-  year: 2019,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/physics/2019/twin/twin2/questions.json
-var questions_default263 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Physics",
-  subject_slug: "physics",
-  year: 2019,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/physics/2019/twin/twin3/questions.json
-var questions_default264 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Physics",
-  subject_slug: "physics",
-  year: 2019,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/physics/2020/original/questions.json
-var questions_default265 = {
+var questions_default67 = {
   id: "original",
   variant: "original",
   subject: "Physics",
@@ -107800,41 +105622,8 @@ var questions_default265 = {
   ]
 };
 
-// src/data/question-bank/physics/2020/twin/twin1/questions.json
-var questions_default266 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Physics",
-  subject_slug: "physics",
-  year: 2020,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/physics/2020/twin/twin2/questions.json
-var questions_default267 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Physics",
-  subject_slug: "physics",
-  year: 2020,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/physics/2020/twin/twin3/questions.json
-var questions_default268 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Physics",
-  subject_slug: "physics",
-  year: 2020,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/physics/2021/original/questions.json
-var questions_default269 = {
+var questions_default68 = {
   id: "original",
   variant: "original",
   subject: "Physics",
@@ -109045,41 +106834,8 @@ var questions_default269 = {
   ]
 };
 
-// src/data/question-bank/physics/2021/twin/twin1/questions.json
-var questions_default270 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Physics",
-  subject_slug: "physics",
-  year: 2021,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/physics/2021/twin/twin2/questions.json
-var questions_default271 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Physics",
-  subject_slug: "physics",
-  year: 2021,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/physics/2021/twin/twin3/questions.json
-var questions_default272 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Physics",
-  subject_slug: "physics",
-  year: 2021,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/physics/2022/original/questions.json
-var questions_default273 = {
+var questions_default69 = {
   id: "original",
   variant: "original",
   subject: "Physics",
@@ -110286,41 +108042,8 @@ var questions_default273 = {
   ]
 };
 
-// src/data/question-bank/physics/2022/twin/twin1/questions.json
-var questions_default274 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Physics",
-  subject_slug: "physics",
-  year: 2022,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/physics/2022/twin/twin2/questions.json
-var questions_default275 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Physics",
-  subject_slug: "physics",
-  year: 2022,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/physics/2022/twin/twin3/questions.json
-var questions_default276 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Physics",
-  subject_slug: "physics",
-  year: 2022,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/physics/2023/original/questions.json
-var questions_default277 = {
+var questions_default70 = {
   id: "original",
   variant: "original",
   subject: "Physics",
@@ -111831,41 +109554,8 @@ var questions_default277 = {
   ]
 };
 
-// src/data/question-bank/physics/2023/twin/twin1/questions.json
-var questions_default278 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Physics",
-  subject_slug: "physics",
-  year: 2023,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/physics/2023/twin/twin2/questions.json
-var questions_default279 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Physics",
-  subject_slug: "physics",
-  year: 2023,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/physics/2023/twin/twin3/questions.json
-var questions_default280 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Physics",
-  subject_slug: "physics",
-  year: 2023,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/physics/2024/original/questions.json
-var questions_default281 = {
+var questions_default71 = {
   id: "original",
   variant: "original",
   subject: "Physics",
@@ -113372,41 +111062,8 @@ var questions_default281 = {
   ]
 };
 
-// src/data/question-bank/physics/2024/twin/twin1/questions.json
-var questions_default282 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Physics",
-  subject_slug: "physics",
-  year: 2024,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/physics/2024/twin/twin2/questions.json
-var questions_default283 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Physics",
-  subject_slug: "physics",
-  year: 2024,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/physics/2024/twin/twin3/questions.json
-var questions_default284 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Physics",
-  subject_slug: "physics",
-  year: 2024,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/physics/2025/original/questions.json
-var questions_default285 = {
+var questions_default72 = {
   id: "original",
   variant: "original",
   subject: "Physics",
@@ -114609,41 +112266,8 @@ var questions_default285 = {
   ]
 };
 
-// src/data/question-bank/physics/2025/twin/twin1/questions.json
-var questions_default286 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Physics",
-  subject_slug: "physics",
-  year: 2025,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/physics/2025/twin/twin2/questions.json
-var questions_default287 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Physics",
-  subject_slug: "physics",
-  year: 2025,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/physics/2025/twin/twin3/questions.json
-var questions_default288 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Physics",
-  subject_slug: "physics",
-  year: 2025,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/physics/2026/original/questions.json
-var questions_default289 = {
+var questions_default73 = {
   id: "original",
   variant: "original",
   subject: "Physics",
@@ -115850,41 +113474,8 @@ var questions_default289 = {
   ]
 };
 
-// src/data/question-bank/physics/2026/twin/twin1/questions.json
-var questions_default290 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Physics",
-  subject_slug: "physics",
-  year: 2026,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/physics/2026/twin/twin2/questions.json
-var questions_default291 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Physics",
-  subject_slug: "physics",
-  year: 2026,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/physics/2026/twin/twin3/questions.json
-var questions_default292 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Physics",
-  subject_slug: "physics",
-  year: 2026,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/chemistry/2001/original/questions.json
-var questions_default293 = {
+var questions_default74 = {
   id: "original",
   variant: "original",
   subject: "Chemistry",
@@ -117211,41 +114802,8 @@ var questions_default293 = {
   ]
 };
 
-// src/data/question-bank/chemistry/2001/twin/twin1/questions.json
-var questions_default294 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Chemistry",
-  subject_slug: "chemistry",
-  year: 2001,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/chemistry/2001/twin/twin2/questions.json
-var questions_default295 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Chemistry",
-  subject_slug: "chemistry",
-  year: 2001,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/chemistry/2001/twin/twin3/questions.json
-var questions_default296 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Chemistry",
-  subject_slug: "chemistry",
-  year: 2001,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/chemistry/2002/original/questions.json
-var questions_default297 = {
+var questions_default75 = {
   id: "original",
   variant: "original",
   subject: "Chemistry",
@@ -118156,41 +115714,8 @@ var questions_default297 = {
   ]
 };
 
-// src/data/question-bank/chemistry/2002/twin/twin1/questions.json
-var questions_default298 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Chemistry",
-  subject_slug: "chemistry",
-  year: 2002,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/chemistry/2002/twin/twin2/questions.json
-var questions_default299 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Chemistry",
-  subject_slug: "chemistry",
-  year: 2002,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/chemistry/2002/twin/twin3/questions.json
-var questions_default300 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Chemistry",
-  subject_slug: "chemistry",
-  year: 2002,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/chemistry/2003/original/questions.json
-var questions_default301 = {
+var questions_default76 = {
   id: "original",
   variant: "original",
   subject: "Chemistry",
@@ -119641,41 +117166,8 @@ var questions_default301 = {
   ]
 };
 
-// src/data/question-bank/chemistry/2003/twin/twin1/questions.json
-var questions_default302 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Chemistry",
-  subject_slug: "chemistry",
-  year: 2003,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/chemistry/2003/twin/twin2/questions.json
-var questions_default303 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Chemistry",
-  subject_slug: "chemistry",
-  year: 2003,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/chemistry/2003/twin/twin3/questions.json
-var questions_default304 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Chemistry",
-  subject_slug: "chemistry",
-  year: 2003,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/chemistry/2004/original/questions.json
-var questions_default305 = {
+var questions_default77 = {
   id: "original",
   variant: "original",
   subject: "Chemistry",
@@ -121066,41 +118558,8 @@ var questions_default305 = {
   ]
 };
 
-// src/data/question-bank/chemistry/2004/twin/twin1/questions.json
-var questions_default306 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Chemistry",
-  subject_slug: "chemistry",
-  year: 2004,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/chemistry/2004/twin/twin2/questions.json
-var questions_default307 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Chemistry",
-  subject_slug: "chemistry",
-  year: 2004,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/chemistry/2004/twin/twin3/questions.json
-var questions_default308 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Chemistry",
-  subject_slug: "chemistry",
-  year: 2004,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/chemistry/2005/original/questions.json
-var questions_default309 = {
+var questions_default78 = {
   id: "original",
   variant: "original",
   subject: "Chemistry",
@@ -122521,41 +119980,8 @@ var questions_default309 = {
   ]
 };
 
-// src/data/question-bank/chemistry/2005/twin/twin1/questions.json
-var questions_default310 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Chemistry",
-  subject_slug: "chemistry",
-  year: 2005,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/chemistry/2005/twin/twin2/questions.json
-var questions_default311 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Chemistry",
-  subject_slug: "chemistry",
-  year: 2005,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/chemistry/2005/twin/twin3/questions.json
-var questions_default312 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Chemistry",
-  subject_slug: "chemistry",
-  year: 2005,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/chemistry/2006/original/questions.json
-var questions_default313 = {
+var questions_default79 = {
   id: "original",
   variant: "original",
   subject: "Chemistry",
@@ -123916,41 +121342,8 @@ var questions_default313 = {
   ]
 };
 
-// src/data/question-bank/chemistry/2006/twin/twin1/questions.json
-var questions_default314 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Chemistry",
-  subject_slug: "chemistry",
-  year: 2006,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/chemistry/2006/twin/twin2/questions.json
-var questions_default315 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Chemistry",
-  subject_slug: "chemistry",
-  year: 2006,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/chemistry/2006/twin/twin3/questions.json
-var questions_default316 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Chemistry",
-  subject_slug: "chemistry",
-  year: 2006,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/chemistry/2007/original/questions.json
-var questions_default317 = {
+var questions_default80 = {
   id: "original",
   variant: "original",
   subject: "Chemistry",
@@ -125457,41 +122850,8 @@ var questions_default317 = {
   ]
 };
 
-// src/data/question-bank/chemistry/2007/twin/twin1/questions.json
-var questions_default318 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Chemistry",
-  subject_slug: "chemistry",
-  year: 2007,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/chemistry/2007/twin/twin2/questions.json
-var questions_default319 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Chemistry",
-  subject_slug: "chemistry",
-  year: 2007,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/chemistry/2007/twin/twin3/questions.json
-var questions_default320 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Chemistry",
-  subject_slug: "chemistry",
-  year: 2007,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/chemistry/2008/original/questions.json
-var questions_default321 = {
+var questions_default81 = {
   id: "original",
   variant: "original",
   subject: "Chemistry",
@@ -127002,41 +124362,8 @@ var questions_default321 = {
   ]
 };
 
-// src/data/question-bank/chemistry/2008/twin/twin1/questions.json
-var questions_default322 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Chemistry",
-  subject_slug: "chemistry",
-  year: 2008,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/chemistry/2008/twin/twin2/questions.json
-var questions_default323 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Chemistry",
-  subject_slug: "chemistry",
-  year: 2008,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/chemistry/2008/twin/twin3/questions.json
-var questions_default324 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Chemistry",
-  subject_slug: "chemistry",
-  year: 2008,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/chemistry/2009/original/questions.json
-var questions_default325 = {
+var questions_default82 = {
   id: "original",
   variant: "original",
   subject: "Chemistry",
@@ -128543,41 +125870,8 @@ var questions_default325 = {
   ]
 };
 
-// src/data/question-bank/chemistry/2009/twin/twin1/questions.json
-var questions_default326 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Chemistry",
-  subject_slug: "chemistry",
-  year: 2009,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/chemistry/2009/twin/twin2/questions.json
-var questions_default327 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Chemistry",
-  subject_slug: "chemistry",
-  year: 2009,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/chemistry/2009/twin/twin3/questions.json
-var questions_default328 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Chemistry",
-  subject_slug: "chemistry",
-  year: 2009,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/chemistry/2010/original/questions.json
-var questions_default329 = {
+var questions_default83 = {
   id: "original",
   variant: "original",
   subject: "Chemistry",
@@ -129908,41 +127202,8 @@ var questions_default329 = {
   ]
 };
 
-// src/data/question-bank/chemistry/2010/twin/twin1/questions.json
-var questions_default330 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Chemistry",
-  subject_slug: "chemistry",
-  year: 2010,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/chemistry/2010/twin/twin2/questions.json
-var questions_default331 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Chemistry",
-  subject_slug: "chemistry",
-  year: 2010,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/chemistry/2010/twin/twin3/questions.json
-var questions_default332 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Chemistry",
-  subject_slug: "chemistry",
-  year: 2010,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/chemistry/2011/original/questions.json
-var questions_default333 = {
+var questions_default84 = {
   id: "original",
   variant: "original",
   subject: "Chemistry",
@@ -131445,41 +128706,8 @@ var questions_default333 = {
   ]
 };
 
-// src/data/question-bank/chemistry/2011/twin/twin1/questions.json
-var questions_default334 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Chemistry",
-  subject_slug: "chemistry",
-  year: 2011,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/chemistry/2011/twin/twin2/questions.json
-var questions_default335 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Chemistry",
-  subject_slug: "chemistry",
-  year: 2011,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/chemistry/2011/twin/twin3/questions.json
-var questions_default336 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Chemistry",
-  subject_slug: "chemistry",
-  year: 2011,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/chemistry/2012/original/questions.json
-var questions_default337 = {
+var questions_default85 = {
   id: "original",
   variant: "original",
   subject: "Chemistry",
@@ -132986,41 +130214,8 @@ var questions_default337 = {
   ]
 };
 
-// src/data/question-bank/chemistry/2012/twin/twin1/questions.json
-var questions_default338 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Chemistry",
-  subject_slug: "chemistry",
-  year: 2012,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/chemistry/2012/twin/twin2/questions.json
-var questions_default339 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Chemistry",
-  subject_slug: "chemistry",
-  year: 2012,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/chemistry/2012/twin/twin3/questions.json
-var questions_default340 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Chemistry",
-  subject_slug: "chemistry",
-  year: 2012,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/chemistry/2013/original/questions.json
-var questions_default341 = {
+var questions_default86 = {
   id: "original",
   variant: "original",
   subject: "Chemistry",
@@ -134527,41 +131722,8 @@ var questions_default341 = {
   ]
 };
 
-// src/data/question-bank/chemistry/2013/twin/twin1/questions.json
-var questions_default342 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Chemistry",
-  subject_slug: "chemistry",
-  year: 2013,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/chemistry/2013/twin/twin2/questions.json
-var questions_default343 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Chemistry",
-  subject_slug: "chemistry",
-  year: 2013,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/chemistry/2013/twin/twin3/questions.json
-var questions_default344 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Chemistry",
-  subject_slug: "chemistry",
-  year: 2013,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/chemistry/2014/original/questions.json
-var questions_default345 = {
+var questions_default87 = {
   id: "original",
   variant: "original",
   subject: "Chemistry",
@@ -136068,41 +133230,8 @@ var questions_default345 = {
   ]
 };
 
-// src/data/question-bank/chemistry/2014/twin/twin1/questions.json
-var questions_default346 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Chemistry",
-  subject_slug: "chemistry",
-  year: 2014,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/chemistry/2014/twin/twin2/questions.json
-var questions_default347 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Chemistry",
-  subject_slug: "chemistry",
-  year: 2014,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/chemistry/2014/twin/twin3/questions.json
-var questions_default348 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Chemistry",
-  subject_slug: "chemistry",
-  year: 2014,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/chemistry/2015/original/questions.json
-var questions_default349 = {
+var questions_default88 = {
   id: "original",
   variant: "original",
   subject: "Chemistry",
@@ -137609,41 +134738,8 @@ var questions_default349 = {
   ]
 };
 
-// src/data/question-bank/chemistry/2015/twin/twin1/questions.json
-var questions_default350 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Chemistry",
-  subject_slug: "chemistry",
-  year: 2015,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/chemistry/2015/twin/twin2/questions.json
-var questions_default351 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Chemistry",
-  subject_slug: "chemistry",
-  year: 2015,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/chemistry/2015/twin/twin3/questions.json
-var questions_default352 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Chemistry",
-  subject_slug: "chemistry",
-  year: 2015,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/chemistry/2016/original/questions.json
-var questions_default353 = {
+var questions_default89 = {
   id: "original",
   variant: "original",
   subject: "Chemistry",
@@ -139150,41 +136246,8 @@ var questions_default353 = {
   ]
 };
 
-// src/data/question-bank/chemistry/2016/twin/twin1/questions.json
-var questions_default354 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Chemistry",
-  subject_slug: "chemistry",
-  year: 2016,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/chemistry/2016/twin/twin2/questions.json
-var questions_default355 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Chemistry",
-  subject_slug: "chemistry",
-  year: 2016,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/chemistry/2016/twin/twin3/questions.json
-var questions_default356 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Chemistry",
-  subject_slug: "chemistry",
-  year: 2016,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/chemistry/2017/original/questions.json
-var questions_default357 = {
+var questions_default90 = {
   id: "original",
   variant: "original",
   subject: "Chemistry",
@@ -140695,41 +137758,8 @@ var questions_default357 = {
   ]
 };
 
-// src/data/question-bank/chemistry/2017/twin/twin1/questions.json
-var questions_default358 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Chemistry",
-  subject_slug: "chemistry",
-  year: 2017,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/chemistry/2017/twin/twin2/questions.json
-var questions_default359 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Chemistry",
-  subject_slug: "chemistry",
-  year: 2017,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/chemistry/2017/twin/twin3/questions.json
-var questions_default360 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Chemistry",
-  subject_slug: "chemistry",
-  year: 2017,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/chemistry/2018/original/questions.json
-var questions_default361 = {
+var questions_default91 = {
   id: "original",
   variant: "original",
   subject: "Chemistry",
@@ -142240,41 +139270,8 @@ var questions_default361 = {
   ]
 };
 
-// src/data/question-bank/chemistry/2018/twin/twin1/questions.json
-var questions_default362 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Chemistry",
-  subject_slug: "chemistry",
-  year: 2018,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/chemistry/2018/twin/twin2/questions.json
-var questions_default363 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Chemistry",
-  subject_slug: "chemistry",
-  year: 2018,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/chemistry/2018/twin/twin3/questions.json
-var questions_default364 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Chemistry",
-  subject_slug: "chemistry",
-  year: 2018,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/chemistry/2019/original/questions.json
-var questions_default365 = {
+var questions_default92 = {
   id: "original",
   variant: "original",
   subject: "Chemistry",
@@ -143485,41 +140482,8 @@ var questions_default365 = {
   ]
 };
 
-// src/data/question-bank/chemistry/2019/twin/twin1/questions.json
-var questions_default366 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Chemistry",
-  subject_slug: "chemistry",
-  year: 2019,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/chemistry/2019/twin/twin2/questions.json
-var questions_default367 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Chemistry",
-  subject_slug: "chemistry",
-  year: 2019,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/chemistry/2019/twin/twin3/questions.json
-var questions_default368 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Chemistry",
-  subject_slug: "chemistry",
-  year: 2019,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/chemistry/2020/original/questions.json
-var questions_default369 = {
+var questions_default93 = {
   id: "original",
   variant: "original",
   subject: "Chemistry",
@@ -144490,41 +141454,8 @@ var questions_default369 = {
   ]
 };
 
-// src/data/question-bank/chemistry/2020/twin/twin1/questions.json
-var questions_default370 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Chemistry",
-  subject_slug: "chemistry",
-  year: 2020,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/chemistry/2020/twin/twin2/questions.json
-var questions_default371 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Chemistry",
-  subject_slug: "chemistry",
-  year: 2020,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/chemistry/2020/twin/twin3/questions.json
-var questions_default372 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Chemistry",
-  subject_slug: "chemistry",
-  year: 2020,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/chemistry/2021/original/questions.json
-var questions_default373 = {
+var questions_default94 = {
   id: "original",
   variant: "original",
   subject: "Chemistry",
@@ -145731,41 +142662,8 @@ var questions_default373 = {
   ]
 };
 
-// src/data/question-bank/chemistry/2021/twin/twin1/questions.json
-var questions_default374 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Chemistry",
-  subject_slug: "chemistry",
-  year: 2021,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/chemistry/2021/twin/twin2/questions.json
-var questions_default375 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Chemistry",
-  subject_slug: "chemistry",
-  year: 2021,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/chemistry/2021/twin/twin3/questions.json
-var questions_default376 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Chemistry",
-  subject_slug: "chemistry",
-  year: 2021,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/chemistry/2022/original/questions.json
-var questions_default377 = {
+var questions_default95 = {
   id: "original",
   variant: "original",
   subject: "Chemistry",
@@ -146976,41 +143874,8 @@ var questions_default377 = {
   ]
 };
 
-// src/data/question-bank/chemistry/2022/twin/twin1/questions.json
-var questions_default378 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Chemistry",
-  subject_slug: "chemistry",
-  year: 2022,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/chemistry/2022/twin/twin2/questions.json
-var questions_default379 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Chemistry",
-  subject_slug: "chemistry",
-  year: 2022,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/chemistry/2022/twin/twin3/questions.json
-var questions_default380 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Chemistry",
-  subject_slug: "chemistry",
-  year: 2022,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/chemistry/2023/original/questions.json
-var questions_default381 = {
+var questions_default96 = {
   id: "original",
   variant: "original",
   subject: "Chemistry",
@@ -148221,41 +145086,8 @@ var questions_default381 = {
   ]
 };
 
-// src/data/question-bank/chemistry/2023/twin/twin1/questions.json
-var questions_default382 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Chemistry",
-  subject_slug: "chemistry",
-  year: 2023,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/chemistry/2023/twin/twin2/questions.json
-var questions_default383 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Chemistry",
-  subject_slug: "chemistry",
-  year: 2023,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/chemistry/2023/twin/twin3/questions.json
-var questions_default384 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Chemistry",
-  subject_slug: "chemistry",
-  year: 2023,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/chemistry/2024/original/questions.json
-var questions_default385 = {
+var questions_default97 = {
   id: "original",
   variant: "original",
   subject: "Chemistry",
@@ -149466,41 +146298,8 @@ var questions_default385 = {
   ]
 };
 
-// src/data/question-bank/chemistry/2024/twin/twin1/questions.json
-var questions_default386 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Chemistry",
-  subject_slug: "chemistry",
-  year: 2024,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/chemistry/2024/twin/twin2/questions.json
-var questions_default387 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Chemistry",
-  subject_slug: "chemistry",
-  year: 2024,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/chemistry/2024/twin/twin3/questions.json
-var questions_default388 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Chemistry",
-  subject_slug: "chemistry",
-  year: 2024,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/chemistry/2025/original/questions.json
-var questions_default389 = {
+var questions_default98 = {
   id: "original",
   variant: "original",
   subject: "Chemistry",
@@ -150711,41 +147510,8 @@ var questions_default389 = {
   ]
 };
 
-// src/data/question-bank/chemistry/2025/twin/twin1/questions.json
-var questions_default390 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Chemistry",
-  subject_slug: "chemistry",
-  year: 2025,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/chemistry/2025/twin/twin2/questions.json
-var questions_default391 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Chemistry",
-  subject_slug: "chemistry",
-  year: 2025,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/chemistry/2025/twin/twin3/questions.json
-var questions_default392 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Chemistry",
-  subject_slug: "chemistry",
-  year: 2025,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/chemistry/2026/original/questions.json
-var questions_default393 = {
+var questions_default99 = {
   id: "original",
   variant: "original",
   subject: "Chemistry",
@@ -151952,41 +148718,8 @@ var questions_default393 = {
   ]
 };
 
-// src/data/question-bank/chemistry/2026/twin/twin1/questions.json
-var questions_default394 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Chemistry",
-  subject_slug: "chemistry",
-  year: 2026,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/chemistry/2026/twin/twin2/questions.json
-var questions_default395 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Chemistry",
-  subject_slug: "chemistry",
-  year: 2026,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/chemistry/2026/twin/twin3/questions.json
-var questions_default396 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Chemistry",
-  subject_slug: "chemistry",
-  year: 2026,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/biology/2003/original/questions.json
-var questions_default397 = {
+var questions_default100 = {
   id: "original",
   variant: "original",
   subject: "Biology",
@@ -153227,41 +149960,8 @@ var questions_default397 = {
   ]
 };
 
-// src/data/question-bank/biology/2003/twin/twin1/questions.json
-var questions_default398 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Biology",
-  subject_slug: "biology",
-  year: 2003,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/biology/2003/twin/twin2/questions.json
-var questions_default399 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Biology",
-  subject_slug: "biology",
-  year: 2003,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/biology/2003/twin/twin3/questions.json
-var questions_default400 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Biology",
-  subject_slug: "biology",
-  year: 2003,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/biology/2004/original/questions.json
-var questions_default401 = {
+var questions_default101 = {
   id: "original",
   variant: "original",
   subject: "Biology",
@@ -154472,41 +151172,8 @@ var questions_default401 = {
   ]
 };
 
-// src/data/question-bank/biology/2004/twin/twin1/questions.json
-var questions_default402 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Biology",
-  subject_slug: "biology",
-  year: 2004,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/biology/2004/twin/twin2/questions.json
-var questions_default403 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Biology",
-  subject_slug: "biology",
-  year: 2004,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/biology/2004/twin/twin3/questions.json
-var questions_default404 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Biology",
-  subject_slug: "biology",
-  year: 2004,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/biology/2005/original/questions.json
-var questions_default405 = {
+var questions_default102 = {
   id: "original",
   variant: "original",
   subject: "Biology",
@@ -155657,41 +152324,8 @@ var questions_default405 = {
   ]
 };
 
-// src/data/question-bank/biology/2005/twin/twin1/questions.json
-var questions_default406 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Biology",
-  subject_slug: "biology",
-  year: 2005,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/biology/2005/twin/twin2/questions.json
-var questions_default407 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Biology",
-  subject_slug: "biology",
-  year: 2005,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/biology/2005/twin/twin3/questions.json
-var questions_default408 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Biology",
-  subject_slug: "biology",
-  year: 2005,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/biology/2006/original/questions.json
-var questions_default409 = {
+var questions_default103 = {
   id: "original",
   variant: "original",
   subject: "Biology",
@@ -156658,41 +153292,8 @@ var questions_default409 = {
   ]
 };
 
-// src/data/question-bank/biology/2006/twin/twin1/questions.json
-var questions_default410 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Biology",
-  subject_slug: "biology",
-  year: 2006,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/biology/2006/twin/twin2/questions.json
-var questions_default411 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Biology",
-  subject_slug: "biology",
-  year: 2006,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/biology/2006/twin/twin3/questions.json
-var questions_default412 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Biology",
-  subject_slug: "biology",
-  year: 2006,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/biology/2007/original/questions.json
-var questions_default413 = {
+var questions_default104 = {
   id: "original",
   variant: "original",
   subject: "Biology",
@@ -157723,41 +154324,8 @@ var questions_default413 = {
   ]
 };
 
-// src/data/question-bank/biology/2007/twin/twin1/questions.json
-var questions_default414 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Biology",
-  subject_slug: "biology",
-  year: 2007,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/biology/2007/twin/twin2/questions.json
-var questions_default415 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Biology",
-  subject_slug: "biology",
-  year: 2007,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/biology/2007/twin/twin3/questions.json
-var questions_default416 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Biology",
-  subject_slug: "biology",
-  year: 2007,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/biology/2008/original/questions.json
-var questions_default417 = {
+var questions_default105 = {
   id: "original",
   variant: "original",
   subject: "Biology",
@@ -158848,41 +155416,8 @@ var questions_default417 = {
   ]
 };
 
-// src/data/question-bank/biology/2008/twin/twin1/questions.json
-var questions_default418 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Biology",
-  subject_slug: "biology",
-  year: 2008,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/biology/2008/twin/twin2/questions.json
-var questions_default419 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Biology",
-  subject_slug: "biology",
-  year: 2008,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/biology/2008/twin/twin3/questions.json
-var questions_default420 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Biology",
-  subject_slug: "biology",
-  year: 2008,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/biology/2009/original/questions.json
-var questions_default421 = {
+var questions_default106 = {
   id: "original",
   variant: "original",
   subject: "Biology",
@@ -160063,41 +156598,8 @@ var questions_default421 = {
   ]
 };
 
-// src/data/question-bank/biology/2009/twin/twin1/questions.json
-var questions_default422 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Biology",
-  subject_slug: "biology",
-  year: 2009,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/biology/2009/twin/twin2/questions.json
-var questions_default423 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Biology",
-  subject_slug: "biology",
-  year: 2009,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/biology/2009/twin/twin3/questions.json
-var questions_default424 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Biology",
-  subject_slug: "biology",
-  year: 2009,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/biology/2010/original/questions.json
-var questions_default425 = {
+var questions_default107 = {
   id: "original",
   variant: "original",
   subject: "Biology",
@@ -161308,41 +157810,8 @@ var questions_default425 = {
   ]
 };
 
-// src/data/question-bank/biology/2010/twin/twin1/questions.json
-var questions_default426 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Biology",
-  subject_slug: "biology",
-  year: 2010,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/biology/2010/twin/twin2/questions.json
-var questions_default427 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Biology",
-  subject_slug: "biology",
-  year: 2010,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/biology/2010/twin/twin3/questions.json
-var questions_default428 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Biology",
-  subject_slug: "biology",
-  year: 2010,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/biology/2011/original/questions.json
-var questions_default429 = {
+var questions_default108 = {
   id: "original",
   variant: "original",
   subject: "Biology",
@@ -162415,41 +158884,8 @@ var questions_default429 = {
   ]
 };
 
-// src/data/question-bank/biology/2011/twin/twin1/questions.json
-var questions_default430 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Biology",
-  subject_slug: "biology",
-  year: 2011,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/biology/2011/twin/twin2/questions.json
-var questions_default431 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Biology",
-  subject_slug: "biology",
-  year: 2011,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/biology/2011/twin/twin3/questions.json
-var questions_default432 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Biology",
-  subject_slug: "biology",
-  year: 2011,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/biology/2012/original/questions.json
-var questions_default433 = {
+var questions_default109 = {
   id: "original",
   variant: "original",
   subject: "Biology",
@@ -163396,41 +159832,8 @@ var questions_default433 = {
   ]
 };
 
-// src/data/question-bank/biology/2012/twin/twin1/questions.json
-var questions_default434 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Biology",
-  subject_slug: "biology",
-  year: 2012,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/biology/2012/twin/twin2/questions.json
-var questions_default435 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Biology",
-  subject_slug: "biology",
-  year: 2012,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/biology/2012/twin/twin3/questions.json
-var questions_default436 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Biology",
-  subject_slug: "biology",
-  year: 2012,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/economics/2004/original/questions.json
-var questions_default437 = {
+var questions_default110 = {
   id: "original",
   variant: "original",
   subject: "Economics",
@@ -164941,41 +161344,8 @@ var questions_default437 = {
   ]
 };
 
-// src/data/question-bank/economics/2004/twin/twin1/questions.json
-var questions_default438 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Economics",
-  subject_slug: "economics",
-  year: 2004,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/economics/2004/twin/twin2/questions.json
-var questions_default439 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Economics",
-  subject_slug: "economics",
-  year: 2004,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/economics/2004/twin/twin3/questions.json
-var questions_default440 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Economics",
-  subject_slug: "economics",
-  year: 2004,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/economics/2005/original/questions.json
-var questions_default441 = {
+var questions_default111 = {
   id: "original",
   variant: "original",
   subject: "Economics",
@@ -166236,41 +162606,8 @@ var questions_default441 = {
   ]
 };
 
-// src/data/question-bank/economics/2005/twin/twin1/questions.json
-var questions_default442 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Economics",
-  subject_slug: "economics",
-  year: 2005,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/economics/2005/twin/twin2/questions.json
-var questions_default443 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Economics",
-  subject_slug: "economics",
-  year: 2005,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/economics/2005/twin/twin3/questions.json
-var questions_default444 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Economics",
-  subject_slug: "economics",
-  year: 2005,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/economics/2006/original/questions.json
-var questions_default445 = {
+var questions_default112 = {
   id: "original",
   variant: "original",
   subject: "Economics",
@@ -167531,41 +163868,8 @@ var questions_default445 = {
   ]
 };
 
-// src/data/question-bank/economics/2006/twin/twin1/questions.json
-var questions_default446 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Economics",
-  subject_slug: "economics",
-  year: 2006,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/economics/2006/twin/twin2/questions.json
-var questions_default447 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Economics",
-  subject_slug: "economics",
-  year: 2006,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/economics/2006/twin/twin3/questions.json
-var questions_default448 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Economics",
-  subject_slug: "economics",
-  year: 2006,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/economics/2007/original/questions.json
-var questions_default449 = {
+var questions_default113 = {
   id: "original",
   variant: "original",
   subject: "Economics",
@@ -168826,41 +165130,8 @@ var questions_default449 = {
   ]
 };
 
-// src/data/question-bank/economics/2007/twin/twin1/questions.json
-var questions_default450 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Economics",
-  subject_slug: "economics",
-  year: 2007,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/economics/2007/twin/twin2/questions.json
-var questions_default451 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Economics",
-  subject_slug: "economics",
-  year: 2007,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/economics/2007/twin/twin3/questions.json
-var questions_default452 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Economics",
-  subject_slug: "economics",
-  year: 2007,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/economics/2008/original/questions.json
-var questions_default453 = {
+var questions_default114 = {
   id: "original",
   variant: "original",
   subject: "Economics",
@@ -170121,41 +166392,8 @@ var questions_default453 = {
   ]
 };
 
-// src/data/question-bank/economics/2008/twin/twin1/questions.json
-var questions_default454 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Economics",
-  subject_slug: "economics",
-  year: 2008,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/economics/2008/twin/twin2/questions.json
-var questions_default455 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Economics",
-  subject_slug: "economics",
-  year: 2008,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/economics/2008/twin/twin3/questions.json
-var questions_default456 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Economics",
-  subject_slug: "economics",
-  year: 2008,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/economics/2009/original/questions.json
-var questions_default457 = {
+var questions_default115 = {
   id: "original",
   variant: "original",
   subject: "Economics",
@@ -171366,41 +167604,8 @@ var questions_default457 = {
   ]
 };
 
-// src/data/question-bank/economics/2009/twin/twin1/questions.json
-var questions_default458 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Economics",
-  subject_slug: "economics",
-  year: 2009,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/economics/2009/twin/twin2/questions.json
-var questions_default459 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Economics",
-  subject_slug: "economics",
-  year: 2009,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/economics/2009/twin/twin3/questions.json
-var questions_default460 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Economics",
-  subject_slug: "economics",
-  year: 2009,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/economics/2010/original/questions.json
-var questions_default461 = {
+var questions_default116 = {
   id: "original",
   variant: "original",
   subject: "Economics",
@@ -172563,41 +168768,8 @@ var questions_default461 = {
   ]
 };
 
-// src/data/question-bank/economics/2010/twin/twin1/questions.json
-var questions_default462 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Economics",
-  subject_slug: "economics",
-  year: 2010,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/economics/2010/twin/twin2/questions.json
-var questions_default463 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Economics",
-  subject_slug: "economics",
-  year: 2010,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/economics/2010/twin/twin3/questions.json
-var questions_default464 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Economics",
-  subject_slug: "economics",
-  year: 2010,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/economics/2011/original/questions.json
-var questions_default465 = {
+var questions_default117 = {
   id: "original",
   variant: "original",
   subject: "Economics",
@@ -173833,41 +170005,8 @@ var questions_default465 = {
   ]
 };
 
-// src/data/question-bank/economics/2011/twin/twin1/questions.json
-var questions_default466 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Economics",
-  subject_slug: "economics",
-  year: 2011,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/economics/2011/twin/twin2/questions.json
-var questions_default467 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Economics",
-  subject_slug: "economics",
-  year: 2011,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/economics/2011/twin/twin3/questions.json
-var questions_default468 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Economics",
-  subject_slug: "economics",
-  year: 2011,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/economics/2012/original/questions.json
-var questions_default469 = {
+var questions_default118 = {
   id: "original",
   variant: "original",
   subject: "Economics",
@@ -175103,41 +171242,8 @@ var questions_default469 = {
   ]
 };
 
-// src/data/question-bank/economics/2012/twin/twin1/questions.json
-var questions_default470 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Economics",
-  subject_slug: "economics",
-  year: 2012,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/economics/2012/twin/twin2/questions.json
-var questions_default471 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Economics",
-  subject_slug: "economics",
-  year: 2012,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/economics/2012/twin/twin3/questions.json
-var questions_default472 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Economics",
-  subject_slug: "economics",
-  year: 2012,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/economics/2013/original/questions.json
-var questions_default473 = {
+var questions_default119 = {
   id: "original",
   variant: "original",
   subject: "Economics",
@@ -176398,41 +172504,8 @@ var questions_default473 = {
   ]
 };
 
-// src/data/question-bank/economics/2013/twin/twin1/questions.json
-var questions_default474 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Economics",
-  subject_slug: "economics",
-  year: 2013,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/economics/2013/twin/twin2/questions.json
-var questions_default475 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Economics",
-  subject_slug: "economics",
-  year: 2013,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/economics/2013/twin/twin3/questions.json
-var questions_default476 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Economics",
-  subject_slug: "economics",
-  year: 2013,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/economics/2014/original/questions.json
-var questions_default477 = {
+var questions_default120 = {
   id: "original",
   variant: "original",
   subject: "Economics",
@@ -177693,41 +173766,8 @@ var questions_default477 = {
   ]
 };
 
-// src/data/question-bank/economics/2014/twin/twin1/questions.json
-var questions_default478 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Economics",
-  subject_slug: "economics",
-  year: 2014,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/economics/2014/twin/twin2/questions.json
-var questions_default479 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Economics",
-  subject_slug: "economics",
-  year: 2014,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/economics/2014/twin/twin3/questions.json
-var questions_default480 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Economics",
-  subject_slug: "economics",
-  year: 2014,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/economics/2015/original/questions.json
-var questions_default481 = {
+var questions_default121 = {
   id: "original",
   variant: "original",
   subject: "Economics",
@@ -178988,41 +175028,8 @@ var questions_default481 = {
   ]
 };
 
-// src/data/question-bank/economics/2015/twin/twin1/questions.json
-var questions_default482 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Economics",
-  subject_slug: "economics",
-  year: 2015,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/economics/2015/twin/twin2/questions.json
-var questions_default483 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Economics",
-  subject_slug: "economics",
-  year: 2015,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/economics/2015/twin/twin3/questions.json
-var questions_default484 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Economics",
-  subject_slug: "economics",
-  year: 2015,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/economics/2016/original/questions.json
-var questions_default485 = {
+var questions_default122 = {
   id: "original",
   variant: "original",
   subject: "Economics",
@@ -180283,41 +176290,8 @@ var questions_default485 = {
   ]
 };
 
-// src/data/question-bank/economics/2016/twin/twin1/questions.json
-var questions_default486 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Economics",
-  subject_slug: "economics",
-  year: 2016,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/economics/2016/twin/twin2/questions.json
-var questions_default487 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Economics",
-  subject_slug: "economics",
-  year: 2016,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/economics/2016/twin/twin3/questions.json
-var questions_default488 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Economics",
-  subject_slug: "economics",
-  year: 2016,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/economics/2017/original/questions.json
-var questions_default489 = {
+var questions_default123 = {
   id: "original",
   variant: "original",
   subject: "Economics",
@@ -181328,41 +177302,8 @@ var questions_default489 = {
   ]
 };
 
-// src/data/question-bank/economics/2017/twin/twin1/questions.json
-var questions_default490 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Economics",
-  subject_slug: "economics",
-  year: 2017,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/economics/2017/twin/twin2/questions.json
-var questions_default491 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Economics",
-  subject_slug: "economics",
-  year: 2017,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/economics/2017/twin/twin3/questions.json
-var questions_default492 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Economics",
-  subject_slug: "economics",
-  year: 2017,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/economics/2018/original/questions.json
-var questions_default493 = {
+var questions_default124 = {
   id: "original",
   variant: "original",
   subject: "Economics",
@@ -182623,41 +178564,8 @@ var questions_default493 = {
   ]
 };
 
-// src/data/question-bank/economics/2018/twin/twin1/questions.json
-var questions_default494 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Economics",
-  subject_slug: "economics",
-  year: 2018,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/economics/2018/twin/twin2/questions.json
-var questions_default495 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Economics",
-  subject_slug: "economics",
-  year: 2018,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/economics/2018/twin/twin3/questions.json
-var questions_default496 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Economics",
-  subject_slug: "economics",
-  year: 2018,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/economics/2019/original/questions.json
-var questions_default497 = {
+var questions_default125 = {
   id: "original",
   variant: "original",
   subject: "Economics",
@@ -183918,41 +179826,8 @@ var questions_default497 = {
   ]
 };
 
-// src/data/question-bank/economics/2019/twin/twin1/questions.json
-var questions_default498 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Economics",
-  subject_slug: "economics",
-  year: 2019,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/economics/2019/twin/twin2/questions.json
-var questions_default499 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Economics",
-  subject_slug: "economics",
-  year: 2019,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/economics/2019/twin/twin3/questions.json
-var questions_default500 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Economics",
-  subject_slug: "economics",
-  year: 2019,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/economics/2020/original/questions.json
-var questions_default501 = {
+var questions_default126 = {
   id: "original",
   variant: "original",
   subject: "Economics",
@@ -184963,41 +180838,8 @@ var questions_default501 = {
   ]
 };
 
-// src/data/question-bank/economics/2020/twin/twin1/questions.json
-var questions_default502 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Economics",
-  subject_slug: "economics",
-  year: 2020,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/economics/2020/twin/twin2/questions.json
-var questions_default503 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Economics",
-  subject_slug: "economics",
-  year: 2020,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/economics/2020/twin/twin3/questions.json
-var questions_default504 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Economics",
-  subject_slug: "economics",
-  year: 2020,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/economics/2021/original/questions.json
-var questions_default505 = {
+var questions_default127 = {
   id: "original",
   variant: "original",
   subject: "Economics",
@@ -186008,41 +181850,8 @@ var questions_default505 = {
   ]
 };
 
-// src/data/question-bank/economics/2021/twin/twin1/questions.json
-var questions_default506 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Economics",
-  subject_slug: "economics",
-  year: 2021,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/economics/2021/twin/twin2/questions.json
-var questions_default507 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Economics",
-  subject_slug: "economics",
-  year: 2021,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/economics/2021/twin/twin3/questions.json
-var questions_default508 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Economics",
-  subject_slug: "economics",
-  year: 2021,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/economics/2022/original/questions.json
-var questions_default509 = {
+var questions_default128 = {
   id: "original",
   variant: "original",
   subject: "Economics",
@@ -187053,41 +182862,8 @@ var questions_default509 = {
   ]
 };
 
-// src/data/question-bank/economics/2022/twin/twin1/questions.json
-var questions_default510 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Economics",
-  subject_slug: "economics",
-  year: 2022,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/economics/2022/twin/twin2/questions.json
-var questions_default511 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Economics",
-  subject_slug: "economics",
-  year: 2022,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/economics/2022/twin/twin3/questions.json
-var questions_default512 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Economics",
-  subject_slug: "economics",
-  year: 2022,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/economics/2023/original/questions.json
-var questions_default513 = {
+var questions_default129 = {
   id: "original",
   variant: "original",
   subject: "Economics",
@@ -188098,41 +183874,8 @@ var questions_default513 = {
   ]
 };
 
-// src/data/question-bank/economics/2023/twin/twin1/questions.json
-var questions_default514 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Economics",
-  subject_slug: "economics",
-  year: 2023,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/economics/2023/twin/twin2/questions.json
-var questions_default515 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Economics",
-  subject_slug: "economics",
-  year: 2023,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/economics/2023/twin/twin3/questions.json
-var questions_default516 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Economics",
-  subject_slug: "economics",
-  year: 2023,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/economics/2024/original/questions.json
-var questions_default517 = {
+var questions_default130 = {
   id: "original",
   variant: "original",
   subject: "Economics",
@@ -189143,41 +184886,8 @@ var questions_default517 = {
   ]
 };
 
-// src/data/question-bank/economics/2024/twin/twin1/questions.json
-var questions_default518 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Economics",
-  subject_slug: "economics",
-  year: 2024,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/economics/2024/twin/twin2/questions.json
-var questions_default519 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Economics",
-  subject_slug: "economics",
-  year: 2024,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/economics/2024/twin/twin3/questions.json
-var questions_default520 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Economics",
-  subject_slug: "economics",
-  year: 2024,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/economics/2025/original/questions.json
-var questions_default521 = {
+var questions_default131 = {
   id: "original",
   variant: "original",
   subject: "Economics",
@@ -190188,41 +185898,8 @@ var questions_default521 = {
   ]
 };
 
-// src/data/question-bank/economics/2025/twin/twin1/questions.json
-var questions_default522 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Economics",
-  subject_slug: "economics",
-  year: 2025,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/economics/2025/twin/twin2/questions.json
-var questions_default523 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Economics",
-  subject_slug: "economics",
-  year: 2025,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/economics/2025/twin/twin3/questions.json
-var questions_default524 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Economics",
-  subject_slug: "economics",
-  year: 2025,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/economics/2026/original/questions.json
-var questions_default525 = {
+var questions_default132 = {
   id: "original",
   variant: "original",
   subject: "Economics",
@@ -191483,41 +187160,8 @@ var questions_default525 = {
   ]
 };
 
-// src/data/question-bank/economics/2026/twin/twin1/questions.json
-var questions_default526 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Economics",
-  subject_slug: "economics",
-  year: 2026,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/economics/2026/twin/twin2/questions.json
-var questions_default527 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Economics",
-  subject_slug: "economics",
-  year: 2026,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/economics/2026/twin/twin3/questions.json
-var questions_default528 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Economics",
-  subject_slug: "economics",
-  year: 2026,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/accounting/1997/original/questions.json
-var questions_default529 = {
+var questions_default133 = {
   id: "original",
   variant: "original",
   subject: "Financial Accounting",
@@ -192998,41 +188642,8 @@ var questions_default529 = {
   ]
 };
 
-// src/data/question-bank/accounting/1997/twin/twin1/questions.json
-var questions_default530 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Financial Accounting",
-  subject_slug: "accounting",
-  year: 1997,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/accounting/1997/twin/twin2/questions.json
-var questions_default531 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Financial Accounting",
-  subject_slug: "accounting",
-  year: 1997,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/accounting/1997/twin/twin3/questions.json
-var questions_default532 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Financial Accounting",
-  subject_slug: "accounting",
-  year: 1997,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/accounting/1998/original/questions.json
-var questions_default533 = {
+var questions_default134 = {
   id: "original",
   variant: "original",
   subject: "Financial Accounting",
@@ -193496,41 +189107,8 @@ var questions_default533 = {
   ]
 };
 
-// src/data/question-bank/accounting/1998/twin/twin1/questions.json
-var questions_default534 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Financial Accounting",
-  subject_slug: "accounting",
-  year: 1998,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/accounting/1998/twin/twin2/questions.json
-var questions_default535 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Financial Accounting",
-  subject_slug: "accounting",
-  year: 1998,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/accounting/1998/twin/twin3/questions.json
-var questions_default536 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Financial Accounting",
-  subject_slug: "accounting",
-  year: 1998,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/accounting/1999/original/questions.json
-var questions_default537 = {
+var questions_default135 = {
   id: "original",
   variant: "original",
   subject: "Financial Accounting",
@@ -194990,41 +190568,8 @@ var questions_default537 = {
   ]
 };
 
-// src/data/question-bank/accounting/1999/twin/twin1/questions.json
-var questions_default538 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Financial Accounting",
-  subject_slug: "accounting",
-  year: 1999,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/accounting/1999/twin/twin2/questions.json
-var questions_default539 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Financial Accounting",
-  subject_slug: "accounting",
-  year: 1999,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/accounting/1999/twin/twin3/questions.json
-var questions_default540 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Financial Accounting",
-  subject_slug: "accounting",
-  year: 1999,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/accounting/2000/original/questions.json
-var questions_default541 = {
+var questions_default136 = {
   id: "original",
   variant: "original",
   subject: "Financial Accounting",
@@ -196469,41 +192014,8 @@ var questions_default541 = {
   ]
 };
 
-// src/data/question-bank/accounting/2000/twin/twin1/questions.json
-var questions_default542 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Financial Accounting",
-  subject_slug: "accounting",
-  year: 2e3,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/accounting/2000/twin/twin2/questions.json
-var questions_default543 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Financial Accounting",
-  subject_slug: "accounting",
-  year: 2e3,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/accounting/2000/twin/twin3/questions.json
-var questions_default544 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Financial Accounting",
-  subject_slug: "accounting",
-  year: 2e3,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/accounting/2001/original/questions.json
-var questions_default545 = {
+var questions_default137 = {
   id: "original",
   variant: "original",
   subject: "Financial Accounting",
@@ -197968,41 +193480,8 @@ var questions_default545 = {
   ]
 };
 
-// src/data/question-bank/accounting/2001/twin/twin1/questions.json
-var questions_default546 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Financial Accounting",
-  subject_slug: "accounting",
-  year: 2001,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/accounting/2001/twin/twin2/questions.json
-var questions_default547 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Financial Accounting",
-  subject_slug: "accounting",
-  year: 2001,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/accounting/2001/twin/twin3/questions.json
-var questions_default548 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Financial Accounting",
-  subject_slug: "accounting",
-  year: 2001,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/accounting/2002/original/questions.json
-var questions_default549 = {
+var questions_default138 = {
   id: "original",
   variant: "original",
   subject: "Financial Accounting",
@@ -199474,41 +194953,8 @@ var questions_default549 = {
   ]
 };
 
-// src/data/question-bank/accounting/2002/twin/twin1/questions.json
-var questions_default550 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Financial Accounting",
-  subject_slug: "accounting",
-  year: 2002,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/accounting/2002/twin/twin2/questions.json
-var questions_default551 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Financial Accounting",
-  subject_slug: "accounting",
-  year: 2002,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/accounting/2002/twin/twin3/questions.json
-var questions_default552 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Financial Accounting",
-  subject_slug: "accounting",
-  year: 2002,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/accounting/2003/original/questions.json
-var questions_default553 = {
+var questions_default139 = {
   id: "original",
   variant: "original",
   subject: "Financial Accounting",
@@ -200977,41 +196423,8 @@ var questions_default553 = {
   ]
 };
 
-// src/data/question-bank/accounting/2003/twin/twin1/questions.json
-var questions_default554 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Financial Accounting",
-  subject_slug: "accounting",
-  year: 2003,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/accounting/2003/twin/twin2/questions.json
-var questions_default555 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Financial Accounting",
-  subject_slug: "accounting",
-  year: 2003,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/accounting/2003/twin/twin3/questions.json
-var questions_default556 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Financial Accounting",
-  subject_slug: "accounting",
-  year: 2003,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/accounting/2004/original/questions.json
-var questions_default557 = {
+var questions_default140 = {
   id: "original",
   variant: "original",
   subject: "Financial Accounting",
@@ -203599,41 +199012,8 @@ var questions_default557 = {
   ]
 };
 
-// src/data/question-bank/accounting/2004/twin/twin1/questions.json
-var questions_default558 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Financial Accounting",
-  subject_slug: "accounting",
-  year: 2004,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/accounting/2004/twin/twin2/questions.json
-var questions_default559 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Financial Accounting",
-  subject_slug: "accounting",
-  year: 2004,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/accounting/2004/twin/twin3/questions.json
-var questions_default560 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Financial Accounting",
-  subject_slug: "accounting",
-  year: 2004,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/accounting/2005/original/questions.json
-var questions_default561 = {
+var questions_default141 = {
   id: "original",
   variant: "original",
   subject: "Financial Accounting",
@@ -205105,41 +200485,8 @@ var questions_default561 = {
   ]
 };
 
-// src/data/question-bank/accounting/2005/twin/twin1/questions.json
-var questions_default562 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Financial Accounting",
-  subject_slug: "accounting",
-  year: 2005,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/accounting/2005/twin/twin2/questions.json
-var questions_default563 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Financial Accounting",
-  subject_slug: "accounting",
-  year: 2005,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/accounting/2005/twin/twin3/questions.json
-var questions_default564 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Financial Accounting",
-  subject_slug: "accounting",
-  year: 2005,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/accounting/2006/original/questions.json
-var questions_default565 = {
+var questions_default142 = {
   id: "original",
   variant: "original",
   subject: "Financial Accounting",
@@ -206583,41 +201930,8 @@ var questions_default565 = {
   ]
 };
 
-// src/data/question-bank/accounting/2006/twin/twin1/questions.json
-var questions_default566 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Financial Accounting",
-  subject_slug: "accounting",
-  year: 2006,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/accounting/2006/twin/twin2/questions.json
-var questions_default567 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Financial Accounting",
-  subject_slug: "accounting",
-  year: 2006,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/accounting/2006/twin/twin3/questions.json
-var questions_default568 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Financial Accounting",
-  subject_slug: "accounting",
-  year: 2006,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/accounting/2007/original/questions.json
-var questions_default569 = {
+var questions_default143 = {
   id: "original",
   variant: "original",
   subject: "Financial Accounting",
@@ -207843,41 +203157,8 @@ var questions_default569 = {
   ]
 };
 
-// src/data/question-bank/accounting/2007/twin/twin1/questions.json
-var questions_default570 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Financial Accounting",
-  subject_slug: "accounting",
-  year: 2007,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/accounting/2007/twin/twin2/questions.json
-var questions_default571 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Financial Accounting",
-  subject_slug: "accounting",
-  year: 2007,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/accounting/2007/twin/twin3/questions.json
-var questions_default572 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Financial Accounting",
-  subject_slug: "accounting",
-  year: 2007,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/accounting/2008/original/questions.json
-var questions_default573 = {
+var questions_default144 = {
   id: "original",
   variant: "original",
   subject: "Financial Accounting",
@@ -209352,41 +204633,8 @@ var questions_default573 = {
   ]
 };
 
-// src/data/question-bank/accounting/2008/twin/twin1/questions.json
-var questions_default574 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Financial Accounting",
-  subject_slug: "accounting",
-  year: 2008,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/accounting/2008/twin/twin2/questions.json
-var questions_default575 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Financial Accounting",
-  subject_slug: "accounting",
-  year: 2008,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/accounting/2008/twin/twin3/questions.json
-var questions_default576 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Financial Accounting",
-  subject_slug: "accounting",
-  year: 2008,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/accounting/2009/original/questions.json
-var questions_default577 = {
+var questions_default145 = {
   id: "original",
   variant: "original",
   subject: "Financial Accounting",
@@ -210510,41 +205758,8 @@ var questions_default577 = {
   ]
 };
 
-// src/data/question-bank/accounting/2009/twin/twin1/questions.json
-var questions_default578 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Financial Accounting",
-  subject_slug: "accounting",
-  year: 2009,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/accounting/2009/twin/twin2/questions.json
-var questions_default579 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Financial Accounting",
-  subject_slug: "accounting",
-  year: 2009,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/accounting/2009/twin/twin3/questions.json
-var questions_default580 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Financial Accounting",
-  subject_slug: "accounting",
-  year: 2009,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/accounting/2010/original/questions.json
-var questions_default581 = {
+var questions_default146 = {
   id: "original",
   variant: "original",
   subject: "Financial Accounting",
@@ -211524,41 +206739,8 @@ var questions_default581 = {
   ]
 };
 
-// src/data/question-bank/accounting/2010/twin/twin1/questions.json
-var questions_default582 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Financial Accounting",
-  subject_slug: "accounting",
-  year: 2010,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/accounting/2010/twin/twin2/questions.json
-var questions_default583 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Financial Accounting",
-  subject_slug: "accounting",
-  year: 2010,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/accounting/2010/twin/twin3/questions.json
-var questions_default584 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Financial Accounting",
-  subject_slug: "accounting",
-  year: 2010,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/accounting/2011/original/questions.json
-var questions_default585 = {
+var questions_default147 = {
   id: "original",
   variant: "original",
   subject: "Financial Accounting",
@@ -213000,41 +208182,8 @@ var questions_default585 = {
   ]
 };
 
-// src/data/question-bank/accounting/2011/twin/twin1/questions.json
-var questions_default586 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Financial Accounting",
-  subject_slug: "accounting",
-  year: 2011,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/accounting/2011/twin/twin2/questions.json
-var questions_default587 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Financial Accounting",
-  subject_slug: "accounting",
-  year: 2011,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/accounting/2011/twin/twin3/questions.json
-var questions_default588 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Financial Accounting",
-  subject_slug: "accounting",
-  year: 2011,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/accounting/2012/original/questions.json
-var questions_default589 = {
+var questions_default148 = {
   id: "original",
   variant: "original",
   subject: "Financial Accounting",
@@ -214468,41 +209617,8 @@ var questions_default589 = {
   ]
 };
 
-// src/data/question-bank/accounting/2012/twin/twin1/questions.json
-var questions_default590 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Financial Accounting",
-  subject_slug: "accounting",
-  year: 2012,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/accounting/2012/twin/twin2/questions.json
-var questions_default591 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Financial Accounting",
-  subject_slug: "accounting",
-  year: 2012,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/accounting/2012/twin/twin3/questions.json
-var questions_default592 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Financial Accounting",
-  subject_slug: "accounting",
-  year: 2012,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/accounting/2013/original/questions.json
-var questions_default593 = {
+var questions_default149 = {
   id: "original",
   variant: "original",
   subject: "Financial Accounting",
@@ -215926,41 +211042,8 @@ var questions_default593 = {
   ]
 };
 
-// src/data/question-bank/accounting/2013/twin/twin1/questions.json
-var questions_default594 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Financial Accounting",
-  subject_slug: "accounting",
-  year: 2013,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/accounting/2013/twin/twin2/questions.json
-var questions_default595 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Financial Accounting",
-  subject_slug: "accounting",
-  year: 2013,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/accounting/2013/twin/twin3/questions.json
-var questions_default596 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Financial Accounting",
-  subject_slug: "accounting",
-  year: 2013,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/accounting/2014/original/questions.json
-var questions_default597 = {
+var questions_default150 = {
   id: "original",
   variant: "original",
   subject: "Financial Accounting",
@@ -217456,41 +212539,8 @@ var questions_default597 = {
   ]
 };
 
-// src/data/question-bank/accounting/2014/twin/twin1/questions.json
-var questions_default598 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Financial Accounting",
-  subject_slug: "accounting",
-  year: 2014,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/accounting/2014/twin/twin2/questions.json
-var questions_default599 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Financial Accounting",
-  subject_slug: "accounting",
-  year: 2014,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/accounting/2014/twin/twin3/questions.json
-var questions_default600 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Financial Accounting",
-  subject_slug: "accounting",
-  year: 2014,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/accounting/2015/original/questions.json
-var questions_default601 = {
+var questions_default151 = {
   id: "original",
   variant: "original",
   subject: "Financial Accounting",
@@ -218914,41 +213964,8 @@ var questions_default601 = {
   ]
 };
 
-// src/data/question-bank/accounting/2015/twin/twin1/questions.json
-var questions_default602 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Financial Accounting",
-  subject_slug: "accounting",
-  year: 2015,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/accounting/2015/twin/twin2/questions.json
-var questions_default603 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Financial Accounting",
-  subject_slug: "accounting",
-  year: 2015,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/accounting/2015/twin/twin3/questions.json
-var questions_default604 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Financial Accounting",
-  subject_slug: "accounting",
-  year: 2015,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/accounting/2016/original/questions.json
-var questions_default605 = {
+var questions_default152 = {
   id: "original",
   variant: "original",
   subject: "Financial Accounting",
@@ -221086,41 +216103,8 @@ var questions_default605 = {
   ]
 };
 
-// src/data/question-bank/accounting/2016/twin/twin1/questions.json
-var questions_default606 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Financial Accounting",
-  subject_slug: "accounting",
-  year: 2016,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/accounting/2016/twin/twin2/questions.json
-var questions_default607 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Financial Accounting",
-  subject_slug: "accounting",
-  year: 2016,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/accounting/2016/twin/twin3/questions.json
-var questions_default608 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Financial Accounting",
-  subject_slug: "accounting",
-  year: 2016,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/accounting/2017/original/questions.json
-var questions_default609 = {
+var questions_default153 = {
   id: "original",
   variant: "original",
   subject: "Financial Accounting",
@@ -222600,41 +217584,8 @@ var questions_default609 = {
   ]
 };
 
-// src/data/question-bank/accounting/2017/twin/twin1/questions.json
-var questions_default610 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Financial Accounting",
-  subject_slug: "accounting",
-  year: 2017,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/accounting/2017/twin/twin2/questions.json
-var questions_default611 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Financial Accounting",
-  subject_slug: "accounting",
-  year: 2017,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/accounting/2017/twin/twin3/questions.json
-var questions_default612 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Financial Accounting",
-  subject_slug: "accounting",
-  year: 2017,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/accounting/2018/original/questions.json
-var questions_default613 = {
+var questions_default154 = {
   id: "original",
   variant: "original",
   subject: "Financial Accounting",
@@ -224109,41 +219060,8 @@ var questions_default613 = {
   ]
 };
 
-// src/data/question-bank/accounting/2018/twin/twin1/questions.json
-var questions_default614 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Financial Accounting",
-  subject_slug: "accounting",
-  year: 2018,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/accounting/2018/twin/twin2/questions.json
-var questions_default615 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Financial Accounting",
-  subject_slug: "accounting",
-  year: 2018,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/accounting/2018/twin/twin3/questions.json
-var questions_default616 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Financial Accounting",
-  subject_slug: "accounting",
-  year: 2018,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/accounting/2019/original/questions.json
-var questions_default617 = {
+var questions_default155 = {
   id: "original",
   variant: "original",
   subject: "Financial Accounting",
@@ -225330,41 +220248,8 @@ var questions_default617 = {
   ]
 };
 
-// src/data/question-bank/accounting/2019/twin/twin1/questions.json
-var questions_default618 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Financial Accounting",
-  subject_slug: "accounting",
-  year: 2019,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/accounting/2019/twin/twin2/questions.json
-var questions_default619 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Financial Accounting",
-  subject_slug: "accounting",
-  year: 2019,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/accounting/2019/twin/twin3/questions.json
-var questions_default620 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Financial Accounting",
-  subject_slug: "accounting",
-  year: 2019,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/accounting/2020/original/questions.json
-var questions_default621 = {
+var questions_default156 = {
   id: "original",
   variant: "original",
   subject: "Financial Accounting",
@@ -226335,41 +221220,8 @@ var questions_default621 = {
   ]
 };
 
-// src/data/question-bank/accounting/2020/twin/twin1/questions.json
-var questions_default622 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Financial Accounting",
-  subject_slug: "accounting",
-  year: 2020,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/accounting/2020/twin/twin2/questions.json
-var questions_default623 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Financial Accounting",
-  subject_slug: "accounting",
-  year: 2020,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/accounting/2020/twin/twin3/questions.json
-var questions_default624 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Financial Accounting",
-  subject_slug: "accounting",
-  year: 2020,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/accounting/2021/original/questions.json
-var questions_default625 = {
+var questions_default157 = {
   id: "original",
   variant: "original",
   subject: "Financial Accounting",
@@ -227556,41 +222408,8 @@ var questions_default625 = {
   ]
 };
 
-// src/data/question-bank/accounting/2021/twin/twin1/questions.json
-var questions_default626 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Financial Accounting",
-  subject_slug: "accounting",
-  year: 2021,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/accounting/2021/twin/twin2/questions.json
-var questions_default627 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Financial Accounting",
-  subject_slug: "accounting",
-  year: 2021,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/accounting/2021/twin/twin3/questions.json
-var questions_default628 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Financial Accounting",
-  subject_slug: "accounting",
-  year: 2021,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/accounting/2022/original/questions.json
-var questions_default629 = {
+var questions_default158 = {
   id: "original",
   variant: "original",
   subject: "Financial Accounting",
@@ -228786,41 +223605,8 @@ var questions_default629 = {
   ]
 };
 
-// src/data/question-bank/accounting/2022/twin/twin1/questions.json
-var questions_default630 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Financial Accounting",
-  subject_slug: "accounting",
-  year: 2022,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/accounting/2022/twin/twin2/questions.json
-var questions_default631 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Financial Accounting",
-  subject_slug: "accounting",
-  year: 2022,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/accounting/2022/twin/twin3/questions.json
-var questions_default632 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Financial Accounting",
-  subject_slug: "accounting",
-  year: 2022,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/accounting/2023/original/questions.json
-var questions_default633 = {
+var questions_default159 = {
   id: "original",
   variant: "original",
   subject: "Financial Accounting",
@@ -230019,41 +224805,8 @@ var questions_default633 = {
   ]
 };
 
-// src/data/question-bank/accounting/2023/twin/twin1/questions.json
-var questions_default634 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Financial Accounting",
-  subject_slug: "accounting",
-  year: 2023,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/accounting/2023/twin/twin2/questions.json
-var questions_default635 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Financial Accounting",
-  subject_slug: "accounting",
-  year: 2023,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/accounting/2023/twin/twin3/questions.json
-var questions_default636 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Financial Accounting",
-  subject_slug: "accounting",
-  year: 2023,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/accounting/2024/original/questions.json
-var questions_default637 = {
+var questions_default160 = {
   id: "original",
   variant: "original",
   subject: "Financial Accounting",
@@ -231237,41 +225990,8 @@ var questions_default637 = {
   ]
 };
 
-// src/data/question-bank/accounting/2024/twin/twin1/questions.json
-var questions_default638 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Financial Accounting",
-  subject_slug: "accounting",
-  year: 2024,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/accounting/2024/twin/twin2/questions.json
-var questions_default639 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Financial Accounting",
-  subject_slug: "accounting",
-  year: 2024,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/accounting/2024/twin/twin3/questions.json
-var questions_default640 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Financial Accounting",
-  subject_slug: "accounting",
-  year: 2024,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/accounting/2025/original/questions.json
-var questions_default641 = {
+var questions_default161 = {
   id: "original",
   variant: "original",
   subject: "Financial Accounting",
@@ -232461,41 +227181,8 @@ var questions_default641 = {
   ]
 };
 
-// src/data/question-bank/accounting/2025/twin/twin1/questions.json
-var questions_default642 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Financial Accounting",
-  subject_slug: "accounting",
-  year: 2025,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/accounting/2025/twin/twin2/questions.json
-var questions_default643 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Financial Accounting",
-  subject_slug: "accounting",
-  year: 2025,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/accounting/2025/twin/twin3/questions.json
-var questions_default644 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Financial Accounting",
-  subject_slug: "accounting",
-  year: 2025,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/commerce/2000/original/questions.json
-var questions_default645 = {
+var questions_default162 = {
   id: "original",
   variant: "original",
   subject: "Commerce",
@@ -233881,41 +228568,8 @@ var questions_default645 = {
   ]
 };
 
-// src/data/question-bank/commerce/2000/twin/twin1/questions.json
-var questions_default646 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Commerce",
-  subject_slug: "commerce",
-  year: 2e3,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/commerce/2000/twin/twin2/questions.json
-var questions_default647 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Commerce",
-  subject_slug: "commerce",
-  year: 2e3,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/commerce/2000/twin/twin3/questions.json
-var questions_default648 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Commerce",
-  subject_slug: "commerce",
-  year: 2e3,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/commerce/2001/original/questions.json
-var questions_default649 = {
+var questions_default163 = {
   id: "original",
   variant: "original",
   subject: "Commerce",
@@ -235348,41 +230002,8 @@ var questions_default649 = {
   ]
 };
 
-// src/data/question-bank/commerce/2001/twin/twin1/questions.json
-var questions_default650 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Commerce",
-  subject_slug: "commerce",
-  year: 2001,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/commerce/2001/twin/twin2/questions.json
-var questions_default651 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Commerce",
-  subject_slug: "commerce",
-  year: 2001,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/commerce/2001/twin/twin3/questions.json
-var questions_default652 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Commerce",
-  subject_slug: "commerce",
-  year: 2001,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/commerce/2002/original/questions.json
-var questions_default653 = {
+var questions_default164 = {
   id: "original",
   variant: "original",
   subject: "Commerce",
@@ -236874,41 +231495,8 @@ var questions_default653 = {
   ]
 };
 
-// src/data/question-bank/commerce/2002/twin/twin1/questions.json
-var questions_default654 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Commerce",
-  subject_slug: "commerce",
-  year: 2002,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/commerce/2002/twin/twin2/questions.json
-var questions_default655 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Commerce",
-  subject_slug: "commerce",
-  year: 2002,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/commerce/2002/twin/twin3/questions.json
-var questions_default656 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Commerce",
-  subject_slug: "commerce",
-  year: 2002,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/commerce/2003/original/questions.json
-var questions_default657 = {
+var questions_default165 = {
   id: "original",
   variant: "original",
   subject: "Commerce",
@@ -238347,41 +232935,8 @@ var questions_default657 = {
   ]
 };
 
-// src/data/question-bank/commerce/2003/twin/twin1/questions.json
-var questions_default658 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Commerce",
-  subject_slug: "commerce",
-  year: 2003,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/commerce/2003/twin/twin2/questions.json
-var questions_default659 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Commerce",
-  subject_slug: "commerce",
-  year: 2003,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/commerce/2003/twin/twin3/questions.json
-var questions_default660 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Commerce",
-  subject_slug: "commerce",
-  year: 2003,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/commerce/2004/original/questions.json
-var questions_default661 = {
+var questions_default166 = {
   id: "original",
   variant: "original",
   subject: "Commerce",
@@ -239877,41 +234432,8 @@ var questions_default661 = {
   ]
 };
 
-// src/data/question-bank/commerce/2004/twin/twin1/questions.json
-var questions_default662 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Commerce",
-  subject_slug: "commerce",
-  year: 2004,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/commerce/2004/twin/twin2/questions.json
-var questions_default663 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Commerce",
-  subject_slug: "commerce",
-  year: 2004,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/commerce/2004/twin/twin3/questions.json
-var questions_default664 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Commerce",
-  subject_slug: "commerce",
-  year: 2004,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/commerce/2005/original/questions.json
-var questions_default665 = {
+var questions_default167 = {
   id: "original",
   variant: "original",
   subject: "Commerce",
@@ -241407,41 +235929,8 @@ var questions_default665 = {
   ]
 };
 
-// src/data/question-bank/commerce/2005/twin/twin1/questions.json
-var questions_default666 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Commerce",
-  subject_slug: "commerce",
-  year: 2005,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/commerce/2005/twin/twin2/questions.json
-var questions_default667 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Commerce",
-  subject_slug: "commerce",
-  year: 2005,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/commerce/2005/twin/twin3/questions.json
-var questions_default668 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Commerce",
-  subject_slug: "commerce",
-  year: 2005,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/commerce/2006/original/questions.json
-var questions_default669 = {
+var questions_default168 = {
   id: "original",
   variant: "original",
   subject: "Commerce",
@@ -242831,41 +237320,8 @@ var questions_default669 = {
   ]
 };
 
-// src/data/question-bank/commerce/2006/twin/twin1/questions.json
-var questions_default670 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Commerce",
-  subject_slug: "commerce",
-  year: 2006,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/commerce/2006/twin/twin2/questions.json
-var questions_default671 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Commerce",
-  subject_slug: "commerce",
-  year: 2006,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/commerce/2006/twin/twin3/questions.json
-var questions_default672 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Commerce",
-  subject_slug: "commerce",
-  year: 2006,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/commerce/2007/original/questions.json
-var questions_default673 = {
+var questions_default169 = {
   id: "original",
   variant: "original",
   subject: "Commerce",
@@ -244296,41 +238752,8 @@ var questions_default673 = {
   ]
 };
 
-// src/data/question-bank/commerce/2007/twin/twin1/questions.json
-var questions_default674 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Commerce",
-  subject_slug: "commerce",
-  year: 2007,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/commerce/2007/twin/twin2/questions.json
-var questions_default675 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Commerce",
-  subject_slug: "commerce",
-  year: 2007,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/commerce/2007/twin/twin3/questions.json
-var questions_default676 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Commerce",
-  subject_slug: "commerce",
-  year: 2007,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/commerce/2008/original/questions.json
-var questions_default677 = {
+var questions_default170 = {
   id: "original",
   variant: "original",
   subject: "Commerce",
@@ -245815,41 +240238,8 @@ var questions_default677 = {
   ]
 };
 
-// src/data/question-bank/commerce/2008/twin/twin1/questions.json
-var questions_default678 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Commerce",
-  subject_slug: "commerce",
-  year: 2008,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/commerce/2008/twin/twin2/questions.json
-var questions_default679 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Commerce",
-  subject_slug: "commerce",
-  year: 2008,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/commerce/2008/twin/twin3/questions.json
-var questions_default680 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Commerce",
-  subject_slug: "commerce",
-  year: 2008,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/commerce/2009/original/questions.json
-var questions_default681 = {
+var questions_default171 = {
   id: "original",
   variant: "original",
   subject: "Commerce",
@@ -247281,41 +241671,8 @@ var questions_default681 = {
   ]
 };
 
-// src/data/question-bank/commerce/2009/twin/twin1/questions.json
-var questions_default682 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Commerce",
-  subject_slug: "commerce",
-  year: 2009,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/commerce/2009/twin/twin2/questions.json
-var questions_default683 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Commerce",
-  subject_slug: "commerce",
-  year: 2009,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/commerce/2009/twin/twin3/questions.json
-var questions_default684 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Commerce",
-  subject_slug: "commerce",
-  year: 2009,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/commerce/2010/original/questions.json
-var questions_default685 = {
+var questions_default172 = {
   id: "original",
   variant: "original",
   subject: "Commerce",
@@ -248784,41 +243141,8 @@ var questions_default685 = {
   ]
 };
 
-// src/data/question-bank/commerce/2010/twin/twin1/questions.json
-var questions_default686 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Commerce",
-  subject_slug: "commerce",
-  year: 2010,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/commerce/2010/twin/twin2/questions.json
-var questions_default687 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Commerce",
-  subject_slug: "commerce",
-  year: 2010,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/commerce/2010/twin/twin3/questions.json
-var questions_default688 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Commerce",
-  subject_slug: "commerce",
-  year: 2010,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/commerce/2011/original/questions.json
-var questions_default689 = {
+var questions_default173 = {
   id: "original",
   variant: "original",
   subject: "Commerce",
@@ -250249,41 +244573,8 @@ var questions_default689 = {
   ]
 };
 
-// src/data/question-bank/commerce/2011/twin/twin1/questions.json
-var questions_default690 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Commerce",
-  subject_slug: "commerce",
-  year: 2011,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/commerce/2011/twin/twin2/questions.json
-var questions_default691 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Commerce",
-  subject_slug: "commerce",
-  year: 2011,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/commerce/2011/twin/twin3/questions.json
-var questions_default692 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Commerce",
-  subject_slug: "commerce",
-  year: 2011,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/commerce/2012/original/questions.json
-var questions_default693 = {
+var questions_default174 = {
   id: "original",
   variant: "original",
   subject: "Commerce",
@@ -251746,41 +246037,8 @@ var questions_default693 = {
   ]
 };
 
-// src/data/question-bank/commerce/2012/twin/twin1/questions.json
-var questions_default694 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Commerce",
-  subject_slug: "commerce",
-  year: 2012,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/commerce/2012/twin/twin2/questions.json
-var questions_default695 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Commerce",
-  subject_slug: "commerce",
-  year: 2012,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/commerce/2012/twin/twin3/questions.json
-var questions_default696 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Commerce",
-  subject_slug: "commerce",
-  year: 2012,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/commerce/2013/original/questions.json
-var questions_default697 = {
+var questions_default175 = {
   id: "original",
   variant: "original",
   subject: "Commerce",
@@ -253201,41 +247459,8 @@ var questions_default697 = {
   ]
 };
 
-// src/data/question-bank/commerce/2013/twin/twin1/questions.json
-var questions_default698 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Commerce",
-  subject_slug: "commerce",
-  year: 2013,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/commerce/2013/twin/twin2/questions.json
-var questions_default699 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Commerce",
-  subject_slug: "commerce",
-  year: 2013,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/commerce/2013/twin/twin3/questions.json
-var questions_default700 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Commerce",
-  subject_slug: "commerce",
-  year: 2013,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/commerce/2016/original/questions.json
-var questions_default701 = {
+var questions_default176 = {
   id: "original",
   variant: "original",
   subject: "Commerce",
@@ -254398,41 +248623,8 @@ var questions_default701 = {
   ]
 };
 
-// src/data/question-bank/commerce/2016/twin/twin1/questions.json
-var questions_default702 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Commerce",
-  subject_slug: "commerce",
-  year: 2016,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/commerce/2016/twin/twin2/questions.json
-var questions_default703 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Commerce",
-  subject_slug: "commerce",
-  year: 2016,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/commerce/2016/twin/twin3/questions.json
-var questions_default704 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Commerce",
-  subject_slug: "commerce",
-  year: 2016,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/government/2001/original/questions.json
-var questions_default705 = {
+var questions_default177 = {
   id: "original",
   variant: "original",
   subject: "Government",
@@ -255943,41 +250135,8 @@ var questions_default705 = {
   ]
 };
 
-// src/data/question-bank/government/2001/twin/twin1/questions.json
-var questions_default706 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Government",
-  subject_slug: "government",
-  year: 2001,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/government/2001/twin/twin2/questions.json
-var questions_default707 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Government",
-  subject_slug: "government",
-  year: 2001,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/government/2001/twin/twin3/questions.json
-var questions_default708 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Government",
-  subject_slug: "government",
-  year: 2001,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/government/2002/original/questions.json
-var questions_default709 = {
+var questions_default178 = {
   id: "original",
   variant: "original",
   subject: "Government",
@@ -257488,41 +251647,8 @@ var questions_default709 = {
   ]
 };
 
-// src/data/question-bank/government/2002/twin/twin1/questions.json
-var questions_default710 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Government",
-  subject_slug: "government",
-  year: 2002,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/government/2002/twin/twin2/questions.json
-var questions_default711 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Government",
-  subject_slug: "government",
-  year: 2002,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/government/2002/twin/twin3/questions.json
-var questions_default712 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Government",
-  subject_slug: "government",
-  year: 2002,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/government/2003/original/questions.json
-var questions_default713 = {
+var questions_default179 = {
   id: "original",
   variant: "original",
   subject: "Government",
@@ -259033,41 +253159,8 @@ var questions_default713 = {
   ]
 };
 
-// src/data/question-bank/government/2003/twin/twin1/questions.json
-var questions_default714 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Government",
-  subject_slug: "government",
-  year: 2003,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/government/2003/twin/twin2/questions.json
-var questions_default715 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Government",
-  subject_slug: "government",
-  year: 2003,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/government/2003/twin/twin3/questions.json
-var questions_default716 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Government",
-  subject_slug: "government",
-  year: 2003,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/government/2004/original/questions.json
-var questions_default717 = {
+var questions_default180 = {
   id: "original",
   variant: "original",
   subject: "Government",
@@ -260578,41 +254671,8 @@ var questions_default717 = {
   ]
 };
 
-// src/data/question-bank/government/2004/twin/twin1/questions.json
-var questions_default718 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Government",
-  subject_slug: "government",
-  year: 2004,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/government/2004/twin/twin2/questions.json
-var questions_default719 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Government",
-  subject_slug: "government",
-  year: 2004,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/government/2004/twin/twin3/questions.json
-var questions_default720 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Government",
-  subject_slug: "government",
-  year: 2004,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/government/2005/original/questions.json
-var questions_default721 = {
+var questions_default181 = {
   id: "original",
   variant: "original",
   subject: "Government",
@@ -262123,41 +256183,8 @@ var questions_default721 = {
   ]
 };
 
-// src/data/question-bank/government/2005/twin/twin1/questions.json
-var questions_default722 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Government",
-  subject_slug: "government",
-  year: 2005,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/government/2005/twin/twin2/questions.json
-var questions_default723 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Government",
-  subject_slug: "government",
-  year: 2005,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/government/2005/twin/twin3/questions.json
-var questions_default724 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Government",
-  subject_slug: "government",
-  year: 2005,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/government/2006/original/questions.json
-var questions_default725 = {
+var questions_default182 = {
   id: "original",
   variant: "original",
   subject: "Government",
@@ -263668,41 +257695,8 @@ var questions_default725 = {
   ]
 };
 
-// src/data/question-bank/government/2006/twin/twin1/questions.json
-var questions_default726 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Government",
-  subject_slug: "government",
-  year: 2006,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/government/2006/twin/twin2/questions.json
-var questions_default727 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Government",
-  subject_slug: "government",
-  year: 2006,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/government/2006/twin/twin3/questions.json
-var questions_default728 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Government",
-  subject_slug: "government",
-  year: 2006,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/government/2007/original/questions.json
-var questions_default729 = {
+var questions_default183 = {
   id: "original",
   variant: "original",
   subject: "Government",
@@ -265213,41 +259207,8 @@ var questions_default729 = {
   ]
 };
 
-// src/data/question-bank/government/2007/twin/twin1/questions.json
-var questions_default730 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Government",
-  subject_slug: "government",
-  year: 2007,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/government/2007/twin/twin2/questions.json
-var questions_default731 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Government",
-  subject_slug: "government",
-  year: 2007,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/government/2007/twin/twin3/questions.json
-var questions_default732 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Government",
-  subject_slug: "government",
-  year: 2007,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/government/2008/original/questions.json
-var questions_default733 = {
+var questions_default184 = {
   id: "original",
   variant: "original",
   subject: "Government",
@@ -266728,41 +260689,8 @@ var questions_default733 = {
   ]
 };
 
-// src/data/question-bank/government/2008/twin/twin1/questions.json
-var questions_default734 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Government",
-  subject_slug: "government",
-  year: 2008,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/government/2008/twin/twin2/questions.json
-var questions_default735 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Government",
-  subject_slug: "government",
-  year: 2008,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/government/2008/twin/twin3/questions.json
-var questions_default736 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Government",
-  subject_slug: "government",
-  year: 2008,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/government/2009/original/questions.json
-var questions_default737 = {
+var questions_default185 = {
   id: "original",
   variant: "original",
   subject: "Government",
@@ -268273,41 +262201,8 @@ var questions_default737 = {
   ]
 };
 
-// src/data/question-bank/government/2009/twin/twin1/questions.json
-var questions_default738 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Government",
-  subject_slug: "government",
-  year: 2009,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/government/2009/twin/twin2/questions.json
-var questions_default739 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Government",
-  subject_slug: "government",
-  year: 2009,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/government/2009/twin/twin3/questions.json
-var questions_default740 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Government",
-  subject_slug: "government",
-  year: 2009,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/government/2010/original/questions.json
-var questions_default741 = {
+var questions_default186 = {
   id: "original",
   variant: "original",
   subject: "Government",
@@ -269788,41 +263683,8 @@ var questions_default741 = {
   ]
 };
 
-// src/data/question-bank/government/2010/twin/twin1/questions.json
-var questions_default742 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Government",
-  subject_slug: "government",
-  year: 2010,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/government/2010/twin/twin2/questions.json
-var questions_default743 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Government",
-  subject_slug: "government",
-  year: 2010,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/government/2010/twin/twin3/questions.json
-var questions_default744 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Government",
-  subject_slug: "government",
-  year: 2010,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/government/2011/original/questions.json
-var questions_default745 = {
+var questions_default187 = {
   id: "original",
   variant: "original",
   subject: "Government",
@@ -271299,41 +265161,8 @@ var questions_default745 = {
   ]
 };
 
-// src/data/question-bank/government/2011/twin/twin1/questions.json
-var questions_default746 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Government",
-  subject_slug: "government",
-  year: 2011,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/government/2011/twin/twin2/questions.json
-var questions_default747 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Government",
-  subject_slug: "government",
-  year: 2011,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/government/2011/twin/twin3/questions.json
-var questions_default748 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Government",
-  subject_slug: "government",
-  year: 2011,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/government/2012/original/questions.json
-var questions_default749 = {
+var questions_default188 = {
   id: "original",
   variant: "original",
   subject: "Government",
@@ -272814,41 +266643,8 @@ var questions_default749 = {
   ]
 };
 
-// src/data/question-bank/government/2012/twin/twin1/questions.json
-var questions_default750 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Government",
-  subject_slug: "government",
-  year: 2012,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/government/2012/twin/twin2/questions.json
-var questions_default751 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Government",
-  subject_slug: "government",
-  year: 2012,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/government/2012/twin/twin3/questions.json
-var questions_default752 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Government",
-  subject_slug: "government",
-  year: 2012,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/government/2013/original/questions.json
-var questions_default753 = {
+var questions_default189 = {
   id: "original",
   variant: "original",
   subject: "Government",
@@ -274329,41 +268125,8 @@ var questions_default753 = {
   ]
 };
 
-// src/data/question-bank/government/2013/twin/twin1/questions.json
-var questions_default754 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Government",
-  subject_slug: "government",
-  year: 2013,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/government/2013/twin/twin2/questions.json
-var questions_default755 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Government",
-  subject_slug: "government",
-  year: 2013,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/government/2013/twin/twin3/questions.json
-var questions_default756 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Government",
-  subject_slug: "government",
-  year: 2013,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/government/2014/original/questions.json
-var questions_default757 = {
+var questions_default190 = {
   id: "original",
   variant: "original",
   subject: "Government",
@@ -275844,41 +269607,8 @@ var questions_default757 = {
   ]
 };
 
-// src/data/question-bank/government/2014/twin/twin1/questions.json
-var questions_default758 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Government",
-  subject_slug: "government",
-  year: 2014,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/government/2014/twin/twin2/questions.json
-var questions_default759 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Government",
-  subject_slug: "government",
-  year: 2014,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/government/2014/twin/twin3/questions.json
-var questions_default760 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Government",
-  subject_slug: "government",
-  year: 2014,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/government/2015/original/questions.json
-var questions_default761 = {
+var questions_default191 = {
   id: "original",
   variant: "original",
   subject: "Government",
@@ -277389,41 +271119,8 @@ var questions_default761 = {
   ]
 };
 
-// src/data/question-bank/government/2015/twin/twin1/questions.json
-var questions_default762 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Government",
-  subject_slug: "government",
-  year: 2015,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/government/2015/twin/twin2/questions.json
-var questions_default763 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Government",
-  subject_slug: "government",
-  year: 2015,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/government/2015/twin/twin3/questions.json
-var questions_default764 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Government",
-  subject_slug: "government",
-  year: 2015,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/government/2016/original/questions.json
-var questions_default765 = {
+var questions_default192 = {
   id: "original",
   variant: "original",
   subject: "Government",
@@ -278934,41 +272631,8 @@ var questions_default765 = {
   ]
 };
 
-// src/data/question-bank/government/2016/twin/twin1/questions.json
-var questions_default766 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Government",
-  subject_slug: "government",
-  year: 2016,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/government/2016/twin/twin2/questions.json
-var questions_default767 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Government",
-  subject_slug: "government",
-  year: 2016,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/government/2016/twin/twin3/questions.json
-var questions_default768 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Government",
-  subject_slug: "government",
-  year: 2016,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/government/2017/original/questions.json
-var questions_default769 = {
+var questions_default193 = {
   id: "original",
   variant: "original",
   subject: "Government",
@@ -280479,41 +274143,8 @@ var questions_default769 = {
   ]
 };
 
-// src/data/question-bank/government/2017/twin/twin1/questions.json
-var questions_default770 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Government",
-  subject_slug: "government",
-  year: 2017,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/government/2017/twin/twin2/questions.json
-var questions_default771 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Government",
-  subject_slug: "government",
-  year: 2017,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/government/2017/twin/twin3/questions.json
-var questions_default772 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Government",
-  subject_slug: "government",
-  year: 2017,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/government/2018/original/questions.json
-var questions_default773 = {
+var questions_default194 = {
   id: "original",
   variant: "original",
   subject: "Government",
@@ -282024,41 +275655,8 @@ var questions_default773 = {
   ]
 };
 
-// src/data/question-bank/government/2018/twin/twin1/questions.json
-var questions_default774 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Government",
-  subject_slug: "government",
-  year: 2018,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/government/2018/twin/twin2/questions.json
-var questions_default775 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Government",
-  subject_slug: "government",
-  year: 2018,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/government/2018/twin/twin3/questions.json
-var questions_default776 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Government",
-  subject_slug: "government",
-  year: 2018,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/government/2019/original/questions.json
-var questions_default777 = {
+var questions_default195 = {
   id: "original",
   variant: "original",
   subject: "Government",
@@ -283389,41 +276987,8 @@ var questions_default777 = {
   ]
 };
 
-// src/data/question-bank/government/2019/twin/twin1/questions.json
-var questions_default778 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Government",
-  subject_slug: "government",
-  year: 2019,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/government/2019/twin/twin2/questions.json
-var questions_default779 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Government",
-  subject_slug: "government",
-  year: 2019,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/government/2019/twin/twin3/questions.json
-var questions_default780 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Government",
-  subject_slug: "government",
-  year: 2019,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/government/2020/original/questions.json
-var questions_default781 = {
+var questions_default196 = {
   id: "original",
   variant: "original",
   subject: "Government",
@@ -284394,41 +277959,8 @@ var questions_default781 = {
   ]
 };
 
-// src/data/question-bank/government/2020/twin/twin1/questions.json
-var questions_default782 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Government",
-  subject_slug: "government",
-  year: 2020,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/government/2020/twin/twin2/questions.json
-var questions_default783 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Government",
-  subject_slug: "government",
-  year: 2020,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/government/2020/twin/twin3/questions.json
-var questions_default784 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Government",
-  subject_slug: "government",
-  year: 2020,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/government/2021/original/questions.json
-var questions_default785 = {
+var questions_default197 = {
   id: "original",
   variant: "original",
   subject: "Government",
@@ -285639,41 +279171,8 @@ var questions_default785 = {
   ]
 };
 
-// src/data/question-bank/government/2021/twin/twin1/questions.json
-var questions_default786 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Government",
-  subject_slug: "government",
-  year: 2021,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/government/2021/twin/twin2/questions.json
-var questions_default787 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Government",
-  subject_slug: "government",
-  year: 2021,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/government/2021/twin/twin3/questions.json
-var questions_default788 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Government",
-  subject_slug: "government",
-  year: 2021,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/government/2022/original/questions.json
-var questions_default789 = {
+var questions_default198 = {
   id: "original",
   variant: "original",
   subject: "Government",
@@ -286880,41 +280379,8 @@ var questions_default789 = {
   ]
 };
 
-// src/data/question-bank/government/2022/twin/twin1/questions.json
-var questions_default790 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Government",
-  subject_slug: "government",
-  year: 2022,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/government/2022/twin/twin2/questions.json
-var questions_default791 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Government",
-  subject_slug: "government",
-  year: 2022,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/government/2022/twin/twin3/questions.json
-var questions_default792 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Government",
-  subject_slug: "government",
-  year: 2022,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/government/2023/original/questions.json
-var questions_default793 = {
+var questions_default199 = {
   id: "original",
   variant: "original",
   subject: "Government",
@@ -288417,41 +281883,8 @@ var questions_default793 = {
   ]
 };
 
-// src/data/question-bank/government/2023/twin/twin1/questions.json
-var questions_default794 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Government",
-  subject_slug: "government",
-  year: 2023,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/government/2023/twin/twin2/questions.json
-var questions_default795 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Government",
-  subject_slug: "government",
-  year: 2023,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/government/2023/twin/twin3/questions.json
-var questions_default796 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Government",
-  subject_slug: "government",
-  year: 2023,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/government/2024/original/questions.json
-var questions_default797 = {
+var questions_default200 = {
   id: "original",
   variant: "original",
   subject: "Government",
@@ -289962,41 +283395,8 @@ var questions_default797 = {
   ]
 };
 
-// src/data/question-bank/government/2024/twin/twin1/questions.json
-var questions_default798 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Government",
-  subject_slug: "government",
-  year: 2024,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/government/2024/twin/twin2/questions.json
-var questions_default799 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Government",
-  subject_slug: "government",
-  year: 2024,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/government/2024/twin/twin3/questions.json
-var questions_default800 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Government",
-  subject_slug: "government",
-  year: 2024,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/government/2025/original/questions.json
-var questions_default801 = {
+var questions_default201 = {
   id: "original",
   variant: "original",
   subject: "Government",
@@ -291199,41 +284599,8 @@ var questions_default801 = {
   ]
 };
 
-// src/data/question-bank/government/2025/twin/twin1/questions.json
-var questions_default802 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Government",
-  subject_slug: "government",
-  year: 2025,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/government/2025/twin/twin2/questions.json
-var questions_default803 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Government",
-  subject_slug: "government",
-  year: 2025,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/government/2025/twin/twin3/questions.json
-var questions_default804 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Government",
-  subject_slug: "government",
-  year: 2025,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/government/2026/original/questions.json
-var questions_default805 = {
+var questions_default202 = {
   id: "original",
   variant: "original",
   subject: "Government",
@@ -292744,41 +286111,8 @@ var questions_default805 = {
   ]
 };
 
-// src/data/question-bank/government/2026/twin/twin1/questions.json
-var questions_default806 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Government",
-  subject_slug: "government",
-  year: 2026,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/government/2026/twin/twin2/questions.json
-var questions_default807 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Government",
-  subject_slug: "government",
-  year: 2026,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/government/2026/twin/twin3/questions.json
-var questions_default808 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Government",
-  subject_slug: "government",
-  year: 2026,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/literature-in-english/2008/original/questions.json
-var questions_default809 = {
+var questions_default203 = {
   id: "original",
   variant: "original",
   subject: "Literature-in-English",
@@ -294339,41 +287673,8 @@ var questions_default809 = {
   ]
 };
 
-// src/data/question-bank/literature-in-english/2008/twin/twin1/questions.json
-var questions_default810 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Literature-in-English",
-  subject_slug: "literature-in-english",
-  year: 2008,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/literature-in-english/2008/twin/twin2/questions.json
-var questions_default811 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Literature-in-English",
-  subject_slug: "literature-in-english",
-  year: 2008,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/literature-in-english/2008/twin/twin3/questions.json
-var questions_default812 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Literature-in-English",
-  subject_slug: "literature-in-english",
-  year: 2008,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/literature-in-english/2009/original/questions.json
-var questions_default813 = {
+var questions_default204 = {
   id: "original",
   variant: "original",
   subject: "Literature-in-English",
@@ -295934,41 +289235,8 @@ var questions_default813 = {
   ]
 };
 
-// src/data/question-bank/literature-in-english/2009/twin/twin1/questions.json
-var questions_default814 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Literature-in-English",
-  subject_slug: "literature-in-english",
-  year: 2009,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/literature-in-english/2009/twin/twin2/questions.json
-var questions_default815 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Literature-in-English",
-  subject_slug: "literature-in-english",
-  year: 2009,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/literature-in-english/2009/twin/twin3/questions.json
-var questions_default816 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Literature-in-English",
-  subject_slug: "literature-in-english",
-  year: 2009,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/literature-in-english/2010/original/questions.json
-var questions_default817 = {
+var questions_default205 = {
   id: "original",
   variant: "original",
   subject: "Literature-in-English",
@@ -297157,41 +290425,8 @@ var questions_default817 = {
   ]
 };
 
-// src/data/question-bank/literature-in-english/2010/twin/twin1/questions.json
-var questions_default818 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Literature-in-English",
-  subject_slug: "literature-in-english",
-  year: 2010,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/literature-in-english/2010/twin/twin2/questions.json
-var questions_default819 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Literature-in-English",
-  subject_slug: "literature-in-english",
-  year: 2010,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/literature-in-english/2010/twin/twin3/questions.json
-var questions_default820 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Literature-in-English",
-  subject_slug: "literature-in-english",
-  year: 2010,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/literature-in-english/2016/original/questions.json
-var questions_default821 = {
+var questions_default206 = {
   id: "original",
   variant: "original",
   subject: "Literature-in-English",
@@ -298442,41 +291677,8 @@ var questions_default821 = {
   ]
 };
 
-// src/data/question-bank/literature-in-english/2016/twin/twin1/questions.json
-var questions_default822 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Literature-in-English",
-  subject_slug: "literature-in-english",
-  year: 2016,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/literature-in-english/2016/twin/twin2/questions.json
-var questions_default823 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Literature-in-English",
-  subject_slug: "literature-in-english",
-  year: 2016,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/literature-in-english/2016/twin/twin3/questions.json
-var questions_default824 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Literature-in-English",
-  subject_slug: "literature-in-english",
-  year: 2016,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/literature-in-english/2017/original/questions.json
-var questions_default825 = {
+var questions_default207 = {
   id: "original",
   variant: "original",
   subject: "Literature-in-English",
@@ -299727,41 +292929,8 @@ var questions_default825 = {
   ]
 };
 
-// src/data/question-bank/literature-in-english/2017/twin/twin1/questions.json
-var questions_default826 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Literature-in-English",
-  subject_slug: "literature-in-english",
-  year: 2017,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/literature-in-english/2017/twin/twin2/questions.json
-var questions_default827 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Literature-in-English",
-  subject_slug: "literature-in-english",
-  year: 2017,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/literature-in-english/2017/twin/twin3/questions.json
-var questions_default828 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Literature-in-English",
-  subject_slug: "literature-in-english",
-  year: 2017,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/literature-in-english/2018/original/questions.json
-var questions_default829 = {
+var questions_default208 = {
   id: "original",
   variant: "original",
   subject: "Literature-in-English",
@@ -301012,41 +294181,8 @@ var questions_default829 = {
   ]
 };
 
-// src/data/question-bank/literature-in-english/2018/twin/twin1/questions.json
-var questions_default830 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Literature-in-English",
-  subject_slug: "literature-in-english",
-  year: 2018,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/literature-in-english/2018/twin/twin2/questions.json
-var questions_default831 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Literature-in-English",
-  subject_slug: "literature-in-english",
-  year: 2018,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/literature-in-english/2018/twin/twin3/questions.json
-var questions_default832 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Literature-in-English",
-  subject_slug: "literature-in-english",
-  year: 2018,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/literature-in-english/2019/original/questions.json
-var questions_default833 = {
+var questions_default209 = {
   id: "original",
   variant: "original",
   subject: "Literature-in-English",
@@ -302266,41 +295402,8 @@ var questions_default833 = {
   ]
 };
 
-// src/data/question-bank/literature-in-english/2019/twin/twin1/questions.json
-var questions_default834 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Literature-in-English",
-  subject_slug: "literature-in-english",
-  year: 2019,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/literature-in-english/2019/twin/twin2/questions.json
-var questions_default835 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Literature-in-English",
-  subject_slug: "literature-in-english",
-  year: 2019,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/literature-in-english/2019/twin/twin3/questions.json
-var questions_default836 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Literature-in-English",
-  subject_slug: "literature-in-english",
-  year: 2019,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/literature-in-english/2020/original/questions.json
-var questions_default837 = {
+var questions_default210 = {
   id: "original",
   variant: "original",
   subject: "Literature-in-English",
@@ -303271,41 +296374,8 @@ var questions_default837 = {
   ]
 };
 
-// src/data/question-bank/literature-in-english/2020/twin/twin1/questions.json
-var questions_default838 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Literature-in-English",
-  subject_slug: "literature-in-english",
-  year: 2020,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/literature-in-english/2020/twin/twin2/questions.json
-var questions_default839 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Literature-in-English",
-  subject_slug: "literature-in-english",
-  year: 2020,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/literature-in-english/2020/twin/twin3/questions.json
-var questions_default840 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Literature-in-English",
-  subject_slug: "literature-in-english",
-  year: 2020,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/christian-religious-studies/2009/original/questions.json
-var questions_default841 = {
+var questions_default211 = {
   id: "original",
   variant: "original",
   subject: "Christian Religious Studies",
@@ -304812,41 +297882,8 @@ var questions_default841 = {
   ]
 };
 
-// src/data/question-bank/christian-religious-studies/2009/twin/twin1/questions.json
-var questions_default842 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Christian Religious Studies",
-  subject_slug: "christian-religious-studies",
-  year: 2009,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/christian-religious-studies/2009/twin/twin2/questions.json
-var questions_default843 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Christian Religious Studies",
-  subject_slug: "christian-religious-studies",
-  year: 2009,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/christian-religious-studies/2009/twin/twin3/questions.json
-var questions_default844 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Christian Religious Studies",
-  subject_slug: "christian-religious-studies",
-  year: 2009,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/christian-religious-studies/2010/original/questions.json
-var questions_default845 = {
+var questions_default212 = {
   id: "original",
   variant: "original",
   subject: "Christian Religious Studies",
@@ -306357,41 +299394,8 @@ var questions_default845 = {
   ]
 };
 
-// src/data/question-bank/christian-religious-studies/2010/twin/twin1/questions.json
-var questions_default846 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Christian Religious Studies",
-  subject_slug: "christian-religious-studies",
-  year: 2010,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/christian-religious-studies/2010/twin/twin2/questions.json
-var questions_default847 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Christian Religious Studies",
-  subject_slug: "christian-religious-studies",
-  year: 2010,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/christian-religious-studies/2010/twin/twin3/questions.json
-var questions_default848 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Christian Religious Studies",
-  subject_slug: "christian-religious-studies",
-  year: 2010,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/christian-religious-studies/2011/original/questions.json
-var questions_default849 = {
+var questions_default213 = {
   id: "original",
   variant: "original",
   subject: "Christian Religious Studies",
@@ -307902,41 +300906,8 @@ var questions_default849 = {
   ]
 };
 
-// src/data/question-bank/christian-religious-studies/2011/twin/twin1/questions.json
-var questions_default850 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Christian Religious Studies",
-  subject_slug: "christian-religious-studies",
-  year: 2011,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/christian-religious-studies/2011/twin/twin2/questions.json
-var questions_default851 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Christian Religious Studies",
-  subject_slug: "christian-religious-studies",
-  year: 2011,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/christian-religious-studies/2011/twin/twin3/questions.json
-var questions_default852 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Christian Religious Studies",
-  subject_slug: "christian-religious-studies",
-  year: 2011,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/christian-religious-studies/2013/original/questions.json
-var questions_default853 = {
+var questions_default214 = {
   id: "original",
   variant: "original",
   subject: "Christian Religious Studies",
@@ -309417,41 +302388,8 @@ var questions_default853 = {
   ]
 };
 
-// src/data/question-bank/christian-religious-studies/2013/twin/twin1/questions.json
-var questions_default854 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Christian Religious Studies",
-  subject_slug: "christian-religious-studies",
-  year: 2013,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/christian-religious-studies/2013/twin/twin2/questions.json
-var questions_default855 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Christian Religious Studies",
-  subject_slug: "christian-religious-studies",
-  year: 2013,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/christian-religious-studies/2013/twin/twin3/questions.json
-var questions_default856 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Christian Religious Studies",
-  subject_slug: "christian-religious-studies",
-  year: 2013,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/christian-religious-studies/2015/original/questions.json
-var questions_default857 = {
+var questions_default215 = {
   id: "original",
   variant: "original",
   subject: "Christian Religious Studies",
@@ -310962,41 +303900,8 @@ var questions_default857 = {
   ]
 };
 
-// src/data/question-bank/christian-religious-studies/2015/twin/twin1/questions.json
-var questions_default858 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Christian Religious Studies",
-  subject_slug: "christian-religious-studies",
-  year: 2015,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/christian-religious-studies/2015/twin/twin2/questions.json
-var questions_default859 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Christian Religious Studies",
-  subject_slug: "christian-religious-studies",
-  year: 2015,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/christian-religious-studies/2015/twin/twin3/questions.json
-var questions_default860 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Christian Religious Studies",
-  subject_slug: "christian-religious-studies",
-  year: 2015,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/christian-religious-studies/2019/original/questions.json
-var questions_default861 = {
+var questions_default216 = {
   id: "original",
   variant: "original",
   subject: "Christian Religious Studies",
@@ -313263,41 +306168,8 @@ var questions_default861 = {
   ]
 };
 
-// src/data/question-bank/christian-religious-studies/2019/twin/twin1/questions.json
-var questions_default862 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Christian Religious Studies",
-  subject_slug: "christian-religious-studies",
-  year: 2019,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/christian-religious-studies/2019/twin/twin2/questions.json
-var questions_default863 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Christian Religious Studies",
-  subject_slug: "christian-religious-studies",
-  year: 2019,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/christian-religious-studies/2019/twin/twin3/questions.json
-var questions_default864 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Christian Religious Studies",
-  subject_slug: "christian-religious-studies",
-  year: 2019,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/islamic-religious-studies/2020/original/questions.json
-var questions_default865 = {
+var questions_default217 = {
   id: "original",
   variant: "original",
   subject: "Islamic Religious Studies",
@@ -313423,41 +306295,8 @@ var questions_default865 = {
   ]
 };
 
-// src/data/question-bank/islamic-religious-studies/2020/twin/twin1/questions.json
-var questions_default866 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Islamic Religious Studies",
-  subject_slug: "islamic-religious-studies",
-  year: 2020,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/islamic-religious-studies/2020/twin/twin2/questions.json
-var questions_default867 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Islamic Religious Studies",
-  subject_slug: "islamic-religious-studies",
-  year: 2020,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/islamic-religious-studies/2020/twin/twin3/questions.json
-var questions_default868 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Islamic Religious Studies",
-  subject_slug: "islamic-religious-studies",
-  year: 2020,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/geography/2016/original/questions.json
-var questions_default869 = {
+var questions_default218 = {
   id: "original",
   variant: "original",
   subject: "Geography",
@@ -314668,41 +307507,8 @@ var questions_default869 = {
   ]
 };
 
-// src/data/question-bank/geography/2016/twin/twin1/questions.json
-var questions_default870 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Geography",
-  subject_slug: "geography",
-  year: 2016,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/geography/2016/twin/twin2/questions.json
-var questions_default871 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Geography",
-  subject_slug: "geography",
-  year: 2016,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/geography/2016/twin/twin3/questions.json
-var questions_default872 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Geography",
-  subject_slug: "geography",
-  year: 2016,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/geography/2017/original/questions.json
-var questions_default873 = {
+var questions_default219 = {
   id: "original",
   variant: "original",
   subject: "Geography",
@@ -315913,41 +308719,8 @@ var questions_default873 = {
   ]
 };
 
-// src/data/question-bank/geography/2017/twin/twin1/questions.json
-var questions_default874 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Geography",
-  subject_slug: "geography",
-  year: 2017,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/geography/2017/twin/twin2/questions.json
-var questions_default875 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Geography",
-  subject_slug: "geography",
-  year: 2017,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/geography/2017/twin/twin3/questions.json
-var questions_default876 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Geography",
-  subject_slug: "geography",
-  year: 2017,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/geography/2018/original/questions.json
-var questions_default877 = {
+var questions_default220 = {
   id: "original",
   variant: "original",
   subject: "Geography",
@@ -317158,41 +309931,8 @@ var questions_default877 = {
   ]
 };
 
-// src/data/question-bank/geography/2018/twin/twin1/questions.json
-var questions_default878 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Geography",
-  subject_slug: "geography",
-  year: 2018,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/geography/2018/twin/twin2/questions.json
-var questions_default879 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Geography",
-  subject_slug: "geography",
-  year: 2018,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/geography/2018/twin/twin3/questions.json
-var questions_default880 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Geography",
-  subject_slug: "geography",
-  year: 2018,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/geography/2019/original/questions.json
-var questions_default881 = {
+var questions_default221 = {
   id: "original",
   variant: "original",
   subject: "Geography",
@@ -318403,41 +311143,8 @@ var questions_default881 = {
   ]
 };
 
-// src/data/question-bank/geography/2019/twin/twin1/questions.json
-var questions_default882 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Geography",
-  subject_slug: "geography",
-  year: 2019,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/geography/2019/twin/twin2/questions.json
-var questions_default883 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Geography",
-  subject_slug: "geography",
-  year: 2019,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/geography/2019/twin/twin3/questions.json
-var questions_default884 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Geography",
-  subject_slug: "geography",
-  year: 2019,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/geography/2020/original/questions.json
-var questions_default885 = {
+var questions_default222 = {
   id: "original",
   variant: "original",
   subject: "Geography",
@@ -319408,41 +312115,8 @@ var questions_default885 = {
   ]
 };
 
-// src/data/question-bank/geography/2020/twin/twin1/questions.json
-var questions_default886 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Geography",
-  subject_slug: "geography",
-  year: 2020,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/geography/2020/twin/twin2/questions.json
-var questions_default887 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Geography",
-  subject_slug: "geography",
-  year: 2020,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/geography/2020/twin/twin3/questions.json
-var questions_default888 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Geography",
-  subject_slug: "geography",
-  year: 2020,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/agricultural-science/2020/original/questions.json
-var questions_default889 = {
+var questions_default223 = {
   id: "original",
   variant: "original",
   subject: "Agricultural Science",
@@ -319568,936 +312242,233 @@ var questions_default889 = {
   ]
 };
 
-// src/data/question-bank/agricultural-science/2020/twin/twin1/questions.json
-var questions_default890 = {
-  id: "simple",
-  variant: "twin1",
-  subject: "Agricultural Science",
-  subject_slug: "agricultural-science",
-  year: 2020,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/agricultural-science/2020/twin/twin2/questions.json
-var questions_default891 = {
-  id: "medium",
-  variant: "twin2",
-  subject: "Agricultural Science",
-  subject_slug: "agricultural-science",
-  year: 2020,
-  total_questions: 0,
-  questions: []
-};
-
-// src/data/question-bank/agricultural-science/2020/twin/twin3/questions.json
-var questions_default892 = {
-  id: "hard",
-  variant: "twin3",
-  subject: "Agricultural Science",
-  subject_slug: "agricultural-science",
-  year: 2020,
-  total_questions: 0,
-  questions: []
-};
-
 // src/data/question-bank/index.ts
 var REGISTERED_ORIGINAL_ENVELOPES = [
   questions_default,
-  questions_default5,
-  questions_default9,
-  questions_default13,
-  questions_default17,
-  questions_default21,
-  questions_default25,
-  questions_default29,
-  questions_default33,
-  questions_default37,
-  questions_default41,
-  questions_default45,
-  questions_default49,
-  questions_default53,
-  questions_default57,
-  questions_default61,
-  questions_default65,
-  questions_default69,
-  questions_default73,
-  questions_default77,
-  questions_default81,
-  questions_default85,
-  questions_default89,
-  questions_default93,
-  questions_default97,
-  questions_default101,
-  questions_default105,
-  questions_default109,
-  questions_default113,
-  questions_default117,
-  questions_default121,
-  questions_default125,
-  questions_default129,
-  questions_default133,
-  questions_default137,
-  questions_default141,
-  questions_default145,
-  questions_default149,
-  questions_default153,
-  questions_default157,
-  questions_default161,
-  questions_default165,
-  questions_default169,
-  questions_default173,
-  questions_default177,
-  questions_default181,
-  questions_default185,
-  questions_default189,
-  questions_default193,
-  questions_default197,
-  questions_default201,
-  questions_default205,
-  questions_default209,
-  questions_default213,
-  questions_default217,
-  questions_default221,
-  questions_default225,
-  questions_default229,
-  questions_default233,
-  questions_default237,
-  questions_default241,
-  questions_default245,
-  questions_default249,
-  questions_default253,
-  questions_default257,
-  questions_default261,
-  questions_default265,
-  questions_default269,
-  questions_default273,
-  questions_default277,
-  questions_default281,
-  questions_default285,
-  questions_default289,
-  questions_default293,
-  questions_default297,
-  questions_default301,
-  questions_default305,
-  questions_default309,
-  questions_default313,
-  questions_default317,
-  questions_default321,
-  questions_default325,
-  questions_default329,
-  questions_default333,
-  questions_default337,
-  questions_default341,
-  questions_default345,
-  questions_default349,
-  questions_default353,
-  questions_default357,
-  questions_default361,
-  questions_default365,
-  questions_default369,
-  questions_default373,
-  questions_default377,
-  questions_default381,
-  questions_default385,
-  questions_default389,
-  questions_default393,
-  questions_default397,
-  questions_default401,
-  questions_default405,
-  questions_default409,
-  questions_default413,
-  questions_default417,
-  questions_default421,
-  questions_default425,
-  questions_default429,
-  questions_default433,
-  questions_default437,
-  questions_default441,
-  questions_default445,
-  questions_default449,
-  questions_default453,
-  questions_default457,
-  questions_default461,
-  questions_default465,
-  questions_default469,
-  questions_default473,
-  questions_default477,
-  questions_default481,
-  questions_default485,
-  questions_default489,
-  questions_default493,
-  questions_default497,
-  questions_default501,
-  questions_default505,
-  questions_default509,
-  questions_default513,
-  questions_default517,
-  questions_default521,
-  questions_default525,
-  questions_default529,
-  questions_default533,
-  questions_default537,
-  questions_default541,
-  questions_default545,
-  questions_default549,
-  questions_default553,
-  questions_default557,
-  questions_default561,
-  questions_default565,
-  questions_default569,
-  questions_default573,
-  questions_default577,
-  questions_default581,
-  questions_default585,
-  questions_default589,
-  questions_default593,
-  questions_default597,
-  questions_default601,
-  questions_default605,
-  questions_default609,
-  questions_default613,
-  questions_default617,
-  questions_default621,
-  questions_default625,
-  questions_default629,
-  questions_default633,
-  questions_default637,
-  questions_default641,
-  questions_default645,
-  questions_default649,
-  questions_default653,
-  questions_default657,
-  questions_default661,
-  questions_default665,
-  questions_default669,
-  questions_default673,
-  questions_default677,
-  questions_default681,
-  questions_default685,
-  questions_default689,
-  questions_default693,
-  questions_default697,
-  questions_default701,
-  questions_default705,
-  questions_default709,
-  questions_default713,
-  questions_default717,
-  questions_default721,
-  questions_default725,
-  questions_default729,
-  questions_default733,
-  questions_default737,
-  questions_default741,
-  questions_default745,
-  questions_default749,
-  questions_default753,
-  questions_default757,
-  questions_default761,
-  questions_default765,
-  questions_default769,
-  questions_default773,
-  questions_default777,
-  questions_default781,
-  questions_default785,
-  questions_default789,
-  questions_default793,
-  questions_default797,
-  questions_default801,
-  questions_default805,
-  questions_default809,
-  questions_default813,
-  questions_default817,
-  questions_default821,
-  questions_default825,
-  questions_default829,
-  questions_default833,
-  questions_default837,
-  questions_default841,
-  questions_default845,
-  questions_default849,
-  questions_default853,
-  questions_default857,
-  questions_default861,
-  questions_default865,
-  questions_default869,
-  questions_default873,
-  questions_default877,
-  questions_default881,
-  questions_default885,
-  questions_default889
-];
-var REGISTERED_TWIN_ENVELOPES = [
   questions_default2,
   questions_default3,
   questions_default4,
+  questions_default5,
   questions_default6,
   questions_default7,
   questions_default8,
+  questions_default9,
   questions_default10,
   questions_default11,
   questions_default12,
+  questions_default13,
   questions_default14,
   questions_default15,
   questions_default16,
+  questions_default17,
   questions_default18,
   questions_default19,
   questions_default20,
+  questions_default21,
   questions_default22,
   questions_default23,
   questions_default24,
+  questions_default25,
   questions_default26,
   questions_default27,
   questions_default28,
+  questions_default29,
   questions_default30,
   questions_default31,
   questions_default32,
+  questions_default33,
   questions_default34,
   questions_default35,
   questions_default36,
+  questions_default37,
   questions_default38,
   questions_default39,
   questions_default40,
+  questions_default41,
   questions_default42,
   questions_default43,
   questions_default44,
+  questions_default45,
   questions_default46,
   questions_default47,
   questions_default48,
+  questions_default49,
   questions_default50,
   questions_default51,
   questions_default52,
+  questions_default53,
   questions_default54,
   questions_default55,
   questions_default56,
+  questions_default57,
   questions_default58,
   questions_default59,
   questions_default60,
+  questions_default61,
   questions_default62,
   questions_default63,
   questions_default64,
+  questions_default65,
   questions_default66,
   questions_default67,
   questions_default68,
+  questions_default69,
   questions_default70,
   questions_default71,
   questions_default72,
+  questions_default73,
   questions_default74,
   questions_default75,
   questions_default76,
+  questions_default77,
   questions_default78,
   questions_default79,
   questions_default80,
+  questions_default81,
   questions_default82,
   questions_default83,
   questions_default84,
+  questions_default85,
   questions_default86,
   questions_default87,
   questions_default88,
+  questions_default89,
   questions_default90,
   questions_default91,
   questions_default92,
+  questions_default93,
   questions_default94,
   questions_default95,
   questions_default96,
+  questions_default97,
   questions_default98,
   questions_default99,
   questions_default100,
+  questions_default101,
   questions_default102,
   questions_default103,
   questions_default104,
+  questions_default105,
   questions_default106,
   questions_default107,
   questions_default108,
+  questions_default109,
   questions_default110,
   questions_default111,
   questions_default112,
+  questions_default113,
   questions_default114,
   questions_default115,
   questions_default116,
+  questions_default117,
   questions_default118,
   questions_default119,
   questions_default120,
+  questions_default121,
   questions_default122,
   questions_default123,
   questions_default124,
+  questions_default125,
   questions_default126,
   questions_default127,
   questions_default128,
+  questions_default129,
   questions_default130,
   questions_default131,
   questions_default132,
+  questions_default133,
   questions_default134,
   questions_default135,
   questions_default136,
+  questions_default137,
   questions_default138,
   questions_default139,
   questions_default140,
+  questions_default141,
   questions_default142,
   questions_default143,
   questions_default144,
+  questions_default145,
   questions_default146,
   questions_default147,
   questions_default148,
+  questions_default149,
   questions_default150,
   questions_default151,
   questions_default152,
+  questions_default153,
   questions_default154,
   questions_default155,
   questions_default156,
+  questions_default157,
   questions_default158,
   questions_default159,
   questions_default160,
+  questions_default161,
   questions_default162,
   questions_default163,
   questions_default164,
+  questions_default165,
   questions_default166,
   questions_default167,
   questions_default168,
+  questions_default169,
   questions_default170,
   questions_default171,
   questions_default172,
+  questions_default173,
   questions_default174,
   questions_default175,
   questions_default176,
+  questions_default177,
   questions_default178,
   questions_default179,
   questions_default180,
+  questions_default181,
   questions_default182,
   questions_default183,
   questions_default184,
+  questions_default185,
   questions_default186,
   questions_default187,
   questions_default188,
+  questions_default189,
   questions_default190,
   questions_default191,
   questions_default192,
+  questions_default193,
   questions_default194,
   questions_default195,
   questions_default196,
+  questions_default197,
   questions_default198,
   questions_default199,
   questions_default200,
+  questions_default201,
   questions_default202,
   questions_default203,
   questions_default204,
+  questions_default205,
   questions_default206,
   questions_default207,
   questions_default208,
+  questions_default209,
   questions_default210,
   questions_default211,
   questions_default212,
+  questions_default213,
   questions_default214,
   questions_default215,
   questions_default216,
+  questions_default217,
   questions_default218,
   questions_default219,
   questions_default220,
+  questions_default221,
   questions_default222,
-  questions_default223,
-  questions_default224,
-  questions_default226,
-  questions_default227,
-  questions_default228,
-  questions_default230,
-  questions_default231,
-  questions_default232,
-  questions_default234,
-  questions_default235,
-  questions_default236,
-  questions_default238,
-  questions_default239,
-  questions_default240,
-  questions_default242,
-  questions_default243,
-  questions_default244,
-  questions_default246,
-  questions_default247,
-  questions_default248,
-  questions_default250,
-  questions_default251,
-  questions_default252,
-  questions_default254,
-  questions_default255,
-  questions_default256,
-  questions_default258,
-  questions_default259,
-  questions_default260,
-  questions_default262,
-  questions_default263,
-  questions_default264,
-  questions_default266,
-  questions_default267,
-  questions_default268,
-  questions_default270,
-  questions_default271,
-  questions_default272,
-  questions_default274,
-  questions_default275,
-  questions_default276,
-  questions_default278,
-  questions_default279,
-  questions_default280,
-  questions_default282,
-  questions_default283,
-  questions_default284,
-  questions_default286,
-  questions_default287,
-  questions_default288,
-  questions_default290,
-  questions_default291,
-  questions_default292,
-  questions_default294,
-  questions_default295,
-  questions_default296,
-  questions_default298,
-  questions_default299,
-  questions_default300,
-  questions_default302,
-  questions_default303,
-  questions_default304,
-  questions_default306,
-  questions_default307,
-  questions_default308,
-  questions_default310,
-  questions_default311,
-  questions_default312,
-  questions_default314,
-  questions_default315,
-  questions_default316,
-  questions_default318,
-  questions_default319,
-  questions_default320,
-  questions_default322,
-  questions_default323,
-  questions_default324,
-  questions_default326,
-  questions_default327,
-  questions_default328,
-  questions_default330,
-  questions_default331,
-  questions_default332,
-  questions_default334,
-  questions_default335,
-  questions_default336,
-  questions_default338,
-  questions_default339,
-  questions_default340,
-  questions_default342,
-  questions_default343,
-  questions_default344,
-  questions_default346,
-  questions_default347,
-  questions_default348,
-  questions_default350,
-  questions_default351,
-  questions_default352,
-  questions_default354,
-  questions_default355,
-  questions_default356,
-  questions_default358,
-  questions_default359,
-  questions_default360,
-  questions_default362,
-  questions_default363,
-  questions_default364,
-  questions_default366,
-  questions_default367,
-  questions_default368,
-  questions_default370,
-  questions_default371,
-  questions_default372,
-  questions_default374,
-  questions_default375,
-  questions_default376,
-  questions_default378,
-  questions_default379,
-  questions_default380,
-  questions_default382,
-  questions_default383,
-  questions_default384,
-  questions_default386,
-  questions_default387,
-  questions_default388,
-  questions_default390,
-  questions_default391,
-  questions_default392,
-  questions_default394,
-  questions_default395,
-  questions_default396,
-  questions_default398,
-  questions_default399,
-  questions_default400,
-  questions_default402,
-  questions_default403,
-  questions_default404,
-  questions_default406,
-  questions_default407,
-  questions_default408,
-  questions_default410,
-  questions_default411,
-  questions_default412,
-  questions_default414,
-  questions_default415,
-  questions_default416,
-  questions_default418,
-  questions_default419,
-  questions_default420,
-  questions_default422,
-  questions_default423,
-  questions_default424,
-  questions_default426,
-  questions_default427,
-  questions_default428,
-  questions_default430,
-  questions_default431,
-  questions_default432,
-  questions_default434,
-  questions_default435,
-  questions_default436,
-  questions_default438,
-  questions_default439,
-  questions_default440,
-  questions_default442,
-  questions_default443,
-  questions_default444,
-  questions_default446,
-  questions_default447,
-  questions_default448,
-  questions_default450,
-  questions_default451,
-  questions_default452,
-  questions_default454,
-  questions_default455,
-  questions_default456,
-  questions_default458,
-  questions_default459,
-  questions_default460,
-  questions_default462,
-  questions_default463,
-  questions_default464,
-  questions_default466,
-  questions_default467,
-  questions_default468,
-  questions_default470,
-  questions_default471,
-  questions_default472,
-  questions_default474,
-  questions_default475,
-  questions_default476,
-  questions_default478,
-  questions_default479,
-  questions_default480,
-  questions_default482,
-  questions_default483,
-  questions_default484,
-  questions_default486,
-  questions_default487,
-  questions_default488,
-  questions_default490,
-  questions_default491,
-  questions_default492,
-  questions_default494,
-  questions_default495,
-  questions_default496,
-  questions_default498,
-  questions_default499,
-  questions_default500,
-  questions_default502,
-  questions_default503,
-  questions_default504,
-  questions_default506,
-  questions_default507,
-  questions_default508,
-  questions_default510,
-  questions_default511,
-  questions_default512,
-  questions_default514,
-  questions_default515,
-  questions_default516,
-  questions_default518,
-  questions_default519,
-  questions_default520,
-  questions_default522,
-  questions_default523,
-  questions_default524,
-  questions_default526,
-  questions_default527,
-  questions_default528,
-  questions_default530,
-  questions_default531,
-  questions_default532,
-  questions_default534,
-  questions_default535,
-  questions_default536,
-  questions_default538,
-  questions_default539,
-  questions_default540,
-  questions_default542,
-  questions_default543,
-  questions_default544,
-  questions_default546,
-  questions_default547,
-  questions_default548,
-  questions_default550,
-  questions_default551,
-  questions_default552,
-  questions_default554,
-  questions_default555,
-  questions_default556,
-  questions_default558,
-  questions_default559,
-  questions_default560,
-  questions_default562,
-  questions_default563,
-  questions_default564,
-  questions_default566,
-  questions_default567,
-  questions_default568,
-  questions_default570,
-  questions_default571,
-  questions_default572,
-  questions_default574,
-  questions_default575,
-  questions_default576,
-  questions_default578,
-  questions_default579,
-  questions_default580,
-  questions_default582,
-  questions_default583,
-  questions_default584,
-  questions_default586,
-  questions_default587,
-  questions_default588,
-  questions_default590,
-  questions_default591,
-  questions_default592,
-  questions_default594,
-  questions_default595,
-  questions_default596,
-  questions_default598,
-  questions_default599,
-  questions_default600,
-  questions_default602,
-  questions_default603,
-  questions_default604,
-  questions_default606,
-  questions_default607,
-  questions_default608,
-  questions_default610,
-  questions_default611,
-  questions_default612,
-  questions_default614,
-  questions_default615,
-  questions_default616,
-  questions_default618,
-  questions_default619,
-  questions_default620,
-  questions_default622,
-  questions_default623,
-  questions_default624,
-  questions_default626,
-  questions_default627,
-  questions_default628,
-  questions_default630,
-  questions_default631,
-  questions_default632,
-  questions_default634,
-  questions_default635,
-  questions_default636,
-  questions_default638,
-  questions_default639,
-  questions_default640,
-  questions_default642,
-  questions_default643,
-  questions_default644,
-  questions_default646,
-  questions_default647,
-  questions_default648,
-  questions_default650,
-  questions_default651,
-  questions_default652,
-  questions_default654,
-  questions_default655,
-  questions_default656,
-  questions_default658,
-  questions_default659,
-  questions_default660,
-  questions_default662,
-  questions_default663,
-  questions_default664,
-  questions_default666,
-  questions_default667,
-  questions_default668,
-  questions_default670,
-  questions_default671,
-  questions_default672,
-  questions_default674,
-  questions_default675,
-  questions_default676,
-  questions_default678,
-  questions_default679,
-  questions_default680,
-  questions_default682,
-  questions_default683,
-  questions_default684,
-  questions_default686,
-  questions_default687,
-  questions_default688,
-  questions_default690,
-  questions_default691,
-  questions_default692,
-  questions_default694,
-  questions_default695,
-  questions_default696,
-  questions_default698,
-  questions_default699,
-  questions_default700,
-  questions_default702,
-  questions_default703,
-  questions_default704,
-  questions_default706,
-  questions_default707,
-  questions_default708,
-  questions_default710,
-  questions_default711,
-  questions_default712,
-  questions_default714,
-  questions_default715,
-  questions_default716,
-  questions_default718,
-  questions_default719,
-  questions_default720,
-  questions_default722,
-  questions_default723,
-  questions_default724,
-  questions_default726,
-  questions_default727,
-  questions_default728,
-  questions_default730,
-  questions_default731,
-  questions_default732,
-  questions_default734,
-  questions_default735,
-  questions_default736,
-  questions_default738,
-  questions_default739,
-  questions_default740,
-  questions_default742,
-  questions_default743,
-  questions_default744,
-  questions_default746,
-  questions_default747,
-  questions_default748,
-  questions_default750,
-  questions_default751,
-  questions_default752,
-  questions_default754,
-  questions_default755,
-  questions_default756,
-  questions_default758,
-  questions_default759,
-  questions_default760,
-  questions_default762,
-  questions_default763,
-  questions_default764,
-  questions_default766,
-  questions_default767,
-  questions_default768,
-  questions_default770,
-  questions_default771,
-  questions_default772,
-  questions_default774,
-  questions_default775,
-  questions_default776,
-  questions_default778,
-  questions_default779,
-  questions_default780,
-  questions_default782,
-  questions_default783,
-  questions_default784,
-  questions_default786,
-  questions_default787,
-  questions_default788,
-  questions_default790,
-  questions_default791,
-  questions_default792,
-  questions_default794,
-  questions_default795,
-  questions_default796,
-  questions_default798,
-  questions_default799,
-  questions_default800,
-  questions_default802,
-  questions_default803,
-  questions_default804,
-  questions_default806,
-  questions_default807,
-  questions_default808,
-  questions_default810,
-  questions_default811,
-  questions_default812,
-  questions_default814,
-  questions_default815,
-  questions_default816,
-  questions_default818,
-  questions_default819,
-  questions_default820,
-  questions_default822,
-  questions_default823,
-  questions_default824,
-  questions_default826,
-  questions_default827,
-  questions_default828,
-  questions_default830,
-  questions_default831,
-  questions_default832,
-  questions_default834,
-  questions_default835,
-  questions_default836,
-  questions_default838,
-  questions_default839,
-  questions_default840,
-  questions_default842,
-  questions_default843,
-  questions_default844,
-  questions_default846,
-  questions_default847,
-  questions_default848,
-  questions_default850,
-  questions_default851,
-  questions_default852,
-  questions_default854,
-  questions_default855,
-  questions_default856,
-  questions_default858,
-  questions_default859,
-  questions_default860,
-  questions_default862,
-  questions_default863,
-  questions_default864,
-  questions_default866,
-  questions_default867,
-  questions_default868,
-  questions_default870,
-  questions_default871,
-  questions_default872,
-  questions_default874,
-  questions_default875,
-  questions_default876,
-  questions_default878,
-  questions_default879,
-  questions_default880,
-  questions_default882,
-  questions_default883,
-  questions_default884,
-  questions_default886,
-  questions_default887,
-  questions_default888,
-  questions_default890,
-  questions_default891,
-  questions_default892
+  questions_default223
 ];
+var REGISTERED_TWIN_ENVELOPES = [];
 function getStructuredQuestionBank() {
   const tree = {};
   const ensureNode = (env) => {
@@ -320937,6 +312908,7 @@ var onboardingBaseSchema = import_zod.z.strictObject({
   onboardingAnswers: import_zod.z.record(import_zod.z.string(), import_zod.z.unknown()).default({}),
   registeredSubjects: registeredSubjectsSchema.optional(),
   targetScore: import_zod.z.number().min(0).max(400).optional(),
+  languagePreference: import_zod.z.enum(["english", "mixed", "pidgin"]).optional(),
   submissionKey: import_zod.z.string().uuid().optional(),
   questionSetVersion: import_zod.z.enum(["v2", "v3"]).optional()
 });
@@ -320965,9 +312937,21 @@ var onboardingSchema = onboardingBaseSchema.transform((input, ctx) => {
       invalidV3 = true;
       ctx.addIssue({ code: "custom", path: ["onboardingAnswers", "fullName"], message: "Enter your full name." });
     }
-    if (a.currentClass === "Currently out of school" && (typeof a.yearsOutOfSchool !== "string" || !a.yearsOutOfSchool.trim())) {
+    const isOutOfSchool = a.currentClass === "Currently out of school" || a.currentClass === "Out of school / re-sitting";
+    if (isOutOfSchool && (typeof a.yearsOutOfSchool !== "string" || !a.yearsOutOfSchool.trim())) {
       invalidV3 = true;
       ctx.addIssue({ code: "custom", path: ["onboardingAnswers", "yearsOutOfSchool"], message: "Tell us how long you have been out of school." });
+    }
+    if (a.targetScore !== void 0 && a.targetScore !== null && a.targetScore !== "") {
+      const numScore = Number(a.targetScore);
+      if (!Number.isFinite(numScore) || numScore < 100 || numScore > 400) {
+        invalidV3 = true;
+        ctx.addIssue({ code: "custom", path: ["onboardingAnswers", "targetScore"], message: "Target UTME score must be between 100 and 400." });
+      }
+    }
+    if (a.languagePreference !== void 0 && (typeof a.languagePreference !== "string" || a.languagePreference.trim().length === 0 || a.languagePreference.trim().length > 80)) {
+      invalidV3 = true;
+      ctx.addIssue({ code: "custom", path: ["onboardingAnswers", "languagePreference"], message: "Invalid language preference." });
     }
     const confidence = a.subjectConfidence;
     if (!confidence || typeof confidence !== "object" || Array.isArray(confidence) || !parsedSubjects.data.every((subject) => {
@@ -335507,16 +327491,34 @@ app.post(
       onboardingAnswers,
       registeredSubjects,
       targetScore,
+      languagePreference,
       submissionKey,
       questionSetVersion
     } = req.body;
     const canonicalSubjects = registeredSubjects;
+    const rawAnswers = onboardingAnswers ?? {};
+    const rawLanguageStr = typeof rawAnswers.languagePreference === "string" ? rawAnswers.languagePreference.trim() : "";
+    const resolvedLanguage = languagePreference ?? (rawLanguageStr ? /mix/i.test(rawLanguageStr) ? "mixed" : /pidgin/i.test(rawLanguageStr) ? "pidgin" : "english" : void 0);
+    const rawPrioritySubjects = Array.isArray(rawAnswers.prioritySubjects) ? rawAnswers.prioritySubjects.filter(
+      (s) => typeof s === "string" && canonicalSubjects.includes(s)
+    ) : typeof rawAnswers.prioritySubject === "string" && canonicalSubjects.includes(rawAnswers.prioritySubject) ? [rawAnswers.prioritySubject] : [];
     const normalizedAnswers = {
-      ...onboardingAnswers ?? {},
-      chosenSubjects: canonicalSubjects
+      ...rawAnswers,
+      chosenSubjects: canonicalSubjects,
+      ...rawPrioritySubjects.length > 0 ? {
+        prioritySubjects: Array.from(new Set(rawPrioritySubjects)),
+        prioritySubject: rawPrioritySubjects[0]
+      } : {},
+      ...resolvedLanguage ? { languagePreference: resolvedLanguage } : {}
     };
-    const resolvedTargetScore = Number(targetScore ?? normalizedAnswers.targetScore ?? 320);
-    const boundedTargetScore = Number.isFinite(resolvedTargetScore) && resolvedTargetScore >= 0 && resolvedTargetScore <= 400 ? Math.round(resolvedTargetScore) : 320;
+    const rawTargetScore = targetScore ?? normalizedAnswers.targetScore;
+    const parsedTargetScore = rawTargetScore !== void 0 && rawTargetScore !== null && rawTargetScore !== "" ? Number(rawTargetScore) : null;
+    const explicitTargetScore = parsedTargetScore !== null && Number.isFinite(parsedTargetScore) && parsedTargetScore >= 0 && parsedTargetScore <= 400 ? Math.round(parsedTargetScore) : null;
+    if (explicitTargetScore !== null) {
+      normalizedAnswers.targetScore = explicitTargetScore;
+    } else {
+      delete normalizedAnswers.targetScore;
+    }
     const nowIso = (/* @__PURE__ */ new Date()).toISOString();
     const currentExamYear = (/* @__PURE__ */ new Date()).getUTCFullYear();
     try {
@@ -335524,7 +327526,7 @@ app.post(
         onboarding_completed: true,
         onboarding_answers: normalizedAnswers,
         registered_subjects: canonicalSubjects,
-        target_score: boundedTargetScore,
+        target_score: explicitTargetScore,
         updated_at: nowIso
       }).eq("id", user.id).select("id").maybeSingle();
       if (error) {
@@ -335545,7 +327547,7 @@ app.post(
             onboarding_completed: true,
             onboarding_answers: normalizedAnswers,
             registered_subjects: canonicalSubjects,
-            target_score: boundedTargetScore,
+            target_score: explicitTargetScore,
             updated_at: nowIso
           },
           { onConflict: "id" }
@@ -335560,7 +327562,7 @@ app.post(
             p_user_id: user.id,
             p_exam_year: currentExamYear,
             p_registered_subjects: canonicalSubjects,
-            p_target_score: boundedTargetScore,
+            p_target_score: explicitTargetScore,
             p_answers: normalizedAnswers
           });
         } catch {
@@ -335572,18 +327574,42 @@ app.post(
         await supabaseAdmin.from("student_goals").insert({
           user_id: user.id,
           exam_year: currentExamYear,
-          target_score: boundedTargetScore,
+          target_score: explicitTargetScore,
           target_course: targetCourse,
           target_institution: targetUniversity,
           status: "active"
         });
       } catch {
       }
+      if (resolvedLanguage) {
+        try {
+          const preferredLanguageCode = resolvedLanguage === "pidgin" ? "en-pidgin" : resolvedLanguage === "mixed" ? "en-pidgin-mix" : "en";
+          const currentClassStr = String(normalizedAnswers.currentClass ?? "");
+          const attemptsStr = String(normalizedAnswers.attempts ?? "");
+          const educationLevel = /out of school|re-sitting|resitter|post-secondary/i.test(
+            currentClassStr
+          ) ? "post_secondary" : /ss2|ss3|senior secondary/i.test(currentClassStr) ? "senior_secondary" : "other";
+          const previousAttempts = /^2\+/.test(attemptsStr) ? 2 : /^1\b/.test(attemptsStr) ? 1 : 0;
+          await supabaseAdmin.from("student_academic_profiles").upsert(
+            {
+              user_id: user.id,
+              exam_year: currentExamYear,
+              education_level: educationLevel,
+              current_class: currentClassStr || null,
+              previous_utme_attempts: previousAttempts,
+              preferred_language: preferredLanguageCode,
+              updated_at: nowIso
+            },
+            { onConflict: "user_id" }
+          );
+        } catch {
+        }
+      }
       const dailyCommitment = String(normalizedAnswers.dailyStudyHours ?? "");
       const explanationPref = String(normalizedAnswers.explanationPreference ?? "");
-      const dailyGoalMinutes = /3\+/.test(dailyCommitment) ? 180 : /1\s/.test(dailyCommitment) ? 90 : /30/.test(dailyCommitment) ? 45 : 30;
-      const preferredSessionMinutes = /3\+/.test(dailyCommitment) ? 45 : /1\s/.test(dailyCommitment) ? 30 : /30/.test(dailyCommitment) ? 25 : 20;
-      const explanationStyle = /^concise/i.test(explanationPref) ? "concise" : /^detailed/i.test(explanationPref) ? "detailed" : "step_by_step";
+      const dailyGoalMinutes = /4\s*hour|4\+|3\+/i.test(dailyCommitment) ? 180 : /2\s*[–-]\s*3/i.test(dailyCommitment) ? 120 : /1\s*[–-]\s*2/i.test(dailyCommitment) ? 90 : /1\s*hour\s*or\s*less|^\s*1\s*hour\s*$/i.test(dailyCommitment) ? 45 : /30/.test(dailyCommitment) ? 45 : 30;
+      const preferredSessionMinutes = /4\s*hour|4\+|3\+/i.test(dailyCommitment) ? 45 : /2\s*[–-]\s*3/i.test(dailyCommitment) ? 30 : /1\s*[–-]\s*2/i.test(dailyCommitment) ? 30 : /1\s*hour\s*or\s*less|^\s*1\s*hour\s*$|30/i.test(dailyCommitment) ? 25 : 20;
+      const explanationStyle = /concise|brief|straight to the point/i.test(explanationPref) ? "concise" : /^detailed/i.test(explanationPref) ? "detailed" : "step_by_step";
       try {
         await supabaseAdmin.from("student_learning_preferences").upsert(
           {
