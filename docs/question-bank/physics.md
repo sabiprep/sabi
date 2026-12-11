@@ -7,9 +7,9 @@
 - **Total Missing Questions Inside Extracted Years (vs Standard JAMB Paper Counts)**: **35**
 - **Missing Years in 2000–2026 Baseline**: 4 years (2000, 2001, 2002, 2003)
 
-> Note: Missing question numbers listed below are gaps where ALOC either does not carry that item (e.g., diagram-heavy or omitted questions) or where a local item was quarantined/excluded. These exact question numbers can be backfilled later via past-question PDF/book import (`npm run questions:import-book`).
+> Note: For missing years, paste full JSON directly into `src/data/question-bank/physics/<year>/original/questions.json`. For partial years with missing numbers below, paste ONLY the missing questions into `src/data/question-bank/physics/<year>/original/missing-questions.json` using `/prompt.md`, then run `npm run questions:index` (it merges safely without overwriting existing questions).
 
-## Exact Missing Questions Summary (To Backfill Later)
+## Exact Missing Questions Summary (To Backfill)
 
 - **2010**: Extracted **51** / 51 expected — Missing: `Q51`
 - **2012**: Extracted **40** / 50 expected — Missing: `Q41, Q42, Q43, Q44, Q45, Q46, Q47, Q48, Q49, Q50`

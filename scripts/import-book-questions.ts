@@ -8,7 +8,7 @@ import {
   stripDuplicateSectionPrefix,
   type AnswerLetter,
 } from '../server/ai/contentStudio';
-import { extractInlineMarkdownTable } from '../src/components/common/QuestionContentRenderer';
+import { extractInlineMarkdownTable } from '../src/utils/questionFingerprinting';
 import type { QuestionMediaPayload, QuestionMediaType } from '../src/types';
 
 /**

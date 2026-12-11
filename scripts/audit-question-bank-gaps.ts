@@ -92,10 +92,24 @@ interface SubjectAuditSummary {
   isAlocExtractionComplete: boolean;
 }
 
+const FOCUS_SUBJECT_SLUGS = new Set([
+  'islamic-religious-studies',
+  'agricultural-science',
+  'geography',
+  'christian-religious-studies',
+  'literature-in-english',
+  'biology',
+  'commerce',
+  'english-language',
+  'physics',
+  'economics',
+]);
+
 function auditSubject(
   subjectSlug: string,
   alocCovMap: Map<string, AlocSubjectCov>,
-  docsDir: string
+  docsDir: string,
+  scaffoldFocus = false
 ): SubjectAuditSummary {
   const catalogPath = path.resolve(process.cwd(), 'src/data/question-bank/catalog.json');
   const catalog = JSON.parse(fs.readFileSync(catalogPath, 'utf8'));
@@ -105,7 +119,17 @@ function auditSubject(
   const subjectDir = path.resolve(process.cwd(), 'src/data/question-bank', subjectSlug);
   const localYears = fs
     .readdirSync(subjectDir, { withFileTypes: true })
-    .filter((d) => d.isDirectory() && /^\d{4}$/.test(d.name))
+    .filter((d) => {
+      if (!d.isDirectory() || !/^\d{4}$/.test(d.name)) return false;
+      const origPath = path.join(subjectDir, d.name, 'original', 'questions.json');
+      if (!fs.existsSync(origPath)) return false;
+      try {
+        const parsed = JSON.parse(fs.readFileSync(origPath, 'utf8'));
+        return Array.isArray(parsed?.questions) && parsed.questions.length > 0;
+      } catch {
+        return false;
+      }
+    })
     .map((d) => Number(d.name))
     .sort((a, b) => a - b);
 
@@ -120,6 +144,7 @@ function auditSubject(
 
   const yearRows: string[] = [];
   const gapDetails: string[] = [];
+  const partialMissingByYear = new Map<number, number[]>();
 
   for (const yr of localYears) {
     const origPath = path.join(subjectDir, String(yr), 'original', 'questions.json');
@@ -141,6 +166,9 @@ function auditSubject(
     const missingNums: number[] = [];
     for (let n = 1; n <= expectedCount; n += 1) {
       if (!numSet.has(n)) missingNums.push(n);
+    }
+    if (missingNums.length > 0) {
+      partialMissingByYear.set(yr, missingNums);
     }
     const localVsAlocDiff =
       alocCount !== null && qs.length < alocCount
@@ -180,6 +208,84 @@ function auditSubject(
   const missingYears2000To2026: number[] = [];
   for (let yr = EXPECTED_BASELINE_START_YEAR; yr <= EXPECTED_BASELINE_END_YEAR; yr += 1) {
     if (!localYearSet.has(yr)) missingYears2000To2026.push(yr);
+  }
+
+  if (scaffoldFocus && FOCUS_SUBJECT_SLUGS.has(subjectSlug)) {
+    // 1. Pre-create empty original/questions.json + twin folders for missing full years (2000-2026)
+    for (const yr of missingYears2000To2026) {
+      const yearDir = path.join(subjectDir, String(yr));
+      const origDir = path.join(yearDir, 'original');
+      const origPath = path.join(origDir, 'questions.json');
+      fs.mkdirSync(origDir, { recursive: true });
+      if (!fs.existsSync(origPath)) {
+        const emptyEnvelope = {
+          id: 'original',
+          variant: 'original',
+          subject: displayName,
+          subject_slug: subjectSlug,
+          year: yr,
+          total_questions: 0,
+          questions: [],
+        };
+        fs.writeFileSync(origPath, `${JSON.stringify(emptyEnvelope, null, 2)}\n`, 'utf8');
+      }
+      const twinSpecs = [
+        { dir: path.join('twin', 'twin1'), id: 'simple', variant: 'twin1' },
+        { dir: path.join('twin', 'twin2'), id: 'medium', variant: 'twin2' },
+        { dir: path.join('twin', 'twin3'), id: 'hard', variant: 'twin3' },
+      ];
+      for (const spec of twinSpecs) {
+        const tDir = path.join(yearDir, spec.dir);
+        const tFile = path.join(tDir, 'questions.json');
+        fs.mkdirSync(tDir, { recursive: true });
+        if (!fs.existsSync(tFile)) {
+          fs.writeFileSync(
+            tFile,
+            `${JSON.stringify(
+              {
+                id: spec.id,
+                variant: spec.variant,
+                subject: displayName,
+                subject_slug: subjectSlug,
+                year: yr,
+                total_questions: 0,
+                questions: [],
+              },
+              null,
+              2
+            )}\n`,
+            'utf8'
+          );
+        }
+      }
+    }
+
+    // 2. Pre-create original/missing-questions.json for partial existing years so existing questions are untouched
+    for (const [yr, missingNums] of partialMissingByYear.entries()) {
+      const missingFile = path.join(subjectDir, String(yr), 'original', 'missing-questions.json');
+      let existingIncomingCount = 0;
+      if (fs.existsSync(missingFile)) {
+        try {
+          const prev = JSON.parse(fs.readFileSync(missingFile, 'utf8'));
+          existingIncomingCount = Array.isArray(prev?.questions) ? prev.questions.length : 0;
+        } catch {
+          existingIncomingCount = 0;
+        }
+      }
+      if (existingIncomingCount === 0) {
+        const gapStub = {
+          id: 'original',
+          variant: 'original',
+          subject: displayName,
+          subject_slug: subjectSlug,
+          year: yr,
+          missing_question_numbers: missingNums,
+          total_questions: 0,
+          questions: [],
+        };
+        fs.writeFileSync(missingFile, `${JSON.stringify(gapStub, null, 2)}\n`, 'utf8');
+      }
+    }
   }
 
   const alocRemainingYears = alocSubj
@@ -228,9 +334,9 @@ function auditSubject(
         : `${missingYears2000To2026.length} years (${missingYears2000To2026.join(', ')})`
     }`,
     ``,
-    `> Note: Missing question numbers listed below are gaps where ALOC either does not carry that item (e.g., diagram-heavy or omitted questions) or where a local item was quarantined/excluded. These exact question numbers can be backfilled later via past-question PDF/book import (\`npm run questions:import-book\`).`,
+    `> Note: For missing years, paste full JSON directly into \`src/data/question-bank/${subjectSlug}/<year>/original/questions.json\`. For partial years with missing numbers below, paste ONLY the missing questions into \`src/data/question-bank/${subjectSlug}/<year>/original/missing-questions.json\` using \`/prompt.md\`, then run \`npm run questions:index\` (it merges safely without overwriting existing questions).`,
     ``,
-    `## Exact Missing Questions Summary (To Backfill Later)`,
+    `## Exact Missing Questions Summary (To Backfill)`,
     ``,
     ...(gapDetails.length > 0
       ? gapDetails
@@ -264,6 +370,7 @@ function auditSubject(
 function main() {
   const args = process.argv.slice(2);
   const singleSubject = args.find((a) => a.startsWith('--subject='))?.split('=')[1];
+  const scaffoldFocus = args.includes('--scaffold-focus');
 
   const catalogPath = path.resolve(process.cwd(), 'src/data/question-bank/catalog.json');
   const catalog = JSON.parse(fs.readFileSync(catalogPath, 'utf8'));
@@ -275,9 +382,9 @@ function main() {
 
   for (const slug of subjectsToAudit) {
     if (singleSubject && slug !== singleSubject) {
-      // If docs/<slug>.md exists or we want full README, still audit all for clean README
+      // Audit all for complete README
     }
-    summaries.push(auditSubject(slug, alocCovMap, docsDir));
+    summaries.push(auditSubject(slug, alocCovMap, docsDir, scaffoldFocus));
   }
 
   const grandTotalLocal = summaries.reduce((acc, s) => acc + s.totalLocalQuestions, 0);
@@ -289,7 +396,7 @@ function main() {
   const readmeLines: string[] = [
     `# SABI Question Bank — Extraction & Missing Questions Tracker`,
     ``,
-    `This folder documents every JAMB subject extracted from ALOC Station v1, including exact missing question numbers (gaps ALOC does not carry) and missing years (compared to a 2000–2026 baseline) for manual/book backfill later.`,
+    `This folder documents every JAMB subject in SABI, including exact missing question numbers and missing years (compared to a 2000–2026 baseline) for manual AI-vision extraction using [\`prompt.md\`](../../prompt.md).`,
     ``,
     `- **Total Subjects**: ${summaries.length}`,
     `- **Total Original Questions Extracted**: **${grandTotalLocal}**`,
@@ -313,18 +420,19 @@ function main() {
       return `| ${s.displayName} | [${s.slug}.md](./${s.slug}.md) | ${s.yearsExtractedCount} (${s.yearRangeLabel}) | ${s.totalLocalQuestions} | ${s.totalMissingQuestionsWithinExtractedYears} | ${missingYrsStr} | ${alocStatus} |`;
     }),
     ``,
-    `## How to Refresh After Any Subject Batch`,
+    `## How to Refresh After Pasting Any Subject Year JSON`,
     ``,
     '```bash',
     'npm run questions:index',
     'npx tsx scripts/audit-question-bank-gaps.ts',
+    'npm run questions:sync',
     '```',
     ``,
   ];
 
   fs.writeFileSync(path.join(docsDir, 'README.md'), readmeLines.join('\n'), 'utf8');
   console.log(
-    `[SABI Question Gap Audit] Updated ${summaries.length} subject markdown reports + docs/question-bank/README.md (${grandTotalLocal} extracted Qs, ${grandTotalMissing} missing Qs tracked).`
+    `[SABI Question Gap Audit] Updated ${summaries.length} subject markdown reports + docs/question-bank/README.md (${grandTotalLocal} extracted Qs, ${grandTotalMissing} missing Qs tracked${scaffoldFocus ? ', focus scaffolds ensured' : ''}).`
   );
 }
 

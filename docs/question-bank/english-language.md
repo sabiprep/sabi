@@ -7,9 +7,9 @@
 - **Total Missing Questions Inside Extracted Years (vs Standard JAMB Paper Counts)**: **352**
 - **Missing Years in 2000–2026 Baseline**: 4 years (2023, 2024, 2025, 2026)
 
-> Note: Missing question numbers listed below are gaps where ALOC either does not carry that item (e.g., diagram-heavy or omitted questions) or where a local item was quarantined/excluded. These exact question numbers can be backfilled later via past-question PDF/book import (`npm run questions:import-book`).
+> Note: For missing years, paste full JSON directly into `src/data/question-bank/english-language/<year>/original/questions.json`. For partial years with missing numbers below, paste ONLY the missing questions into `src/data/question-bank/english-language/<year>/original/missing-questions.json` using `/prompt.md`, then run `npm run questions:index` (it merges safely without overwriting existing questions).
 
-## Exact Missing Questions Summary (To Backfill Later)
+## Exact Missing Questions Summary (To Backfill)
 
 - **2000**: Extracted **98** / 100 expected — Missing: `Q38, Q40`
 - **2001**: Extracted **95** / 100 expected — Missing: `Q27, Q29, Q30, Q31, Q58`

@@ -1,11 +1,16 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { isQuestionMissingRequiredMedia } from '../src/utils/questionFingerprinting';
+import {
+  validateAndNormalizeBookPayload,
+  writeBookQuestionsToBank,
+} from './import-book-questions';
 
 /**
  * Automatically scans src/data/question-bank/<subject>/<year>/,
+ * merges any filled `original/missing-questions.json` gap drops without overwriting existing questions,
  * normalizes and arranges all .json files in strict JAMB curriculum & chronological order,
- * writes:
+ * skips empty 0-question scaffold files, and writes:
  *  - src/data/question-bank/catalog.json
  *  - src/data/question-bank/index.ts (full server & CLI export)
  *  - src/data/question-bank/subjects/<slug>.ts (lazy per-subject chunks for browser)
@@ -67,21 +72,139 @@ function isPlayableStructuredQuestion(q: any): boolean {
   return !isQuestionMissingRequiredMedia(stem, imageUrl, mediaPayload);
 }
 
-function normalizeAndSortEnvelopeFile(filePath: string) {
+function needsBookNormalization(raw: any, questions: any[]): boolean {
+  if (Array.isArray(raw)) return true;
+  if (!raw?.id || !raw?.variant || !raw?.subject_slug) return true;
+  return questions.some((q) => {
+    if (!q || typeof q !== 'object') return false;
+    if (q.aloc_id) return false; // Never mutate already-verified ALOC items
+    return (
+      !q.question_id ||
+      !q.canonical_id ||
+      !q.difficulty_id ||
+      typeof q.options?.a === 'string' ||
+      typeof q.option_a === 'string' ||
+      Boolean(q.passage)
+    );
+  });
+}
+
+function mergeMissingQuestionsFileIfPopulated(
+  missingPath: string,
+  origPath: string,
+  subjectSlug: string,
+  year: number
+) {
+  if (!fs.existsSync(missingPath)) return;
+  let parsed: any;
+  try {
+    parsed = JSON.parse(fs.readFileSync(missingPath, 'utf8'));
+  } catch {
+    return;
+  }
+  const incomingList = Array.isArray(parsed)
+    ? parsed
+    : Array.isArray(parsed?.questions)
+    ? parsed.questions
+    : [];
+  if (incomingList.length === 0) return;
+
+  const validation = validateAndNormalizeBookPayload(parsed, {
+    subject: subjectSlug,
+    year,
+  });
+  if (validation.validQuestions.length === 0) {
+    console.warn(
+      `[SABI Question Bank Indexer] Skipped ${path.relative(process.cwd(), missingPath)}: no valid questions found (${validation.rejectedQuestions.length} rejected).`
+    );
+    return;
+  }
+
+  // Only fill missing question_numbers; never overwrite already-existing questions
+  let existingNums = new Set<number>();
+  if (fs.existsSync(origPath)) {
+    try {
+      const origRaw = JSON.parse(fs.readFileSync(origPath, 'utf8'));
+      const origQs = Array.isArray(origRaw?.questions) ? origRaw.questions : [];
+      existingNums = new Set(origQs.map((q: any) => Number(q.question_number)).filter(Boolean));
+    } catch {
+      existingNums = new Set<number>();
+    }
+  }
+  const newOnly = validation.validQuestions.filter(
+    (q) => !existingNums.has(Number(q.question_number))
+  );
+  if (newOnly.length > 0) {
+    const res = writeBookQuestionsToBank({
+      ...validation,
+      validQuestions: newOnly,
+    });
+    console.log(
+      `[SABI Question Bank Indexer] Merged ${res.addedCount} missing questions into ${subjectSlug}/${year} (total now ${res.totalQuestionsInYear}).`
+    );
+  }
+
+  // Reset missing-questions.json back to an empty remaining-gaps queue
+  const mergedNums = new Set<number>([
+    ...existingNums,
+    ...newOnly.map((q) => Number(q.question_number)),
+  ]);
+  const prevMissingList: number[] = Array.isArray(parsed?.missing_question_numbers)
+    ? parsed.missing_question_numbers.map(Number).filter((n: number) => Number.isFinite(n))
+    : [];
+  const stillMissing = prevMissingList.filter((n) => !mergedNums.has(n));
+
+  if (prevMissingList.length > 0 && stillMissing.length === 0) {
+    fs.unlinkSync(missingPath);
+  } else {
+    const resetStub = {
+      id: 'original',
+      variant: 'original',
+      subject: validation.subjectMeta?.displayName || subjectSlug,
+      subject_slug: subjectSlug,
+      year,
+      missing_question_numbers: stillMissing,
+      total_questions: 0,
+      questions: [],
+    };
+    fs.writeFileSync(missingPath, `${JSON.stringify(resetStub, null, 2)}\n`, 'utf8');
+  }
+}
+
+function normalizeAndSortEnvelopeFile(
+  filePath: string,
+  defaults?: { subjectSlug: string; year: number; isOriginal: boolean }
+) {
   if (!fs.existsSync(filePath)) return null;
   const raw = JSON.parse(fs.readFileSync(filePath, 'utf8'));
-  const questions = Array.isArray(raw.questions) ? raw.questions : [];
+  let questions: any[] = Array.isArray(raw)
+    ? raw
+    : Array.isArray(raw.questions)
+    ? raw.questions
+    : [];
+
+  if (defaults?.isOriginal && questions.length > 0 && needsBookNormalization(raw, questions)) {
+    const validation = validateAndNormalizeBookPayload(raw, {
+      subject: defaults.subjectSlug,
+      year: defaults.year,
+    });
+    if (validation.validQuestions.length > 0) {
+      writeBookQuestionsToBank(validation, { replaceExistingYear: true });
+      const normalizedRaw = JSON.parse(fs.readFileSync(filePath, 'utf8'));
+      return normalizedRaw;
+    }
+  }
 
   questions.sort(
     (a: any, b: any) => (Number(a.question_number) || 0) - (Number(b.question_number) || 0)
   );
 
   const orderedEnvelope = {
-    id: raw.id,
-    variant: raw.variant,
+    id: raw.id || (defaults?.isOriginal ? 'original' : undefined),
+    variant: raw.variant || (defaults?.isOriginal ? 'original' : undefined),
     subject: raw.subject,
-    subject_slug: raw.subject_slug,
-    year: Number(raw.year),
+    subject_slug: raw.subject_slug || defaults?.subjectSlug,
+    year: Number(raw.year || defaults?.year),
     total_questions: questions.length,
     questions,
   };
@@ -127,17 +250,25 @@ function main() {
     let subjectQuestionsTotal = 0;
     let subjectDiagramsTotal = 0;
     const yearEntries: any[] = [];
+    const populatedYears: number[] = [];
     const subjectFiles: DiscoveredFile[] = [];
 
     for (const year of years) {
       const yrNum = Number(year);
       const origPath = path.join(subjectDir, year, 'original', 'questions.json');
+      const missingPath = path.join(subjectDir, year, 'original', 'missing-questions.json');
+      mergeMissingQuestionsFileIfPopulated(missingPath, origPath, subject, yrNum);
+
       let origCount = 0;
       let playableOrigCount = 0;
       let diagCount = 0;
 
       if (fs.existsSync(origPath)) {
-        const env = normalizeAndSortEnvelopeFile(origPath);
+        const env = normalizeAndSortEnvelopeFile(origPath, {
+          subjectSlug: subject,
+          year: yrNum,
+          isOriginal: true,
+        });
         if (env) {
           subjectDisplayName = env.subject || subjectDisplayName;
           origCount = env.total_questions;
@@ -150,20 +281,26 @@ function main() {
               playableOrigCount += 1;
             }
           }
-          diagCount = env.questions.filter((q: any) => Boolean(q.image_url)).length;
+          diagCount = env.questions.filter(
+            (q: any) => Boolean(q.image_url || q.media_payload?.svg || q.media_payload?.chart || q.media_payload?.table)
+          ).length;
           subjectQuestionsTotal += origCount;
           subjectDiagramsTotal += diagCount;
         }
-        const entry: DiscoveredFile = {
-          subjectSlug: subject,
-          year: yrNum,
-          varName: `${prefix}_${year}_Orig`,
-          importPath: `./${subject}/${year}/original/questions.json`,
-          subjectRelativeImportPath: `../${subject}/${year}/original/questions.json`,
-          isOriginal: true,
-        };
-        discovered.push(entry);
-        subjectFiles.push(entry);
+        // Only register populated years in bundles/catalog (empty 0-Q scaffold files stay dormant until filled)
+        if (origCount > 0) {
+          populatedYears.push(yrNum);
+          const entry: DiscoveredFile = {
+            subjectSlug: subject,
+            year: yrNum,
+            varName: `${prefix}_${year}_Orig`,
+            importPath: `./${subject}/${year}/original/questions.json`,
+            subjectRelativeImportPath: `../${subject}/${year}/original/questions.json`,
+            isOriginal: true,
+          };
+          discovered.push(entry);
+          subjectFiles.push(entry);
+        }
       }
 
       for (const twinNum of ['1', '2', '3']) {
@@ -175,32 +312,36 @@ function main() {
           'questions.json'
         );
         if (fs.existsSync(twinPath)) {
-          normalizeAndSortEnvelopeFile(twinPath);
-          const entry: DiscoveredFile = {
-            subjectSlug: subject,
-            year: yrNum,
-            varName: `${prefix}_${year}_Twin${twinNum}`,
-            importPath: `./${subject}/${year}/twin/twin${twinNum}/questions.json`,
-            subjectRelativeImportPath: `../${subject}/${year}/twin/twin${twinNum}/questions.json`,
-            isOriginal: false,
-          };
-          discovered.push(entry);
-          subjectFiles.push(entry);
+          const twinEnv = normalizeAndSortEnvelopeFile(twinPath);
+          if (origCount > 0 || (twinEnv && twinEnv.total_questions > 0)) {
+            const entry: DiscoveredFile = {
+              subjectSlug: subject,
+              year: yrNum,
+              varName: `${prefix}_${year}_Twin${twinNum}`,
+              importPath: `./${subject}/${year}/twin/twin${twinNum}/questions.json`,
+              subjectRelativeImportPath: `../${subject}/${year}/twin/twin${twinNum}/questions.json`,
+              isOriginal: false,
+            };
+            discovered.push(entry);
+            subjectFiles.push(entry);
+          }
         }
       }
 
-      yearEntries.push({
-        year: yrNum,
-        original_questions: origCount,
-        playable_original_questions: playableOrigCount,
-        diagrams: diagCount,
-        paths: {
-          original: `src/data/question-bank/${subject}/${year}/original/questions.json`,
-          twin1_simple: `src/data/question-bank/${subject}/${year}/twin/twin1/questions.json`,
-          twin2_medium: `src/data/question-bank/${subject}/${year}/twin/twin2/questions.json`,
-          twin3_hard: `src/data/question-bank/${subject}/${year}/twin/twin3/questions.json`,
-        },
-      });
+      if (origCount > 0) {
+        yearEntries.push({
+          year: yrNum,
+          original_questions: origCount,
+          playable_original_questions: playableOrigCount,
+          diagrams: diagCount,
+          paths: {
+            original: `src/data/question-bank/${subject}/${year}/original/questions.json`,
+            twin1_simple: `src/data/question-bank/${subject}/${year}/twin/twin1/questions.json`,
+            twin2_medium: `src/data/question-bank/${subject}/${year}/twin/twin2/questions.json`,
+            twin3_hard: `src/data/question-bank/${subject}/${year}/twin/twin3/questions.json`,
+          },
+        });
+      }
     }
 
     grandTotalOriginalQuestions += subjectQuestionsTotal;
@@ -210,8 +351,8 @@ function main() {
       order: catalogSubjects.length + 1,
       subject: subjectDisplayName,
       subject_slug: subject,
-      years_extracted: years.map(Number),
-      total_years: years.length,
+      years_extracted: populatedYears,
+      total_years: populatedYears.length,
       total_original_questions: subjectQuestionsTotal,
       total_diagrams: subjectDiagramsTotal,
       years: yearEntries,

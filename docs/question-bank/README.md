@@ -1,6 +1,6 @@
 # SABI Question Bank — Extraction & Missing Questions Tracker
 
-This folder documents every JAMB subject extracted from ALOC Station v1, including exact missing question numbers (gaps ALOC does not carry) and missing years (compared to a 2000–2026 baseline) for manual/book backfill later.
+This folder documents every JAMB subject in SABI, including exact missing question numbers and missing years (compared to a 2000–2026 baseline) for manual AI-vision extraction using [`prompt.md`](../../prompt.md).
 
 - **Total Subjects**: 14
 - **Total Original Questions Extracted**: **11018**
@@ -25,9 +25,10 @@ This folder documents every JAMB subject extracted from ALOC Station v1, includi
 | Geography | [geography.md](./geography.md) | 5 (2016–2020) | 200 | 0 | 22 yrs (2000, 2001, 2002, 2003, 2004, 2005, 2006, 2007, 2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2021, 2022, 2023, 2024, 2025, 2026) | Not on ALOC |
 | Agricultural Science | [agricultural-science.md](./agricultural-science.md) | 1 (2020–2020) | 5 | 35 | 26 yrs (2000, 2001, 2002, 2003, 2004, 2005, 2006, 2007, 2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2021, 2022, 2023, 2024, 2025, 2026) | Not on ALOC |
 
-## How to Refresh After Any Subject Batch
+## How to Refresh After Pasting Any Subject Year JSON
 
 ```bash
 npm run questions:index
 npx tsx scripts/audit-question-bank-gaps.ts
+npm run questions:sync
 ```

@@ -8,71 +8,12 @@ import type {
   QuestionTablePayload,
 } from '../../types';
 import {
+  extractInlineMarkdownTable,
   formatHighYieldYearsBadge,
   isQuestionMissingRequiredMedia,
 } from '../../utils/questionFingerprinting';
 
-export { isQuestionMissingRequiredMedia };
-
-/**
- * Extracts a markdown pipe table from question text if present so it can be rendered as a
- * structured JAMB exam table alongside the stem.
- */
-export function extractInlineMarkdownTable(rawText: string): {
-  cleanedText: string;
-  inlineTable: QuestionTablePayload | null;
-} {
-  if (!rawText || !rawText.includes('|')) {
-    return { cleanedText: rawText, inlineTable: null };
-  }
-
-  const lines = rawText.split('\n');
-  const tableLines: string[] = [];
-  const otherLines: string[] = [];
-  let inTable = false;
-
-  for (const line of lines) {
-    const trimmed = line.trim();
-    const pipeCount = (trimmed.match(/\|/g) || []).length;
-    if (pipeCount >= 2) {
-      inTable = true;
-      tableLines.push(trimmed);
-    } else {
-      if (inTable && trimmed === '') {
-        inTable = false;
-      }
-      otherLines.push(line);
-    }
-  }
-
-  if (tableLines.length < 2) {
-    return { cleanedText: rawText, inlineTable: null };
-  }
-
-  const parseRow = (rowStr: string) =>
-    rowStr
-      .replace(/^\|/, '')
-      .replace(/\|$/, '')
-      .split('|')
-      .map(cell => cell.trim());
-
-  const headers = parseRow(tableLines[0]);
-  const dataLines = tableLines
-    .slice(1)
-    .filter(l => !/^[\s|:-]+$/.test(l));
-  if (dataLines.length === 0) {
-    return { cleanedText: rawText, inlineTable: null };
-  }
-
-  const rows = dataLines.map(parseRow);
-  return {
-    cleanedText: otherLines.join('\n').trim(),
-    inlineTable: {
-      headers,
-      rows,
-    },
-  };
-}
+export { extractInlineMarkdownTable, isQuestionMissingRequiredMedia };
 
 /**
  * Renders a structured JAMB exam table (Accounting ledgers, Economics schedules, Statistics tables).

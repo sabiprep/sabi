@@ -153,16 +153,19 @@ export function buildSupabaseRowsFromFolders(options?: {
         const filePath = path.join(subjectDir, String(year), spec.relPath);
         if (!isConfinedPath(filePath, baseDir) || !fs.existsSync(filePath)) continue;
 
-        stats.filesScanned += 1;
         let parsed: any;
         try {
           parsed = JSON.parse(fs.readFileSync(filePath, 'utf8'));
         } catch {
+          stats.filesScanned += 1;
           stats.skippedMalformedCount += 1;
           continue;
         }
 
         const questions = Array.isArray(parsed?.questions) ? parsed.questions : [];
+        if (questions.length === 0) continue;
+
+        stats.filesScanned += 1;
         const envelopeSubject = String(parsed?.subject || subjectSlug).trim();
         const envelopeSlug = String(parsed?.subject_slug || toSubjectSlug(envelopeSubject)).trim();
 
