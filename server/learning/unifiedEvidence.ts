@@ -11,6 +11,9 @@ export interface UnifiedAttemptRecord {
   isCorrect: boolean;
   elapsedMs: number | null;
   answeredAt: string;
+  mode?: string | null;
+  difficulty?: string | null;
+  variant?: string | null;
   source: 'learning_session_items' | 'student_activity_events';
 }
 
@@ -33,8 +36,8 @@ function unwrapRelation<T>(value: T | T[] | null | undefined): T | null {
  * 1. `learning_session_items` (session-based API routes)
  * 2. `student_activity_events` (`event_type = 'question_attempt'` — Smart Practice, Blitz, CBT, Custom, Diagnostic)
  *
- * Eliminates the split-brain gap where `/analytics`, `/mistakes`, `/coverage`,
- * `score-prediction-engine`, and `signalWorker` were blind to Smart Practice traffic.
+ * Includes `mode`, `difficulty`, and `variant` metadata so weighted Beta(5,5) mastery &
+ * 0–400 score predictions evaluate CBT weighting (1.3x), twin difficulty, and 14–21d decay consistently.
  */
 export async function fetchUnifiedAttemptHistory(
   db: any,
@@ -56,7 +59,9 @@ export async function fetchUnifiedAttemptHistory(
     try {
       let sessionQuery = db
         .from('learning_session_items')
-        .select('id, session_id, question_id, selected_option, is_correct, elapsed_ms, answered_at, question_bank(subject, topic)')
+        .select(
+          'id, session_id, question_id, selected_option, is_correct, elapsed_ms, answered_at, question_bank(subject, topic, difficulty, variant_type), learning_sessions(mode)'
+        )
         .eq('user_id', userId);
       if (typeof sessionQuery.not === 'function') {
         sessionQuery = sessionQuery.not('answered_at', 'is', null);
@@ -80,7 +85,9 @@ export async function fetchUnifiedAttemptHistory(
     try {
       let activityQuery = db
         .from('student_activity_events')
-        .select('id, client_event_id, question_id, subject, topic, selected_option, is_correct, elapsed_seconds, occurred_at')
+        .select(
+          'id, client_event_id, mode, question_id, subject, topic, selected_option, is_correct, elapsed_seconds, occurred_at'
+        )
         .eq('user_id', userId)
         .eq('event_type', 'question_attempt');
       if (onlyIncorrect && typeof activityQuery.eq === 'function') {
@@ -115,13 +122,51 @@ export async function fetchUnifiedAttemptHistory(
   const sessionRows = Array.isArray(sessionRes?.data) ? sessionRes.data : [];
   const activityRows = !activityRes?.error && Array.isArray(activityRes?.data) ? activityRes.data : [];
 
+  // Best-effort lookup of question difficulty & variant_type for activity events
+  const qbMetaById = new Map<string, { difficulty?: string | null; variant?: string | null }>();
+  const activityQuestionIds = Array.from(
+    new Set(
+      activityRows
+        .map((r: any) => normalizeQuestionIdForDedup(r?.question_id))
+        .filter((id): id is string => Boolean(id && /^[0-9a-f-]{8,}$/i.test(id)))
+    )
+  ).slice(0, 500);
+
+  if (activityQuestionIds.length > 0) {
+    try {
+      let qbQuery = db
+        .from('question_bank')
+        .select('id, difficulty, variant_type')
+        .in('id', activityQuestionIds);
+      const qbRes = await Promise.resolve(qbQuery);
+      if (!qbRes?.error && Array.isArray(qbRes?.data)) {
+        for (const qbRow of qbRes.data) {
+          if (qbRow?.id) {
+            qbMetaById.set(String(qbRow.id), {
+              difficulty: qbRow.difficulty || null,
+              variant: qbRow.variant_type || null,
+            });
+          }
+        }
+      }
+    } catch {
+      // Non-fatal: defaults to medium / standard weighting when metadata lookup is mocked/unavailable
+    }
+  }
+
   const merged: UnifiedAttemptRecord[] = [];
   const seenKey = new Set<string>();
 
   for (const row of sessionRows) {
     if (typeof row?.is_correct !== 'boolean') continue;
     if (onlyIncorrect && row.is_correct !== false) continue;
-    const qb = unwrapRelation(row.question_bank) as { subject?: string | null; topic?: string | null } | null;
+    const qb = unwrapRelation(row.question_bank) as {
+      subject?: string | null;
+      topic?: string | null;
+      difficulty?: string | null;
+      variant_type?: string | null;
+    } | null;
+    const ls = unwrapRelation((row as any).learning_sessions) as { mode?: string | null } | null;
     const subject = canonicalSubjectName(qb?.subject || 'Unmapped');
     const topic = String(qb?.topic || 'Core Syllabus').trim() || 'Core Syllabus';
     const answeredAt = String(row.answered_at || new Date().toISOString());
@@ -141,6 +186,9 @@ export async function fetchUnifiedAttemptHistory(
           ? row.elapsed_ms
           : null,
       answeredAt,
+      mode: ls?.mode || null,
+      difficulty: qb?.difficulty || null,
+      variant: qb?.variant_type || null,
       source: 'learning_session_items',
     });
   }
@@ -154,6 +202,8 @@ export async function fetchUnifiedAttemptHistory(
     if (seenKey.has(dedupKey)) continue;
     seenKey.add(dedupKey);
     const elapsedSec = Number(row.elapsed_seconds);
+    const baseQId = normalizeQuestionIdForDedup(qId);
+    const qbMeta = baseQId ? qbMetaById.get(baseQId) : undefined;
     merged.push({
       id: String(row.id || row.client_event_id || dedupKey),
       sessionId: null,
@@ -165,6 +215,9 @@ export async function fetchUnifiedAttemptHistory(
       elapsedMs:
         Number.isFinite(elapsedSec) && elapsedSec >= 0 ? Math.round(elapsedSec * 1000) : null,
       answeredAt,
+      mode: row.mode ? String(row.mode) : null,
+      difficulty: qbMeta?.difficulty || (row.difficulty ? String(row.difficulty) : null),
+      variant: qbMeta?.variant || (row.variant ? String(row.variant) : null),
       source: 'student_activity_events',
     });
   }
@@ -242,8 +295,8 @@ export async function fetchUnifiedRecentQuestionIds(
 
 /**
  * Computes the server-authoritative count of distinct Africa/Lagos (WAT) qualifying
- * active study days across `student_daily_usage`, `student_activity_events`, and
- * `learning_session_items`.
+ * active study days globally AND per canonical subject across `student_daily_usage`,
+ * `student_activity_events`, and `learning_session_items`.
  *
  * Strictly ignores login-only days (zero questions, < 60s study, zero sessions) and
  * NEVER accepts client-supplied `?activeDays=` query overrides.
@@ -253,18 +306,21 @@ export async function fetchUnifiedActivePracticeDays(
   userId: string,
   options?: {
     sessionAttemptTimestamps?: Array<string | null | undefined>;
+    subjectAttemptTimestamps?: Array<{ subject: string; answeredAt?: string | null }>;
     maxMasteryIntervalDays?: number;
   }
 ): Promise<{
   activePracticeDays: number;
   qualifyingDates: string[];
+  activeDaysBySubject: Record<string, number>;
   hasDailyUsageTableData: boolean;
+  isLegacyMasteryFallback: boolean;
 }> {
   const [usageRes, activityDatesRes] = await Promise.all([
     Promise.resolve(
       db
         .from('student_daily_usage')
-        .select('activity_date, questions_practiced, study_seconds, sessions_completed')
+        .select('activity_date, questions_practiced, study_seconds, sessions_completed, subjects_practiced')
         .eq('user_id', userId)
         .order('activity_date', { ascending: false })
         .limit(365)
@@ -272,7 +328,7 @@ export async function fetchUnifiedActivePracticeDays(
     Promise.resolve(
       db
         .from('student_activity_events')
-        .select('activity_date_wat, occurred_at')
+        .select('activity_date_wat, occurred_at, subject')
         .eq('user_id', userId)
         .eq('event_type', 'question_attempt')
         .order('occurred_at', { ascending: false })
@@ -281,6 +337,16 @@ export async function fetchUnifiedActivePracticeDays(
   ]);
 
   const qualifyingDates = new Set<string>();
+  const subjectDates = new Map<string, Set<string>>();
+  const addSubjectDate = (rawSubj: unknown, dateKey: string) => {
+    if (!rawSubj || !/^\d{4}-\d{2}-\d{2}$/.test(dateKey)) return;
+    const subj = canonicalSubjectName(String(rawSubj));
+    if (!subj || subj === 'Unmapped' || subj === 'JAMB UTME') return;
+    const existing = subjectDates.get(subj) || new Set<string>();
+    existing.add(dateKey);
+    subjectDates.set(subj, existing);
+  };
+
   const usageRows = !usageRes?.error && Array.isArray(usageRes?.data) ? usageRes.data : [];
 
   for (const row of usageRows) {
@@ -291,19 +357,24 @@ export async function fetchUnifiedActivePracticeDays(
     const sess = Number(row?.sessions_completed || 0);
     if (q > 0 || s >= 60 || sess > 0) {
       qualifyingDates.add(dateKey);
+      if (Array.isArray(row?.subjects_practiced)) {
+        for (const subj of row.subjects_practiced) {
+          addSubjectDate(subj, dateKey);
+        }
+      }
     }
   }
 
-  if (!activityDatesRes?.error && Array.isArray(activityDatesRes?.data)) {
-    for (const row of activityDatesRes.data) {
-      const rawDate = row?.activity_date_wat
-        ? String(row.activity_date_wat).slice(0, 10)
-        : row?.occurred_at
-        ? getLagosIsoDate(String(row.occurred_at))
-        : '';
-      if (/^\d{4}-\d{2}-\d{2}$/.test(rawDate)) {
-        qualifyingDates.add(rawDate);
-      }
+  const activityRows = !activityDatesRes?.error && Array.isArray(activityDatesRes?.data) ? activityDatesRes.data : [];
+  for (const row of activityRows) {
+    const rawDate = row?.activity_date_wat
+      ? String(row.activity_date_wat).slice(0, 10)
+      : row?.occurred_at
+      ? getLagosIsoDate(String(row.occurred_at))
+      : '';
+    if (/^\d{4}-\d{2}-\d{2}$/.test(rawDate)) {
+      qualifyingDates.add(rawDate);
+      addSubjectDate(row?.subject, rawDate);
     }
   }
 
@@ -316,8 +387,16 @@ export async function fetchUnifiedActivePracticeDays(
     }
   }
 
+  for (const item of options?.subjectAttemptTimestamps || []) {
+    if (typeof item?.answeredAt === 'string' && item.answeredAt.trim()) {
+      const dateKey = getLagosIsoDate(item.answeredAt);
+      addSubjectDate(item.subject, dateKey);
+    }
+  }
+
   const hasDailyUsageTableData = usageRows.length > 0;
   let activePracticeDays = qualifyingDates.size;
+  let isLegacyMasteryFallback = false;
 
   // Legacy fallback ONLY when `student_daily_usage` has zero rows AND SM-2 interval_days >= 5
   // proves genuine multi-day spaced repetition progression (never allows a 1-day cram bypass).
@@ -327,11 +406,19 @@ export async function fetchUnifiedActivePracticeDays(
     Number(options?.maxMasteryIntervalDays || 0) >= 5
   ) {
     activePracticeDays = 5;
+    isLegacyMasteryFallback = true;
+  }
+
+  const activeDaysBySubject: Record<string, number> = {};
+  for (const [subj, dates] of subjectDates.entries()) {
+    activeDaysBySubject[subj] = dates.size;
   }
 
   return {
     activePracticeDays,
     qualifyingDates: Array.from(qualifyingDates).sort(),
+    activeDaysBySubject,
     hasDailyUsageTableData,
+    isLegacyMasteryFallback,
   };
 }

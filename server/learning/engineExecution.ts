@@ -417,6 +417,10 @@ export async function executeEngineRequest(db: any, item: EngineRequest) {
       const attempts = unifiedAttempts.attempts;
       const activeDaysMeta = await fetchUnifiedActivePracticeDays(db, item.user_id, {
         sessionAttemptTimestamps: attempts.map((a) => a.answeredAt),
+        subjectAttemptTimestamps: attempts.map((a) => ({
+          subject: a.subject,
+          answeredAt: a.answeredAt,
+        })),
         maxMasteryIntervalDays,
       });
 
@@ -430,10 +434,27 @@ export async function executeEngineRequest(db: any, item: EngineRequest) {
           const attemptCorrect = relevant.filter((attempt) => attempt.isCorrect).length;
           const masteryStat = masteryBySubj.get(targetKey) || { attempted: 0, correct: 0 };
           const useMastery = masteryStat.attempted > attemptCount;
+          const totalSubjAttempted = useMastery ? masteryStat.attempted : attemptCount;
+          const totalSubjCorrect = useMastery ? masteryStat.correct : attemptCorrect;
+          const subjActiveDays =
+            activeDaysMeta.activeDaysBySubject[subject.canonicalName] ??
+            (activeDaysMeta.isLegacyMasteryFallback && totalSubjAttempted > 0
+              ? 2
+              : totalSubjAttempted > 0
+              ? 1
+              : 0);
           return {
             subject: subject.name,
-            attempted: useMastery ? masteryStat.attempted : attemptCount,
-            correct: useMastery ? masteryStat.correct : attemptCorrect,
+            attempted: totalSubjAttempted,
+            correct: totalSubjCorrect,
+            activeDays: subjActiveDays,
+            attempts: relevant.map((a) => ({
+              isCorrect: a.isCorrect,
+              mode: a.mode,
+              variant: a.variant,
+              difficulty: a.difficulty,
+              answeredAt: a.answeredAt,
+            })),
           };
         }),
         { activePracticeDays: activeDaysMeta.activePracticeDays }
@@ -461,6 +482,7 @@ export async function executeEngineRequest(db: any, item: EngineRequest) {
               prior_correct: SCORE_PREDICTION_PRIOR_CORRECT,
               prior_attempts: SCORE_PREDICTION_PRIOR_ATTEMPTS,
               minimum_attempts_per_subject: SCORE_PREDICTION_MIN_ATTEMPTS_PER_SUBJECT,
+              minimum_days_per_subject: prediction.minimumDaysPerSubject,
               active_practice_days: prediction.activePracticeDays,
             },
           });

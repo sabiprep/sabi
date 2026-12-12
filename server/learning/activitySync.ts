@@ -43,13 +43,14 @@ import {
   type MasteryPolicyRow,
 } from './masteryPolicy';
 import { fetchUnifiedRecentQuestionIds } from './unifiedEvidence';
+import { computeUnifiedBetaMastery } from '../../shared/scorePrediction';
 
 export const LAGOS_TIMEZONE = 'Africa/Lagos';
 const XP_PER_ACTIVE_MINUTE = 6;
 const MAX_EVENTS_PER_SYNC = 100;
 
 export const SCHOOL_XP_RULES = {
-  dailyLoginXp: 10,
+  dailyLoginXp: 0,
   miniActivityDailyXpCap: 15,
   threeHourStudySeconds: 10800,
   threeHourPoorXpCap: 30,
@@ -87,6 +88,8 @@ export const activityEventSchema = z.strictObject({
   isCorrect: z.boolean().optional().nullable(),
   elapsedSeconds: z.number().int().min(0).max(7200).default(12),
   comboMultiplier: z.number().int().min(1).max(3).optional(),
+  variant: z.enum(['original', 'twin1', 'twin2', 'twin3']).optional(),
+  difficulty: z.enum(['easy', 'medium', 'hard']).optional(),
   skipStudySeconds: z.boolean().optional(),
   occurredAt: z.string().trim().max(64).optional(),
 });
@@ -237,12 +240,15 @@ export function computeServerXpForEvent(event: ValidatedActivityEvent): {
   }
 
   if (event.eventType === 'session_completed') {
-    const clampedSeconds = Math.max(10, Math.min(7200, Math.round(event.elapsedSeconds || 60)));
-    const timeBonusXp = Math.min(
-      10,
-      Math.max(2, Math.round((clampedSeconds / 60) * XP_PER_ACTIVE_MINUTE))
-    );
-    const completionBase = event.mode === 'cbt' ? 8 : 4;
+    const clampedSeconds = Math.max(0, Math.min(7200, Math.round(event.elapsedSeconds || 0)));
+    if (clampedSeconds < 30) {
+      return {
+        clampedSeconds,
+        xpAwarded: 0,
+      };
+    }
+    const timeBonusXp = Math.min(10, Math.round((clampedSeconds / 60) * XP_PER_ACTIVE_MINUTE));
+    const completionBase = event.mode === 'cbt' ? 5 : 2;
     return {
       clampedSeconds,
       xpAwarded: Math.min(SCHOOL_XP_RULES.miniActivityDailyXpCap, timeBonusXp + completionBase),
@@ -250,9 +256,15 @@ export function computeServerXpForEvent(event: ValidatedActivityEvent): {
   }
 
   const clampedSeconds = Math.max(2, Math.min(180, Math.round(event.elapsedSeconds || 12)));
+  if (event.isCorrect !== true) {
+    return {
+      clampedSeconds,
+      xpAwarded: 0,
+    };
+  }
   const timeXp = Math.max(1, Math.round((clampedSeconds / 60) * XP_PER_ACTIVE_MINUTE));
   const multiplier = Math.max(1, Math.min(3, Math.round(event.comboMultiplier || 1)));
-  const baseAccuracyXp = event.isCorrect ? 6 * multiplier : 2;
+  const baseAccuracyXp = 6 * multiplier;
   return {
     clampedSeconds,
     xpAwarded: Math.min(SCHOOL_XP_RULES.miniActivityDailyXpCap, baseAccuracyXp + Math.floor(timeXp / 2)),
@@ -265,12 +277,13 @@ export function computeServerThreeHourPerformanceXp(
   correctCount: number
 ): number {
   if (studySeconds < SCHOOL_XP_RULES.threeHourStudySeconds) return 0;
-  const accuracy =
-    questionsPracticed > 0
-      ? Math.max(0, Math.min(1, correctCount / questionsPracticed))
-      : 0.7;
-  if (questionsPracticed > 0 && accuracy < 0.5) {
-    return SCHOOL_XP_RULES.threeHourPoorXpCap;
+  if (questionsPracticed <= 0) return 0;
+  const accuracy = Math.max(0, Math.min(1, correctCount / questionsPracticed));
+  if (accuracy < 0.5) {
+    return Math.min(
+      SCHOOL_XP_RULES.threeHourPoorXpCap,
+      Math.round((accuracy / 0.5) * SCHOOL_XP_RULES.threeHourPoorXpCap)
+    );
   }
   return Math.max(
     SCHOOL_XP_RULES.threeHourMinXp,
@@ -659,9 +672,10 @@ async function buildAuthoritativeSummaryForUser(userId: string): Promise<ServerA
     }
     subjectStats[subj].solved += solved;
     subjectStats[subj].correct += correct;
-    subjectStats[subj].rating = Math.round(
-      (subjectStats[subj].correct / Math.max(1, subjectStats[subj].solved)) * 100
-    );
+    subjectStats[subj].rating = computeUnifiedBetaMastery({
+      attempted: subjectStats[subj].solved,
+      correct: subjectStats[subj].correct,
+    }).percent;
 
     if (!topicStats[subj]) topicStats[subj] = {};
     const lastAttemptAt = String(m.last_attempt_at || new Date().toISOString());
@@ -1594,10 +1608,8 @@ export function registerStage3LearningRoutes(router: Router): void {
             if (ev.eventType === 'daily_login') {
               addedStudySeconds = 0;
               dbTopic = DAILY_LOGIN_TOPIC_MARKER;
-              if (!loginClaimedDates.has(activityDateWat)) {
-                grantedXp = SCHOOL_XP_RULES.dailyLoginXp;
-                loginClaimedDates.add(activityDateWat);
-              }
+              grantedXp = 0;
+              loginClaimedDates.add(activityDateWat);
             } else if (ev.eventType === 'study_heartbeat') {
               dbTopic = STUDY_HEARTBEAT_TOPIC_MARKER;
               grantedXp = 0;
@@ -1608,10 +1620,14 @@ export function registerStage3LearningRoutes(router: Router): void {
               }
             } else if (ev.eventType === 'question_attempt') {
               dbEventType = 'question_attempt';
-              const usedMini = miniXpUsedByDate.get(activityDateWat) || 0;
-              const remaining = Math.max(0, SCHOOL_XP_RULES.miniActivityDailyXpCap - usedMini);
-              grantedXp = Math.min(remaining, rawXp);
-              miniXpUsedByDate.set(activityDateWat, usedMini + grantedXp);
+              if (rawXp > 0) {
+                const usedMini = miniXpUsedByDate.get(activityDateWat) || 0;
+                const remaining = Math.max(0, SCHOOL_XP_RULES.miniActivityDailyXpCap - usedMini);
+                grantedXp = Math.min(remaining, rawXp);
+                miniXpUsedByDate.set(activityDateWat, usedMini + grantedXp);
+              } else {
+                grantedXp = 0;
+              }
               bucket.questionsPracticed += 1;
               if (ev.isCorrect) bucket.correctCount += 1;
               if (ev.subject) bucket.subjects.add(normalizedSubj);

@@ -1621,15 +1621,57 @@ app.post('/api/profile/progress', requireAuth, validateBody(progressSchema), asy
   const { progress } = req.body;
 
   try {
-    const { data: existing } = await supabaseAdmin
-      .from('profiles')
-      .select('onboarding_answers')
-      .eq('id', user.id)
-      .maybeSingle();
+    const [{ data: existing }, usageRes] = await Promise.all([
+      supabaseAdmin
+        .from('profiles')
+        .select('onboarding_answers')
+        .eq('id', user.id)
+        .maybeSingle(),
+      Promise.resolve(
+        supabaseAdmin
+          .from('student_daily_usage')
+          .select('activity_date, xp_earned, study_seconds')
+          .eq('user_id', user.id)
+          .limit(180)
+      ).catch(() => ({ data: null, error: null })),
+    ]);
+
+    const prevLive =
+      existing?.onboarding_answers &&
+      typeof existing.onboarding_answers === 'object' &&
+      existing.onboarding_answers.live_progress &&
+      typeof existing.onboarding_answers.live_progress === 'object'
+        ? (existing.onboarding_answers.live_progress as Record<string, any>)
+        : null;
+
+    const sanitizedProgress: Record<string, any> =
+      progress && typeof progress === 'object' ? { ...progress } : {};
+
+    if (typeof sanitizedProgress.dailyMiniXp === 'number') {
+      sanitizedProgress.dailyMiniXp = Math.max(0, Math.min(15, Math.round(sanitizedProgress.dailyMiniXp)));
+    }
+    if (prevLive && typeof prevLive.mainDiamonds === 'number') {
+      // Never allow client progress sync to inflate paid subscription diamonds
+      sanitizedProgress.mainDiamonds = Math.max(0, Math.min(Number(prevLive.mainDiamonds), Number(sanitizedProgress.mainDiamonds ?? prevLive.mainDiamonds)));
+    }
+    if (!usageRes?.error && Array.isArray(usageRes?.data) && usageRes.data.length > 0) {
+      let authTotalXp = 0;
+      let authDailyXp = 0;
+      const todayKey = new Date(Date.now() + 60 * 60 * 1000).toISOString().slice(0, 10);
+      for (const row of usageRes.data as Array<Record<string, any>>) {
+        const xp = Math.max(0, Number(row.xp_earned || 0));
+        authTotalXp += xp;
+        if (String(row.activity_date || '').slice(0, 10) === todayKey) {
+          authDailyXp = xp;
+        }
+      }
+      sanitizedProgress.totalXp = authTotalXp;
+      sanitizedProgress.dailyXp = authDailyXp;
+    }
 
     const mergedAnswers = {
       ...(existing?.onboarding_answers || {}),
-      live_progress: progress,
+      live_progress: sanitizedProgress,
     };
 
     const { error } = await supabaseAdmin

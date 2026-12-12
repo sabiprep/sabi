@@ -227,7 +227,12 @@ export function Screen7cSubjectRatingsWonderland() {
                             : !snapshot.isEvidenceUnlocked
                             ? `Evidence Day ${snapshot.activePracticeDays}/${snapshot.requiredPracticeDays}`
                             : item.subject.masteryStage === 'calibrating'
-                            ? `Calibrating (${item.subject.attempts}/${item.subject.calibrationTarget || 15})`
+                            ? `Calibrating (${item.subject.attempts}/${item.subject.calibrationTarget || 15}${
+                                typeof item.subject.activeDays === 'number' &&
+                                item.subject.activeDays < (item.subject.requiredDays || 2)
+                                  ? ` · Day ${item.subject.activeDays}/${item.subject.requiredDays || 2}`
+                                  : ''
+                              })`
                             : item.readinessLabel}
                         </span>
                       </div>

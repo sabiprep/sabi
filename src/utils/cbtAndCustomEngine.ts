@@ -639,6 +639,8 @@ export function gradeCbtExam(params: {
         selectedOption,
         isCorrect,
         mode: 'cbt',
+        variant: q.variant,
+        difficulty: q.difficulty,
         elapsedSeconds: Math.max(
           8,
           Math.round(durationUsedSeconds / Math.max(1, deck.length))
@@ -725,7 +727,6 @@ export function saveCbtMockResult(result: CbtMockResult): void {
     recordSessionDurationBonus({
       mode: 'cbt',
       durationSeconds: result.durationUsedSeconds,
-      completionBonusXp: Math.max(20, Math.round(result.correctCount * 2)),
       skipStudySeconds: true,
     });
   } catch {

@@ -1069,7 +1069,6 @@ export function saveSmartPracticeResult(result: SmartPracticeSessionResult): voi
     recordSessionDurationBonus({
       mode: result.pace === 'blitz' ? 'blitz' : 'smart',
       durationSeconds: Math.max(30, result.durationMinutes * 60),
-      completionBonusXp: Math.max(5, Math.round(result.correctCount * 2)),
     });
   } catch {
     // ignore storage failures

@@ -151,6 +151,8 @@ export function Screen18DiagnosticWonderland() {
           selectedOption: nextAnswers[i],
           isCorrect: isRight,
           mode: 'diagnostic',
+          variant: q.variant,
+          difficulty: q.difficulty,
           elapsedSeconds: perQuestionSec,
         });
       });
@@ -158,7 +160,6 @@ export function Screen18DiagnosticWonderland() {
       recordSessionDurationBonus({
         mode: 'diagnostic',
         durationSeconds: totalElapsedSec,
-        completionBonusXp: 25,
         skipStudySeconds: true,
       });
       void flushOfflineActivityQueue();

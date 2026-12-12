@@ -233,6 +233,15 @@ describe('Stage 1 Overhaul — Onboarding, Per-Account Storage Isolation, Topic 
       elapsedSeconds: 30,
       mode: 'smart',
     });
+    // Anti-farm check: wrong answers grant 0 XP even if xpOverride is passed
+    expect(getRealUserProgress().totalXp).toBe(0);
+    recordStudyActivity({
+      subject: 'Physics',
+      topic: 'Projectile Motion & Vectors',
+      isCorrect: true,
+      elapsedSeconds: 30,
+      mode: 'smart',
+    });
     createAssistantSession({ title: 'Alpha Optics Chat', subject: 'Physics' });
     recordTopicPracticeCooldown('Physics', 'Projectile Motion & Vectors');
 

@@ -201,6 +201,12 @@ export async function flushOfflineActivityQueue(): Promise<{
         Array.isArray(res.data.syncedEventIds) ? res.data.syncedEventIds : []
       );
 
+      if (acked.size > 0) {
+        const latestQueue = loadOfflineActivityQueue();
+        remaining = latestQueue.filter((item) => !acked.has(item.clientEventId));
+        saveOfflineActivityQueue(remaining);
+      }
+
       if (res.data.summary && res.data.summary.source === 'supabase') {
         reconcileServerProgressSummary(res.data.summary);
       }
@@ -211,9 +217,6 @@ export async function flushOfflineActivityQueue(): Promise<{
       }
 
       totalSynced += acked.size;
-      const latestQueue = loadOfflineActivityQueue();
-      remaining = latestQueue.filter((item) => !acked.has(item.clientEventId));
-      saveOfflineActivityQueue(remaining);
 
       if (batch.length < 100) break;
     }

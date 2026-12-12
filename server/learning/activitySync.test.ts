@@ -138,7 +138,7 @@ describe('Stage 3: Pure WAT Date, Anti-Cheat XP, and Authoritative Streak Logic'
       elapsedSeconds: 0,
     });
     expect(login.clampedSeconds).toBe(0);
-    expect(login.xpAwarded).toBe(10);
+    expect(login.xpAwarded).toBe(0);
 
     const heartbeat = computeServerXpForEvent({
       clientEventId: 'evt-5',
@@ -486,12 +486,12 @@ describe('Stage 3: Live Question Feed & Activity Sync API Routes', () => {
     expect(res.json.subjectStats.Physics).toEqual({
       solved: 5,
       correct: 4,
-      rating: 80,
+      rating: 60,
     });
     expect(res.json.dailyActivityLog[todayWat].questionsPracticed).toBe(10);
   });
 
-  it('awards +10 XP once per WAT day for daily_login without incrementing study streak', async () => {
+  it('records daily_login once per WAT day with 0 XP and without incrementing study streak', async () => {
     const upsertedDaily: any[] = [];
 
     mockFrom.mockImplementation((table: string) => {
@@ -535,7 +535,7 @@ describe('Stage 3: Live Question Feed & Activity Sync API Routes', () => {
 
     expect(res.status).toBe(200);
     expect(upsertedDaily).toHaveLength(1);
-    expect(upsertedDaily[0].xp_earned).toBe(10);
+    expect(upsertedDaily[0].xp_earned).toBe(0);
     expect(upsertedDaily[0].questions_practiced).toBe(0);
     // Login-only event must NOT call streak RPC!
     expect(mockRecordServerStreakRpc).not.toHaveBeenCalled();

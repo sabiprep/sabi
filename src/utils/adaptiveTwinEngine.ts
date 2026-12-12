@@ -1,6 +1,13 @@
 import type { QuestionVariantType } from '../types';
 import { readScopedItem, removeScopedItem, writeScopedItem } from './accountStorage';
 import { getRealUserProgress } from './userProgressStore';
+import {
+  SCORE_PREDICTION_MIN_SUBJECT_DAYS,
+  SCORE_PREDICTION_PRIOR_ATTEMPTS,
+  SCORE_PREDICTION_PRIOR_CORRECT,
+  SCORE_PREDICTION_REQUIRED_PRACTICE_DAYS,
+  computeUnifiedBetaMastery,
+} from '../../shared/scorePrediction';
 
 type RealUserProgress = ReturnType<typeof getRealUserProgress>;
 
@@ -11,8 +18,8 @@ export type AdaptivePoolMode = 'adaptive_twins' | 'original_past_years';
 
 export const CALIBRATION_MIN_SOLVED = 15;
 export const ADAPTIVE_TIER_MIN_SAMPLE = 5;
-export const BAYESIAN_PRIOR_CORRECT = 0;
-export const BAYESIAN_PRIOR_ATTEMPTS = 0;
+export const BAYESIAN_PRIOR_CORRECT = SCORE_PREDICTION_PRIOR_CORRECT;
+export const BAYESIAN_PRIOR_ATTEMPTS = SCORE_PREDICTION_PRIOR_ATTEMPTS;
 export const SEEN_QUESTIONS_STORAGE_KEY = 'sabi_seen_questions_v1';
 const MAX_SEEN_IDS = 2500;
 const MAX_SEEN_HASHES = 2500;
@@ -123,37 +130,49 @@ export function stepDownTwinTier(tier: AdaptiveTwinTier): AdaptiveTwinTier {
 export function classifyMasteryStage(
   solved: number,
   hasDiagnosticBaseline = false,
-  activePracticeDays = 5
+  activePracticeDays = SCORE_PREDICTION_REQUIRED_PRACTICE_DAYS,
+  subjectActiveDays = SCORE_PREDICTION_MIN_SUBJECT_DAYS
 ): MasteryStage {
   const safeSolved = Math.max(0, Math.floor(solved || 0));
   if (safeSolved === 0 && !hasDiagnosticBaseline) {
     return 'unassessed';
   }
-  if (activePracticeDays < 5) {
+  if (activePracticeDays < SCORE_PREDICTION_REQUIRED_PRACTICE_DAYS) {
     return 'calibrating';
   }
-  if (safeSolved > 0 && safeSolved < CALIBRATION_MIN_SOLVED && !hasDiagnosticBaseline) {
+  if (
+    safeSolved > 0 &&
+    !hasDiagnosticBaseline &&
+    (safeSolved < CALIBRATION_MIN_SOLVED || subjectActiveDays < SCORE_PREDICTION_MIN_SUBJECT_DAYS)
+  ) {
     return 'calibrating';
   }
   return 'assessed';
 }
 
 /**
- * Computes empirical subject mastery (`correct / solved`) plus sample-size confidence bounds.
- * Prior-free (zero (+5)/(+10) padding); tiny samples (1–14 Qs) or fewer than 5 active
- * practice days stay tagged `calibrating` so SABI never shows inflated gradings prematurely.
+ * Computes unified Beta(5,5) subject mastery (`(weightedCorrect + 5) / (weightedAttempted + 10)`)
+ * plus sample-size confidence bounds. Enforces both the 5-day overall practice gate and the
+ * per-subject >= 2 active days + sample size calibration gate.
  */
 export function computeBayesianSubjectMastery(
   correct: number,
   solved: number,
   diagnosticBaselinePercent?: number | null,
-  activePracticeDays = 5
+  activePracticeDays = SCORE_PREDICTION_REQUIRED_PRACTICE_DAYS,
+  subjectActiveDays = SCORE_PREDICTION_MIN_SUBJECT_DAYS,
+  weighted?: { weightedAttempted?: number; weightedCorrect?: number }
 ): BayesianMasteryEstimate {
   const safeSolved = Math.max(0, Math.floor(solved || 0));
   const safeCorrect = Math.max(0, Math.min(safeSolved, Math.floor(correct || 0)));
   const hasDiagnostic =
     typeof diagnosticBaselinePercent === 'number' && Number.isFinite(diagnosticBaselinePercent);
-  const masteryStage = classifyMasteryStage(safeSolved, hasDiagnostic, activePracticeDays);
+  const masteryStage = classifyMasteryStage(
+    safeSolved,
+    hasDiagnostic,
+    activePracticeDays,
+    subjectActiveDays
+  );
 
   if (safeSolved === 0) {
     if (hasDiagnostic) {
@@ -164,7 +183,7 @@ export function computeBayesianSubjectMastery(
         lowerBound: Math.max(0, baseline - 12),
         upperBound: Math.min(100, baseline + 12),
         masteryStage,
-        isCalibrating: false,
+        isCalibrating: masteryStage === 'calibrating',
         calibrationTarget: CALIBRATION_MIN_SOLVED,
       };
     }
@@ -179,23 +198,21 @@ export function computeBayesianSubjectMastery(
     };
   }
 
-  const rawAccuracy = Math.round((safeCorrect / safeSolved) * 100);
-  const smoothedPercent = Math.max(
-    0,
-    Math.min(
-      100,
-      Math.round(
-        ((safeCorrect + BAYESIAN_PRIOR_CORRECT) /
-          Math.max(1, safeSolved + BAYESIAN_PRIOR_ATTEMPTS)) *
-          100
-      )
-    )
+  const beta = computeUnifiedBetaMastery({
+    attempted: safeSolved,
+    correct: safeCorrect,
+    weightedAttempted: weighted?.weightedAttempted,
+    weightedCorrect: weighted?.weightedCorrect,
+  });
+  const smoothedPercent = beta.percent;
+  const spread = Math.max(
+    4,
+    Math.min(25, Math.round(35 / Math.sqrt(Math.max(1, beta.effectiveAttempted) + 2)))
   );
-  const spread = Math.max(4, Math.min(25, Math.round(35 / Math.sqrt(safeSolved + 2))));
 
   return {
     smoothedPercent,
-    rawAccuracy,
+    rawAccuracy: beta.rawAccuracy,
     lowerBound: Math.max(0, smoothedPercent - spread),
     upperBound: Math.min(100, smoothedPercent + spread),
     masteryStage,

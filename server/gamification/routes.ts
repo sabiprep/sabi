@@ -400,11 +400,34 @@ async function handleLeagueSync(req: Request, res: Response) {
   let previousTier: ServerLeagueTier = liveBefore?.leagueTier || 'unranked';
 
   try {
-    const { data: existing, error: lookupError } = await supabaseAdmin
-      .from('student_league_standings')
-      .select('league_tier, total_xp, weekly_xp')
-      .eq('user_id', user.id)
-      .maybeSingle();
+    const [existingRes, usageRes, streakRes, ledgerBalance] = await Promise.all([
+      Promise.resolve(
+        supabaseAdmin
+          .from('student_league_standings')
+          .select('league_tier, total_xp, weekly_xp')
+          .eq('user_id', user.id)
+          .maybeSingle()
+      ).catch(() => ({ data: null, error: { message: 'unavailable' } })),
+      Promise.resolve(
+        supabaseAdmin
+          .from('student_daily_usage')
+          .select('activity_date, questions_practiced, correct_count, xp_earned, study_seconds, sessions_completed')
+          .eq('user_id', user.id)
+          .order('activity_date', { ascending: false })
+          .limit(180)
+      ).catch(() => ({ data: null, error: { message: 'unavailable' } })),
+      Promise.resolve(
+        supabaseAdmin
+          .from('student_streak_state')
+          .select('current_streak')
+          .eq('user_id', user.id)
+          .maybeSingle()
+      ).catch(() => ({ data: null, error: null })),
+      Promise.resolve(getXPBalance(supabaseAdmin, user.id)).catch(() => 0),
+    ]);
+
+    const existing = existingRes?.data as Record<string, any> | null;
+    const lookupError = existingRes?.error || null;
 
     if (!lookupError && existing?.league_tier) {
       const normalizedDbTier = normalizeLeagueTier(String(existing.league_tier));
@@ -413,32 +436,90 @@ async function handleLeagueSync(req: Request, res: Response) {
       }
     }
 
+    const usageRows =
+      !usageRes?.error && Array.isArray(usageRes?.data)
+        ? (usageRes.data as Array<Record<string, any>>)
+        : [];
+    const verifiedLedgerXp = Math.max(0, Number(ledgerBalance || 0));
+    const hasAuthoritativeServerLedger = usageRows.length > 0 || verifiedLedgerXp > 0;
+
+    let effectiveTotalXp = input.totalXp;
+    let effectiveWeeklyXp = Math.min(input.totalXp, input.weeklyXp ?? input.totalXp);
+    let effectiveQuestionsSolved = input.questionsSolved;
+    let effectiveCorrectCount = Math.min(
+      effectiveQuestionsSolved,
+      Math.max(0, input.correctCount ?? 0)
+    );
+    let effectiveSessionsCompleted = Math.max(0, input.sessionsCompleted ?? 0);
+    let effectiveAccuracyPercent =
+      effectiveQuestionsSolved > 0
+        ? Math.max(
+            0,
+            Math.min(
+              100,
+              Math.round((effectiveCorrectCount / Math.max(1, effectiveQuestionsSolved)) * 100)
+            )
+          )
+        : 0;
+    let effectiveConsistentWeeks = Math.max(0, input.consistentWeeks ?? 0);
+    let effectiveActiveDaysCount = Math.max(0, input.activeDaysCount ?? 0);
+    let effectiveDaysSinceLastActive = Math.max(0, input.daysSinceLastActive ?? 0);
+    let effectiveStreakDays = input.streakDays;
+
+    if (hasAuthoritativeServerLedger) {
+      const todayWat = getLagosIsoDate();
+      const metrics = computeLeagueMetricsFromUsageRows(
+        usageRows.map((u) => ({
+          activityDate: String(u.activity_date || ''),
+          questionsPracticed: Math.max(0, Number(u.questions_practiced || 0)),
+          correctCount: Math.max(0, Number(u.correct_count || 0)),
+          studySeconds: Math.max(0, Number(u.study_seconds || 0)),
+          sessionsCompleted: Math.max(0, Number(u.sessions_completed || 0)),
+        })),
+        todayWat
+      );
+      const usageTotalXp = usageRows.reduce(
+        (sum, u) => sum + Math.max(0, Number(u.xp_earned || 0)),
+        0
+      );
+      effectiveTotalXp = Math.max(usageTotalXp, verifiedLedgerXp);
+      effectiveWeeklyXp = effectiveTotalXp;
+      effectiveQuestionsSolved = metrics.totalSolved;
+      effectiveCorrectCount = metrics.totalCorrect;
+      effectiveSessionsCompleted = metrics.totalSessionsCompleted;
+      effectiveAccuracyPercent = metrics.accuracyPercent;
+      effectiveConsistentWeeks = metrics.consistentWeeks;
+      effectiveActiveDaysCount = metrics.activeDaysCount;
+      effectiveDaysSinceLastActive = metrics.daysSinceLastActive;
+      effectiveStreakDays = Math.max(0, Number(streakRes?.data?.current_streak || 0));
+    }
+
     const derived = resolveAuthoritativeLeagueTier({
-      totalXp: input.totalXp,
-      questionsSolved: input.questionsSolved,
-      correctCount: input.correctCount,
-      sessionsCompleted: input.sessionsCompleted,
-      streakDays: input.streakDays,
-      activeDaysCount: input.activeDaysCount,
+      totalXp: effectiveTotalXp,
+      questionsSolved: effectiveQuestionsSolved,
+      correctCount: effectiveCorrectCount,
+      sessionsCompleted: effectiveSessionsCompleted,
+      streakDays: effectiveStreakDays,
+      activeDaysCount: effectiveActiveDaysCount,
       previousTier,
-      consistentWeeks: input.consistentWeeks,
-      accuracyPercent: input.accuracyPercent,
-      daysSinceLastActive: input.daysSinceLastActive,
+      consistentWeeks: effectiveConsistentWeeks,
+      accuracyPercent: effectiveAccuracyPercent,
+      daysSinceLastActive: effectiveDaysSinceLastActive,
     });
 
     const liveRecord = upsertLiveUserLeaguePerformance({
       userId: user.id,
       displayName: safeName,
-      totalXp: input.totalXp,
-      weeklyXp: input.weeklyXp ?? input.totalXp,
-      streakDays: input.streakDays,
-      questionsSolved: input.questionsSolved,
-      correctCount: input.correctCount,
-      sessionsCompleted: input.sessionsCompleted,
-      accuracyPercent: input.accuracyPercent,
-      consistentWeeks: input.consistentWeeks,
-      activeDaysCount: input.activeDaysCount,
-      daysSinceLastActive: input.daysSinceLastActive,
+      totalXp: effectiveTotalXp,
+      weeklyXp: effectiveWeeklyXp,
+      streakDays: effectiveStreakDays,
+      questionsSolved: effectiveQuestionsSolved,
+      correctCount: effectiveCorrectCount,
+      sessionsCompleted: effectiveSessionsCompleted,
+      accuracyPercent: effectiveAccuracyPercent,
+      consistentWeeks: effectiveConsistentWeeks,
+      activeDaysCount: effectiveActiveDaysCount,
+      daysSinceLastActive: effectiveDaysSinceLastActive,
       previousTierOverride: previousTier,
     });
 
@@ -491,10 +572,10 @@ async function handleLeagueSync(req: Request, res: Response) {
           sessions_completed: liveRecord.sessionsCompleted,
           active_days_count: liveRecord.activeDaysCount,
           consistent_weeks: liveRecord.consistentWeeks,
-          weekly_xp: input.weeklyXp ?? input.totalXp,
-          total_xp: input.totalXp,
-          streak_days: input.streakDays,
-          questions_solved: input.questionsSolved,
+          weekly_xp: liveRecord.weeklyXp,
+          total_xp: liveRecord.xp,
+          streak_days: liveRecord.streakDays,
+          questions_solved: liveRecord.questionsSolved,
           week_key: weekKey,
           updated_at: nowIso,
         },
@@ -507,7 +588,7 @@ async function handleLeagueSync(req: Request, res: Response) {
       previousTier,
       movement: derived.movement,
       leagueScore: liveRecord.leagueScore,
-      totalXp: input.totalXp,
+      totalXp: liveRecord.xp,
       questionsSolved: liveRecord.questionsSolved,
       accuracyPercent: liveRecord.accuracyPercent,
       consistentWeeks: liveRecord.consistentWeeks,
@@ -519,7 +600,7 @@ async function handleLeagueSync(req: Request, res: Response) {
       userId: user.id,
       displayName: safeName,
       totalXp: input.totalXp,
-      weeklyXp: input.weeklyXp ?? input.totalXp,
+      weeklyXp: Math.min(input.totalXp, input.weeklyXp ?? input.totalXp),
       streakDays: input.streakDays,
       questionsSolved: input.questionsSolved,
       correctCount: input.correctCount,
@@ -536,7 +617,7 @@ async function handleLeagueSync(req: Request, res: Response) {
       previousTier,
       movement: liveRecord?.movement || 'stayed',
       leagueScore: liveRecord?.leagueScore || 0,
-      totalXp: input.totalXp,
+      totalXp: liveRecord?.xp ?? input.totalXp,
       questionsSolved: liveRecord?.questionsSolved || input.questionsSolved,
       accuracyPercent: liveRecord?.accuracyPercent || 0,
       consistentWeeks: liveRecord?.consistentWeeks || 0,

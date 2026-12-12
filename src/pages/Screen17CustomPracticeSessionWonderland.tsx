@@ -274,6 +274,8 @@ export function Screen17CustomPracticeSessionWonderland() {
         selectedOption: picked,
         isCorrect: isRight,
         mode: 'custom',
+        variant: q.variant,
+        difficulty: q.difficulty,
         elapsedSeconds: perQuestionSec,
         skipStudySeconds: true,
       });
@@ -295,7 +297,6 @@ export function Screen17CustomPracticeSessionWonderland() {
       recordSessionDurationBonus({
         mode: 'custom',
         durationSeconds: totalElapsedSec,
-        completionBonusXp: Math.max(8, correctCount * 2),
         skipStudySeconds: true,
       });
       void flushOfflineActivityQueue();

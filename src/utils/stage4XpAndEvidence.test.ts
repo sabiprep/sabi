@@ -70,11 +70,12 @@ describe('Stage 4 — School-System XP Ledger, 3h Active Study Timer, 5-Day Gate
     ).toBe(false);
   });
 
-  it('awards +10 XP daily login once per day without advancing streak or 5-day evidence days', () => {
+  it('logs daily check-in idempotently once per day with 0 free login XP and zero streak/evidence inflation', () => {
     const first = claimDailyLoginXp();
-    expect(first.awarded).toBe(true);
-    expect(first.xpAwarded).toBe(DAILY_LOGIN_XP);
-    expect(first.progress.totalXp).toBe(10);
+    expect(DAILY_LOGIN_XP).toBe(0);
+    expect(first.awarded).toBe(false);
+    expect(first.xpAwarded).toBe(0);
+    expect(first.progress.totalXp).toBe(0);
     expect(first.progress.streakDays).toBe(0);
     expect(first.progress.lastActiveDate).toBeNull();
 
@@ -82,11 +83,11 @@ describe('Stage 4 — School-System XP Ledger, 3h Active Study Timer, 5-Day Gate
     expect(gate.activePracticeDays).toBe(0);
     expect(gate.isEvidenceUnlocked).toBe(false);
 
-    // Second call same day is idempotent
+    // Second call same day remains idempotent
     const second = claimDailyLoginXp();
     expect(second.awarded).toBe(false);
     expect(second.xpAwarded).toBe(0);
-    expect(second.progress.totalXp).toBe(10);
+    expect(second.progress.totalXp).toBe(0);
   });
 
   it('caps mini-activities <= 15 XP/day under 3h and avoids double-counting when skipStudySeconds is true', () => {

@@ -19,7 +19,11 @@ import { enqueueNotification } from '../notifications/queue';
 import { awardXP, recordStudyActivity } from '../gamification/service';
 import { deriveTargetTwinTierFromScore, registerStage3LearningRoutes } from './activitySync';
 import {
+  aggregateWeightedAttempts,
   buildScorePrediction,
+  computeUnifiedBetaMastery,
+  SCORE_PREDICTION_MIN_ATTEMPTS_PER_SUBJECT,
+  SCORE_PREDICTION_MIN_SUBJECT_DAYS,
   SCORE_PREDICTION_MODEL_VERSION,
 } from '../../shared/scorePrediction';
 import {
@@ -1356,21 +1360,65 @@ router.get('/recommendations', requireAuth, async (req, res) => {
       subjectTotals.set(canonicalSubj, entry);
     }
 
+    const [unifiedAttempts, masteryLastDates] = await Promise.all([
+      fetchUnifiedAttemptHistory(supabaseAdmin, userId, { limit: 5000 }).catch(() => ({
+        attempts: [],
+        sessionItemsCount: 0,
+        activityEventsCount: 0,
+        error: null,
+      })),
+      Promise.resolve(
+        mastery.reduce((maxD, r: any) => Math.max(maxD, Number(r.interval_days || 0)), 0)
+      ),
+    ]);
+    const recAttempts = unifiedAttempts.attempts || [];
+    const activeDaysMeta = await fetchUnifiedActivePracticeDays(supabaseAdmin, userId, {
+      sessionAttemptTimestamps: recAttempts.map((a) => a.answeredAt),
+      subjectAttemptTimestamps: recAttempts.map((a) => ({
+        subject: a.subject,
+        answeredAt: a.answeredAt,
+      })),
+      maxMasteryIntervalDays: masteryLastDates,
+    });
+
     const subjectPostures = Array.from(subjectTotals.entries()).map(([subject, stat]) => {
-      const smoothedPercent = stat.attempted > 0
-        ? Math.round((stat.correct / stat.attempted) * 100)
-        : 0;
+      const targetNorm = subject.toLowerCase();
+      const relevant = recAttempts.filter(
+        (attempt) => canonicalSubjectName(attempt.subject).toLowerCase() === targetNorm
+      );
+      const agg = aggregateWeightedAttempts(relevant);
+      const missingCount = Math.max(0, stat.attempted - agg.attempted);
+      const missingCorrect = Math.max(0, Math.min(missingCount, stat.correct - agg.correct));
+      const beta = computeUnifiedBetaMastery({
+        attempted: Math.max(stat.attempted, agg.attempted),
+        correct: Math.max(stat.correct, agg.correct),
+        weightedAttempted: agg.weightedAttempted + missingCount,
+        weightedCorrect: agg.weightedCorrect + missingCorrect,
+      });
+      const smoothedPercent = beta.percent;
       const tier = deriveTargetTwinTierFromScore(smoothedPercent, stat.attempted);
-      const masteryStage = stat.attempted === 0
-        ? 'unassessed'
-        : stat.attempted < 15
-        ? 'calibrating'
-        : 'assessed';
+      const subjDays =
+        activeDaysMeta.activeDaysBySubject[subject] ??
+        (activeDaysMeta.isLegacyMasteryFallback && stat.attempted > 0
+          ? SCORE_PREDICTION_MIN_SUBJECT_DAYS
+          : stat.attempted > 0
+          ? 1
+          : 0);
+      const masteryStage =
+        stat.attempted === 0
+          ? 'unassessed'
+          : activeDaysMeta.activePracticeDays < 5 ||
+            stat.attempted < SCORE_PREDICTION_MIN_ATTEMPTS_PER_SUBJECT ||
+            subjDays < SCORE_PREDICTION_MIN_SUBJECT_DAYS
+          ? 'calibrating'
+          : 'assessed';
       return {
         subject,
         attempted: stat.attempted,
         correct: stat.correct,
+        rawAccuracy: beta.rawAccuracy,
         smoothedPercent,
+        subjectActiveDays: subjDays,
         masteryStage,
         targetTier: tier.targetTier,
         targetDifficulty: tier.targetDifficulty,
@@ -1378,9 +1426,18 @@ router.get('/recommendations', requireAuth, async (req, res) => {
       };
     });
 
-    const overallSmoothed = totalAttempted > 0
-      ? Math.round((totalCorrect / totalAttempted) * 100)
-      : 0;
+    const totalWeighted = recAttempts.length
+      ? aggregateWeightedAttempts(recAttempts)
+      : { attempted: 0, correct: 0, weightedAttempted: 0, weightedCorrect: 0, activeDays: 0 };
+    const missingTotal = Math.max(0, totalAttempted - totalWeighted.attempted);
+    const missingTotalCorrect = Math.max(0, Math.min(missingTotal, totalCorrect - totalWeighted.correct));
+    const overallBeta = computeUnifiedBetaMastery({
+      attempted: Math.max(totalAttempted, totalWeighted.attempted),
+      correct: Math.max(totalCorrect, totalWeighted.correct),
+      weightedAttempted: totalWeighted.weightedAttempted + missingTotal,
+      weightedCorrect: totalWeighted.weightedCorrect + missingTotalCorrect,
+    });
+    const overallSmoothed = overallBeta.percent;
     const overallTier = deriveTargetTwinTierFromScore(overallSmoothed, totalAttempted);
 
     res.set('Cache-Control', 'no-store');
@@ -1473,6 +1530,10 @@ router.get('/score-prediction', requireAuth, async (req, res) => {
     const attempts = unifiedAttempts.attempts;
     const activeDaysMeta = await fetchUnifiedActivePracticeDays(supabaseAdmin, userId, {
       sessionAttemptTimestamps: attempts.map((a) => a.answeredAt),
+      subjectAttemptTimestamps: attempts.map((a) => ({
+        subject: a.subject,
+        answeredAt: a.answeredAt,
+      })),
       maxMasteryIntervalDays,
     });
 
@@ -1484,13 +1545,29 @@ router.get('/score-prediction', requireAuth, async (req, res) => {
       const attemptCount = relevant.length;
       const attemptCorrect = relevant.filter((attempt) => attempt.isCorrect).length;
       const masteryStat = masteryBySubject.get(targetNorm) || { attempted: 0, correct: 0 };
-
-      // Prefer the richer server-verified attempt pool (unified attempts or synced topic mastery)
       const useMastery = masteryStat.attempted > attemptCount;
+      const totalSubjAttempted = useMastery ? masteryStat.attempted : attemptCount;
+      const totalSubjCorrect = useMastery ? masteryStat.correct : attemptCorrect;
+      const subjActiveDays =
+        activeDaysMeta.activeDaysBySubject[subject.canonicalName] ??
+        (activeDaysMeta.isLegacyMasteryFallback && totalSubjAttempted > 0
+          ? SCORE_PREDICTION_MIN_SUBJECT_DAYS
+          : totalSubjAttempted > 0
+          ? 1
+          : 0);
+
       return {
         subject: subject.name,
-        attempted: useMastery ? masteryStat.attempted : attemptCount,
-        correct: useMastery ? masteryStat.correct : attemptCorrect,
+        attempted: totalSubjAttempted,
+        correct: totalSubjCorrect,
+        activeDays: subjActiveDays,
+        attempts: relevant.map((a) => ({
+          isCorrect: a.isCorrect,
+          mode: a.mode,
+          variant: a.variant,
+          difficulty: a.difficulty,
+          answeredAt: a.answeredAt,
+        })),
       };
     });
 
@@ -1516,6 +1593,7 @@ router.get('/score-prediction', requireAuth, async (req, res) => {
             },
       confidence: prediction.confidence,
       minimumAttemptsPerSubject: prediction.minimumAttemptsPerSubject,
+      minimumDaysPerSubject: prediction.minimumDaysPerSubject,
       activePracticeDays: prediction.activePracticeDays,
       requiredPracticeDays: prediction.requiredPracticeDays,
       evidenceGateUnlocked: prediction.evidenceGateUnlocked,
@@ -1526,8 +1604,8 @@ router.get('/score-prediction', requireAuth, async (req, res) => {
             daysRemaining === 1 ? '' : 's'
           } needed). Keep making good use of SABI across ${prediction.requiredPracticeDays} active days so SABI can gather real multi-day evidence before estimating your 0–400 UTME score.`
         : prediction.status === 'ready'
-        ? 'This is an estimate from your 5+ days of answered UTME practice questions, not a guaranteed examination result.'
-        : '5-Day Evidence Unlocked! Complete at least 10 answered questions in each of your four UTME subjects to unlock a meaningful 0–400 score estimate.',
+        ? 'This is an estimate from your 5+ days of answered UTME practice questions across all 4 subjects, not a guaranteed examination result.'
+        : `Hybrid Evidence Gate: Ensure each of your 4 UTME subjects has at least ${prediction.minimumAttemptsPerSubject} answered questions across ${prediction.minimumDaysPerSubject}+ active days (${prediction.readySubjectsCount}/4 subjects ready).`,
     });
   } catch (error) {
     console.error('[SABI] Unexpected score prediction error:', error);

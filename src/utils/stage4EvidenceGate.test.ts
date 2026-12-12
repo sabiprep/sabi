@@ -76,7 +76,7 @@ describe('Stage 4: 5-Day Performance Evidence Gate for Score Estimates & Subject
             correctCount: 31,
             levelsAttempted: 2,
             flawlessLevelsCleared: 1,
-            subjectsPracticed: ['English Language', 'Mathematics'],
+            subjectsPracticed: ['English Language', 'Mathematics', 'Physics', 'Chemistry'],
             xpEarned: 400,
           },
           '2026-12-02': {
@@ -85,7 +85,7 @@ describe('Stage 4: 5-Day Performance Evidence Gate for Score Estimates & Subject
             correctCount: 32,
             levelsAttempted: 2,
             flawlessLevelsCleared: 1,
-            subjectsPracticed: ['Physics', 'Chemistry'],
+            subjectsPracticed: ['English Language', 'Mathematics', 'Physics', 'Chemistry'],
             xpEarned: 420,
           },
         },
@@ -142,7 +142,7 @@ describe('Stage 4: 5-Day Performance Evidence Gate for Score Estimates & Subject
             correctCount: 13,
             levelsAttempted: 1,
             flawlessLevelsCleared: 0,
-            subjectsPracticed: ['English Language'],
+            subjectsPracticed: ['English Language', 'Mathematics'],
             xpEarned: 160,
           },
           '2026-12-01': {
@@ -151,7 +151,7 @@ describe('Stage 4: 5-Day Performance Evidence Gate for Score Estimates & Subject
             correctCount: 12,
             levelsAttempted: 1,
             flawlessLevelsCleared: 0,
-            subjectsPracticed: ['Mathematics'],
+            subjectsPracticed: ['Mathematics', 'Physics'],
             xpEarned: 150,
           },
           '2026-12-02': {
@@ -160,7 +160,7 @@ describe('Stage 4: 5-Day Performance Evidence Gate for Score Estimates & Subject
             correctCount: 12,
             levelsAttempted: 1,
             flawlessLevelsCleared: 0,
-            subjectsPracticed: ['Physics'],
+            subjectsPracticed: ['Physics', 'Chemistry'],
             xpEarned: 150,
           },
           '2026-12-03': {
@@ -169,7 +169,7 @@ describe('Stage 4: 5-Day Performance Evidence Gate for Score Estimates & Subject
             correctCount: 14,
             levelsAttempted: 1,
             flawlessLevelsCleared: 1,
-            subjectsPracticed: ['Chemistry'],
+            subjectsPracticed: ['Chemistry', 'English Language'],
             xpEarned: 180,
           },
           '2026-12-04': {
@@ -178,7 +178,7 @@ describe('Stage 4: 5-Day Performance Evidence Gate for Score Estimates & Subject
             correctCount: 13,
             levelsAttempted: 1,
             flawlessLevelsCleared: 0,
-            subjectsPracticed: ['English Language', 'Chemistry'],
+            subjectsPracticed: ['English Language', 'Mathematics', 'Physics', 'Chemistry'],
             xpEarned: 170,
           },
         },

@@ -11,7 +11,15 @@ import {
 import { buildScorePrediction } from '../../shared/scorePrediction';
 import { buildPostLoginAdaptiveQueue, isTopicInCooldown } from './dailyFailurePlan';
 import { topicsMatch } from './topicAliasMapper';
-import { getEvidenceGateState, getRealUserProgress, isTopicGraduated } from './userProgressStore';
+import {
+  SUBJECT_EVIDENCE_MIN_ACTIVE_DAYS,
+  SUBJECT_EVIDENCE_MIN_ATTEMPTS,
+  getEvidenceGateState,
+  getRealUserProgress,
+  getSubjectActiveDaysCount,
+  getWeightedSubjectTotals,
+  isTopicGraduated,
+} from './userProgressStore';
 import { readScopedItem, writeScopedItem } from './accountStorage';
 
 export const LEARNING_BOOST_CACHE_KEY = 'sabi_learning_boost_cache_v1';
@@ -45,6 +53,8 @@ export interface BoostSubjectPosture {
   subject: string;
   attempted: number;
   correct: number;
+  activeDays?: number;
+  requiredDays?: number;
   smoothedPercent: number;
   masteryStage: MasteryStage;
   targetTier: AdaptiveTwinTier;
@@ -148,19 +158,36 @@ export function buildLocalBoostSnapshot(chosenSubjects: string[]): UnifiedBoostS
   const focusCandidates: BoostFocusTopicItem[] = [];
   let totalSolved = 0;
   let totalCorrect = 0;
+  let totalWeightedAttempted = 0;
+  let totalWeightedCorrect = 0;
+  const weightedBySubject: Record<
+    string,
+    { activeDays: number; weightedAttempted: number; weightedCorrect: number }
+  > = {};
 
   for (const subj of subjects) {
     const stat = progress.subjectStats[subj] || { solved: 0, correct: 0 };
     const solved = stat.solved || 0;
     const correct = stat.correct || 0;
+    const subjectActiveDays = getSubjectActiveDaysCount(subj, progress);
+    const weightedTotals = getWeightedSubjectTotals(subj, progress);
     totalSolved += solved;
     totalCorrect += correct;
+    totalWeightedAttempted += weightedTotals.weightedAttempted;
+    totalWeightedCorrect += weightedTotals.weightedCorrect;
+    weightedBySubject[subj] = {
+      activeDays: subjectActiveDays,
+      weightedAttempted: weightedTotals.weightedAttempted,
+      weightedCorrect: weightedTotals.weightedCorrect,
+    };
 
     const bayesian = computeBayesianSubjectMastery(
       correct,
       solved,
       undefined,
-      evidenceGate.activePracticeDays
+      evidenceGate.activePracticeDays,
+      subjectActiveDays,
+      weightedTotals
     );
     const tierRes = resolveAdaptiveTargetTier({ subjectCanonical: subj, progress });
 
@@ -168,6 +195,8 @@ export function buildLocalBoostSnapshot(chosenSubjects: string[]): UnifiedBoostS
       subject: subj,
       attempted: solved,
       correct,
+      activeDays: subjectActiveDays,
+      requiredDays: SUBJECT_EVIDENCE_MIN_ACTIVE_DAYS,
       smoothedPercent: bayesian.smoothedPercent,
       masteryStage: bayesian.masteryStage,
       targetTier: tierRes.targetTier,
@@ -227,7 +256,12 @@ export function buildLocalBoostSnapshot(chosenSubjects: string[]): UnifiedBoostS
     totalCorrect,
     totalSolved,
     undefined,
-    evidenceGate.activePracticeDays
+    evidenceGate.activePracticeDays,
+    evidenceGate.activePracticeDays,
+    {
+      weightedAttempted: totalWeightedAttempted,
+      weightedCorrect: totalWeightedCorrect,
+    }
   );
   const overallTier = deriveTierFromSmoothedScore(overallBayesian.smoothedPercent, totalSolved);
 
@@ -236,6 +270,9 @@ export function buildLocalBoostSnapshot(chosenSubjects: string[]): UnifiedBoostS
       subject: subj,
       attempted: subjectPostures[subj]?.attempted || 0,
       correct: subjectPostures[subj]?.correct || 0,
+      activeDays: weightedBySubject[subj]?.activeDays ?? 0,
+      weightedAttempted: weightedBySubject[subj]?.weightedAttempted,
+      weightedCorrect: weightedBySubject[subj]?.weightedCorrect,
     })),
     {
       activePracticeDays: evidenceGate.activePracticeDays,
@@ -301,9 +338,9 @@ export function buildLocalBoostSnapshot(chosenSubjects: string[]): UnifiedBoostS
         ? evidenceGate.promptMessage
         : enoughForScore
         ? 'Estimated UTME projection from your 5+ days of verified subject accuracy.'
-        : `5-Day Evidence Unlocked! Calibrate ${Math.max(0, 4 - readySubjectsCount)} more subject${
+        : `5-Day Evidence Unlocked! Practise ${Math.max(0, 4 - readySubjectsCount)} more subject${
             Math.max(0, 4 - readySubjectsCount) === 1 ? '' : 's'
-          } (${CALIBRATION_MIN_SOLVED} Qs target, min 10) for 0–400 projection.`,
+          } (min ${SUBJECT_EVIDENCE_MIN_ATTEMPTS} Qs & ${SUBJECT_EVIDENCE_MIN_ACTIVE_DAYS} active days each, ${CALIBRATION_MIN_SOLVED} Qs calibration target) for 0–400 projection.`,
     },
     nextAction: topFocus
       ? { type: 'practice', subject: topFocus.subject, topic: topFocus.topic }
@@ -408,6 +445,12 @@ export async function refreshLearningBoostFromServer(
           subject: subj,
           attempted: serverAttempted,
           correct: Number(sp.correct || 0),
+          activeDays:
+            typeof sp.activeDays === 'number' ? sp.activeDays : nextPostures[subj]?.activeDays,
+          requiredDays:
+            typeof sp.requiredDays === 'number'
+              ? sp.requiredDays
+              : nextPostures[subj]?.requiredDays ?? SUBJECT_EVIDENCE_MIN_ACTIVE_DAYS,
           smoothedPercent: Number(sp.smoothedPercent || 0),
           masteryStage: sp.masteryStage || (serverAttempted === 0 ? 'unassessed' : serverAttempted < 15 ? 'calibrating' : 'assessed'),
           targetTier: tier,

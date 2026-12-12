@@ -1,7 +1,14 @@
-import type { SubjectName } from '../types';
+import type { QuestionVariantType, SubjectName } from '../types';
 import { apiFetch } from './apiClient';
 import { topicsMatch } from './topicAliasMapper';
 import { readScopedItem, writeScopedItem } from './accountStorage';
+import {
+  SCORE_PREDICTION_MIN_ATTEMPTS_PER_SUBJECT,
+  SCORE_PREDICTION_MIN_SUBJECT_DAYS,
+  aggregateWeightedAttempts,
+  computeUnifiedBetaMastery,
+  type WeightedScoreAttempt,
+} from '../../shared/scorePrediction';
 
 export interface SubjectProgressStat {
   solved: number;
@@ -9,10 +16,15 @@ export interface SubjectProgressStat {
   levelsAttempted?: number;
   flawlessLevels?: number;
   /**
-   * Real Subject Mastery Estimate (0 - 100%) calculated strictly from actual
-   * candidate attempts across Smart Practice, Blitz, Custom, Diagnostic, and CBT.
+   * Real Subject Mastery Estimate (0 - 100%) computed via unified Beta(5,5)
+   * weighted by difficulty, CBT mode (1.3x), and recency decay.
    */
   rating?: number;
+  rawAccuracy?: number;
+  activeDates?: string[];
+  baseWeightedAttempted?: number;
+  baseWeightedCorrect?: number;
+  recentAttempts?: WeightedScoreAttempt[];
 }
 
 export interface TopicProgressStat {
@@ -157,7 +169,7 @@ export interface UserRealProgress {
 export const XP_PER_ASSISTANCE_DIAMOND = 250;
 export const DAILY_ASSISTANCE_DIAMOND_CAP = 3;
 export const XP_PER_ACTIVE_MINUTE = 6;
-export const DAILY_LOGIN_XP = 10;
+export const DAILY_LOGIN_XP = 0;
 export const MINI_ACTIVITY_DAILY_XP_CAP = 15;
 export const THREE_HOUR_STUDY_SECONDS = 10_800; // 3 hours = 180 mins
 export const THREE_HOUR_POOR_XP_CAP = 30;
@@ -165,6 +177,8 @@ export const THREE_HOUR_MIN_XP = 50;
 export const THREE_HOUR_MAX_XP = 100;
 export const WEEKLY_CONSISTENCY_XP = 50;
 export const WEEKLY_CONSISTENCY_MIN_DAYS = 5;
+export const SUBJECT_EVIDENCE_MIN_ATTEMPTS = SCORE_PREDICTION_MIN_ATTEMPTS_PER_SUBJECT;
+export const SUBJECT_EVIDENCE_MIN_ACTIVE_DAYS = SCORE_PREDICTION_MIN_SUBJECT_DAYS;
 
 const STORAGE_KEY = 'sabi_real_user_progress_v1';
 
@@ -338,15 +352,15 @@ export function computeThreeHourPerformanceXp(
   correctCount: number
 ): number {
   if (studySeconds < THREE_HOUR_STUDY_SECONDS) return 0;
-  if (questionsPracticed <= 0) return THREE_HOUR_MIN_XP;
-  const accuracyPct = Math.round((correctCount / Math.max(1, questionsPracticed)) * 100);
+  if (questionsPracticed <= 0) return 0;
+  const accuracyPct = (correctCount / Math.max(1, questionsPracticed)) * 100;
   if (accuracyPct < 50) {
     return Math.min(
       THREE_HOUR_POOR_XP_CAP,
-      Math.max(15, Math.round((accuracyPct / 50) * THREE_HOUR_POOR_XP_CAP))
+      Math.round((accuracyPct / 50) * THREE_HOUR_POOR_XP_CAP)
     );
   }
-  return Math.min(THREE_HOUR_MAX_XP, Math.max(THREE_HOUR_MIN_XP, accuracyPct));
+  return Math.min(THREE_HOUR_MAX_XP, Math.max(THREE_HOUR_MIN_XP, Math.round(accuracyPct)));
 }
 
 function appendOfflineActivityOutbox(event: {
@@ -360,6 +374,8 @@ function appendOfflineActivityOutbox(event: {
   isCorrect?: boolean | null;
   elapsedSeconds: number;
   comboMultiplier?: number;
+  variant?: QuestionVariantType;
+  difficulty?: 'easy' | 'medium' | 'hard';
   skipStudySeconds?: boolean;
 }): void {
   if (typeof window === 'undefined') return;
@@ -614,30 +630,47 @@ export interface ServerProgressReconciliationInput {
   >;
 }
 
-/**
- * Reconciles authoritative Supabase streak, XP, daily usage, and topic mastery into the
- * device cache without overwriting unsynced local work or triggering a feedback loop.
- */
 export function reconcileServerProgressSummary(
   server: ServerProgressReconciliationInput
 ): UserRealProgress {
   const local = getRealUserProgress();
   const today = server.todayWat || getTodayIsoDate();
 
+  let hasPendingOfflineEvents = false;
+  if (typeof window !== 'undefined') {
+    try {
+      const rawQueue = readScopedItem(OFFLINE_QUEUE_KEY);
+      const parsedQueue = rawQueue ? JSON.parse(rawQueue) : [];
+      hasPendingOfflineEvents = Array.isArray(parsedQueue) && parsedQueue.length > 0;
+    } catch {
+      hasPendingOfflineEvents = false;
+    }
+  }
+
   const mergedDailyLog: Record<string, DailyActivityEntry> = { ...local.dailyActivityLog };
   for (const [dateKey, row] of Object.entries(server.dailyActivityLog || {})) {
     const prev = mergedDailyLog[dateKey];
     mergedDailyLog[dateKey] = {
       date: dateKey,
-      questionsPracticed: Math.max(prev?.questionsPracticed || 0, row.questionsPracticed || 0),
-      correctCount: Math.max(prev?.correctCount || 0, row.correctCount || 0),
-      levelsAttempted: Math.max(prev?.levelsAttempted || 0, row.sessionsCompleted || 0),
+      questionsPracticed: hasPendingOfflineEvents
+        ? Math.max(prev?.questionsPracticed || 0, row.questionsPracticed || 0)
+        : row.questionsPracticed || 0,
+      correctCount: hasPendingOfflineEvents
+        ? Math.max(prev?.correctCount || 0, row.correctCount || 0)
+        : row.correctCount || 0,
+      levelsAttempted: hasPendingOfflineEvents
+        ? Math.max(prev?.levelsAttempted || 0, row.sessionsCompleted || 0)
+        : row.sessionsCompleted || 0,
       flawlessLevelsCleared: prev?.flawlessLevelsCleared || 0,
       subjectsPracticed: Array.from(
         new Set([...(prev?.subjectsPracticed || []), ...(row.subjectsPracticed || [])])
       ),
-      xpEarned: Math.max(prev?.xpEarned || 0, row.xpEarned || 0),
-      studySeconds: Math.max(prev?.studySeconds || 0, row.studySeconds || 0),
+      xpEarned: hasPendingOfflineEvents
+        ? Math.max(prev?.xpEarned || 0, row.xpEarned || 0)
+        : row.xpEarned || 0,
+      studySeconds: hasPendingOfflineEvents
+        ? Math.max(prev?.studySeconds || 0, row.studySeconds || 0)
+        : row.studySeconds || 0,
       ...(prev?.loginXpAwarded ? { loginXpAwarded: true } : {}),
     };
   }
@@ -645,12 +678,30 @@ export function reconcileServerProgressSummary(
   const mergedSubjectStats: Record<string, SubjectProgressStat> = { ...local.subjectStats };
   for (const [subj, stat] of Object.entries(server.subjectStats || {})) {
     const prev = mergedSubjectStats[subj];
-    if (!prev || stat.solved >= prev.solved) {
+    if (!hasPendingOfflineEvents || !prev || stat.solved >= prev.solved) {
+      const logDates = Object.entries(mergedDailyLog)
+        .filter(
+          ([dKey, entry]) =>
+            /^\d{4}-\d{2}-\d{2}$/.test(dKey) &&
+            isQualifyingStudyDayEntry(entry) &&
+            (entry.subjectsPracticed || []).some(
+              (s) => s.trim().toLowerCase() === subj.trim().toLowerCase()
+            )
+        )
+        .map(([dKey]) => dKey);
+      const activeDates = Array.from(new Set([...(prev?.activeDates || []), ...logDates]));
+      const beta = computeUnifiedBetaMastery({
+        attempted: stat.solved,
+        correct: stat.correct,
+      });
+
       mergedSubjectStats[subj] = {
         ...prev,
         solved: stat.solved,
         correct: stat.correct,
-        rating: stat.rating,
+        rating: beta.percent,
+        rawAccuracy: beta.rawAccuracy ?? 0,
+        activeDates,
       };
     }
   }
@@ -689,19 +740,43 @@ export function reconcileServerProgressSummary(
       ? server.lastActivityDate
       : local.lastActiveDate;
 
+  const authoritativeTotalXp = hasPendingOfflineEvents
+    ? Math.max(local.totalXp, server.totalXp)
+    : Math.max(0, Math.round(server.totalXp || 0));
+  const authoritativeDailyXp = hasPendingOfflineEvents
+    ? Math.max(local.dailyXpDate === today ? local.dailyXp : 0, server.dailyXp)
+    : Math.max(0, Math.round(server.dailyXp || 0));
+  const authoritativeTotalStudy = hasPendingOfflineEvents
+    ? Math.max(local.totalStudySeconds, server.totalStudySeconds)
+    : Math.max(0, Math.round(server.totalStudySeconds || 0));
+  const authoritativeDailyStudy = hasPendingOfflineEvents
+    ? Math.max(local.dailyXpDate === today ? local.dailyStudySeconds : 0, server.dailyStudySeconds)
+    : Math.max(0, Math.round(server.dailyStudySeconds || 0));
+
   const mergedDraft: UserRealProgress = {
     ...local,
-    streakDays: Math.max(local.streakDays, server.streakDays),
-    longestStreak: Math.max(local.longestStreak, server.longestStreak, server.streakDays),
-    lastActiveDate: mergedLastActive,
-    totalXp: Math.max(local.totalXp, server.totalXp),
-    dailyXp: Math.max(local.dailyXpDate === today ? local.dailyXp : 0, server.dailyXp),
-    dailyXpDate: Math.max(local.dailyXp, server.dailyXp) > 0 ? today : local.dailyXpDate,
-    totalStudySeconds: Math.max(local.totalStudySeconds, server.totalStudySeconds),
-    dailyStudySeconds: Math.max(
-      local.dailyXpDate === today ? local.dailyStudySeconds : 0,
-      server.dailyStudySeconds
-    ),
+    streakDays: hasPendingOfflineEvents
+      ? Math.max(local.streakDays, server.streakDays)
+      : Math.max(0, server.streakDays || 0),
+    longestStreak: hasPendingOfflineEvents
+      ? Math.max(local.longestStreak, server.longestStreak, server.streakDays)
+      : Math.max(0, server.longestStreak || 0, server.streakDays || 0),
+    lastActiveDate: hasPendingOfflineEvents
+      ? mergedLastActive
+      : server.lastActivityDate || null,
+    totalXp: authoritativeTotalXp,
+    dailyXp: authoritativeDailyXp,
+    dailyXpDate:
+      authoritativeDailyXp > 0
+        ? today
+        : hasPendingOfflineEvents
+        ? local.dailyXpDate
+        : today,
+    dailyMiniXp: hasPendingOfflineEvents
+      ? Math.min(MINI_ACTIVITY_DAILY_XP_CAP, local.dailyMiniXp || 0)
+      : Math.min(MINI_ACTIVITY_DAILY_XP_CAP, authoritativeDailyXp),
+    totalStudySeconds: authoritativeTotalStudy,
+    dailyStudySeconds: authoritativeDailyStudy,
     dailyActivityLog: mergedDailyLog,
     subjectStats: mergedSubjectStats,
     topicStats: mergedTopicStats,
@@ -874,8 +949,8 @@ function evaluateThreeHourAndWeeklyXp(
 }
 
 /**
- * Awards the School-System +10 XP daily login reward once per Africa/Lagos day.
- * Idempotent per WAT date and NEVER advances study streaks or 5-day evidence days alone.
+ * Logs daily check-in idempotently once per Africa/Lagos day without awarding free login XP,
+ * advancing study streaks, or inflating 5-day evidence days.
  */
 export function claimDailyLoginXp(): {
   awarded: boolean;
@@ -903,21 +978,16 @@ export function claimDailyLoginXp(): {
 
   const draft: UserRealProgress = {
     ...current,
-    totalXp: current.totalXp + DAILY_LOGIN_XP,
-    dailyXp: (current.dailyXpDate === today ? current.dailyXp : 0) + DAILY_LOGIN_XP,
-    dailyXpDate: today,
     lastLoginXpDate: today,
     dailyActivityLog: {
       ...current.dailyActivityLog,
       [today]: {
         ...todayEntry,
-        xpEarned: (todayEntry.xpEarned || 0) + DAILY_LOGIN_XP,
         loginXpAwarded: true,
       },
     },
   };
 
-  const withDiamonds = applyXpToLimitedDiamonds(draft, today);
   appendOfflineActivityOutbox({
     clientEventId: `daily_login-${today}`,
     eventType: 'daily_login',
@@ -927,8 +997,8 @@ export function claimDailyLoginXp(): {
     elapsedSeconds: 0,
   });
 
-  const saved = saveRealUserProgress(withDiamonds);
-  return { awarded: true, xpAwarded: DAILY_LOGIN_XP, progress: saved };
+  const saved = saveRealUserProgress(draft);
+  return { awarded: false, xpAwarded: DAILY_LOGIN_XP, progress: saved };
 }
 
 /**
@@ -1062,10 +1132,13 @@ export function recordStudyActivity(params: {
   isCorrect: boolean;
   mode: 'blitz' | 'smart' | 'custom' | 'cbt' | 'diagnostic';
   elapsedSeconds?: number;
+  /** @deprecated Ignored under Stage 2 anti-farm XP ledger */
   xpOverride?: number;
   questionId?: string;
   selectedOption?: 'A' | 'B' | 'C' | 'D';
   comboMultiplier?: number;
+  variant?: QuestionVariantType;
+  difficulty?: 'easy' | 'medium' | 'hard';
   skipStudySeconds?: boolean;
 }): UserRealProgress {
   const current = getRealUserProgress();
@@ -1077,19 +1150,21 @@ export function recordStudyActivity(params: {
     : Math.max(2, Math.min(180, Math.round(params.elapsedSeconds || 12)));
   const xpSecondsBase = Math.max(2, Math.min(180, Math.round(params.elapsedSeconds || 12)));
   const timeXp = Math.max(1, Math.round((xpSecondsBase / 60) * XP_PER_ACTIVE_MINUTE));
-  const accuracyXp = params.isCorrect ? 8 : 2;
-  const rawMiniXp =
-    typeof params.xpOverride === 'number'
-      ? Math.max(2, Math.round(params.xpOverride + Math.floor(timeXp / 2)))
-      : timeXp + accuracyXp;
+  const multiplier = Math.max(1, Math.min(3, Math.round(params.comboMultiplier || 1)));
+  // Anti-farm rule: wrong answers earn strictly 0 XP
+  const rawMiniXp = params.isCorrect === true ? 6 * multiplier + Math.floor(timeXp / 2) : 0;
 
-  const { grantedXp: xpGain, nextDailyMiniXp } = applyMiniActivityXpCap(
-    current,
-    rawMiniXp,
-    today
-  );
+  const { grantedXp: xpGain, nextDailyMiniXp } =
+    rawMiniXp > 0
+      ? applyMiniActivityXpCap(current, rawMiniXp, today)
+      : {
+          grantedXp: 0,
+          nextDailyMiniXp:
+            current.dailyMiniXpDate === today ? Math.max(0, current.dailyMiniXp || 0) : 0,
+        };
 
   const subjectKey = String(params.subject);
+  const nowIso = new Date().toISOString();
   const prevSub = current.subjectStats[subjectKey] || {
     solved: 0,
     correct: 0,
@@ -1099,21 +1174,80 @@ export function recordStudyActivity(params: {
   };
   const nextSolved = prevSub.solved + 1;
   const nextCorrect = prevSub.correct + (params.isCorrect ? 1 : 0);
-  // Honest empirical accuracy — zero artificial (+5)/(+10) Bayesian padding
-  const realRating = nextSolved > 0 ? Math.round((nextCorrect / nextSolved) * 100) : 0;
+
+  const prevRecentAttempts = Array.isArray(prevSub.recentAttempts) ? prevSub.recentAttempts : [];
+  let baseWeightedAttempted =
+    typeof prevSub.baseWeightedAttempted === 'number' && Number.isFinite(prevSub.baseWeightedAttempted)
+      ? Math.max(0, prevSub.baseWeightedAttempted)
+      : Math.max(0, prevSub.solved - prevRecentAttempts.length);
+  let baseWeightedCorrect =
+    typeof prevSub.baseWeightedCorrect === 'number' && Number.isFinite(prevSub.baseWeightedCorrect)
+      ? Math.max(0, Math.min(baseWeightedAttempted, prevSub.baseWeightedCorrect))
+      : Math.max(
+          0,
+          Math.min(
+            baseWeightedAttempted,
+            prevSub.correct - prevRecentAttempts.filter((a) => a.isCorrect).length
+          )
+        );
+
+  const nextAttemptEntry: WeightedScoreAttempt = {
+    isCorrect: Boolean(params.isCorrect),
+    mode: params.mode,
+    variant: params.variant || 'original',
+    difficulty: params.difficulty || 'medium',
+    answeredAt: nowIso,
+  };
+  let nextRecentAttempts = [...prevRecentAttempts, nextAttemptEntry];
+  if (nextRecentAttempts.length > 200) {
+    const overflow = nextRecentAttempts.slice(0, nextRecentAttempts.length - 200);
+    nextRecentAttempts = nextRecentAttempts.slice(-200);
+    const aggOverflow = aggregateWeightedAttempts(overflow, Date.now());
+    baseWeightedAttempted = Number((baseWeightedAttempted + aggOverflow.weightedAttempted).toFixed(4));
+    baseWeightedCorrect = Number((baseWeightedCorrect + aggOverflow.weightedCorrect).toFixed(4));
+  }
+
+  const liveWeighted = aggregateWeightedAttempts(nextRecentAttempts, Date.now());
+  const totalWeightedAttempted = Number((baseWeightedAttempted + liveWeighted.weightedAttempted).toFixed(4));
+  const totalWeightedCorrect = Number((baseWeightedCorrect + liveWeighted.weightedCorrect).toFixed(4));
+
+  const beta = computeUnifiedBetaMastery({
+    attempted: nextSolved,
+    correct: nextCorrect,
+    weightedAttempted: totalWeightedAttempted,
+    weightedCorrect: totalWeightedCorrect,
+  });
+
+  const existingSubjectLogDates = Object.entries(current.dailyActivityLog || {})
+    .filter(
+      ([dKey, entry]) =>
+        /^\d{4}-\d{2}-\d{2}$/.test(dKey) &&
+        isQualifyingStudyDayEntry(entry) &&
+        (entry.subjectsPracticed || []).some(
+          (s) => s.trim().toLowerCase() === subjectKey.trim().toLowerCase()
+        )
+    )
+    .map(([dKey]) => dKey);
+  const nextActiveDates = Array.from(
+    new Set([...(prevSub.activeDates || []), ...existingSubjectLogDates, today])
+  ).sort();
 
   const updatedSub: SubjectProgressStat = {
     ...prevSub,
     solved: nextSolved,
     correct: nextCorrect,
-    rating: realRating,
+    rating: beta.percent,
+    rawAccuracy: beta.rawAccuracy ?? 0,
+    activeDates: nextActiveDates,
+    baseWeightedAttempted,
+    baseWeightedCorrect,
+    recentAttempts: nextRecentAttempts,
   };
 
   // Topic-level real mastery + SM-2 graduation tracking (collapse canonical alias variants)
   const rawTopicName = (params.topic || 'Core Syllabus').trim() || 'Core Syllabus';
   const prevSubjectTopics = current.topicStats[subjectKey] || {};
   const topicName = findExistingTopicBucketKey(subjectKey, prevSubjectTopics, rawTopicName);
-  const nowIso = new Date().toISOString();
   const prevTopic: TopicProgressStat = prevSubjectTopics[topicName] || {
     solved: 0,
     correct: 0,
@@ -1250,6 +1384,8 @@ export function recordStudyActivity(params: {
     isCorrect: params.isCorrect,
     elapsedSeconds: xpSecondsBase,
     comboMultiplier: params.comboMultiplier,
+    variant: params.variant,
+    difficulty: params.difficulty,
     skipStudySeconds: params.skipStudySeconds,
   });
   return saveRealUserProgress(withLimitedDiamonds);
@@ -1262,6 +1398,7 @@ export function recordStudyActivity(params: {
 export function recordSessionDurationBonus(params: {
   mode: 'blitz' | 'smart' | 'custom' | 'cbt' | 'diagnostic';
   durationSeconds: number;
+  /** @deprecated Ignored under Stage 2 anti-farm XP ledger */
   completionBonusXp?: number;
   skipStudySeconds?: boolean;
 }): UserRealProgress {
@@ -1269,18 +1406,19 @@ export function recordSessionDurationBonus(params: {
   const today = getTodayIsoDate();
   const { streakDays, longestStreak } = computeNextStreak(current, today);
 
-  const clampedDuration = Math.max(10, Math.min(7200, Math.round(params.durationSeconds || 60)));
+  const clampedDuration = Math.max(0, Math.min(7200, Math.round(params.durationSeconds || 0)));
   const addedDuration = params.skipStudySeconds ? 0 : clampedDuration;
-  const timeBonusXp = Math.min(
-    60,
-    Math.max(4, Math.round((clampedDuration / 60) * XP_PER_ACTIVE_MINUTE))
-  );
-  const rawXpGain = timeBonusXp + Math.max(0, Math.round(params.completionBonusXp || 0));
-  const { grantedXp: xpGain, nextDailyMiniXp } = applyMiniActivityXpCap(
-    current,
-    rawXpGain,
-    today
-  );
+  const timeBonusXp = Math.min(10, Math.round((clampedDuration / 60) * XP_PER_ACTIVE_MINUTE));
+  const completionBase = params.mode === 'cbt' ? 5 : 2;
+  const rawXpGain = clampedDuration >= 30 ? timeBonusXp + completionBase : 0;
+  const { grantedXp: xpGain, nextDailyMiniXp } =
+    rawXpGain > 0
+      ? applyMiniActivityXpCap(current, rawXpGain, today)
+      : {
+          grantedXp: 0,
+          nextDailyMiniXp:
+            current.dailyMiniXpDate === today ? Math.max(0, current.dailyMiniXp || 0) : 0,
+        };
 
   const prevDaily = current.dailyActivityLog[today] || {
     date: today,
@@ -1388,7 +1526,7 @@ export function recordLevelCompletion(
     };
     const nextSolved = prevSub.solved + (levelResult.totalQuestions || 0);
     const nextCorrect = prevSub.correct + (levelResult.correctCount || 0);
-    const realRating = nextSolved > 0 ? Math.round((nextCorrect / nextSolved) * 100) : 0;
+    const beta = computeUnifiedBetaMastery({ attempted: nextSolved, correct: nextCorrect });
 
     updatedSubjectStats[subj] = {
       ...prevSub,
@@ -1396,7 +1534,8 @@ export function recordLevelCompletion(
       correct: nextCorrect,
       levelsAttempted: (prevSub.levelsAttempted || 0) + 1,
       flawlessLevels: (prevSub.flawlessLevels || 0) + (isFlawless ? 1 : 0),
-      rating: realRating,
+      rating: beta.percent,
+      rawAccuracy: beta.rawAccuracy ?? 0,
     };
   }
 
@@ -1510,13 +1649,30 @@ export interface EvidenceGateState {
   promptMessage: string;
 }
 
+export interface SubjectEvidenceGateState {
+  subject: string;
+  attempted: number;
+  activeDays: number;
+  requiredAttempts: number;
+  requiredDays: number;
+  attemptsRemaining: number;
+  daysRemaining: number;
+  isSubjectReady: boolean;
+}
+
+function isSameSubjectName(a: string, b: string): boolean {
+  const norm = (v: string) =>
+    /^use of english$/i.test(v.trim()) ? 'english language' : v.trim().toLowerCase();
+  return norm(a) === norm(b);
+}
+
 export function getActivePracticeDaysCount(progress?: UserRealProgress): number {
   const current = progress || getRealUserProgress();
   const logEntries = Object.entries(current.dailyActivityLog || {});
   const distinctActiveDates = new Set<string>();
 
   for (const [dateIso, entry] of logEntries) {
-    if (isQualifyingStudyDayEntry(entry)) {
+    if (/^\d{4}-\d{2}-\d{2}$/.test(dateIso) && isQualifyingStudyDayEntry(entry)) {
       distinctActiveDates.add(dateIso);
     }
   }
@@ -1525,12 +1681,124 @@ export function getActivePracticeDaysCount(progress?: UserRealProgress): number 
     (s) => (s?.solved || 0) > 0
   );
 
-  return Math.max(
-    distinctActiveDates.size,
-    current.streakDays || 0,
-    current.longestStreak || 0,
-    hasAnySolved ? 1 : 0
-  );
+  return Math.max(distinctActiveDates.size, hasAnySolved ? 1 : 0);
+}
+
+export function getSubjectActiveDaysCount(
+  subject: string,
+  progress?: UserRealProgress
+): number {
+  const current = progress || getRealUserProgress();
+  const stat = current.subjectStats?.[subject];
+  const dates = new Set<string>();
+
+  if (Array.isArray(stat?.activeDates)) {
+    for (const d of stat.activeDates) {
+      if (typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d)) {
+        dates.add(d);
+      }
+    }
+  }
+
+  if (Array.isArray(stat?.recentAttempts)) {
+    for (const att of stat.recentAttempts) {
+      if (!att?.answeredAt) continue;
+      const dt = new Date(att.answeredAt);
+      if (!Number.isNaN(dt.getTime())) {
+        dates.add(formatLagosDate(dt));
+      }
+    }
+  }
+
+  for (const [dateIso, entry] of Object.entries(current.dailyActivityLog || {})) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(dateIso)) continue;
+    if (!isQualifyingStudyDayEntry(entry)) continue;
+    if ((entry.subjectsPracticed || []).some((s) => isSameSubjectName(s, subject))) {
+      dates.add(dateIso);
+    }
+  }
+
+  if (dates.size === 0 && (stat?.solved || 0) > 0) {
+    return 1;
+  }
+  return dates.size;
+}
+
+export function getSubjectEvidenceGateState(
+  subject: string,
+  progress?: UserRealProgress
+): SubjectEvidenceGateState {
+  const current = progress || getRealUserProgress();
+  const stat = current.subjectStats?.[subject];
+  const attempted = Math.max(0, stat?.solved || 0);
+  const activeDays = getSubjectActiveDaysCount(subject, current);
+  const requiredAttempts = SUBJECT_EVIDENCE_MIN_ATTEMPTS;
+  const requiredDays = SUBJECT_EVIDENCE_MIN_ACTIVE_DAYS;
+  const attemptsRemaining = Math.max(0, requiredAttempts - attempted);
+  const daysRemaining = Math.max(0, requiredDays - activeDays);
+
+  return {
+    subject,
+    attempted,
+    activeDays,
+    requiredAttempts,
+    requiredDays,
+    attemptsRemaining,
+    daysRemaining,
+    isSubjectReady: attempted >= requiredAttempts && activeDays >= requiredDays,
+  };
+}
+
+export function getWeightedSubjectTotals(
+  subject: string,
+  progress?: UserRealProgress,
+  nowMs: number = Date.now()
+): {
+  attempted: number;
+  correct: number;
+  weightedAttempted: number;
+  weightedCorrect: number;
+} {
+  const current = progress || getRealUserProgress();
+  const stat = current.subjectStats?.[subject];
+  const solved = Math.max(0, stat?.solved || 0);
+  const correct = Math.max(0, Math.min(solved, stat?.correct || 0));
+
+  if (solved === 0) {
+    return {
+      attempted: 0,
+      correct: 0,
+      weightedAttempted: 0,
+      weightedCorrect: 0,
+    };
+  }
+
+  const recent = Array.isArray(stat?.recentAttempts) ? stat.recentAttempts : [];
+  if (recent.length === 0 && typeof stat?.baseWeightedAttempted !== 'number') {
+    return {
+      attempted: solved,
+      correct,
+      weightedAttempted: solved,
+      weightedCorrect: correct,
+    };
+  }
+
+  const baseAttempted =
+    typeof stat?.baseWeightedAttempted === 'number' && Number.isFinite(stat.baseWeightedAttempted)
+      ? Math.max(0, stat.baseWeightedAttempted)
+      : Math.max(0, solved - recent.length);
+  const baseCorrect =
+    typeof stat?.baseWeightedCorrect === 'number' && Number.isFinite(stat.baseWeightedCorrect)
+      ? Math.max(0, Math.min(baseAttempted, stat.baseWeightedCorrect))
+      : Math.max(0, Math.min(baseAttempted, correct - recent.filter((a) => a.isCorrect).length));
+
+  const recentAgg = aggregateWeightedAttempts(recent, nowMs);
+  return {
+    attempted: solved,
+    correct,
+    weightedAttempted: Number((baseAttempted + recentAgg.weightedAttempted).toFixed(4)),
+    weightedCorrect: Number((baseCorrect + recentAgg.weightedCorrect).toFixed(4)),
+  };
 }
 
 export function getEvidenceGateState(progress?: UserRealProgress): EvidenceGateState {

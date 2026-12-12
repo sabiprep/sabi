@@ -794,12 +794,18 @@ export function getSubjectRatingsSnapshot(): SubjectRatingsDashboardSnapshot {
         typeof subj.rangeLow === 'number' && typeof subj.rangeHigh === 'number'
           ? ` (estimated band ${subj.rangeLow}–${subj.rangeHigh}%)`
           : '';
+      const subjActiveDays = subj.activeDays ?? (subj.attempts > 0 ? 1 : 0);
+      const reqDays = subj.requiredDays ?? 2;
+      const dayRequirementNote =
+        subjActiveDays < reqDays
+          ? ` across ${subjActiveDays}/${reqDays} subject active day${reqDays === 1 ? '' : 's'} (needs at least ${reqDays} active days)`
+          : '';
       if (weakTopics.length > 0) {
         const topWeak = weakTopics[0];
-        aiSummary = `Calibrating your true ${subj.displayLabel} level (${subj.attempts}/${CALIBRATION_MIN_SOLVED} questions solved${rangeText}). Early friction noticed in ${topWeak.topicLabel} (${topWeak.correct}/${topWeak.solved} right) — solve ${Math.max(1, CALIBRATION_MIN_SOLVED - subj.attempts)} more to lock in your verified rating.`;
+        aiSummary = `Calibrating your true ${subj.displayLabel} level (${subj.attempts}/${CALIBRATION_MIN_SOLVED} questions solved${dayRequirementNote}${rangeText}). Early friction noticed in ${topWeak.topicLabel} (${topWeak.correct}/${topWeak.solved} right) — keep practising across ${reqDays}+ active days to lock in your verified rating.`;
         recommendedAction = `Continue ${topWeak.topicLabel} calibration`;
       } else {
-        aiSummary = `Calibrating your true ${subj.displayLabel} level (${subj.attempts}/${CALIBRATION_MIN_SOLVED} questions solved · provisional mastery ${subj.percent}%${rangeText}). Solve ${Math.max(1, CALIBRATION_MIN_SOLVED - subj.attempts)} more questions to finalize your JAMB rating.`;
+        aiSummary = `Calibrating your true ${subj.displayLabel} level (${subj.attempts}/${CALIBRATION_MIN_SOLVED} questions solved${dayRequirementNote} · provisional mastery ${subj.percent}%${rangeText}). Practise at least ${CALIBRATION_MIN_SOLVED} questions across ${reqDays}+ active days to finalize your JAMB rating.`;
         recommendedAction = `Complete ${subj.displayLabel} calibration`;
       }
     } else if (weakTopics.length > 0) {

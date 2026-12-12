@@ -2,7 +2,12 @@ import { canonicalizeJambSubject } from '../../shared/jamb';
 import { getShortSubjectLabel } from '../data/curatedStarterQuestions';
 import { apiPutJson, getAccessToken } from './apiClient';
 import { requestStudyPlanCoach, type MasterySnapshotInput } from './sabiAiTutorClient';
-import { getRealUserProgress } from './userProgressStore';
+import {
+  getEvidenceGateState,
+  getRealUserProgress,
+  getSubjectActiveDaysCount,
+  getWeightedSubjectTotals,
+} from './userProgressStore';
 import { classifyMasteryStage, computeBayesianSubjectMastery } from './adaptiveTwinEngine';
 import { readScopedItem, writeScopedItem } from './accountStorage';
 
@@ -818,13 +823,30 @@ export async function submitPracticeConfigToSabiAi(params: {
   // Consult live SABI Exam Coach (/api/ai/tutor/study-plan) with real mastery data
   try {
     const progress = getRealUserProgress();
+    const evidenceGate = getEvidenceGateState(progress);
     const masterySnapshots: MasterySnapshotInput[] = subjects.map(subj => {
       const stats = progress.subjectStats?.[subj];
       const attempted = stats?.solved ?? 0;
       const correct = stats?.correct ?? 0;
-      const stage = classifyMasteryStage(attempted);
+      const subjectActiveDays = getSubjectActiveDaysCount(subj, progress);
+      const weightedTotals = getWeightedSubjectTotals(subj, progress);
+      const stage = classifyMasteryStage(
+        attempted,
+        false,
+        evidenceGate.activePracticeDays,
+        subjectActiveDays
+      );
       const accuracyPercent =
-        attempted > 0 ? computeBayesianSubjectMastery(correct, attempted).smoothedPercent : null;
+        attempted > 0
+          ? computeBayesianSubjectMastery(
+              correct,
+              attempted,
+              undefined,
+              evidenceGate.activePracticeDays,
+              subjectActiveDays,
+              weightedTotals
+            ).smoothedPercent
+          : null;
       return {
         subject: subj,
         status: stage,

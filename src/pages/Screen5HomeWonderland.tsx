@@ -79,6 +79,8 @@ function SubjectMasteryRing({
   isEvidenceUnlocked = false,
   activePracticeDays = 0,
   requiredPracticeDays = 5,
+  subjectActiveDays,
+  requiredSubjectDays = 2,
   ringColor,
   textColor,
 }: {
@@ -90,6 +92,8 @@ function SubjectMasteryRing({
   isEvidenceUnlocked?: boolean;
   activePracticeDays?: number;
   requiredPracticeDays?: number;
+  subjectActiveDays?: number;
+  requiredSubjectDays?: number;
   ringColor: string;
   textColor: string;
 }) {
@@ -161,7 +165,9 @@ function SubjectMasteryRing({
             ~{clamped}%
           </span>
           <span className="text-[10px] font-bold text-[#7E6B9E] tabular-nums">
-            Calib. {attempts}/{calibrationTarget}
+            {typeof subjectActiveDays === 'number' && subjectActiveDays < requiredSubjectDays
+              ? `Day ${subjectActiveDays}/${requiredSubjectDays} · ${attempts}Q`
+              : `Calib. ${attempts}/${calibrationTarget}`}
           </span>
         </div>
       ) : (
@@ -407,6 +413,8 @@ export function Screen5HomeWonderland() {
                       isEvidenceUnlocked={data.isEvidenceUnlocked}
                       activePracticeDays={data.activePracticeDays}
                       requiredPracticeDays={data.requiredPracticeDays}
+                      subjectActiveDays={subj.activeDays}
+                      requiredSubjectDays={subj.requiredDays}
                       ringColor={subj.ringColor}
                       textColor={subj.textColor}
                     />

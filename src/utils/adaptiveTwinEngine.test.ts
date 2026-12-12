@@ -194,19 +194,20 @@ describe('Stage 3 — Adaptive Twin Engine, Pool Separation & Zero-Fake Performa
     expect(adapted.map((q) => q.id)).toEqual(['q0', 'q3', 'q2', 'q1']);
   });
 
-  it('enforces Zero-Fake Performance mastery stages without (+5)/(+10) Bayesian inflation', () => {
-    expect(classifyMasteryStage(0, false, 0)).toBe('unassessed');
-    expect(classifyMasteryStage(1, false, 1)).toBe('calibrating');
-    expect(classifyMasteryStage(15, false, 4)).toBe('calibrating'); // 5-day gate blocks Day 4 graduation
-    expect(classifyMasteryStage(14, false, 5)).toBe('calibrating');
-    expect(classifyMasteryStage(15, false, 5)).toBe('assessed');
-    expect(classifyMasteryStage(0, true, 5)).toBe('assessed');
+  it('enforces Hybrid 5-day + 2-day/subject gate and unified Beta(5,5) shrinkage', () => {
+    expect(classifyMasteryStage(0, false, 0, 0)).toBe('unassessed');
+    expect(classifyMasteryStage(1, false, 1, 1)).toBe('calibrating');
+    expect(classifyMasteryStage(15, false, 4, 2)).toBe('calibrating'); // 5-day global gate blocks Day 4
+    expect(classifyMasteryStage(15, false, 5, 1)).toBe('calibrating'); // Per-subject 2-day gate blocks 1-day cramming
+    expect(classifyMasteryStage(14, false, 5, 2)).toBe('calibrating');
+    expect(classifyMasteryStage(15, false, 5, 2)).toBe('assessed');
+    expect(classifyMasteryStage(0, true, 5, 2)).toBe('assessed');
 
-    // Pure empirical calculation — zero (+5)/(+10) prior inflation
-    const smallSample = computeBayesianSubjectMastery(3, 5, undefined, 2);
+    // Unified Beta(5,5): (3 + 5) / (5 + 10) = 53%, while preserving empirical rawAccuracy = 60%
+    const smallSample = computeBayesianSubjectMastery(3, 5, undefined, 2, 1);
     expect(smallSample.masteryStage).toBe('calibrating');
     expect(smallSample.rawAccuracy).toBe(60);
-    expect(smallSample.smoothedPercent).toBe(60);
+    expect(smallSample.smoothedPercent).toBe(53);
     expect(smallSample.lowerBound).toBeLessThan(smallSample.smoothedPercent);
     expect(smallSample.upperBound).toBeGreaterThan(smallSample.smoothedPercent);
 
@@ -215,14 +216,15 @@ describe('Stage 3 — Adaptive Twin Engine, Pool Separation & Zero-Fake Performa
     expect(freshDash.subjects.every((s) => s.masteryStage === 'unassessed')).toBe(true);
     expect(freshDash.isEvidenceUnlocked).toBe(false);
 
-    // After 2 Chemistry answers (2/2 = 100% empirical) on Day 1 -> calibrating with empirical accuracy, 5-day gate still locked
+    // After 2 Chemistry answers (2/2) -> Beta(5,5) = (2+5)/(2+10) = 58%, rawAccuracy = 100%, 5-day gate still locked
     recordStudyActivity({ subject: 'Chemistry', topic: 'Acids', isCorrect: true, mode: 'smart', elapsedSeconds: 15 });
     recordStudyActivity({ subject: 'Chemistry', topic: 'Acids', isCorrect: true, mode: 'smart', elapsedSeconds: 15 });
     const calibDash = getWonderlandDashboardState();
     const chem = calibDash.subjects.find((s) => s.canonicalName === 'Chemistry');
     expect(chem?.masteryStage).toBe('calibrating');
     expect(chem?.attempts).toBe(2);
-    expect(chem?.percent).toBe(100);
+    expect(chem?.rawAccuracy).toBe(100);
+    expect(chem?.percent).toBe(58);
     expect(calibDash.isEvidenceUnlocked).toBe(false);
 
     // Badge formatting check

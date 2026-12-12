@@ -93,7 +93,7 @@ import {
   type AdaptiveTwinTier,
 } from '../utils/adaptiveTwinEngine';
 import { recordMistakeInVault } from '../utils/cbtAndCustomEngine';
-import { recordStudyActivity } from '../utils/userProgressStore';
+import { getRealUserProgress, recordStudyActivity } from '../utils/userProgressStore';
 import { useActiveStudyTimer } from '../utils/studyTimeTracker';
 import { sound } from '../utils/soundEffects';
 import { registerHardwareBackGuard } from '../utils/capacitorBridge';
@@ -876,7 +876,6 @@ export function Screen8SmartPracticeFeedWonderland() {
       const prevCombo = getComboState(currentStreak);
       const nextStreak = answeredCorrectly ? currentStreak + 1 : 0;
       const nextCombo = getComboState(nextStreak);
-      const earnedXp = answeredCorrectly ? nextCombo.xpPerCorrect : 0;
 
       try {
         if (answeredCorrectly) {
@@ -887,6 +886,23 @@ export function Screen8SmartPracticeFeedWonderland() {
       } catch {
         // ignore audio errors
       }
+
+      const prevTotalXp = getRealUserProgress().totalXp;
+      recordSeenQuestion(currentQuestion.id, currentQuestion.contentHash);
+      const updatedProgress = recordStudyActivity({
+        questionId: currentQuestion.id,
+        subject: currentQuestion.subjectCanonical,
+        topic: currentQuestion.topicLabel,
+        selectedOption: opt,
+        isCorrect: answeredCorrectly,
+        mode: pace === 'blitz' ? 'blitz' : 'smart',
+        variant: currentQuestion.variant,
+        difficulty: currentQuestion.difficulty,
+        elapsedSeconds,
+        comboMultiplier: nextCombo.multiplier,
+        skipStudySeconds: true,
+      });
+      const earnedXp = Math.max(0, updatedProgress.totalXp - prevTotalXp);
 
       setCurrentStreak(nextStreak);
       setBestStreak(prev => Math.max(prev, nextStreak));
@@ -910,19 +926,6 @@ export function Screen8SmartPracticeFeedWonderland() {
         xpEarned: earnedXp,
         elapsedSeconds,
       };
-      recordSeenQuestion(currentQuestion.id, currentQuestion.contentHash);
-      recordStudyActivity({
-        questionId: currentQuestion.id,
-        subject: currentQuestion.subjectCanonical,
-        topic: currentQuestion.topicLabel,
-        selectedOption: opt,
-        isCorrect: answeredCorrectly,
-        mode: pace === 'blitz' ? 'blitz' : 'smart',
-        elapsedSeconds,
-        comboMultiplier: nextCombo.multiplier,
-        xpOverride: earnedXp,
-        skipStudySeconds: true,
-      });
       if (!answeredCorrectly) {
         recordMistakeInVault(currentQuestion, opt);
       }

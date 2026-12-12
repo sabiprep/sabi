@@ -649,11 +649,11 @@ describe('Stage 3: Learning Engine, Recommendation Engine & Smart Practice Conso
               Chemistry: { solved: 50, correct: 45, rating: 90 },
             },
             dailyActivityLog: {
-              '2026-12-03': { date: '2026-12-03', questionsPracticed: 40, correctCount: 30, levelsAttempted: 1, flawlessLevelsCleared: 0, subjectsPracticed: ['English Language'] },
-              '2026-12-04': { date: '2026-12-04', questionsPracticed: 40, correctCount: 30, levelsAttempted: 1, flawlessLevelsCleared: 0, subjectsPracticed: ['Mathematics'] },
-              '2026-12-05': { date: '2026-12-05', questionsPracticed: 40, correctCount: 30, levelsAttempted: 1, flawlessLevelsCleared: 0, subjectsPracticed: ['Physics'] },
-              '2026-12-06': { date: '2026-12-06', questionsPracticed: 40, correctCount: 30, levelsAttempted: 1, flawlessLevelsCleared: 0, subjectsPracticed: ['Chemistry'] },
-              '2026-12-07': { date: '2026-12-07', questionsPracticed: 40, correctCount: 30, levelsAttempted: 1, flawlessLevelsCleared: 0, subjectsPracticed: ['Chemistry'] },
+              '2026-12-03': { date: '2026-12-03', questionsPracticed: 40, correctCount: 30, levelsAttempted: 1, flawlessLevelsCleared: 0, subjectsPracticed: ['English Language', 'Mathematics'] },
+              '2026-12-04': { date: '2026-12-04', questionsPracticed: 40, correctCount: 30, levelsAttempted: 1, flawlessLevelsCleared: 0, subjectsPracticed: ['Mathematics', 'Physics'] },
+              '2026-12-05': { date: '2026-12-05', questionsPracticed: 40, correctCount: 30, levelsAttempted: 1, flawlessLevelsCleared: 0, subjectsPracticed: ['Physics', 'Chemistry'] },
+              '2026-12-06': { date: '2026-12-06', questionsPracticed: 40, correctCount: 30, levelsAttempted: 1, flawlessLevelsCleared: 0, subjectsPracticed: ['Chemistry', 'English Language'] },
+              '2026-12-07': { date: '2026-12-07', questionsPracticed: 40, correctCount: 30, levelsAttempted: 1, flawlessLevelsCleared: 0, subjectsPracticed: ['English Language', 'Mathematics', 'Physics', 'Chemistry'] },
             },
           },
           { skipRemoteSync: true }

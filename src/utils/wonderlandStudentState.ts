@@ -1,11 +1,14 @@
 import {
   DAILY_ASSISTANCE_DIAMOND_CAP,
+  SUBJECT_EVIDENCE_MIN_ACTIVE_DAYS,
   XP_PER_ASSISTANCE_DIAMOND,
   computeWeeklyConsistencyFromLog,
   getEconomySnapshot,
   getEvidenceGateState,
   getRealUserProgress,
+  getSubjectActiveDaysCount,
   getTodayIsoDate,
+  getWeightedSubjectTotals,
   isQualifyingStudyDayEntry,
 } from './userProgressStore';
 import { loadPracticeAiConfig } from './sabiAiPracticeConfig';
@@ -33,6 +36,8 @@ export interface SubjectMasteryItem {
   calibrationTarget?: number;
   attempts: number;
   correct: number;
+  activeDays?: number;
+  requiredDays?: number;
   hasRealData: boolean;
   masteryStage: MasteryStage;
   ringColor: string;
@@ -470,12 +475,16 @@ export function getWonderlandDashboardState(): WonderlandDashboardState {
     const diagPct = diagnosticBaseline?.subjectMastery?.[canonicalName];
     const solved = stat?.solved || 0;
     const correct = stat?.correct || 0;
+    const subjectActiveDays = getSubjectActiveDaysCount(canonicalName, realProgress);
+    const weightedTotals = getWeightedSubjectTotals(canonicalName, realProgress);
 
     const bayesian = computeBayesianSubjectMastery(
       correct,
       solved,
       diagPct,
-      evidenceGate.activePracticeDays
+      evidenceGate.activePracticeDays,
+      subjectActiveDays,
+      weightedTotals
     );
     const hasRealData = solved > 0 || typeof diagPct === 'number';
 
@@ -490,6 +499,8 @@ export function getWonderlandDashboardState(): WonderlandDashboardState {
       calibrationTarget: CALIBRATION_MIN_SOLVED,
       attempts: solved,
       correct,
+      activeDays: subjectActiveDays,
+      requiredDays: SUBJECT_EVIDENCE_MIN_ACTIVE_DAYS,
       hasRealData,
       masteryStage: bayesian.masteryStage,
       ringColor: palette.ringColor,

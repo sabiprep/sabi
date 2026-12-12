@@ -234,8 +234,9 @@ describe('Stage 3 / Stage B Progress Hub — Real Leagues & Honest Bayesian Cali
     const calibChem = calibRatings.subjects.find(s => s.subject.canonicalName === 'Chemistry');
     expect(calibChem).toBeDefined();
     expect(calibChem!.subject.masteryStage).toBe('calibrating');
-    // Empirical accuracy: 1 / 3 = 33% (zero (+5)/(+10) Bayesian inflation)
-    expect(calibChem!.subject.percent).toBe(33);
+    // Unified Beta(5,5): (1 + 5) / (3 + 10) = 46%, empirical rawAccuracy = 33%
+    expect(calibChem!.subject.percent).toBe(46);
+    expect(calibChem!.subject.rawAccuracy).toBe(33);
     expect(calibChem!.readinessLabel).toBe('Calibrating');
     expect(calibChem!.primaryWeakTopic).toBe('Electrolysis');
     expect(calibChem!.topics[0].topicLabel).toBe('Electrolysis');
@@ -275,8 +276,9 @@ describe('Stage 3 / Stage B Progress Hub — Real Leagues & Honest Bayesian Cali
     const assessedRatings = getSubjectRatingsSnapshot();
     const assessedChem = assessedRatings.subjects.find(s => s.subject.canonicalName === 'Chemistry');
     expect(assessedChem!.subject.masteryStage).toBe('assessed');
-    // Empirical: 1 / 15 = 7%
-    expect(assessedChem!.subject.percent).toBe(7);
+    // Unified Beta(5,5): (1 + 5) / (15 + 10) = 24%, empirical rawAccuracy = 7%
+    expect(assessedChem!.subject.percent).toBe(24);
+    expect(assessedChem!.subject.rawAccuracy).toBe(7);
     expect(assessedChem!.readinessLabel).toBe('Needs Urgent Focus');
   });
 });
