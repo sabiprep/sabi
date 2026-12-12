@@ -378,6 +378,26 @@ export function Screen7bLeagueWonderland() {
             </div>
           </div>
 
+          {/* Persisted 7d warning / 10d decay / 14d demotion strip */}
+          {isViewingOwnTier && snapshot.inactivityStatus !== 'active' && snapshot.inactivityWarning && (
+            <div
+              className={`px-4 py-2.5 border-b text-[12px] font-extrabold flex items-center justify-between gap-2 flex-wrap ${
+                snapshot.inactivityStatus === 'demoted_14d' || snapshot.inactivityStatus === 'decay_10d'
+                  ? 'bg-[#FFF5F5] border-[#FECACA] text-[#991B1B]'
+                  : 'bg-[#FFFBEB] border-[#FDE68A] text-[#92400E]'
+              }`}
+            >
+              <span>{snapshot.inactivityWarning}</span>
+              <button
+                type="button"
+                onClick={() => navigate('/practice/setup?pace=smart')}
+                className="underline font-extrabold text-[#6C19E5] cursor-pointer shrink-0"
+              >
+                Practise Now
+              </button>
+            </div>
+          )}
+
           {/* Promotion block hint if League Score met but consistency or accuracy pending */}
           {isViewingOwnTier && snapshot.promotionBlockReason && snapshot.scoreToNextTier === 0 && (
             <div className="px-4 py-2.5 bg-[#FFFBEB] border-b border-[#FDE68A] text-[12px] font-extrabold text-[#92400E] flex items-center justify-between gap-2 flex-wrap">
@@ -634,20 +654,20 @@ export function Screen7bLeagueWonderland() {
               {/* Performance Score Formula */}
               <section className="rounded-[15px] bg-[#F4EFFC] border border-[#D8C5FA] p-3.5 space-y-1.5">
                 <div className="text-[11px] font-extrabold uppercase tracking-wider text-[#6C19E5]">
-                  HOW LEAGUE SCORE IS CALCULATED
+                  HOW LEAGUE SCORE IS CALCULATED (ROLLING 14 DAYS)
                 </div>
                 <ul className="list-disc pl-4 space-y-1 text-[12px] text-[#3C2263]">
                   <li>
-                    <strong>+10 pts</strong> per verified correct answer (wrong guesses earn 0 to prevent click grinding).
+                    <strong>Rolling 14-Day Verified XP × Accuracy</strong>: server-verified XP earned over the last 14 days scales directly with your verified accuracy.
                   </li>
                   <li>
-                    <strong>+0 to +150 pts</strong> accuracy quality bonus (unlocked after 5+ solved questions).
+                    <strong>Difficulty-weighted correct answers</strong>: +6 base pts per right answer weighted by tier (<strong>Easy / Twin 1 = 0.85×</strong>, <strong>Standard / Twin 2 = 1.0×</strong>, <strong>Hard / Twin 3 = 1.2×</strong>; wrong guesses earn 0).
                   </li>
                   <li>
-                    <strong>+25 pts</strong> per completed practice or CBT exam session (up to 400 pts).
+                    <strong>Full CBT &amp; sessions</strong>: <strong>+45 pts</strong> per full CBT mock and <strong>+20 pts</strong> per completed session, plus up to <strong>+150 pts</strong> accuracy quality bonus.
                   </li>
                   <li>
-                    <strong>Consistency bonus</strong> from study streaks (+20/day), consistent 5-day weeks (+80/wk), and active days (+5/day, up to 500 pts).
+                    <strong>Consistency gates</strong>: upper tiers require sustained weekly study (Contender 1+ wk, Master 2+ wks, Legend 3+ wks).
                   </li>
                 </ul>
               </section>
@@ -688,14 +708,20 @@ export function Screen7bLeagueWonderland() {
               <section className="rounded-[15px] bg-[#FFF5F5] border border-[#FECACA] p-3.5 space-y-1.5">
                 <div className="font-extrabold text-[#DC2626] flex items-center gap-1.5">
                   <ArrowDownRight size={15} />
-                  <span>Demotion &amp; Inactivity Rules</span>
+                  <span>Inactivity Warnings, Decay &amp; Demotion</span>
                 </div>
                 <ul className="list-disc pl-4 space-y-1 text-[12px] text-[#7F1D1D]">
                   <li>
-                    <strong>14+ days inactive</strong> automatically drops you one division.
+                    <strong>7 days inactive</strong> triggers a persisted warning to protect your standing.
                   </li>
                   <li>
-                    Falling below your division floor in <strong>accuracy</strong> (min 10 Qs) or <strong>League Score</strong> drops you one tier.
+                    <strong>10 days inactive</strong> applies a <strong>-15% Rolling 14-Day League Score decay</strong>.
+                  </li>
+                  <li>
+                    <strong>14+ days inactive</strong> applies <strong>-30% decay</strong> and demotes you one division.
+                  </li>
+                  <li>
+                    Falling below your division floor in <strong>accuracy</strong> (min 10 Qs) or <strong>League Score</strong> also drops you one tier.
                   </li>
                 </ul>
               </section>

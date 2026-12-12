@@ -14,6 +14,7 @@ import {
   type LeagueTierId,
   type SubjectMasteryItem,
 } from './wonderlandStudentState';
+import type { LeagueInactivityStatus } from '../../shared/leagueScoring';
 
 export type PlacedLeagueTier = 'novice' | 'challenger' | 'contender' | 'master' | 'legend';
 export type LeagueMovement = 'entered' | 'promoted' | 'demoted' | 'stayed';
@@ -58,6 +59,9 @@ export interface MultiTierLeagueSnapshot {
   activeDaysThisWeek: number;
   accuracyPercent: number;
   daysSinceLastActive: number;
+  inactivityStatus: LeagueInactivityStatus;
+  inactivityWarning: string | null;
+  decayMultiplier: number;
   promotionBlockReason: string | null;
   currentRank: number | null;
   currentZone: 'promote' | 'safe' | 'demote' | null;
@@ -223,9 +227,19 @@ function computeDaysLeftInWeek(): number {
   return jsDay === 0 ? 1 : 8 - jsDay;
 }
 
+export interface RemoteLeagueCachedMeta {
+  inactivityStatus?: LeagueInactivityStatus;
+  inactivityDays?: number;
+  inactivityWarning?: string | null;
+  decayMultiplier?: number;
+  currentUserTier?: LeagueTierId;
+  currentUserScore?: number;
+}
+
 export function loadCachedRemoteLeagueTables(): {
   tables: Partial<Record<PlacedLeagueTier, LeagueRow[]>>;
   source: 'supabase' | 'local';
+  meta?: RemoteLeagueCachedMeta;
 } {
   try {
     const raw = readScopedItem(REMOTE_LEAGUE_CACHE_KEY);
@@ -245,6 +259,7 @@ export function loadCachedRemoteLeagueTables(): {
     return {
       tables: normalized,
       source: parsed.source === 'supabase' ? 'supabase' : 'local',
+      meta: parsed.meta && typeof parsed.meta === 'object' ? (parsed.meta as RemoteLeagueCachedMeta) : undefined,
     };
   } catch {
     return { tables: {}, source: 'local' };
@@ -253,7 +268,8 @@ export function loadCachedRemoteLeagueTables(): {
 
 export function saveCachedRemoteLeagueTables(
   tables: Partial<Record<PlacedLeagueTier | 'blue' | 'silver' | 'gold', LeagueRow[]>>,
-  source: 'supabase' | 'local' = 'supabase'
+  source: 'supabase' | 'local' = 'supabase',
+  meta?: RemoteLeagueCachedMeta
 ): void {
   try {
     const existing = loadCachedRemoteLeagueTables();
@@ -268,11 +284,14 @@ export function saveCachedRemoteLeagueTables(
       ...existing.tables,
       ...incomingNormalized,
     };
+    const mergedMeta: RemoteLeagueCachedMeta | undefined =
+      meta || existing.meta ? { ...(existing.meta || {}), ...(meta || {}) } : undefined;
     writeScopedItem(
       REMOTE_LEAGUE_CACHE_KEY,
       JSON.stringify({
         tables: merged,
         source,
+        ...(mergedMeta ? { meta: mergedMeta } : {}),
         updatedAt: new Date().toISOString(),
       })
     );
@@ -491,12 +510,33 @@ export function getMultiTierLeagueSnapshot(options?: {
       ? 'supabase'
       : 'local';
 
+  const remoteMeta = cachedRemote.meta;
+  const inactivityStatus =
+    (effectiveSource === 'supabase' && remoteMeta?.inactivityStatus) ||
+    dashboard.inactivityStatus;
+  const daysSinceLastActive =
+    effectiveSource === 'supabase' && typeof remoteMeta?.inactivityDays === 'number'
+      ? remoteMeta.inactivityDays
+      : dashboard.daysSinceLastActive;
+  const inactivityWarning =
+    effectiveSource === 'supabase' && remoteMeta?.inactivityWarning !== undefined
+      ? remoteMeta.inactivityWarning
+      : dashboard.inactivityWarning;
+  const decayMultiplier =
+    effectiveSource === 'supabase' && typeof remoteMeta?.decayMultiplier === 'number'
+      ? remoteMeta.decayMultiplier
+      : dashboard.decayMultiplier;
+  const authoritativeLeagueScore =
+    effectiveSource === 'supabase' && typeof remoteMeta?.currentUserScore === 'number'
+      ? remoteMeta.currentUserScore
+      : dashboard.leagueScore;
+
   return {
     currentTier,
     previousTier,
     movement,
     isPlaced: currentTier !== 'unranked',
-    leagueScore: dashboard.leagueScore,
+    leagueScore: authoritativeLeagueScore,
     xpBalance: dashboard.xpBalance,
     streakDays: dashboard.streakDays,
     sessionsCompleted: dashboard.sessionsCompleted,
@@ -504,7 +544,10 @@ export function getMultiTierLeagueSnapshot(options?: {
     consistentWeeks: dashboard.consistentWeeks,
     activeDaysThisWeek: dashboard.activeDaysThisWeek,
     accuracyPercent,
-    daysSinceLastActive: dashboard.daysSinceLastActive,
+    daysSinceLastActive,
+    inactivityStatus,
+    inactivityWarning,
+    decayMultiplier,
     promotionBlockReason,
     currentRank,
     currentZone,
@@ -621,6 +664,10 @@ export async function syncGamificationSnapshot(
       source?: string;
       currentUserTier?: string;
       currentUserScore?: number;
+      inactivityStatus?: LeagueInactivityStatus;
+      inactivityDays?: number;
+      inactivityWarning?: string | null;
+      decayMultiplier?: number;
       standings?: RemoteStandingRowDto[];
       allTiers?: Partial<Record<PlacedLeagueTier, RemoteStandingRowDto[]>>;
     };
@@ -647,7 +694,15 @@ export async function syncGamificationSnapshot(
         mappedStandings.length > 0 ||
         Object.values(mappedAllTiers).some(list => Array.isArray(list) && list.length > 0)
       ) {
-        saveCachedRemoteLeagueTables(mappedAllTiers, 'supabase');
+        saveCachedRemoteLeagueTables(mappedAllTiers, 'supabase', {
+          inactivityStatus: payload.inactivityStatus,
+          inactivityDays: payload.inactivityDays,
+          inactivityWarning: payload.inactivityWarning ?? null,
+          decayMultiplier: payload.decayMultiplier,
+          currentUserTier: normalizeClientLeagueTier(payload.currentUserTier),
+          currentUserScore:
+            typeof payload.currentUserScore === 'number' ? payload.currentUserScore : undefined,
+        });
         if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function') {
           window.dispatchEvent(new Event('sabi-league-updated'));
         }

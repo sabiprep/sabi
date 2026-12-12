@@ -7,20 +7,24 @@ import { validateBody } from '../middleware/validate';
 import { getXPBalance } from './service';
 import {
   annotateStandingsWithZones,
+  buildAuthoritativeLeagueRecord,
   computeLeagueMetricsFromUsageRows,
-  computePerformanceWeightedLeagueScore,
+  computeRolling14dEventSignals,
+  CURRENT_LEAGUE_SEASON_KEY,
   getCurrentIsoWeekKey,
-  getLiveUserLeagueRecord,
+  LEAGUE_ROLLING_WINDOW_DAYS,
   LEAGUE_SCORE_WEIGHTS,
   LEAGUE_THRESHOLDS,
+  mapLeagueSeasonRowToRawStanding,
   mergeCrossUserLeagueRowsForTier,
   normalizeLeagueTier,
   normalizePlacedLeagueTier,
   pickAvatarColorForUser,
   PLACED_LEAGUE_TIERS,
   resolveAuthoritativeLeagueTier,
+  resolveLeagueInactivityState,
   sanitizeDisplayFirstName,
-  upsertLiveUserLeaguePerformance,
+  type LeagueInactivityStatus,
   type PlacedLeagueTier,
   type RawLeagueStandingRow,
   type ServerLeagueTier,
@@ -36,10 +40,10 @@ const ruleSchema = z.strictObject({
 });
 
 const leagueSyncSchema = z.strictObject({
-  totalXp: z.number().int().min(0).max(500000),
+  totalXp: z.number().int().min(0).max(500000).optional(),
   weeklyXp: z.number().int().min(0).max(100000).optional(),
-  streakDays: z.number().int().min(0).max(3650),
-  questionsSolved: z.number().int().min(0).max(200000),
+  streakDays: z.number().int().min(0).max(3650).optional(),
+  questionsSolved: z.number().int().min(0).max(200000).optional(),
   correctCount: z.number().int().min(0).max(200000).optional(),
   sessionsCompleted: z.number().int().min(0).max(50000).optional(),
   accuracyPercent: z.number().int().min(0).max(100).optional(),
@@ -60,284 +64,238 @@ const TIER_QUERY_SCHEMA = z.enum([
   'gold',
 ]);
 
-/**
- * Loads all real active users from `student_league_standings`, `student_daily_usage`,
- * `student_streak_state`, and `profiles`, ranking every real SABI user across the 5 tiers
- * (Novice -> Challenger -> Contender -> Master -> Legend) using Performance-Weighted League Score.
- */
-async function fetchAllRealUserLeagueRowsFromDb(): Promise<{
-  rows: RawLeagueStandingRow[];
-  byUserMeta: Map<
-    string,
-    {
-      tier: PlacedLeagueTier;
-      previousTier: ServerLeagueTier;
-      movement: 'entered' | 'promoted' | 'demoted' | 'stayed';
-      leagueScore: number;
-      questionsSolved: number;
-      accuracyPercent: number;
+interface UserLeagueMetaSnapshot {
+  tier: PlacedLeagueTier;
+  previousTier: ServerLeagueTier;
+  movement: 'entered' | 'promoted' | 'demoted' | 'stayed';
+  leagueScore: number;
+  questionsSolved: number;
+  accuracyPercent: number;
+  inactivityStatus: LeagueInactivityStatus;
+  inactivityDays: number;
+  decayMultiplier: number;
+  rolling14dXp: number;
+  rolling14dSolved: number;
+  rolling14dCorrect: number;
+  rolling14dAccuracy: number;
+  rolling14dActiveDays: number;
+  rolling14dCbtMocks: number;
+}
+
+function diffIsoDaysUtc(todayIso: string, pastIso: string): number {
+  const [ty, tm, td] = todayIso.split('-').map(Number);
+  const [py, pm, pd] = pastIso.split('-').map(Number);
+  const todayMs = Date.UTC(ty || 2026, (tm || 1) - 1, td || 1);
+  const pastMs = Date.UTC(py || 2026, (pm || 1) - 1, pd || 1);
+  return Math.max(0, Math.floor((todayMs - pastMs) / 86_400_000));
+}
+
+function applyLiveInactivityReadOverlay(
+  row: RawLeagueStandingRow,
+  rawDbRow: Record<string, unknown>,
+  todayWat: string
+): {
+  row: RawLeagueStandingRow;
+  meta: UserLeagueMetaSnapshot;
+} {
+  const lastActiveDate =
+    row.lastActiveDate ||
+    (typeof rawDbRow.last_active_date === 'string'
+      ? rawDbRow.last_active_date.slice(0, 10)
+      : null);
+
+  const computedDays =
+    lastActiveDate && /^\d{4}-\d{2}-\d{2}$/.test(lastActiveDate)
+      ? diffIsoDaysUtc(todayWat, lastActiveDate)
+      : 0;
+  const effectiveDays = Math.max(row.daysSinceLastActive || 0, computedDays);
+  const inactivity = resolveLeagueInactivityState(effectiveDays);
+  const prevTier = normalizeLeagueTier(
+    typeof rawDbRow.previous_tier === 'string'
+      ? rawDbRow.previous_tier
+      : typeof rawDbRow.league_tier === 'string'
+      ? rawDbRow.league_tier
+      : null
+  );
+
+  let effectiveTier: PlacedLeagueTier = row.leagueTier;
+  let effectiveScore = Math.max(0, Math.round(row.leagueScore || 0));
+  let movement: UserLeagueMetaSnapshot['movement'] =
+    rawDbRow.movement === 'entered' ||
+    rawDbRow.movement === 'promoted' ||
+    rawDbRow.movement === 'demoted' ||
+    rawDbRow.movement === 'stayed'
+      ? rawDbRow.movement
+      : 'entered';
+
+  const dbInactivityStatus = String(rawDbRow.inactivity_status || 'active');
+  if (
+    inactivity.inactivityStatus !== 'active' &&
+    dbInactivityStatus !== inactivity.inactivityStatus
+  ) {
+    const recomputed = resolveAuthoritativeLeagueTier({
+      rolling14dXp: row.rolling14dXp ?? row.xp,
+      totalXp: row.xp,
+      rolling14dSolved: row.rolling14dSolved ?? row.questionsSolved,
+      questionsSolved: row.questionsSolved ?? 0,
+      rolling14dCorrect: row.rolling14dCorrect ?? row.correctCount,
+      correctCount: row.correctCount ?? 0,
+      difficultyWeightedCorrect: row.difficultyWeightedCorrect,
+      rolling14dCbtMocks: row.rolling14dCbtMocks,
+      sessionsCompleted: row.sessionsCompleted,
+      streakDays: row.streakDays,
+      rolling14dActiveDays: row.rolling14dActiveDays,
+      activeDaysCount: row.activeDaysCount,
+      previousTier: row.leagueTier,
+      consistentWeeks: row.consistentWeeks,
+      accuracyPercent: row.rolling14dAccuracy ?? row.accuracyPercent,
+      daysSinceLastActive: inactivity.inactivityDays,
+    });
+    if (recomputed.tier !== 'unranked') {
+      effectiveTier = recomputed.tier;
+      effectiveScore = recomputed.leagueScore;
+      movement = recomputed.movement;
     }
-  >;
+  }
+
+  const adjustedRow: RawLeagueStandingRow = {
+    ...row,
+    leagueTier: effectiveTier,
+    leagueScore: effectiveScore,
+    daysSinceLastActive: inactivity.inactivityDays,
+    inactivityStatus: inactivity.inactivityStatus,
+    decayMultiplier: inactivity.decayMultiplier,
+    lastActiveDate,
+  };
+
+  return {
+    row: adjustedRow,
+    meta: {
+      tier: effectiveTier,
+      previousTier: prevTier,
+      movement,
+      leagueScore: effectiveScore,
+      questionsSolved: row.questionsSolved ?? 0,
+      accuracyPercent: row.rolling14dAccuracy ?? row.accuracyPercent ?? 0,
+      inactivityStatus: inactivity.inactivityStatus,
+      inactivityDays: inactivity.inactivityDays,
+      decayMultiplier: inactivity.decayMultiplier,
+      rolling14dXp: row.rolling14dXp ?? row.xp,
+      rolling14dSolved: row.rolling14dSolved ?? row.questionsSolved ?? 0,
+      rolling14dCorrect: row.rolling14dCorrect ?? row.correctCount ?? 0,
+      rolling14dAccuracy: row.rolling14dAccuracy ?? row.accuracyPercent ?? 0,
+      rolling14dActiveDays: row.rolling14dActiveDays ?? row.activeDaysCount ?? 0,
+      rolling14dCbtMocks: row.rolling14dCbtMocks ?? 0,
+    },
+  };
+}
+
+/**
+ * Loads ranked division standings directly from the indexed `league_season_standings` table
+ * (partitioned by `season_key` + `league_tier`, zero `student_daily_usage` full-table scans
+ * and zero volatile cross-user in-memory Maps).
+ */
+async function fetchIndexedSeasonStandingsFromDb(currentUserId: string): Promise<{
+  rows: RawLeagueStandingRow[];
+  byUserMeta: Map<string, UserLeagueMetaSnapshot>;
   hadDbSuccess: boolean;
 }> {
   const byUser = new Map<string, RawLeagueStandingRow>();
-  const byUserMeta = new Map<
-    string,
-    {
-      tier: PlacedLeagueTier;
-      previousTier: ServerLeagueTier;
-      movement: 'entered' | 'promoted' | 'demoted' | 'stayed';
-      leagueScore: number;
-      questionsSolved: number;
-      accuracyPercent: number;
-    }
-  >();
+  const byUserMeta = new Map<string, UserLeagueMetaSnapshot>();
+  const todayWat = getLagosIsoDate();
   let hadDbSuccess = false;
 
-  try {
-    const standingsRes = await Promise.resolve(
-      supabaseAdmin
-        .from('student_league_standings')
-        .select('*')
-        .order('total_xp', { ascending: false })
-        .limit(250)
-    ).catch(() => ({ data: null, error: { message: 'unavailable' } }));
-
-    if (!standingsRes.error && Array.isArray(standingsRes.data)) {
-      hadDbSuccess = true;
-      for (const r of standingsRes.data as Array<Record<string, unknown>>) {
-        const uid = String(r.user_id || '');
-        if (!uid) continue;
-        const xp = Math.max(0, Number(r.total_xp || 0));
-        const solved = Math.max(0, Number(r.questions_solved || 0));
-        const correct = Math.max(0, Number(r.correct_count || 0));
-        const sessions = Math.max(0, Number(r.sessions_completed || 0));
-        const streakDays = Math.max(0, Number(r.streak_days || 0));
-        const consistentWeeks = Math.max(0, Number(r.consistent_weeks || 0));
-        const activeDaysCount = Math.max(0, Number(r.active_days_count || (solved > 0 ? 1 : 0)));
-        const accuracyPercent =
-          typeof r.accuracy_percent === 'number'
-            ? Math.max(0, Math.min(100, Math.round(r.accuracy_percent)))
-            : solved > 0
-            ? Math.max(0, Math.min(100, Math.round((correct / solved) * 100)))
-            : 0;
-        const storedScore = typeof r.league_score === 'number' ? Math.max(0, r.league_score) : undefined;
-        const prevFromDb = normalizeLeagueTier(
-          typeof r.league_tier === 'string' ? r.league_tier : null
-        );
-
-        const resolved = resolveAuthoritativeLeagueTier({
-          totalXp: xp,
-          questionsSolved: solved,
-          correctCount: correct,
-          sessionsCompleted: sessions,
-          streakDays,
-          consistentWeeks,
-          activeDaysCount,
-          accuracyPercent,
-          leagueScore: storedScore && storedScore > 0 ? storedScore : undefined,
-          previousTier: prevFromDb,
-        });
-        if (resolved.tier === 'unranked') continue;
-
-        const tier: PlacedLeagueTier = resolved.tier;
-        const prevTier = normalizeLeagueTier(
-          typeof r.previous_tier === 'string' ? r.previous_tier : null
-        );
-        const rawMov = String(r.movement || '');
-        const movement =
-          rawMov === 'entered' ||
-          rawMov === 'promoted' ||
-          rawMov === 'demoted' ||
-          rawMov === 'stayed'
-            ? rawMov
-            : resolved.movement;
-
-        byUser.set(uid, {
-          userId: uid,
-          displayName: sanitizeDisplayFirstName(
-            typeof r.display_name === 'string' ? r.display_name : null
-          ),
-          avatarColor: String(r.avatar_color || pickAvatarColorForUser(uid)),
-          leagueTier: tier,
-          leagueScore: resolved.leagueScore,
-          xp,
-          streakDays,
-          questionsSolved: solved,
-          correctCount: correct,
-          sessionsCompleted: sessions,
-          accuracyPercent,
-          consistentWeeks,
-          activeDaysCount,
-          daysSinceLastActive: 0,
-        });
-        byUserMeta.set(uid, {
-          tier,
-          previousTier: prevTier,
-          movement,
-          leagueScore: resolved.leagueScore,
-          questionsSolved: solved,
-          accuracyPercent,
-        });
-      }
-    }
-  } catch {
-    // Continue to daily usage aggregation and live registry merge
+  // Best-effort server-side persistence of 7d/10d/14d inactivity statuses
+  if (typeof (supabaseAdmin as any).rpc === 'function') {
+    await Promise.resolve(
+      supabaseAdmin.rpc('refresh_stale_league_inactivity', {
+        p_season_key: CURRENT_LEAGUE_SEASON_KEY,
+        p_today_wat: todayWat,
+      })
+    ).catch(() => null);
   }
 
-  // Aggregate real user performance from `student_daily_usage` so accuracyPercent,
-  // verified correct answers, sessionsCompleted, consistentWeeks, and leagueScore stay authoritative.
   try {
-    const [usageRes, streakRes, profilesRes] = await Promise.all([
+    const divisionPromises = PLACED_LEAGUE_TIERS.map((tier) =>
       Promise.resolve(
         supabaseAdmin
-          .from('student_daily_usage')
-          .select(
-            'user_id, activity_date, questions_practiced, correct_count, xp_earned, study_seconds, sessions_completed'
-          )
-          .limit(2000)
-      ).catch(() => ({ data: null, error: { message: 'unavailable' } })),
-      Promise.resolve(
-        supabaseAdmin
-          .from('student_streak_state')
-          .select('user_id, current_streak')
-          .limit(300)
-      ).catch(() => ({ data: null, error: null })),
-      Promise.resolve(
-        supabaseAdmin
-          .from('profiles')
-          .select('id, full_name, email')
-          .limit(300)
-      ).catch(() => ({ data: null, error: null })),
+          .from('league_season_standings')
+          .select('*')
+          .eq('season_key', CURRENT_LEAGUE_SEASON_KEY)
+          .eq('league_tier', tier)
+          .order('league_score', { ascending: false })
+          .limit(100)
+      ).catch(() => ({ data: null, error: { message: 'unavailable' } }))
+    );
+
+    const myStandingPromise = Promise.resolve(
+      supabaseAdmin
+        .from('league_season_standings')
+        .select('*')
+        .eq('season_key', CURRENT_LEAGUE_SEASON_KEY)
+        .eq('user_id', currentUserId)
+        .maybeSingle()
+    ).catch(() => ({ data: null, error: null }));
+
+    const [divisionResults, myStandingRes] = await Promise.all([
+      Promise.all(divisionPromises),
+      myStandingPromise,
     ]);
 
-    if (!usageRes.error && Array.isArray(usageRes.data) && usageRes.data.length > 0) {
+    const allSeasonRows: Array<Record<string, unknown>> = [];
+    let seasonTableMissing = false;
+
+    for (const res of divisionResults) {
+      if (res?.error) {
+        if (/relation|does not exist|schema cache/i.test(String(res.error.message || ''))) {
+          seasonTableMissing = true;
+        }
+        continue;
+      }
+      if (Array.isArray(res?.data)) {
+        hadDbSuccess = true;
+        for (const r of res.data as Array<Record<string, unknown>>) {
+          allSeasonRows.push(r);
+        }
+      }
+    }
+
+    if (!myStandingRes?.error && myStandingRes?.data) {
       hadDbSuccess = true;
-      const todayWat = getLagosIsoDate();
-      const streakByUser = new Map<string, number>();
-      if (Array.isArray(streakRes.data)) {
-        for (const s of streakRes.data) {
-          if (s.user_id) {
-            streakByUser.set(String(s.user_id), Math.max(0, Number(s.current_streak || 0)));
-          }
+      allSeasonRows.push(myStandingRes.data as Record<string, unknown>);
+    }
+
+    for (const rawRow of allSeasonRows) {
+      const mapped = mapLeagueSeasonRowToRawStanding(rawRow, todayWat);
+      if (!mapped) continue;
+      const overlay = applyLiveInactivityReadOverlay(mapped, rawRow, todayWat);
+      byUser.set(mapped.userId, overlay.row);
+      byUserMeta.set(mapped.userId, overlay.meta);
+    }
+
+    // Legacy fallback if `league_season_standings` migration has not yet been applied
+    if (seasonTableMissing && allSeasonRows.length === 0) {
+      const legacyRes = await Promise.resolve(
+        supabaseAdmin
+          .from('student_league_standings')
+          .select('*')
+          .order('league_score', { ascending: false })
+          .limit(250)
+      ).catch(() => ({ data: null, error: { message: 'unavailable' } }));
+
+      if (!legacyRes.error && Array.isArray(legacyRes.data)) {
+        hadDbSuccess = true;
+        for (const r of legacyRes.data as Array<Record<string, unknown>>) {
+          const mapped = mapLeagueSeasonRowToRawStanding(r, todayWat);
+          if (!mapped) continue;
+          const overlay = applyLiveInactivityReadOverlay(mapped, r, todayWat);
+          byUser.set(mapped.userId, overlay.row);
+          byUserMeta.set(mapped.userId, overlay.meta);
         }
-      }
-
-      const nameByUser = new Map<string, string>();
-      if (Array.isArray(profilesRes.data)) {
-        for (const p of profilesRes.data) {
-          const uid = String(p.id || '');
-          if (!uid) continue;
-          const rawName = p.full_name || (typeof p.email === 'string' ? p.email.split('@')[0] : '');
-          if (rawName) {
-            nameByUser.set(uid, sanitizeDisplayFirstName(rawName));
-          }
-        }
-      }
-
-      const usageRollup = new Map<
-        string,
-        {
-          xp: number;
-          rows: Array<{
-            activityDate: string;
-            questionsPracticed: number;
-            correctCount: number;
-            studySeconds: number;
-            sessionsCompleted: number;
-          }>;
-        }
-      >();
-
-      for (const u of usageRes.data) {
-        const uid = String(u.user_id || '');
-        if (!uid) continue;
-        const curr = usageRollup.get(uid) || { xp: 0, rows: [] };
-        curr.xp += Math.max(0, Number(u.xp_earned || 0));
-        curr.rows.push({
-          activityDate: String(u.activity_date || ''),
-          questionsPracticed: Math.max(0, Number(u.questions_practiced || 0)),
-          correctCount: Math.max(0, Number(u.correct_count || 0)),
-          studySeconds: Math.max(0, Number(u.study_seconds || 0)),
-          sessionsCompleted: Math.max(0, Number(u.sessions_completed || 0)),
-        });
-        usageRollup.set(uid, curr);
-      }
-
-      for (const [uid, stats] of usageRollup.entries()) {
-        const existing = byUser.get(uid);
-        const metrics = computeLeagueMetricsFromUsageRows(stats.rows, todayWat);
-        const totalXp = Math.max(existing?.xp || 0, stats.xp);
-        const solved = Math.max(existing?.questionsSolved || 0, metrics.totalSolved);
-        const correct = Math.max(existing?.correctCount || 0, metrics.totalCorrect);
-        const sessions = Math.max(existing?.sessionsCompleted || 0, metrics.totalSessionsCompleted);
-        const streakDays = Math.max(existing?.streakDays || 0, streakByUser.get(uid) || 0);
-        const consistentWeeks = Math.max(existing?.consistentWeeks || 0, metrics.consistentWeeks);
-        const activeDaysCount = Math.max(existing?.activeDaysCount || 0, metrics.activeDaysCount);
-        const accuracyPercent =
-          metrics.totalSolved > 0 ? metrics.accuracyPercent : existing?.accuracyPercent || 0;
-
-        const leagueScore = computePerformanceWeightedLeagueScore({
-          correctCount: correct,
-          questionsSolved: solved,
-          accuracyPercent,
-          sessionsCompleted: sessions,
-          streakDays,
-          consistentWeeks,
-          activeDaysCount,
-          totalXp,
-        });
-
-        const derived = resolveAuthoritativeLeagueTier({
-          totalXp,
-          questionsSolved: solved,
-          correctCount: correct,
-          sessionsCompleted: sessions,
-          streakDays,
-          activeDaysCount,
-          leagueScore,
-          previousTier: existing?.leagueTier || 'unranked',
-          consistentWeeks,
-          accuracyPercent,
-          daysSinceLastActive: metrics.daysSinceLastActive,
-        });
-        if (derived.tier === 'unranked') continue;
-
-        const displayName =
-          existing && existing.displayName !== 'Scholar'
-            ? existing.displayName
-            : nameByUser.get(uid) || existing?.displayName || 'Scholar';
-
-        byUser.set(uid, {
-          userId: uid,
-          displayName,
-          avatarColor: existing?.avatarColor || pickAvatarColorForUser(uid),
-          leagueTier: derived.tier,
-          leagueScore: derived.leagueScore,
-          xp: totalXp,
-          streakDays,
-          questionsSolved: solved,
-          correctCount: correct,
-          sessionsCompleted: sessions,
-          accuracyPercent,
-          consistentWeeks,
-          activeDaysCount,
-          daysSinceLastActive: metrics.daysSinceLastActive,
-        });
-
-        const prevMeta = byUserMeta.get(uid);
-        byUserMeta.set(uid, {
-          tier: derived.tier,
-          previousTier: prevMeta?.previousTier || existing?.leagueTier || 'unranked',
-          movement: derived.movement,
-          leagueScore: derived.leagueScore,
-          questionsSolved: solved,
-          accuracyPercent,
-        });
       }
     }
   } catch {
-    // Ignore optional rollup errors
+    // Gracefully report local_fallback below
   }
 
   return {
@@ -385,244 +343,324 @@ router.get('/me', requireAuth, async (req, res) => {
 });
 
 /**
- * Sync the authenticated student's verified performance snapshot into cross-user standings.
- * Exposed at both `/api/gamification/league/sync` and `/api/gamification/leagues/sync`.
+ * Computes and persists the authenticated student's authoritative Rolling 14-Day league
+ * standing strictly from server-side database tables (`student_daily_usage`,
+ * `student_activity_events`, `student_streak_state`, `student_xp_ledger`, `profiles`).
+ * Client-supplied XP, question counts, accuracy, and streak fields are unconditionally ignored.
  */
 async function handleLeagueSync(req: Request, res: Response) {
   const user = (req as AuthenticatedRequest).user;
   if (!user?.id) return res.status(401).json({ error: 'Authentication required.' });
 
-  const input = req.body as z.infer<typeof leagueSyncSchema>;
-  const safeName = sanitizeDisplayFirstName(input.displayName || user.email?.split('@')[0]);
+  const input = (req.body || {}) as z.infer<typeof leagueSyncSchema>;
   const weekKey = getCurrentIsoWeekKey();
+  const todayWat = getLagosIsoDate();
 
-  const liveBefore = getLiveUserLeagueRecord(user.id);
-  let previousTier: ServerLeagueTier = liveBefore?.leagueTier || 'unranked';
+  let previousTier: ServerLeagueTier = 'unranked';
 
   try {
-    const [existingRes, usageRes, streakRes, ledgerBalance] = await Promise.all([
-      Promise.resolve(
-        supabaseAdmin
-          .from('student_league_standings')
-          .select('league_tier, total_xp, weekly_xp')
-          .eq('user_id', user.id)
-          .maybeSingle()
-      ).catch(() => ({ data: null, error: { message: 'unavailable' } })),
-      Promise.resolve(
-        supabaseAdmin
-          .from('student_daily_usage')
-          .select('activity_date, questions_practiced, correct_count, xp_earned, study_seconds, sessions_completed')
-          .eq('user_id', user.id)
-          .order('activity_date', { ascending: false })
-          .limit(180)
-      ).catch(() => ({ data: null, error: { message: 'unavailable' } })),
-      Promise.resolve(
-        supabaseAdmin
-          .from('student_streak_state')
-          .select('current_streak')
-          .eq('user_id', user.id)
-          .maybeSingle()
-      ).catch(() => ({ data: null, error: null })),
-      Promise.resolve(getXPBalance(supabaseAdmin, user.id)).catch(() => 0),
-    ]);
+    const [seasonRowRes, legacyRowRes, usageRes, eventsRes, streakRes, profileRes, ledgerBalance] =
+      await Promise.all([
+        Promise.resolve(
+          supabaseAdmin
+            .from('league_season_standings')
+            .select('league_tier, previous_tier, inactivity_status')
+            .eq('season_key', CURRENT_LEAGUE_SEASON_KEY)
+            .eq('user_id', user.id)
+            .maybeSingle()
+        ).catch(() => ({ data: null, error: { message: 'unavailable' } })),
+        Promise.resolve(
+          supabaseAdmin
+            .from('student_league_standings')
+            .select('league_tier')
+            .eq('user_id', user.id)
+            .maybeSingle()
+        ).catch(() => ({ data: null, error: null })),
+        Promise.resolve(
+          supabaseAdmin
+            .from('student_daily_usage')
+            .select(
+              'activity_date, questions_practiced, correct_count, xp_earned, study_seconds, sessions_completed'
+            )
+            .eq('user_id', user.id)
+            .order('activity_date', { ascending: false })
+            .limit(180)
+        ).catch(() => ({ data: null, error: { message: 'unavailable' } })),
+        Promise.resolve(
+          supabaseAdmin
+            .from('student_activity_events')
+            .select(
+              'event_type, mode, is_correct, variant, difficulty, xp_awarded, activity_date_wat, occurred_at'
+            )
+            .eq('user_id', user.id)
+            .order('occurred_at', { ascending: false })
+            .limit(1000)
+        ).catch(() => ({ data: null, error: null })),
+        Promise.resolve(
+          supabaseAdmin
+            .from('student_streak_state')
+            .select('current_streak, last_activity_date')
+            .eq('user_id', user.id)
+            .maybeSingle()
+        ).catch(() => ({ data: null, error: null })),
+        Promise.resolve(
+          supabaseAdmin.from('profiles').select('full_name').eq('id', user.id).maybeSingle()
+        ).catch(() => ({ data: null, error: null })),
+        Promise.resolve(getXPBalance(supabaseAdmin, user.id)).catch(() => 0),
+      ]);
 
-    const existing = existingRes?.data as Record<string, any> | null;
-    const lookupError = existingRes?.error || null;
-
-    if (!lookupError && existing?.league_tier) {
-      const normalizedDbTier = normalizeLeagueTier(String(existing.league_tier));
-      if (normalizedDbTier !== 'unranked') {
-        previousTier = normalizedDbTier;
-      }
+    const existingSeason = seasonRowRes?.data as Record<string, any> | null;
+    const existingLegacy = legacyRowRes?.data as Record<string, any> | null;
+    if (existingSeason?.league_tier) {
+      const normalized = normalizeLeagueTier(String(existingSeason.league_tier));
+      if (normalized !== 'unranked') previousTier = normalized;
+    } else if (existingLegacy?.league_tier) {
+      const normalized = normalizeLeagueTier(String(existingLegacy.league_tier));
+      if (normalized !== 'unranked') previousTier = normalized;
     }
 
     const usageRows =
       !usageRes?.error && Array.isArray(usageRes?.data)
         ? (usageRes.data as Array<Record<string, any>>)
         : [];
+    const eventRows =
+      !eventsRes?.error && Array.isArray(eventsRes?.data)
+        ? (eventsRes.data as Array<Record<string, any>>)
+        : [];
     const verifiedLedgerXp = Math.max(0, Number(ledgerBalance || 0));
-    const hasAuthoritativeServerLedger = usageRows.length > 0 || verifiedLedgerXp > 0;
 
-    let effectiveTotalXp = input.totalXp;
-    let effectiveWeeklyXp = Math.min(input.totalXp, input.weeklyXp ?? input.totalXp);
-    let effectiveQuestionsSolved = input.questionsSolved;
-    let effectiveCorrectCount = Math.min(
-      effectiveQuestionsSolved,
-      Math.max(0, input.correctCount ?? 0)
+    const metrics = computeLeagueMetricsFromUsageRows(
+      usageRows.map((u) => ({
+        activityDate: String(u.activity_date || ''),
+        questionsPracticed: Math.max(0, Number(u.questions_practiced || 0)),
+        correctCount: Math.max(0, Number(u.correct_count || 0)),
+        xpEarned: Math.max(0, Number(u.xp_earned || 0)),
+        studySeconds: Math.max(0, Number(u.study_seconds || 0)),
+        sessionsCompleted: Math.max(0, Number(u.sessions_completed || 0)),
+      })),
+      todayWat
     );
-    let effectiveSessionsCompleted = Math.max(0, input.sessionsCompleted ?? 0);
-    let effectiveAccuracyPercent =
-      effectiveQuestionsSolved > 0
-        ? Math.max(
-            0,
-            Math.min(
-              100,
-              Math.round((effectiveCorrectCount / Math.max(1, effectiveQuestionsSolved)) * 100)
-            )
-          )
-        : 0;
-    let effectiveConsistentWeeks = Math.max(0, input.consistentWeeks ?? 0);
-    let effectiveActiveDaysCount = Math.max(0, input.activeDaysCount ?? 0);
-    let effectiveDaysSinceLastActive = Math.max(0, input.daysSinceLastActive ?? 0);
-    let effectiveStreakDays = input.streakDays;
+    const eventSignals = computeRolling14dEventSignals(
+      eventRows as Array<{
+        event_type?: string | null;
+        mode?: string | null;
+        is_correct?: boolean | null;
+        variant?: string | null;
+        difficulty?: string | null;
+        xp_awarded?: number | null;
+        activity_date_wat?: string | null;
+        occurred_at?: string | null;
+      }>,
+      todayWat
+    );
 
-    if (hasAuthoritativeServerLedger) {
-      const todayWat = getLagosIsoDate();
-      const metrics = computeLeagueMetricsFromUsageRows(
-        usageRows.map((u) => ({
-          activityDate: String(u.activity_date || ''),
-          questionsPracticed: Math.max(0, Number(u.questions_practiced || 0)),
-          correctCount: Math.max(0, Number(u.correct_count || 0)),
-          studySeconds: Math.max(0, Number(u.study_seconds || 0)),
-          sessionsCompleted: Math.max(0, Number(u.sessions_completed || 0)),
-        })),
-        todayWat
-      );
-      const usageTotalXp = usageRows.reduce(
-        (sum, u) => sum + Math.max(0, Number(u.xp_earned || 0)),
-        0
-      );
-      effectiveTotalXp = Math.max(usageTotalXp, verifiedLedgerXp);
-      effectiveWeeklyXp = effectiveTotalXp;
-      effectiveQuestionsSolved = metrics.totalSolved;
-      effectiveCorrectCount = metrics.totalCorrect;
-      effectiveSessionsCompleted = metrics.totalSessionsCompleted;
-      effectiveAccuracyPercent = metrics.accuracyPercent;
-      effectiveConsistentWeeks = metrics.consistentWeeks;
-      effectiveActiveDaysCount = metrics.activeDaysCount;
-      effectiveDaysSinceLastActive = metrics.daysSinceLastActive;
-      effectiveStreakDays = Math.max(0, Number(streakRes?.data?.current_streak || 0));
-    }
+    const hasVerifiedServerWork =
+      metrics.totalXp > 0 ||
+      verifiedLedgerXp > 0 ||
+      metrics.totalSolved > 0 ||
+      metrics.totalSessionsCompleted > 0 ||
+      eventSignals.rolling14dSolved > 0 ||
+      eventSignals.rolling14dCbtMocks > 0 ||
+      eventSignals.rolling14dEventXp > 0;
 
-    const derived = resolveAuthoritativeLeagueTier({
-      totalXp: effectiveTotalXp,
-      questionsSolved: effectiveQuestionsSolved,
-      correctCount: effectiveCorrectCount,
-      sessionsCompleted: effectiveSessionsCompleted,
-      streakDays: effectiveStreakDays,
-      activeDaysCount: effectiveActiveDaysCount,
-      previousTier,
-      consistentWeeks: effectiveConsistentWeeks,
-      accuracyPercent: effectiveAccuracyPercent,
-      daysSinceLastActive: effectiveDaysSinceLastActive,
-    });
-
-    const liveRecord = upsertLiveUserLeaguePerformance({
-      userId: user.id,
-      displayName: safeName,
-      totalXp: effectiveTotalXp,
-      weeklyXp: effectiveWeeklyXp,
-      streakDays: effectiveStreakDays,
-      questionsSolved: effectiveQuestionsSolved,
-      correctCount: effectiveCorrectCount,
-      sessionsCompleted: effectiveSessionsCompleted,
-      accuracyPercent: effectiveAccuracyPercent,
-      consistentWeeks: effectiveConsistentWeeks,
-      activeDaysCount: effectiveActiveDaysCount,
-      daysSinceLastActive: effectiveDaysSinceLastActive,
-      previousTierOverride: previousTier,
-    });
-
-    if (derived.tier === 'unranked' || !liveRecord) {
+    if (!hasVerifiedServerWork && previousTier === 'unranked') {
+      const inactivity = resolveLeagueInactivityState(0);
       return res.json({
         status: 'unranked',
+        seasonKey: CURRENT_LEAGUE_SEASON_KEY,
         tier: 'unranked',
         previousTier,
         movement: 'stayed',
         leagueScore: 0,
         totalXp: 0,
+        rolling14dXp: 0,
         questionsSolved: 0,
+        rolling14dSolved: 0,
+        rolling14dCorrect: 0,
         accuracyPercent: 0,
+        rolling14dAccuracy: 0,
+        rolling14dActiveDays: 0,
+        rolling14dCbtMocks: 0,
         consistentWeeks: 0,
         daysSinceLastActive: 0,
+        inactivityStatus: inactivity.inactivityStatus,
+        inactivityDays: inactivity.inactivityDays,
+        inactivityWarning: inactivity.warningMessage,
+        decayMultiplier: inactivity.decayMultiplier,
         weekKey,
       });
     }
 
-    if (lookupError) {
+    const totalXp = Math.max(metrics.totalXp, verifiedLedgerXp, eventSignals.rolling14dEventXp);
+    const rolling14dSolved = Math.max(metrics.rolling14dSolved, eventSignals.rolling14dSolved);
+    const rolling14dCorrect =
+      metrics.rolling14dSolved >= eventSignals.rolling14dSolved
+        ? metrics.rolling14dCorrect
+        : eventSignals.rolling14dCorrect;
+    const rolling14dAccuracy =
+      rolling14dSolved > 0
+        ? Math.max(0, Math.min(100, Math.round((rolling14dCorrect / rolling14dSolved) * 100)))
+        : 0;
+    const rolling14dXp = Math.max(metrics.rolling14dXp, eventSignals.rolling14dEventXp);
+    const difficultyWeightedCorrect =
+      eventSignals.rolling14dCorrect > 0 ? eventSignals.difficultyWeightedCorrect : rolling14dCorrect;
+    const streakDays = Math.max(0, Number(streakRes?.data?.current_streak || 0));
+    const safeName = sanitizeDisplayFirstName(
+      (profileRes?.data as any)?.full_name || input.displayName || user.email?.split('@')[0]
+    );
+
+    const record = buildAuthoritativeLeagueRecord({
+      seasonKey: CURRENT_LEAGUE_SEASON_KEY,
+      userId: user.id,
+      displayName: safeName,
+      avatarColor: pickAvatarColorForUser(user.id),
+      totalXp,
+      weeklyXp: rolling14dXp,
+      rolling14dXp,
+      streakDays,
+      questionsSolved: Math.max(metrics.totalSolved, rolling14dSolved),
+      correctCount: Math.max(metrics.totalCorrect, rolling14dCorrect),
+      rolling14dSolved,
+      rolling14dCorrect,
+      rolling14dAccuracy,
+      difficultyWeightedCorrect,
+      rolling14dActiveDays:
+        metrics.rolling14dActiveDays || (rolling14dSolved > 0 ? 1 : 0),
+      rolling14dCbtMocks: eventSignals.rolling14dCbtMocks,
+      sessionsCompleted: Math.max(
+        metrics.totalSessionsCompleted,
+        eventSignals.rolling14dCbtMocks
+      ),
+      accuracyPercent: rolling14dSolved > 0 ? rolling14dAccuracy : metrics.accuracyPercent,
+      consistentWeeks: metrics.consistentWeeks,
+      activeDaysCount: metrics.activeDaysCount || (metrics.totalSolved > 0 ? 1 : 0),
+      daysSinceLastActive: metrics.daysSinceLastActive,
+      lastActiveDate:
+        metrics.lastActiveDate ||
+        (typeof streakRes?.data?.last_activity_date === 'string'
+          ? streakRes.data.last_activity_date
+          : null),
+      previousTierOverride: previousTier,
+    });
+
+    if (!record) {
+      const inactivity = resolveLeagueInactivityState(metrics.daysSinceLastActive);
       return res.json({
-        status: 'synced',
-        tier: liveRecord.leagueTier,
-        previousTier: liveRecord.previousTier,
-        movement: liveRecord.movement,
-        leagueScore: liveRecord.leagueScore,
-        totalXp: liveRecord.xp,
-        questionsSolved: liveRecord.questionsSolved,
-        accuracyPercent: liveRecord.accuracyPercent,
-        consistentWeeks: liveRecord.consistentWeeks,
-        daysSinceLastActive: liveRecord.daysSinceLastActive,
+        status: 'unranked',
+        seasonKey: CURRENT_LEAGUE_SEASON_KEY,
+        tier: 'unranked',
+        previousTier,
+        movement: 'stayed',
+        leagueScore: 0,
+        totalXp: 0,
+        rolling14dXp: 0,
+        questionsSolved: 0,
+        rolling14dSolved: 0,
+        rolling14dCorrect: 0,
+        accuracyPercent: 0,
+        rolling14dAccuracy: 0,
+        rolling14dActiveDays: 0,
+        rolling14dCbtMocks: 0,
+        consistentWeeks: 0,
+        daysSinceLastActive: metrics.daysSinceLastActive,
+        inactivityStatus: inactivity.inactivityStatus,
+        inactivityDays: inactivity.inactivityDays,
+        inactivityWarning: inactivity.warningMessage,
+        decayMultiplier: inactivity.decayMultiplier,
         weekKey,
       });
     }
 
     const nowIso = new Date().toISOString();
-    const { error: upsertError } = await supabaseAdmin
-      .from('student_league_standings')
+    const { error: seasonUpsertErr } = await supabaseAdmin
+      .from('league_season_standings')
       .upsert(
         {
+          season_key: CURRENT_LEAGUE_SEASON_KEY,
           user_id: user.id,
-          display_name: safeName,
-          avatar_color: liveRecord.avatarColor,
-          league_tier: derived.tier,
-          previous_tier: previousTier,
-          movement: derived.movement,
-          league_score: liveRecord.leagueScore,
-          correct_count: liveRecord.correctCount,
-          accuracy_percent: liveRecord.accuracyPercent,
-          sessions_completed: liveRecord.sessionsCompleted,
-          active_days_count: liveRecord.activeDaysCount,
-          consistent_weeks: liveRecord.consistentWeeks,
-          weekly_xp: liveRecord.weeklyXp,
-          total_xp: liveRecord.xp,
-          streak_days: liveRecord.streakDays,
-          questions_solved: liveRecord.questionsSolved,
+          display_name: record.displayName,
+          avatar_color: record.avatarColor,
+          league_tier: record.leagueTier,
+          previous_tier: record.previousTier,
+          movement: record.movement,
+          league_score: record.leagueScore,
+          rolling_14d_xp: record.rolling14dXp,
+          rolling_14d_solved: record.rolling14dSolved,
+          rolling_14d_correct: record.rolling14dCorrect,
+          rolling_14d_accuracy: record.rolling14dAccuracy,
+          difficulty_weighted_correct: record.difficultyWeightedCorrect,
+          rolling_14d_active_days: record.rolling14dActiveDays,
+          rolling_14d_cbt_mocks: record.rolling14dCbtMocks,
+          sessions_completed: record.sessionsCompleted,
+          consistent_weeks: record.consistentWeeks,
+          streak_days: record.streakDays,
+          weekly_xp: record.rolling14dXp,
+          total_xp: record.xp,
+          inactivity_days: record.daysSinceLastActive,
+          inactivity_status: record.inactivityStatus,
+          decay_multiplier: record.decayMultiplier,
+          last_active_date: record.lastActiveDate,
+          week_key: weekKey,
+          updated_at: nowIso,
+        },
+        { onConflict: 'season_key,user_id' }
+      );
+
+    // Best-effort mirror to legacy table for environments still transitioning
+    await Promise.resolve(
+      supabaseAdmin.from('student_league_standings').upsert(
+        {
+          user_id: user.id,
+          display_name: record.displayName,
+          avatar_color: record.avatarColor,
+          league_tier: record.leagueTier,
+          previous_tier: record.previousTier,
+          movement: record.movement,
+          league_score: record.leagueScore,
+          correct_count: record.correctCount,
+          accuracy_percent: record.accuracyPercent,
+          sessions_completed: record.sessionsCompleted,
+          active_days_count: record.activeDaysCount,
+          consistent_weeks: record.consistentWeeks,
+          weekly_xp: record.weeklyXp,
+          total_xp: record.xp,
+          streak_days: record.streakDays,
+          questions_solved: record.questionsSolved,
           week_key: weekKey,
           updated_at: nowIso,
         },
         { onConflict: 'user_id' }
-      );
+      )
+    ).catch(() => null);
 
+    const inactivity = resolveLeagueInactivityState(record.daysSinceLastActive);
     return res.json({
-      status: upsertError ? 'synced_memory' : 'synced',
-      tier: derived.tier,
-      previousTier,
-      movement: derived.movement,
-      leagueScore: liveRecord.leagueScore,
-      totalXp: liveRecord.xp,
-      questionsSolved: liveRecord.questionsSolved,
-      accuracyPercent: liveRecord.accuracyPercent,
-      consistentWeeks: liveRecord.consistentWeeks,
-      daysSinceLastActive: liveRecord.daysSinceLastActive,
+      status: seasonUpsertErr ? 'degraded_db' : 'synced',
+      seasonKey: CURRENT_LEAGUE_SEASON_KEY,
+      tier: record.leagueTier,
+      previousTier: record.previousTier,
+      movement: record.movement,
+      leagueScore: record.leagueScore,
+      totalXp: record.xp,
+      rolling14dXp: record.rolling14dXp,
+      questionsSolved: record.questionsSolved,
+      rolling14dSolved: record.rolling14dSolved,
+      rolling14dCorrect: record.rolling14dCorrect,
+      accuracyPercent: record.accuracyPercent,
+      rolling14dAccuracy: record.rolling14dAccuracy,
+      rolling14dActiveDays: record.rolling14dActiveDays,
+      rolling14dCbtMocks: record.rolling14dCbtMocks,
+      consistentWeeks: record.consistentWeeks,
+      daysSinceLastActive: record.daysSinceLastActive,
+      inactivityStatus: record.inactivityStatus,
+      inactivityDays: record.daysSinceLastActive,
+      inactivityWarning: inactivity.warningMessage,
+      decayMultiplier: record.decayMultiplier,
       weekKey,
     });
   } catch {
-    const liveRecord = upsertLiveUserLeaguePerformance({
-      userId: user.id,
-      displayName: safeName,
-      totalXp: input.totalXp,
-      weeklyXp: Math.min(input.totalXp, input.weeklyXp ?? input.totalXp),
-      streakDays: input.streakDays,
-      questionsSolved: input.questionsSolved,
-      correctCount: input.correctCount,
-      sessionsCompleted: input.sessionsCompleted,
-      accuracyPercent: input.accuracyPercent,
-      consistentWeeks: input.consistentWeeks,
-      activeDaysCount: input.activeDaysCount,
-      daysSinceLastActive: input.daysSinceLastActive,
-      previousTierOverride: previousTier,
-    });
-    return res.json({
-      status: 'synced_memory',
-      tier: liveRecord?.leagueTier || 'unranked',
-      previousTier,
-      movement: liveRecord?.movement || 'stayed',
-      leagueScore: liveRecord?.leagueScore || 0,
-      totalXp: liveRecord?.xp ?? input.totalXp,
-      questionsSolved: liveRecord?.questionsSolved || input.questionsSolved,
-      accuracyPercent: liveRecord?.accuracyPercent || 0,
-      consistentWeeks: liveRecord?.consistentWeeks || 0,
-      daysSinceLastActive: liveRecord?.daysSinceLastActive || 0,
-      weekKey,
+    return res.status(503).json({
+      error: 'League standings are temporarily unavailable. Please retry in a moment.',
     });
   }
 }
@@ -632,7 +670,7 @@ router.post('/leagues/sync', requireAuth, validateBody(leagueSyncSchema), handle
 
 /**
  * Fetch cross-user league standings across all 5 divisions
- * (Novice -> Challenger -> Contender -> Master -> Legend), ranked by Performance-Weighted League Score.
+ * (Novice -> Challenger -> Contender -> Master -> Legend), ranked by Rolling 14-Day League Score.
  * Exposed at both `/api/gamification/league` and `/api/gamification/leagues`.
  * Never exposes PII (emails or internal IDs of other students).
  */
@@ -653,14 +691,12 @@ async function handleGetLeague(req: Request, res: Response) {
   }
 
   try {
-    const { rows: dbRows, byUserMeta, hadDbSuccess } = await fetchAllRealUserLeagueRowsFromDb();
-    const liveMe = getLiveUserLeagueRecord(userId);
+    const { rows: dbRows, byUserMeta, hadDbSuccess } = await fetchIndexedSeasonStandingsFromDb(userId);
     const dbMe = byUserMeta.get(userId);
 
-    const userTier: ServerLeagueTier = liveMe?.leagueTier || dbMe?.tier || 'unranked';
-    const previousTier: ServerLeagueTier = liveMe?.previousTier || dbMe?.previousTier || 'unranked';
-    const movement = liveMe?.movement || dbMe?.movement || 'stayed';
-
+    const userTier: ServerLeagueTier = dbMe?.tier || 'unranked';
+    const previousTier: ServerLeagueTier = dbMe?.previousTier || 'unranked';
+    const movement = dbMe?.movement || 'stayed';
     const activeTier: PlacedLeagueTier =
       requestedTier || (userTier === 'unranked' ? 'novice' : userTier);
 
@@ -682,65 +718,73 @@ async function handleGetLeague(req: Request, res: Response) {
 
     const standings = allTiers[activeTier];
     const myRow =
-      (userTier !== 'unranked' ? allTiers[userTier].find(r => r.isCurrentUser) : null) ||
-      standings.find(r => r.isCurrentUser) ||
+      (userTier !== 'unranked' ? allTiers[userTier].find((r) => r.isCurrentUser) : null) ||
+      standings.find((r) => r.isCurrentUser) ||
       null;
 
     const totalSyncedUsers = PLACED_LEAGUE_TIERS.reduce(
       (sum, t) => sum + allTiers[t].length,
       0
     );
+    const inactivity = resolveLeagueInactivityState(dbMe?.inactivityDays ?? myRow?.daysSinceLastActive ?? 0);
 
     return res.json({
       source: hadDbSuccess || totalSyncedUsers > 0 ? 'supabase' : 'local_fallback',
+      seasonKey: CURRENT_LEAGUE_SEASON_KEY,
+      rollingWindowDays: LEAGUE_ROLLING_WINDOW_DAYS,
       currentUserTier: userTier,
       previousTier,
       movement,
       requestedTier: activeTier,
       currentUserRank: myRow?.rank ?? null,
-      currentUserScore: liveMe?.leagueScore ?? dbMe?.leagueScore ?? myRow?.leagueScore ?? 0,
+      currentUserScore: dbMe?.leagueScore ?? myRow?.leagueScore ?? 0,
+      inactivityStatus: dbMe?.inactivityStatus ?? inactivity.inactivityStatus,
+      inactivityDays: dbMe?.inactivityDays ?? inactivity.inactivityDays,
+      inactivityWarning: inactivity.warningMessage,
+      decayMultiplier: dbMe?.decayMultiplier ?? inactivity.decayMultiplier,
+      rolling14d: dbMe
+        ? {
+            xp: dbMe.rolling14dXp,
+            solved: dbMe.rolling14dSolved,
+            correct: dbMe.rolling14dCorrect,
+            accuracyPercent: dbMe.rolling14dAccuracy,
+            activeDays: dbMe.rolling14dActiveDays,
+            cbtMocks: dbMe.rolling14dCbtMocks,
+          }
+        : null,
       scoreFormula: LEAGUE_SCORE_WEIGHTS,
       leagueRules: LEAGUE_THRESHOLDS,
       standings,
       allTiers,
     });
   } catch {
-    const liveMe = getLiveUserLeagueRecord(userId);
-    const activeTier: PlacedLeagueTier = requestedTier || liveMe?.leagueTier || 'novice';
-    const allTiers = {
-      novice: annotateStandingsWithZones(mergeCrossUserLeagueRowsForTier('novice', []), 'novice', userId),
-      challenger: annotateStandingsWithZones(
-        mergeCrossUserLeagueRowsForTier('challenger', []),
-        'challenger',
-        userId
-      ),
-      contender: annotateStandingsWithZones(
-        mergeCrossUserLeagueRowsForTier('contender', []),
-        'contender',
-        userId
-      ),
-      master: annotateStandingsWithZones(mergeCrossUserLeagueRowsForTier('master', []), 'master', userId),
-      legend: annotateStandingsWithZones(mergeCrossUserLeagueRowsForTier('legend', []), 'legend', userId),
+    const activeTier: PlacedLeagueTier = requestedTier || 'novice';
+    const emptyTiers = {
+      novice: [],
+      challenger: [],
+      contender: [],
+      master: [],
+      legend: [],
     };
-    const standings = allTiers[activeTier];
-    const myRow = standings.find(r => r.isCurrentUser) || null;
-    const totalSyncedUsers = PLACED_LEAGUE_TIERS.reduce(
-      (sum, t) => sum + allTiers[t].length,
-      0
-    );
-
     return res.json({
-      source: totalSyncedUsers > 0 ? 'supabase' : 'local_fallback',
-      currentUserTier: liveMe?.leagueTier || 'unranked',
-      previousTier: liveMe?.previousTier || 'unranked',
-      movement: liveMe?.movement || 'stayed',
+      source: 'local_fallback',
+      seasonKey: CURRENT_LEAGUE_SEASON_KEY,
+      rollingWindowDays: LEAGUE_ROLLING_WINDOW_DAYS,
+      currentUserTier: 'unranked',
+      previousTier: 'unranked',
+      movement: 'stayed',
       requestedTier: activeTier,
-      currentUserRank: myRow?.rank ?? null,
-      currentUserScore: liveMe?.leagueScore ?? myRow?.leagueScore ?? 0,
+      currentUserRank: null,
+      currentUserScore: 0,
+      inactivityStatus: 'active',
+      inactivityDays: 0,
+      inactivityWarning: null,
+      decayMultiplier: 1.0,
+      rolling14d: null,
       scoreFormula: LEAGUE_SCORE_WEIGHTS,
       leagueRules: LEAGUE_THRESHOLDS,
-      standings,
-      allTiers,
+      standings: [],
+      allTiers: emptyTiers,
     });
   }
 }

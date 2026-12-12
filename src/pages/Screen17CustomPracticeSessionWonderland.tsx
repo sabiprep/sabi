@@ -20,17 +20,15 @@ import { preloadQuestionBankSubjects } from '../data/clientQuestionBank';
 import { getWonderlandDashboardState } from '../utils/wonderlandStudentState';
 import {
   buildCustomPracticeDeck,
+  gradeCustomPracticeAuthoritative,
   loadCustomPracticeConfig,
   recordCustomRunSummary,
   recordMistakeInVault,
   type CustomPracticeConfig,
 } from '../utils/cbtAndCustomEngine';
-import { recordTopicPracticeCooldown } from '../utils/dailyFailurePlan';
 import { getShortSubjectLabel } from '../data/curatedStarterQuestions';
 import type { PracticeFeedQuestion } from '../utils/smartPracticeSession';
 import { recordCustomPracticeSolutions } from '../utils/sessionSolutionsStore';
-import { flushOfflineActivityQueue } from '../utils/activitySyncEngine';
-import { syncGamificationSnapshot } from '../utils/progressInsightsEngine';
 import {
   hydrateSavedSnapshotsFromServer,
   loadSavedQuestionSnapshots,
@@ -53,10 +51,6 @@ import {
 } from '../utils/sabiAiTutorClient';
 import { loadPracticeAiConfig } from '../utils/sabiAiPracticeConfig';
 import { recordSeenQuestion } from '../utils/adaptiveTwinEngine';
-import {
-  recordSessionDurationBonus,
-  recordStudyActivity,
-} from '../utils/userProgressStore';
 import { useActiveStudyTimer } from '../utils/studyTimeTracker';
 import { sound } from '../utils/soundEffects';
 import { registerHardwareBackGuard } from '../utils/capacitorBridge';
@@ -103,6 +97,8 @@ export function Screen17CustomPracticeSessionWonderland() {
   const [secondsLeft, setSecondsLeft] = useState<number | null>(
     config.timerMinutes ? config.timerMinutes * 60 : null
   );
+  const [submitting, setSubmitting] = useState(false);
+  const submittingRef = useRef(false);
   const [finished, setFinished] = useState(false);
   const finishedRef = useRef(false);
   finishedRef.current = finished;
@@ -243,99 +239,65 @@ export function Screen17CustomPracticeSessionWonderland() {
     );
   };
 
-  const completeSession = () => {
-    if (finished) return;
-    setFinished(true);
-    const totalElapsedSec = Math.max(
-      15,
-      Math.round((Date.now() - sessionStartedAtRef.current) / 1000)
-    );
-    const answeredCount = Object.keys(answers).length;
-    const perQuestionSec = Math.max(
-      6,
-      Math.round(totalElapsedSec / Math.max(1, answeredCount))
-    );
+  const completeSession = async () => {
+    if (finishedRef.current || submittingRef.current) return;
+    submittingRef.current = true;
+    setSubmitting(true);
 
-    let correctCount = 0;
-    deck.forEach((q, idx) => {
-      const picked = answers[idx];
-      if (!picked) return;
-      const isRight = picked === q.answer;
-      if (isRight) {
-        correctCount += 1;
-      } else if (config.feedbackTiming !== 'instant') {
-        recordMistakeInVault(q, picked);
-      }
-      recordSeenQuestion(q.id, q.contentHash);
-      recordStudyActivity({
-        questionId: q.id,
-        subject: q.subjectCanonical,
-        topic: q.topicLabel,
-        selectedOption: picked,
-        isCorrect: isRight,
-        mode: 'custom',
-        variant: q.variant,
-        difficulty: q.difficulty,
-        elapsedSeconds: perQuestionSec,
-        skipStudySeconds: true,
-      });
-    });
-
-    if (answeredCount > 0) {
-      const cooledPairs = new Set<string>();
-      deck.forEach((q, idx) => {
-        if (!answers[idx]) return;
-        const subj = q.subjectCanonical?.trim();
-        const topic = q.topicLabel?.trim();
-        if (!subj || !topic) return;
-        const pairKey = `${subj.toLowerCase()}::${topic.toLowerCase()}`;
-        if (!cooledPairs.has(pairKey)) {
-          cooledPairs.add(pairKey);
-          recordTopicPracticeCooldown(subj, topic);
-        }
-      });
-      recordSessionDurationBonus({
-        mode: 'custom',
-        durationSeconds: totalElapsedSec,
-        skipStudySeconds: true,
-      });
-      void flushOfflineActivityQueue();
-      void syncGamificationSnapshot();
-    }
-
-    const accuracy = deck.length > 0 ? Math.round((correctCount / deck.length) * 100) : 0;
-    const customSessionId = `cust-${Date.now()}`;
-    recordCustomRunSummary({
-      id: customSessionId,
-      completedAt: new Date().toISOString(),
-      subjectsLabel: config.onlyMistakesOrSaved
-        ? 'Mistakes & Saved Drill'
-        : config.subjects.map(getShortSubjectLabel).join(' · '),
-      correctCount,
-      totalQuestions: deck.length,
-      accuracyPercent: accuracy,
-    });
-    const savedSolutions = recordCustomPracticeSolutions({
-      sessionId: customSessionId,
-      config,
-      deck,
-      answers,
-      durationSeconds: totalElapsedSec,
-    });
-    setSolutionSessionId(savedSolutions.sessionId);
     try {
-      if (accuracy >= 60) {
-        confetti({ particleCount: 50, spread: 60, origin: { y: 0.5 } });
+      const totalElapsedSec = Math.max(
+        15,
+        Math.round((Date.now() - sessionStartedAtRef.current) / 1000)
+      );
+
+      const graded = await gradeCustomPracticeAuthoritative({
+        config,
+        deck,
+        answers,
+        durationUsedSeconds: totalElapsedSec,
+      });
+
+      const finalDeck = graded.gradedDeck;
+      setDeck(finalDeck);
+
+      const customSessionId = `cust-${Date.now()}`;
+      recordCustomRunSummary({
+        id: customSessionId,
+        completedAt: new Date().toISOString(),
+        subjectsLabel: config.onlyMistakesOrSaved
+          ? 'Mistakes & Saved Drill'
+          : config.subjects.map(getShortSubjectLabel).join(' · '),
+        correctCount: graded.correctCount,
+        totalQuestions: graded.totalQuestions,
+        accuracyPercent: graded.accuracyPercent,
+      });
+      const savedSolutions = recordCustomPracticeSolutions({
+        sessionId: customSessionId,
+        config,
+        deck: finalDeck,
+        answers,
+        durationSeconds: totalElapsedSec,
+      });
+      setSolutionSessionId(savedSolutions.sessionId);
+      finishedRef.current = true;
+      setFinished(true);
+      try {
+        if (graded.accuracyPercent >= 60) {
+          confetti({ particleCount: 50, spread: 60, origin: { y: 0.5 } });
+        }
+      } catch {
+        // ignore
       }
-    } catch {
-      // ignore
+    } finally {
+      submittingRef.current = false;
+      setSubmitting(false);
     }
   };
 
   useEffect(() => {
     if (finished || !bankReady || deck.length === 0 || secondsLeft === null) return;
     if (secondsLeft <= 0) {
-      completeSession();
+      void completeSession();
       return;
     }
     const id = window.setInterval(() => {
@@ -345,6 +307,7 @@ export function Screen17CustomPracticeSessionWonderland() {
   }, [bankReady, deck.length, finished, secondsLeft]);
 
   const handlePick = (opt: 'A' | 'B' | 'C' | 'D') => {
+    if (submitting) return;
     if (config.feedbackTiming === 'instant' && selected !== null) return;
     try {
       if (config.feedbackTiming === 'instant' && opt === currentQuestion.answer) {
@@ -363,8 +326,9 @@ export function Screen17CustomPracticeSessionWonderland() {
   };
 
   const handleNext = () => {
+    if (submitting) return;
     if (currentIdx + 1 >= deck.length) {
-      completeSession();
+      void completeSession();
     } else {
       setCurrentIdx(prev => prev + 1);
     }
@@ -915,15 +879,18 @@ export function Screen17CustomPracticeSessionWonderland() {
           <div className="mt-auto pt-5 flex items-center justify-between gap-3">
             <button
               type="button"
-              onClick={completeSession}
-              className="px-4 py-3 rounded-[15px] bg-[#F5F0FF] text-[#4A356E] font-extrabold text-[13.5px] cursor-pointer"
+              disabled={submitting}
+              onClick={() => {
+                void completeSession();
+              }}
+              className="px-4 py-3 rounded-[15px] bg-[#F5F0FF] text-[#4A356E] font-extrabold text-[13.5px] cursor-pointer disabled:opacity-50"
             >
               Finish Early
             </button>
 
             <button
               type="button"
-              disabled={!selected && config.feedbackTiming === 'instant'}
+              disabled={submitting || (!selected && config.feedbackTiming === 'instant')}
               onClick={handleNext}
               className="flex-1 sm:flex-none sm:min-w-[220px] py-3.5 px-6 rounded-[18px] bg-[#6C19E5] disabled:opacity-45 hover:brightness-105 text-white font-bold text-[16px] uppercase tracking-wide inline-flex items-center justify-center gap-2 cursor-pointer disabled:cursor-not-allowed"
               style={{
@@ -931,7 +898,13 @@ export function Screen17CustomPracticeSessionWonderland() {
                 boxShadow: '0 4px 0 #46099E',
               }}
             >
-              <span>{currentIdx + 1 >= deck.length ? 'See Summary' : 'Next Question'}</span>
+              <span>
+                {submitting
+                  ? 'Grading...'
+                  : currentIdx + 1 >= deck.length
+                  ? 'See Summary'
+                  : 'Next Question'}
+              </span>
               <ArrowRight size={18} strokeWidth={2.7} />
             </button>
           </div>
@@ -976,17 +949,18 @@ export function Screen17CustomPracticeSessionWonderland() {
             <div className="space-y-2.5">
               <button
                 type="button"
+                disabled={submitting}
                 onClick={() => {
                   setShowExitConfirm(false);
-                  completeSession();
+                  void completeSession();
                 }}
-                className="w-full py-3.5 rounded-[16px] bg-[#6C19E5] hover:brightness-105 text-white font-bold text-[15px] uppercase tracking-wide cursor-pointer"
+                className="w-full py-3.5 rounded-[16px] bg-[#6C19E5] hover:brightness-105 disabled:opacity-60 text-white font-bold text-[15px] uppercase tracking-wide cursor-pointer"
                 style={{
                   fontFamily: "'Fredoka', 'Plus Jakarta Sans', sans-serif",
                   boxShadow: '0 4px 0 #46099E',
                 }}
               >
-                Finish & See Summary
+                {submitting ? 'Grading...' : 'Finish & See Summary'}
               </button>
               <button
                 type="button"

@@ -5,22 +5,136 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mockGetUser = vi.fn();
 
+const dbState = {
+  seasonStandings: [] as Array<Record<string, any>>,
+  legacyStandings: [] as Array<Record<string, any>>,
+  dailyUsage: [] as Array<Record<string, any>>,
+  activityEvents: [] as Array<Record<string, any>>,
+  topicMastery: [] as Array<Record<string, any>>,
+  xpLedger: [] as Array<Record<string, any>>,
+  profiles: [] as Array<Record<string, any>>,
+  streakStates: [] as Array<Record<string, any>>,
+};
+
+function resetDbState() {
+  dbState.seasonStandings = [];
+  dbState.legacyStandings = [];
+  dbState.dailyUsage = [];
+  dbState.activityEvents = [];
+  dbState.topicMastery = [];
+  dbState.xpLedger = [];
+  dbState.profiles = [];
+  dbState.streakStates = [];
+}
+
 vi.mock('../../server/lib/supabaseAdmin', () => {
-  const createChain = (result: any = { data: null, error: null }) => {
-    const chain: any = {
-      select: () => chain,
-      eq: () => chain,
-      lt: () => chain,
-      in: () => chain,
-      ilike: () => chain,
-      order: () => chain,
-      limit: () => Promise.resolve(result),
-      maybeSingle: () => Promise.resolve(result),
-      single: () => Promise.resolve(result),
-      upsert: () => Promise.resolve({ data: null, error: null }),
-      insert: () => Promise.resolve({ data: null, error: null }),
+  const applyFilters = (rows: Array<Record<string, any>>, filters: Array<{ col: string; val: any; op: 'eq' | 'in' }>) => {
+    return rows.filter((row) =>
+      filters.every((f) => {
+        if (f.op === 'eq') return row[f.col] === f.val;
+        if (f.op === 'in') return Array.isArray(f.val) && f.val.includes(row[f.col]);
+        return true;
+      })
+    );
+  };
+
+  const makeTableQuery = (table: string) => {
+    const filters: Array<{ col: string; val: any; op: 'eq' | 'in' }> = [];
+    let orderCol: string | null = null;
+    let orderAsc = true;
+    let limitCount: number | null = null;
+
+    const getTableArray = (): Array<Record<string, any>> => {
+      if (table === 'league_season_standings') return dbState.seasonStandings;
+      if (table === 'student_league_standings') return dbState.legacyStandings;
+      if (table === 'student_daily_usage') return dbState.dailyUsage;
+      if (table === 'student_activity_events') return dbState.activityEvents;
+      if (table === 'student_topic_mastery') return dbState.topicMastery;
+      if (table === 'student_xp_ledger') return dbState.xpLedger;
+      if (table === 'profiles') return dbState.profiles;
+      if (table === 'student_streak_state') return dbState.streakStates;
+      return [];
     };
-    return chain;
+
+    const executeSelect = () => {
+      let rows = applyFilters(getTableArray(), filters);
+      if (orderCol) {
+        const col = orderCol;
+        rows = [...rows].sort((a, b) => {
+          const av = a[col] ?? 0;
+          const bv = b[col] ?? 0;
+          if (av === bv) return 0;
+          return orderAsc ? (av > bv ? 1 : -1) : (av < bv ? 1 : -1);
+        });
+      }
+      if (typeof limitCount === 'number') {
+        rows = rows.slice(0, limitCount);
+      }
+      return { data: rows, error: null };
+    };
+
+    const builder: any = {
+      select: () => builder,
+      eq: (col: string, val: any) => {
+        filters.push({ col, val, op: 'eq' });
+        return builder;
+      },
+      in: (col: string, val: any) => {
+        filters.push({ col, val, op: 'in' });
+        return builder;
+      },
+      lt: () => builder,
+      ilike: () => builder,
+      order: (col: string, opts?: { ascending?: boolean }) => {
+        orderCol = col;
+        orderAsc = opts?.ascending !== false;
+        return builder;
+      },
+      limit: (n: number) => {
+        limitCount = n;
+        return builder;
+      },
+      maybeSingle: () => {
+        const res = executeSelect();
+        return Promise.resolve({ data: res.data[0] || null, error: null });
+      },
+      single: () => {
+        const res = executeSelect();
+        return Promise.resolve({ data: res.data[0] || null, error: null });
+      },
+      then: (resolve: any, reject: any) => Promise.resolve(executeSelect()).then(resolve, reject),
+      upsert: (payload: any, opts?: { onConflict?: string }) => {
+        const target = getTableArray();
+        const items = Array.isArray(payload) ? payload : [payload];
+        const conflictCols = (opts?.onConflict || '')
+          .split(',')
+          .map((s) => s.trim())
+          .filter(Boolean);
+
+        for (const item of items) {
+          if (conflictCols.length > 0) {
+            const idx = target.findIndex((existing) =>
+              conflictCols.every((c) => existing[c] === item[c])
+            );
+            if (idx >= 0) {
+              target[idx] = { ...target[idx], ...item };
+              continue;
+            }
+          }
+          target.push({ ...item });
+        }
+        return Promise.resolve({ data: items, error: null });
+      },
+      insert: (payload: any) => {
+        const target = getTableArray();
+        const items = Array.isArray(payload) ? payload : [payload];
+        for (const item of items) {
+          target.push({ ...item });
+        }
+        return Promise.resolve({ data: items, error: null });
+      },
+    };
+    return builder;
   };
 
   return {
@@ -28,29 +142,22 @@ vi.mock('../../server/lib/supabaseAdmin', () => {
       auth: {
         getUser: (...args: any[]) => mockGetUser(...args),
       },
-      from: (table: string) => {
-        if (table === 'student_activity_events') {
-          return {
-            select: () => ({
-              eq: () => ({
-                in: () => Promise.resolve({ data: [], error: null }),
-              }),
-            }),
-            upsert: () => Promise.resolve({ data: null, error: null }),
-          };
+      from: (table: string) => makeTableQuery(table),
+      rpc: (fnName: string) => {
+        if (fnName === 'refresh_stale_league_inactivity') {
+          return Promise.resolve({ data: 0, error: null });
         }
-        return createChain({ data: [], error: null });
+        return Promise.resolve({ data: { current_streak: 2, longest_streak: 2 }, error: null });
       },
-      rpc: () => Promise.resolve({ data: { current_streak: 2, longest_streak: 2 }, error: null }),
     },
   };
 });
 
 import {
   annotateStandingsWithZones,
-  clearLiveLeagueRegistryForTests,
+  buildAuthoritativeLeagueRecord,
   mergeCrossUserLeagueRowsForTier,
-  upsertLiveUserLeaguePerformance,
+  type RawLeagueStandingRow,
 } from '../../server/gamification/leagueService';
 import gamificationRouter from '../../server/gamification/routes';
 import { registerStage3LearningRoutes } from '../../server/learning/activitySync';
@@ -62,50 +169,63 @@ import {
 import { getRealUserProgress, saveRealUserProgress } from './userProgressStore';
 import { getWonderlandDashboardState } from './wonderlandStudentState';
 
-describe('Stage 5 — Real Cross-User 5-Tier Performance League Sync', () => {
+describe('Stage 5 & Stage 3 — Real Cross-User 5-Tier Database-Authoritative League Sync', () => {
   beforeEach(() => {
     localStorage.clear();
-    clearLiveLeagueRegistryForTests();
+    resetDbState();
     mockGetUser.mockReset();
     vi.restoreAllMocks();
   });
 
   it('ranks users by Performance-Weighted League Score across Novice -> Challenger -> Contender -> Master -> Legend', () => {
-    // 3 real users in Novice League: Kemi clicks randomly with low accuracy; Seyi and Adaeze solve accurately
-    upsertLiveUserLeaguePerformance({
+    const ada = buildAuthoritativeLeagueRecord({
       userId: 'user-ada',
       displayName: 'Adaeze',
-      totalXp: 120,
+      totalXp: 150,
+      rolling14dXp: 150,
       streakDays: 2,
-      questionsSolved: 15,
-      correctCount: 13, // 87% accuracy
+      questionsSolved: 24,
+      rolling14dSolved: 24,
+      correctCount: 20,
+      rolling14dCorrect: 20,
+      accuracyPercent: 83,
       sessionsCompleted: 2,
       activeDaysCount: 2,
-    });
-    upsertLiveUserLeaguePerformance({
+    })!;
+    const kemi = buildAuthoritativeLeagueRecord({
       userId: 'user-kemi',
       displayName: 'Kemi',
-      totalXp: 240, // higher raw XP, but low verified accuracy (click grinding)
+      totalXp: 240,
+      rolling14dXp: 240,
       streakDays: 2,
       questionsSolved: 40,
-      correctCount: 6, // 15% accuracy
+      rolling14dSolved: 40,
+      correctCount: 6,
+      rolling14dCorrect: 6,
+      accuracyPercent: 15,
       sessionsCompleted: 0,
       activeDaysCount: 1,
-    });
-    upsertLiveUserLeaguePerformance({
+    })!;
+    const seyi = buildAuthoritativeLeagueRecord({
       userId: 'user-seyi',
       displayName: 'Seyi',
-      totalXp: 120,
+      totalXp: 180,
+      rolling14dXp: 180,
       streakDays: 2,
-      questionsSolved: 18,
-      correctCount: 16, // 89% accuracy + 2 sessions -> higher performance score than Adaeze
-      sessionsCompleted: 2,
-      activeDaysCount: 2,
-    });
+      questionsSolved: 26,
+      rolling14dSolved: 26,
+      correctCount: 23,
+      rolling14dCorrect: 23,
+      accuracyPercent: 88,
+      sessionsCompleted: 3,
+      activeDaysCount: 3,
+    })!;
 
-    // Wait: both Seyi (160 + 112 + 50 + 50 = 372 -> Challenger!) and Adaeze (130 + 90 + 50 + 50 = 320 -> Challenger!) promote to Challenger, while Kemi stays in Novice!
+    const dbRows: RawLeagueStandingRow[] = [ada, kemi, seyi];
+
+    // Kemi stays in Novice; Adaeze & Seyi promote to Challenger
     const noviceRows = annotateStandingsWithZones(
-      mergeCrossUserLeagueRowsForTier('novice', []),
+      mergeCrossUserLeagueRowsForTier('novice', dbRows),
       'novice',
       'user-kemi'
     );
@@ -113,7 +233,7 @@ describe('Stage 5 — Real Cross-User 5-Tier Performance League Sync', () => {
     expect(noviceRows[0].displayName).toBe('Kemi (You)');
 
     const challengerRows = annotateStandingsWithZones(
-      mergeCrossUserLeagueRowsForTier('challenger', []),
+      mergeCrossUserLeagueRowsForTier('challenger', dbRows),
       'challenger',
       'user-ada'
     );
@@ -124,25 +244,31 @@ describe('Stage 5 — Real Cross-User 5-Tier Performance League Sync', () => {
     expect(challengerRows[1].displayName).toBe('Adaeze (You)');
     expect(challengerRows[1].isCurrentUser).toBe(true);
 
-    // Seyi sustains 3 consistent weeks with 120/140 correct + 10 sessions -> rises through Contender -> Master -> Legend
-    const promoted = upsertLiveUserLeaguePerformance({
+    // Seyi sustains 3 consistent weeks with verified Rolling 14d work -> rises to Legend
+    const promoted = buildAuthoritativeLeagueRecord({
       userId: 'user-seyi',
       displayName: 'Seyi',
       totalXp: 1400,
+      rolling14dXp: 1400,
       streakDays: 15,
       questionsSolved: 140,
+      rolling14dSolved: 140,
       correctCount: 120,
+      rolling14dCorrect: 120,
       sessionsCompleted: 10,
       consistentWeeks: 3,
-      activeDaysCount: 15,
-    });
-    expect(promoted?.leagueTier).toBe('legend');
-    expect(promoted?.movement).toBe('promoted');
-    expect(mergeCrossUserLeagueRowsForTier('challenger', []).map(r => r.userId)).not.toContain('user-seyi');
-    expect(mergeCrossUserLeagueRowsForTier('legend', []).map(r => r.userId)).toContain('user-seyi');
+      activeDaysCount: 14,
+      previousTierOverride: seyi.leagueTier,
+    })!;
+    expect(promoted.leagueTier).toBe('legend');
+    expect(promoted.movement).toBe('promoted');
+
+    const updatedDbRows: RawLeagueStandingRow[] = [ada, kemi, promoted];
+    expect(mergeCrossUserLeagueRowsForTier('challenger', updatedDbRows).map((r) => r.userId)).not.toContain('user-seyi');
+    expect(mergeCrossUserLeagueRowsForTier('legend', updatedDbRows).map((r) => r.userId)).toContain('user-seyi');
   });
 
-  it('auto-syncs real users via /api/learning/activity/sync and exposes all 5 tiers at /api/gamification/league', async () => {
+  it('auto-syncs real users via /api/learning/activity/sync into league_season_standings and exposes all 5 tiers at /api/gamification/league', async () => {
     const app = express();
     app.use(express.json());
     const learningRouter = express.Router();
@@ -151,7 +277,7 @@ describe('Stage 5 — Real Cross-User 5-Tier Performance League Sync', () => {
     app.use('/api/gamification', gamificationRouter);
 
     // User 1 (Zainab) syncs 2 correct question attempts
-    mockGetUser.mockResolvedValueOnce({
+    mockGetUser.mockResolvedValue({
       data: { user: { id: 'real-user-zainab', email: 'zainab@example.com' } },
       error: null,
     });
@@ -189,7 +315,7 @@ describe('Stage 5 — Real Cross-User 5-Tier Performance League Sync', () => {
     expect(syncRes1.status).toBe(200);
 
     // User 2 (Emeka) syncs 1 missed question attempt
-    mockGetUser.mockResolvedValueOnce({
+    mockGetUser.mockResolvedValue({
       data: { user: { id: 'real-user-emeka', email: 'emeka@example.com' } },
       error: null,
     });
@@ -214,8 +340,38 @@ describe('Stage 5 — Real Cross-User 5-Tier Performance League Sync', () => {
       });
     expect(syncRes2.status).toBe(200);
 
-    // User 3 (Chidi) posts directly via /api/gamification/league/sync with Challenger performance
-    mockGetUser.mockResolvedValueOnce({
+    // User 3 (Chidi) has verified Challenger performance stored in Supabase tables
+    const todayWat = new Date(Date.now() + 3600_000).toISOString().slice(0, 10);
+    const yesterdayWat = new Date(Date.now() + 3600_000 - 86_400_000).toISOString().slice(0, 10);
+    dbState.profiles.push({ id: 'real-user-chidi', full_name: 'Chidi Okafor' });
+    dbState.dailyUsage.push(
+      {
+        user_id: 'real-user-chidi',
+        activity_date: todayWat,
+        questions_practiced: 15,
+        correct_count: 13,
+        xp_earned: 80,
+        study_seconds: 900,
+        sessions_completed: 2,
+      },
+      {
+        user_id: 'real-user-chidi',
+        activity_date: yesterdayWat,
+        questions_practiced: 12,
+        correct_count: 11,
+        xp_earned: 70,
+        study_seconds: 700,
+        sessions_completed: 1,
+      }
+    );
+    dbState.streakStates.push({
+      user_id: 'real-user-chidi',
+      current_streak: 3,
+      longest_streak: 3,
+      last_activity_date: todayWat,
+    });
+
+    mockGetUser.mockResolvedValue({
       data: { user: { id: 'real-user-chidi', email: 'chidi@example.com' } },
       error: null,
     });
@@ -223,14 +379,6 @@ describe('Stage 5 — Real Cross-User 5-Tier Performance League Sync', () => {
       .post('/api/gamification/league/sync')
       .set('Authorization', 'Bearer token-chidi')
       .send({
-        totalXp: 150,
-        streakDays: 3,
-        questionsSolved: 25,
-        correctCount: 22,
-        sessionsCompleted: 3,
-        accuracyPercent: 88,
-        consistentWeeks: 0,
-        activeDaysCount: 3,
         displayName: 'Chidi',
       });
     expect(directSyncRes.status).toBe(200);
@@ -238,7 +386,7 @@ describe('Stage 5 — Real Cross-User 5-Tier Performance League Sync', () => {
     expect(directSyncRes.body.leagueScore).toBeGreaterThanOrEqual(220);
 
     // Emeka fetches GET /api/gamification/league?tier=novice — sees Zainab #1, Emeka #2, and all 5 tiers returned!
-    mockGetUser.mockResolvedValueOnce({
+    mockGetUser.mockResolvedValue({
       data: { user: { id: 'real-user-emeka', email: 'emeka@example.com' } },
       error: null,
     });
@@ -346,6 +494,10 @@ describe('Stage 5 — Real Cross-User 5-Tier Performance League Sync', () => {
           source: 'supabase',
           currentUserTier: 'novice',
           currentUserScore: 180,
+          inactivityStatus: 'active',
+          inactivityDays: 0,
+          inactivityWarning: null,
+          decayMultiplier: 1,
           standings: [
             {
               rank: 1,
@@ -394,6 +546,6 @@ describe('Stage 5 — Real Cross-User 5-Tier Performance League Sync', () => {
     expect(fetchMock).toHaveBeenCalledTimes(2);
     expect(String(fetchMock.mock.calls[0][0])).toContain('/api/gamification/league/sync');
     expect(String(fetchMock.mock.calls[1][0])).toContain('/api/gamification/league?tier=novice');
-    expect(dispatchSpy.mock.calls.some(args => (args[0] as Event)?.type === 'sabi-league-updated')).toBe(true);
+    expect(dispatchSpy.mock.calls.some((args) => (args[0] as Event)?.type === 'sabi-league-updated')).toBe(true);
   });
 });

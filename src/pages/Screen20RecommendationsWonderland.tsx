@@ -20,7 +20,11 @@ import {
   refreshLearningBoostFromServer,
   type UnifiedBoostSnapshot,
 } from '../utils/learningBoostClient';
-import { TWIN_TIER_META, resolveAdaptiveTargetTier } from '../utils/adaptiveTwinEngine';
+import {
+  TWIN_TIER_META,
+  classifyMasteryStage,
+  resolveAdaptiveTargetTier,
+} from '../utils/adaptiveTwinEngine';
 
 interface StudyQueueBlock {
   id: string;
@@ -86,16 +90,19 @@ export function Screen20RecommendationsWonderland() {
             ? posture.smoothedPercent
             : subj.percent;
         const effectiveAttempts = Math.max(subj.attempts, posture?.attempted || 0);
+        const subjectActiveDays = Math.max(subj.activeDays ?? 0, posture?.activeDays ?? 0);
+        const globalActiveDays = Math.max(
+          data.activePracticeDays,
+          boost.scorePrediction.activePracticeDays || 0
+        );
         const effectiveStage =
           effectiveAttempts === 0
             ? 'unassessed'
-            : effectiveAttempts < 15 && !subj.hasRealData
-            ? 'calibrating'
-            : subj.masteryStage === 'unassessed' && effectiveAttempts > 0
-            ? effectiveAttempts < 15
-              ? 'calibrating'
-              : 'assessed'
-            : subj.masteryStage;
+            : posture && posture.attempted >= subj.attempts && posture.masteryStage
+            ? posture.masteryStage
+            : subj.hasRealData
+            ? subj.masteryStage
+            : classifyMasteryStage(effectiveAttempts, false, globalActiveDays, subjectActiveDays);
 
         return {
           ...subj,
@@ -107,7 +114,7 @@ export function Screen20RecommendationsWonderland() {
         };
       })
       .sort((a, b) => a.percent - b.percent);
-  }, [boost.subjectPostures, data.subjects]);
+  }, [boost.scorePrediction.activePracticeDays, boost.subjectPostures, data.activePracticeDays, data.subjects]);
 
   const studyPlanBlocks = useMemo<StudyQueueBlock[]>(() => {
     const blocks: StudyQueueBlock[] = [];

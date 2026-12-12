@@ -57,7 +57,6 @@ vi.mock('../../server/lib/supabaseAdmin', () => {
 });
 
 import gamificationRouter from '../../server/gamification/routes';
-import { clearLiveLeagueRegistryForTests } from '../../server/gamification/leagueService';
 import { computeServerXpForEvent } from '../../server/learning/activitySync';
 import {
   classifyMasteryStage,
@@ -85,7 +84,6 @@ const FOUR_SUBJECTS = ['English Language', 'Mathematics', 'Physics', 'Chemistry'
 describe('Stage 2 Overhaul: Hybrid Evidence Gate, Unified Beta(5,5) Engine & Anti-Farm XP', () => {
   beforeEach(() => {
     localStorage.clear();
-    clearLiveLeagueRegistryForTests();
     mockGetUser.mockReset();
     mockUsageRows.current = [];
   });

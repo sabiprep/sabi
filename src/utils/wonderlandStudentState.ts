@@ -24,6 +24,13 @@ import {
   computeBayesianSubjectMastery,
   type MasteryStage,
 } from './adaptiveTwinEngine';
+import {
+  LEAGUE_ROLLING_WINDOW_DAYS,
+  computeRolling14dLeagueScore,
+  resolveLeagueInactivityState,
+  resolveSharedAuthoritativeLeagueTier,
+  type LeagueInactivityStatus,
+} from '../../shared/leagueScoring';
 
 export interface SubjectMasteryItem {
   canonicalName: string;
@@ -126,6 +133,9 @@ export interface WonderlandDashboardState {
   consistentWeeks: number;
   activeDaysThisWeek: number;
   daysSinceLastActive: number;
+  inactivityStatus: LeagueInactivityStatus;
+  inactivityWarning: string | null;
+  decayMultiplier: number;
   overallAccuracyPercent: number;
 }
 
@@ -242,27 +252,27 @@ export function computeClientPerformanceLeagueScore(params: {
   consistentWeeks: number;
   activeDaysCount: number;
   xpBalance: number;
+  rolling14dXp?: number;
+  rolling14dSolved?: number;
+  rolling14dCorrect?: number;
+  rolling14dActiveDays?: number;
+  daysSinceLastActive?: number;
 }): number {
-  const solved = Math.max(0, Math.round(params.questionsSolved || 0));
-  const sessions = Math.max(0, Math.round(params.sessionsCompleted || 0));
-  const xp = Math.max(0, Math.round(params.xpBalance || 0));
-  if (solved <= 0 && sessions <= 0 && xp <= 0) return 0;
-
-  const correct = solved > 0 ? Math.min(solved, Math.max(0, Math.round(params.correctCount || 0))) : Math.max(0, Math.round(params.correctCount || 0));
-  const accuracy = Math.max(0, Math.min(100, Math.round(params.accuracyPercent || 0)));
-  const streak = Math.max(0, Math.round(params.streakDays || 0));
-  const weeks = Math.max(0, Math.floor(params.consistentWeeks || 0));
-  const activeDays = Math.max(0, Math.min(30, Math.floor(params.activeDaysCount || 0)));
-
-  const correctPoints = correct * 10;
-  const accuracyQualityBonus =
-    solved >= 5
-      ? Math.round((Math.max(0, accuracy - 35) / 65) * 150 * Math.min(1, solved / 20))
-      : 0;
-  const examCompletionBonus = Math.min(400, sessions * 25);
-  const consistencyBonus = Math.min(500, streak * 20 + weeks * 80 + activeDays * 5);
-
-  return Math.max(1, correctPoints + accuracyQualityBonus + examCompletionBonus + consistencyBonus);
+  return computeRolling14dLeagueScore({
+    rolling14dXp: params.rolling14dXp ?? params.xpBalance,
+    totalXp: params.xpBalance,
+    rolling14dSolved: params.rolling14dSolved ?? params.questionsSolved,
+    questionsSolved: params.questionsSolved,
+    rolling14dCorrect: params.rolling14dCorrect ?? params.correctCount,
+    correctCount: params.correctCount,
+    accuracyPercent: params.accuracyPercent,
+    sessionsCompleted: params.sessionsCompleted,
+    streakDays: params.streakDays,
+    consistentWeeks: params.consistentWeeks,
+    rolling14dActiveDays: params.rolling14dActiveDays ?? params.activeDaysCount,
+    activeDaysCount: params.activeDaysCount,
+    daysSinceLastActive: params.daysSinceLastActive ?? 0,
+  });
 }
 
 function readStoredPreviousLeagueTier(): LeagueTierId | undefined {
@@ -271,7 +281,10 @@ function readStoredPreviousLeagueTier(): LeagueTierId | undefined {
 
 function resolveLeagueTier(params: {
   xpBalance: number;
+  rolling14dXp?: number;
   totalQuestionsSolved: number;
+  rolling14dSolved?: number;
+  rolling14dCorrect?: number;
   sessionsCompleted: number;
   leagueScore: number;
   accuracyPercent: number;
@@ -279,71 +292,19 @@ function resolveLeagueTier(params: {
   daysSinceLastActive: number;
   previousTier?: LeagueTierId;
 }): LeagueTierId {
-  const {
-    xpBalance,
-    totalQuestionsSolved,
-    sessionsCompleted,
-    leagueScore,
-    accuracyPercent,
-    consistentWeeks,
-    daysSinceLastActive,
-    previousTier,
-  } = params;
-
-  if (xpBalance <= 0 && totalQuestionsSolved <= 0 && sessionsCompleted <= 0) return 'unranked';
-
-  const isInactive = daysSinceLastActive >= 14;
-  const hasAccuracySample = totalQuestionsSolved >= 10;
-  const poorLegendAccuracy = hasAccuracySample && accuracyPercent < 65;
-  const poorMasterAccuracy = hasAccuracySample && accuracyPercent < 55;
-  const poorContenderAccuracy = hasAccuracySample && accuracyPercent < 45;
-  const poorChallengerAccuracy = hasAccuracySample && accuracyPercent < 40;
-
-  if (isInactive) {
-    if (previousTier === 'legend') {
-      return leagueScore >= 850 && !poorMasterAccuracy ? 'master' : 'contender';
-    }
-    if (previousTier === 'master') {
-      return leagueScore >= 460 && !poorContenderAccuracy ? 'contender' : 'challenger';
-    }
-    if (previousTier === 'contender') {
-      return leagueScore >= 170 && !poorChallengerAccuracy ? 'challenger' : 'novice';
-    }
-    return 'novice';
-  }
-
-  const qualifiesLegend = leagueScore >= 1650 && consistentWeeks >= 3 && accuracyPercent >= 75;
-  const holdsLegend =
-    previousTier === 'legend' && leagueScore >= 1450 && consistentWeeks >= 2 && !poorLegendAccuracy;
-  if (qualifiesLegend || holdsLegend) return 'legend';
-
-  const qualifiesMaster = leagueScore >= 1000 && consistentWeeks >= 2 && accuracyPercent >= 65;
-  const holdsMaster =
-    (previousTier === 'master' || previousTier === 'legend') &&
-    leagueScore >= 850 &&
-    consistentWeeks >= 1 &&
-    !poorMasterAccuracy;
-  if (qualifiesMaster || holdsMaster) return 'master';
-
-  const qualifiesContender = leagueScore >= 550 && consistentWeeks >= 1 && accuracyPercent >= 55;
-  const holdsContender =
-    (previousTier === 'contender' || previousTier === 'master' || previousTier === 'legend') &&
-    leagueScore >= 460 &&
-    !poorContenderAccuracy;
-  if (qualifiesContender || holdsContender) return 'contender';
-
-  const qualifiesChallenger =
-    leagueScore >= 220 && (!hasAccuracySample || accuracyPercent >= 45);
-  const holdsChallenger =
-    (previousTier === 'challenger' ||
-      previousTier === 'contender' ||
-      previousTier === 'master' ||
-      previousTier === 'legend') &&
-    leagueScore >= 170 &&
-    !poorChallengerAccuracy;
-  if (qualifiesChallenger || holdsChallenger) return 'challenger';
-
-  return 'novice';
+  return resolveSharedAuthoritativeLeagueTier({
+    rolling14dXp: params.rolling14dXp ?? params.xpBalance,
+    totalXp: params.xpBalance,
+    rolling14dSolved: params.rolling14dSolved ?? params.totalQuestionsSolved,
+    questionsSolved: params.totalQuestionsSolved,
+    rolling14dCorrect: params.rolling14dCorrect,
+    sessionsCompleted: params.sessionsCompleted,
+    leagueScore: params.leagueScore,
+    accuracyPercent: params.accuracyPercent,
+    consistentWeeks: params.consistentWeeks,
+    daysSinceLastActive: params.daysSinceLastActive,
+    previousTier: params.previousTier ?? 'unranked',
+  }).tier;
 }
 
 function readCachedRemoteLeagueRowsForTier(
@@ -656,26 +617,71 @@ export function getWonderlandDashboardState(): WonderlandDashboardState {
   const sessionsCompleted = Math.max(sessionsFromLog, storedExamsCount);
   const activeDaysCount = dailyEntries.filter((entry) => isQualifyingStudyDayEntry(entry)).length;
 
+  const todayUtcMs = parseIsoDateUtc(todayIso).getTime();
+  let rolling14dXp = 0;
+  let rolling14dSolved = 0;
+  let rolling14dCorrect = 0;
+  let rolling14dActiveDays = 0;
+  for (const [dateKey, entry] of Object.entries(realProgress.dailyActivityLog)) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(dateKey) || !entry) continue;
+    const diffDays = Math.floor((todayUtcMs - parseIsoDateUtc(dateKey).getTime()) / 86_400_000);
+    if (diffDays >= 0 && diffDays < LEAGUE_ROLLING_WINDOW_DAYS) {
+      rolling14dXp += Math.max(0, entry.xpEarned || 0);
+      rolling14dSolved += Math.max(0, entry.questionsPracticed || 0);
+      rolling14dCorrect += Math.max(0, entry.correctCount || 0);
+      if (isQualifyingStudyDayEntry(entry)) {
+        rolling14dActiveDays += 1;
+      }
+    }
+  }
+  const hasAnyDailyEntries = dailyEntries.length > 0;
+  const effectiveRollingXp =
+    rolling14dXp > 0 || hasAnyDailyEntries ? rolling14dXp : xpBalance;
+  const effectiveRollingSolved =
+    rolling14dSolved > 0 || hasAnyDailyEntries ? rolling14dSolved : totalQuestionsSolved;
+  const effectiveRollingCorrect =
+    rolling14dSolved > 0 || hasAnyDailyEntries ? rolling14dCorrect : totalQuestionsCorrect;
+  const effectiveRollingAccuracy =
+    effectiveRollingSolved > 0
+      ? Math.max(
+          0,
+          Math.min(100, Math.round((effectiveRollingCorrect / effectiveRollingSolved) * 100))
+        )
+      : overallAccuracyPercent;
+
+  const effectiveDaysSinceLastActive = hasAnyDailyEntries
+    ? consistency.daysSinceLastActive
+    : 0;
+  const inactivity = resolveLeagueInactivityState(effectiveDaysSinceLastActive);
+
   const leagueScore = computeClientPerformanceLeagueScore({
     correctCount: totalQuestionsCorrect,
     questionsSolved: totalQuestionsSolved,
-    accuracyPercent: overallAccuracyPercent,
+    accuracyPercent: effectiveRollingAccuracy,
     sessionsCompleted,
     streakDays,
     consistentWeeks: consistency.consistentWeeks,
     activeDaysCount,
     xpBalance,
+    rolling14dXp: effectiveRollingXp,
+    rolling14dSolved: effectiveRollingSolved,
+    rolling14dCorrect: effectiveRollingCorrect,
+    rolling14dActiveDays: rolling14dActiveDays || (effectiveRollingSolved > 0 ? 1 : 0),
+    daysSinceLastActive: inactivity.inactivityDays,
   });
 
   const previousStoredTier = readStoredPreviousLeagueTier();
   const leagueTier = resolveLeagueTier({
     xpBalance,
+    rolling14dXp: effectiveRollingXp,
     totalQuestionsSolved,
+    rolling14dSolved: effectiveRollingSolved,
+    rolling14dCorrect: effectiveRollingCorrect,
     sessionsCompleted,
     leagueScore,
-    accuracyPercent: overallAccuracyPercent,
+    accuracyPercent: effectiveRollingAccuracy,
     consistentWeeks: consistency.consistentWeeks,
-    daysSinceLastActive: consistency.daysSinceLastActive,
+    daysSinceLastActive: inactivity.inactivityDays,
     previousTier: previousStoredTier,
   });
   const userInitial = firstName.charAt(0).toUpperCase() || 'S';
@@ -787,7 +793,10 @@ export function getWonderlandDashboardState(): WonderlandDashboardState {
     leagueRows,
     consistentWeeks: consistency.consistentWeeks,
     activeDaysThisWeek: consistency.activeDaysThisWeek,
-    daysSinceLastActive: consistency.daysSinceLastActive,
+    daysSinceLastActive: inactivity.inactivityDays,
+    inactivityStatus: inactivity.inactivityStatus,
+    inactivityWarning: leagueTier !== 'unranked' ? inactivity.warningMessage : null,
+    decayMultiplier: inactivity.decayMultiplier,
     overallAccuracyPercent,
   };
 }

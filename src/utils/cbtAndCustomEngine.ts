@@ -17,9 +17,16 @@ import {
 } from './smartPracticeSession';
 import { toSubjectSlug } from './questionFingerprinting';
 import { topicsMatch } from './topicAliasMapper';
-import { recordSessionDurationBonus, recordStudyActivity } from './userProgressStore';
+import {
+  recordSessionDurationBonus,
+  recordStudyActivity,
+  reconcileServerProgressSummary,
+  type ServerProgressReconciliationInput,
+} from './userProgressStore';
+import { apiPostJson, getAccessToken } from './apiClient';
 import { flushOfflineActivityQueue, loadCachedLiveQuestions } from './activitySyncEngine';
 import { syncGamificationSnapshot } from './progressInsightsEngine';
+import { recordTopicPracticeCooldown } from './dailyFailurePlan';
 import {
   difficultyToTwinTier,
   getSeenQuestionMemory,
@@ -707,7 +714,372 @@ export function gradeCbtExam(params: {
   return result;
 }
 
-export function saveCbtMockResult(result: CbtMockResult): void {
+export async function gradeCbtExamAuthoritative(params: {
+  preset: CbtMockPreset;
+  sourceMode?: CbtSourceMode;
+  selectedYear?: number | null;
+  deck: CbtExamQuestion[];
+  answers: Record<number, 'A' | 'B' | 'C' | 'D'>;
+  flagged: Record<number, boolean>;
+  durationUsedSeconds: number;
+  timeLimitSeconds: number;
+}): Promise<CbtMockResult> {
+  const {
+    preset,
+    sourceMode = 'shuffle',
+    selectedYear = null,
+    deck,
+    answers,
+    flagged,
+    durationUsedSeconds,
+    timeLimitSeconds,
+  } = params;
+
+  const isOnline = typeof navigator === 'undefined' || navigator.onLine !== false;
+  const token = isOnline ? await getAccessToken().catch(() => null) : null;
+
+  if (isOnline && token && deck.length > 0) {
+    const sessionRunId = `cbt-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+    const subjects = Array.from(
+      new Set(deck.map((q) => q.subjectCanonical).filter(Boolean))
+    ).slice(0, 4);
+
+    const res = await apiPostJson<{
+      authoritative?: boolean;
+      result?: {
+        id?: string;
+        preset?: CbtMockPreset;
+        sourceMode?: CbtSourceMode;
+        selectedYear?: number | null;
+        title?: string;
+        completedAt?: string;
+        totalQuestions?: number;
+        answeredCount?: number;
+        correctCount?: number;
+        accuracyPercent?: number;
+        scaledUtme400?: number;
+        durationUsedSeconds?: number;
+        timeLimitSeconds?: number;
+        subjectScores?: CbtSubjectScore[];
+        weakestSubjectCanonical?: string;
+        weakestSubjectLabel?: string;
+        items?: Array<{
+          questionId: string;
+          selectedOption: 'A' | 'B' | 'C' | 'D' | null;
+          isCorrect: boolean;
+          verifiedKey?: boolean;
+          correctOption?: 'A' | 'B' | 'C' | 'D' | null;
+          explanationShort?: string | null;
+          isFlagged?: boolean;
+        }>;
+      };
+      summary?: ServerProgressReconciliationInput;
+    }>('/api/learning/cbt/grade', {
+      sessionRunId,
+      preset,
+      sourceMode,
+      ...(sourceMode === 'year' && selectedYear ? { selectedYear } : {}),
+      durationUsedSeconds: Math.max(1, Math.round(durationUsedSeconds)),
+      timeLimitSeconds: Math.max(60, Math.round(timeLimitSeconds)),
+      ...(subjects.length > 0 ? { subjects } : {}),
+      items: deck.map((q, idx) => ({
+        questionId: q.id,
+        selectedOption: answers[idx] ?? null,
+        isFlagged: Boolean(flagged[idx]),
+        subject: q.subjectCanonical,
+        topic: q.topicLabel,
+      })),
+    });
+
+    if (res.ok && res.data?.authoritative && res.data?.result) {
+      const serverRes = res.data.result;
+      const serverItems = Array.isArray(serverRes.items) ? serverRes.items : [];
+
+      const reviewItems: CbtReviewItem[] = deck.map((q, idx) => {
+        const srvItem = serverItems[idx];
+        const selectedOption = answers[idx] ?? null;
+        const verifiedCorrectOption =
+          srvItem?.correctOption && ['A', 'B', 'C', 'D'].includes(srvItem.correctOption)
+            ? srvItem.correctOption
+            : q.answer;
+        const reconciledQ: CbtExamQuestion =
+          srvItem?.verifiedKey && srvItem?.correctOption
+            ? {
+                ...q,
+                answer: verifiedCorrectOption,
+                explanationShort: srvItem.explanationShort || q.explanationShort,
+              }
+            : q;
+        const isCorrect =
+          typeof srvItem?.isCorrect === 'boolean' && srvItem?.verifiedKey
+            ? srvItem.isCorrect
+            : selectedOption === reconciledQ.answer;
+
+        if (selectedOption) {
+          recordSeenQuestion(reconciledQ.id.replace(/-cbt-\d+$/, ''), reconciledQ.contentHash);
+          if (!isCorrect) {
+            recordMistakeInVault(reconciledQ, selectedOption);
+          }
+        }
+
+        return {
+          question: reconciledQ,
+          selectedOption,
+          isCorrect,
+          isFlagged: Boolean(flagged[idx]),
+        };
+      });
+
+      const fallbackBaseTitle =
+        preset === 'full_180' ? 'Full JAMB UTME Mock (180Q)' : 'Quick CBT Mock (40Q)';
+      const fallbackPrefix =
+        sourceMode === 'year' && selectedYear
+          ? `${selectedYear} Past Paper · `
+          : 'Curriculum Shuffle · ';
+
+      const subjectScores =
+        Array.isArray(serverRes.subjectScores) && serverRes.subjectScores.length > 0
+          ? serverRes.subjectScores
+          : [];
+      const totalQuestions = serverRes.totalQuestions ?? deck.length;
+      const answeredCount =
+        serverRes.answeredCount ?? reviewItems.filter((r) => r.selectedOption !== null).length;
+      const correctCount =
+        serverRes.correctCount ?? reviewItems.filter((r) => r.isCorrect).length;
+      const accuracyPercent =
+        serverRes.accuracyPercent ??
+        (totalQuestions > 0 ? Math.round((correctCount / totalQuestions) * 100) : 0);
+      const scaledUtme400 =
+        serverRes.scaledUtme400 ??
+        (subjectScores.length === 4
+          ? subjectScores.reduce((sum, s) => sum + s.scaledScore100, 0)
+          : totalQuestions > 0
+          ? Math.round((correctCount / totalQuestions) * 400)
+          : 0);
+
+      const result: CbtMockResult = {
+        id: serverRes.id || sessionRunId,
+        preset,
+        sourceMode,
+        selectedYear,
+        title: serverRes.title || `${fallbackPrefix}${fallbackBaseTitle}`,
+        completedAt: serverRes.completedAt || new Date().toISOString(),
+        totalQuestions,
+        answeredCount,
+        correctCount,
+        accuracyPercent,
+        scaledUtme400,
+        durationUsedSeconds,
+        timeLimitSeconds,
+        subjectScores,
+        weakestSubjectCanonical: serverRes.weakestSubjectCanonical || 'Chemistry',
+        weakestSubjectLabel: serverRes.weakestSubjectLabel || 'Chemistry',
+        reviewItems,
+      };
+
+      saveCbtMockResult(result, { skipLocalXpEvent: true });
+      if (res.data.summary) {
+        reconcileServerProgressSummary(res.data.summary);
+      }
+      void syncGamificationSnapshot();
+      return result;
+    }
+  }
+
+  return gradeCbtExam(params);
+}
+
+export async function gradeCustomPracticeAuthoritative(params: {
+  config: CustomPracticeConfig;
+  deck: PracticeFeedQuestion[];
+  answers: Record<number, 'A' | 'B' | 'C' | 'D'>;
+  durationUsedSeconds: number;
+}): Promise<{
+  authoritative: boolean;
+  correctCount: number;
+  totalQuestions: number;
+  accuracyPercent: number;
+  gradedDeck: PracticeFeedQuestion[];
+}> {
+  const { config, deck, answers, durationUsedSeconds } = params;
+  const totalQuestions = deck.length;
+  const answeredCount = Object.keys(answers).length;
+  const safeDuration = Math.max(15, Math.round(durationUsedSeconds || 15));
+
+  const recordCooldownsForAnswered = (sourceDeck: PracticeFeedQuestion[]) => {
+    const cooledPairs = new Set<string>();
+    sourceDeck.forEach((q, idx) => {
+      if (!answers[idx]) return;
+      const subj = q.subjectCanonical?.trim();
+      const topic = q.topicLabel?.trim();
+      if (!subj || !topic) return;
+      const pairKey = `${subj.toLowerCase()}::${topic.toLowerCase()}`;
+      if (!cooledPairs.has(pairKey)) {
+        cooledPairs.add(pairKey);
+        recordTopicPracticeCooldown(subj, topic);
+      }
+    });
+  };
+
+  const isOnline = typeof navigator === 'undefined' || navigator.onLine !== false;
+  const token = isOnline ? await getAccessToken().catch(() => null) : null;
+
+  if (isOnline && token && deck.length > 0) {
+    const sessionRunId = `custom-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+    const subjects = Array.from(
+      new Set(
+        (config.subjects?.length ? config.subjects : deck.map((q) => q.subjectCanonical)).filter(
+          Boolean
+        )
+      )
+    ).slice(0, 14);
+
+    const res = await apiPostJson<{
+      authoritative?: boolean;
+      result?: {
+        correctCount?: number;
+        totalQuestions?: number;
+        accuracyPercent?: number;
+        items?: Array<{
+          questionId: string;
+          selectedOption: 'A' | 'B' | 'C' | 'D' | null;
+          isCorrect: boolean;
+          verifiedKey?: boolean;
+          correctOption?: 'A' | 'B' | 'C' | 'D' | null;
+          explanationShort?: string | null;
+        }>;
+      };
+      summary?: ServerProgressReconciliationInput;
+    }>('/api/learning/custom/grade', {
+      sessionRunId,
+      ...(subjects.length > 0 ? { subjects } : {}),
+      ...(typeof config.onlyMistakesOrSaved === 'boolean'
+        ? { onlyMistakesOrSaved: config.onlyMistakesOrSaved }
+        : {}),
+      durationUsedSeconds: safeDuration,
+      items: deck.map((q, idx) => ({
+        questionId: q.id,
+        selectedOption: answers[idx] ?? null,
+        subject: q.subjectCanonical,
+        topic: q.topicLabel,
+      })),
+    });
+
+    if (res.ok && res.data?.authoritative && res.data?.result) {
+      const serverItems = Array.isArray(res.data.result.items) ? res.data.result.items : [];
+      const gradedDeck: PracticeFeedQuestion[] = deck.map((q, idx) => {
+        const srv = serverItems[idx];
+        const picked = answers[idx] ?? null;
+        const verifiedAns =
+          srv?.verifiedKey && srv?.correctOption && ['A', 'B', 'C', 'D'].includes(srv.correctOption)
+            ? srv.correctOption
+            : q.answer;
+        const updatedQ: PracticeFeedQuestion =
+          srv?.verifiedKey && srv?.correctOption
+            ? {
+                ...q,
+                answer: verifiedAns,
+                explanationShort: srv.explanationShort || q.explanationShort,
+              }
+            : q;
+        const isRight =
+          typeof srv?.isCorrect === 'boolean' && srv?.verifiedKey
+            ? srv.isCorrect
+            : picked === updatedQ.answer;
+
+        if (picked) {
+          recordSeenQuestion(updatedQ.id, updatedQ.contentHash);
+          if (!isRight && config.feedbackTiming !== 'instant') {
+            recordMistakeInVault(updatedQ, picked);
+          }
+        }
+        return updatedQ;
+      });
+
+      if (answeredCount > 0) {
+        recordCooldownsForAnswered(gradedDeck);
+      }
+      if (res.data.summary) {
+        reconcileServerProgressSummary(res.data.summary);
+      }
+      void syncGamificationSnapshot();
+
+      const fallbackCorrect = gradedDeck.filter((q, idx) => answers[idx] === q.answer).length;
+      const correctCount =
+        typeof res.data.result.correctCount === 'number'
+          ? res.data.result.correctCount
+          : fallbackCorrect;
+      const accuracyPercent =
+        typeof res.data.result.accuracyPercent === 'number'
+          ? res.data.result.accuracyPercent
+          : totalQuestions > 0
+          ? Math.round((correctCount / totalQuestions) * 100)
+          : 0;
+
+      return {
+        authoritative: true,
+        correctCount,
+        totalQuestions,
+        accuracyPercent,
+        gradedDeck,
+      };
+    }
+  }
+
+  // Offline / unauthenticated fallback preserves seamless APK Custom Practice
+  const perQuestionSec = Math.max(6, Math.round(safeDuration / Math.max(1, answeredCount)));
+  let correctCount = 0;
+  deck.forEach((q, idx) => {
+    const picked = answers[idx];
+    if (!picked) return;
+    const isRight = picked === q.answer;
+    if (isRight) {
+      correctCount += 1;
+    } else if (config.feedbackTiming !== 'instant') {
+      recordMistakeInVault(q, picked);
+    }
+    recordSeenQuestion(q.id, q.contentHash);
+    recordStudyActivity({
+      questionId: q.id,
+      subject: q.subjectCanonical,
+      topic: q.topicLabel,
+      selectedOption: picked,
+      isCorrect: isRight,
+      mode: 'custom',
+      variant: q.variant,
+      difficulty: q.difficulty,
+      elapsedSeconds: perQuestionSec,
+      skipStudySeconds: true,
+    });
+  });
+
+  if (answeredCount > 0) {
+    recordCooldownsForAnswered(deck);
+    recordSessionDurationBonus({
+      mode: 'custom',
+      durationSeconds: safeDuration,
+      skipStudySeconds: true,
+    });
+    void flushOfflineActivityQueue();
+    void syncGamificationSnapshot();
+  }
+
+  const accuracyPercent =
+    totalQuestions > 0 ? Math.round((correctCount / totalQuestions) * 100) : 0;
+
+  return {
+    authoritative: false,
+    correctCount,
+    totalQuestions,
+    accuracyPercent,
+    gradedDeck: deck,
+  };
+}
+
+export function saveCbtMockResult(
+  result: CbtMockResult,
+  options?: { skipLocalXpEvent?: boolean }
+): void {
   try {
     writeScopedItem(CBT_LAST_RESULT_KEY, JSON.stringify(result));
     const existing = loadCbtMockHistory();
@@ -723,12 +1095,14 @@ export function saveCbtMockResult(result: CbtMockResult): void {
       cbtLastResult: compact,
     });
 
-    // Credit CBT completion bonus XP without double-counting active foreground study seconds
-    recordSessionDurationBonus({
-      mode: 'cbt',
-      durationSeconds: result.durationUsedSeconds,
-      skipStudySeconds: true,
-    });
+    if (!options?.skipLocalXpEvent) {
+      // Credit CBT completion bonus XP without double-counting active foreground study seconds
+      recordSessionDurationBonus({
+        mode: 'cbt',
+        durationSeconds: result.durationUsedSeconds,
+        skipStudySeconds: true,
+      });
+    }
   } catch {
     // ignore storage quota errors
   }

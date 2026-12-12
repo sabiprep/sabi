@@ -16,7 +16,8 @@ import { preloadQuestionBankSubjects } from '../data/clientQuestionBank';
 import { getWonderlandDashboardState } from '../utils/wonderlandStudentState';
 import {
   buildCbtMockDeck,
-  gradeCbtExam,
+  getCbtAvailabilityReport,
+  gradeCbtExamAuthoritative,
   type CbtExamQuestion,
   type CbtMockPreset,
   type CbtSourceMode,
@@ -209,6 +210,8 @@ export function Screen14CbtExamWonderland() {
     buildCbtMockDeck(subjectNames, preset, { source: sourceMode, year: selectedYear })
   );
   const [bankReady, setBankReady] = useState(false);
+  const [hydrationError, setHydrationError] = useState<string | null>(null);
+  const [hydrationRetryCount, setHydrationRetryCount] = useState(0);
 
   // Build ordered subject slices for the 4 top tabs
   const subjectTabs = useMemo(() => {
@@ -244,12 +247,21 @@ export function Screen14CbtExamWonderland() {
   const [showMobileGrid, setShowMobileGrid] = useState(false);
   const [showSubmitModal, setShowSubmitModal] = useState(false);
   const [showExitModal, setShowExitModal] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const submittedRef = useRef(false);
   submittedRef.current = submitted;
 
   useEffect(() => {
     let active = true;
+    if (!submittedRef.current) {
+      setBankReady(false);
+      setHydrationError(null);
+      if (answersCountRef.current === 0) {
+        setSecondsLeft(timeLimitSeconds);
+      }
+    }
+
     const subjectsForMock = Array.from(new Set(['English Language', ...subjectNames]));
     while (subjectsForMock.length < 4) {
       const fallback = ['Mathematics', 'Physics', 'Chemistry', 'Biology'].find(
@@ -258,21 +270,61 @@ export function Screen14CbtExamWonderland() {
       if (fallback) subjectsForMock.push(fallback);
       else break;
     }
-    void preloadQuestionBankSubjects(subjectsForMock).then(() => {
+
+    const hydrateDeck = async () => {
+      await preloadQuestionBankSubjects(subjectsForMock);
       if (!active) return;
+
+      let report = getCbtAvailabilityReport(subjectNames, preset, sourceMode, selectedYear);
+      let builtDeck = buildCbtMockDeck(subjectNames, preset, {
+        source: sourceMode,
+        year: selectedYear,
+      });
+
+      const expectedFloor =
+        preset === 'full_180' && sourceMode === 'shuffle'
+          ? Math.max(report.totalAvailable, Math.min(180, report.totalTarget))
+          : report.totalAvailable;
+
+      if (expectedFloor > 0 && builtDeck.length < expectedFloor) {
+        await preloadQuestionBankSubjects(subjectsForMock);
+        if (!active) return;
+        report = getCbtAvailabilityReport(subjectNames, preset, sourceMode, selectedYear);
+        builtDeck = buildCbtMockDeck(subjectNames, preset, {
+          source: sourceMode,
+          year: selectedYear,
+        });
+      }
+
+      if (!active) return;
+      if (expectedFloor > 0 && builtDeck.length < expectedFloor) {
+        setHydrationError(
+          `Loaded ${builtDeck.length} of ${expectedFloor} required questions. Tap Retry to finish loading your full CBT exam paper.`
+        );
+        setBankReady(true);
+        return;
+      }
+
       if (answersCountRef.current === 0 && !submittedRef.current) {
-        setDeck(buildCbtMockDeck(subjectNames, preset, { source: sourceMode, year: selectedYear }));
+        setDeck(builtDeck);
       }
       setBankReady(true);
+    };
+
+    void hydrateDeck().catch(() => {
+      if (!active) return;
+      setHydrationError('Could not load all CBT subjects. Check your connection and retry.');
+      setBankReady(true);
     });
+
     return () => {
       active = false;
     };
-  }, [preset, selectedYear, sourceMode, subjectNamesKey]);
+  }, [preset, selectedYear, sourceMode, subjectNamesKey, timeLimitSeconds, hydrationRetryCount]);
 
   const currentQuestion = deck[currentIdx] || deck[0];
 
-  useActiveStudyTimer('cbt', bankReady && !submitted && deck.length > 0);
+  useActiveStudyTimer('cbt', bankReady && !hydrationError && !submitted && deck.length > 0);
 
   // Sync native status bar to deep purple header
   useEffect(() => {
@@ -283,25 +335,33 @@ export function Screen14CbtExamWonderland() {
     }
   }, []);
 
-  const finalizeSubmit = useCallback(() => {
-    if (submitted) return;
+  const finalizeSubmit = useCallback(async () => {
+    if (submittedRef.current || submitting) return;
+    submittedRef.current = true;
+    setSubmitting(true);
     setSubmitted(true);
-    const usedSeconds = Math.max(1, timeLimitSeconds - secondsLeft);
-    const result = gradeCbtExam({
-      preset,
-      sourceMode,
-      selectedYear,
-      deck,
-      answers,
-      flagged,
-      durationUsedSeconds: usedSeconds,
-      timeLimitSeconds,
-    });
-    const solutionRecord = recordCbtResultSolutions(result);
-    navigate('/cbt/results', {
-      replace: true,
-      state: { result, solutionSessionId: solutionRecord.sessionId },
-    });
+    try {
+      const usedSeconds = Math.max(1, timeLimitSeconds - secondsLeft);
+      const result = await gradeCbtExamAuthoritative({
+        preset,
+        sourceMode,
+        selectedYear,
+        deck,
+        answers,
+        flagged,
+        durationUsedSeconds: usedSeconds,
+        timeLimitSeconds,
+      });
+      const solutionRecord = recordCbtResultSolutions(result);
+      navigate('/cbt/results', {
+        replace: true,
+        state: { result, solutionSessionId: solutionRecord.sessionId },
+      });
+    } catch {
+      submittedRef.current = false;
+      setSubmitted(false);
+      setSubmitting(false);
+    }
   }, [
     answers,
     deck,
@@ -311,22 +371,22 @@ export function Screen14CbtExamWonderland() {
     secondsLeft,
     selectedYear,
     sourceMode,
-    submitted,
+    submitting,
     timeLimitSeconds,
   ]);
 
-  // Countdown tick + auto-submit at 00:00 (waits cleanly until bank hydrates)
+  // Countdown tick + auto-submit at 00:00 (waits cleanly until full bank hydrates)
   useEffect(() => {
-    if (submitted || !bankReady || deck.length === 0) return;
+    if (submitted || !bankReady || Boolean(hydrationError) || deck.length === 0) return;
     if (secondsLeft <= 0) {
-      finalizeSubmit();
+      void finalizeSubmit();
       return;
     }
     const timer = window.setInterval(() => {
       setSecondsLeft(prev => Math.max(0, prev - 1));
     }, 1000);
     return () => window.clearInterval(timer);
-  }, [bankReady, deck.length, finalizeSubmit, secondsLeft, submitted]);
+  }, [bankReady, deck.length, finalizeSubmit, hydrationError, secondsLeft, submitted]);
 
   const handleSelectOption = useCallback(
     (opt: 'A' | 'B' | 'C' | 'D') => {
@@ -398,7 +458,7 @@ export function Screen14CbtExamWonderland() {
   const flaggedCount = Object.values(flagged).filter(Boolean).length;
   const isLowTime = secondsLeft <= 300;
 
-  if (!bankReady || !currentQuestion || !activeSubjectTab) {
+  if (!bankReady || Boolean(hydrationError) || !currentQuestion || !activeSubjectTab) {
     return (
       <div
         className="min-h-[100dvh] w-full flex items-center justify-center bg-[#FFE824] text-[#260559] px-4"
@@ -414,22 +474,38 @@ export function Screen14CbtExamWonderland() {
           >
             {!bankReady
               ? 'Loading authentic JAMB CBT questions...'
+              : hydrationError
+              ? 'Full CBT paper still loading'
               : `No ${selectedYear || ''} CBT questions available`}
           </h1>
           <p className="mt-2 text-[13.5px] font-semibold text-[#5A467A]">
             {!bankReady
               ? 'Preparing your strict exam deck with zero repeated or placeholder questions.'
+              : hydrationError
+              ? hydrationError
               : 'Choose Curriculum Shuffle or another past JAMB year with verified original papers.'}
           </p>
           {bankReady && (
-            <button
-              type="button"
-              onClick={() => navigate('/cbt')}
-              className="mt-4 px-5 py-3 rounded-[16px] bg-[#6C19E5] text-white font-extrabold text-[14px] uppercase tracking-wide cursor-pointer"
-              style={{ boxShadow: '0 4px 0 #46099E' }}
-            >
-              Back to CBT Hub
-            </button>
+            <div className="mt-4 flex flex-wrap items-center justify-center gap-2.5">
+              {hydrationError && (
+                <button
+                  type="button"
+                  onClick={() => setHydrationRetryCount((c) => c + 1)}
+                  className="px-5 py-3 rounded-[16px] bg-[#FFE824] text-[#260559] font-extrabold text-[14px] uppercase tracking-wide cursor-pointer"
+                  style={{ boxShadow: '0 4px 0 #C7AD00' }}
+                >
+                  Retry Loading Paper
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => navigate('/cbt')}
+                className="px-5 py-3 rounded-[16px] bg-[#6C19E5] text-white font-extrabold text-[14px] uppercase tracking-wide cursor-pointer"
+                style={{ boxShadow: '0 4px 0 #46099E' }}
+              >
+                Back to CBT Hub
+              </button>
+            </div>
           )}
         </div>
       </div>
@@ -848,19 +924,23 @@ export function Screen14CbtExamWonderland() {
             <div className="space-y-2.5">
               <button
                 type="button"
-                onClick={finalizeSubmit}
-                className="w-full py-3.5 rounded-[16px] bg-[#6C19E5] hover:brightness-105 text-white font-bold text-[15.5px] uppercase tracking-wide cursor-pointer"
+                disabled={submitting}
+                onClick={() => {
+                  void finalizeSubmit();
+                }}
+                className="w-full py-3.5 rounded-[16px] bg-[#6C19E5] hover:brightness-105 disabled:opacity-65 text-white font-bold text-[15.5px] uppercase tracking-wide cursor-pointer disabled:cursor-wait"
                 style={{
                   fontFamily: "'Fredoka', 'Plus Jakarta Sans', sans-serif",
                   boxShadow: '0 4px 0 #46099E',
                 }}
               >
-                Confirm & Submit Exam
+                {submitting ? 'Grading & Submitting...' : 'Confirm & Submit Exam'}
               </button>
               <button
                 type="button"
+                disabled={submitting}
                 onClick={() => setShowSubmitModal(false)}
-                className="w-full py-3 rounded-[16px] bg-[#F3EEFD] hover:bg-[#EAE0FC] text-[#260559] font-extrabold text-[14.5px] cursor-pointer"
+                className="w-full py-3 rounded-[16px] bg-[#F3EEFD] hover:bg-[#EAE0FC] disabled:opacity-50 text-[#260559] font-extrabold text-[14.5px] cursor-pointer"
               >
                 Return to exam
               </button>
