@@ -328,20 +328,26 @@ export function canBootWithOptimisticProfile(userId?: string | null): boolean {
   try {
     return (
       getActiveStorageUserId() === userId &&
-      readScopedItem('sabi_user_signed_in') === 'true'
+      readScopedItem('sabi_user_signed_in', { userId, allowUnscopedFallback: true }) === 'true'
     );
   } catch {
     return false;
   }
 }
 
-function readCachedOnboardingSnapshot(isSameCachedUser: boolean): {
+function readCachedOnboardingSnapshot(
+  isSameCachedUser: boolean,
+  userId?: string | null
+): {
   registeredSubjects?: string[];
   onboardingAnswers?: Record<string, any>;
 } {
   if (!isSameCachedUser || typeof window === 'undefined') return {};
   try {
-    const raw = readScopedItem('sabi_onboarding_v3_answers');
+    const raw = readScopedItem('sabi_onboarding_v3_answers', {
+      userId,
+      allowUnscopedFallback: true,
+    });
     if (!raw) return {};
     const parsed = JSON.parse(raw) as Record<string, any>;
     const registeredSubjects = Array.isArray(parsed?.chosenSubjects)
@@ -364,9 +370,10 @@ export function buildFallbackProfileFromUser(user: User): SabiCandidateProfile {
     typeof window !== 'undefined' &&
     Boolean(user.id) &&
     getActiveStorageUserId() === user.id;
+  const cachedReadOpts = { userId: user.id, allowUnscopedFallback: true };
   const cachedOnboardingCompleted =
-    isSameCachedUser && readScopedItem('sabi_onboarding_completed') === 'true';
-  const cachedSnapshot = readCachedOnboardingSnapshot(isSameCachedUser);
+    isSameCachedUser && readScopedItem('sabi_onboarding_completed', cachedReadOpts) === 'true';
+  const cachedSnapshot = readCachedOnboardingSnapshot(isSameCachedUser, user.id);
   const metaName =
     (typeof meta.full_name === 'string' && meta.full_name.trim()) ||
     (typeof meta.name === 'string' && meta.name.trim()) ||
@@ -377,16 +384,16 @@ export function buildFallbackProfileFromUser(user: User): SabiCandidateProfile {
     email,
     sabi_unique_id:
       (typeof meta.sabi_unique_id === 'string' && meta.sabi_unique_id) ||
-      (isSameCachedUser && readScopedItem('sabi_unique_id')) ||
+      (isSameCachedUser && readScopedItem('sabi_unique_id', cachedReadOpts)) ||
       deriveDeterministicUniqueId(email || user.id),
     full_name:
       metaName ||
-      (isSameCachedUser && readScopedItem('sabi_user_name')) ||
+      (isSameCachedUser && readScopedItem('sabi_user_name', cachedReadOpts)) ||
       'Candidate',
     phone: typeof meta.phone === 'string' ? meta.phone : '',
     state_of_origin:
       (typeof meta.state_of_origin === 'string' && meta.state_of_origin.trim()) ||
-      (isSameCachedUser && readScopedItem('sabi_user_state')) ||
+      (isSameCachedUser && readScopedItem('sabi_user_state', cachedReadOpts)) ||
       null,
     auth_providers: extractUserProviders(user),
     onboarding_completed: cachedOnboardingCompleted,

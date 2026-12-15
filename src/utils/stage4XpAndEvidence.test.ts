@@ -265,8 +265,8 @@ describe('Stage 4 — School-System XP Ledger, 3h Active Study Timer, 5-Day Gate
           levelsAttempted: 4,
           flawlessLevelsCleared: 0,
           subjectsPracticed: ['Chemistry'],
-          xpEarned: 15,
-          studySeconds: 600,
+          xpEarned: 95,
+          studySeconds: 10800,
         },
       },
     });

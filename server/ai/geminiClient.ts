@@ -287,7 +287,83 @@ export async function generateMultiProviderText(input: {
   temperature?: number;
   maxOutputTokens?: number;
   timeoutMs?: number;
-}): Promise<{ text: string; provider: StudioProviderName; model: string }> {
+  useGoogleSearch?: boolean;
+}): Promise<{
+  text: string;
+  provider: StudioProviderName;
+  model: string;
+  groundingSources: GoogleSearchSource[];
+}> {
+  return generateMultiProviderStream({
+    ...input,
+    timeoutMs: Math.max(25000, input.timeoutMs ?? 28000),
+  });
+}
+
+export interface GoogleSearchSource {
+  title: string;
+  url: string;
+  domain?: string;
+}
+
+const WEB_SEARCH_QUERY_PATTERN =
+  /\b(latest|current|recent|today|news|2025|2026|2027|jamb\s+(?:date|registration|portal|syllabus|novel|cut-?off|brochure|policy|reprinting|mock|caps)|waec\s+date|cut-?off\s+mark|lekki\s+headmaster|life\s+changer|search\s+(?:the\s+)?web|look\s+up|verify\s+online|currently|who\s+is\s+the\s+current)\b/i;
+
+export function shouldUseGoogleSearchGrounding(
+  queryText: string,
+  enableWebSearch?: boolean | 'auto'
+): boolean {
+  if (enableWebSearch === false) return false;
+  if (enableWebSearch === true) return true;
+  return WEB_SEARCH_QUERY_PATTERN.test(String(queryText || ''));
+}
+
+export function extractGroundingSourcesFromCandidate(candidate: any): GoogleSearchSource[] {
+  const chunks = candidate?.groundingMetadata?.groundingChunks;
+  if (!Array.isArray(chunks) || chunks.length === 0) return [];
+  const seen = new Set<string>();
+  const sources: GoogleSearchSource[] = [];
+  for (const chunk of chunks) {
+    const uri = String(chunk?.web?.uri || '').trim();
+    if (!/^https?:\/\//i.test(uri)) continue;
+    if (seen.has(uri)) continue;
+    seen.add(uri);
+    let domain: string | undefined;
+    try {
+      domain = new URL(uri).hostname.replace(/^www\./i, '');
+    } catch {
+      domain = undefined;
+    }
+    const rawTitle = String(chunk?.web?.title || domain || 'Web Source').trim();
+    sources.push({
+      title: rawTitle.slice(0, 140),
+      url: uri,
+      ...(domain ? { domain } : {}),
+    });
+    if (sources.length >= 6) break;
+  }
+  return sources;
+}
+
+/**
+ * Streams or generates SABI AI replies across configured providers (`gemini` first with optional
+ * `googleSearch` grounding and `generateContentStream`, failing over to DeepSeek/OpenAI/Anthropic)
+ * with a guaranteed >= 25s timeout budget.
+ */
+export async function generateMultiProviderStream(input: {
+  systemInstruction: string;
+  prompt: string;
+  temperature?: number;
+  maxOutputTokens?: number;
+  timeoutMs?: number;
+  useGoogleSearch?: boolean;
+  onChunk?: (delta: string, accumulated: string) => void;
+}): Promise<{
+  text: string;
+  provider: StudioProviderName;
+  model: string;
+  groundingSources: GoogleSearchSource[];
+}> {
   const providers = getConfiguredStudioProviders();
   if (providers.length === 0) {
     throw new Error(
@@ -297,9 +373,62 @@ export async function generateMultiProviderText(input: {
 
   const safeSystemInstruction = minimizeExternalPayload(input.systemInstruction);
   const safePrompt = minimizeExternalPayload(input.prompt);
+  const effectiveTimeoutMs = Math.max(25000, input.timeoutMs ?? 30000);
   let lastError: unknown = null;
 
   for (const active of providers) {
+    if (active.provider === 'gemini') {
+      try {
+        const ai = getStudioGeminiClient();
+        const abortSignal = AbortSignal.timeout(effectiveTimeoutMs);
+        const config: Record<string, unknown> = {
+          systemInstruction: safeSystemInstruction,
+          maxOutputTokens: input.maxOutputTokens ?? 1800,
+          abortSignal,
+        };
+        if (input.useGoogleSearch) {
+          config.tools = [{ googleSearch: {} }];
+        }
+
+        let accumulated = '';
+        const sourceMap = new Map<string, GoogleSearchSource>();
+
+        const streamResponse = await ai.models.generateContentStream({
+          model: active.model,
+          contents: safePrompt,
+          config: config as any,
+        });
+
+        for await (const chunk of streamResponse) {
+          const delta = typeof chunk?.text === 'string' ? chunk.text : '';
+          if (delta) {
+            accumulated += delta;
+            input.onChunk?.(delta, accumulated);
+          }
+          const chunkSources = extractGroundingSourcesFromCandidate(chunk?.candidates?.[0]);
+          for (const src of chunkSources) {
+            if (!sourceMap.has(src.url) && sourceMap.size < 6) {
+              sourceMap.set(src.url, src);
+            }
+          }
+        }
+
+        if (accumulated.trim()) {
+          return {
+            text: accumulated.trim(),
+            provider: 'gemini',
+            model: active.model,
+            groundingSources: Array.from(sourceMap.values()),
+          };
+        }
+      } catch (err) {
+        lastError = err;
+        continue;
+      }
+      continue;
+    }
+
+    // Failover providers (DeepSeek / OpenAI / Anthropic) with 25s+ timeout
     try {
       const res = await invokeProvider(
         active.provider,
@@ -314,15 +443,18 @@ export async function generateMultiProviderText(input: {
           systemInstruction: safeSystemInstruction,
           prompt: safePrompt,
           temperature: input.temperature ?? 0.35,
-          maxOutputTokens: input.maxOutputTokens ?? 1000,
-          timeoutMs: input.timeoutMs ?? 10000,
+          maxOutputTokens: input.maxOutputTokens ?? 1600,
+          timeoutMs: effectiveTimeoutMs,
         }
       );
-      if (res.text.trim()) {
+      const cleaned = res.text.trim();
+      if (cleaned) {
+        input.onChunk?.(cleaned, cleaned);
         return {
-          text: res.text.trim(),
+          text: cleaned,
           provider: active.provider,
           model: active.model,
+          groundingSources: [],
         };
       }
     } catch (err) {
@@ -335,4 +467,5 @@ export async function generateMultiProviderText(input: {
     ? lastError
     : new Error('All configured AI providers failed to generate a response.');
 }
+
 

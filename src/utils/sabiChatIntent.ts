@@ -128,3 +128,131 @@ export function classifySabiChatIntent(
 
   return { intent: 'problem_solve', hasPriorAssistantTurn, priorAssistantQuestion };
 }
+
+export interface AssistantGroundingSource {
+  title: string;
+  url: string;
+  domain?: string;
+}
+
+export interface AssistantLauncherCard {
+  id: string;
+  kind: 'smart' | 'custom' | 'cbt';
+  title: string;
+  subtitle: string;
+  route: string;
+  ctaLabel: string;
+  subject?: string;
+  topic?: string;
+}
+
+/**
+ * Generates contextual Smart Practice, Custom Practice, and CBT Mock Exam launcher cards
+ * for SABI AI replies based on the active subject, topic, and conversational intent.
+ */
+export function buildAssistantActionLaunchers(input: {
+  intent: SabiChatIntent;
+  subject?: string;
+  topic?: string;
+  promptText?: string;
+  isAutomatedCoach?: boolean;
+}): AssistantLauncherCard[] {
+  const rawSubject = String(input.subject || '').trim();
+  const hasSpecificSubject =
+    Boolean(rawSubject) && rawSubject.toLowerCase() !== 'all subjects' && rawSubject.toLowerCase() !== 'jamb utme';
+  const topic = String(input.topic || '').trim();
+  const hasSpecificTopic = Boolean(topic) && topic.toLowerCase() !== 'core syllabus';
+  const promptLower = String(input.promptText || '').toLowerCase();
+
+  const wantsExamOrMock = /\b(cbt|mock|exam|timed|180|simulation|time management|countdown|days)\b/i.test(promptLower);
+  const wantsCustomDrill = /\b(custom|filter|year|past question|topic drill|specific topic)\b/i.test(promptLower);
+
+  // Avoid cluttering trivial greetings or 1-word acknowledgements unless explicitly coach/practice focused
+  if (
+    !input.isAutomatedCoach &&
+    (input.intent === 'greeting' || input.intent === 'acknowledgement') &&
+    !hasSpecificSubject &&
+    !wantsExamOrMock
+  ) {
+    return [];
+  }
+
+  const subjectDisplay = hasSpecificSubject ? rawSubject : 'All 4 Subjects';
+  const smartParams = new URLSearchParams({
+    pace: 'smart',
+    count: '15',
+    returnTo: '/assistant',
+    fresh: '1',
+  });
+  if (hasSpecificSubject) {
+    smartParams.set('scope', 'single');
+    smartParams.set('focus', rawSubject);
+    if (hasSpecificTopic) {
+      smartParams.set('topic', topic);
+      smartParams.set('topicLock', '1');
+    }
+  } else {
+    smartParams.set('scope', 'all');
+  }
+
+  const smartRoute = hasSpecificSubject
+    ? `/practice/session?${smartParams.toString()}`
+    : '/practice/setup';
+
+  const customParams = new URLSearchParams();
+  if (hasSpecificSubject) customParams.set('subject', rawSubject);
+  if (hasSpecificTopic) customParams.set('topic', topic);
+  const customQuery = customParams.toString();
+  const customRoute = customQuery ? `/practice/custom?${customQuery}` : '/practice/custom';
+
+  const cbtParams = new URLSearchParams();
+  if (hasSpecificSubject) cbtParams.set('subject', rawSubject);
+  const cbtQuery = cbtParams.toString();
+  const cbtRoute = cbtQuery ? `/cbt?${cbtQuery}` : '/cbt';
+
+  const cards: AssistantLauncherCard[] = [
+    {
+      id: `launcher-smart-${rawSubject || 'all'}-${topic || 'core'}`,
+      kind: 'smart',
+      title: hasSpecificTopic ? `Smart Practice · ${topic}` : `Smart Practice · ${subjectDisplay}`,
+      subtitle: hasSpecificSubject
+        ? `Adaptive 15Q drill with instant solutions`
+        : `Adaptive mixed drill across your 4 subjects`,
+      route: smartRoute,
+      ctaLabel: 'Start Smart',
+      ...(hasSpecificSubject ? { subject: rawSubject } : {}),
+      ...(hasSpecificTopic ? { topic } : {}),
+    },
+    {
+      id: `launcher-custom-${rawSubject || 'all'}-${topic || 'core'}`,
+      kind: 'custom',
+      title: `Custom Practice`,
+      subtitle: hasSpecificSubject
+        ? `Filter ${rawSubject} by year, difficulty & topic`
+        : `Choose subjects, topics & question count`,
+      route: customRoute,
+      ctaLabel: 'Customize',
+      ...(hasSpecificSubject ? { subject: rawSubject } : {}),
+      ...(hasSpecificTopic ? { topic } : {}),
+    },
+    {
+      id: `launcher-cbt-${rawSubject || 'all'}`,
+      kind: 'cbt',
+      title: wantsExamOrMock ? 'Full UTME CBT Mock' : 'Timed CBT Simulator',
+      subtitle: 'Strict 180Q / 120-min JAMB exam pacing',
+      route: cbtRoute,
+      ctaLabel: 'Open CBT',
+      ...(hasSpecificSubject ? { subject: rawSubject } : {}),
+    },
+  ];
+
+  // Prioritize order dynamically so the most relevant card comes first
+  if (wantsExamOrMock || input.intent === 'coaching') {
+    return [cards[0], cards[2], cards[1]];
+  }
+  if (wantsCustomDrill) {
+    return [cards[1], cards[0], cards[2]];
+  }
+  return cards;
+}
+

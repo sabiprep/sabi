@@ -1244,6 +1244,7 @@ async function commitServerActivityBatch(
   }
   const uniqueEvents = Array.from(uniqueEventsMap.values());
   const syncedEventIds: string[] = [];
+  let freshCount = 0;
   let xpAwardedDelta = 0;
 
   // Chunk large payloads (e.g. full 180Q CBT exam = 181 events) into <=100-item slices
@@ -1283,6 +1284,7 @@ async function commitServerActivityBatch(
 
     const freshEvents = chunk.filter((e) => !alreadyStored.has(e.clientEventId));
     if (freshEvents.length === 0) continue;
+    freshCount += freshEvents.length;
 
     const batchDateSet = new Set<string>();
     const normalizedBatch = freshEvents.map((ev) => {
@@ -1810,7 +1812,7 @@ async function commitServerActivityBatch(
   return {
     status: 'synced',
     syncedEventIds: Array.from(new Set(syncedEventIds)),
-    freshCount: uniqueEvents.length,
+    freshCount,
     xpAwardedDelta,
     summary,
     uniqueEvents,

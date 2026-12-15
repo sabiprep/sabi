@@ -149,7 +149,7 @@ describe('Stage 3 / Stage B Progress Hub — Real Leagues & Honest Bayesian Cali
     expect(masterSnap.currentTier).toBe('master');
     expect(masterSnap.movement).toBe('promoted');
 
-    // Add 3rd consistent week and push solved correct answers higher so score >= 1,650 -> Legend
+    // Add 3rd consistent week and push Rolling 14-Day solved/XP higher so score >= 1,650 -> Legend
     const threeWeekLog: Record<string, any> = { ...twoWeekLog };
     for (let dOffset = 0; dOffset < 5; dOffset += 1) {
       const dt = new Date(currentWeekMonday.getTime());
@@ -169,6 +169,24 @@ describe('Stage 3 / Stage B Progress Hub — Real Leagues & Honest Bayesian Cali
         studySeconds: 600,
       };
     }
+    for (let dOffset = 0; dOffset < 5; dOffset += 1) {
+      const dt = new Date(currentWeekMonday.getTime());
+      dt.setUTCDate(currentWeekMonday.getUTCDate() - 7 + dOffset);
+      const iso = `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(
+        2,
+        '0'
+      )}-${String(dt.getUTCDate()).padStart(2, '0')}`;
+      threeWeekLog[iso] = {
+        date: iso,
+        questionsPracticed: 18,
+        correctCount: 16,
+        levelsAttempted: 2,
+        flawlessLevelsCleared: 0,
+        subjectsPracticed: ['Chemistry'],
+        xpEarned: 95,
+        studySeconds: 10800,
+      };
+    }
     saveRealUserProgress({
       ...getRealUserProgress(),
       streakDays: 15,
@@ -181,10 +199,30 @@ describe('Stage 3 / Stage B Progress Hub — Real Leagues & Honest Bayesian Cali
     expect(legendSnap.currentTier).toBe('legend');
     expect(legendSnap.movement).toBe('promoted');
 
-    // Drop accuracy below Legend floor (65%) while keeping >= 55% Master floor -> demoted back down to Master
+    // Drop Rolling 14-Day accuracy below Legend floor (65%) while keeping >= 55% Master floor -> demoted back down to Master
+    const lowAccLog: Record<string, any> = { ...threeWeekLog };
+    for (let dOffset = 0; dOffset < 5; dOffset += 1) {
+      const dt = new Date(currentWeekMonday.getTime());
+      dt.setUTCDate(currentWeekMonday.getUTCDate() - 7 + dOffset);
+      const iso = `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(
+        2,
+        '0'
+      )}-${String(dt.getUTCDate()).padStart(2, '0')}`;
+      lowAccLog[iso] = {
+        date: iso,
+        questionsPracticed: 40,
+        correctCount: 22,
+        levelsAttempted: 2,
+        flawlessLevelsCleared: 0,
+        subjectsPracticed: ['Chemistry'],
+        xpEarned: 95,
+        studySeconds: 10800,
+      };
+    }
     saveRealUserProgress({
       ...getRealUserProgress(),
       subjectStats: { Chemistry: { solved: 200, correct: 120, rating: 60 } },
+      dailyActivityLog: lowAccLog,
     });
     const demotedSnap = getMultiTierLeagueSnapshot();
     expect(demotedSnap.currentTier).toBe('master');
