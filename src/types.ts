@@ -52,10 +52,13 @@ export interface QuestionChartSeriesPoint {
 }
 
 export interface QuestionChartPayload {
-  chartType: 'bar' | 'line' | 'pie';
+  chartType: 'bar' | 'line' | 'pie' | 'number-line';
   title?: string;
   xLabel?: string;
   yLabel?: string;
+  xMin?: number;
+  xMax?: number;
+  expression?: string;
   data: QuestionChartSeriesPoint[];
 }
 

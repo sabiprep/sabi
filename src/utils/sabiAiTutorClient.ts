@@ -1,9 +1,13 @@
 import { CURATED_STARTER_QUESTIONS } from '../data/curatedStarterQuestions';
 import { getClientSeedQuestions } from '../data/clientQuestionBank';
-import { apiPostJson } from './apiClient';
+import { apiFetch, apiPostJson } from './apiClient';
 import { normalizeAlocMathAndMarkup } from './mathNormalization';
 import { isQuestionMissingRequiredMedia } from './questionFingerprinting';
-import { classifySabiChatIntent } from './sabiChatIntent';
+import {
+  classifySabiChatIntent,
+  type AssistantGroundingSource,
+  type AssistantLauncherCard,
+} from './sabiChatIntent';
 import {
   inferSubjectAndTopicFromConversation,
   normalizeTopicToken,
@@ -1087,6 +1091,207 @@ export async function prepareAssistantPracticeDirectory(params: {
     targetCount,
     questions: batchItems.slice(0, targetCount),
   };
+}
+
+export interface SabiAiChatRequestPayload {
+  messages: Array<{ role: 'user' | 'assistant'; content: string }>;
+  subject?: string;
+  topic?: string;
+  sessionId?: string;
+  language?: TutorLanguage;
+  explanationPreference?: 'short' | 'detailed';
+  stream?: boolean;
+  enableWebSearch?: boolean | 'auto';
+  topicMemory?: string;
+  chosenSubjects?: string[];
+  isAutomatedCoachThread?: boolean;
+  masterySummary?: Array<{
+    subject: string;
+    status?: string;
+    attemptedCount?: number;
+    accuracyPercent?: number | null;
+  }>;
+  learnerTelemetry?: Record<string, unknown>;
+}
+
+export interface SabiAiChatResponseData {
+  aiAvailable?: boolean;
+  reply?: string;
+  provider?: string;
+  model?: string;
+  simulated?: boolean;
+  isFallback?: boolean;
+  groundingSources?: AssistantGroundingSource[];
+  launcherCards?: AssistantLauncherCard[];
+  subject?: string;
+  topic?: string;
+  topicMemoryUpdate?: string;
+  tier?: 'free' | 'paid';
+  creditsRemaining?: number;
+  dailyUsed?: number;
+  dailyLimit?: number;
+  error?: string;
+  code?: string;
+  reason?: string;
+}
+
+export interface SabiAiChatResult {
+  ok: boolean;
+  status: number;
+  data: SabiAiChatResponseData | null;
+  networkError?: string;
+}
+
+export interface ParsedSseEvent {
+  event: string;
+  data: any;
+}
+
+export function parseSseEventBlock(rawBlock: string): ParsedSseEvent | null {
+  const lines = rawBlock.split(/\r?\n/);
+  let eventName = 'message';
+  const dataLines: string[] = [];
+
+  for (const line of lines) {
+    if (!line || line.startsWith(':')) continue;
+    if (line.startsWith('event:')) {
+      eventName = line.slice(6).trim() || 'message';
+    } else if (line.startsWith('data:')) {
+      dataLines.push(line.slice(5).trimStart());
+    }
+  }
+
+  if (dataLines.length === 0) return null;
+  const rawData = dataLines.join('\n');
+  try {
+    return { event: eventName, data: JSON.parse(rawData) };
+  } catch {
+    return { event: eventName, data: rawData };
+  }
+}
+
+export async function requestSabiAiChat(
+  payload: SabiAiChatRequestPayload,
+  callbacks?: {
+    onMeta?: (meta: Partial<SabiAiChatResponseData>) => void;
+    onDelta?: (delta: string, accumulated: string) => void;
+    timeoutMs?: number;
+  }
+): Promise<SabiAiChatResult> {
+  const timeoutMs = Math.max(25000, callbacks?.timeoutMs ?? 32000);
+  const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
+
+  try {
+    const response = await apiFetch('/api/ai/chat', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: payload.stream === false ? 'application/json' : 'text/event-stream, application/json',
+      },
+      body: JSON.stringify({
+        ...payload,
+        stream: payload.stream !== false,
+      }),
+      signal: controller?.signal,
+    });
+
+    const contentType = (response.headers.get('content-type') || '').toLowerCase();
+
+    if (response.ok && contentType.includes('text/event-stream') && response.body?.getReader) {
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = '';
+      let accumulated = '';
+      let metaPayload: Partial<SabiAiChatResponseData> = {};
+      let donePayload: SabiAiChatResponseData | null = null;
+      let streamErrorPayload: SabiAiChatResponseData | null = null;
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+        const chunks = buffer.split(/\r?\n\r?\n/);
+        buffer = chunks.pop() || '';
+
+        for (const rawBlock of chunks) {
+          const parsed = parseSseEventBlock(rawBlock);
+          if (!parsed) continue;
+          if (parsed.event === 'meta' && parsed.data && typeof parsed.data === 'object') {
+            metaPayload = parsed.data;
+            callbacks?.onMeta?.(metaPayload);
+          } else if (parsed.event === 'delta') {
+            const delta = typeof parsed.data?.delta === 'string' ? parsed.data.delta : '';
+            if (delta) {
+              accumulated += delta;
+              callbacks?.onDelta?.(delta, accumulated);
+            }
+          } else if (parsed.event === 'done' && parsed.data && typeof parsed.data === 'object') {
+            donePayload = parsed.data as SabiAiChatResponseData;
+          } else if (parsed.event === 'error' && parsed.data && typeof parsed.data === 'object') {
+            streamErrorPayload = parsed.data as SabiAiChatResponseData;
+          }
+        }
+      }
+
+      if (buffer.trim()) {
+        const trailing = parseSseEventBlock(buffer);
+        if (trailing?.event === 'done' && trailing.data && typeof trailing.data === 'object') {
+          donePayload = trailing.data as SabiAiChatResponseData;
+        } else if (trailing?.event === 'error' && trailing.data && typeof trailing.data === 'object') {
+          streamErrorPayload = trailing.data as SabiAiChatResponseData;
+        } else if (trailing?.event === 'delta' && typeof trailing.data?.delta === 'string') {
+          accumulated += trailing.data.delta;
+          callbacks?.onDelta?.(trailing.data.delta, accumulated);
+        }
+      }
+
+      if (streamErrorPayload && !donePayload) {
+        return {
+          ok: false,
+          status: 503,
+          data: streamErrorPayload,
+        };
+      }
+
+      const finalData: SabiAiChatResponseData = {
+        ...metaPayload,
+        ...(donePayload || {}),
+        reply: donePayload?.reply || accumulated.trim(),
+      };
+
+      return {
+        ok: Boolean(finalData.reply && finalData.reply.trim()),
+        status: response.status,
+        data: finalData,
+      };
+    }
+
+    const rawText = await response.text().catch(() => '');
+    let parsedJson: SabiAiChatResponseData | null = null;
+    try {
+      parsedJson = rawText ? (JSON.parse(rawText) as SabiAiChatResponseData) : null;
+    } catch {
+      parsedJson = null;
+    }
+
+    return {
+      ok: response.ok,
+      status: response.status,
+      data: parsedJson,
+    };
+  } catch (err: any) {
+    return {
+      ok: false,
+      status: 0,
+      data: null,
+      networkError: err?.message || 'Network request failed',
+    };
+  } finally {
+    if (timer !== null) {
+      clearTimeout(timer);
+    }
+  }
 }
 
 

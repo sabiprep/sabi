@@ -8,7 +8,9 @@ import {
   ChevronLeft,
   Clock,
   Copy,
+  ExternalLink,
   Gem,
+  Globe,
   History,
   Lock,
   Menu,
@@ -40,12 +42,18 @@ import {
   detectPracticeDirectoryIntent,
   prepareAssistantPracticeDirectory,
   requestLiveAiDrill,
+  requestSabiAiChat,
   type AnswerLetter,
   type AssistantQuestionHandoff,
   type LiveAiDrillResponse,
 } from '../utils/sabiAiTutorClient';
+import {
+  buildAssistantActionLaunchers,
+  classifySabiChatIntent,
+  type AssistantGroundingSource,
+  type AssistantLauncherCard,
+} from '../utils/sabiChatIntent';
 import { isQuestionSaved, toggleQuestionSnapshot } from '../utils/questionSnapshotStore';
-import { apiPostJson } from '../utils/apiClient';
 import {
   AUTOMATED_COACH_SESSION_ID,
   appendMessageToSession,
@@ -248,6 +256,7 @@ export function Screen23SabiAssistantWonderland() {
   const [creditState, setCreditState] = useState(() => getAssistantCreditState());
   const [inputText, setInputText] = useState('');
   const [isSending, setIsSending] = useState(false);
+  const [streamingPreviewText, setStreamingPreviewText] = useState('');
   const [errorBanner, setErrorBanner] = useState<ChatErrorBanner | null>(null);
   const [copiedMsgId, setCopiedMsgId] = useState<string | null>(null);
   const [keyboardOpen, setKeyboardOpen] = useState(false);
@@ -937,11 +946,9 @@ export function Screen23SabiAssistantWonderland() {
     const scopeKey = `${effectiveSubject}::${effectiveTopic || 'general'}`;
     const rollingMemory = updatedSession?.topicMemory || loadTopicMemory(scopeKey);
 
-    const payloadMessages = threadMessages.slice(-12).map((m) => ({
+    const payloadMessages = threadMessages.slice(-14).map((m) => ({
       role: m.role,
-      text: m.text,
-      subject: m.subject,
-      topic: m.topic,
+      content: m.text,
     }));
 
     const directoryIntent = detectPracticeDirectoryIntent(trimmed, threadMessages);
@@ -970,31 +977,38 @@ export function Screen23SabiAssistantWonderland() {
     const isCoachThread = Boolean(
       updatedSession?.isAutomatedCoach || sessionId === AUTOMATED_COACH_SESSION_ID
     );
+    setStreamingPreviewText('');
 
     const [result, preparedDirectory] = await Promise.all([
-      apiPostJson('/api/chat', {
-        messages: payloadMessages,
-        ...(resolvedSubjectForTurn && resolvedSubjectForTurn !== 'All Subjects'
-          ? { currentSubject: resolvedSubjectForTurn }
-          : {}),
-        ...(resolvedTopicForTurn ? { currentTopic: resolvedTopicForTurn } : {}),
-        studentProfile: {
-          name: dashboard.firstName,
-          chosenSubjects: chosenSubjectsList,
-          languagePreference: settings.language,
+      requestSabiAiChat(
+        {
+          messages: payloadMessages,
+          ...(resolvedSubjectForTurn && resolvedSubjectForTurn !== 'All Subjects'
+            ? { subject: resolvedSubjectForTurn }
+            : {}),
+          ...(resolvedTopicForTurn ? { topic: resolvedTopicForTurn } : {}),
+          language: settings.language,
           explanationPreference: settings.explanationDepth,
-          aiStudioTune: currentAiTune,
+          stream: true,
+          enableWebSearch: 'auto',
+          ...(rollingMemory ? { topicMemory: rollingMemory } : {}),
+          chosenSubjects: chosenSubjectsList,
           isAutomatedCoachThread: isCoachThread,
-          learnerTelemetry: liveTelemetry,
           masterySummary: dashboard.subjects.map((s) => ({
             subject: s.canonicalName,
             status: s.masteryStage,
             attemptedCount: s.attempts,
             accuracyPercent: s.hasRealData ? s.percent : null,
           })),
+          learnerTelemetry: liveTelemetry as unknown as Record<string, unknown>,
         },
-        ...(rollingMemory ? { topicMemory: rollingMemory } : {}),
-      }),
+        {
+          onDelta: (_delta, accumulated) => {
+            setStreamingPreviewText(accumulated);
+          },
+          timeoutMs: 32000,
+        }
+      ),
       directoryIntent.wantsPracticeDirectory
         ? prepareAssistantPracticeDirectory({
             prompt: trimmed,
@@ -1010,6 +1024,7 @@ export function Screen23SabiAssistantWonderland() {
     ]);
 
     setIsSending(false);
+    setStreamingPreviewText('');
 
     let replyText =
       result.ok && typeof result.data?.reply === 'string' && result.data.reply.trim()
@@ -1043,11 +1058,20 @@ export function Screen23SabiAssistantWonderland() {
       replyText = fallback.reply;
       memoryUpdate = fallback.topicMemoryUpdate;
 
-      if (result.status === 401) {
+      if (result.status === 401 || result.status === 403) {
         setErrorBanner({
           kind: 'auth',
           message:
+            result.data?.error ||
             'Sign in to unlock live SABI AI tutoring — showing offline syllabus guide (no AI Credit charged).',
+          retryPrompt: trimmed,
+        });
+      } else if (result.status === 402) {
+        setErrorBanner({
+          kind: 'credits',
+          message:
+            result.data?.error ||
+            'Your AI Credit or daily tier quota is reached. Upgrade or earn Assistance Diamonds to continue live AI chat.',
           retryPrompt: trimmed,
         });
       } else {
@@ -1072,10 +1096,34 @@ export function Screen23SabiAssistantWonderland() {
 
     const finalMsgSubject =
       preparedDirectory?.subjectCanonical ||
-      (resolvedSubjectForTurn && resolvedSubjectForTurn !== 'All Subjects'
+      (result.data?.subject && result.data.subject !== 'All Subjects'
+        ? result.data.subject
+        : resolvedSubjectForTurn && resolvedSubjectForTurn !== 'All Subjects'
         ? resolvedSubjectForTurn
         : effectiveSubject);
-    const finalMsgTopic = preparedDirectory?.topicLabel || resolvedTopicForTurn;
+    const finalMsgTopic =
+      preparedDirectory?.topicLabel ||
+      (result.data?.topic && result.data.topic !== 'Core Syllabus'
+        ? result.data.topic
+        : resolvedTopicForTurn);
+
+    const groundingSources: AssistantGroundingSource[] = Array.isArray(result.data?.groundingSources)
+      ? result.data!.groundingSources
+      : [];
+    const serverLaunchers = Array.isArray(result.data?.launcherCards)
+      ? result.data!.launcherCards
+      : [];
+    const inferredIntent = classifySabiChatIntent(trimmed, threadMessages).intent;
+    const launcherCards: AssistantLauncherCard[] =
+      serverLaunchers.length > 0
+        ? serverLaunchers
+        : buildAssistantActionLaunchers({
+            intent: inferredIntent,
+            subject: finalMsgSubject,
+            topic: finalMsgTopic,
+            promptText: trimmed,
+            isAutomatedCoach: isCoachThread,
+          });
 
     const assistantMsg: AssistantChatMessage = {
       id: `assistant-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
@@ -1085,6 +1133,8 @@ export function Screen23SabiAssistantWonderland() {
       topic: finalMsgTopic,
       createdAt: new Date().toISOString(),
       creditSource: usedLiveAi ? (deduction?.source || undefined) : 'free_fallback',
+      ...(groundingSources.length > 0 ? { groundingSources } : {}),
+      ...(launcherCards.length > 0 ? { launcherCards } : {}),
       ...(preparedDirectory && preparedDirectory.questions.length > 0
         ? { preparedDirectory }
         : {}),
@@ -2488,6 +2538,82 @@ export function Screen23SabiAssistantWonderland() {
                             </div>
                           )}
 
+                          {/* STAGE 4: GOOGLE SEARCH GROUNDING CITATIONS */}
+                          {msg.groundingSources && msg.groundingSources.length > 0 && (
+                            <div
+                              data-testid="assistant-grounding-sources"
+                              className="mt-3 rounded-[14px] bg-[#FAF7FF] border border-[#E5D9FB] p-3 space-y-2"
+                            >
+                              <div className="flex items-center gap-1.5 text-[11.5px] font-extrabold uppercase tracking-wider text-[#6C19E5]">
+                                <Globe size={13} />
+                                <span>Verified Web Sources</span>
+                              </div>
+                              <div className="flex flex-wrap gap-1.5">
+                                {msg.groundingSources.map((src) => (
+                                  <a
+                                    key={src.url}
+                                    href={src.url}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="px-2.5 py-1 rounded-[10px] bg-white border border-[#DECFFC] hover:border-[#6C19E5] text-[#260559] text-[12px] font-bold inline-flex items-center gap-1.5 max-w-full"
+                                  >
+                                    <span className="truncate max-w-[180px] sm:max-w-[240px]">
+                                      {src.domain || src.title}
+                                    </span>
+                                    <ExternalLink size={11} className="text-[#6C19E5] shrink-0" />
+                                  </a>
+                                ))}
+                              </div>
+                            </div>
+                          )}
+
+                          {/* STAGE 4: CONTEXTUAL SMART / CUSTOM / CBT LAUNCHER CARDS */}
+                          {msg.launcherCards && msg.launcherCards.length > 0 && (
+                            <div
+                              data-testid="assistant-action-launchers"
+                              className="mt-3 grid grid-cols-1 sm:grid-cols-3 gap-2"
+                            >
+                              {msg.launcherCards.map((card) => (
+                                <button
+                                  key={card.id}
+                                  type="button"
+                                  data-testid={`assistant-launcher-card-${card.kind}`}
+                                  onClick={() => {
+                                    playTapSafe();
+                                    navigate(card.route);
+                                  }}
+                                  className={`rounded-[14px] border p-2.5 text-left transition-all cursor-pointer flex flex-col justify-between gap-1.5 ${
+                                    card.kind === 'smart'
+                                      ? 'bg-[#F6F0FF] border-[#D7C3FA] hover:border-[#6C19E5]'
+                                      : card.kind === 'cbt'
+                                      ? 'bg-[#FFFDF0] border-[#F3D75B] hover:border-[#D97706]'
+                                      : 'bg-[#FAF7FF] border-[#E7DAFB] hover:border-[#6C19E5]'
+                                  }`}
+                                >
+                                  <div>
+                                    <div className="text-[12.5px] font-extrabold text-[#260559] leading-tight flex items-center gap-1.5">
+                                      {card.kind === 'smart' ? (
+                                        <Zap size={13} className="text-[#6C19E5] shrink-0" />
+                                      ) : card.kind === 'cbt' ? (
+                                        <Target size={13} className="text-[#B45309] shrink-0" />
+                                      ) : (
+                                        <SlidersHorizontal size={13} className="text-[#6C19E5] shrink-0" />
+                                      )}
+                                      <span className="truncate">{card.title}</span>
+                                    </div>
+                                    <p className="mt-0.5 text-[11px] font-semibold text-[#6E5C91] leading-snug">
+                                      {card.subtitle}
+                                    </p>
+                                  </div>
+                                  <span className="text-[11px] font-extrabold text-[#6C19E5] inline-flex items-center gap-1">
+                                    <span>{card.ctaLabel}</span>
+                                    <ArrowRight size={11} />
+                                  </span>
+                                </button>
+                              ))}
+                            </div>
+                          )}
+
                           <div className="mt-3 pt-2 border-t border-[#F3EEFD] flex items-center justify-between gap-2 flex-wrap text-[11.5px] font-bold text-[#7B689E]">
                             <span>{formatMessageTime(msg.createdAt)}</span>
                             <div className="flex items-center gap-1.5">
@@ -2535,7 +2661,7 @@ export function Screen23SabiAssistantWonderland() {
 
                 {isSending && (
                   <div className="flex justify-start">
-                    <div className="flex items-start gap-2.5 max-w-[85%]">
+                    <div className="flex items-start gap-2.5 max-w-[96%] sm:max-w-[86%]">
                       <div
                         className="w-8 h-8 rounded-[11px] bg-[#2A085E] text-[#FFE824] flex items-center justify-center shrink-0"
                         style={{ boxShadow: '0 2.5px 0 #170338' }}
@@ -2543,23 +2669,33 @@ export function Screen23SabiAssistantWonderland() {
                         <SabiBrandEmblem size={16} strokeWidth={2.4} />
                       </div>
                       <div
-                        className="rounded-[20px] rounded-bl-[6px] bg-white px-4 py-3"
+                        data-testid="assistant-streaming-bubble"
+                        className="rounded-[20px] rounded-bl-[6px] bg-white px-4 py-3 min-w-0 flex-1"
                         style={{ boxShadow: '0 3.5px 0 #E2C700' }}
                       >
-                        <div className="flex items-center gap-2.5 text-[14px] font-extrabold text-[#6C19E5]">
-                          <span className="inline-flex gap-1">
-                            <span className="w-2 h-2 rounded-full bg-[#6C19E5] animate-bounce" />
-                            <span
-                              className="w-2 h-2 rounded-full bg-[#6C19E5] animate-bounce"
-                              style={{ animationDelay: '120ms' }}
-                            />
-                            <span
-                              className="w-2 h-2 rounded-full bg-[#6C19E5] animate-bounce"
-                              style={{ animationDelay: '240ms' }}
-                            />
-                          </span>
-                          <span>SABI is thinking...</span>
-                        </div>
+                        {streamingPreviewText ? (
+                          <div className="space-y-2">
+                            <SafeAssistantMessageBody text={streamingPreviewText} />
+                            <div className="text-[11.5px] font-extrabold text-[#6C19E5] animate-pulse">
+                              Streaming reply...
+                            </div>
+                          </div>
+                        ) : (
+                          <div className="flex items-center gap-2.5 text-[14px] font-extrabold text-[#6C19E5]">
+                            <span className="inline-flex gap-1">
+                              <span className="w-2 h-2 rounded-full bg-[#6C19E5] animate-bounce" />
+                              <span
+                                className="w-2 h-2 rounded-full bg-[#6C19E5] animate-bounce"
+                                style={{ animationDelay: '120ms' }}
+                              />
+                              <span
+                                className="w-2 h-2 rounded-full bg-[#6C19E5] animate-bounce"
+                                style={{ animationDelay: '240ms' }}
+                              />
+                            </span>
+                            <span>SABI is thinking...</span>
+                          </div>
+                        )}
                       </div>
                     </div>
                   </div>

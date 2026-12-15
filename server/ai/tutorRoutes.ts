@@ -71,7 +71,7 @@ function shouldUseSyllabusFallback(req: Request): boolean {
  * in `learning_sessions` (either by explicit `sessionId` or any active CBT session on their account).
  * Fail-open if Supabase is unconfigured in unit tests so local/offline tests never break.
  */
-async function hasActiveServerCbtSession(userId: string, sessionId?: string): Promise<boolean> {
+export async function hasActiveServerCbtSession(userId: string, sessionId?: string): Promise<boolean> {
   if (!userId || userId === 'sabi-open-guest') return false;
   try {
     if (sessionId) {

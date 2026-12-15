@@ -4,6 +4,7 @@ import { buildPostLoginAdaptiveQueue } from './dailyFailurePlan';
 import { normalizeAlocMathAndMarkup } from './mathNormalization';
 import { getSubjectRatingsSnapshot } from './progressInsightsEngine';
 import { isQuestionMissingRequiredMedia } from './questionFingerprinting';
+import type { AssistantGroundingSource, AssistantLauncherCard } from './sabiChatIntent';
 import { topicsMatch } from './topicAliasMapper';
 import {
   getEconomySnapshot,
@@ -132,6 +133,8 @@ export interface AssistantChatMessage {
   creditSource?: 'assistance' | 'subscription' | 'free_open_ai' | 'free_fallback';
   preparedDirectory?: AssistantPreparedPracticeDirectory;
   attachedQuestion?: AssistantAttachedQuestion;
+  groundingSources?: AssistantGroundingSource[];
+  launcherCards?: AssistantLauncherCard[];
   isAutomatedCoachBriefing?: boolean;
   coachBriefingDate?: string;
 }
@@ -358,7 +361,31 @@ function sanitizeMessages(raw: unknown): AssistantChatMessage[] {
     )
     .map((m) => {
       const attached = sanitizeAttachedQuestion(m.attachedQuestion);
-      return attached ? { ...m, attachedQuestion: attached } : m;
+      const groundingSources = Array.isArray(m.groundingSources)
+        ? m.groundingSources.filter(
+            (src): src is AssistantGroundingSource =>
+              Boolean(src) &&
+              typeof src.title === 'string' &&
+              typeof src.url === 'string' &&
+              /^https?:\/\//i.test(src.url)
+          )
+        : undefined;
+      const launcherCards = Array.isArray(m.launcherCards)
+        ? m.launcherCards.filter(
+            (card): card is AssistantLauncherCard =>
+              Boolean(card) &&
+              typeof card.id === 'string' &&
+              (card.kind === 'smart' || card.kind === 'custom' || card.kind === 'cbt') &&
+              typeof card.title === 'string' &&
+              typeof card.route === 'string'
+          )
+        : undefined;
+      return {
+        ...m,
+        ...(attached ? { attachedQuestion: attached } : {}),
+        ...(groundingSources && groundingSources.length > 0 ? { groundingSources } : {}),
+        ...(launcherCards && launcherCards.length > 0 ? { launcherCards } : {}),
+      };
     })
     .slice(-MAX_STORED_ASSISTANT_MESSAGES);
 }

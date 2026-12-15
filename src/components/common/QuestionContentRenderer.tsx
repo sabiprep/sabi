@@ -12,8 +12,19 @@ import {
   formatHighYieldYearsBadge,
   isQuestionMissingRequiredMedia,
 } from '../../utils/questionFingerprinting';
+import {
+  computeProportionalChartXPositions,
+  parseNumberLineSpec,
+  sanitizeAndCalibrateInlineSvg,
+} from '../../utils/visualGeometry';
 
-export { extractInlineMarkdownTable, isQuestionMissingRequiredMedia };
+export {
+  computeProportionalChartXPositions,
+  extractInlineMarkdownTable,
+  isQuestionMissingRequiredMedia,
+  parseNumberLineSpec,
+  sanitizeAndCalibrateInlineSvg,
+};
 
 /**
  * Renders a structured JAMB exam table (Accounting ledgers, Economics schedules, Statistics tables).
@@ -103,7 +114,8 @@ export function QuestionTableView({
 }
 
 /**
- * Renders deterministic SVG Bar, Line, or Pie charts from structured JSON coordinates.
+ * Renders deterministic SVG Bar, Line, Pie, or Number-Line charts from structured JSON coordinates.
+ * Uses proportional numeric X-axis scaling for numeric domains and >=13px calibrated SVG labels.
  */
 export function QuestionChartView({
   chart,
@@ -114,10 +126,127 @@ export function QuestionChartView({
 }) {
   const isDark = theme === 'dark';
   const points = Array.isArray(chart.data) ? chart.data : [];
-  if (points.length === 0) return null;
+  if (points.length === 0 && chart.chartType !== 'number-line') return null;
 
-  const maxVal = Math.max(...points.map(p => Number(p.value) || 0), 1);
   const defaultPalette = ['#6C19E5', '#FF7A00', '#059669', '#260559', '#DC2626', '#D97706'];
+
+  if (chart.chartType === 'number-line') {
+    const parsedLine = parseNumberLineSpec({
+      expression: chart.expression,
+      points,
+      xMin: chart.xMin,
+      xMax: chart.xMax,
+    });
+    const axisLeft = 36;
+    const axisRight = 344;
+    const axisWidth = axisRight - axisLeft;
+    const span = Math.max(1e-6, parsedLine.maxTick - parsedLine.minTick);
+    const toX = (val: number) => axisLeft + ((val - parsedLine.minTick) / span) * axisWidth;
+
+    return (
+      <div
+        className={`my-3 rounded-[16px] p-3.5 sm:p-4 border ${
+          isDark
+            ? 'bg-white text-[#260559] border-white/20'
+            : 'bg-[#FAF7FF] text-[#260559] border-[#E2D4FA]'
+        }`}
+      >
+        {chart.title && (
+          <div className="text-[15px] sm:text-[16px] font-extrabold text-[#260559] mb-2 text-center">
+            <MathText text={chart.title} />
+          </div>
+        )}
+        <svg
+          viewBox="0 0 380 155"
+          className="w-full max-w-[440px] mx-auto h-auto overflow-visible"
+          role="img"
+          aria-label={chart.title || `Number line: ${parsedLine.expressionLabel}`}
+          data-testid="sabi-number-line-svg"
+        >
+          <text
+            x="190"
+            y="24"
+            textAnchor="middle"
+            fontSize="13.5"
+            fontWeight="800"
+            fill="#6C19E5"
+          >
+            {parsedLine.expressionLabel}
+          </text>
+          <line x1={axisLeft} y1="92" x2={axisRight} y2="92" stroke="#260559" strokeWidth="2.6" />
+          <polygon points={`${axisRight},92 ${axisRight - 10},86 ${axisRight - 10},98`} fill="#260559" />
+          <polygon points={`${axisLeft},92 ${axisLeft + 10},86 ${axisLeft + 10},98`} fill="#260559" />
+
+          {parsedLine.ticks.map((tick) => {
+            const tx = toX(tick);
+            return (
+              <g key={`nl-tick-${tick}`}>
+                <line x1={tx} y1="84" x2={tx} y2="100" stroke="#5A467A" strokeWidth="2" />
+                <text x={tx} y="122" textAnchor="middle" fontSize="13" fontWeight="800" fill="#260559">
+                  {tick}
+                </text>
+              </g>
+            );
+          })}
+
+          {parsedLine.segments.map((seg, idx) => {
+            const x1 = seg.from === '-inf' ? axisLeft + 12 : toX(seg.from);
+            const x2 = seg.to === '+inf' ? axisRight - 12 : toX(seg.to);
+            return (
+              <g key={`nl-seg-${idx}`}>
+                <line x1={x1} y1="62" x2={x2} y2="62" stroke="#6C19E5" strokeWidth="4.2" strokeLinecap="round" />
+                {seg.from === '-inf' && (
+                  <polygon points={`${x1},62 ${x1 + 10},56 ${x1 + 10},68`} fill="#6C19E5" />
+                )}
+                {seg.to === '+inf' && (
+                  <polygon points={`${x2},62 ${x2 - 10},56 ${x2 - 10},68`} fill="#6C19E5" />
+                )}
+                {seg.from !== '-inf' && (
+                  <line x1={x1} y1="62" x2={x1} y2="92" stroke="#6C19E5" strokeWidth="2" strokeDasharray="3 3" />
+                )}
+                {seg.to !== '+inf' && (
+                  <line x1={x2} y1="62" x2={x2} y2="92" stroke="#6C19E5" strokeWidth="2" strokeDasharray="3 3" />
+                )}
+              </g>
+            );
+          })}
+
+          {parsedLine.points.map((pt, idx) => {
+            const px = toX(pt.value);
+            return (
+              <g key={`nl-pt-${idx}`}>
+                <circle
+                  cx={px}
+                  cy="62"
+                  r="6"
+                  fill={pt.filled ? '#6C19E5' : '#FFFFFF'}
+                  stroke="#6C19E5"
+                  strokeWidth="3"
+                />
+                {pt.label && (
+                  <text x={px} y="47" textAnchor="middle" fontSize="13" fontWeight="800" fill="#C2410C">
+                    {pt.label}
+                  </text>
+                )}
+              </g>
+            );
+          })}
+        </svg>
+      </div>
+    );
+  }
+
+  const numericVals = points.map((p) => Number(p.value) || 0);
+  const minVal = Math.min(0, ...numericVals);
+  const maxVal = Math.max(0, ...numericVals, minVal === 0 ? 1 : 0);
+  const valSpan = Math.max(1e-6, maxVal - minVal);
+  const plotLeft = 56;
+  const plotRight = 354;
+  const plotTop = 26;
+  const plotBottom = 166;
+  const plotHeight = plotBottom - plotTop;
+  const toY = (v: number) => plotBottom - ((v - minVal) / valSpan) * plotHeight;
+  const zeroY = toY(0);
 
   return (
     <div
@@ -134,14 +263,14 @@ export function QuestionChartView({
       )}
 
       {(chart.xLabel || chart.yLabel) && (
-        <div className="flex flex-wrap items-center justify-center gap-2 mb-2 text-[11.5px] font-extrabold text-[#5A467A]">
+        <div className="flex flex-wrap items-center justify-center gap-2 mb-2 text-[13px] font-extrabold text-[#5A467A]">
           {chart.yLabel && (
-            <span className="px-2 py-0.5 rounded-full bg-white border border-[#DFCFFA]">
+            <span className="px-2.5 py-0.5 rounded-full bg-white border border-[#DFCFFA]">
               Y: {chart.yLabel}
             </span>
           )}
           {chart.xLabel && (
-            <span className="px-2 py-0.5 rounded-full bg-white border border-[#DFCFFA]">
+            <span className="px-2.5 py-0.5 rounded-full bg-white border border-[#DFCFFA]">
               X: {chart.xLabel}
             </span>
           )}
@@ -150,35 +279,38 @@ export function QuestionChartView({
 
       {chart.chartType === 'bar' || chart.chartType === 'line' ? (
         <svg
-          viewBox="0 0 360 198"
-          className="w-full max-w-[420px] mx-auto h-auto overflow-visible"
+          viewBox="0 0 380 218"
+          className="w-full max-w-[440px] mx-auto h-auto overflow-visible"
           role="img"
           aria-label={chart.title || 'Question graph'}
+          data-testid={chart.chartType === 'line' ? 'sabi-line-chart-svg' : 'sabi-bar-chart-svg'}
         >
-          {/* Axes */}
-          <line x1="42" y1="16" x2="42" y2="150" stroke="#4A356E" strokeWidth="2" />
-          <line x1="42" y1="150" x2="342" y2="150" stroke="#4A356E" strokeWidth="2" />
+          {/* Y-Axis */}
+          <line x1={plotLeft} y1={plotTop - 8} x2={plotLeft} y2={plotBottom} stroke="#4A356E" strokeWidth="2.2" />
+          {/* X-Axis (at y=0 baseline) */}
+          <line x1={plotLeft} y1={zeroY} x2={plotRight} y2={zeroY} stroke="#4A356E" strokeWidth="2.2" />
 
           {/* Horizontal grid lines */}
           {[0, 0.25, 0.5, 0.75, 1].map((ratio, idx) => {
-            const y = 150 - ratio * 124;
-            const labelVal = Math.round(ratio * maxVal * 10) / 10;
+            const val = minVal + ratio * valSpan;
+            const y = toY(val);
+            const labelVal = Math.round(val * 10) / 10;
             return (
               <g key={`grid-${idx}`}>
                 <line
-                  x1="42"
+                  x1={plotLeft}
                   y1={y}
-                  x2="342"
+                  x2={plotRight}
                   y2={y}
                   stroke="#E5DCF7"
                   strokeDasharray="3 3"
                   strokeWidth="1"
                 />
                 <text
-                  x="36"
-                  y={y + 4}
+                  x={plotLeft - 8}
+                  y={y + 4.5}
                   textAnchor="end"
-                  fontSize="10"
+                  fontSize="13"
                   fontWeight="700"
                   fill="#5A467A"
                 >
@@ -188,32 +320,42 @@ export function QuestionChartView({
             );
           })}
 
-          {chart.chartType === 'bar' &&
-            points.map((pt, idx) => {
-              const slotWidth = 285 / points.length;
-              const barWidth = Math.min(36, slotWidth * 0.62);
-              const x = 50 + idx * slotWidth + (slotWidth - barWidth) / 2;
-              const barHeight = Math.max(2, (Number(pt.value) / maxVal) * 124);
-              const y = 150 - barHeight;
+          {chart.chartType === 'bar' && (() => {
+            const xAxisLayout = computeProportionalChartXPositions(
+              points,
+              plotLeft + 24,
+              plotRight - plotLeft - 48
+            );
+            const barWidth = xAxisLayout.isNumericAxis
+              ? Math.max(16, Math.min(34, 210 / Math.max(points.length, 1)))
+              : Math.min(38, ((plotRight - plotLeft - 24) / points.length) * 0.62);
+
+            return points.map((pt, idx) => {
+              const cx = xAxisLayout.positions[idx] ?? plotLeft + 32;
+              const x = cx - barWidth / 2;
+              const val = Number(pt.value) || 0;
+              const barY = toY(val);
+              const barTop = Math.min(barY, zeroY);
+              const barHeight = Math.max(3, Math.abs(zeroY - barY));
               const fill = pt.color || defaultPalette[idx % defaultPalette.length];
               return (
-                <g key={`bar-${idx}`}>
-                  <rect x={x} y={y} width={barWidth} height={barHeight} rx="4" fill={fill} />
+                <g key={`bar-${idx}`} data-x={cx.toFixed(1)}>
+                  <rect x={x} y={barTop} width={barWidth} height={barHeight} rx="4" fill={fill} />
                   <text
-                    x={x + barWidth / 2}
-                    y={y - 5}
+                    x={cx}
+                    y={val >= 0 ? barTop - 6 : barTop + barHeight + 14}
                     textAnchor="middle"
-                    fontSize="10"
+                    fontSize="13"
                     fontWeight="800"
                     fill="#260559"
                   >
                     {pt.value}
                   </text>
                   <text
-                    x={x + barWidth / 2}
-                    y="166"
+                    x={cx}
+                    y={plotBottom + 20}
                     textAnchor="middle"
-                    fontSize="10"
+                    fontSize="13"
                     fontWeight="700"
                     fill="#3B2264"
                   >
@@ -221,35 +363,38 @@ export function QuestionChartView({
                   </text>
                 </g>
               );
-            })}
+            });
+          })()}
 
-          {chart.chartType === 'line' && (
-            <>
-              <polyline
-                fill="none"
-                stroke="#6C19E5"
-                strokeWidth="2.8"
-                points={points
-                  .map((pt, idx) => {
-                    const step = points.length > 1 ? 270 / (points.length - 1) : 0;
-                    const x = 55 + idx * step;
-                    const y = 150 - (Number(pt.value) / maxVal) * 124;
-                    return `${x},${y}`;
-                  })
-                  .join(' ')}
-              />
-              {points.map((pt, idx) => {
-                const step = points.length > 1 ? 270 / (points.length - 1) : 0;
-                const x = 55 + idx * step;
-                const y = 150 - (Number(pt.value) / maxVal) * 124;
-                return (
-                  <g key={`pt-${idx}`}>
-                    <circle cx={x} cy={y} r="4.5" fill="#FF7A00" stroke="#fff" strokeWidth="1.5" />
+          {chart.chartType === 'line' && (() => {
+            const xAxisLayout = computeProportionalChartXPositions(
+              points,
+              plotLeft + 18,
+              plotRight - plotLeft - 36
+            );
+            const coords = points.map((pt, idx) => ({
+              x: xAxisLayout.positions[idx] ?? plotLeft + 18,
+              y: toY(Number(pt.value) || 0),
+              pt,
+            }));
+            return (
+              <>
+                <polyline
+                  fill="none"
+                  stroke="#6C19E5"
+                  strokeWidth="3"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  points={coords.map((c) => `${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(' ')}
+                />
+                {coords.map(({ x, y, pt }, idx) => (
+                  <g key={`pt-${idx}`} data-x={x.toFixed(1)}>
+                    <circle cx={x} cy={y} r="5" fill="#FF7A00" stroke="#fff" strokeWidth="1.6" />
                     <text
                       x={x}
-                      y={y - 7}
+                      y={y - 9}
                       textAnchor="middle"
-                      fontSize="10"
+                      fontSize="13"
                       fontWeight="800"
                       fill="#260559"
                     >
@@ -257,25 +402,25 @@ export function QuestionChartView({
                     </text>
                     <text
                       x={x}
-                      y="166"
+                      y={plotBottom + 20}
                       textAnchor="middle"
-                      fontSize="10"
+                      fontSize="13"
                       fontWeight="700"
                       fill="#3B2264"
                     >
                       {pt.label}
                     </text>
                   </g>
-                );
-              })}
-            </>
-          )}
+                ))}
+              </>
+            );
+          })()}
         </svg>
       ) : (
         <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
           <svg
-            viewBox="0 0 180 180"
-            className="w-[155px] h-[155px] shrink-0 overflow-visible"
+            viewBox="0 0 200 200"
+            className="w-[172px] h-[172px] shrink-0 overflow-visible"
             role="img"
             aria-label={chart.title || 'Pie chart'}
             data-testid="sabi-pie-chart-svg"
@@ -286,9 +431,9 @@ export function QuestionChartView({
                 1
               );
               let cumulativeAngle = -Math.PI / 2;
-              const cx = 90;
-              const cy = 90;
-              const r = 74;
+              const cx = 100;
+              const cy = 100;
+              const r = 82;
 
               return points.map((pt, idx) => {
                 const val = Math.max(0, Number(pt.value) || 0);
@@ -331,9 +476,9 @@ export function QuestionChartView({
                     {pct >= 9 && (
                       <text
                         x={lx}
-                        y={ly + 4}
+                        y={ly + 4.5}
                         textAnchor="middle"
-                        fontSize="11"
+                        fontSize="13"
                         fontWeight="800"
                         fill="#FFFFFF"
                       >
@@ -482,12 +627,7 @@ export function QuestionMediaView({
           <div
             className="w-full max-w-[380px] flex items-center justify-center [&>svg]:w-full [&>svg]:h-auto [&>svg]:max-h-[240px]"
             dangerouslySetInnerHTML={{
-              __html: mediaPayload!.svg!
-                .replace(/<script[\s\S]*?>[\s\S]*?<\/script>/gi, '')
-                .replace(/<(?:foreignObject|iframe|object|embed)[\s\S]*?>[\s\S]*?<\/(?:foreignObject|iframe|object|embed)>/gi, '')
-                .replace(/<(?:foreignObject|iframe|object|embed)[^>]*\/?>/gi, '')
-                .replace(/\son[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '')
-                .replace(/(?:javascript|data:text\/html)\s*:/gi, ''),
+              __html: sanitizeAndCalibrateInlineSvg(mediaPayload!.svg!),
             }}
           />
           {mediaPayload?.caption && (

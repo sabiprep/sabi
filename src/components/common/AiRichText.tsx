@@ -1,7 +1,13 @@
 import React from 'react';
 import MathText from '../MathText';
 import type { QuestionChartPayload, QuestionTablePayload } from '../../types';
+import {
+  parseNumberLineSpec,
+  sanitizeAndCalibrateInlineSvg,
+} from '../../utils/visualGeometry';
 import { QuestionChartView, QuestionTableView } from './QuestionContentRenderer';
+
+export { parseNumberLineSpec, sanitizeAndCalibrateInlineSvg };
 
 export type AiDiagramShapeType =
   | 'right-triangle'
@@ -123,17 +129,35 @@ export function parseAiTableFence(rawBody: string): QuestionTablePayload | null 
 
 export function parseAiChartFence(
   rawBody: string,
-  fenceHint: 'chart' | 'pie' | 'bar' | 'line' | 'graph' = 'chart'
+  fenceHint: 'chart' | 'pie' | 'bar' | 'line' | 'graph' | 'number-line' = 'chart'
 ): QuestionChartPayload | null {
   const trimmed = rawBody.trim();
   if (!trimmed) return null;
 
-  const defaultType: 'bar' | 'line' | 'pie' =
-    fenceHint === 'pie' ? 'pie' : fenceHint === 'line' ? 'line' : 'bar';
+  const defaultType: 'bar' | 'line' | 'pie' | 'number-line' =
+    fenceHint === 'pie'
+      ? 'pie'
+      : fenceHint === 'line'
+      ? 'line'
+      : fenceHint === 'number-line'
+      ? 'number-line'
+      : 'bar';
 
   if (trimmed.startsWith('[') || trimmed.startsWith('{')) {
     try {
       const parsed = JSON.parse(trimmed);
+      const rawType = String(
+        (!Array.isArray(parsed) && (parsed?.chartType || parsed?.type)) || defaultType
+      ).toLowerCase();
+      const chartType: 'bar' | 'line' | 'pie' | 'number-line' =
+        rawType === 'pie'
+          ? 'pie'
+          : rawType === 'line'
+          ? 'line'
+          : rawType.includes('number')
+          ? 'number-line'
+          : 'bar';
+
       const rawArray = Array.isArray(parsed)
         ? parsed
         : Array.isArray(parsed?.data)
@@ -145,12 +169,25 @@ export function parseAiChartFence(
           }))
         : null;
 
+      if (chartType === 'number-line' && !Array.isArray(parsed) && typeof parsed?.expression === 'string') {
+        return {
+          chartType: 'number-line',
+          title: typeof parsed?.title === 'string' ? parsed.title : undefined,
+          expression: parsed.expression,
+          xMin: typeof parsed?.xMin === 'number' ? parsed.xMin : undefined,
+          xMax: typeof parsed?.xMax === 'number' ? parsed.xMax : undefined,
+          data: Array.isArray(rawArray)
+            ? rawArray
+                .map((d: Record<string, unknown>) => ({
+                  label: String(d?.label ?? d?.name ?? d?.x ?? ''),
+                  value: Number(d?.value ?? d?.y ?? 0) || 0,
+                }))
+                .filter((d: { label: string }) => d.label.length > 0)
+            : [],
+        };
+      }
+
       if (rawArray && rawArray.length > 0) {
-        const rawType = String(
-          (!Array.isArray(parsed) && (parsed?.chartType || parsed?.type)) || defaultType
-        ).toLowerCase();
-        const chartType: 'bar' | 'line' | 'pie' =
-          rawType === 'pie' ? 'pie' : rawType === 'line' ? 'line' : 'bar';
         return {
           chartType,
           title:
@@ -165,6 +202,8 @@ export function parseAiChartFence(
             !Array.isArray(parsed) && typeof parsed?.yLabel === 'string'
               ? parsed.yLabel
               : undefined,
+          xMin: !Array.isArray(parsed) && typeof parsed?.xMin === 'number' ? parsed.xMin : undefined,
+          xMax: !Array.isArray(parsed) && typeof parsed?.xMax === 'number' ? parsed.xMax : undefined,
           data: rawArray
             .map((d: Record<string, unknown>) => ({
               label: String(d?.label ?? d?.name ?? d?.x ?? ''),
@@ -183,16 +222,20 @@ export function parseAiChartFence(
     .split('\n')
     .map((l) => l.trim())
     .filter(Boolean);
-  let chartType: 'bar' | 'line' | 'pie' = defaultType;
+  let chartType: 'bar' | 'line' | 'pie' | 'number-line' = defaultType;
   let title: string | undefined;
   let xLabel: string | undefined;
   let yLabel: string | undefined;
+  let expression: string | undefined;
+  let xMin: number | undefined;
+  let xMax: number | undefined;
   const data: { label: string; value: number }[] = [];
 
   for (const line of lines) {
     if (/^(?:type|chartType)\s*:/i.test(line)) {
       const t = line.replace(/^(?:type|chartType)\s*:/i, '').trim().toLowerCase();
       if (t === 'pie' || t === 'line' || t === 'bar') chartType = t;
+      else if (t.includes('number')) chartType = 'number-line';
       continue;
     }
     if (/^(?:title|caption)\s*:/i.test(line)) {
@@ -205,6 +248,20 @@ export function parseAiChartFence(
     }
     if (/^ylabel\s*:/i.test(line)) {
       yLabel = line.replace(/^ylabel\s*:/i, '').trim();
+      continue;
+    }
+    if (/^expression\s*:/i.test(line)) {
+      expression = line.replace(/^expression\s*:/i, '').trim();
+      continue;
+    }
+    if (/^xmin\s*:/i.test(line)) {
+      const n = Number(line.replace(/^xmin\s*:/i, '').trim());
+      if (Number.isFinite(n)) xMin = n;
+      continue;
+    }
+    if (/^xmax\s*:/i.test(line)) {
+      const n = Number(line.replace(/^xmax\s*:/i, '').trim());
+      if (Number.isFinite(n)) xMax = n;
       continue;
     }
 
@@ -233,12 +290,25 @@ export function parseAiChartFence(
     }
   }
 
+  if (chartType === 'number-line' && (expression || data.length > 0)) {
+    return {
+      chartType,
+      ...(title ? { title } : {}),
+      ...(expression ? { expression } : {}),
+      ...(xMin !== undefined ? { xMin } : {}),
+      ...(xMax !== undefined ? { xMax } : {}),
+      data,
+    };
+  }
+
   if (data.length === 0) return null;
   return {
     chartType,
     ...(title ? { title } : {}),
     ...(xLabel ? { xLabel } : {}),
     ...(yLabel ? { yLabel } : {}),
+    ...(xMin !== undefined ? { xMin } : {}),
+    ...(xMax !== undefined ? { xMax } : {}),
     data,
   };
 }
@@ -519,8 +589,8 @@ function renderParametricCoordinateGraph(labels: Record<string, string>) {
             <circle cx={cx} cy={cy} r="4.5" fill={idx === 0 ? '#FF7A00' : '#059669'} stroke="#fff" strokeWidth="1.4" />
             <text
               x={Math.min(right - 18, Math.max(left + 18, cx + 6))}
-              y={Math.max(top + 12, cy - 7)}
-              fontSize="10"
+              y={Math.max(top + 14, cy - 8)}
+              fontSize="13"
               fontWeight="800"
               fill="#260559"
             >
@@ -531,17 +601,17 @@ function renderParametricCoordinateGraph(labels: Record<string, string>) {
       })}
 
       {/* Axis labels & Bounds */}
-      <text x={right + 6} y={xAxisY + 4} fontSize="11.5" fontWeight="800" fill="#260559">
+      <text x={right + 6} y={xAxisY + 4} fontSize="13" fontWeight="800" fill="#260559">
         {labels.xlabel || 'x'}
       </text>
-      <text x={yAxisX + 6} y={top + 4} fontSize="11.5" fontWeight="800" fill="#260559">
+      <text x={yAxisX + 6} y={top + 4} fontSize="13" fontWeight="800" fill="#260559">
         {labels.ylabel || 'y'}
       </text>
-      <text x={left} y="170" fontSize="10" fontWeight="700" fill="#5A467A">
+      <text x={left} y="174" fontSize="13" fontWeight="700" fill="#5A467A">
         x ∈ [{xmin}, {xmax}]
       </text>
       {(eq || labels.vertex) && (
-        <text x={right} y="170" textAnchor="end" fontSize="10.5" fontWeight="800" fill="#6C19E5">
+        <text x={right} y="174" textAnchor="end" fontSize="13" fontWeight="800" fill="#6C19E5">
           {eq || labels.vertex}
         </text>
       )}
@@ -556,12 +626,8 @@ export function AiDiagramView({ spec }: { spec: AiDiagramSpec }) {
   const labels = spec.labels || {};
 
   if (spec.shapeType === 'custom-svg' && spec.svg) {
-    const safeSvg = spec.svg
-      .replace(/<script[\s\S]*?>[\s\S]*?<\/script>/gi, '')
-      .replace(/<(?:foreignObject|iframe|object|embed)[\s\S]*?>[\s\S]*?<\/(?:foreignObject|iframe|object|embed)>/gi, '')
-      .replace(/<(?:foreignObject|iframe|object|embed)[^>]*\/?>/gi, '')
-      .replace(/\son[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '')
-      .replace(/(?:javascript|data:text\/html)\s*:/gi, '');
+    const safeSvg = sanitizeAndCalibrateInlineSvg(spec.svg);
+    if (!safeSvg) return null;
     return (
       <div
         data-testid="ai-rich-shape-diagram"
@@ -573,7 +639,8 @@ export function AiDiagramView({ spec }: { spec: AiDiagramSpec }) {
           </div>
         )}
         <div
-          className="w-full max-w-[340px] flex items-center justify-center [&>svg]:w-full [&>svg]:h-auto [&>svg]:max-h-[210px]"
+          data-testid="ai-custom-inline-svg"
+          className="w-full max-w-[380px] flex items-center justify-center [&>svg]:w-full [&>svg]:h-auto [&>svg]:max-h-[240px]"
           dangerouslySetInnerHTML={{ __html: safeSvg }}
         />
         {spec.caption && (
@@ -597,8 +664,8 @@ export function AiDiagramView({ spec }: { spec: AiDiagramSpec }) {
       )}
 
       <svg
-        viewBox="0 0 320 185"
-        className="w-full max-w-[360px] h-auto overflow-visible"
+        viewBox="0 0 330 192"
+        className="w-full max-w-[380px] h-auto overflow-visible"
         role="img"
         aria-label={spec.title || `JAMB ${spec.shapeType} diagram`}
       >
@@ -623,16 +690,16 @@ export function AiDiagramView({ spec }: { spec: AiDiagramSpec }) {
               stroke="#FF7A00"
               strokeWidth="2.5"
             />
-            <text x="184" y="140" fontSize="12" fontWeight="800" fill="#C2410C">
+            <text x="184" y="140" fontSize="13" fontWeight="800" fill="#C2410C">
               {labels.angle || 'θ'}
             </text>
-            <text x="145" y="168" textAnchor="middle" fontSize="12.5" fontWeight="800" fill="#260559">
+            <text x="145" y="170" textAnchor="middle" fontSize="13.5" fontWeight="800" fill="#260559">
               {labels.base || labels.adjacent || labels.b || 'Adjacent (b)'}
             </text>
-            <text x="44" y="96" textAnchor="end" fontSize="12.5" fontWeight="800" fill="#260559">
+            <text x="44" y="96" textAnchor="end" fontSize="13.5" fontWeight="800" fill="#260559">
               {labels.height || labels.opposite || labels.a || 'Opposite (a)'}
             </text>
-            <text x="158" y="82" textAnchor="start" fontSize="12.5" fontWeight="800" fill="#6C19E5">
+            <text x="158" y="82" textAnchor="start" fontSize="13.5" fontWeight="800" fill="#6C19E5">
               {labels.hypotenuse || labels.c || 'Hypotenuse (c)'}
             </text>
           </g>
@@ -656,19 +723,19 @@ export function AiDiagramView({ spec }: { spec: AiDiagramSpec }) {
               strokeWidth="2"
               strokeDasharray="4 4"
             />
-            <text x="160" y="18" textAnchor="middle" fontSize="12" fontWeight="800" fill="#260559">
+            <text x="160" y="18" textAnchor="middle" fontSize="13" fontWeight="800" fill="#260559">
               {labels.top || 'A'}
             </text>
-            <text x="40" y="158" textAnchor="end" fontSize="12" fontWeight="800" fill="#260559">
+            <text x="40" y="158" textAnchor="end" fontSize="13" fontWeight="800" fill="#260559">
               {labels.left || 'B'}
             </text>
-            <text x="280" y="158" textAnchor="start" fontSize="12" fontWeight="800" fill="#260559">
+            <text x="280" y="158" textAnchor="start" fontSize="13" fontWeight="800" fill="#260559">
               {labels.right || 'C'}
             </text>
-            <text x="166" y="100" fontSize="11.5" fontWeight="800" fill="#C2410C">
+            <text x="166" y="100" fontSize="13" fontWeight="800" fill="#C2410C">
               {labels.height || 'h'}
             </text>
-            <text x="160" y="171" textAnchor="middle" fontSize="12" fontWeight="800" fill="#260559">
+            <text x="160" y="173" textAnchor="middle" fontSize="13" fontWeight="800" fill="#260559">
               {labels.base || 'Base (b)'}
             </text>
           </g>
@@ -690,20 +757,20 @@ export function AiDiagramView({ spec }: { spec: AiDiagramSpec }) {
             {labels.chord && (
               <>
                 <line x1="112" y1="134" x2="208" y2="134" stroke="#059669" strokeWidth="2.6" />
-                <text x="160" y="148" textAnchor="middle" fontSize="11.5" fontWeight="800" fill="#059669">
+                <text x="160" y="150" textAnchor="middle" fontSize="13" fontWeight="800" fill="#059669">
                   {labels.chord}
                 </text>
               </>
             )}
             {labels.angle && (
-              <text x="178" y="79" fontSize="11.5" fontWeight="800" fill="#C2410C">
+              <text x="178" y="79" fontSize="13" fontWeight="800" fill="#C2410C">
                 {labels.angle}
               </text>
             )}
-            <text x="194" y="106" textAnchor="middle" fontSize="12.5" fontWeight="800" fill="#C2410C">
+            <text x="194" y="108" textAnchor="middle" fontSize="13.5" fontWeight="800" fill="#C2410C">
               {labels.radius || labels.r || 'r'}
             </text>
-            <text x="150" y="96" textAnchor="end" fontSize="11.5" fontWeight="800" fill="#260559">
+            <text x="150" y="96" textAnchor="end" fontSize="13" fontWeight="800" fill="#260559">
               O
             </text>
           </g>
@@ -730,10 +797,10 @@ export function AiDiagramView({ spec }: { spec: AiDiagramSpec }) {
               strokeWidth="2"
               strokeDasharray="5 4"
             />
-            <text x="160" y="165" textAnchor="middle" fontSize="12.5" fontWeight="800" fill="#260559">
+            <text x="160" y="167" textAnchor="middle" fontSize="13.5" fontWeight="800" fill="#260559">
               {labels.length || labels.l || 'Length (L)'}
             </text>
-            <text x="268" y="95" textAnchor="start" fontSize="12.5" fontWeight="800" fill="#260559">
+            <text x="268" y="95" textAnchor="start" fontSize="13.5" fontWeight="800" fill="#260559">
               {labels.width || labels.w || 'Width (W)'}
             </text>
           </g>
@@ -749,13 +816,13 @@ export function AiDiagramView({ spec }: { spec: AiDiagramSpec }) {
               strokeLinejoin="round"
             />
             <line x1="96" y1="42" x2="96" y2="142" stroke="#FF7A00" strokeWidth="2.2" strokeDasharray="4 4" />
-            <text x="160" y="33" textAnchor="middle" fontSize="12" fontWeight="800" fill="#260559">
+            <text x="160" y="33" textAnchor="middle" fontSize="13" fontWeight="800" fill="#260559">
               {labels.a || labels.top || 'a'}
             </text>
-            <text x="160" y="163" textAnchor="middle" fontSize="12" fontWeight="800" fill="#260559">
+            <text x="160" y="165" textAnchor="middle" fontSize="13" fontWeight="800" fill="#260559">
               {labels.b || labels.base || 'b'}
             </text>
-            <text x="103" y="96" fontSize="12" fontWeight="800" fill="#C2410C">
+            <text x="103" y="96" fontSize="13" fontWeight="800" fill="#C2410C">
               {labels.h || labels.height || 'h'}
             </text>
           </g>
@@ -766,10 +833,10 @@ export function AiDiagramView({ spec }: { spec: AiDiagramSpec }) {
             <path d="M 105 46 L 105 138 A 55 18 0 0 0 215 138 L 215 46 Z" fill="#EFE6FF" stroke="#6C19E5" strokeWidth="2.8" />
             <ellipse cx="160" cy="46" rx="55" ry="18" fill="#DFCFFA" stroke="#6C19E5" strokeWidth="2.8" />
             <line x1="160" y1="46" x2="215" y2="46" stroke="#FF7A00" strokeWidth="2.4" />
-            <text x="188" y="40" textAnchor="middle" fontSize="12" fontWeight="800" fill="#C2410C">
+            <text x="188" y="38" textAnchor="middle" fontSize="13" fontWeight="800" fill="#C2410C">
               {labels.radius || labels.r || 'r'}
             </text>
-            <text x="226" y="96" fontSize="12.5" fontWeight="800" fill="#260559">
+            <text x="226" y="96" fontSize="13.5" fontWeight="800" fill="#260559">
               {labels.height || labels.h || 'h'}
             </text>
           </g>
@@ -781,13 +848,13 @@ export function AiDiagramView({ spec }: { spec: AiDiagramSpec }) {
             <ellipse cx="160" cy="142" rx="62" ry="16" fill="#DFCFFA" stroke="#6C19E5" strokeWidth="2.6" />
             <line x1="160" y1="26" x2="160" y2="142" stroke="#FF7A00" strokeWidth="2.2" strokeDasharray="4 4" />
             <line x1="160" y1="142" x2="222" y2="142" stroke="#059669" strokeWidth="2.2" />
-            <text x="166" y="94" fontSize="12" fontWeight="800" fill="#C2410C">
+            <text x="166" y="94" fontSize="13" fontWeight="800" fill="#C2410C">
               {labels.height || labels.h || 'h'}
             </text>
-            <text x="192" y="137" textAnchor="middle" fontSize="12" fontWeight="800" fill="#059669">
+            <text x="192" y="137" textAnchor="middle" fontSize="13" fontWeight="800" fill="#059669">
               {labels.radius || labels.r || 'r'}
             </text>
-            <text x="200" y="82" fontSize="12" fontWeight="800" fill="#6C19E5">
+            <text x="200" y="82" fontSize="13" fontWeight="800" fill="#6C19E5">
               {labels.slant || labels.l || 'l'}
             </text>
           </g>
@@ -802,12 +869,12 @@ export function AiDiagramView({ spec }: { spec: AiDiagramSpec }) {
             <line x1="48" y1="152" x2="286" y2="152" stroke="#260559" strokeWidth="2.4" />
             {/* Demand Curve D */}
             <line x1="72" y1="36" x2="252" y2="136" stroke="#6C19E5" strokeWidth="3.2" />
-            <text x="256" y="138" fontSize="12" fontWeight="800" fill="#6C19E5">
+            <text x="256" y="138" fontSize="13" fontWeight="800" fill="#6C19E5">
               D
             </text>
             {/* Supply Curve S */}
             <line x1="72" y1="136" x2="252" y2="36" stroke="#059669" strokeWidth="3.2" />
-            <text x="256" y="38" fontSize="12" fontWeight="800" fill="#059669">
+            <text x="256" y="38" fontSize="13" fontWeight="800" fill="#059669">
               S
             </text>
             {/* Equilibrium E */}
@@ -817,77 +884,117 @@ export function AiDiagramView({ spec }: { spec: AiDiagramSpec }) {
             {labels.shift && (
               <>
                 <line x1="102" y1="30" x2="278" y2="128" stroke="#6C19E5" strokeWidth="2.2" strokeDasharray="5 4" />
-                <text x="280" y="128" fontSize="11" fontWeight="800" fill="#6C19E5">
+                <text x="282" y="128" fontSize="13" fontWeight="800" fill="#6C19E5">
                   D₁
                 </text>
               </>
             )}
-            <text x="41" y="90" textAnchor="end" fontSize="11.5" fontWeight="800" fill="#C2410C">
+            <text x="41" y="90" textAnchor="end" fontSize="13" fontWeight="800" fill="#C2410C">
               {labels.p || 'P*'}
             </text>
-            <text x="162" y="168" textAnchor="middle" fontSize="11.5" fontWeight="800" fill="#C2410C">
+            <text x="162" y="170" textAnchor="middle" fontSize="13" fontWeight="800" fill="#C2410C">
               {labels.q || 'Q*'}
             </text>
-            <text x="38" y="24" textAnchor="end" fontSize="11" fontWeight="800" fill="#260559">
+            <text x="40" y="24" textAnchor="end" fontSize="13" fontWeight="800" fill="#260559">
               Price
             </text>
-            <text x="282" y="168" textAnchor="end" fontSize="11" fontWeight="800" fill="#260559">
+            <text x="286" y="170" textAnchor="end" fontSize="13" fontWeight="800" fill="#260559">
               Qty
             </text>
           </g>
         )}
 
-        {spec.shapeType === 'number-line' && (
-          <g>
-            <line x1="28" y1="92" x2="292" y2="92" stroke="#260559" strokeWidth="2.6" />
-            <polygon points="292,92 282,86 282,98" fill="#260559" />
-            <polygon points="28,92 38,86 38,98" fill="#260559" />
-            {[-4, -2, 0, 2, 4].map((tick, idx) => {
-              const x = 60 + idx * 50;
-              return (
-                <g key={`nl-${tick}`}>
-                  <line x1={x} y1="85" x2={x} y2="99" stroke="#5A467A" strokeWidth="2" />
-                  <text x={x} y="116" textAnchor="middle" fontSize="11" fontWeight="800" fill="#260559">
-                    {tick}
-                  </text>
-                </g>
-              );
-            })}
-            <line x1="110" y1="68" x2="260" y2="68" stroke="#6C19E5" strokeWidth="4" />
-            <line x1="110" y1="68" x2="110" y2="92" stroke="#6C19E5" strokeWidth="2" strokeDasharray="3 3" />
-            <circle cx="110" cy="68" r="5.5" fill="#FFFFFF" stroke="#6C19E5" strokeWidth="3" />
-            <circle cx="260" cy="68" r="5.5" fill="#6C19E5" />
-            <text x="160" y="45" textAnchor="middle" fontSize="12.5" fontWeight="800" fill="#6C19E5">
-              {labels.expression || 'Solution Interval'}
-            </text>
-          </g>
-        )}
+        {spec.shapeType === 'number-line' && (() => {
+          const parsedLine = parseNumberLineSpec({
+            expression: labels.expression || labels.inequality,
+            labels,
+          });
+          const axisLeft = 30;
+          const axisRight = 300;
+          const axisWidth = axisRight - axisLeft;
+          const span = Math.max(1e-6, parsedLine.maxTick - parsedLine.minTick);
+          const toX = (val: number) => axisLeft + ((val - parsedLine.minTick) / span) * axisWidth;
+
+          return (
+            <g data-testid="ai-dynamic-number-line">
+              <text x="165" y="34" textAnchor="middle" fontSize="13.5" fontWeight="800" fill="#6C19E5">
+                {parsedLine.expressionLabel}
+              </text>
+              <line x1={axisLeft} y1="104" x2={axisRight} y2="104" stroke="#260559" strokeWidth="2.6" />
+              <polygon points={`${axisRight},104 ${axisRight - 10},98 ${axisRight - 10},110`} fill="#260559" />
+              <polygon points={`${axisLeft},104 ${axisLeft + 10},98 ${axisLeft + 10},110`} fill="#260559" />
+              {parsedLine.ticks.map((tick) => {
+                const x = toX(tick);
+                return (
+                  <g key={`nl-${tick}`}>
+                    <line x1={x} y1="96" x2={x} y2="112" stroke="#5A467A" strokeWidth="2" />
+                    <text x={x} y="132" textAnchor="middle" fontSize="13" fontWeight="800" fill="#260559">
+                      {tick}
+                    </text>
+                  </g>
+                );
+              })}
+              {parsedLine.segments.map((seg, idx) => {
+                const x1 = seg.from === '-inf' ? axisLeft + 10 : toX(seg.from);
+                const x2 = seg.to === '+inf' ? axisRight - 10 : toX(seg.to);
+                return (
+                  <g key={`nl-seg-${idx}`}>
+                    <line x1={x1} y1="74" x2={x2} y2="74" stroke="#6C19E5" strokeWidth="4.2" strokeLinecap="round" />
+                    {seg.from === '-inf' && (
+                      <polygon points={`${x1},74 ${x1 + 10},68 ${x1 + 10},80`} fill="#6C19E5" />
+                    )}
+                    {seg.to === '+inf' && (
+                      <polygon points={`${x2},74 ${x2 - 10},68 ${x2 - 10},80`} fill="#6C19E5" />
+                    )}
+                    {seg.from !== '-inf' && (
+                      <line x1={x1} y1="74" x2={x1} y2="104" stroke="#6C19E5" strokeWidth="2" strokeDasharray="3 3" />
+                    )}
+                    {seg.to !== '+inf' && (
+                      <line x1={x2} y1="74" x2={x2} y2="104" stroke="#6C19E5" strokeWidth="2" strokeDasharray="3 3" />
+                    )}
+                  </g>
+                );
+              })}
+              {parsedLine.points.map((pt, idx) => (
+                <circle
+                  key={`nl-pt-${idx}`}
+                  cx={toX(pt.value)}
+                  cy="74"
+                  r="6"
+                  fill={pt.filled ? '#6C19E5' : '#FFFFFF'}
+                  stroke="#6C19E5"
+                  strokeWidth="3"
+                />
+              ))}
+            </g>
+          );
+        })()}
 
         {spec.shapeType === 'venn' && (
           <g>
-            <rect x="34" y="24" width="252" height="136" rx="14" fill="#FFFFFF" stroke="#260559" strokeWidth="2.2" />
-            <circle cx="128" cy="94" r="48" fill="rgba(108, 25, 229, 0.16)" stroke="#6C19E5" strokeWidth="2.8" />
-            <circle cx="192" cy="94" r="48" fill="rgba(255, 122, 0, 0.16)" stroke="#FF7A00" strokeWidth="2.8" />
-            <text x="92" y="42" textAnchor="middle" fontSize="11.5" fontWeight="800" fill="#6C19E5">
+            <rect x="34" y="24" width="262" height="140" rx="14" fill="#FFFFFF" stroke="#260559" strokeWidth="2.2" />
+            <circle cx="132" cy="96" r="48" fill="rgba(108, 25, 229, 0.16)" stroke="#6C19E5" strokeWidth="2.8" />
+            <circle cx="198" cy="96" r="48" fill="rgba(255, 122, 0, 0.16)" stroke="#FF7A00" strokeWidth="2.8" />
+            <text x="94" y="44" textAnchor="middle" fontSize="13" fontWeight="800" fill="#6C19E5">
               {labels.setA || 'A'}
             </text>
-            <text x="228" y="42" textAnchor="middle" fontSize="11.5" fontWeight="800" fill="#C2410C">
+            <text x="234" y="44" textAnchor="middle" fontSize="13" fontWeight="800" fill="#C2410C">
               {labels.setB || 'B'}
             </text>
-            <text x="102" y="98" textAnchor="middle" fontSize="12.5" fontWeight="800" fill="#260559">
+            <text x="106" y="100" textAnchor="middle" fontSize="13" fontWeight="800" fill="#260559">
               {labels.onlyA || 'A only'}
             </text>
-            <text x="160" y="98" textAnchor="middle" fontSize="12.5" fontWeight="800" fill="#6C19E5">
+            <text x="165" y="100" textAnchor="middle" fontSize="13" fontWeight="800" fill="#6C19E5">
               {labels.both || 'A ∩ B'}
             </text>
-            <text x="218" y="98" textAnchor="middle" fontSize="12.5" fontWeight="800" fill="#260559">
+            <text x="224" y="100" textAnchor="middle" fontSize="13" fontWeight="800" fill="#260559">
               {labels.onlyB || 'B only'}
             </text>
-            <text x="266" y="42" textAnchor="end" fontSize="10.5" fontWeight="800" fill="#5A467A">
+            <text x="280" y="44" textAnchor="end" fontSize="13" fontWeight="800" fill="#5A467A">
               {labels.universal || 'ξ'}
             </text>
             {labels.outside && (
-              <text x="266" y="148" textAnchor="end" fontSize="11" fontWeight="800" fill="#5A467A">
+              <text x="280" y="152" textAnchor="end" fontSize="13" fontWeight="800" fill="#5A467A">
                 Out: {labels.outside}
               </text>
             )}
@@ -901,16 +1008,16 @@ export function AiDiagramView({ spec }: { spec: AiDiagramSpec }) {
             <line x1="56" y1="144" x2="236" y2="44" stroke="#6C19E5" strokeWidth="3.4" />
             <circle cx="236" cy="44" r="4.5" fill="#6C19E5" />
             <path d="M 102 144 A 46 46 0 0 0 96 122" fill="none" stroke="#FF7A00" strokeWidth="2.5" />
-            <text x="112" y="135" fontSize="12" fontWeight="800" fill="#C2410C">
+            <text x="112" y="135" fontSize="13" fontWeight="800" fill="#C2410C">
               {labels.angle || 'θ'}
             </text>
-            <text x="150" y="165" textAnchor="middle" fontSize="12" fontWeight="800" fill="#260559">
+            <text x="150" y="167" textAnchor="middle" fontSize="13" fontWeight="800" fill="#260559">
               {labels.fx || 'Fx = F cos θ'}
             </text>
-            <text x="48" y="92" textAnchor="end" fontSize="12" fontWeight="800" fill="#260559">
+            <text x="48" y="92" textAnchor="end" fontSize="13" fontWeight="800" fill="#260559">
               {labels.fy || 'Fy = F sin θ'}
             </text>
-            <text x="155" y="78" fontSize="12.5" fontWeight="800" fill="#6C19E5">
+            <text x="155" y="78" fontSize="13" fontWeight="800" fill="#6C19E5">
               {labels.resultant || 'Resultant R'}
             </text>
           </g>
@@ -918,20 +1025,20 @@ export function AiDiagramView({ spec }: { spec: AiDiagramSpec }) {
 
         {spec.shapeType === 'bohr-atom' && (
           <g>
-            <circle cx="160" cy="92" r="18" fill="#6C19E5" />
-            <text x="160" y="96" textAnchor="middle" fontSize="10.5" fontWeight="800" fill="#FFE824">
+            <circle cx="165" cy="90" r="20" fill="#6C19E5" />
+            <text x="165" y="95" textAnchor="middle" fontSize="13" fontWeight="800" fill="#FFE824">
               {labels.nucleus || 'p⁺ + n⁰'}
             </text>
-            <circle cx="160" cy="92" r="42" fill="none" stroke="#8B5CF6" strokeWidth="1.8" strokeDasharray="4 3" />
-            <circle cx="160" cy="92" r="68" fill="none" stroke="#6C19E5" strokeWidth="2" />
-            <circle cx="160" cy="50" r="4.5" fill="#FF7A00" />
-            <circle cx="160" cy="134" r="4.5" fill="#FF7A00" />
-            <circle cx="92" cy="92" r="4.5" fill="#059669" />
-            <circle cx="228" cy="92" r="4.5" fill="#059669" />
-            <circle cx="160" cy="24" r="4.5" fill="#059669" />
-            <circle cx="160" cy="160" r="4.5" fill="#059669" />
+            <circle cx="165" cy="90" r="44" fill="none" stroke="#8B5CF6" strokeWidth="1.8" strokeDasharray="4 3" />
+            <circle cx="165" cy="90" r="70" fill="none" stroke="#6C19E5" strokeWidth="2" />
+            <circle cx="165" cy="46" r="4.5" fill="#FF7A00" />
+            <circle cx="165" cy="134" r="4.5" fill="#FF7A00" />
+            <circle cx="95" cy="90" r="4.5" fill="#059669" />
+            <circle cx="235" cy="90" r="4.5" fill="#059669" />
+            <circle cx="165" cy="20" r="4.5" fill="#059669" />
+            <circle cx="165" cy="160" r="4.5" fill="#059669" />
             {labels.config && (
-              <text x="160" y="176" textAnchor="middle" fontSize="11" fontWeight="800" fill="#260559">
+              <text x="165" y="180" textAnchor="middle" fontSize="13" fontWeight="800" fill="#260559">
                 {labels.config}
               </text>
             )}
@@ -940,13 +1047,13 @@ export function AiDiagramView({ spec }: { spec: AiDiagramSpec }) {
 
         {spec.shapeType === 'circuit' && (
           <g>
-            <rect x="54" y="38" width="212" height="108" fill="none" stroke="#260559" strokeWidth="2.6" />
-            <rect x="120" y="26" width="80" height="24" rx="6" fill="#EFE6FF" stroke="#6C19E5" strokeWidth="2.4" />
-            <text x="160" y="42" textAnchor="middle" fontSize="11.5" fontWeight="800" fill="#6C19E5">
+            <rect x="54" y="38" width="222" height="110" fill="none" stroke="#260559" strokeWidth="2.6" />
+            <rect x="118" y="24" width="94" height="28" rx="6" fill="#EFE6FF" stroke="#6C19E5" strokeWidth="2.4" />
+            <text x="165" y="43" textAnchor="middle" fontSize="13" fontWeight="800" fill="#6C19E5">
               {labels.resistor || 'R (Ω)'}
             </text>
-            <rect x="122" y="134" width="76" height="24" rx="6" fill="#FFF7D6" stroke="#D97706" strokeWidth="2.4" />
-            <text x="160" y="150" textAnchor="middle" fontSize="11.5" fontWeight="800" fill="#B45309">
+            <rect x="120" y="134" width="90" height="28" rx="6" fill="#FFF7D6" stroke="#D97706" strokeWidth="2.4" />
+            <text x="165" y="153" textAnchor="middle" fontSize="13" fontWeight="800" fill="#B45309">
               {labels.voltage || 'V = IR'}
             </text>
           </g>
@@ -954,15 +1061,15 @@ export function AiDiagramView({ spec }: { spec: AiDiagramSpec }) {
 
         {spec.shapeType === 'periodic-trend' && (
           <g>
-            <rect x="44" y="32" width="232" height="120" rx="14" fill="#EFE6FF" stroke="#6C19E5" strokeWidth="2.4" />
-            <line x1="70" y1="68" x2="246" y2="68" stroke="#6C19E5" strokeWidth="3" />
-            <polygon points="246,68 234,62 234,74" fill="#6C19E5" />
-            <text x="158" y="57" textAnchor="middle" fontSize="11.5" fontWeight="800" fill="#260559">
-              {labels.across || 'Across Period → Atomic Radius Decreases'}
+            <rect x="34" y="30" width="262" height="126" rx="14" fill="#EFE6FF" stroke="#6C19E5" strokeWidth="2.4" />
+            <line x1="60" y1="68" x2="266" y2="68" stroke="#6C19E5" strokeWidth="3" />
+            <polygon points="266,68 254,62 254,74" fill="#6C19E5" />
+            <text x="165" y="55" textAnchor="middle" fontSize="13" fontWeight="800" fill="#260559">
+              {labels.across || 'Across Period → Radius Decreases'}
             </text>
-            <line x1="82" y1="84" x2="82" y2="140" stroke="#FF7A00" strokeWidth="3" />
-            <polygon points="82,140 76,129 88,129" fill="#FF7A00" />
-            <text x="96" y="116" fontSize="11.5" fontWeight="800" fill="#C2410C">
+            <line x1="74" y1="84" x2="74" y2="142" stroke="#FF7A00" strokeWidth="3" />
+            <polygon points="74,142 68,131 80,131" fill="#FF7A00" />
+            <text x="90" y="118" fontSize="13" fontWeight="800" fill="#C2410C">
               {labels.down || 'Down Group ↓ Radius Increases'}
             </text>
           </g>
@@ -970,7 +1077,7 @@ export function AiDiagramView({ spec }: { spec: AiDiagramSpec }) {
 
         {spec.shapeType === 'wave' && (
           <g>
-            <line x1="30" y1="92" x2="290" y2="92" stroke="#4A356E" strokeWidth="2" />
+            <line x1="30" y1="92" x2="296" y2="92" stroke="#4A356E" strokeWidth="2" />
             <path
               d="M 40 92 Q 70 22 100 92 T 160 92 T 220 92 T 280 92"
               fill="none"
@@ -978,7 +1085,7 @@ export function AiDiagramView({ spec }: { spec: AiDiagramSpec }) {
               strokeWidth="3.2"
             />
             <line x1="70" y1="57" x2="190" y2="57" stroke="#FF7A00" strokeWidth="2" strokeDasharray="4 3" />
-            <text x="130" y="48" textAnchor="middle" fontSize="12" fontWeight="800" fill="#C2410C">
+            <text x="130" y="46" textAnchor="middle" fontSize="13" fontWeight="800" fill="#C2410C">
               {labels.wavelength || 'Wavelength (λ)'}
             </text>
           </g>
@@ -1001,19 +1108,32 @@ type SegmentBlock =
   | { kind: 'diagram'; diagram: AiDiagramSpec };
 
 /**
- * Splits raw SABI AI markdown into structured visual blocks (`table`, `chart`/`pie`/`bar`/`line`/`graph`,
- * `diagram`/`shape`/`svg`) and rich prose blocks so every explanation renders in full visual detail.
+ * Splits raw SABI AI markdown into structured visual blocks (`table`, `chart`/`pie`/`bar`/`line`/`graph`/`number-line`,
+ * `diagram`/`shape`/`svg`, or raw inline `<svg>...</svg>`) and rich prose blocks so every explanation renders in full visual detail.
  */
-function tokenizeRichBlocks(rawText: string): SegmentBlock[] {
+export function tokenizeRichBlocks(rawText: string): SegmentBlock[] {
   const segments: SegmentBlock[] = [];
-  const fenceRegex = /```(table|chart|pie|bar|line|graph|diagram|shape|svg)\s*\n([\s\S]*?)```/gi;
+  const blockRegex =
+    /```(table|chart|pie|bar|line|graph|number-line|diagram|shape|svg)\s*\n([\s\S]*?)```|(<svg\b[\s\S]*?<\/svg>)/gi;
   let lastIndex = 0;
   let match: RegExpExecArray | null;
 
-  while ((match = fenceRegex.exec(rawText)) !== null) {
+  while ((match = blockRegex.exec(rawText)) !== null) {
     const before = rawText.slice(lastIndex, match.index).trim();
     if (before) {
       segments.push({ kind: 'prose', content: before });
+    }
+
+    if (match[3]) {
+      segments.push({
+        kind: 'diagram',
+        diagram: {
+          shapeType: 'custom-svg',
+          svg: match[3].trim(),
+        },
+      });
+      lastIndex = match.index + match[0].length;
+      continue;
     }
 
     const fenceKind = match[1].toLowerCase();
@@ -1031,11 +1151,12 @@ function tokenizeRichBlocks(rawText: string): SegmentBlock[] {
       fenceKind === 'pie' ||
       fenceKind === 'bar' ||
       fenceKind === 'line' ||
-      fenceKind === 'graph'
+      fenceKind === 'graph' ||
+      fenceKind === 'number-line'
     ) {
       const chart = parseAiChartFence(
         fenceBody,
-        fenceKind as 'chart' | 'pie' | 'bar' | 'line' | 'graph'
+        fenceKind as 'chart' | 'pie' | 'bar' | 'line' | 'graph' | 'number-line'
       );
       if (chart) {
         segments.push({ kind: 'chart', chart });
