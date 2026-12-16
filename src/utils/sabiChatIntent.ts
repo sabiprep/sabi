@@ -31,6 +31,12 @@ const COACHING_PATTERN =
 const PASTED_MCQ_GUARD =
   /(?:Options?\s*:?\s*A\)|[A-D]\)\s*\S[\s\S]*[B-D]\)\s*\S|\b(?:why\s+is\s+option|explain\s+this\s+question|what\s+is\s+the\s+answer\s+to\s+this)\b)/i;
 
+const BULK_PRACTICE_SET_PATTERN =
+  /\b(?:(?:1[0-9]|[2-9]0?|[5-9])\s*(?:practice\s+)?(?:questions?|mcqs?|drills?)|smart\s+practice|practice\s+directory|quiz\s+me|test\s+me|drill\s+me|set\s+of\s+questions?|multiple\s+questions?|past\s+questions?\s+to\s+(?:practice|try))\b/i;
+
+const FORM_AND_SOLVE_GUARD =
+  /(?:\b(?:form|formulate|create|make|craft|write|invent|compose|give\s+me)\s+(?:a|an|one|1)\b[\s\S]{0,65}\b(?:question|problem|example)\b[\s\S]{0,65}\b(?:and\s+)?(?:solve|answer|work\s+it\s+out|explain|show\s+(?:the\s+)?(?:steps|working|solution)|step[- ]by[- ]step)\b|\b(?:solve\s+it|work\s+it\s+out|with\s+(?:full\s+)?(?:solution|steps|working))\b)/i;
+
 const EXPLICIT_PRACTICE_REQUEST_PATTERN =
   /(?:\b(?:create|generate|prepare|make|set\s*up|setup|build|give|send|bring|drop|ask|need|want|provide|formulate|craft|write)\b[\s\S]{0,65}\b(?:questions?|quiz|quizzes|drills?|practice|tests?|cbt|directory|examples?\s+to\s+solve)\b|\b(?:quiz\s+me|test\s+me|drill\s+me|smart\s+practice|practice\s+directory|practice\s+questions?|jamb\s+questions?|utme\s+questions?|past\s+questions?)\b|\b(?:let'?s|can\s+(?:we|i)|want\s+to|need\s+to|help\s+me|ready\s+to)\s+practice\b|\b\d{1,2}\s*(?:practice\s+)?questions?\s+(?:on|about|for)\b)/i;
 
@@ -41,10 +47,12 @@ const EXPLICIT_VISUAL_VERB =
   /^(?:please\s+|can\s+you\s+|could\s+you\s+|help\s+me\s+)?(?:plot|graph|draw|sketch|illustrate|compare)\b|\b(?:pie\s+chart|bar\s+chart|line\s+graph|histogram|venn\s+diagram|number\s+line|supply\s*(?:and|&)\s*demand|in\s+a\s+(?:table|chart|graph|diagram))\b/i;
 
 const PROBLEM_SOLVE_PATTERN =
-  /(?:=|\^|\$\$|\$|Options?\s*:?\s*A\)|[A-D]\)\s*\S|\b(?:solve|calculate|compute|find\s+the\s+(?:value|roots?|area|volume|perimeter|gradient|equation|velocity|acceleration|moles?|mass|ph|concentration|mean|median|mode|probability|equilibrium)|evaluate|simplify|factori[sz]e|differentiate|integrate|balance\s+the\s+equation|derive|proof|prove)\b)/i;
+  /(?:=|\^|\$\$|\$|Options?\s*:?\s*A\)|[A-D]\)\s*\S|\b(?:solve|calculate|compute|find\s+the\s+(?:value|roots?|area|volume|perimeter|gradient|equation|velocity|acceleration|moles?|mass|ph|concentration|mean|median|mode|probability|equilibrium|limit|limits|derivative|integral|turning\s+point|stationary\s+point|maximum|minimum)|evaluate|simplify|factori[sz]e|differentiate|integrate|calculus|dy\/dx|d\/dx|derivative|integral|balance\s+the\s+equation|derive|proof|prove)\b)/i;
+
+const URL_IN_PROMPT_PATTERN = /https?:\/\/[^\s<>"')]+/i;
 
 const CONCEPT_PATTERN =
-  /^\s*(?:what\s+is|what\s+are|define|explain|meaning\s+of|how\s+does|how\s+do|why\s+does|why\s+is|state\s+the|list\s+the|give\s+me\s+examples?\s+of|summarize|summary\s+of|difference\s+between)\b/i;
+  /^\s*(?:what\s+is|what\s+are|define|explain|meaning\s+of|how\s+does|how\s+do|why\s+does|why\s+is|state\s+the|list\s+the|give\s+me\s+examples?\s+of|summarize|summarise|summary\s+of|read|check|analyze|analyse|difference\s+between)\b/i;
 
 /**
  * Classifies an incoming SABI Assistant chat turn so conversational greetings,
@@ -84,8 +92,12 @@ export function classifySabiChatIntent(
     return { intent: 'greeting', hasPriorAssistantTurn, priorAssistantQuestion };
   }
 
+  const wantsSingleQuestionSolved =
+    FORM_AND_SOLVE_GUARD.test(cleaned) && !BULK_PRACTICE_SET_PATTERN.test(cleaned);
+
   if (
     !PASTED_MCQ_GUARD.test(cleaned) &&
+    !wantsSingleQuestionSolved &&
     (EXPLICIT_PRACTICE_REQUEST_PATTERN.test(cleaned) ||
       (hasPriorAssistantTurn &&
         AFFIRMATIVE_FOLLOWUP_PATTERN.test(cleaned) &&
@@ -110,11 +122,11 @@ export function classifySabiChatIntent(
     return { intent: 'visual_request', hasPriorAssistantTurn, priorAssistantQuestion };
   }
 
-  if (PROBLEM_SOLVE_PATTERN.test(cleaned)) {
+  if (wantsSingleQuestionSolved || PROBLEM_SOLVE_PATTERN.test(cleaned)) {
     return { intent: 'problem_solve', hasPriorAssistantTurn, priorAssistantQuestion };
   }
 
-  if (CONCEPT_PATTERN.test(cleaned)) {
+  if (CONCEPT_PATTERN.test(cleaned) || URL_IN_PROMPT_PATTERN.test(cleaned)) {
     return { intent: 'concept_or_comparison', hasPriorAssistantTurn, priorAssistantQuestion };
   }
 

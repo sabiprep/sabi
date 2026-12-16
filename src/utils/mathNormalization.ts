@@ -309,6 +309,28 @@ function normalizeUnprotectedSegment(segment: string): string {
       .replace(/<sub>(.*?)<\/sub>/gi, (_, sub) => `$_{${String(sub).replace(/\$+/g, '').trim()}}$`)
   );
 
+  // Convert calculus differentials and limits (`dy/dx`, `d²y/dx²`, `d/dx(...)`, `lim_(x->0)`) BEFORE generic exponent rules
+  out = applyOutsideMath(out, (plain) =>
+    plain
+      .replace(
+        /\blim_\(\s*([A-Za-z])\s*(?:->|→|\\to)\s*([^)]+)\)\s*/g,
+        (_, variable, target) =>
+          `$\\lim_{${variable} \\to ${convertInnerExprToLatex(String(target).replace(/oo|∞/g, '\\infty'))}}$ `
+      )
+      .replace(
+        /\bd\^2([a-zA-Z])\/d([a-zA-Z])\^2\b/g,
+        (_, dep, indep) => `$\\frac{d^{2}${dep}}{d${indep}^{2}}$`
+      )
+      .replace(
+        /\bd([a-zA-Z])\/d([a-zA-Z])\b/g,
+        (_, dep, indep) => `$\\frac{d${dep}}{d${indep}}$`
+      )
+      .replace(
+        /\bd\/d([a-zA-Z])\b/g,
+        (_, indep) => `$\\frac{d}{d${indep}}$`
+      )
+  );
+
   // Convert definite/indefinite integrals BEFORE base^(exp) / Unicode rules so inner terms stay inside one `$...$`
   out = applyOutsideMath(out, (plain) =>
     plain
@@ -417,11 +439,11 @@ function normalizeUnprotectedSegment(segment: string): string {
   out = applyOutsideMath(out, (plain) =>
     plain
       .replace(
-        /(\\begin\{(?:pmatrix|vmatrix|bmatrix|matrix)\}[\s\S]*?\\end\{(?:pmatrix|vmatrix|bmatrix|matrix)\})/g,
+        /(\\begin\{(?:pmatrix|vmatrix|bmatrix|matrix|aligned|cases)\}[\s\S]*?\\end\{(?:pmatrix|vmatrix|bmatrix|matrix|aligned|cases)\})/g,
         '$$$1$$'
       )
       .replace(
-        /(\\(?:frac\{[^{}]+\}\{[^{}]+\}|sqrt\{[^{}]+\}|theta|pi|alpha|beta|gamma|delta|Delta|lambda|omega|Omega|pm|le|leq|ge|geq|neq|ne|approx|times|div|cdot|circ|infty|rightarrow|leftarrow|rightleftharpoons|therefore|because))/g,
+        /(\\(?:(?:d|t)?frac\{[^{}]+\}\{[^{}]+\}|sqrt(?:\[[^{}\]]+\])?\{[^{}]+\}|int(?:_\{[^{}]+\})?(?:\^\{[^{}]+\})?|lim_\{[^{}]+\}|sum(?:_\{[^{}]+\})?(?:\^\{[^{}]+\})?|prod(?:_\{[^{}]+\})?(?:\^\{[^{}]+\})?|partial|theta|pi|alpha|beta|gamma|delta|Delta|lambda|omega|Omega|pm|le|leq|ge|geq|neq|ne|approx|times|div|cdot|circ|infty|rightarrow|leftarrow|rightleftharpoons|therefore|because|implies|iff|to))/g,
         '$$$1$$'
       )
   );
@@ -761,7 +783,7 @@ export function normalizeAlocMathAndMarkup(raw: string): string {
     .replace(/<\/?p[^>]*>/gi, '')
     // Convert double-escaped or single-escaped LaTeX delimiters & commands `\\(...\\)` / `\\frac`
     .replace(
-      /\\\\(frac|sqrt|times|div|cdot|circ|pm|le|leq|ge|geq|neq|ne|approx|infty|pi|theta|alpha|beta|gamma|delta|Delta|lambda|mu|rho|sigma|omega|Omega|phi|sin|cos|tan|log|ln|sum|int|rightarrow|leftarrow|rightleftharpoons|implies|iff|therefore|because|angle|triangle|perp|parallel|left|right|text|mathrm|mathbf|overline|underline|vec|hat|bar|begin|end)\b/g,
+      /\\\\(dfrac|tfrac|frac|sqrt|times|div|cdot|circ|pm|le|leq|ge|geq|neq|ne|approx|infty|pi|theta|alpha|beta|gamma|delta|Delta|lambda|mu|rho|sigma|omega|Omega|phi|sin|cos|tan|sec|csc|cot|exp|log|ln|lim|sum|prod|int|partial|to|rightarrow|leftarrow|rightleftharpoons|implies|iff|therefore|because|angle|triangle|perp|parallel|left|right|text|mathrm|mathbf|overline|underline|vec|hat|bar|begin|end)\b/g,
       '\\$1'
     )
     .replace(/\\\\\[([\s\S]*?)\\\\\]/g, '$$$$$1$$$$')

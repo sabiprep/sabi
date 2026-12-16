@@ -1170,7 +1170,7 @@ export function Screen23SabiAssistantWonderland() {
           onDelta: (_delta, accumulated) => {
             setStreamingPreviewText(accumulated);
           },
-          timeoutMs: 36000,
+          timeoutMs: 40000,
         }
       ),
       directoryIntent.wantsPracticeDirectory

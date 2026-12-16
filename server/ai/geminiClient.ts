@@ -320,13 +320,13 @@ export function shouldUseGoogleSearchGrounding(
 
 export function extractGroundingSourcesFromCandidate(candidate: any): GoogleSearchSource[] {
   const chunks = candidate?.groundingMetadata?.groundingChunks;
-  if (!Array.isArray(chunks) || chunks.length === 0) return [];
+  const urlMetadata = candidate?.urlContextMetadata?.urlMetadata;
   const seen = new Set<string>();
   const sources: GoogleSearchSource[] = [];
-  for (const chunk of chunks) {
-    const uri = String(chunk?.web?.uri || '').trim();
-    if (!/^https?:\/\//i.test(uri)) continue;
-    if (seen.has(uri)) continue;
+
+  const pushSource = (rawUri: unknown, rawTitle?: unknown) => {
+    const uri = String(rawUri || '').trim();
+    if (!/^https?:\/\//i.test(uri) || seen.has(uri) || sources.length >= 6) return;
     seen.add(uri);
     let domain: string | undefined;
     try {
@@ -334,21 +334,32 @@ export function extractGroundingSourcesFromCandidate(candidate: any): GoogleSear
     } catch {
       domain = undefined;
     }
-    const rawTitle = String(chunk?.web?.title || domain || 'Web Source').trim();
+    const title = String(rawTitle || domain || 'Web Source').trim().slice(0, 140);
     sources.push({
-      title: rawTitle.slice(0, 140),
+      title,
       url: uri,
       ...(domain ? { domain } : {}),
     });
-    if (sources.length >= 6) break;
+  };
+
+  if (Array.isArray(chunks)) {
+    for (const chunk of chunks) {
+      pushSource(chunk?.web?.uri, chunk?.web?.title);
+      pushSource(chunk?.retrievedContext?.uri, chunk?.retrievedContext?.title);
+    }
+  }
+  if (Array.isArray(urlMetadata)) {
+    for (const meta of urlMetadata) {
+      pushSource(meta?.retrievedUrl, meta?.retrievedUrl);
+    }
   }
   return sources;
 }
 
 /**
  * Streams or generates SABI AI replies across configured providers (`gemini` first with optional
- * `googleSearch` grounding and `generateContentStream`, failing over to DeepSeek/OpenAI/Anthropic)
- * with a guaranteed >= 25s timeout budget.
+ * `googleSearch` and `urlContext` grounding via `generateContentStream`, failing over to
+ * DeepSeek/OpenAI/Anthropic) with a guaranteed >= 25s timeout budget.
  */
 export interface MultiProviderAttachmentPart {
   kind: 'image' | 'document';
@@ -376,6 +387,7 @@ export async function generateMultiProviderStream(input: {
   maxOutputTokens?: number;
   timeoutMs?: number;
   useGoogleSearch?: boolean;
+  useUrlContext?: boolean;
   onChunk?: (delta: string, accumulated: string) => void;
 }): Promise<{
   text: string;
@@ -392,7 +404,7 @@ export async function generateMultiProviderStream(input: {
 
   const safeSystemInstruction = minimizeExternalPayload(input.systemInstruction);
   const safePrompt = minimizeExternalPayload(input.prompt);
-  const effectiveTimeoutMs = Math.max(25000, input.timeoutMs ?? 30000);
+  const effectiveTimeoutMs = Math.max(25000, input.timeoutMs ?? 32000);
   const mediaParts = (input.attachments || [])
     .map(parseInlineDataPart)
     .filter((p): p is { inlineData: { mimeType: string; data: string } } => p !== null);
@@ -403,13 +415,17 @@ export async function generateMultiProviderStream(input: {
       try {
         const ai = getStudioGeminiClient();
         const abortSignal = AbortSignal.timeout(effectiveTimeoutMs);
+        const tools: Array<Record<string, unknown>> = [];
+        if (input.useGoogleSearch) tools.push({ googleSearch: {} });
+        if (input.useUrlContext) tools.push({ urlContext: {} });
+
         const config: Record<string, unknown> = {
           systemInstruction: safeSystemInstruction,
-          maxOutputTokens: input.maxOutputTokens ?? 1800,
+          maxOutputTokens: input.maxOutputTokens ?? 3600,
           abortSignal,
         };
-        if (input.useGoogleSearch) {
-          config.tools = [{ googleSearch: {} }];
+        if (tools.length > 0) {
+          config.tools = tools;
         }
 
         let accumulated = '';
@@ -475,7 +491,7 @@ export async function generateMultiProviderStream(input: {
           systemInstruction: safeSystemInstruction,
           prompt: safePrompt,
           temperature: input.temperature ?? 0.35,
-          maxOutputTokens: input.maxOutputTokens ?? 1600,
+          maxOutputTokens: input.maxOutputTokens ?? 3200,
           timeoutMs: effectiveTimeoutMs,
         }
       );

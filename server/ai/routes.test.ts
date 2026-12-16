@@ -359,4 +359,56 @@ describe('Stage 4 — /api/ai/chat mastery + DB RAG + credit/tier guard + ground
     expect(res.status).toBe(402);
     expect(res.body.code).toBe('AI_CREDITS_EXHAUSTED');
   });
+
+  it('Stage A2: reads safe public URLs, enables urlContext, expands output token budget, and classifies form-and-solve calculus as problem_solve', async () => {
+    const dnsMod = await import('node:dns/promises');
+    const lookupSpy = vi
+      .spyOn(dnsMod.default, 'lookup')
+      .mockResolvedValue([{ address: '93.184.216.34', family: 4 }] as any);
+    const originalFetch = globalThis.fetch;
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (input: any) => {
+        const urlStr = String(input || '');
+        if (urlStr.startsWith('https://study.example.org')) {
+          return new Response(
+            '<html><head><title>JAMB Calculus Notes</title></head><body><p>Differentiate polynomial powers cleanly.</p></body></html>',
+            { status: 200, headers: { 'content-type': 'text/html; charset=utf-8' } },
+          );
+        }
+        return originalFetch(input);
+      }),
+    );
+
+    try {
+      const app = buildTestApp();
+      const res = await request(app)
+        .post('/api/ai/chat')
+        .send({
+          messages: [
+            {
+              role: 'user',
+              content:
+                'Read https://study.example.org/calculus then form a calculus question and solve it step by step',
+            },
+          ],
+          subject: 'Mathematics',
+          topic: 'Differentiation & Integration',
+        });
+
+      expect(res.status).toBe(200);
+      expect(mocks.generateMultiProviderStream).toHaveBeenCalledTimes(1);
+      const callArg = mocks.generateMultiProviderStream.mock.calls[0][0];
+      expect(callArg.maxOutputTokens).toBeGreaterThanOrEqual(3000);
+      expect(callArg.useUrlContext).toBe(true);
+      expect(callArg.prompt).toContain('Differentiate polynomial powers cleanly.');
+      expect(callArg.systemInstruction).toContain('FORMING & SOLVING QUESTIONS');
+      expect(
+        res.body.groundingSources.some((s: any) => s.url === 'https://study.example.org/calculus'),
+      ).toBe(true);
+    } finally {
+      lookupSpy.mockRestore();
+      vi.stubGlobal('fetch', originalFetch);
+    }
+  });
 });

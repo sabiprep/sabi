@@ -469,6 +469,51 @@ export function buildClientSyllabusChatReply(input: {
     };
   }
 
+  const isCalculusQuery =
+    /\b(?:calculus\b|differentiat|integrat|derivative|integral|dy\/dx|d\/dx|limits?\b|turning\s+point|stationary\s+point|maxima\b|minima\b)/i.test(
+      `${input.question} ${topic}`
+    );
+
+  if (isCalculusQuery) {
+    const wantsIntegral = /\b(?:integrat|integral\b|area\s+under)/i.test(input.question);
+    const calcReply = wantsIntegral
+      ? [
+          `### ${subject} — ${topic} (Worked Calculus Example)`,
+          `**Problem:** Evaluate the definite integral:`,
+          '',
+          `$$\\int_{1}^{3} \\left(3x^2 - 4x + 5\\right)\\,dx$$`,
+          '',
+          `> **Measure Point:** Power rule for integration: $\\int x^n\\,dx = \\frac{x^{n+1}}{n+1} + C$ ($n \\neq -1$), then compute $\\left[F(x)\\right]_{a}^{b} = F(b) - F(a)$.`,
+          '',
+          '1. **Step 1 — Integrate Each Term:** $\\int 3x^2\\,dx = x^3$, $\\int (-4x)\\,dx = -2x^2$, and $\\int 5\\,dx = 5x$.',
+          '2. **Step 2 — Apply Bounds:** $$\\left[x^3 - 2x^2 + 5x\\right]_{1}^{3}$$',
+          '3. **Step 3 — Substitute Upper Limit $x = 3$:** $F(3) = 3^3 - 2(3)^2 + 5(3) = 27 - 18 + 15 = 24$.',
+          '4. **Step 4 — Substitute Lower Limit $x = 1$ and Subtract:** $F(1) = 1 - 2 + 5 = 4$, so $24 - 4 = 20$.',
+          '',
+          '**Final Answer:** $20$',
+        ].join('\n')
+      : [
+          `### ${subject} — ${topic} (Worked Calculus Example)`,
+          `**Problem:** Given $y = 2x^3 - 6x + 5$, find $\\frac{dy}{dx}$ and the stationary (turning) points of the curve.`,
+          '',
+          `$$y = 2x^3 - 6x + 5$$`,
+          '',
+          `> **Measure Point:** Differentiation power rule: $\\frac{d}{dx}(ax^n) = nax^{n-1}$. Stationary points occur where $\\frac{dy}{dx} = 0$.`,
+          '',
+          '1. **Step 1 — Differentiate Term-by-Term:** $$\\frac{dy}{dx} = 6x^2 - 6$$',
+          '2. **Step 2 — Solve $\\frac{dy}{dx} = 0$:** $6x^2 - 6 = 0 \\implies x^2 = 1 \\implies x = 1 \\text{ or } x = -1$.',
+          '3. **Step 3 — Compute $y$-Coordinates:** At $x = 1$, $y = 2(1)^3 - 6(1) + 5 = 1$. At $x = -1$, $y = 2(-1)^3 - 6(-1) + 5 = 9$.',
+          '4. **Step 4 — Classify Turning Points:** $\\frac{d^2y}{dx^2} = 12x$, giving a minimum at $(1, 1)$ ($12 > 0$) and a maximum at $(-1, 9)$ ($-12 < 0$).',
+          '',
+          '**Final Answer:** $\\frac{dy}{dx} = 6x^2 - 6$; minimum at $(1, 1)$ and maximum at $(-1, 9)$.',
+        ].join('\n');
+
+    return {
+      reply: calcReply,
+      topicMemoryUpdate: `Worked calculus problem in ${subject} (${topic}).`,
+    };
+  }
+
   const reply = isPidgin
     ? [
         `### ${subject} — ${topic} Solution Guide`,
@@ -1180,7 +1225,7 @@ export async function requestSabiAiChat(
     timeoutMs?: number;
   }
 ): Promise<SabiAiChatResult> {
-  const timeoutMs = Math.max(25000, callbacks?.timeoutMs ?? 32000);
+  const timeoutMs = Math.max(25000, callbacks?.timeoutMs ?? 40000);
   const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
   const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
 

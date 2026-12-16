@@ -1103,18 +1103,20 @@ export function AiDiagramView({ spec }: { spec: AiDiagramSpec }) {
 
 type SegmentBlock =
   | { kind: 'prose'; content: string }
+  | { kind: 'math'; content: string }
   | { kind: 'table'; table: QuestionTablePayload }
   | { kind: 'chart'; chart: QuestionChartPayload }
   | { kind: 'diagram'; diagram: AiDiagramSpec };
 
 /**
  * Splits raw SABI AI markdown into structured visual blocks (`table`, `chart`/`pie`/`bar`/`line`/`graph`/`number-line`,
- * `diagram`/`shape`/`svg`, or raw inline `<svg>...</svg>`) and rich prose blocks so every explanation renders in full visual detail.
+ * `diagram`/`shape`/`svg`, raw inline `<svg>...</svg>`, or multi-line `$$...$$`/`\\[...\\]`/```math blocks)
+ * and rich prose blocks so every explanation and calculus derivation renders in full visual detail.
  */
 export function tokenizeRichBlocks(rawText: string): SegmentBlock[] {
   const segments: SegmentBlock[] = [];
   const blockRegex =
-    /```(table|chart|pie|bar|line|graph|number-line|diagram|shape|svg)\s*\n([\s\S]*?)```|(<svg\b[\s\S]*?<\/svg>)/gi;
+    /```(table|chart|pie|bar|line|graph|number-line|diagram|shape|svg|math|latex)\s*\n([\s\S]*?)```|(<svg\b[\s\S]*?<\/svg>)|(?:\$\$([\s\S]*?\n[\s\S]*?)\$\$)|(?:\\\[([\s\S]*?\n[\s\S]*?)\\\])/gi;
   let lastIndex = 0;
   let match: RegExpExecArray | null;
 
@@ -1136,10 +1138,24 @@ export function tokenizeRichBlocks(rawText: string): SegmentBlock[] {
       continue;
     }
 
+    if (typeof match[4] === 'string' || typeof match[5] === 'string') {
+      const mathBody = String(match[4] ?? match[5] ?? '').trim();
+      if (mathBody) {
+        segments.push({ kind: 'math', content: mathBody });
+      }
+      lastIndex = match.index + match[0].length;
+      continue;
+    }
+
     const fenceKind = match[1].toLowerCase();
     const fenceBody = match[2];
 
-    if (fenceKind === 'table') {
+    if (fenceKind === 'math' || fenceKind === 'latex') {
+      const cleanedMath = fenceBody.trim().replace(/^\$\$|\$\$$/g, '').trim();
+      if (cleanedMath) {
+        segments.push({ kind: 'math', content: cleanedMath });
+      }
+    } else if (fenceKind === 'table') {
       const table = parseAiTableFence(fenceBody);
       if (table) {
         segments.push({ kind: 'table', table });
@@ -1210,6 +1226,13 @@ export function AiRichText({
   return (
     <div className={className} data-testid="sabi-ai-rich-text">
       {segments.map((segment, segIdx) => {
+        if (segment.kind === 'math') {
+          return (
+            <div key={`math-${segIdx}`} className="my-2 overflow-x-auto max-w-full">
+              <MathText text={`$$${segment.content}$$`} />
+            </div>
+          );
+        }
         if (segment.kind === 'table') {
           return <QuestionTableView key={`tbl-${segIdx}`} table={segment.table} theme="light" />;
         }

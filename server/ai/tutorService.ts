@@ -871,6 +871,54 @@ export function buildSyllabusFallbackChatReply(input: {
     };
   }
 
+  const isCalculusQuery =
+    /\b(?:calculus\b|differentiat|integrat|derivative|integral|dy\/dx|d\/dx|limits?\b|turning\s+point|stationary\s+point|maxima\b|minima\b)/i.test(
+      `${lastUserMsg} ${topic}`
+    );
+
+  if (isCalculusQuery) {
+    const wantsIntegral = /\b(?:integrat|integral\b|area\s+under)/i.test(lastUserMsg);
+    const calcReply = wantsIntegral
+      ? [
+          `### ${subject} — ${topic} (Worked Calculus Example)`,
+          `**Problem:** Evaluate the definite integral:`,
+          '',
+          `$$\\int_{1}^{3} \\left(3x^2 - 4x + 5\\right)\\,dx$$`,
+          '',
+          `> **Measure Point:** Apply the power rule term-by-term: $\\int x^n\\,dx = \\frac{x^{n+1}}{n+1} + C$ (for $n \\neq -1$), then evaluate $\\left[F(x)\\right]_{a}^{b} = F(b) - F(a)$.`,
+          '',
+          '1. **Step 1 — Find the Antiderivative $F(x)$:** Integrate each term separately: $\\int 3x^2\\,dx = x^3$, $\\int (-4x)\\,dx = -2x^2$, and $\\int 5\\,dx = 5x$.',
+          '2. **Step 2 — Write with Integration Limits:** $$\\left[x^3 - 2x^2 + 5x\\right]_{1}^{3}$$',
+          '3. **Step 3 — Evaluate at Upper & Lower Bounds:** At $x = 3$: $F(3) = 3^3 - 2(3)^2 + 5(3) = 27 - 18 + 15 = 24$. At $x = 1$: $F(1) = 1^3 - 2(1)^2 + 5(1) = 1 - 2 + 5 = 4$.',
+          '4. **Step 4 — Subtract $F(3) - F(1)$:** $$24 - 4 = 20$$',
+          '',
+          `**Final Answer:** $20$ (Remember: if it were an indefinite integral, always include $+C$!)`,
+        ].join('\n')
+      : [
+          `### ${subject} — ${topic} (Worked Calculus Example)`,
+          `**Problem:** Given the curve $y = 2x^3 - 6x + 5$, find $\\frac{dy}{dx}$ and determine the coordinates of its stationary (turning) points.`,
+          '',
+          `$$y = 2x^3 - 6x + 5$$`,
+          '',
+          `> **Measure Point:** At any stationary point, the gradient is zero: $\\frac{dy}{dx} = 0$. Use $\\frac{d}{dx}(ax^n) = nax^{n-1}$ and check $\\frac{d^2y}{dx^2}$ to classify maximum vs minimum.`,
+          '',
+          '1. **Step 1 — Differentiate Term-by-Term:** $$\\frac{dy}{dx} = 6x^2 - 6$$',
+          '2. **Step 2 — Set $\\frac{dy}{dx} = 0$ to Find $x$:** $6x^2 - 6 = 0 \\implies x^2 = 1 \\implies x = 1 \\text{ or } x = -1$.',
+          '3. **Step 3 — Find Matching $y$-Values:** When $x = 1$, $y = 2(1)^3 - 6(1) + 5 = 1$. When $x = -1$, $y = 2(-1)^3 - 6(-1) + 5 = 9$.',
+          '4. **Step 4 — Classify Using Second Derivative:** $\\frac{d^2y}{dx^2} = 12x$. At $x = 1$, $\\frac{d^2y}{dx^2} = 12 > 0$ (minimum at $(1, 1)$); at $x = -1$, $\\frac{d^2y}{dx^2} = -12 < 0$ (maximum at $(-1, 9)$).',
+          '',
+          `**Final Answer:** $\\frac{dy}{dx} = 6x^2 - 6$; minimum at $(1, 1)$ and maximum at $(-1, 9)$.`,
+        ].join('\n');
+
+    return {
+      reply: calcReply,
+      topicMemoryUpdate: `Worked calculus problem in ${subject} (${topic}).`,
+      model: 'sabi-syllabus-tutor-v1',
+      isFallback: true,
+      provider: 'fallback',
+    };
+  }
+
   const reply = isPidgin
     ? [
         `### ${subject} — ${topic} Solution Guide`,
