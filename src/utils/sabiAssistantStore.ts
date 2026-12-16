@@ -5,6 +5,10 @@ import { normalizeAlocMathAndMarkup } from './mathNormalization';
 import { getSubjectRatingsSnapshot } from './progressInsightsEngine';
 import { isQuestionMissingRequiredMedia } from './questionFingerprinting';
 import type { AssistantGroundingSource, AssistantLauncherCard } from './sabiChatIntent';
+import {
+  compactAttachmentForStorage,
+  type AssistantAttachmentPayload,
+} from './assistantAttachments';
 import { topicsMatch } from './topicAliasMapper';
 import {
   getEconomySnapshot,
@@ -133,6 +137,7 @@ export interface AssistantChatMessage {
   creditSource?: 'assistance' | 'subscription' | 'free_open_ai' | 'free_fallback';
   preparedDirectory?: AssistantPreparedPracticeDirectory;
   attachedQuestion?: AssistantAttachedQuestion;
+  attachments?: AssistantAttachmentPayload[];
   groundingSources?: AssistantGroundingSource[];
   launcherCards?: AssistantLauncherCard[];
   isAutomatedCoachBriefing?: boolean;
@@ -380,9 +385,22 @@ function sanitizeMessages(raw: unknown): AssistantChatMessage[] {
               typeof card.route === 'string'
           )
         : undefined;
+      const attachments = Array.isArray(m.attachments)
+        ? m.attachments
+            .filter(
+              (att): att is AssistantAttachmentPayload =>
+                Boolean(att) &&
+                typeof att.id === 'string' &&
+                (att.kind === 'image' || att.kind === 'document') &&
+                typeof att.name === 'string'
+            )
+            .slice(0, 6)
+            .map((att) => compactAttachmentForStorage(att))
+        : undefined;
       return {
         ...m,
         ...(attached ? { attachedQuestion: attached } : {}),
+        ...(attachments && attachments.length > 0 ? { attachments } : {}),
         ...(groundingSources && groundingSources.length > 0 ? { groundingSources } : {}),
         ...(launcherCards && launcherCards.length > 0 ? { launcherCards } : {}),
       };

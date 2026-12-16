@@ -170,11 +170,30 @@ export function buildVerifiedExplanationPrompt(input: {
 }
 
 
+const chatAttachmentSchema = z.strictObject({
+  id: z.string().trim().min(1).max(80),
+  kind: z.enum(['image', 'document']),
+  name: z.string().trim().min(1).max(160),
+  mimeType: z.string().trim().min(3).max(120),
+  sizeBytes: z.number().int().min(0).max(8_000_000).optional(),
+  dataUrl: z
+    .string()
+    .max(3_600_000)
+    .regex(
+      /^data:(?:image\/(?:jpeg|jpg|png|webp|gif)|application\/pdf);base64,[A-Za-z0-9+/=]+$/i,
+      'Attachment must be a valid base64 PNG, JPEG, WebP, GIF, or PDF data URL.'
+    )
+    .optional(),
+  thumbnailDataUrl: z.string().max(160_000).optional(),
+  extractedText: z.string().max(24_000).optional(),
+});
+
 const chatRequestSchema = z.strictObject({
   messages: z.array(z.strictObject({
     role: z.enum(['user', 'assistant']),
-    content: z.string().trim().min(1).max(4000),
+    content: z.string().trim().min(1).max(16000),
   })).min(1).max(16),
+  attachments: z.array(chatAttachmentSchema).max(6).optional(),
   subject: z.string().trim().min(1).max(80).optional(),
   topic: z.string().trim().min(1).max(160).optional(),
   sessionId: z.string().uuid().optional(),
@@ -559,6 +578,7 @@ router.post(
 
     const {
       messages,
+      attachments,
       subject,
       topic,
       sessionId,
@@ -844,9 +864,22 @@ router.post(
         useGoogleSearch,
       });
 
-      const conversationPrompt = messages
-        .map((message) => `${message.role === 'user' ? 'Student' : 'Sabi'}: ${message.content}`)
-        .join('\n');
+      const attachmentContextLines = (attachments || []).map((att, idx) => {
+        if (att.kind === 'image') {
+          return `[Attached Image ${idx + 1}: "${att.name}" (${att.mimeType}) — inspect carefully as homework/assignment/diagram context.]`;
+        }
+        const docBody = att.extractedText
+          ? `\n--- Begin File "${att.name}" ---\n${att.extractedText.slice(0, 14000)}\n--- End File ---`
+          : `[Attached Document ${idx + 1}: "${att.name}" (${att.mimeType})]`;
+        return docBody;
+      });
+
+      const conversationPrompt = [
+        ...messages.map((message) => `${message.role === 'user' ? 'Student' : 'Sabi'}: ${message.content}`),
+        ...(attachmentContextLines.length > 0
+          ? ['', 'Attached Student Files & Photos:', ...attachmentContextLines]
+          : []),
+      ].join('\n');
 
       const readiness = getAIReadiness('tutor_chat');
       const studioConfigured = isGeminiStudioConfigured();
@@ -890,6 +923,13 @@ router.post(
             const streamRes = await generateMultiProviderStream({
               systemInstruction,
               prompt: conversationPrompt,
+              attachments: (attachments || []).map((att) => ({
+                kind: att.kind,
+                name: att.name,
+                mimeType: att.mimeType,
+                dataUrl: att.dataUrl,
+                extractedText: att.extractedText,
+              })),
               temperature: 0.35,
               maxOutputTokens: explanationPreference === 'short' ? 900 : 1800,
               timeoutMs: 28000,

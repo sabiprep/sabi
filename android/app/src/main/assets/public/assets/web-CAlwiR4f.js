@@ -1,0 +1,1 @@
+import{bQ as n}from"./index-9lYonu99.js";import"./vendor-react-CDYaVAhm.js";import"./vendor-supabase-DNRf-bvf.js";import"./vendor-ui-0T8FIPEv.js";class p extends n{async show(e){}async hide(e){}}export{p as SplashScreenWeb};

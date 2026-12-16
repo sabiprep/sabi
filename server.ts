@@ -116,9 +116,10 @@ app.use(
   })
 );
 
-// Preserve full 180-question CBT history and study vault payloads without exceeding global 256kb limit
+// Preserve full 180-question CBT history, study vault, and multi-image AI chat payloads without exceeding global 256kb limit
 app.use('/api/study-vault', express.json({ limit: '2mb' }));
 app.use('/api/learning/cbt', express.json({ limit: '1mb' }));
+app.use('/api/ai/chat', express.json({ limit: '10mb' }));
 
 app.use(
   express.json({

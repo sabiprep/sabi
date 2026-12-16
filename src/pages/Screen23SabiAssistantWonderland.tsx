@@ -4,17 +4,23 @@ import {
   ArrowRight,
   Bookmark,
   BookOpen,
+  Camera,
   Check,
+  ChevronDown,
   ChevronLeft,
   Clock,
   Copy,
   ExternalLink,
+  FileText,
   Gem,
   Globe,
   History,
+  ImagePlus,
   Lock,
   Menu,
   MessageSquarePlus,
+  Paperclip,
+  Plus,
   RotateCcw,
   Search,
   Send,
@@ -36,6 +42,17 @@ import {
   QuestionStemView,
 } from '../components/common/QuestionContentRenderer';
 import MathText from '../components/MathText';
+import {
+  compactAttachmentForStorage,
+  isSupportedDocumentFile,
+  isSupportedImageFile,
+  MAX_ASSISTANT_DOCUMENTS,
+  MAX_ASSISTANT_IMAGES,
+  MAX_ASSISTANT_TOTAL_ATTACHMENTS,
+  processDocumentAttachment,
+  processImageAttachment,
+  type AssistantAttachmentPayload,
+} from '../utils/assistantAttachments';
 import {
   buildAskSabiPromptFromHandoff,
   buildClientSyllabusChatReply,
@@ -255,6 +272,10 @@ export function Screen23SabiAssistantWonderland() {
   // Composer & network state
   const [creditState, setCreditState] = useState(() => getAssistantCreditState());
   const [inputText, setInputText] = useState('');
+  const [pendingAttachments, setPendingAttachments] = useState<AssistantAttachmentPayload[]>([]);
+  const [attachMenuOpen, setAttachMenuOpen] = useState(false);
+  const [attachmentError, setAttachmentError] = useState<string | null>(null);
+  const [isProcessingAttachments, setIsProcessingAttachments] = useState(false);
   const [isSending, setIsSending] = useState(false);
   const [streamingPreviewText, setStreamingPreviewText] = useState('');
   const [errorBanner, setErrorBanner] = useState<ChatErrorBanner | null>(null);
@@ -264,6 +285,10 @@ export function Screen23SabiAssistantWonderland() {
 
   const threadEndRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLTextAreaElement | null>(null);
+  const photoInputRef = useRef<HTMLInputElement | null>(null);
+  const cameraInputRef = useRef<HTMLInputElement | null>(null);
+  const docInputRef = useRef<HTMLInputElement | null>(null);
+  const attachMenuContainerRef = useRef<HTMLDivElement | null>(null);
   const handledHandoffSigRef = useRef<string | null>(null);
   const longPressTimerRef = useRef<number | null>(null);
   const longPressTriggeredRef = useRef(false);
@@ -343,18 +368,40 @@ export function Screen23SabiAssistantWonderland() {
     navigate(`${location.pathname}${location.search}`, { replace: true, state: {} });
   }, [location.pathname, location.search, location.state, navigate, settings.defaultSubject]);
 
-  // Auto-balance textarea height (1 to 4 rows) without jumping or interfering with device keyboard
+  // Auto-balance textarea height cleanly up to 220px without jumping or interfering with device keyboard
   const syncTextareaHeight = useCallback(() => {
     const el = inputRef.current;
     if (!el) return;
     el.style.height = 'auto';
-    const nextHeight = Math.min(132, Math.max(44, el.scrollHeight));
+    const nextHeight = Math.min(220, Math.max(44, el.scrollHeight));
     el.style.height = `${nextHeight}px`;
   }, []);
 
   useEffect(() => {
     syncTextareaHeight();
   }, [inputText, syncTextareaHeight]);
+
+  // Dismiss attachment popover on outside tap/click or Escape
+  useEffect(() => {
+    if (!attachMenuOpen) return;
+    const handlePointerDown = (e: PointerEvent) => {
+      const container = attachMenuContainerRef.current;
+      if (container && !container.contains(e.target as Node)) {
+        setAttachMenuOpen(false);
+      }
+    };
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setAttachMenuOpen(false);
+      }
+    };
+    window.addEventListener('pointerdown', handlePointerDown);
+    window.addEventListener('keydown', handleEsc);
+    return () => {
+      window.removeEventListener('pointerdown', handlePointerDown);
+      window.removeEventListener('keydown', handleEsc);
+    };
+  }, [attachMenuOpen]);
 
   // Track mobile virtual keyboard via visualViewport:
   // - On Android Native Capacitor APK: native adjustResize already handles layout cleanly; leave height untouched.
@@ -875,6 +922,103 @@ export function Screen23SabiAssistantWonderland() {
     setLiveDrillSaved(outcome.action !== 'removed');
   };
 
+  const handleFilesSelected = async (
+    filesInput: FileList | File[] | null,
+    forceKind?: 'image' | 'document'
+  ) => {
+    if (!filesInput || filesInput.length === 0) return;
+    const files = Array.from(filesInput);
+    setAttachMenuOpen(false);
+    setAttachmentError(null);
+    setIsProcessingAttachments(true);
+
+    try {
+      let currentTotal = pendingAttachments.length;
+      let currentImages = pendingAttachments.filter((a) => a.kind === 'image').length;
+      let currentDocs = pendingAttachments.filter((a) => a.kind === 'document').length;
+      const added: AssistantAttachmentPayload[] = [];
+      const errors: string[] = [];
+
+      for (const file of files) {
+        if (currentTotal >= MAX_ASSISTANT_TOTAL_ATTACHMENTS) {
+          errors.push(`Max ${MAX_ASSISTANT_TOTAL_ATTACHMENTS} attachments per message.`);
+          break;
+        }
+        const treatAsImage =
+          forceKind === 'image' || (forceKind !== 'document' && isSupportedImageFile(file));
+
+        if (treatAsImage) {
+          if (currentImages >= MAX_ASSISTANT_IMAGES) {
+            errors.push(`Up to ${MAX_ASSISTANT_IMAGES} photos can be attached at once.`);
+            continue;
+          }
+          try {
+            const processed = await processImageAttachment(file);
+            added.push(processed);
+            currentImages += 1;
+            currentTotal += 1;
+          } catch (err) {
+            errors.push(
+              err instanceof Error ? err.message : `Could not process image "${file.name}".`
+            );
+          }
+        } else if (forceKind === 'document' || isSupportedDocumentFile(file)) {
+          if (currentDocs >= MAX_ASSISTANT_DOCUMENTS) {
+            errors.push(`Up to ${MAX_ASSISTANT_DOCUMENTS} documents can be attached at once.`);
+            continue;
+          }
+          try {
+            const processed = await processDocumentAttachment(file);
+            added.push(processed);
+            currentDocs += 1;
+            currentTotal += 1;
+          } catch (err) {
+            errors.push(
+              err instanceof Error ? err.message : `Could not read file "${file.name}".`
+            );
+          }
+        } else {
+          errors.push(`Unsupported file "${file.name}". Use JPG/PNG/WebP or PDF/DOCX/TXT.`);
+        }
+      }
+
+      if (added.length > 0) {
+        playTapSafe();
+        setPendingAttachments((prev) =>
+          [...prev, ...added].slice(0, MAX_ASSISTANT_TOTAL_ATTACHMENTS)
+        );
+      }
+      if (errors.length > 0) {
+        setAttachmentError(errors[0]);
+      }
+    } finally {
+      setIsProcessingAttachments(false);
+    }
+  };
+
+  const handleComposerPaste = (e: React.ClipboardEvent<HTMLTextAreaElement>) => {
+    const items = e.clipboardData?.items;
+    if (!items) return;
+    const pastedImages: File[] = [];
+    for (let i = 0; i < items.length; i += 1) {
+      const item = items[i];
+      if (item.kind === 'file' && item.type.startsWith('image/')) {
+        const file = item.getAsFile();
+        if (file) pastedImages.push(file);
+      }
+    }
+    if (pastedImages.length > 0) {
+      // Allow text paste if clipboard also has plain text; otherwise read pasted image screenshots
+      void handleFilesSelected(pastedImages, 'image');
+    }
+  };
+
+  const removePendingAttachment = (attachmentId: string) => {
+    playTapSafe();
+    setPendingAttachments((prev) => prev.filter((item) => item.id !== attachmentId));
+    setAttachmentError(null);
+  };
+
   const handleCopyMessage = async (msg: AssistantChatMessage) => {
     try {
       await navigator.clipboard?.writeText(msg.text);
@@ -890,10 +1034,20 @@ export function Screen23SabiAssistantWonderland() {
   const sendQuestion = async (
     rawQuestion: string,
     overrideSubject?: string,
-    overrideTopic?: string
+    overrideTopic?: string,
+    attachmentsOverride?: AssistantAttachmentPayload[]
   ) => {
-    const trimmed = rawQuestion.trim();
-    if (!trimmed || isSending) return;
+    const attachmentsToUse = attachmentsOverride ?? pendingAttachments;
+    const rawTrimmed = rawQuestion.trim();
+    if ((!rawTrimmed && attachmentsToUse.length === 0) || isSending || isProcessingAttachments) {
+      return;
+    }
+
+    const trimmed =
+      rawTrimmed ||
+      (attachmentsToUse.some((a) => a.kind === 'image')
+        ? 'Please read all attached photos carefully and solve or explain every question step by step.'
+        : 'Please read the attached study file carefully and break down the key answers and steps.');
 
     const latestCredits = getAssistantCreditState();
     setCreditState(latestCredits);
@@ -921,8 +1075,13 @@ export function Screen23SabiAssistantWonderland() {
     const sessionId = ensured.id;
 
     setErrorBanner(null);
+    setAttachmentError(null);
+    setAttachMenuOpen(false);
     setDrawerOpen(false);
     playTapSafe();
+
+    const storedAttachments =
+      attachmentsToUse.length > 0 ? attachmentsToUse.map(compactAttachmentForStorage) : undefined;
 
     const userMsg: AssistantChatMessage = {
       id: `user-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
@@ -931,13 +1090,17 @@ export function Screen23SabiAssistantWonderland() {
       subject: effectiveSubject,
       topic: effectiveTopic || undefined,
       createdAt: new Date().toISOString(),
+      ...(storedAttachments ? { attachments: storedAttachments } : {}),
     };
 
     const sessionsAfterUser = appendMessageToSession(sessionId, userMsg);
     setSessionsState({ sessions: sessionsAfterUser, activeId: sessionId });
-    setInputText('');
-    if (inputRef.current) {
-      inputRef.current.style.height = '44px';
+    if (!attachmentsOverride) {
+      setPendingAttachments([]);
+      setInputText('');
+      if (inputRef.current) {
+        inputRef.current.style.height = '44px';
+      }
     }
     setIsSending(true);
 
@@ -983,6 +1146,7 @@ export function Screen23SabiAssistantWonderland() {
       requestSabiAiChat(
         {
           messages: payloadMessages,
+          ...(attachmentsToUse.length > 0 ? { attachments: attachmentsToUse } : {}),
           ...(resolvedSubjectForTurn && resolvedSubjectForTurn !== 'All Subjects'
             ? { subject: resolvedSubjectForTurn }
             : {}),
@@ -1006,7 +1170,7 @@ export function Screen23SabiAssistantWonderland() {
           onDelta: (_delta, accumulated) => {
             setStreamingPreviewText(accumulated);
           },
-          timeoutMs: 32000,
+          timeoutMs: 36000,
         }
       ),
       directoryIntent.wantsPracticeDirectory
@@ -1142,6 +1306,27 @@ export function Screen23SabiAssistantWonderland() {
 
     const sessionsAfterAi = appendMessageToSession(sessionId, assistantMsg, memoryUpdate);
     setSessionsState({ sessions: sessionsAfterAi, activeId: sessionId });
+  };
+
+  const handleRegenerateMessage = (assistantMsgId: string) => {
+    if (isSending) return;
+    const idx = activeMessages.findIndex((m) => m.id === assistantMsgId);
+    if (idx <= 0) return;
+    const precedingUser = [...activeMessages.slice(0, idx)]
+      .reverse()
+      .find((m) => m.role === 'user');
+    if (!precedingUser) return;
+    const replayAttachments = precedingUser.attachments?.map((att) =>
+      att.kind === 'image' && !att.dataUrl && att.thumbnailDataUrl
+        ? { ...att, dataUrl: att.thumbnailDataUrl }
+        : att
+    );
+    void sendQuestion(
+      precedingUser.text,
+      precedingUser.subject,
+      precedingUser.topic,
+      replayAttachments || []
+    );
   };
 
   const xpProgressPct = Math.min(
@@ -2018,10 +2203,10 @@ export function Screen23SabiAssistantWonderland() {
         )}
 
         {/* ================================================================= */}
-        {/* 3. FULL-HEIGHT SCROLLABLE CHAT TRANSCRIPT (CLEAN & SPACIOUS)      */}
+        {/* 3. FULL-WIDTH EDGE-TO-EDGE CHAT CANVAS (#FFFDF5 READING COLUMN)  */}
         {/* ================================================================= */}
-        <main className="flex-1 min-h-0 overflow-y-auto px-3 sm:px-6 lg:px-8 py-3.5 select-text">
-          <div className="max-w-[960px] mx-auto space-y-3.5 pb-2">
+        <main className="flex-1 min-h-0 overflow-y-auto px-3 sm:px-6 lg:px-8 py-4 select-text bg-[#FFFDF5]">
+          <div className="max-w-[860px] mx-auto space-y-5 pb-4">
             {liveDrillResult?.question && (
               <section
                 className="rounded-[22px] bg-white border-2 border-[#6C19E5] p-4 space-y-3"
@@ -2385,18 +2570,70 @@ export function Screen23SabiAssistantWonderland() {
                   }
 
                   if (isUser) {
-                    // USER MESSAGE BUBBLE — CLEAN RIGHT-ANCHORED CARD (NO CLUTTER HEADER)
+                    const userAttachments = msg.attachments || [];
+                    const userImages = userAttachments.filter((a) => a.kind === 'image');
+                    const userDocs = userAttachments.filter((a) => a.kind === 'document');
                     return (
                       <div key={msg.id} className="flex justify-end">
                         <article
                           data-testid="assistant-user-bubble"
-                          className="max-w-[86%] sm:max-w-[74%] rounded-[20px] rounded-br-[6px] bg-[#6C19E5] text-white px-4 py-3.5"
+                          className="max-w-[88%] sm:max-w-[74%] rounded-[22px] rounded-br-[6px] bg-[#6C19E5] text-white px-4 py-3.5 space-y-2.5"
                           style={{ boxShadow: '0 3.5px 0 #46099E' }}
                         >
-                          <p className="text-[16.5px] sm:text-[18px] font-semibold leading-relaxed whitespace-pre-line break-words">
+                          {userImages.length > 0 && (
+                            <div
+                              className={`grid gap-2 ${
+                                userImages.length === 1
+                                  ? 'grid-cols-1 max-w-[260px]'
+                                  : userImages.length === 2
+                                  ? 'grid-cols-2'
+                                  : 'grid-cols-2 sm:grid-cols-3'
+                              }`}
+                            >
+                              {userImages.map((img) => {
+                                const src = img.thumbnailDataUrl || img.dataUrl;
+                                return src ? (
+                                  <div
+                                    key={img.id}
+                                    className="rounded-[12px] overflow-hidden border border-white/25 bg-[#2A085E]/40 aspect-square max-h-[160px]"
+                                  >
+                                    <img
+                                      src={src}
+                                      alt={img.name}
+                                      className="w-full h-full object-cover"
+                                    />
+                                  </div>
+                                ) : (
+                                  <div
+                                    key={img.id}
+                                    className="px-2.5 py-1.5 rounded-[10px] bg-white/15 text-[11.5px] font-bold flex items-center gap-1.5"
+                                  >
+                                    <ImagePlus size={13} />
+                                    <span className="truncate">{img.name}</span>
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          )}
+
+                          {userDocs.length > 0 && (
+                            <div className="flex flex-wrap gap-1.5">
+                              {userDocs.map((doc) => (
+                                <div
+                                  key={doc.id}
+                                  className="px-2.5 py-1 rounded-[10px] bg-white/15 border border-white/20 text-[11.5px] font-bold inline-flex items-center gap-1.5 max-w-full"
+                                >
+                                  <FileText size={13} className="shrink-0" />
+                                  <span className="truncate max-w-[190px]">{doc.name}</span>
+                                </div>
+                              ))}
+                            </div>
+                          )}
+
+                          <p className="text-[16px] sm:text-[17px] font-semibold leading-relaxed whitespace-pre-line break-words">
                             {msg.text}
                           </p>
-                          <div className="mt-1 flex justify-end text-[10.5px] font-bold text-[#E6D5FF]/80">
+                          <div className="flex justify-end text-[10.5px] font-bold text-[#E6D5FF]/85">
                             <span>{formatMessageTime(msg.createdAt)}</span>
                           </div>
                         </article>
@@ -2404,7 +2641,7 @@ export function Screen23SabiAssistantWonderland() {
                     );
                   }
 
-                  // SABI AI RESPONSE BUBBLE — CLEAN LEFT-ANCHORED CARD WITH RICH VISUALS & SMART PRACTICE DIRECTORY
+                  // SABI AI RESPONSE — FULL-WIDTH EDGE-TO-EDGE CANVAS (NO BOXED CARD BORDER)
                   const prepDir = msg.preparedDirectory;
                   const previewQuestion = prepDir?.questions?.[0];
                   const previewAnswerKey = previewQuestion ? `${msg.id}::${previewQuestion.id}` : '';
@@ -2413,290 +2650,339 @@ export function Screen23SabiAssistantWonderland() {
                     : null;
 
                   return (
-                    <div key={msg.id} className="flex justify-start">
-                      <div className="flex items-start gap-2.5 max-w-[96%] sm:max-w-[86%]">
-                        <div
-                          className="w-8 h-8 rounded-[11px] bg-[#2A085E] text-[#FFE824] flex items-center justify-center shrink-0 mt-1"
-                          style={{ boxShadow: '0 2.5px 0 #170338' }}
-                        >
-                          <SabiBrandEmblem size={16} strokeWidth={2.4} />
+                    <div key={msg.id} className="w-full min-w-0">
+                      <article
+                        data-testid="assistant-ai-bubble"
+                        className="w-full py-1.5 text-[#260559] min-w-0 space-y-3"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="flex items-center gap-2 min-w-0">
+                            <div className="w-7 h-7 rounded-[9px] bg-[#2A085E] text-[#FFE824] flex items-center justify-center shrink-0">
+                              <SabiBrandEmblem size={14} strokeWidth={2.4} />
+                            </div>
+                            <span
+                              className="text-[13px] font-bold text-[#260559] tracking-tight"
+                              style={{ fontFamily: "'Fredoka', 'Plus Jakarta Sans', sans-serif" }}
+                            >
+                              SABI AI
+                            </span>
+                            {msg.subject && msg.subject !== 'All Subjects' && (
+                              <span className="text-[11.5px] font-bold text-[#6C19E5] truncate">
+                                · {getShortSubjectLabel(msg.subject)}
+                              </span>
+                            )}
+                          </div>
+                          <span className="text-[11px] font-bold text-[#7B689E] shrink-0">
+                            {formatMessageTime(msg.createdAt)}
+                          </span>
                         </div>
 
-                        <article
-                          data-testid="assistant-ai-bubble"
-                          className="rounded-[22px] rounded-bl-[6px] bg-white border border-[#EDE3FC] px-4 py-4 min-w-0 flex-1"
-                          style={{ boxShadow: '0 4px 0 #E2C700' }}
-                        >
+                        <div className="w-full min-w-0 overflow-x-auto">
                           <SafeAssistantMessageBody text={msg.text} />
+                        </div>
 
-                          {/* PHASE 9: SABI AI PREPARED QUESTIONS & SMART PRACTICE DIRECTORY CARD */}
-                          {prepDir && prepDir.questions.length > 0 && (
-                            <div
-                              data-testid="assistant-prepared-practice-directory"
-                              className="mt-4 rounded-[18px] bg-[#F6F0FF] border-2 border-[#6C19E5] p-3.5 sm:p-4 space-y-3"
-                            >
-                              <div className="flex items-center justify-between gap-2 flex-wrap">
-                                <span className="px-2.5 py-1 rounded-full bg-[#2A085E] text-[#FFE824] text-[11.5px] font-extrabold uppercase tracking-wide inline-flex items-center gap-1.5">
-                                  <Zap size={12} />
-                                  <span>
-                                    Smart Practice Directory Ready · {prepDir.questions.length}Q
-                                  </span>
+                        {/* PHASE 9: SABI AI PREPARED QUESTIONS & SMART PRACTICE DIRECTORY */}
+                        {prepDir && prepDir.questions.length > 0 && (
+                          <div
+                            data-testid="assistant-prepared-practice-directory"
+                            className="mt-3 rounded-[18px] bg-[#F6F0FF] border-2 border-[#6C19E5] p-3.5 sm:p-4 space-y-3"
+                          >
+                            <div className="flex items-center justify-between gap-2 flex-wrap">
+                              <span className="px-2.5 py-1 rounded-full bg-[#2A085E] text-[#FFE824] text-[11.5px] font-extrabold uppercase tracking-wide inline-flex items-center gap-1.5">
+                                <Zap size={12} />
+                                <span>
+                                  Smart Practice Directory Ready · {prepDir.questions.length}Q
                                 </span>
-                                <span className="px-2.5 py-0.5 rounded-full bg-white text-[#6C19E5] text-[12px] font-extrabold">
-                                  {prepDir.subjectLabel} · {prepDir.topicLabel}
-                                </span>
-                              </div>
+                              </span>
+                              <span className="px-2.5 py-0.5 rounded-full bg-white text-[#6C19E5] text-[12px] font-extrabold">
+                                {prepDir.subjectLabel} · {prepDir.topicLabel}
+                              </span>
+                            </div>
 
-                              {previewQuestion && (
-                                <div className="rounded-[15px] bg-white border border-[#E2D4FA] p-3.5 space-y-2.5">
-                                  <div className="text-[11.5px] font-extrabold uppercase tracking-wider text-[#6C19E5]">
-                                    Question 1 Preview (Test Yourself Here or Open Full Directory)
-                                  </div>
-                                  <div className="text-[17.5px] sm:text-[19px] font-bold text-[#260559] leading-snug">
-                                    <QuestionStemView
-                                      question={previewQuestion.question}
-                                      theme="light"
-                                      compact
+                            {previewQuestion && (
+                              <div className="rounded-[15px] bg-white border border-[#E2D4FA] p-3.5 space-y-2.5">
+                                <div className="text-[11.5px] font-extrabold uppercase tracking-wider text-[#6C19E5]">
+                                  Question 1 Preview (Test Yourself Here or Open Full Directory)
+                                </div>
+                                <div className="text-[17.5px] sm:text-[19px] font-bold text-[#260559] leading-snug">
+                                  <QuestionStemView
+                                    question={previewQuestion.question}
+                                    theme="light"
+                                    compact
+                                  />
+                                </div>
+
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                                  {(['A', 'B', 'C', 'D'] as const).map((letter) => {
+                                    const isPicked = pickedInlineOption === letter;
+                                    const isRight = previewQuestion.answer === letter;
+                                    const showVerdict = Boolean(pickedInlineOption);
+                                    return (
+                                      <button
+                                        key={letter}
+                                        type="button"
+                                        onClick={() => {
+                                          if (!pickedInlineOption && previewAnswerKey) {
+                                            playTapSafe();
+                                            setInlineDirectoryAnswers((prev) => ({
+                                              ...prev,
+                                              [previewAnswerKey]: letter,
+                                            }));
+                                          }
+                                        }}
+                                        className={`p-3 rounded-[14px] border-2 text-left text-[16px] sm:text-[17px] font-bold flex items-start gap-2.5 cursor-pointer transition-colors ${
+                                          !showVerdict
+                                            ? 'bg-[#FAF7FF] border-[#E7DAFB] hover:border-[#6C19E5] text-[#260559]'
+                                            : isRight
+                                            ? 'bg-[#ECFDF5] border-[#059669] text-[#065F46]'
+                                            : isPicked
+                                            ? 'bg-[#FEF2F2] border-[#DC2626] text-[#991B1B]'
+                                            : 'bg-white border-[#EEE7FA] text-[#6E5C91]'
+                                        }`}
+                                      >
+                                        <span className="w-7 h-7 rounded-lg bg-[#6C19E5] text-white text-[13px] font-extrabold flex items-center justify-center shrink-0">
+                                          {letter}
+                                        </span>
+                                        <span className="flex-1 leading-snug">
+                                          <QuestionOptionText text={previewQuestion.options[letter]} />
+                                        </span>
+                                      </button>
+                                    );
+                                  })}
+                                </div>
+
+                                {pickedInlineOption && (
+                                  <div className="rounded-[14px] bg-[#FAF7FF] border border-[#E2D4FA] p-3.5 text-[16px] sm:text-[17px] font-semibold text-[#260559] leading-relaxed">
+                                    <strong className="font-extrabold text-[#6C19E5]">
+                                      {pickedInlineOption === previewQuestion.answer
+                                        ? `Correct (${previewQuestion.answer})! `
+                                        : `Verified Answer is ${previewQuestion.answer}: `}
+                                    </strong>
+                                    <QuestionExplanationText
+                                      text={
+                                        settings.language === 'pidgin'
+                                          ? previewQuestion.explanationPidgin ||
+                                            previewQuestion.explanationFull
+                                          : previewQuestion.explanationFull ||
+                                            previewQuestion.explanationShort
+                                      }
                                     />
                                   </div>
-
-                                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                                    {(['A', 'B', 'C', 'D'] as const).map((letter) => {
-                                      const isPicked = pickedInlineOption === letter;
-                                      const isRight = previewQuestion.answer === letter;
-                                      const showVerdict = Boolean(pickedInlineOption);
-                                      return (
-                                        <button
-                                          key={letter}
-                                          type="button"
-                                          onClick={() => {
-                                            if (!pickedInlineOption && previewAnswerKey) {
-                                              playTapSafe();
-                                              setInlineDirectoryAnswers((prev) => ({
-                                                ...prev,
-                                                [previewAnswerKey]: letter,
-                                              }));
-                                            }
-                                          }}
-                                          className={`p-3 rounded-[14px] border-2 text-left text-[16px] sm:text-[17px] font-bold flex items-start gap-2.5 cursor-pointer transition-colors ${
-                                            !showVerdict
-                                              ? 'bg-[#FAF7FF] border-[#E7DAFB] hover:border-[#6C19E5] text-[#260559]'
-                                              : isRight
-                                              ? 'bg-[#ECFDF5] border-[#059669] text-[#065F46]'
-                                              : isPicked
-                                              ? 'bg-[#FEF2F2] border-[#DC2626] text-[#991B1B]'
-                                              : 'bg-white border-[#EEE7FA] text-[#6E5C91]'
-                                          }`}
-                                        >
-                                          <span className="w-7 h-7 rounded-lg bg-[#6C19E5] text-white text-[13px] font-extrabold flex items-center justify-center shrink-0">
-                                            {letter}
-                                          </span>
-                                          <span className="flex-1 leading-snug">
-                                            <QuestionOptionText text={previewQuestion.options[letter]} />
-                                          </span>
-                                        </button>
-                                      );
-                                    })}
-                                  </div>
-
-                                  {pickedInlineOption && (
-                                    <div className="rounded-[14px] bg-[#FAF7FF] border border-[#E2D4FA] p-3.5 text-[16px] sm:text-[17px] font-semibold text-[#260559] leading-relaxed">
-                                      <strong className="font-extrabold text-[#6C19E5]">
-                                        {pickedInlineOption === previewQuestion.answer
-                                          ? `Correct (${previewQuestion.answer})! `
-                                          : `Verified Answer is ${previewQuestion.answer}: `}
-                                      </strong>
-                                      <QuestionExplanationText
-                                        text={
-                                          settings.language === 'pidgin'
-                                            ? previewQuestion.explanationPidgin ||
-                                              previewQuestion.explanationFull
-                                            : previewQuestion.explanationFull ||
-                                              previewQuestion.explanationShort
-                                        }
-                                      />
-                                    </div>
-                                  )}
-                                </div>
-                              )}
-
-                              <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
-                                <button
-                                  type="button"
-                                  data-testid="launch-prepared-smart-practice-btn"
-                                  onClick={() => handleOpenPreparedDirectoryInSmartPractice(prepDir)}
-                                  className="flex-1 py-3 px-4 rounded-[14px] bg-[#6C19E5] hover:brightness-105 text-white text-[14px] font-extrabold inline-flex items-center justify-center gap-2 cursor-pointer active:translate-y-[1px]"
-                                  style={{ boxShadow: '0 3.5px 0 #46099E' }}
-                                >
-                                  <Zap size={16} />
-                                  <span>
-                                    Open Smart Practice Directory ({prepDir.questions.length}Q)
-                                  </span>
-                                  <ArrowRight size={16} />
-                                </button>
+                                )}
                               </div>
-                            </div>
-                          )}
+                            )}
 
-                          {/* STAGE 4: GOOGLE SEARCH GROUNDING CITATIONS */}
-                          {msg.groundingSources && msg.groundingSources.length > 0 && (
-                            <div
-                              data-testid="assistant-grounding-sources"
-                              className="mt-3 rounded-[14px] bg-[#FAF7FF] border border-[#E5D9FB] p-3 space-y-2"
-                            >
-                              <div className="flex items-center gap-1.5 text-[11.5px] font-extrabold uppercase tracking-wider text-[#6C19E5]">
-                                <Globe size={13} />
-                                <span>Verified Web Sources</span>
-                              </div>
-                              <div className="flex flex-wrap gap-1.5">
-                                {msg.groundingSources.map((src) => (
-                                  <a
-                                    key={src.url}
-                                    href={src.url}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className="px-2.5 py-1 rounded-[10px] bg-white border border-[#DECFFC] hover:border-[#6C19E5] text-[#260559] text-[12px] font-bold inline-flex items-center gap-1.5 max-w-full"
-                                  >
-                                    <span className="truncate max-w-[180px] sm:max-w-[240px]">
-                                      {src.domain || src.title}
-                                    </span>
-                                    <ExternalLink size={11} className="text-[#6C19E5] shrink-0" />
-                                  </a>
-                                ))}
-                              </div>
-                            </div>
-                          )}
-
-                          {/* STAGE 4: CONTEXTUAL SMART / CUSTOM / CBT LAUNCHER CARDS */}
-                          {msg.launcherCards && msg.launcherCards.length > 0 && (
-                            <div
-                              data-testid="assistant-action-launchers"
-                              className="mt-3 grid grid-cols-1 sm:grid-cols-3 gap-2"
-                            >
-                              {msg.launcherCards.map((card) => (
-                                <button
-                                  key={card.id}
-                                  type="button"
-                                  data-testid={`assistant-launcher-card-${card.kind}`}
-                                  onClick={() => {
-                                    playTapSafe();
-                                    navigate(card.route);
-                                  }}
-                                  className={`rounded-[14px] border p-2.5 text-left transition-all cursor-pointer flex flex-col justify-between gap-1.5 ${
-                                    card.kind === 'smart'
-                                      ? 'bg-[#F6F0FF] border-[#D7C3FA] hover:border-[#6C19E5]'
-                                      : card.kind === 'cbt'
-                                      ? 'bg-[#FFFDF0] border-[#F3D75B] hover:border-[#D97706]'
-                                      : 'bg-[#FAF7FF] border-[#E7DAFB] hover:border-[#6C19E5]'
-                                  }`}
-                                >
-                                  <div>
-                                    <div className="text-[12.5px] font-extrabold text-[#260559] leading-tight flex items-center gap-1.5">
-                                      {card.kind === 'smart' ? (
-                                        <Zap size={13} className="text-[#6C19E5] shrink-0" />
-                                      ) : card.kind === 'cbt' ? (
-                                        <Target size={13} className="text-[#B45309] shrink-0" />
-                                      ) : (
-                                        <SlidersHorizontal size={13} className="text-[#6C19E5] shrink-0" />
-                                      )}
-                                      <span className="truncate">{card.title}</span>
-                                    </div>
-                                    <p className="mt-0.5 text-[11px] font-semibold text-[#6E5C91] leading-snug">
-                                      {card.subtitle}
-                                    </p>
-                                  </div>
-                                  <span className="text-[11px] font-extrabold text-[#6C19E5] inline-flex items-center gap-1">
-                                    <span>{card.ctaLabel}</span>
-                                    <ArrowRight size={11} />
-                                  </span>
-                                </button>
-                              ))}
-                            </div>
-                          )}
-
-                          <div className="mt-3 pt-2 border-t border-[#F3EEFD] flex items-center justify-between gap-2 flex-wrap text-[11.5px] font-bold text-[#7B689E]">
-                            <span>{formatMessageTime(msg.createdAt)}</span>
-                            <div className="flex items-center gap-1.5">
-                              {!prepDir && (
-                                <button
-                                  type="button"
-                                  onClick={() =>
-                                    handleLaunchSmartPracticeTopicDrill(
-                                      chatDrillCount,
-                                      msg.topic || activeTopic || undefined,
-                                      msg.subject !== 'All Subjects' ? msg.subject : undefined
-                                    )
-                                  }
-                                  className="px-2.5 py-1 rounded-lg bg-[#F5F0FF] text-[#6C19E5] hover:bg-[#EAE0FE] font-extrabold inline-flex items-center gap-1 cursor-pointer"
-                                >
-                                  <Zap size={12} />
-                                  <span>Smart Practice</span>
-                                </button>
-                              )}
+                            <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
                               <button
                                 type="button"
-                                onClick={() => void handleCopyMessage(msg)}
-                                aria-label="Copy SABI answer"
-                                className="px-2 py-1 rounded-lg text-[#6E5C91] hover:bg-[#F5F0FF] hover:text-[#6C19E5] inline-flex items-center gap-1 cursor-pointer"
+                                data-testid="launch-prepared-smart-practice-btn"
+                                onClick={() => handleOpenPreparedDirectoryInSmartPractice(prepDir)}
+                                className="flex-1 py-3 px-4 rounded-[14px] bg-[#6C19E5] hover:brightness-105 text-white text-[14px] font-extrabold inline-flex items-center justify-center gap-2 cursor-pointer active:translate-y-[1px]"
+                                style={{ boxShadow: '0 3.5px 0 #46099E' }}
                               >
-                                {copiedMsgId === msg.id ? (
-                                  <>
-                                    <Check size={13} className="text-[#059669]" />
-                                    <span className="text-[#059669]">Copied</span>
-                                  </>
-                                ) : (
-                                  <>
-                                    <Copy size={13} />
-                                    <span>Copy</span>
-                                  </>
-                                )}
+                                <Zap size={16} />
+                                <span>
+                                  Open Smart Practice Directory ({prepDir.questions.length}Q)
+                                </span>
+                                <ArrowRight size={16} />
                               </button>
                             </div>
                           </div>
-                        </article>
-                      </div>
+                        )}
+
+                        {/* STAGE 4: GOOGLE SEARCH GROUNDING CITATIONS */}
+                        {msg.groundingSources && msg.groundingSources.length > 0 && (
+                          <div
+                            data-testid="assistant-grounding-sources"
+                            className="mt-2 rounded-[14px] bg-[#FAF7FF] border border-[#E5D9FB] p-3 space-y-2"
+                          >
+                            <div className="flex items-center gap-1.5 text-[11.5px] font-extrabold uppercase tracking-wider text-[#6C19E5]">
+                              <Globe size={13} />
+                              <span>Verified Web Sources</span>
+                            </div>
+                            <div className="flex flex-wrap gap-1.5">
+                              {msg.groundingSources.map((src) => (
+                                <a
+                                  key={src.url}
+                                  href={src.url}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="px-2.5 py-1 rounded-[10px] bg-white border border-[#DECFFC] hover:border-[#6C19E5] text-[#260559] text-[12px] font-bold inline-flex items-center gap-1.5 max-w-full"
+                                >
+                                  <span className="truncate max-w-[180px] sm:max-w-[240px]">
+                                    {src.domain || src.title}
+                                  </span>
+                                  <ExternalLink size={11} className="text-[#6C19E5] shrink-0" />
+                                </a>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+
+                        {/* STAGE 4: CONTEXTUAL SMART / CUSTOM / CBT LAUNCHER CARDS */}
+                        {msg.launcherCards && msg.launcherCards.length > 0 && (
+                          <div
+                            data-testid="assistant-action-launchers"
+                            className="mt-2 grid grid-cols-1 sm:grid-cols-3 gap-2"
+                          >
+                            {msg.launcherCards.map((card) => (
+                              <button
+                                key={card.id}
+                                type="button"
+                                data-testid={`assistant-launcher-card-${card.kind}`}
+                                onClick={() => {
+                                  playTapSafe();
+                                  navigate(card.route);
+                                }}
+                                className={`rounded-[14px] border p-2.5 text-left transition-all cursor-pointer flex flex-col justify-between gap-1.5 ${
+                                  card.kind === 'smart'
+                                    ? 'bg-[#F6F0FF] border-[#D7C3FA] hover:border-[#6C19E5]'
+                                    : card.kind === 'cbt'
+                                    ? 'bg-[#FFFDF0] border-[#F3D75B] hover:border-[#D97706]'
+                                    : 'bg-[#FAF7FF] border-[#E7DAFB] hover:border-[#6C19E5]'
+                                }`}
+                              >
+                                <div>
+                                  <div className="text-[12.5px] font-extrabold text-[#260559] leading-tight flex items-center gap-1.5">
+                                    {card.kind === 'smart' ? (
+                                      <Zap size={13} className="text-[#6C19E5] shrink-0" />
+                                    ) : card.kind === 'cbt' ? (
+                                      <Target size={13} className="text-[#B45309] shrink-0" />
+                                    ) : (
+                                      <SlidersHorizontal size={13} className="text-[#6C19E5] shrink-0" />
+                                    )}
+                                    <span className="truncate">{card.title}</span>
+                                  </div>
+                                  <p className="mt-0.5 text-[11px] font-semibold text-[#6E5C91] leading-snug">
+                                    {card.subtitle}
+                                  </p>
+                                </div>
+                                <span className="text-[11px] font-extrabold text-[#6C19E5] inline-flex items-center gap-1">
+                                  <span>{card.ctaLabel}</span>
+                                  <ArrowRight size={11} />
+                                </span>
+                              </button>
+                            ))}
+                          </div>
+                        )}
+
+                        {/* LIGHTWEIGHT CHATGPT-STYLE ACTION ICON BAR */}
+                        <div
+                          data-testid="assistant-reply-action-bar"
+                          className="pt-1.5 pb-1 border-b border-[#EFE8FA] flex items-center gap-1 flex-wrap text-[12px] font-bold text-[#6E5C91]"
+                        >
+                          <button
+                            type="button"
+                            onClick={() => void handleCopyMessage(msg)}
+                            aria-label="Copy SABI answer"
+                            className="min-h-[40px] px-2.5 py-1.5 rounded-[10px] hover:bg-[#F3ECFF] hover:text-[#6C19E5] inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+                          >
+                            {copiedMsgId === msg.id ? (
+                              <>
+                                <Check size={14} className="text-[#059669]" />
+                                <span className="text-[#059669]">Copied</span>
+                              </>
+                            ) : (
+                              <>
+                                <Copy size={14} />
+                                <span>Copy</span>
+                              </>
+                            )}
+                          </button>
+
+                          {!prepDir && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                handleLaunchSmartPracticeTopicDrill(
+                                  chatDrillCount,
+                                  msg.topic || activeTopic || undefined,
+                                  msg.subject !== 'All Subjects' ? msg.subject : undefined
+                                )
+                              }
+                              className="min-h-[40px] px-2.5 py-1.5 rounded-[10px] hover:bg-[#F3ECFF] text-[#6C19E5] font-extrabold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+                            >
+                              <Zap size={14} />
+                              <span>Smart Practice</span>
+                            </button>
+                          )}
+
+                          {activeSession && !activeSession.isAutomatedCoach && (
+                            <button
+                              type="button"
+                              onClick={() => handleToggleSaveSession(activeSession.id)}
+                              aria-label={activeSession.isSaved ? 'Unsave chat' : 'Save chat'}
+                              className={`min-h-[40px] px-2.5 py-1.5 rounded-[10px] inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
+                                activeSession.isSaved
+                                  ? 'text-[#6C19E5] bg-[#F3ECFF]'
+                                  : 'hover:bg-[#F3ECFF] hover:text-[#6C19E5]'
+                              }`}
+                            >
+                              <Bookmark
+                                size={14}
+                                className={activeSession.isSaved ? 'fill-[#6C19E5]' : ''}
+                              />
+                              <span>{activeSession.isSaved ? 'Saved' : 'Save'}</span>
+                            </button>
+                          )}
+
+                          <button
+                            type="button"
+                            disabled={isSending}
+                            onClick={() => handleRegenerateMessage(msg.id)}
+                            aria-label="Regenerate response"
+                            data-testid="assistant-regenerate-btn"
+                            className="min-h-[40px] px-2.5 py-1.5 rounded-[10px] hover:bg-[#F3ECFF] hover:text-[#6C19E5] disabled:opacity-45 inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+                          >
+                            <RotateCcw size={14} />
+                            <span>Regenerate</span>
+                          </button>
+                        </div>
+                      </article>
                     </div>
                   );
                 })}
 
                 {isSending && (
-                  <div className="flex justify-start">
-                    <div className="flex items-start gap-2.5 max-w-[96%] sm:max-w-[86%]">
-                      <div
-                        className="w-8 h-8 rounded-[11px] bg-[#2A085E] text-[#FFE824] flex items-center justify-center shrink-0"
-                        style={{ boxShadow: '0 2.5px 0 #170338' }}
-                      >
-                        <SabiBrandEmblem size={16} strokeWidth={2.4} />
+                  <div className="w-full min-w-0">
+                    <div
+                      data-testid="assistant-streaming-bubble"
+                      className="w-full py-1.5 min-w-0 space-y-2"
+                    >
+                      <div className="flex items-center gap-2">
+                        <div className="w-7 h-7 rounded-[9px] bg-[#2A085E] text-[#FFE824] flex items-center justify-center shrink-0">
+                          <SabiBrandEmblem size={14} strokeWidth={2.4} />
+                        </div>
+                        <span
+                          className="text-[13px] font-bold text-[#260559]"
+                          style={{ fontFamily: "'Fredoka', 'Plus Jakarta Sans', sans-serif" }}
+                        >
+                          SABI AI
+                        </span>
                       </div>
-                      <div
-                        data-testid="assistant-streaming-bubble"
-                        className="rounded-[20px] rounded-bl-[6px] bg-white px-4 py-3 min-w-0 flex-1"
-                        style={{ boxShadow: '0 3.5px 0 #E2C700' }}
-                      >
-                        {streamingPreviewText ? (
-                          <div className="space-y-2">
-                            <SafeAssistantMessageBody text={streamingPreviewText} />
-                            <div className="text-[11.5px] font-extrabold text-[#6C19E5] animate-pulse">
-                              Streaming reply...
-                            </div>
+                      {streamingPreviewText ? (
+                        <div className="space-y-2 w-full min-w-0 overflow-x-auto">
+                          <SafeAssistantMessageBody text={streamingPreviewText} />
+                          <div className="text-[11.5px] font-extrabold text-[#6C19E5] animate-pulse">
+                            Streaming reply...
                           </div>
-                        ) : (
-                          <div className="flex items-center gap-2.5 text-[14px] font-extrabold text-[#6C19E5]">
-                            <span className="inline-flex gap-1">
-                              <span className="w-2 h-2 rounded-full bg-[#6C19E5] animate-bounce" />
-                              <span
-                                className="w-2 h-2 rounded-full bg-[#6C19E5] animate-bounce"
-                                style={{ animationDelay: '120ms' }}
-                              />
-                              <span
-                                className="w-2 h-2 rounded-full bg-[#6C19E5] animate-bounce"
-                                style={{ animationDelay: '240ms' }}
-                              />
-                            </span>
-                            <span>SABI is thinking...</span>
-                          </div>
-                        )}
-                      </div>
+                        </div>
+                      ) : (
+                        <div className="flex items-center gap-2.5 text-[14px] font-extrabold text-[#6C19E5] py-1">
+                          <span className="inline-flex gap-1">
+                            <span className="w-2 h-2 rounded-full bg-[#6C19E5] animate-bounce" />
+                            <span
+                              className="w-2 h-2 rounded-full bg-[#6C19E5] animate-bounce"
+                              style={{ animationDelay: '120ms' }}
+                            />
+                            <span
+                              className="w-2 h-2 rounded-full bg-[#6C19E5] animate-bounce"
+                              style={{ animationDelay: '240ms' }}
+                            />
+                          </span>
+                          <span>SABI is thinking...</span>
+                        </div>
+                      )}
                     </div>
                   </div>
                 )}
@@ -2783,31 +3069,143 @@ export function Screen23SabiAssistantWonderland() {
         </main>
 
         {/* ================================================================= */}
-        {/* 4. BALANCED KEYBOARD-SAFE COMPOSER (ENTER = NEWLINE, SEND = TAP)  */}
+        {/* 4. CHATGPT-STYLE COMPOSER: + ATTACH (3–5 IMAGES/FILES), PASTE,    */}
+        {/*    PRECISION TEXT EDITING, MODEL CHIP & SEND                      */}
         {/* ================================================================= */}
         <footer
           data-testid="assistant-composer-footer"
-          className={`relative z-20 shrink-0 px-3 sm:px-6 lg:px-8 pt-1.5 ${
+          className={`relative z-20 shrink-0 px-3 sm:px-6 lg:px-8 pt-2 ${
             keyboardOpen ? 'pb-2' : 'pb-safe-footer'
           } bg-[#FFE824]/95 border-t border-[#E5CA00]/55`}
         >
+          {/* Hidden multi-photo, camera & document file inputs */}
+          <input
+            ref={photoInputRef}
+            type="file"
+            accept="image/png,image/jpeg,image/webp,image/gif"
+            multiple
+            className="hidden"
+            data-testid="assistant-photo-file-input"
+            onChange={(e) => {
+              void handleFilesSelected(e.target.files, 'image');
+              e.target.value = '';
+            }}
+          />
+          <input
+            ref={cameraInputRef}
+            type="file"
+            accept="image/*"
+            capture="environment"
+            className="hidden"
+            data-testid="assistant-camera-file-input"
+            onChange={(e) => {
+              void handleFilesSelected(e.target.files, 'image');
+              e.target.value = '';
+            }}
+          />
+          <input
+            ref={docInputRef}
+            type="file"
+            accept=".pdf,.docx,.txt,.md,.csv,.json,application/pdf,text/plain,text/markdown,text/csv"
+            multiple
+            className="hidden"
+            data-testid="assistant-doc-file-input"
+            onChange={(e) => {
+              void handleFilesSelected(e.target.files, 'document');
+              e.target.value = '';
+            }}
+          />
+
           <form
             onSubmit={(e) => {
               e.preventDefault();
               void sendQuestion(inputText);
             }}
-            className="max-w-[960px] mx-auto"
+            className="max-w-[860px] mx-auto"
           >
             <div
-              className="rounded-[22px] bg-white border-[2px] border-[#E7DAFB] focus-within:border-[#6C19E5] px-3 py-1.5 flex items-end gap-2"
+              className="rounded-[24px] bg-white border-[2px] border-[#E2D4FA] focus-within:border-[#6C19E5] px-3 pt-2.5 pb-2 space-y-2"
               style={{ boxShadow: '0 3.5px 0 #E2C700' }}
             >
+              {attachmentError && (
+                <div
+                  role="alert"
+                  className="rounded-[12px] bg-[#FFF5F5] border border-[#FECACA] px-3 py-1.5 flex items-center justify-between gap-2 text-[12px] font-bold text-[#991B1B]"
+                >
+                  <span className="truncate">{attachmentError}</span>
+                  <button
+                    type="button"
+                    onClick={() => setAttachmentError(null)}
+                    aria-label="Dismiss attachment warning"
+                    className="w-6 h-6 rounded-md hover:bg-[#FEE2E2] flex items-center justify-center shrink-0 cursor-pointer"
+                  >
+                    <X size={13} />
+                  </button>
+                </div>
+              )}
+
+              {(pendingAttachments.length > 0 || isProcessingAttachments) && (
+                <div
+                  data-testid="assistant-attachment-preview-strip"
+                  className="flex items-center gap-2 overflow-x-auto pb-1"
+                >
+                  {pendingAttachments.map((att) => (
+                    <div
+                      key={att.id}
+                      className="relative shrink-0 rounded-[14px] border border-[#DECFFC] bg-[#FAF7FF] overflow-hidden"
+                    >
+                      {att.kind === 'image' && (att.thumbnailDataUrl || att.dataUrl) ? (
+                        <div className="w-16 h-16 relative">
+                          <img
+                            src={att.thumbnailDataUrl || att.dataUrl}
+                            alt={att.name}
+                            className="w-full h-full object-cover"
+                          />
+                        </div>
+                      ) : (
+                        <div className="h-16 px-3 flex items-center gap-2 max-w-[180px]">
+                          <FileText size={16} className="text-[#6C19E5] shrink-0" />
+                          <div className="min-w-0">
+                            <div className="text-[11.5px] font-extrabold text-[#260559] truncate">
+                              {att.name}
+                            </div>
+                            <div className="text-[10px] font-bold text-[#6E5C91]">
+                              {Math.max(1, Math.round(att.sizeBytes / 1024))} KB
+                            </div>
+                          </div>
+                        </div>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => removePendingAttachment(att.id)}
+                        aria-label={`Remove ${att.name}`}
+                        className="absolute top-1 right-1 w-5 h-5 rounded-full bg-[#2A085E]/90 text-white flex items-center justify-center cursor-pointer hover:bg-[#DC2626]"
+                      >
+                        <X size={11} strokeWidth={2.8} />
+                      </button>
+                    </div>
+                  ))}
+                  {pendingAttachments.some((a) => a.kind === 'image') && (
+                    <span className="shrink-0 px-2 py-1 rounded-full bg-[#EFE6FF] text-[#6C19E5] text-[10.5px] font-extrabold tabular-nums">
+                      {pendingAttachments.filter((a) => a.kind === 'image').length}/
+                      {MAX_ASSISTANT_IMAGES} photos
+                    </span>
+                  )}
+                  {isProcessingAttachments && (
+                    <span className="shrink-0 px-2.5 py-1 rounded-full bg-[#F5F0FF] text-[#6C19E5] text-[11px] font-extrabold animate-pulse">
+                      Preparing file...
+                    </span>
+                  )}
+                </div>
+              )}
+
               <textarea
                 ref={inputRef}
                 rows={1}
-                maxLength={1000}
+                maxLength={12000}
                 value={inputText}
                 onChange={(e) => setInputText(e.target.value)}
+                onPaste={handleComposerPaste}
                 enterKeyHint="enter"
                 placeholder={
                   settings.language === 'pidgin'
@@ -2816,19 +3214,114 @@ export function Screen23SabiAssistantWonderland() {
                 }
                 aria-label="Message SABI AI"
                 data-testid="assistant-chat-textarea"
-                className="flex-1 resize-none max-h-[132px] min-h-[44px] bg-transparent py-2 text-[15.5px] font-semibold text-[#260559] placeholder:text-[#8A77AE] focus:outline-none leading-snug overflow-y-auto"
+                className="sabi-composer-textarea w-full resize-none max-h-[220px] min-h-[44px] bg-transparent px-1 py-1.5 text-[15.5px] font-semibold text-[#260559] placeholder:text-[#8A77AE] focus:outline-none leading-snug overflow-y-auto"
               />
 
-              <button
-                type="submit"
-                disabled={isSending || !inputText.trim()}
-                aria-label="Send message to SABI Assistant"
-                data-testid="assistant-send-btn"
-                className="w-[44px] h-[44px] rounded-[14px] bg-[#6C19E5] hover:brightness-105 disabled:opacity-40 disabled:cursor-not-allowed text-white flex items-center justify-center shrink-0 transition-transform active:translate-y-[1px] cursor-pointer"
-                style={{ boxShadow: '0 3px 0 #46099E' }}
-              >
-                <Send size={18} strokeWidth={2.5} />
-              </button>
+              <div className="flex items-center justify-between gap-2 pt-0.5">
+                <div ref={attachMenuContainerRef} className="relative flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      playTapSafe();
+                      setAttachMenuOpen((prev) => !prev);
+                    }}
+                    aria-expanded={attachMenuOpen}
+                    aria-label="Attach photos or study documents"
+                    data-testid="assistant-attach-btn"
+                    className="w-11 h-11 rounded-[14px] bg-[#F5F0FF] hover:bg-[#EAE0FE] text-[#260559] flex items-center justify-center shrink-0 cursor-pointer active:translate-y-[1px]"
+                  >
+                    <Plus size={20} strokeWidth={2.6} />
+                  </button>
+
+                  {attachMenuOpen && (
+                    <div
+                      data-testid="assistant-attach-menu"
+                      role="menu"
+                      className="absolute bottom-[52px] left-0 z-40 w-[236px] rounded-[18px] bg-white border-2 border-[#E2D4FA] p-1.5 space-y-1 shadow-[0_12px_30px_rgba(38,5,89,0.2)]"
+                    >
+                      <button
+                        type="button"
+                        role="menuitem"
+                        onClick={() => photoInputRef.current?.click()}
+                        className="w-full min-h-[44px] px-3 py-2 rounded-[12px] hover:bg-[#F5F0FF] text-left text-[13px] font-extrabold text-[#260559] flex items-center gap-2.5 cursor-pointer"
+                      >
+                        <ImagePlus size={17} className="text-[#6C19E5] shrink-0" />
+                        <div className="min-w-0">
+                          <div>Upload Photos (Up to 5)</div>
+                          <div className="text-[10.5px] font-bold text-[#6E5C91]">
+                            Homework, notes or past paper
+                          </div>
+                        </div>
+                      </button>
+
+                      <button
+                        type="button"
+                        role="menuitem"
+                        onClick={() => cameraInputRef.current?.click()}
+                        className="w-full min-h-[44px] px-3 py-2 rounded-[12px] hover:bg-[#F5F0FF] text-left text-[13px] font-extrabold text-[#260559] flex items-center gap-2.5 cursor-pointer"
+                      >
+                        <Camera size={17} className="text-[#6C19E5] shrink-0" />
+                        <div className="min-w-0">
+                          <div>Take Photo</div>
+                          <div className="text-[10.5px] font-bold text-[#6E5C91]">
+                            Snap question with camera
+                          </div>
+                        </div>
+                      </button>
+
+                      <button
+                        type="button"
+                        role="menuitem"
+                        onClick={() => docInputRef.current?.click()}
+                        className="w-full min-h-[44px] px-3 py-2 rounded-[12px] hover:bg-[#F5F0FF] text-left text-[13px] font-extrabold text-[#260559] flex items-center gap-2.5 cursor-pointer"
+                      >
+                        <Paperclip size={17} className="text-[#6C19E5] shrink-0" />
+                        <div className="min-w-0">
+                          <div>Upload Document</div>
+                          <div className="text-[10.5px] font-bold text-[#6E5C91]">
+                            PDF, DOCX, TXT, CSV, MD
+                          </div>
+                        </div>
+                      </button>
+                    </div>
+                  )}
+
+                  <button
+                    type="button"
+                    onClick={() => openAssistantDrawer('settings')}
+                    data-testid="assistant-model-pill"
+                    aria-label="SABI Auto model and tutor settings"
+                    className="min-h-[44px] px-3 py-2 rounded-[14px] bg-[#FAF7FF] hover:bg-[#EFE6FF] border border-[#E7DAFB] text-[#260559] text-[12.5px] font-extrabold inline-flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <Sparkles size={13} className="text-[#6C19E5] shrink-0" />
+                    <span>SABI Auto</span>
+                    <ChevronDown size={13} className="text-[#6E5C91] shrink-0" />
+                  </button>
+                </div>
+
+                <div className="flex items-center gap-2">
+                  {inputText.length > 1500 && (
+                    <span className="text-[11px] font-bold text-[#6E5C91] tabular-nums hidden sm:inline">
+                      {inputText.length.toLocaleString()}/12,000
+                    </span>
+                  )}
+
+                  <button
+                    type="submit"
+                    disabled={
+                      isSending ||
+                      isProcessingAttachments ||
+                      (!inputText.trim() && pendingAttachments.length === 0)
+                    }
+                    aria-label="Send message to SABI Assistant"
+                    data-testid="assistant-send-btn"
+                    className="w-[44px] h-[44px] rounded-[14px] bg-[#6C19E5] hover:brightness-105 disabled:opacity-40 disabled:cursor-not-allowed text-white flex items-center justify-center shrink-0 transition-transform active:translate-y-[1px] cursor-pointer"
+                    style={{ boxShadow: '0 3px 0 #46099E' }}
+                  >
+                    <Send size={18} strokeWidth={2.5} />
+                  </button>
+                </div>
+              </div>
             </div>
           </form>
         </footer>

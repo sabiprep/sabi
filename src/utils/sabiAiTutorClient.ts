@@ -8,6 +8,7 @@ import {
   type AssistantGroundingSource,
   type AssistantLauncherCard,
 } from './sabiChatIntent';
+import type { AssistantAttachmentPayload } from './assistantAttachments';
 import {
   inferSubjectAndTopicFromConversation,
   normalizeTopicToken,
@@ -1095,6 +1096,7 @@ export async function prepareAssistantPracticeDirectory(params: {
 
 export interface SabiAiChatRequestPayload {
   messages: Array<{ role: 'user' | 'assistant'; content: string }>;
+  attachments?: AssistantAttachmentPayload[];
   subject?: string;
   topic?: string;
   sessionId?: string;

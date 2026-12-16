@@ -350,9 +350,28 @@ export function extractGroundingSourcesFromCandidate(candidate: any): GoogleSear
  * `googleSearch` grounding and `generateContentStream`, failing over to DeepSeek/OpenAI/Anthropic)
  * with a guaranteed >= 25s timeout budget.
  */
+export interface MultiProviderAttachmentPart {
+  kind: 'image' | 'document';
+  name: string;
+  mimeType: string;
+  dataUrl?: string;
+  extractedText?: string;
+}
+
+function parseInlineDataPart(att: MultiProviderAttachmentPart): { inlineData: { mimeType: string; data: string } } | null {
+  if (!att.dataUrl || typeof att.dataUrl !== 'string') return null;
+  const match = att.dataUrl.match(/^data:([a-z0-9.+-]+\/[a-z0-9.+-]+);base64,([A-Za-z0-9+/=]+)$/i);
+  if (!match) return null;
+  const mimeType = match[1].toLowerCase();
+  const data = match[2];
+  if (!data || data.length > 4_800_000) return null;
+  return { inlineData: { mimeType, data } };
+}
+
 export async function generateMultiProviderStream(input: {
   systemInstruction: string;
   prompt: string;
+  attachments?: MultiProviderAttachmentPart[];
   temperature?: number;
   maxOutputTokens?: number;
   timeoutMs?: number;
@@ -374,6 +393,9 @@ export async function generateMultiProviderStream(input: {
   const safeSystemInstruction = minimizeExternalPayload(input.systemInstruction);
   const safePrompt = minimizeExternalPayload(input.prompt);
   const effectiveTimeoutMs = Math.max(25000, input.timeoutMs ?? 30000);
+  const mediaParts = (input.attachments || [])
+    .map(parseInlineDataPart)
+    .filter((p): p is { inlineData: { mimeType: string; data: string } } => p !== null);
   let lastError: unknown = null;
 
   for (const active of providers) {
@@ -393,9 +415,19 @@ export async function generateMultiProviderStream(input: {
         let accumulated = '';
         const sourceMap = new Map<string, GoogleSearchSource>();
 
+        const contents: any =
+          mediaParts.length > 0
+            ? [
+                {
+                  role: 'user',
+                  parts: [{ text: safePrompt }, ...mediaParts],
+                },
+              ]
+            : safePrompt;
+
         const streamResponse = await ai.models.generateContentStream({
           model: active.model,
-          contents: safePrompt,
+          contents,
           config: config as any,
         });
 

@@ -173,6 +173,7 @@ function mergeSessionMessages(
         ...msg,
         preparedDirectory: msg.preparedDirectory || prev.preparedDirectory,
         attachedQuestion: msg.attachedQuestion || prev.attachedQuestion,
+        attachments: msg.attachments || prev.attachments,
       });
     }
   }

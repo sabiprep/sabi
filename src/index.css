@@ -134,3 +134,21 @@ textarea:disabled {
     transform: translateY(0);
   }
 }
+
+/* Guarantee smooth cursor editing, paste, and long-press selection across Desktop, Mobile Web & Android WebView */
+input,
+textarea,
+[contenteditable="true"],
+.select-text,
+.select-text * {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.sabi-composer-textarea {
+  -webkit-user-select: text;
+  user-select: text;
+  -webkit-touch-callout: default;
+  touch-action: pan-y;
+}
+
