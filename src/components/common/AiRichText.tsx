@@ -5,6 +5,7 @@ import {
   parseNumberLineSpec,
   sanitizeAndCalibrateInlineSvg,
 } from '../../utils/visualGeometry';
+import { isCurrencyLikeDollarSpan } from '../../utils/mathNormalization';
 import { QuestionChartView, QuestionTableView } from './QuestionContentRenderer';
 
 export { parseNumberLineSpec, sanitizeAndCalibrateInlineSvg };
@@ -48,7 +49,7 @@ interface AiRichTextProps {
  * strictly using React elements (zero raw HTML injection).
  */
 function renderInlineWithMath(line: string, keyPrefix: string): React.ReactNode {
-  const parts = line.split(/(\*\*[^*]+\*\*)/g);
+  const parts = line.split(/(\*\*(?:(?!\*\*).)+\*\*)/g);
   return parts.map((part, idx) => {
     if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
       const inner = part.slice(2, -2);
@@ -1115,87 +1116,235 @@ type SegmentBlock =
  */
 export function tokenizeRichBlocks(rawText: string): SegmentBlock[] {
   const segments: SegmentBlock[] = [];
-  const blockRegex =
-    /```(table|chart|pie|bar|line|graph|number-line|diagram|shape|svg|math|latex)\s*\n([\s\S]*?)```|(<svg\b[\s\S]*?<\/svg>)|(?:\$\$([\s\S]*?\n[\s\S]*?)\$\$)|(?:\\\[([\s\S]*?\n[\s\S]*?)\\\])/gi;
-  let lastIndex = 0;
-  let match: RegExpExecArray | null;
+  if (!rawText) return segments;
 
-  while ((match = blockRegex.exec(rawText)) !== null) {
-    const before = rawText.slice(lastIndex, match.index).trim();
-    if (before) {
-      segments.push({ kind: 'prose', content: before });
+  const pushProseSlice = (start: number, end: number) => {
+    if (end <= start) return;
+    const text = rawText.slice(start, end).trim();
+    if (!text) return;
+    const prev = segments[segments.length - 1];
+    if (prev && prev.kind === 'prose') {
+      prev.content = `${prev.content}\n\n${text}`;
+    } else {
+      segments.push({ kind: 'prose', content: text });
+    }
+  };
+
+  const hasBlankParagraphBreak = (str: string, pos: number): number | null => {
+    if (str[pos] !== '\n') return null;
+    let k = pos + 1;
+    while (k < str.length && (str[k] === ' ' || str[k] === '\t' || str[k] === '\r')) {
+      k += 1;
+    }
+    if (str[k] === '\n') return k;
+    return null;
+  };
+
+  const richFenceRegex =
+    /^```(table|chart|pie|bar|line|graph|number-line|diagram|shape|svg|math|latex)[ \t]*\r?\n([\s\S]*?)```/i;
+  const genericFenceRegex = /^```[^\n]*\r?\n[\s\S]*?```/;
+  const svgRegex = /^<svg\b[\s\S]*?<\/svg>/i;
+
+  let proseStart = 0;
+  let i = 0;
+
+  while (i < rawText.length) {
+    // 1. Fenced visual/math blocks and regular code fences
+    if (rawText[i] === '`' && rawText.startsWith('```', i)) {
+      const slice = rawText.slice(i);
+      const richMatch = slice.match(richFenceRegex);
+      if (richMatch) {
+        pushProseSlice(proseStart, i);
+        const fenceKind = richMatch[1].toLowerCase();
+        const fenceBody = richMatch[2];
+
+        if (fenceKind === 'math' || fenceKind === 'latex') {
+          const cleanedMath = fenceBody.trim().replace(/^\$\$|\$\$$/g, '').trim();
+          if (cleanedMath) {
+            segments.push({ kind: 'math', content: cleanedMath });
+          }
+        } else if (fenceKind === 'table') {
+          const table = parseAiTableFence(fenceBody);
+          if (table) {
+            segments.push({ kind: 'table', table });
+          } else {
+            segments.push({ kind: 'prose', content: fenceBody });
+          }
+        } else if (
+          fenceKind === 'chart' ||
+          fenceKind === 'pie' ||
+          fenceKind === 'bar' ||
+          fenceKind === 'line' ||
+          fenceKind === 'graph' ||
+          fenceKind === 'number-line'
+        ) {
+          const chart = parseAiChartFence(
+            fenceBody,
+            fenceKind as 'chart' | 'pie' | 'bar' | 'line' | 'graph' | 'number-line'
+          );
+          if (chart) {
+            segments.push({ kind: 'chart', chart });
+          } else {
+            segments.push({ kind: 'prose', content: fenceBody });
+          }
+        } else if (fenceKind === 'diagram' || fenceKind === 'shape' || fenceKind === 'svg') {
+          const diagram = parseAiDiagramFence(fenceBody);
+          if (diagram) {
+            segments.push({ kind: 'diagram', diagram });
+          } else {
+            segments.push({ kind: 'prose', content: fenceBody });
+          }
+        }
+
+        i += richMatch[0].length;
+        proseStart = i;
+        continue;
+      }
+
+      const codeMatch = slice.match(genericFenceRegex);
+      if (codeMatch) {
+        i += codeMatch[0].length;
+        continue;
+      }
     }
 
-    if (match[3]) {
-      segments.push({
-        kind: 'diagram',
-        diagram: {
-          shapeType: 'custom-svg',
-          svg: match[3].trim(),
-        },
-      });
-      lastIndex = match.index + match[0].length;
+    // 2. Inline <svg>...</svg>
+    if (rawText[i] === '<' && (rawText[i + 1] === 's' || rawText[i + 1] === 'S')) {
+      const svgMatch = rawText.slice(i).match(svgRegex);
+      if (svgMatch) {
+        pushProseSlice(proseStart, i);
+        segments.push({
+          kind: 'diagram',
+          diagram: {
+            shapeType: 'custom-svg',
+            svg: svgMatch[0].trim(),
+          },
+        });
+        i += svgMatch[0].length;
+        proseStart = i;
+        continue;
+      }
+    }
+
+    // 3. Escaped dollar `\$`
+    if (rawText[i] === '\\' && rawText[i + 1] === '$') {
+      i += 2;
       continue;
     }
 
-    if (typeof match[4] === 'string' || typeof match[5] === 'string') {
-      const mathBody = String(match[4] ?? match[5] ?? '').trim();
-      if (mathBody) {
-        segments.push({ kind: 'math', content: mathBody });
+    // 4. Balanced display math `$$...$$`: consume both delimiters so a closing `$$` is never re-parsed as an opening `$$`
+    if (rawText[i] === '$' && rawText[i + 1] === '$') {
+      let closeIdx = -1;
+      let scan = i + 2;
+      while (scan < rawText.length - 1) {
+        if (rawText[scan] === '\\' && rawText[scan + 1] === '$') {
+          scan += 2;
+          continue;
+        }
+        if (hasBlankParagraphBreak(rawText, scan) !== null) {
+          break;
+        }
+        if (rawText[scan] === '$') {
+          if (rawText[scan + 1] === '$') {
+            closeIdx = scan;
+          }
+          // Stop on either matching `$$` or a bare single `$` inside candidate block
+          break;
+        }
+        scan += 1;
       }
-      lastIndex = match.index + match[0].length;
+
+      if (closeIdx > i + 2) {
+        const body = rawText.slice(i + 2, closeIdx);
+        if (body.includes('\n') && body.trim().length > 0) {
+          pushProseSlice(proseStart, i);
+          segments.push({ kind: 'math', content: body.trim() });
+          i = closeIdx + 2;
+          proseStart = i;
+          continue;
+        }
+        // Single-line `$$...$$`: keep in prose and jump past closing `$$`
+        i = closeIdx + 2;
+        continue;
+      }
+
+      i += 2;
       continue;
     }
 
-    const fenceKind = match[1].toLowerCase();
-    const fenceBody = match[2];
+    // 5. Balanced inline math `$...$`: consume both delimiters so its closing `$` cannot invert downstream parity
+    if (rawText[i] === '$') {
+      let closeIdx = -1;
+      const maxEnd = Math.min(rawText.length, i + 1200);
+      let scan = i + 1;
+      while (scan < maxEnd) {
+        if (rawText[scan] === '\\' && rawText[scan + 1] === '$') {
+          scan += 2;
+          continue;
+        }
+        if (rawText[scan] === '\n' || hasBlankParagraphBreak(rawText, scan) !== null) {
+          break;
+        }
+        if (rawText[scan] === '$') {
+          if (scan > i + 1) {
+            closeIdx = scan;
+          }
+          break;
+        }
+        scan += 1;
+      }
 
-    if (fenceKind === 'math' || fenceKind === 'latex') {
-      const cleanedMath = fenceBody.trim().replace(/^\$\$|\$\$$/g, '').trim();
-      if (cleanedMath) {
-        segments.push({ kind: 'math', content: cleanedMath });
+      if (closeIdx > i + 1) {
+        const inner = rawText.slice(i + 1, closeIdx);
+        if (!isCurrencyLikeDollarSpan(inner)) {
+          i = closeIdx + 1;
+          continue;
+        }
       }
-    } else if (fenceKind === 'table') {
-      const table = parseAiTableFence(fenceBody);
-      if (table) {
-        segments.push({ kind: 'table', table });
-      } else {
-        segments.push({ kind: 'prose', content: fenceBody });
-      }
-    } else if (
-      fenceKind === 'chart' ||
-      fenceKind === 'pie' ||
-      fenceKind === 'bar' ||
-      fenceKind === 'line' ||
-      fenceKind === 'graph' ||
-      fenceKind === 'number-line'
-    ) {
-      const chart = parseAiChartFence(
-        fenceBody,
-        fenceKind as 'chart' | 'pie' | 'bar' | 'line' | 'graph' | 'number-line'
-      );
-      if (chart) {
-        segments.push({ kind: 'chart', chart });
-      } else {
-        segments.push({ kind: 'prose', content: fenceBody });
-      }
-    } else if (fenceKind === 'diagram' || fenceKind === 'shape' || fenceKind === 'svg') {
-      const diagram = parseAiDiagramFence(fenceBody);
-      if (diagram) {
-        segments.push({ kind: 'diagram', diagram });
-      } else {
-        segments.push({ kind: 'prose', content: fenceBody });
-      }
+
+      i += 1;
+      continue;
     }
 
-    lastIndex = match.index + match[0].length;
+    // 6. Balanced `\[...\]` display math (multi-line extracted, single-line kept in prose)
+    if (rawText[i] === '\\' && rawText[i + 1] === '[') {
+      let closeIdx = -1;
+      let scan = i + 2;
+      while (scan < rawText.length - 1) {
+        if (hasBlankParagraphBreak(rawText, scan) !== null) {
+          break;
+        }
+        if (rawText[scan] === '\\' && rawText[scan + 1] === '[') {
+          break;
+        }
+        if (rawText[scan] === '\\' && rawText[scan + 1] === ']') {
+          closeIdx = scan;
+          break;
+        }
+        scan += 1;
+      }
+
+      if (closeIdx > i + 2) {
+        const body = rawText.slice(i + 2, closeIdx);
+        if (body.includes('\n') && body.trim().length > 0) {
+          pushProseSlice(proseStart, i);
+          segments.push({ kind: 'math', content: body.trim() });
+          i = closeIdx + 2;
+          proseStart = i;
+          continue;
+        }
+        i = closeIdx + 2;
+        continue;
+      }
+
+      i += 2;
+      continue;
+    }
+
+    i += 1;
   }
 
-  const remaining = rawText.slice(lastIndex).trim();
-  if (remaining) {
-    segments.push({ kind: 'prose', content: remaining });
-  }
-
+  pushProseSlice(proseStart, rawText.length);
   return segments;
 }
 
@@ -1227,9 +1376,10 @@ export function AiRichText({
     <div className={className} data-testid="sabi-ai-rich-text">
       {segments.map((segment, segIdx) => {
         if (segment.kind === 'math') {
+          const safeMath = segment.content.replace(/(?<!\\)\$/g, '\\$');
           return (
             <div key={`math-${segIdx}`} className="my-2 overflow-x-auto max-w-full">
-              <MathText text={`$$${segment.content}$$`} />
+              <MathText text={`$$${safeMath}$$`} />
             </div>
           );
         }
@@ -1293,7 +1443,12 @@ export function AiRichText({
                 );
               }
 
-              // 2. Single Markdown Heading (`### Step 1`)
+              // 2. Horizontal Rule (`---` / `***` / `___`)
+              if (lines.length === 1 && /^[-*_]{3,}$/.test(lines[0])) {
+                return <hr key={`hr-${segIdx}-${bIdx}`} className="border-t border-[#E6DCF8] my-2" />;
+              }
+
+              // 3. Single Markdown Heading (`### Step 1`)
               if (lines.length === 1 && /^#{1,3}\s+/.test(lines[0])) {
                 const title = lines[0].replace(/^#{1,3}\s+/, '');
                 return (
@@ -1376,6 +1531,9 @@ export function AiRichText({
               return (
                 <div key={`pblk-${segIdx}-${bIdx}`} className="space-y-2">
                   {lines.map((line, lIdx) => {
+                    if (/^[-*_]{3,}$/.test(line)) {
+                      return <hr key={lIdx} className="border-t border-[#E6DCF8] my-2" />;
+                    }
                     if (/^#{1,3}\s+/.test(line)) {
                       return (
                         <h4

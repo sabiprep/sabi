@@ -313,20 +313,20 @@ function normalizeUnprotectedSegment(segment: string): string {
   out = applyOutsideMath(out, (plain) =>
     plain
       .replace(
-        /\blim_\(\s*([A-Za-z])\s*(?:->|→|\\to)\s*([^)]+)\)\s*/g,
+        /(?<![\\/:A-Za-z])lim_\(\s*([A-Za-z])\s*(?:->|→|\\to)\s*([^)]+)\)\s*/g,
         (_, variable, target) =>
-          `$\\lim_{${variable} \\to ${convertInnerExprToLatex(String(target).replace(/oo|∞/g, '\\infty'))}}$ `
+          `$\\lim_{${variable} \\to ${convertInnerExprToLatex(String(target).replace(/(?<![A-Za-z])oo|∞/g, '\\infty'))}}$ `
       )
       .replace(
-        /\bd\^2([a-zA-Z])\/d([a-zA-Z])\^2\b/g,
+        /(?<![\\/:A-Za-z])d\^2([a-zA-Z])\/d([a-zA-Z])\^2\b/g,
         (_, dep, indep) => `$\\frac{d^{2}${dep}}{d${indep}^{2}}$`
       )
       .replace(
-        /\bd([a-zA-Z])\/d([a-zA-Z])\b/g,
+        /(?<![\\/:A-Za-z])d([a-zA-Z])\/d([a-zA-Z])\b/g,
         (_, dep, indep) => `$\\frac{d${dep}}{d${indep}}$`
       )
       .replace(
-        /\bd\/d([a-zA-Z])\b/g,
+        /(?<![\\/:A-Za-z])d\/d([a-zA-Z])\b/g,
         (_, indep) => `$\\frac{d}{d${indep}}$`
       )
   );
@@ -443,7 +443,7 @@ function normalizeUnprotectedSegment(segment: string): string {
         '$$$1$$'
       )
       .replace(
-        /(\\(?:(?:d|t)?frac\{[^{}]+\}\{[^{}]+\}|sqrt(?:\[[^{}\]]+\])?\{[^{}]+\}|int(?:_\{[^{}]+\})?(?:\^\{[^{}]+\})?|lim_\{[^{}]+\}|sum(?:_\{[^{}]+\})?(?:\^\{[^{}]+\})?|prod(?:_\{[^{}]+\})?(?:\^\{[^{}]+\})?|partial|theta|pi|alpha|beta|gamma|delta|Delta|lambda|omega|Omega|pm|le|leq|ge|geq|neq|ne|approx|times|div|cdot|circ|infty|rightarrow|leftarrow|rightleftharpoons|therefore|because|implies|iff|to))/g,
+        /(\\(?:(?:d|t)?frac\{[^{}]+\}\{[^{}]+\}|sqrt(?:\[[^{}\]]+\])?\{[^{}]+\}|(?:int|sum|prod)(?![A-Za-z])(?:_\{[^{}]+\})?(?:\^\{[^{}]+\})?|lim_\{[^{}]+\}|(?:partial|theta|pi|alpha|beta|gamma|delta|Delta|lambda|omega|Omega|pm|leq|le|geq|ge|neq|ne|approx|times|div|cdot|circ|infty|rightleftharpoons|rightarrow|leftarrow|therefore|because|implies|iff|to)(?![A-Za-z])))/g,
         '$$$1$$'
       )
   );

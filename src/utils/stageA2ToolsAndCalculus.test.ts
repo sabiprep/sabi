@@ -176,4 +176,94 @@ describe('Stage A2 — Agentic URL Tools, SSRF Safety, Calculus KaTeX & Request 
     expect(fallbackCalc.reply).toContain('\\int_{1}^{3}');
     expect(fallbackCalc.reply).toContain('Final Answer');
   });
+
+  it('5. preserves delimiter parity across consecutive single-line $$ equations, prose, ## headings, --- rules, and \\left[...\\right] brackets (screenshot regression)', () => {
+    const improperIntegralReply = [
+      '### Calculus Challenge – Exact Evaluation of an Improper Integral',
+      '',
+      'Measure Point: This is a **beyond-UTME extension** problem. Treat this as a stretch exercise.',
+      '',
+      '---',
+      '',
+      '## Step 1 – Why the integral is improper, and where convergence could fail',
+      '',
+      '$$I = \\int_0^\\infty \\frac{x^3 \\ln(1+x^2)}{(1+x^2)^2}\\,dx$$',
+      '',
+      '**Check at $x \\to 0^+$:** As $x \\to 0$, $\\ln(1+x^2) \\sim x^2$, so',
+      '$$\\frac{x^3 \\ln(1+x^2)}{(1+x^2)^2} \\sim \\frac{x^3 \\cdot x^2}{1} = x^5 \\to 0.$$',
+      '',
+      'So the integrand is **continuous and bounded** near $0$ — no singularity there. The only genuine issue is the **infinite upper limit**.',
+      '',
+      '**Check at $x \\to \\infty$:** For large $x$, $\\ln(1+x^2) \\sim 2\\ln x$ and $(1+x^2)^2 \\sim x^4$, so',
+      '$$\\frac{x^3 \\ln(1+x^2)}{(1+x^2)^2} \\sim \\frac{2x^3\\ln x}{x^4} = \\frac{2\\ln x}{x}.$$',
+      '',
+      'Since $\\int_1^\\infty \\frac{\\ln x}{x}\\,dx$ **diverges** (it equals $\\tfrac12(\\ln x)^2\\big|_1^\\infty = \\infty$), the naive asymptotic suggests trouble.',
+      '',
+      '---',
+      '',
+      '## Step 2 — Substitution',
+      '',
+      'Let',
+      '$$',
+      'u = 1+x^2, \\quad du = 2x\\,dx, \\quad x^2 = u-1.',
+      '$$',
+      '',
+      '- $x = 0 \\Rightarrow u = 1$,',
+      '- $x \\to \\infty \\Rightarrow u \\to \\infty$.',
+      '',
+      'So',
+      '$$I = \\int_1^\\infty \\frac{(u-1)\\ln u}{u^2}\\cdot\\frac{du}{2} = \\frac12\\int_1^\\infty \\frac{(u-1)\\ln u}{u^2}\\,du.$$',
+      '',
+      'Split the integrand:',
+      '$$I = \\frac12\\int_1^\\infty \\frac{\\ln u}{u}\\,du - \\frac12\\int_1^\\infty \\frac{\\ln u}{u^2}\\,du.$$',
+      '',
+      'Call these $A$ and $B$:',
+      '$$I = \\frac12 A - \\frac12 B, \\qquad A = \\int_1^\\infty \\frac{\\ln u}{u}\\,du, \\quad B = \\int_1^\\infty \\frac{\\ln u}{u^2}\\,du.$$',
+      '',
+      '---',
+      '',
+      '## Step 3 — Evaluate $A$ (this one diverges!)',
+      '',
+      '$$A = \\int_1^\\infty \\frac{\\ln u}{u}\\,du.$$',
+      '',
+      'Let $t = \\ln u$, $dt = \\frac{du}{u}$. Then $u = 1 \\Rightarrow t = 0$, $u \\to \\infty \\Rightarrow t \\to \\infty$:',
+      '$$A = \\int_0^\\infty t\\,dt = \\lim_{R\\to\\infty}\\left[\\frac{t^2}{2}\\right]_0^R = \\lim_{R\\to\\infty}\\frac{R^2}{2} = +\\infty.$$',
+      '',
+      'So **$A$ diverges**.',
+    ].join('\n');
+
+    const blocks = tokenizeRichBlocks(improperIntegralReply);
+    // Only the true multi-line `$$\nu = 1+x^2...\n$$` block should be extracted as `math`;
+    // single-line `$$...$$` equations must NEVER cross paragraphs into `math` segments.
+    const mathBlocks = blocks.filter((b) => b.kind === 'math');
+    expect(mathBlocks).toHaveLength(1);
+    expect(mathBlocks[0].content).toContain('u = 1+x^2');
+    expect(blocks.some((b) => b.kind === 'math' && b.content.includes('continuous and bounded'))).toBe(false);
+
+    const html = renderToStaticMarkup(React.createElement(AiRichText, { text: improperIntegralReply }));
+    expect(html).toContain('katex');
+    expect(html).toContain('katex-html');
+    expect(html).toContain('<hr');
+    expect(html).toContain('Step 2 — Substitution');
+    expect(html).toContain('Step 3 — Evaluate');
+    expect(html).toContain('continuous and bounded');
+    // Must NEVER swallow prose into math italic concatenation or leak raw `$$` / `≤ft[`
+    expect(html).not.toContain('$$');
+    expect(html).not.toContain('so$$');
+    expect(html).not.toContain('Let$$');
+    expect(html).not.toContain('Sotheintegrand');
+    expect(html).not.toContain('CalltheseAandB');
+    expect(html).not.toContain('≤ft');
+    // Strip hidden KaTeX source <annotation> / MathML before checking zero raw TeX leaks in visible output
+    const visibleHtml = html.replace(/<span class="katex-mathml">[\s\S]*?<\/span>/g, '');
+    expect(visibleHtml).not.toContain('\\frac');
+    expect(visibleHtml).not.toContain('\\int');
+    expect(visibleHtml).not.toContain('\\left[');
+
+    // Also verify `\\left[...\\right]` outside math delimiters is never split at `\\le` into `≤ft[`
+    const rawUnprotectedBracket = normalizeAlocMathAndMarkup('\\left[\\frac{t^2}{2}\\right]_0^R');
+    expect(rawUnprotectedBracket).not.toContain('$\\le$ft');
+    expect(rawUnprotectedBracket).toContain('\\left[');
+  });
 });
+
