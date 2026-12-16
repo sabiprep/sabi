@@ -411,4 +411,32 @@ describe('Stage 4 — /api/ai/chat mastery + DB RAG + credit/tier guard + ground
       vi.stubGlobal('fetch', originalFetch);
     }
   });
+
+  it('preserves beyond-UTME syllabus calibration (Measure Point) + full rigorous solving with >= 6000 token budget for hard proofs', async () => {
+    const app = buildTestApp();
+    const res = await request(app)
+      .post('/api/ai/chat')
+      .send({
+        messages: [
+          {
+            role: 'user',
+            content:
+              'Evaluate the improper integral ∫_0^∞ (x^3 ln(1+x^2)) / (1+x^2)^2 dx step by step.',
+          },
+        ],
+        subject: 'All Subjects',
+        explanationPreference: 'detailed',
+      });
+
+    expect(res.status).toBe(200);
+    expect(mocks.generateMultiProviderStream).toHaveBeenCalledTimes(1);
+    const callArg = mocks.generateMultiProviderStream.mock.calls[0][0];
+    expect(callArg.maxOutputTokens).toBeGreaterThanOrEqual(6000);
+    expect(callArg.systemInstruction).toContain('Never refuse, deflect, or dumb down hard, beyond-UTME');
+    expect(callArg.systemInstruction).toContain('Measure Point');
+    expect(callArg.systemInstruction).toContain('solve the entire problem completely');
+    expect(res.body.subject).toBe('Mathematics');
+    expect(res.body.topic).toBe('Differentiation & Integration');
+  });
 });
+
