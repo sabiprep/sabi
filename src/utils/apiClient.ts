@@ -197,16 +197,21 @@ function summarizeSnippet(raw: string): string {
 async function apiRequestJson<T = any>(
   input: string,
   method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE',
-  payload?: unknown
+  payload?: unknown,
+  extraHeaders?: Record<string, string>
 ): Promise<ApiResult<T>> {
   const url = resolveApiUrl(input);
 
   let response: Response;
   try {
+    const mergedHeaders: Record<string, string> = { ...(extraHeaders || {}) };
     const init: RequestInit = { method };
     if (payload !== undefined) {
-      init.headers = { 'Content-Type': 'application/json' };
+      mergedHeaders['Content-Type'] = 'application/json';
       init.body = JSON.stringify(payload);
+    }
+    if (Object.keys(mergedHeaders).length > 0) {
+      init.headers = mergedHeaders;
     }
     response = await apiFetch(input, init);
   } catch (err: any) {
@@ -252,8 +257,12 @@ export function apiGetJson<T = any>(input: string): Promise<ApiResult<T>> {
  * Posts JSON and never throws for transport failures: the caller gets a
  * structured result so the UI can explain what actually went wrong.
  */
-export function apiPostJson<T = any>(input: string, payload: unknown): Promise<ApiResult<T>> {
-  return apiRequestJson<T>(input, 'POST', payload);
+export function apiPostJson<T = any>(
+  input: string,
+  payload: unknown,
+  extraHeaders?: Record<string, string>
+): Promise<ApiResult<T>> {
+  return apiRequestJson<T>(input, 'POST', payload, extraHeaders);
 }
 
 /**

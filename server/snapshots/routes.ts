@@ -8,8 +8,11 @@ import {
 import { hasServiceRoleKey, supabaseAdmin } from '../lib/supabaseAdmin';
 import { requireAuth, type AuthenticatedRequest } from '../middleware/requireAuth';
 import { validateBody } from '../middleware/validate';
+import { renderQuestionOgCardPng } from './ogCardPng';
 
 type OptionKey = 'A' | 'B' | 'C' | 'D';
+type QuestionMediaTypeValue = 'none' | 'table' | 'chart' | 'svg' | 'image';
+type QuestionVariantValue = 'original' | 'twin1' | 'twin2' | 'twin3' | 'ai_live';
 
 export interface ResolvedServerQuestion {
   id: string;
@@ -17,6 +20,11 @@ export interface ResolvedServerQuestion {
   subjectLabel: string;
   topicLabel: string;
   year?: number;
+  section?: string | null;
+  imageUrl?: string | null;
+  mediaType?: QuestionMediaTypeValue;
+  mediaPayload?: Record<string, unknown> | null;
+  variant?: QuestionVariantValue;
   question: string;
   options: Record<OptionKey, string>;
   answer: OptionKey;
@@ -143,6 +151,15 @@ export function injectSharedQuestionOpenGraphHtml(
     `${shortStem} Tap to pick A, B, C, or D and see if you sabi the answer!`
   );
   const safeUrl = escapeHtmlAttr(canonicalUrl);
+  let originBase = 'https://sabi-tan.vercel.app';
+  try {
+    originBase = new URL(canonicalUrl).origin;
+  } catch {
+    // Keep fallback origin
+  }
+  const safeOgImageUrl = escapeHtmlAttr(
+    `${originBase}/api/public/og-question/${encodeURIComponent(question.id)}.png`
+  );
 
   const metaTags = [
     `<meta property="og:type" content="website" />`,
@@ -150,9 +167,15 @@ export function injectSharedQuestionOpenGraphHtml(
     `<meta property="og:title" content="${ogTitle}" />`,
     `<meta property="og:description" content="${ogDescription}" />`,
     `<meta property="og:url" content="${safeUrl}" />`,
+    `<meta property="og:image" content="${safeOgImageUrl}" />`,
+    `<meta property="og:image:secure_url" content="${safeOgImageUrl}" />`,
+    `<meta property="og:image:type" content="image/png" />`,
+    `<meta property="og:image:width" content="1200" />`,
+    `<meta property="og:image:height" content="630" />`,
     `<meta name="twitter:card" content="summary_large_image" />`,
     `<meta name="twitter:title" content="${ogTitle}" />`,
     `<meta name="twitter:description" content="${ogDescription}" />`,
+    `<meta name="twitter:image" content="${safeOgImageUrl}" />`,
   ].join('\n    ');
 
   let updated = htmlTemplate.replace(
@@ -174,6 +197,25 @@ export function injectSharedQuestionOpenGraphHtml(
  * 3. Curated Blitz / Smart Practice starters.
  * 4. Official Seed Questions bank.
  */
+function isMissingMediaColumnError(err: { code?: string; message?: string } | null | undefined): boolean {
+  if (!err) return false;
+  return err.code === '42703' || /column .* does not exist/i.test(String(err.message || ''));
+}
+
+function normalizeMediaTypeValue(raw: unknown, imageUrl?: string | null): QuestionMediaTypeValue {
+  if (raw === 'table' || raw === 'chart' || raw === 'svg' || raw === 'image' || raw === 'none') {
+    return raw;
+  }
+  return imageUrl ? 'image' : 'none';
+}
+
+function normalizeVariantValue(raw: unknown): QuestionVariantValue | undefined {
+  if (raw === 'original' || raw === 'twin1' || raw === 'twin2' || raw === 'twin3' || raw === 'ai_live') {
+    return raw;
+  }
+  return undefined;
+}
+
 export async function resolveQuestionForPublicShare(
   rawId: string
 ): Promise<ResolvedServerQuestion | null> {
@@ -185,14 +227,28 @@ export async function resolveQuestionForPublicShare(
   if (hasServiceRoleKey) {
     try {
       const candidateIds = Array.from(new Set([cleanedRaw, canonical].filter(Boolean)));
-      const { data: row, error } = await supabaseAdmin
+      const fullBankCols =
+        'id, subject, topic, subtopic, year, section, image_url, media_type, media_payload, variant, question, option_a, option_b, option_c, option_d, answer, explanation, explanation_short';
+      const baseBankCols =
+        'id, subject, topic, subtopic, year, question, option_a, option_b, option_c, option_d, answer, explanation, explanation_short';
+
+      let { data: row, error } = await supabaseAdmin
         .from('question_bank')
-        .select(
-          'id, subject, topic, subtopic, year, question, option_a, option_b, option_c, option_d, answer, explanation, explanation_short'
-        )
+        .select(fullBankCols)
         .in('id', candidateIds)
         .limit(1)
         .maybeSingle();
+
+      if (error && isMissingMediaColumnError(error)) {
+        const retry = await supabaseAdmin
+          .from('question_bank')
+          .select(baseBankCols)
+          .in('id', candidateIds)
+          .limit(1)
+          .maybeSingle();
+        row = retry.data as typeof row;
+        error = retry.error;
+      }
 
       if (!error && row) {
         const answerKey = normalizeAnswerKey(row.answer);
@@ -212,6 +268,18 @@ export async function resolveQuestionForPublicShare(
           const explanationFull =
             String(row.explanation || '').trim() || explanationShort;
           const explanationPidgin = `Na Option ${answerKey} be the correct answer for dis ${subjectCanonical} (${topicLabel}) question. ${explanationShort}`;
+          const imageUrl =
+            typeof (row as any).image_url === 'string' && (row as any).image_url.trim()
+              ? String((row as any).image_url).trim()
+              : null;
+          const section =
+            typeof (row as any).section === 'string' && (row as any).section.trim()
+              ? String((row as any).section).trim()
+              : null;
+          const mediaPayload =
+            (row as any).media_payload && typeof (row as any).media_payload === 'object'
+              ? ((row as any).media_payload as Record<string, unknown>)
+              : null;
 
           return {
             id: String(row.id),
@@ -219,6 +287,11 @@ export async function resolveQuestionForPublicShare(
             subjectLabel: getShortSubjectLabel(subjectCanonical),
             topicLabel,
             year: typeof row.year === 'number' ? row.year : undefined,
+            section,
+            imageUrl,
+            mediaType: normalizeMediaTypeValue((row as any).media_type, imageUrl),
+            mediaPayload,
+            variant: normalizeVariantValue((row as any).variant),
             question: String(row.question),
             options: {
               A: String(row.option_a),
@@ -240,13 +313,26 @@ export async function resolveQuestionForPublicShare(
 
     // 2. Permanent `shared_question_links` registry (covers AI-generated & future custom questions)
     try {
-      const { data: sharedRow, error: sharedErr } = await supabaseAdmin
+      const fullShareCols =
+        'canonical_question_id, question_id, subject_canonical, subject_label, topic_label, question_year, section, image_url, media_type, media_payload, variant, question_text, options, correct_answer, explanation_short, explanation_full, explanation_pidgin';
+      const baseShareCols =
+        'canonical_question_id, question_id, subject_canonical, subject_label, topic_label, question_year, question_text, options, correct_answer, explanation_short, explanation_full, explanation_pidgin';
+
+      let { data: sharedRow, error: sharedErr } = await supabaseAdmin
         .from('shared_question_links')
-        .select(
-          'canonical_question_id, question_id, subject_canonical, subject_label, topic_label, question_year, question_text, options, correct_answer, explanation_short, explanation_full, explanation_pidgin'
-        )
+        .select(fullShareCols)
         .eq('canonical_question_id', canonical)
         .maybeSingle();
+
+      if (sharedErr && isMissingMediaColumnError(sharedErr)) {
+        const retry = await supabaseAdmin
+          .from('shared_question_links')
+          .select(baseShareCols)
+          .eq('canonical_question_id', canonical)
+          .maybeSingle();
+        sharedRow = retry.data as typeof sharedRow;
+        sharedErr = retry.error;
+      }
 
       if (!sharedErr && sharedRow) {
         const answerKey = normalizeAnswerKey(sharedRow.correct_answer);
@@ -256,6 +342,19 @@ export async function resolveQuestionForPublicShare(
           const explanationShort =
             String(sharedRow.explanation_short || '').trim() ||
             `Option ${answerKey} is correct based on the official JAMB ${subjectCanonical} syllabus.`;
+          const imageUrl =
+            typeof (sharedRow as any).image_url === 'string' && (sharedRow as any).image_url.trim()
+              ? String((sharedRow as any).image_url).trim()
+              : null;
+          const section =
+            typeof (sharedRow as any).section === 'string' && (sharedRow as any).section.trim()
+              ? String((sharedRow as any).section).trim()
+              : null;
+          const mediaPayload =
+            (sharedRow as any).media_payload && typeof (sharedRow as any).media_payload === 'object'
+              ? ((sharedRow as any).media_payload as Record<string, unknown>)
+              : null;
+
           return {
             id: String(sharedRow.canonical_question_id || sharedRow.question_id),
             subjectCanonical,
@@ -264,6 +363,11 @@ export async function resolveQuestionForPublicShare(
             ),
             topicLabel: String(sharedRow.topic_label || 'Core Syllabus'),
             year: typeof sharedRow.question_year === 'number' ? sharedRow.question_year : undefined,
+            section,
+            imageUrl,
+            mediaType: normalizeMediaTypeValue((sharedRow as any).media_type, imageUrl),
+            mediaPayload,
+            variant: normalizeVariantValue((sharedRow as any).variant),
             question: String(sharedRow.question_text),
             options: {
               A: String(opts.A),
@@ -296,6 +400,7 @@ export async function resolveQuestionForPublicShare(
   if (curatedMatch) {
     return {
       ...curatedMatch,
+      mediaPayload: (curatedMatch.mediaPayload as Record<string, unknown> | null | undefined) ?? null,
       source: 'curated',
     };
   }
@@ -307,12 +412,18 @@ export async function resolveQuestionForPublicShare(
       q.id.toLowerCase() === canonical.toLowerCase()
   );
   if (seedMatch) {
+    const seedImageUrl = seedMatch.image_url || null;
     return {
       id: seedMatch.id,
       subjectCanonical: seedMatch.subject,
       subjectLabel: getShortSubjectLabel(seedMatch.subject),
       topicLabel: seedMatch.topic || seedMatch.subtopic || 'Core Syllabus',
       year: seedMatch.year,
+      section: seedMatch.section || null,
+      imageUrl: seedImageUrl,
+      mediaType: normalizeMediaTypeValue(seedMatch.media_type, seedImageUrl),
+      mediaPayload: (seedMatch.media_payload as Record<string, unknown> | null | undefined) ?? null,
+      variant: normalizeVariantValue(seedMatch.variant),
       question: seedMatch.question,
       options: seedMatch.options,
       answer: seedMatch.answer,
@@ -354,6 +465,9 @@ function mapDbRowToSnapshot(row: any) {
       : {}),
     ...(row.media_payload && typeof row.media_payload === 'object'
       ? { mediaPayload: row.media_payload }
+      : {}),
+    ...(typeof row.variant === 'string' && row.variant
+      ? { variant: row.variant }
       : {}),
     question: String(row.question_text),
     options: row.options as Record<OptionKey, string>,
@@ -400,6 +514,10 @@ publicQuestionRouter.get('/:questionId', async (req, res) => {
       subjectLabel: resolved.subjectLabel,
       topicLabel: resolved.topicLabel,
       year: resolved.year,
+      section: resolved.section ?? null,
+      imageUrl: resolved.imageUrl ?? null,
+      mediaType: resolved.mediaType ?? (resolved.imageUrl ? 'image' : 'none'),
+      mediaPayload: resolved.mediaPayload ?? null,
       question: resolved.question,
       options: resolved.options,
     },
@@ -440,6 +558,33 @@ publicQuestionRouter.post(
 );
 
 // =============================================================================
+// DYNAMIC WHATSAPP / SOCIAL OG CARD IMAGE ROUTER (`/api/public/og-question`)
+// =============================================================================
+
+export const publicOgImageRouter = Router();
+
+/**
+ * GET /api/public/og-question/:questionId.png
+ * Renders a crisp 1200x630 PNG preview card for WhatsApp, Telegram, and X links
+ * without revealing the correct answer key.
+ */
+publicOgImageRouter.get('/:questionId', async (req, res) => {
+  const rawParam = String(req.params.questionId || '').trim().replace(/\.png$/i, '');
+  const resolved = await resolveQuestionForPublicShare(rawParam);
+  if (!resolved) {
+    return res.status(404).json({
+      error: 'This shared JAMB question card could not be found.',
+      code: 'QUESTION_NOT_FOUND',
+    });
+  }
+
+  const png = renderQuestionOgCardPng(resolved);
+  res.set('Content-Type', 'image/png');
+  res.set('Cache-Control', 'public, max-age=300, stale-while-revalidate=600');
+  return res.status(200).send(png);
+});
+
+// =============================================================================
 // AUTHENTICATED SAVED SNAPSHOTS & SHARE-LINK REGISTRY ROUTER (`/api/snapshots`)
 // =============================================================================
 
@@ -451,6 +596,10 @@ export const snapshotRouter = Router();
  * `shared_question_links` so its permanent `/q/:canonicalQuestionId` route resolves
  * cleanly for external WhatsApp / social recipients.
  */
+const SNAPSHOT_BASE_SELECT_COLS =
+  'snapshot_id, question_id, canonical_question_id, mode, subject_canonical, subject_label, topic_label, question_year, question_text, options, correct_answer, explanation_short, explanation_full, explanation_pidgin, was_answered, selected_option, is_correct, explanation_style, saved_at';
+const SNAPSHOT_FULL_SELECT_COLS = `${SNAPSHOT_BASE_SELECT_COLS}, section, image_url, media_type, media_payload, variant`;
+
 snapshotRouter.post(
   '/share-link',
   requireAuth,
@@ -466,27 +615,43 @@ snapshotRouter.post(
     }
 
     const nowIso = new Date().toISOString();
+    const baseRow = {
+      canonical_question_id: canonicalId,
+      question_id: input.questionId,
+      shared_by_user_id: userId,
+      mode: input.mode,
+      subject_canonical: input.subjectCanonical,
+      subject_label: input.subjectLabel,
+      topic_label: input.topicLabel,
+      question_year: input.year ?? null,
+      question_text: input.question,
+      options: input.options,
+      correct_answer: input.answer,
+      explanation_short: input.explanationShort,
+      explanation_full: input.explanationFull,
+      explanation_pidgin: input.explanationPidgin,
+      updated_at: nowIso,
+    };
+    const fullRow = {
+      ...baseRow,
+      ...(input.section !== undefined ? { section: input.section } : {}),
+      ...(input.imageUrl !== undefined ? { image_url: input.imageUrl } : {}),
+      ...(input.mediaType !== undefined ? { media_type: input.mediaType } : {}),
+      ...(input.mediaPayload !== undefined ? { media_payload: input.mediaPayload } : {}),
+      ...(input.variant !== undefined ? { variant: input.variant } : {}),
+    };
+
     try {
-      const { error } = await supabaseAdmin.from('shared_question_links').upsert(
-        {
-          canonical_question_id: canonicalId,
-          question_id: input.questionId,
-          shared_by_user_id: userId,
-          mode: input.mode,
-          subject_canonical: input.subjectCanonical,
-          subject_label: input.subjectLabel,
-          topic_label: input.topicLabel,
-          question_year: input.year ?? null,
-          question_text: input.question,
-          options: input.options,
-          correct_answer: input.answer,
-          explanation_short: input.explanationShort,
-          explanation_full: input.explanationFull,
-          explanation_pidgin: input.explanationPidgin,
-          updated_at: nowIso,
-        },
-        { onConflict: 'canonical_question_id' }
-      );
+      let { error } = await supabaseAdmin
+        .from('shared_question_links')
+        .upsert(fullRow, { onConflict: 'canonical_question_id' });
+
+      if (error && isMissingMediaColumnError(error)) {
+        const retry = await supabaseAdmin
+          .from('shared_question_links')
+          .upsert(baseRow, { onConflict: 'canonical_question_id' });
+        error = retry.error;
+      }
 
       if (error) {
         return res.status(200).json({
@@ -516,14 +681,23 @@ snapshotRouter.get('/', requireAuth, async (req, res) => {
   if (!userId) return res.status(401).json({ error: 'Authentication required.' });
 
   try {
-    const { data, error } = await supabaseAdmin
+    let { data, error } = await supabaseAdmin
       .from('saved_question_snapshots')
-      .select(
-        'snapshot_id, question_id, canonical_question_id, mode, subject_canonical, subject_label, topic_label, question_year, question_text, options, correct_answer, explanation_short, explanation_full, explanation_pidgin, was_answered, selected_option, is_correct, explanation_style, saved_at'
-      )
+      .select(SNAPSHOT_FULL_SELECT_COLS)
       .eq('user_id', userId)
       .order('saved_at', { ascending: false })
       .limit(100);
+
+    if (error && isMissingMediaColumnError(error)) {
+      const retry = await supabaseAdmin
+        .from('saved_question_snapshots')
+        .select(SNAPSHOT_BASE_SELECT_COLS)
+        .eq('user_id', userId)
+        .order('saved_at', { ascending: false })
+        .limit(100);
+      data = retry.data as typeof data;
+      error = retry.error;
+    }
 
     if (error) {
       return res.status(503).json({
@@ -589,22 +763,19 @@ snapshotRouter.post('/', requireAuth, validateBody(upsertSnapshotSchema), async 
   };
 
   try {
-    const selectCols =
-      'snapshot_id, question_id, canonical_question_id, mode, subject_canonical, subject_label, topic_label, question_year, question_text, options, correct_answer, explanation_short, explanation_full, explanation_pidgin, was_answered, selected_option, is_correct, explanation_style, saved_at';
-
     let { data, error } = await supabaseAdmin
       .from('saved_question_snapshots')
       .upsert(payload, { onConflict: 'user_id,canonical_question_id' })
-      .select(selectCols)
+      .select(SNAPSHOT_FULL_SELECT_COLS)
       .single();
 
-    if (error && (error.code === '42703' || /column .* does not exist/i.test(error.message || ''))) {
+    if (error && isMissingMediaColumnError(error)) {
       const retry = await supabaseAdmin
         .from('saved_question_snapshots')
         .upsert(basePayload, { onConflict: 'user_id,canonical_question_id' })
-        .select(selectCols)
+        .select(SNAPSHOT_BASE_SELECT_COLS)
         .single();
-      data = retry.data;
+      data = retry.data as typeof data;
       error = retry.error;
     }
 
@@ -658,7 +829,7 @@ snapshotRouter.patch(
       }
 
       const nowIso = new Date().toISOString();
-      const { data, error } = await supabaseAdmin
+      let { data, error } = await supabaseAdmin
         .from('saved_question_snapshots')
         .update({
           was_answered: true,
@@ -669,10 +840,26 @@ snapshotRouter.patch(
         })
         .eq('user_id', userId)
         .eq('canonical_question_id', canonicalId)
-        .select(
-          'snapshot_id, question_id, canonical_question_id, mode, subject_canonical, subject_label, topic_label, question_year, question_text, options, correct_answer, explanation_short, explanation_full, explanation_pidgin, was_answered, selected_option, is_correct, explanation_style, saved_at'
-        )
+        .select(SNAPSHOT_FULL_SELECT_COLS)
         .single();
+
+      if (error && isMissingMediaColumnError(error)) {
+        const retry = await supabaseAdmin
+          .from('saved_question_snapshots')
+          .update({
+            was_answered: true,
+            selected_option: selectedOption,
+            is_correct: selectedOption === existing.correct_answer,
+            saved_at: nowIso,
+            updated_at: nowIso,
+          })
+          .eq('user_id', userId)
+          .eq('canonical_question_id', canonicalId)
+          .select(SNAPSHOT_BASE_SELECT_COLS)
+          .single();
+        data = retry.data as typeof data;
+        error = retry.error;
+      }
 
       if (error || !data) {
         return res.status(503).json({ error: 'Could not save your snapshot attempt.' });

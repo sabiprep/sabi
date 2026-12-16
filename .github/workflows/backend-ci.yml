@@ -189,7 +189,8 @@ jobs:
           psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261207160000_stage4_billing_catalog_and_verification.sql
           psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261207180000_stage5_notifications_templates_and_deletion_safety.sql
           psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261212100000_stage3_league_season_standings.sql
-      - name: Re-verify every foreign key has a supporting index after all 47 migrations
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261216100000_stage6_persistent_rate_limits_and_security.sql
+      - name: Re-verify every foreign key has a supporting index after all 48 migrations
         run: psql -v ON_ERROR_STOP=1 -f supabase/tests/foreign_key_index_assertions.sql
       - name: Verify the auth health check script against seeded auth state
         run: |

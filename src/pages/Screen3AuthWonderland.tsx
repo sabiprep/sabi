@@ -29,6 +29,8 @@ import {
   sanitizeAuthRedirectPath,
 } from '../context/AuthContext';
 import { apiPostJson, describeApiFailure } from '../utils/apiClient';
+import { buildAuthSecurityHeaders } from '../utils/securityClient';
+import { TurnstileWidget } from '../components/common/TurnstileWidget';
 import { saveRealUserProgress } from '../utils/userProgressStore';
 import {
   readScopedItem,
@@ -195,6 +197,8 @@ export function Screen3AuthWonderland({ mode: initialMode = 'sign-up' }: { mode?
     message: string;
   } | null>(null);
   const [unconfirmedEmailForResend, setUnconfirmedEmailForResend] = useState<string>('');
+  const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
+  const [turnstileResetCounter, setTurnstileResetCounter] = useState(0);
 
   const applySyncedProfileToLocal = (
     synced: any,
@@ -492,14 +496,23 @@ export function Screen3AuthWonderland({ mode: initialMode = 'sign-up' }: { mode?
     let requiresEmailVerification = false;
 
     try {
-      const result = await apiPostJson('/api/auth/register', {
-        fullName: cleanedName,
-        email: normalizedEmail,
-        password: passwordInput,
-        phone: cleanedPhone,
-        stateOfOrigin: stateOfOriginInput,
-        provider: 'email',
+      const securityHeaders = await buildAuthSecurityHeaders({
+        action: 'register',
+        turnstileToken,
       });
+      const result = await apiPostJson(
+        '/api/auth/register',
+        {
+          fullName: cleanedName,
+          email: normalizedEmail,
+          password: passwordInput,
+          phone: cleanedPhone,
+          stateOfOrigin: stateOfOriginInput,
+          provider: 'email',
+        },
+        securityHeaders
+      );
+      setTurnstileResetCounter((c) => c + 1);
 
       if (result.status === 409) {
         setAuthLoading(false);
@@ -729,11 +742,20 @@ export function Screen3AuthWonderland({ mode: initialMode = 'sign-up' }: { mode?
     let signInErrorMessage = '';
 
     try {
-      const loginResult = await apiPostJson('/api/auth/login', {
-        identifier,
-        password: passwordInput,
-        method: 'email',
+      const securityHeaders = await buildAuthSecurityHeaders({
+        action: 'login',
+        turnstileToken,
       });
+      const loginResult = await apiPostJson(
+        '/api/auth/login',
+        {
+          identifier,
+          password: passwordInput,
+          method: 'email',
+        },
+        securityHeaders
+      );
+      setTurnstileResetCounter((c) => c + 1);
       if (loginResult.ok && loginResult.data?.auth_user_id) {
         matchedProfile = loginResult.data.profile || matchedProfile;
         resolvedEmail = matchedProfile?.email || resolvedEmail;
@@ -864,9 +886,18 @@ export function Screen3AuthWonderland({ mode: initialMode = 'sign-up' }: { mode?
     }
 
     setAuthLoading(true);
-    const requestResult = await apiPostJson('/api/auth/reset-password/request', {
-      identifier: cleanIdent,
+    const securityHeaders = await buildAuthSecurityHeaders({
+      action: 'reset-password',
+      turnstileToken,
     });
+    const requestResult = await apiPostJson(
+      '/api/auth/reset-password/request',
+      {
+        identifier: cleanIdent,
+      },
+      securityHeaders
+    );
+    setTurnstileResetCounter((c) => c + 1);
 
     if (!requestResult.ok) {
       const isUnconfiguredOrOffline =
@@ -1231,6 +1262,11 @@ export function Screen3AuthWonderland({ mode: initialMode = 'sign-up' }: { mode?
                     </div>
                   </div>
 
+                  <TurnstileWidget
+                    onTokenChange={setTurnstileToken}
+                    resetTrigger={turnstileResetCounter}
+                  />
+
                   {/* 5. 3D Glossy Purple Pill Button: CREATE ACCOUNT */}
                   <div className="pt-2">
                     <button
@@ -1332,6 +1368,11 @@ export function Screen3AuthWonderland({ mode: initialMode = 'sign-up' }: { mode?
                       </button>
                     </div>
                   </div>
+
+                  <TurnstileWidget
+                    onTokenChange={setTurnstileToken}
+                    resetTrigger={turnstileResetCounter}
+                  />
 
                   {/* 3. 3D Glossy Purple Pill Button: SIGN IN */}
                   <div className="pt-2">
@@ -1474,6 +1515,11 @@ export function Screen3AuthWonderland({ mode: initialMode = 'sign-up' }: { mode?
                       className="w-full px-5 py-3.5 rounded-full bg-[#F4EBD0]/95 border border-white/70 text-[14px] font-semibold text-[#22064B] placeholder:text-[#78716C] focus:outline-none focus:ring-2 focus:ring-[#7C2AE8]/50 shadow-inner"
                     />
                   </div>
+
+                  <TurnstileWidget
+                    onTokenChange={setTurnstileToken}
+                    resetTrigger={turnstileResetCounter}
+                  />
 
                   <button
                     type="submit"

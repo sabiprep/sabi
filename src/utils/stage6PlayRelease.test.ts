@@ -99,9 +99,122 @@ describe('Stage 6 — Google Play Store Release Hardening', () => {
           r.source === '/.well-known/assetlinks.json' && r.destination === '/api/index'
       )
     ).toBe(true);
+    expect(
+      vercelJson.rewrites?.some(
+        (r: { source?: string; destination?: string }) =>
+          r.source === '/q/(.*)' && r.destination === '/api/index'
+      )
+    ).toBe(true);
   });
 
-  it('serves stage6 /api/health, Digital Asset Links, and protects DELETE /api/profile/me', async () => {
+  it('preserves section, imageUrl, mediaType, and mediaPayload in Mistake Vault and keeps full 180Q CBT history', async () => {
+    const store = new Map<string, string>();
+    vi.stubGlobal('localStorage', {
+      getItem: (k: string) => store.get(k) ?? null,
+      setItem: (k: string, v: string) => {
+        store.set(k, String(v));
+      },
+      removeItem: (k: string) => {
+        store.delete(k);
+      },
+      clear: () => store.clear(),
+      key: (i: number) => Array.from(store.keys())[i] ?? null,
+      get length() {
+        return store.size;
+      },
+    });
+    vi.stubGlobal('window', {
+      localStorage: (globalThis as any).localStorage,
+      dispatchEvent: vi.fn(),
+    });
+
+    const {
+      loadCbtMockHistory,
+      loadLastCbtMockResult,
+      loadMistakesVault,
+      recordMistakeInVault,
+      saveCbtMockResult,
+    } = await import('./cbtAndCustomEngine');
+
+    recordMistakeInVault(
+      {
+        id: 'BIO-MEDIA-2024-7',
+        subjectCanonical: 'Biology',
+        subjectLabel: 'Biology',
+        topicLabel: 'Cell Transport',
+        section: 'Refer to the osmosis diagram below.',
+        imageUrl: 'https://cdn.sabi.ng/bio/osmosis.png',
+        mediaType: 'image',
+        mediaPayload: { caption: 'Semi-permeable membrane' },
+        question: 'Which process moves water across a semi-permeable membrane?',
+        options: { A: 'Diffusion', B: 'Osmosis', C: 'Active transport', D: 'Transpiration' },
+        answer: 'B',
+        explanationShort: 'Osmosis moves water molecules.',
+        explanationFull: 'Water moves down a water potential gradient via osmosis.',
+        explanationPidgin: 'Na osmosis be movement of water.',
+      },
+      'A'
+    );
+
+    const vault = loadMistakesVault();
+    expect(vault).toHaveLength(1);
+    expect(vault[0].section).toBe('Refer to the osmosis diagram below.');
+    expect(vault[0].imageUrl).toBe('https://cdn.sabi.ng/bio/osmosis.png');
+    expect(vault[0].mediaType).toBe('image');
+    expect(vault[0].mediaPayload).toEqual({ caption: 'Semi-permeable membrane' });
+
+    const reviewItems180 = Array.from({ length: 180 }, (_, idx) => ({
+      question: {
+        id: `JAMB-180-${idx + 1}`,
+        examIndex: idx,
+        subjectOrderIndex: idx % 40,
+        difficulty: 'medium' as const,
+        subjectCanonical: idx < 60 ? 'English Language' : 'Physics',
+        subjectLabel: idx < 60 ? 'English' : 'Physics',
+        topicLabel: 'Syllabus Core',
+        question: `Question number ${idx + 1}`,
+        options: { A: 'Opt A', B: 'Opt B', C: 'Opt C', D: 'Opt D' },
+        answer: 'A' as const,
+        explanationShort: 'Short',
+        explanationFull: 'Full',
+        explanationPidgin: 'Pidgin',
+      },
+      selectedOption: 'A' as const,
+      isCorrect: true,
+      isFlagged: false,
+    }));
+
+    saveCbtMockResult(
+      {
+        id: 'cbt-full-180-test',
+        preset: 'full_180',
+        sourceMode: 'shuffle',
+        selectedYear: null,
+        title: 'Curriculum Shuffle · Full JAMB UTME Mock (180Q)',
+        completedAt: '2026-12-16T00:00:00.000Z',
+        totalQuestions: 180,
+        answeredCount: 180,
+        correctCount: 180,
+        accuracyPercent: 100,
+        scaledUtme400: 400,
+        durationUsedSeconds: 4200,
+        timeLimitSeconds: 7200,
+        subjectScores: [],
+        weakestSubjectCanonical: 'Physics',
+        weakestSubjectLabel: 'Physics',
+        reviewItems: reviewItems180,
+      },
+      { skipLocalXpEvent: true }
+    );
+
+    const last = loadLastCbtMockResult();
+    const history = loadCbtMockHistory();
+    expect(last?.reviewItems).toHaveLength(180);
+    expect(history[0]?.reviewItems).toHaveLength(180);
+    vi.unstubAllGlobals();
+  });
+
+  it('serves stage6 /api/health, Digital Asset Links, OG PNG cards, /q/:id SSR metadata, and protects DELETE /api/profile/me', async () => {
     vi.doMock('../../server/config', () => ({
       config: {
         port: 3000,
@@ -155,6 +268,11 @@ describe('Stage 6 — Google Play Store Release Hardening', () => {
             eq: deleteEqSpy,
           }),
           select: () => ({
+            in: () => ({
+              limit: () => ({
+                maybeSingle: async () => ({ data: null, error: null }),
+              }),
+            }),
             eq: () => ({
               maybeSingle: async () => ({ data: null, error: null }),
             }),
@@ -173,6 +291,20 @@ describe('Stage 6 — Google Play Store Release Hardening', () => {
     const healthRes = await request(expressApp).get('/api/health');
     expect(healthRes.status).toBe(200);
     expect(healthRes.body.stage).toBe('stage6-play-store-hardening');
+    expect(healthRes.body).toHaveProperty('turnstile_configured');
+    expect(healthRes.body).toHaveProperty('play_integrity_configured');
+    expect(healthRes.body.persistent_rate_limit_enabled).toBe(true);
+
+    const ogPngRes = await request(expressApp).get('/api/public/og-question/SABI-CHM-PT-1.png');
+    expect(ogPngRes.status).toBe(200);
+    expect(ogPngRes.headers['content-type']).toContain('image/png');
+
+    const ogPageRes = await request(expressApp)
+      .get('/q/SABI-CHM-PT-1')
+      .set('Host', 'sabi-tan.vercel.app')
+      .set('X-Forwarded-Proto', 'https');
+    expect(ogPageRes.status).toBe(200);
+    expect(ogPageRes.text).toContain('/api/public/og-question/SABI-CHM-PT-1.png');
 
     const assetRes = await request(expressApp).get('/.well-known/assetlinks.json');
     expect(assetRes.status).toBe(200);

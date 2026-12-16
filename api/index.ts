@@ -46,7 +46,7 @@ const DEFAULT_ALLOWED_ORIGINS = [
 ];
 
 const CORS_ALLOW_HEADERS =
-  'Origin, X-Requested-With, Content-Type, Accept, Authorization, X-Sabi-Open-Ai, X-Sabi-Allow-Fallback';
+  'Origin, X-Requested-With, Content-Type, Accept, Authorization, X-Sabi-Open-Ai, X-Sabi-Allow-Fallback, X-Sabi-Platform, X-Turnstile-Token, X-Play-Integrity-Token';
 
 /**
  * Same allow-list the Express CORS layer uses, recomputed here because this

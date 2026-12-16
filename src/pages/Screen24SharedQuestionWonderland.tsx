@@ -79,6 +79,10 @@ export function Screen24SharedQuestionWonderland() {
           subjectLabel: localMatch.subjectLabel,
           topicLabel: localMatch.topicLabel,
           year: localMatch.year,
+          section: localMatch.section || null,
+          imageUrl: localMatch.imageUrl || null,
+          mediaType: localMatch.mediaType || (localMatch.imageUrl ? 'image' : 'none'),
+          mediaPayload: localMatch.mediaPayload || null,
           question: localMatch.question,
           options: localMatch.options,
         }
@@ -111,6 +115,10 @@ export function Screen24SharedQuestionWonderland() {
         subjectLabel: localMatch.subjectLabel,
         topicLabel: localMatch.topicLabel,
         year: localMatch.year,
+        section: localMatch.section || null,
+        imageUrl: localMatch.imageUrl || null,
+        mediaType: localMatch.mediaType || (localMatch.imageUrl ? 'image' : 'none'),
+        mediaPayload: localMatch.mediaPayload || null,
         question: localMatch.question,
         options: localMatch.options,
       });
@@ -140,6 +148,10 @@ export function Screen24SharedQuestionWonderland() {
           subjectLabel: lazyLocal.subjectLabel,
           topicLabel: lazyLocal.topicLabel,
           year: lazyLocal.year,
+          section: lazyLocal.section || null,
+          imageUrl: lazyLocal.imageUrl || null,
+          mediaType: lazyLocal.mediaType || (lazyLocal.imageUrl ? 'image' : 'none'),
+          mediaPayload: lazyLocal.mediaPayload || null,
           question: lazyLocal.question,
           options: lazyLocal.options,
         });

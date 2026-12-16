@@ -150,6 +150,21 @@ function main() {
     'index.html + src/index.css + questionSnapshotStore.ts'
   );
 
+  // 13. Stage 6 Turnstile, Play Integrity & Persistent Rate Limiting
+  const botProtectionTs = readText('server/middleware/botProtection.ts');
+  const rateLimitTs = readText('server/middleware/rateLimit.ts');
+  const ogCardTs = readText('server/snapshots/ogCardPng.ts');
+  check(
+    'Turnstile (Web), Play Integrity (Android), persistent rate limiting & dynamic OG PNG card wired',
+    botProtectionTs.includes('verifyTurnstileToken') &&
+      botProtectionTs.includes('verifyPlayIntegrityToken') &&
+      rateLimitTs.includes('consume_api_rate_limit') &&
+      mainActivity.includes('SabiNativeSecurity') &&
+      ogCardTs.includes('renderQuestionOgCardPng') &&
+      serverTs.includes("app.use('/api/public/og-question'"),
+    'botProtection.ts + rateLimit.ts + MainActivity.java + ogCardPng.ts'
+  );
+
   let failed = 0;
   console.log('\n=== SABI Google Play Release Readiness Check ===');
   for (const item of checks) {

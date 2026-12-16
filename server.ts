@@ -56,10 +56,17 @@ import gamificationRoutes from './server/gamification/routes';
 import notificationRoutes from './server/notifications/routes';
 import {
   injectSharedQuestionOpenGraphHtml,
+  publicOgImageRouter,
   publicQuestionRouter,
   resolveQuestionForPublicShare,
   snapshotRouter,
 } from './server/snapshots/routes';
+import {
+  getPublicTurnstileSiteKey,
+  isPlayIntegrityConfigured,
+  isTurnstileRequired,
+  verifyHumanOrAppMiddleware,
+} from './server/middleware/botProtection';
 import {
   dispatchSignalOutboxBatch,
   verifySignalWorkerCredentials,
@@ -84,7 +91,8 @@ app.use(
       useDefaults: true,
       directives: {
         defaultSrc: ["'self'"],
-        scriptSrc: ["'self'", "'unsafe-inline'", "'unsafe-eval'"],
+        scriptSrc: ["'self'", "'unsafe-inline'", "'unsafe-eval'", 'https://challenges.cloudflare.com'],
+        frameSrc: ["'self'", 'https://challenges.cloudflare.com'],
         styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com', 'https://cdn.jsdelivr.net'],
         fontSrc: ["'self'", 'data:', 'https://fonts.gstatic.com', 'https://cdn.jsdelivr.net'],
         imgSrc: ["'self'", 'data:', 'blob:', 'https:'],
@@ -95,6 +103,7 @@ app.use(
           'wss://*.supabase.co',
           'https://*.vercel.app',
           'https://*.run.app',
+          'https://challenges.cloudflare.com',
           'http://localhost:*',
           'https://localhost',
           'capacitor://localhost',
@@ -106,6 +115,10 @@ app.use(
     crossOriginResourcePolicy: { policy: 'cross-origin' },
   })
 );
+
+// Preserve full 180-question CBT history and study vault payloads without exceeding global 256kb limit
+app.use('/api/study-vault', express.json({ limit: '2mb' }));
+app.use('/api/learning/cbt', express.json({ limit: '1mb' }));
 
 app.use(
   express.json({
@@ -144,7 +157,7 @@ app.use((req, res, next) => {
     res.header('Access-Control-Allow-Methods', 'GET, POST, PUT, PATCH, DELETE, OPTIONS');
     res.header(
       'Access-Control-Allow-Headers',
-      'Origin, X-Requested-With, Content-Type, Accept, Authorization, X-Sabi-Open-Ai, X-Sabi-Allow-Fallback'
+      'Origin, X-Requested-With, Content-Type, Accept, Authorization, X-Sabi-Open-Ai, X-Sabi-Allow-Fallback, X-Sabi-Platform, X-Turnstile-Token, X-Play-Integrity-Token'
     );
     res.header('Access-Control-Max-Age', '600');
   }
@@ -243,6 +256,9 @@ app.get('/api/health', (_req, res) => {
     email_notifications_configured: Boolean(
       process.env.BREVO_API_KEY || process.env.TERMII_API_KEY
     ),
+    turnstile_configured: isTurnstileRequired(),
+    play_integrity_configured: isPlayIntegrityConfigured(),
+    persistent_rate_limit_enabled: process.env.SABI_PERSISTENT_RATE_LIMIT !== 'false',
     extra_cors_origins: config.allowedOrigins.length,
   });
 });
@@ -298,6 +314,8 @@ app.get('/api/public-config', (_req, res) => {
     supabase_url: publicSupabaseUrl,
     supabase_anon_key: publicAnonKey,
     public_web_url: publicWebUrl,
+    turnstile_site_key: getPublicTurnstileSiteKey(),
+    play_integrity_configured: isPlayIntegrityConfigured(),
   });
 });
 
@@ -306,7 +324,12 @@ app.get('/api/public-config', (_req, res) => {
 //     an existing account can never have its password rewritten by a stranger who
 //     merely knows the email address. Instant confirmation is gated by
 //     config.instantVerify so Phase 1 can swap in a real OTP flow.
-app.post('/api/auth/register', authLimiter, validateBody(registerSchema), async (req, res) => {
+app.post(
+  '/api/auth/register',
+  authLimiter,
+  verifyHumanOrAppMiddleware,
+  validateBody(registerSchema),
+  async (req, res) => {
   try {
     const { fullName, email, password, phone, stateOfOrigin, provider = 'email' } = req.body;
     const normalizedEmail = String(email).trim().toLowerCase();
@@ -669,7 +692,12 @@ app.post(
 );
 
 // 0a-2. Sign in a candidate (email or phone + password).
-app.post('/api/auth/login', authLimiter, validateBody(loginSchema), async (req, res) => {
+app.post(
+  '/api/auth/login',
+  authLimiter,
+  verifyHumanOrAppMiddleware,
+  validateBody(loginSchema),
+  async (req, res) => {
   try {
     const { identifier, password, method = 'email' } = req.body;
     const cleanIdentifier = String(identifier).trim().toLowerCase();
@@ -811,6 +839,7 @@ app.post('/api/auth/login', authLimiter, validateBody(loginSchema), async (req, 
 app.post(
   '/api/auth/reset-password/request',
   authLimiter,
+  verifyHumanOrAppMiddleware,
   validateBody(resetPasswordRequestSchema),
   async (req, res) => {
     const genericResponse = {
@@ -1225,6 +1254,7 @@ app.delete('/api/profile/me', authLimiter, requireAuth, async (req, res) => {
     'ai_usage_events',
     'student_consent_history',
     'student_league_standings',
+    'league_season_standings',
     'student_activity_events',
     'student_daily_usage',
     'student_topic_mastery',
@@ -1240,8 +1270,8 @@ app.delete('/api/profile/me', authLimiter, requireAuth, async (req, res) => {
   ];
 
   try {
-    // Anonymize payment_transactions before auth user deletion so accounting records stay intact
-    // while removing personal identity links (Google Play Data Safety / NDPR compliance).
+    // Anonymize payment_transactions and shared_question_links before auth user deletion so
+    // accounting & public share links stay intact while removing personal identity links.
     try {
       await supabaseAdmin
         .from('payment_transactions')
@@ -1253,6 +1283,18 @@ app.delete('/api/profile/me', authLimiter, requireAuth, async (req, res) => {
         .eq('user_id', user.id);
     } catch {
       // Non-blocking if payment_transactions table is unavailable in minimal environments
+    }
+
+    try {
+      await supabaseAdmin
+        .from('shared_question_links')
+        .update({
+          shared_by_user_id: null,
+          updated_at: new Date().toISOString(),
+        })
+        .eq('shared_by_user_id', user.id);
+    } catch {
+      // Non-blocking if shared_question_links table is unavailable
     }
 
     await Promise.all(
@@ -2324,9 +2366,43 @@ app.use('/api/internal/notifications', (req, res, next) => {
   return notificationRoutes(req, res, next);
 });
 app.use('/api/public/questions', publicQuestionRouter);
+app.use('/api/public/og-question', publicOgImageRouter);
 app.use('/api/snapshots', snapshotRouter);
 app.use('/api/assistant/sessions', assistantSessionsRouter);
 app.use('/api/study-vault', studyVaultRouter);
+
+async function serveSharedQuestionOgPage(req: express.Request, res: express.Response) {
+  const distIndexPath = path.join(process.cwd(), 'dist', 'index.html');
+  const fallbackTemplate =
+    '<!doctype html><html lang="en"><head><meta charset="UTF-8" /><title>SABI JAMB UTME</title></head><body><div id="root"></div></body></html>';
+
+  res.set('Cache-Control', 'public, max-age=120');
+  try {
+    const htmlTemplate = fs.existsSync(distIndexPath)
+      ? fs.readFileSync(distIndexPath, 'utf8')
+      : fallbackTemplate;
+    const resolved = await resolveQuestionForPublicShare(String(req.params.questionId || ''));
+    if (!resolved) {
+      return res.type('html').send(htmlTemplate);
+    }
+    const host = req.get('host') || 'sabi-tan.vercel.app';
+    const proto =
+      req.protocol === 'https' || req.get('x-forwarded-proto') === 'https' ? 'https' : 'http';
+    const canonicalUrl = `${proto}://${host}/q/${encodeURIComponent(resolved.id)}`;
+    const enrichedHtml = injectSharedQuestionOpenGraphHtml(htmlTemplate, resolved, canonicalUrl);
+    return res.type('html').send(enrichedHtml);
+  } catch {
+    if (fs.existsSync(distIndexPath)) {
+      return res.sendFile(distIndexPath);
+    }
+    return res.type('html').send(fallbackTemplate);
+  }
+}
+
+// Serve rich WhatsApp/social OG metadata on /q/:questionId in Vercel serverless and production builds
+if (process.env.VERCEL || process.env.NODE_ENV === 'production' || process.env.NODE_ENV === 'test') {
+  app.get('/q/:questionId', serveSharedQuestionOgPage);
+}
 
 // -------------------------------------------------------------
 // API fallbacks: JSON 404s for unknown API routes, then structured errors.
@@ -2370,23 +2446,7 @@ async function startServer() {
       })
     );
     // Dynamic OpenGraph social preview for WhatsApp, X, Telegram, and Chrome on /q/:questionId
-    app.get('/q/:questionId', async (req, res) => {
-      res.set('Cache-Control', 'public, max-age=120');
-      try {
-        const htmlTemplate = fs.readFileSync(distIndexPath, 'utf8');
-        const resolved = await resolveQuestionForPublicShare(String(req.params.questionId || ''));
-        if (!resolved) {
-          return res.type('html').send(htmlTemplate);
-        }
-        const host = req.get('host') || 'sabi-tan.vercel.app';
-        const proto = req.protocol === 'https' || req.get('x-forwarded-proto') === 'https' ? 'https' : 'http';
-        const canonicalUrl = `${proto}://${host}/q/${encodeURIComponent(resolved.id)}`;
-        const enrichedHtml = injectSharedQuestionOpenGraphHtml(htmlTemplate, resolved, canonicalUrl);
-        return res.type('html').send(enrichedHtml);
-      } catch {
-        return res.sendFile(distIndexPath);
-      }
-    });
+    app.get('/q/:questionId', serveSharedQuestionOgPage);
     app.get('*', (_req, res) => {
       res.set('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
       res.sendFile(distIndexPath);

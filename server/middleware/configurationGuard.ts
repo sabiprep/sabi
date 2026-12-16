@@ -65,7 +65,8 @@ export const configurationGuard: RequestHandler = (req, res, next) => {
     !req.path.startsWith('/api/') ||
     req.path === '/api/health' ||
     req.path === '/api/public-config' ||
-    req.path.startsWith('/api/public/questions/')
+    req.path.startsWith('/api/public/questions/') ||
+    req.path.startsWith('/api/public/og-question/')
   ) {
     next();
     return;

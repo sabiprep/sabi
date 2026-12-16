@@ -1083,16 +1083,29 @@ export function saveCbtMockResult(
   try {
     writeScopedItem(CBT_LAST_RESULT_KEY, JSON.stringify(result));
     const existing = loadCbtMockHistory();
-    // Store summary copy in history (without full 180-item array to keep localStorage fast)
-    const compact: CbtMockResult = {
-      ...result,
-      reviewItems: result.reviewItems.slice(0, 40),
-    };
-    const nextHistory = [compact, ...existing].slice(0, 12);
-    writeScopedItem(CBT_HISTORY_KEY, JSON.stringify(nextHistory));
+    // Preserve full 180Q reviewItems script; deduplicate by id and keep up to 12 runs
+    const fullHistory = [
+      result,
+      ...existing.filter((item) => item && item.id !== result.id),
+    ].slice(0, 12);
+
+    let persistedHistory = fullHistory;
+    // If browser localStorage hits quota on large 180Q banks, drop oldest entries
+    // rather than truncating reviewItems of the active script down to 40Q.
+    let historySaved = false;
+    while (!historySaved && persistedHistory.length >= 1) {
+      try {
+        writeScopedItem(CBT_HISTORY_KEY, JSON.stringify(persistedHistory));
+        historySaved = true;
+      } catch {
+        if (persistedHistory.length === 1) break;
+        persistedHistory = persistedHistory.slice(0, persistedHistory.length - 1);
+      }
+    }
+
     scheduleStudyVaultCloudSync({
-      cbtHistory: nextHistory,
-      cbtLastResult: compact,
+      cbtHistory: persistedHistory,
+      cbtLastResult: result,
     });
 
     if (!options?.skipLocalXpEvent) {
@@ -1390,10 +1403,23 @@ export function recordMistakeInVault(
   try {
     const current = loadMistakesVault();
     const existingIdx = current.findIndex(item => item.questionId === q.id);
+    const resolvedSection = q.section ?? null;
+    const resolvedImageUrl = q.imageUrl ?? null;
+    const resolvedMediaType: QuestionMediaType =
+      q.mediaType || (resolvedImageUrl ? 'image' : 'none');
+    const resolvedMediaPayload = q.mediaPayload ?? null;
+
     if (existingIdx >= 0) {
       const existing = current[existingIdx];
       current[existingIdx] = {
         ...existing,
+        section: resolvedSection ?? existing.section ?? null,
+        imageUrl: resolvedImageUrl ?? existing.imageUrl ?? null,
+        mediaType:
+          resolvedMediaType !== 'none'
+            ? resolvedMediaType
+            : existing.mediaType || (existing.imageUrl ? 'image' : 'none'),
+        mediaPayload: resolvedMediaPayload ?? existing.mediaPayload ?? null,
         lastSelectedOption: selectedOption,
         missedCount: existing.missedCount + 1,
         lastMissedAt: new Date().toISOString(),
@@ -1404,6 +1430,10 @@ export function recordMistakeInVault(
         subjectCanonical: q.subjectCanonical,
         subjectLabel: q.subjectLabel,
         topicLabel: q.topicLabel,
+        section: resolvedSection,
+        imageUrl: resolvedImageUrl,
+        mediaType: resolvedMediaType,
+        mediaPayload: resolvedMediaPayload,
         question: q.question,
         options: q.options,
         answer: q.answer,
