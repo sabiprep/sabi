@@ -435,18 +435,32 @@ function normalizeUnprotectedSegment(segment: string): string {
       )
   );
 
-  // Wrap remaining raw LaTeX commands outside `$...$` even when `$` exists elsewhere in the string
-  out = applyOutsideMath(out, (plain) =>
-    plain
-      .replace(
-        /(\\begin\{(?:pmatrix|vmatrix|bmatrix|matrix|aligned|cases)\}[\s\S]*?\\end\{(?:pmatrix|vmatrix|bmatrix|matrix|aligned|cases)\})/g,
-        '$$$1$$'
-      )
-      .replace(
-        /(\\(?:(?:d|t)?frac\{[^{}]+\}\{[^{}]+\}|sqrt(?:\[[^{}\]]+\])?\{[^{}]+\}|(?:int|sum|prod)(?![A-Za-z])(?:_\{[^{}]+\})?(?:\^\{[^{}]+\})?|lim_\{[^{}]+\}|(?:partial|theta|pi|alpha|beta|gamma|delta|Delta|lambda|omega|Omega|pm|leq|le|geq|ge|neq|ne|approx|times|div|cdot|circ|infty|rightleftharpoons|rightarrow|leftarrow|therefore|because|implies|iff|to)(?![A-Za-z])))/g,
-        '$$$1$$'
-      )
-  );
+  // Wrap remaining raw LaTeX expressions outside `$...$` even when `$` exists elsewhere in the string
+  out = applyOutsideMath(out, (plain) => {
+    const withIntegralFixed = plain.replace(
+      /∫\s*_\s*(\{[^{}]+\}|[^\s^]+)\s*\^\s*(\{[^{}]+\}|[^\s$]+)\s*([^\n]+?)\s*\\?[,;:!]?\s*d([a-zA-Z])\b/g,
+      (_, lower, upper, expr, variable) => {
+        const cleanLower = String(lower).replace(/^\{|\}$/g, '');
+        const cleanUpper = String(upper).replace(/^\{|\}$/g, '').replace(/∞/g, '\\infty');
+        return `$\\int_{${cleanLower}}^{${cleanUpper}} ${convertInnerExprToLatex(String(expr))}\\,d${variable}$`;
+      }
+    );
+
+    const balancedFrac =
+      '(?:[0-9]{2}|\\{[^{}]*(?:\\{[^{}]*\\}[^{}]*)*\\}\\{[^{}]*(?:\\{[^{}]*\\}[^{}]*)*\\})';
+    const balancedArg = '(?:\\{[^{}]*(?:\\{[^{}]*\\}[^{}]*)*\\}|[^\\\\s^_{}$]+)';
+    const cmdPattern = new RegExp(
+      `(\\\\begin\\{(?:pmatrix|vmatrix|bmatrix|matrix|aligned|cases)\\}[\\s\\S]*?\\\\end\\{(?:pmatrix|vmatrix|bmatrix|matrix|aligned|cases)\\}|\\\\left\\s*(?:[(\\[{|.]|\\\\\\{)[\\s\\S]*?\\\\right\\s*(?:[)\\]}|.]|\\\\\\})(?:_${balancedArg})?(?:\\^${balancedArg})?|\\\\(?:d|t)?frac${balancedFrac}(?:\\\\big\\|_\\{?[^{}\\\\s]+\\}?\\^\\{?[^{}\\\\s]+\\}?)?|\\\\(?:sqrt(?:\\[[^{}\\]]+\\])?\\{[^{}]*(?:\\{[^{}]*\\}[^{}]*)*\\}|(?:int|sum|prod)(?![A-Za-z])(?:\\\\s*_\\\\s*${balancedArg})?(?:\\\\s*\\^\\\\s*${balancedArg})?|lim_\\{[^{}]+\\}|(?:partial|theta|pi|alpha|beta|gamma|delta|Delta|lambda|omega|Omega|pm|leq|le|geq|ge|neq|ne|approx|times|div|cdot|circ|infty|rightleftharpoons|rightarrow|leftarrow|therefore|because|implies|iff|Rightarrow|to|sim)(?![A-Za-z])))`,
+      'g'
+    );
+
+    return withIntegralFixed.replace(cmdPattern, (match) => {
+      if (/\\begin\{(?:pmatrix|vmatrix|bmatrix|matrix|aligned|cases)\}/.test(match)) {
+        return `$$${match}$$`;
+      }
+      return `$${match}$`;
+    });
+  });
 
   return out;
 }
@@ -740,6 +754,406 @@ function convertMathMlBlocksToLatex(raw: string): string {
   });
 }
 
+const PROSE_WORDS_INSIDE_MATH_RE =
+  /\b(?:the|and|but|so|let|then|thus|hence|since|because|call|these|those|this|that|split|near|equals|equal|diverges|diverge|converges|converge|continuous|bounded|integrand|substitute|substituting|evaluate|check|find|where|with|from|when|both|only|for|there|here|issue|limit|naive|suggests|trouble|exact|reveal|behavior|behaviour|must|also|using|step|answer)\b/gi;
+
+function fixCorruptedLatexCommandHybrids(text: string): string {
+  return text
+    .replace(/\\*≤ft(?![A-Za-z])/g, '\\left')
+    .replace(/\\*≥q(?![A-Za-z])/g, '\\geq')
+    .replace(/\\*≤q(?![A-Za-z])/g, '\\leq')
+    .replace(/\\*≠q(?![A-Za-z])/g, '\\neq')
+    .replace(/\\*∞ty\b/g, '\\infty')
+    .replace(/\\inft(?![A-Za-z])/g, '\\infty');
+}
+
+function sanitizeInsideDelimitedMath(body: string): string {
+  return fixCorruptedLatexCommandHybrids(body)
+    .replace(/∫/g, '\\int ')
+    .replace(/∑/g, '\\sum ')
+    .replace(/∏/g, '\\prod ')
+    .replace(/∞/g, '\\infty ')
+    .replace(/→/g, '\\to ')
+    .replace(/⇒/g, '\\Rightarrow ')
+    .replace(/≤/g, '\\le ')
+    .replace(/≥/g, '\\ge ')
+    .replace(/≠/g, '\\ne ')
+    .replace(/≈/g, '\\approx ')
+    .replace(/·/g, '\\cdot ')
+    .replace(/×/g, '\\times ')
+    .replace(/−/g, '-')
+    .replace(/π/g, '\\pi ')
+    .replace(/θ/g, '\\theta ')
+    .replace(/α/g, '\\alpha ')
+    .replace(/β/g, '\\beta ')
+    .replace(/γ/g, '\\gamma ')
+    .replace(/δ/g, '\\delta ')
+    .replace(/Δ/g, '\\Delta ')
+    .replace(/λ/g, '\\lambda ')
+    .replace(/μ/g, '\\mu ')
+    .replace(/σ/g, '\\sigma ')
+    .replace(/ω/g, '\\omega ')
+    .replace(/Ω/g, '\\Omega ')
+    .replace(/[ \t]{2,}/g, ' ');
+}
+
+function countUnescapedDoubleDollars(line: string): number {
+  let count = 0;
+  let i = 0;
+  while (i < line.length - 1) {
+    if (line[i] === '\\' && line[i + 1] === '$') {
+      i += 2;
+      continue;
+    }
+    if (line[i] === '$' && line[i + 1] === '$') {
+      count += 1;
+      i += 2;
+      continue;
+    }
+    i += 1;
+  }
+  return count;
+}
+
+function looksLikeMathBlockContent(lines: string[]): boolean {
+  const joined = lines.join('\n').trim();
+  if (!joined) return false;
+  return (
+    /\\(?:frac|dfrac|tfrac|int|sum|prod|lim|left|right|begin|sqrt|cdot|times|qquad|quad|to|infty|approx|sim|le|leq|ge|geq|neq|ne|partial|text|mathrm)/.test(
+      joined
+    ) || /[=<>^_±]|∫|∑/.test(joined)
+  );
+}
+
+function isStandaloneRawLatexEquationLine(line: string): boolean {
+  const trimmed = line.trim();
+  if (!trimmed || trimmed.includes('$')) return false;
+  if (/^(?:#{1,6}\s|[-*_]{3,}$|[-*•]\s|\d+[.)]\s|>\s|\|)/.test(trimmed)) return false;
+
+  const hasStrongLatexCmd =
+    /\\(?:(?:d|t)?frac|int|sum|prod|lim|left|begin|qquad|quad|Rightarrow|approx|sim)\b/.test(
+      trimmed
+    ) || /∫\s*[_^]/.test(trimmed);
+  if (!hasStrongLatexCmd) return false;
+
+  // Exclude prose lines that happen to embed one formula (`Since \int_1^\infty ... diverges ...`)
+  const strippedLatex = trimmed
+    .replace(/\\(?:text|mathrm|mathbf|operatorname)\{[^{}]*\}/g, ' ')
+    .replace(/\\[A-Za-z]+/g, ' ');
+  const proseMatches = strippedLatex.match(PROSE_WORDS_INSIDE_MATH_RE) || [];
+  if (proseMatches.length >= 2) return false;
+  // Also reject if there are 3+ long ordinary English lowercase words outside TeX commands
+  const longEnglishWords = (strippedLatex.match(/\b[a-z]{4,}\b/g) || []).filter(
+    (w) => !['sqrt', 'frac', 'quad', 'cdot', 'left', 'right'].includes(w)
+  );
+  if (longEnglishWords.length >= 3) return false;
+
+  return /[=<>~^_]|\\(?:int|sum|prod|lim|frac|dfrac|tfrac|begin|sim|approx|to|Rightarrow)/.test(
+    trimmed
+  );
+}
+
+/**
+ * Repairs LLM-glued `$$` line boundaries (`So$$`, `Let$$`, `## Heading$$`, `$$---`),
+ * auto-balances unclosed multi-line `$$` display blocks, unwraps `$...$` spans that swallowed
+ * English prose / `**bold**`, and wraps bare standalone equation lines in `$$...$$`.
+ * Fenced code/visual blocks (```` ```...``` ````) are left untouched.
+ */
+export function repairBrokenLatexAndDelimiters(raw: string): string {
+  if (!raw) return '';
+  // Split preserving ``` fenced blocks so JSON/SVG/chart/table/code fences are untouched
+  const parts = String(raw).split(/(```[\s\S]*?```)/g);
+  return parts
+    .map((part) => {
+      if (part.startsWith('```') && part.endsWith('```') && part.length >= 6) {
+        return part;
+      }
+      return repairPlainSectionLatexAndDelimiters(part);
+    })
+    .join('');
+}
+
+function rewrapMathClausesInUnwrappedProse(text: string): string {
+  // Split around markdown **bold** spans (preserving complete or orphan ** tokens untouched),
+  // parenthetical English prefixes like `(it equals `, sentence stops `. `, commas `, `, and prose words
+  const splitRegex =
+    /(\*\*[^*]+\*\*|\*\*|(?:[.,;:]\s+|\(\s*(?:it\s+equals|where|since|for|with|and|or)\s+|(?<![\\A-Za-z])(?:the|and|but|so|let|then|thus|hence|since|because|call|these|those|this|that|split|near|equals|equal|diverges|diverge|converges|converge|continuous|bounded|integrand|substitute|substituting|evaluate|check|find|where|with|from|when|both|only|for|there|here|must|also|using|step|answer)(?![A-Za-z]))\s*)/gi;
+
+  const pieces = text.split(splitRegex);
+  return pieces
+    .map((piece) => {
+      if (!piece) return piece;
+      if (piece.startsWith('**') || splitRegex.test(piece)) {
+        splitRegex.lastIndex = 0;
+        return piece;
+      }
+      splitRegex.lastIndex = 0;
+
+      const trimmed = piece.trim();
+      if (!trimmed) return piece;
+
+      // Strip trailing punctuation `:`, `,`, `.`, `;`, `)` (only unmatched trailing `)`) outside math
+      const punctMatch = trimmed.match(/^([\s\S]*?)([.,;:]+)$/);
+      let core = punctMatch ? punctMatch[1].trim() : trimmed;
+      let trailing = punctMatch ? punctMatch[2] : '';
+
+      // Don't leave trailing unmatched `)` inside math if opening `(` was in prose (like `(it equals ... )`)
+      const openParens = (core.match(/\(/g) || []).length;
+      const closeParens = (core.match(/\)/g) || []).length;
+      if (closeParens > openParens && core.endsWith(')')) {
+        core = core.slice(0, -1).trimEnd();
+        trailing = `)${trailing}`;
+      }
+
+      if (!core) return piece;
+
+      const looksMathClause =
+        /\\(?:(?:d|t)?frac|ln|log|int|sum|lim|sqrt|left|right|Rightarrow|to|infty|times|cdot|sim|approx|leq|le|geq|ge|neq|ne|big)\b/.test(
+          core
+        ) ||
+        (/[=^_]/.test(core) && /[A-Za-z0-9]/.test(core));
+
+      if (!looksMathClause) return piece;
+      const leadingWs = piece.slice(0, piece.indexOf(trimmed));
+      const trailingWs = piece.slice(piece.indexOf(trimmed) + trimmed.length);
+      return `${leadingWs}$${core}$${trailing}${trailingWs}`;
+    })
+    .join('');
+}
+
+function unwrapBrokenInlineMathToken(inner: string): string {
+  return rewrapMathClausesInUnwrappedProse(inner.trim());
+}
+
+function isProseContaminatedInlineMath(inner: string): boolean {
+  if (!inner) return false;
+  // Markdown bold `**` NEVER exists inside valid KaTeX
+  if (/\*\*/.test(inner)) return true;
+
+  // Strip explicit LaTeX \text{...}/\mathrm{...} and \command names before counting prose words
+  const stripped = inner
+    .replace(/\\(?:text|mathrm|mathbf|operatorname|mathcal)\{[^{}]*\}/g, ' ')
+    .replace(/\\[A-Za-z]+/g, ' ');
+
+  const hitWords = stripped.match(PROSE_WORDS_INSIDE_MATH_RE) || [];
+  if (hitWords.length >= 2) return true;
+
+  // If sentence punctuation `.` / `:` + >= 3 multi-letter alphabetic words appear in raw math body
+  const multiWords = (stripped.match(/\b[A-Za-z]{3,}\b/g) || []).filter(
+    (w) => !['sin', 'cos', 'tan', 'cot', 'sec', 'csc', 'log', 'lim', 'max', 'min', 'exp', 'inf', 'sup', 'mod', 'det'].includes(w.toLowerCase())
+  );
+  if (multiWords.length >= 3 && /\s/.test(stripped)) return true;
+
+  return false;
+}
+
+function repairLineProseInsideDollarSpans(line: string): string {
+  if (!line.includes('$') || /^\s*\$\$/.test(line)) return line;
+
+  // Split around inline `$ ... $` (avoiding `$$...$$`) and unwrap any span carrying `**` or multi-word prose
+  const tokens = tokenizeMathDelimiters(line);
+  let changed = false;
+  const rebuilt = tokens
+    .map((tok) => {
+      if (tok.type === 'inline' && isProseContaminatedInlineMath(tok.value)) {
+        changed = true;
+        return unwrapBrokenInlineMathToken(tok.value);
+      }
+      if (tok.type === 'block') return `$$${tok.value}$$`;
+      if (tok.type === 'inline') return `$${tok.value}$`;
+      return tok.value;
+    })
+    .join('');
+
+  if (!changed) {
+    // Also guard against a stray single `$` followed by `**` / prose to the end of the line
+    const firstSingle = rebuilt.search(/(?<!\\)(?<!\$)\$(?!\$)/);
+    if (firstSingle !== -1) {
+      const rest = rebuilt.slice(firstSingle + 1);
+      // Only strip if there's NO matching `$` left in this line and `rest` contains `**` or prose words
+      if (!/(?<!\\)(?<!\$)\$(?!\$)/.test(rest) && isProseContaminatedInlineMath(rest)) {
+        return rebuilt.slice(0, firstSingle) + rest;
+      }
+    }
+    return rebuilt;
+  }
+
+  return rebuilt;
+}
+
+function repairPlainSectionLatexAndDelimiters(section: string): string {
+  let out = fixCorruptedLatexCommandHybrids(section);
+
+  // 1. Pre-split glued `$$---` / `---$$`, headings ending with `$$`, and `Word$$` / `so$$` line tails
+  const preLines: string[] = [];
+  for (const rawLine of out.split('\n')) {
+    let line = rawLine;
+
+    // Split `$$---` or `---$$` glued HRs
+    if (/^\s*\$\$\s*(---+|\*\*\*+|___+)\s*$/.test(line)) {
+      const hr = line.replace(/^\s*\$\$\s*/, '').trim();
+      preLines.push('$$', '', hr);
+      continue;
+    }
+    if (/^\s*(---+|\*\*\*+|___+)\s*\$\$\s*$/.test(line)) {
+      const hr = line.replace(/\$\$\s*$/, '').trim();
+      preLines.push(hr, '', '$$');
+      continue;
+    }
+
+    // Strip orphan trailing `$$` from Markdown headings (`## Step 3 — Evaluate $A$ ...$$`)
+    if (/^\s*#{1,6}\s+.*\$\$\s*$/.test(line)) {
+      const ddCount = countUnescapedDoubleDollars(line);
+      if (ddCount % 2 === 1) {
+        line = line.replace(/\s*\$\$\s*$/, '');
+      }
+    }
+
+    // Split trailing `$$` glued to end of prose (`So$$`, `Let$$`, `... so$$`)
+    if (
+      /\S\$\$\s*$/.test(line) &&
+      !/^\s*\$\$/.test(line) &&
+      !/\$\$\s*$/.test(line.trim()) === false
+    ) {
+      const trimmedRight = line.replace(/\s+$/, '');
+      if (trimmedRight.endsWith('$$') && !trimmedRight.endsWith('\\$$')) {
+        const prefix = trimmedRight.slice(0, -2);
+        if (prefix.trim().length > 0 && countUnescapedDoubleDollars(prefix) % 2 === 0) {
+          preLines.push(prefix.trimEnd(), '$$');
+          continue;
+        }
+      }
+    }
+
+    // Split leading `$$` glued to equation when not closed on the same line (`$$I = \int...`)
+    if (/^\s*\$\$\S/.test(line)) {
+      const rest = line.replace(/^\s*\$\$/, '');
+      if (countUnescapedDoubleDollars(rest) === 0) {
+        preLines.push('$$', rest);
+        continue;
+      }
+    }
+
+    preLines.push(line);
+  }
+
+  // 2. Balance multi-line `$$` blocks across paragraph/heading/HR boundaries & unwrap prose-inside-$
+  const balancedLines: string[] = [];
+  let inDisplayBlock = false;
+  let blockOpenOutIdx = -1;
+  let blockEnvDepth = 0;
+  let autoWrappedBareEnv = false;
+
+  const closeOrDropOpenBlock = (insertBlankAfter: boolean) => {
+    if (!inDisplayBlock || blockOpenOutIdx < 0) return;
+    const bodyLines = balancedLines.slice(blockOpenOutIdx + 1);
+    if (looksLikeMathBlockContent(bodyLines)) {
+      balancedLines.push('$$');
+      if (insertBlankAfter) balancedLines.push('');
+    } else {
+      // Remove orphan opening `$$`
+      balancedLines.splice(blockOpenOutIdx, 1);
+    }
+    inDisplayBlock = false;
+    blockOpenOutIdx = -1;
+    blockEnvDepth = 0;
+    autoWrappedBareEnv = false;
+  };
+
+  for (let idx = 0; idx < preLines.length; idx += 1) {
+    const rawLine = preLines[idx];
+    const trimmed = rawLine.trim();
+
+    if (trimmed === '$$') {
+      if (!inDisplayBlock) {
+        inDisplayBlock = true;
+        blockEnvDepth = 0;
+        autoWrappedBareEnv = false;
+        blockOpenOutIdx = balancedLines.length;
+        balancedLines.push('$$');
+      } else {
+        const bodyLines = balancedLines.slice(blockOpenOutIdx + 1);
+        if (bodyLines.every((l) => !l.trim())) {
+          // Empty `$$ ... $$` -> remove orphan open marker
+          balancedLines.splice(blockOpenOutIdx, bodyLines.length + 1);
+        } else {
+          balancedLines.push('$$');
+        }
+        inDisplayBlock = false;
+        blockOpenOutIdx = -1;
+        blockEnvDepth = 0;
+        autoWrappedBareEnv = false;
+      }
+      continue;
+    }
+
+    if (inDisplayBlock) {
+      if (/\\begin\{(?:aligned|cases|matrix|pmatrix|bmatrix|vmatrix|array)\}/.test(rawLine)) {
+        blockEnvDepth += 1;
+      }
+      if (/\\end\{(?:aligned|cases|matrix|pmatrix|bmatrix|vmatrix|array)\}/.test(rawLine)) {
+        blockEnvDepth = Math.max(0, blockEnvDepth - 1);
+      }
+
+      const isStructuralBreak =
+        trimmed === '' ||
+        /^[-*_]{3,}$/.test(trimmed) ||
+        /^#{1,6}\s+/.test(trimmed) ||
+        /^[-*•]\s+/.test(trimmed) ||
+        /^\d+[.)]\s+/.test(trimmed);
+
+      if (isStructuralBreak && (trimmed !== '' || blockEnvDepth === 0)) {
+        closeOrDropOpenBlock(false);
+        // Re-process current line outside display block
+        idx -= 1;
+        continue;
+      }
+
+      balancedLines.push(rawLine);
+      if (autoWrappedBareEnv && blockEnvDepth === 0 && /\\end\{(?:aligned|cases|matrix|pmatrix|bmatrix|vmatrix|array)\}/.test(rawLine)) {
+        balancedLines.push('$$');
+        inDisplayBlock = false;
+        blockOpenOutIdx = -1;
+        autoWrappedBareEnv = false;
+      }
+      continue;
+    }
+
+    // Bare multi-line \begin{aligned|cases|matrix|...} without outer $$
+    if (
+      /^\\begin\{(?:aligned|cases|matrix|pmatrix|bmatrix|vmatrix|array)\}/.test(trimmed) &&
+      !trimmed.includes('$$')
+    ) {
+      if (/\\end\{(?:aligned|cases|matrix|pmatrix|bmatrix|vmatrix|array)\}/.test(trimmed)) {
+        balancedLines.push(`$$${trimmed}$$`);
+        continue;
+      }
+      inDisplayBlock = true;
+      autoWrappedBareEnv = true;
+      blockEnvDepth = 1;
+      blockOpenOutIdx = balancedLines.length;
+      balancedLines.push('$$', rawLine);
+      continue;
+    }
+
+    // Outside multi-line `$$`: fix prose-inside-$ spans and standalone unwrapped raw equation lines
+    let fixedLine = repairLineProseInsideDollarSpans(rawLine);
+    if (isStandaloneRawLatexEquationLine(fixedLine)) {
+      fixedLine = `$$${sanitizeInsideDelimitedMath(fixedLine.trim())}$$`;
+    }
+    balancedLines.push(fixedLine);
+  }
+
+  if (inDisplayBlock) {
+    closeOrDropOpenBlock(false);
+  }
+
+  out = balancedLines.join('\n');
+
+  // Re-normalize single-space gaps cleanly after structural splits
+  return out;
+}
+
 /**
  * Normalizes ALOC and JAMB mixed HTML/Unicode/LaTeX/plain-text math and emphasis notation
  * into standard KaTeX (`$...$` / `$$...$$`) and safe inline emphasis tokens while preserving
@@ -748,7 +1162,7 @@ function convertMathMlBlocksToLatex(raw: string): string {
 export function normalizeAlocMathAndMarkup(raw: string): string {
   if (!raw) return '';
 
-  const pre = convertMathMlBlocksToLatex(String(raw))
+  const preEntities = convertMathMlBlocksToLatex(String(raw))
     // Strip invisible Word/OCR equation artifacts
     .replace(/[\u2061\u200B\u200E\u200F\uFEFF]/g, '')
     // Decode common HTML entities found in ALOC harvests
@@ -791,12 +1205,15 @@ export function normalizeAlocMathAndMarkup(raw: string): string {
     .replace(/\\\\\(([\s\S]*?)\\\\\)/g, '$$$1$$')
     .replace(/\\\(([\s\S]*?)\\\)/g, '$$$1$$');
 
+  // Stage A5: repair corrupted LaTeX commands, glued `$$`, prose-inside-$, and unwrapped equation lines
+  const pre = repairBrokenLatexAndDelimiters(preEntities);
+
   // Tokenize balanced $$...$$ and $...$ spans left-to-right so pre-delimited KaTeX stays intact
-  // while unprotected segments anywhere in a mixed string are normalized without adjacent-$$ collisions.
+  // (after sanitizing Unicode math leaks) while unprotected segments anywhere in a mixed string are normalized cleanly.
   const tokens = tokenizeMathDelimiters(pre);
   const normalizedTokens: MathDelimiterToken[] = tokens.map((tok) => {
     if (tok.type === 'block' || tok.type === 'inline') {
-      return tok;
+      return { type: tok.type, value: sanitizeInsideDelimitedMath(tok.value) };
     }
     return { type: 'text', value: normalizeUnprotectedSegment(tok.value) };
   });
@@ -1023,3 +1440,84 @@ export function stripMathToReadableText(raw: string): string {
 
   return out;
 }
+
+/**
+ * Stabilizes partial markdown/KaTeX text during live SSE streaming so unclosed `$$`, `$`, or code fences
+ * never flash raw broken delimiters across the rest of the preview bubble.
+ */
+export function stabilizeStreamingMathPreview(rawPartial: string): string {
+  if (!rawPartial) return '';
+  let out = fixCorruptedLatexCommandHybrids(String(rawPartial).replace(/\r\n/g, '\n'));
+
+  // 1. Handle unclosed triple-backtick fences at the streaming tail
+  const fenceMatches = [...out.matchAll(/```([^\n]*)/g)];
+  if (fenceMatches.length % 2 === 1) {
+    const lastFence = fenceMatches[fenceMatches.length - 1];
+    const fenceIdx = lastFence.index ?? 0;
+    const fenceLang = (lastFence[1] || '').trim().toLowerCase();
+    if (fenceLang === 'math' || fenceLang === 'latex') {
+      out = `${out.replace(/\\$/, '')}\n\`\`\``;
+    } else if (/^(chart|pie|bar|line|graph|number-line|diagram|shape|svg|table)$/.test(fenceLang)) {
+      // Hold back partial visual JSON/SVG payload until its closing ``` arrives so partial tags don't flash
+      out = out.slice(0, fenceIdx).trimEnd();
+    } else {
+      out = `${out}\n\`\`\``;
+    }
+  }
+
+  // 2. Check trailing unclosed `$$` display block after completed `$$...$$` / fences
+  const withoutCompleted = out
+    .replace(/```[\s\S]*?```/g, '')
+    .replace(/\$\$[\s\S]*?\$\$/g, '');
+  const unclosedDoubleIdx = withoutCompleted.lastIndexOf('$$');
+  if (unclosedDoubleIdx !== -1) {
+    // Only operate on the raw tail if the very last `$$` in `out` is truly unclosed
+    const realDoubleMatches = [...out.matchAll(/(?<!\\)\$\$/g)];
+    if (realDoubleMatches.length % 2 === 1) {
+      const lastStart = realDoubleMatches[realDoubleMatches.length - 1].index ?? 0;
+      const tailBody = out.slice(lastStart + 2);
+      if (!tailBody.trim()) {
+        out = out.slice(0, lastStart).trimEnd();
+      } else {
+        const cleanedTail = tailBody.replace(/\\$/, '');
+        const openBraces =
+          (cleanedTail.match(/(?<!\\)\{/g) || []).length -
+          (cleanedTail.match(/(?<!\\)\}/g) || []).length;
+        const braceClose = openBraces > 0 && openBraces <= 4 ? '}'.repeat(openBraces) : '';
+        out = `${out.slice(0, lastStart + 2)}${cleanedTail}${braceClose}\n$$`;
+      }
+    }
+  }
+
+  // 3. Check trailing unclosed single `$` on the final non-block line
+  const lastNewline = out.lastIndexOf('\n');
+  const head = lastNewline >= 0 ? out.slice(0, lastNewline + 1) : '';
+  let tailLine = lastNewline >= 0 ? out.slice(lastNewline + 1) : out;
+
+  const lineTokens = tokenizeMathDelimiters(tailLine);
+  const lastTok = lineTokens[lineTokens.length - 1];
+  if (lastTok && lastTok.type === 'text') {
+    const straySingleIdx = lastTok.value.search(/(?<!\\)(?<!\$)\$(?!\$)/);
+    if (straySingleIdx !== -1) {
+      const partialMath = lastTok.value.slice(straySingleIdx + 1);
+      // Avoid touching currency amounts like `$50`
+      if (partialMath && !/^\d[\d,.]*(?:\s|$)/.test(partialMath)) {
+        const cleaned = partialMath.replace(/\\$/, '');
+        const openBraces =
+          (cleaned.match(/(?<!\\)\{/g) || []).length -
+          (cleaned.match(/(?<!\\)\}/g) || []).length;
+        const braceClose = openBraces > 0 && openBraces <= 3 ? '}'.repeat(openBraces) : '';
+        const replacedLast = `${lastTok.value.slice(0, straySingleIdx)}$${cleaned}${braceClose}$`;
+        tailLine =
+          lineTokens
+            .slice(0, -1)
+            .map((t) => (t.type === 'block' ? `$$${t.value}$$` : t.type === 'inline' ? `$${t.value}$` : t.value))
+            .join('') + replacedLast;
+        out = `${head}${tailLine}`;
+      }
+    }
+  }
+
+  return out;
+}
+

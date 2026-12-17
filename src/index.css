@@ -152,3 +152,30 @@ textarea,
   touch-action: pan-y;
 }
 
+/* Stage A5 — SABI AI Readable Prose & Enlarged Equation / Formula Typography */
+.sabi-ai-prose .katex {
+  font-size: 1.18em;
+  line-height: 1.45;
+}
+
+.sabi-ai-prose .katex-display {
+  margin: 0.2rem 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 0.15rem;
+}
+
+.sabi-ai-prose .katex-display > .katex {
+  font-size: clamp(1.24em, 1.38em, 1.42em);
+}
+
+.sabi-ai-prose .math-display-band {
+  margin: 0.75rem 0;
+  padding: 0.65rem 0.9rem;
+  border-radius: 14px;
+  background-color: rgba(250, 247, 255, 0.88);
+  border: 1px solid #EFE6FF;
+  overflow-x: auto;
+  max-width: 100%;
+}

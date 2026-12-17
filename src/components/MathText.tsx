@@ -13,6 +13,7 @@ export { normalizeAlocMathAndMarkup, stripMathToReadableText };
 interface MathTextProps {
   text: string;
   className?: string;
+  skipNormalize?: boolean;
 }
 
 function parseUnderline(text: string): React.ReactNode {
@@ -87,10 +88,10 @@ function parseMarkdownFormatting(text: string): React.ReactNode {
   );
 }
 
-export default function MathText({ text, className }: MathTextProps) {
+export default function MathText({ text, className, skipNormalize = false }: MathTextProps) {
   if (!text) return null;
 
-  const normalized = normalizeAlocMathAndMarkup(text);
+  const normalized = skipNormalize ? text : normalizeAlocMathAndMarkup(text);
 
   try {
     const tokens = tokenizeMathDelimiters(normalized);
@@ -110,7 +111,7 @@ export default function MathText({ text, className }: MathTextProps) {
                 <span
                   key={`block-${idx}`}
                   dangerouslySetInnerHTML={{ __html: html }}
-                  className="my-2.5 py-1 overflow-x-auto max-w-full block text-center"
+                  className="math-display-band my-2.5 py-1 overflow-x-auto max-w-full block text-center"
                 />
               );
             } catch {

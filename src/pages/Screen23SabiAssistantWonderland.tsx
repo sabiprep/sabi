@@ -40,6 +40,7 @@ import { Capacitor } from '@capacitor/core';
 import { SabiAppChrome } from '../components/common/SabiAppChrome';
 import { SabiBrandEmblem } from '../components/common/SabiBrandEmblem';
 import { AiRichText } from '../components/common/AiRichText';
+import { stabilizeStreamingMathPreview } from '../utils/mathNormalization';
 import {
   QuestionExplanationText,
   QuestionOptionText,
@@ -3118,7 +3119,9 @@ export function Screen23SabiAssistantWonderland() {
                       </div>
                       {streamingPreviewText ? (
                         <div className="space-y-2 w-full min-w-0 overflow-x-auto">
-                          <SafeAssistantMessageBody text={streamingPreviewText} />
+                          <SafeAssistantMessageBody
+                            text={stabilizeStreamingMathPreview(streamingPreviewText)}
+                          />
                           <div className="text-[11.5px] font-extrabold text-[#6C19E5] animate-pulse">
                             Streaming reply...
                           </div>

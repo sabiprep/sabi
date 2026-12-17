@@ -5,7 +5,12 @@ import {
   parseNumberLineSpec,
   sanitizeAndCalibrateInlineSvg,
 } from '../../utils/visualGeometry';
-import { isCurrencyLikeDollarSpan } from '../../utils/mathNormalization';
+import {
+  isCurrencyLikeDollarSpan,
+  normalizeAlocMathAndMarkup,
+  repairBrokenLatexAndDelimiters,
+  tokenizeMathDelimiters,
+} from '../../utils/mathNormalization';
 import { QuestionChartView, QuestionTableView } from './QuestionContentRenderer';
 
 export { parseNumberLineSpec, sanitizeAndCalibrateInlineSvg };
@@ -44,23 +49,119 @@ interface AiRichTextProps {
   headingClassName?: string;
 }
 
-/**
- * Renders an inline line supporting `**bold**` spans and KaTeX math (`$...$` / `$$...$$`)
- * strictly using React elements (zero raw HTML injection).
- */
-function renderInlineWithMath(line: string, keyPrefix: string): React.ReactNode {
-  const parts = line.split(/(\*\*(?:(?!\*\*).)+\*\*)/g);
-  return parts.map((part, idx) => {
-    if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
-      const inner = part.slice(2, -2);
+type InlineAtom =
+  | { kind: 'math-block'; value: string }
+  | { kind: 'math-inline'; value: string }
+  | { kind: 'code'; value: string }
+  | { kind: 'text'; value: string }
+  | { kind: 'bold-toggle' };
+
+type RenderableAtom = Exclude<InlineAtom, { kind: 'bold-toggle' }>;
+
+function renderInlineAtoms(atoms: RenderableAtom[], keyPrefix: string): React.ReactNode {
+  return atoms.map((atom, idx) => {
+    if (atom.kind === 'math-block') {
+      return <MathText key={`${keyPrefix}-mb-${idx}`} text={`$$${atom.value}$$`} skipNormalize />;
+    }
+    if (atom.kind === 'math-inline') {
+      return <MathText key={`${keyPrefix}-mi-${idx}`} text={`$${atom.value}$`} skipNormalize />;
+    }
+    if (atom.kind === 'code') {
       return (
-        <strong key={`${keyPrefix}-b-${idx}`} className="font-extrabold text-[#1E0347]">
-          <MathText text={inner} />
-        </strong>
+        <code
+          key={`${keyPrefix}-cd-${idx}`}
+          className="px-1.5 py-0.5 rounded-md bg-[#F3ECFF] text-[#4C0FA8] font-mono text-[0.9em] font-semibold"
+        >
+          {atom.value}
+        </code>
       );
     }
-    return <MathText key={`${keyPrefix}-t-${idx}`} text={part} />;
+    return <MathText key={`${keyPrefix}-tx-${idx}`} text={atom.value} skipNormalize />;
   });
+}
+
+/**
+ * Renders an inline line by tokenizing math (`$$...$$` / `$...$`) FIRST so `**bold**` markers
+ * can never slice open `$` delimiters, while still supporting bold around math spans like `**at $x \to 0^+$:**`.
+ */
+function renderInlineWithMath(line: string, keyPrefix: string): React.ReactNode {
+  const mathTokens = tokenizeMathDelimiters(line);
+  const atoms: InlineAtom[] = [];
+
+  for (const tok of mathTokens) {
+    if (tok.type === 'block') {
+      atoms.push({ kind: 'math-block', value: tok.value });
+      continue;
+    }
+    if (tok.type === 'inline' && !isCurrencyLikeDollarSpan(tok.value)) {
+      atoms.push({ kind: 'math-inline', value: tok.value });
+      continue;
+    }
+    // Split plain text (or currency amount) around inline `code` first, then `**` bold toggles
+    const rawText = tok.type === 'inline' ? `$${tok.value}$` : tok.value;
+    const codeParts = rawText.split(/(`[^`\n]+`)/g);
+    for (const part of codeParts) {
+      if (!part) continue;
+      if (part.startsWith('`') && part.endsWith('`') && part.length > 2) {
+        atoms.push({ kind: 'code', value: part.slice(1, -1) });
+        continue;
+      }
+      const boldSegments = part.split('**');
+      for (let i = 0; i < boldSegments.length; i += 1) {
+        if (boldSegments[i]) {
+          atoms.push({ kind: 'text', value: boldSegments[i] });
+        }
+        if (i < boldSegments.length - 1) {
+          atoms.push({ kind: 'bold-toggle' });
+        }
+      }
+    }
+  }
+
+  const out: React.ReactNode[] = [];
+  let i = 0;
+  while (i < atoms.length) {
+    const cur = atoms[i];
+    if (cur.kind === 'bold-toggle') {
+      // Find matching closing bold-toggle before any display math block
+      let closeIdx = -1;
+      for (let j = i + 1; j < atoms.length; j += 1) {
+        if (atoms[j].kind === 'math-block') break;
+        if (atoms[j].kind === 'bold-toggle') {
+          closeIdx = j;
+          break;
+        }
+      }
+      if (closeIdx > i + 1) {
+        const innerAtoms = atoms
+          .slice(i + 1, closeIdx)
+          .filter((a): a is RenderableAtom => a.kind !== 'bold-toggle');
+        out.push(
+          <strong key={`${keyPrefix}-b-${i}`} className="font-extrabold text-[#1E0347]">
+            {renderInlineAtoms(innerAtoms, `${keyPrefix}-bi-${i}`)}
+          </strong>
+        );
+        i = closeIdx + 1;
+        continue;
+      }
+      // Orphan `**` with no closing partner on this line -> omit stray asterisks cleanly
+      i += 1;
+      continue;
+    }
+
+    const plainRun: RenderableAtom[] = [];
+    while (i < atoms.length && atoms[i].kind !== 'bold-toggle') {
+      plainRun.push(atoms[i] as RenderableAtom);
+      i += 1;
+    }
+    out.push(
+      <React.Fragment key={`${keyPrefix}-r-${i}`}>
+        {renderInlineAtoms(plainRun, `${keyPrefix}-ri-${i}`)}
+      </React.Fragment>
+    );
+  }
+
+  return out;
 }
 
 function parsePipeTableBlock(lines: string[]): QuestionTablePayload | null {
@@ -1114,9 +1215,10 @@ type SegmentBlock =
  * `diagram`/`shape`/`svg`, raw inline `<svg>...</svg>`, or multi-line `$$...$$`/`\\[...\\]`/```math blocks)
  * and rich prose blocks so every explanation and calculus derivation renders in full visual detail.
  */
-export function tokenizeRichBlocks(rawText: string): SegmentBlock[] {
+export function tokenizeRichBlocks(inputText: string): SegmentBlock[] {
   const segments: SegmentBlock[] = [];
-  if (!rawText) return segments;
+  if (!inputText) return segments;
+  const rawText = repairBrokenLatexAndDelimiters(String(inputText).replace(/\r\n/g, '\n'));
 
   const pushProseSlice = (start: number, end: number) => {
     if (end <= start) return;
@@ -1363,11 +1465,13 @@ function isMeasureHighlightLine(line: string): boolean {
  */
 export function AiRichText({
   text,
-  className = 'space-y-3 text-[16.5px] sm:text-[18px] font-semibold leading-[1.65] text-[#260559] break-words [&_.katex]:text-[1.06em]',
+  className = 'sabi-ai-prose space-y-3.5 text-[17px] sm:text-[18px] font-medium leading-[1.74] text-[#260559] break-words',
   bulletClassName = 'bg-[#6C19E5]',
-  headingClassName = 'text-[18.5px] sm:text-[20px] font-bold text-[#260559] pt-1 leading-snug',
+  headingClassName = 'text-[19px] sm:text-[21px] font-extrabold text-[#260559] pt-1.5 leading-snug tracking-[-0.01em]',
 }: AiRichTextProps) {
-  const normalized = String(text || '').replace(/\r\n/g, '\n').trim();
+  const normalized = normalizeAlocMathAndMarkup(
+    String(text || '').replace(/\r\n/g, '\n')
+  ).trim();
   if (!normalized) return null;
 
   const segments = tokenizeRichBlocks(normalized);
@@ -1378,8 +1482,8 @@ export function AiRichText({
         if (segment.kind === 'math') {
           const safeMath = segment.content.replace(/(?<!\\)\$/g, '\\$');
           return (
-            <div key={`math-${segIdx}`} className="my-2 overflow-x-auto max-w-full">
-              <MathText text={`$$${safeMath}$$`} />
+            <div key={`math-${segIdx}`} className="my-2 max-w-full">
+              <MathText text={`$$${safeMath}$$`} skipNormalize />
             </div>
           );
         }
@@ -1469,7 +1573,7 @@ export function AiRichText({
                   <div
                     key={`measure-${segIdx}-${bIdx}`}
                     data-testid="ai-rich-measure-callout"
-                    className="rounded-[16px] bg-[#F6F0FF] border-l-[4px] border-[#6C19E5] px-4 py-3 text-[16px] sm:text-[17.5px] font-bold text-[#260559] leading-relaxed"
+                    className="rounded-[16px] bg-[#F6F0FF] border-l-[4px] border-[#6C19E5] px-4 py-3.5 text-[16.5px] sm:text-[17.5px] font-semibold text-[#260559] leading-[1.68]"
                   >
                     {renderInlineWithMath(cleanedLine, `mc-${segIdx}-${bIdx}`)}
                   </div>
@@ -1553,7 +1657,7 @@ export function AiRichText({
                         <div
                           key={lIdx}
                           data-testid="ai-rich-measure-callout"
-                          className="rounded-[16px] bg-[#F6F0FF] border-l-[4px] border-[#6C19E5] px-4 py-3 text-[16px] sm:text-[17.5px] font-bold text-[#260559] leading-relaxed"
+                          className="rounded-[16px] bg-[#F6F0FF] border-l-[4px] border-[#6C19E5] px-4 py-3.5 text-[16.5px] sm:text-[17.5px] font-semibold text-[#260559] leading-[1.68]"
                         >
                           {renderInlineWithMath(
                             line.replace(/^>\s*/, ''),
@@ -1592,6 +1696,13 @@ export function AiRichText({
                           <span className="min-w-0 flex-1">
                             {renderInlineWithMath(content, `mol-${segIdx}-${bIdx}-${lIdx}`)}
                           </span>
+                        </div>
+                      );
+                    }
+                    if (/^\$\$[\s\S]+\$\$$/.test(line) && !line.slice(2, -2).includes('$$')) {
+                      return (
+                        <div key={lIdx} className="my-1 max-w-full">
+                          {renderInlineWithMath(line, `dm-${segIdx}-${bIdx}-${lIdx}`)}
                         </div>
                       );
                     }
