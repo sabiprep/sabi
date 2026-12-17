@@ -540,4 +540,30 @@ describe('Stage 3: Live Question Feed & Activity Sync API Routes', () => {
     // Login-only event must NOT call streak RPC!
     expect(mockRecordServerStreakRpc).not.toHaveBeenCalled();
   });
+
+  it('GET /api/learning/question-feed backfills directly from subject packs when Supabase returns fewer rows than limit', async () => {
+    mockFrom.mockImplementation((table: string) => {
+      if (table === 'question_bank') {
+        return createChain({ data: [], error: null });
+      }
+      if (table === 'student_topic_mastery' || table === 'user_question_history') {
+        return createChain({ data: [], error: null });
+      }
+      return createChain({ data: [], error: null });
+    });
+
+    const res = await requestApp(
+      app,
+      'GET',
+      '/api/learning/question-feed?subjects=Chemistry&scope=single&limit=5'
+    );
+
+    expect(res.status).toBe(200);
+    expect(res.json.total).toBe(5);
+    expect(res.json.questions).toHaveLength(5);
+    expect(
+      res.json.questions.every((q: { subjectCanonical?: string }) => q.subjectCanonical === 'Chemistry')
+    ).toBe(true);
+  });
 });
+

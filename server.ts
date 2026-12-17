@@ -1156,6 +1156,9 @@ async function handleProfileMeUpdate(
     targetCourse,
     targetUniversity,
     targetScore,
+    dailyStudyHours,
+    explanationPreference,
+    languagePreference,
     aiConfig,
     ai_config,
   } = req.body;
@@ -1178,8 +1181,9 @@ async function handleProfileMeUpdate(
       return res.status(404).json({ error: 'Candidate profile not found.' });
     }
 
+    const nowIso = new Date().toISOString();
     const updatePayload: Record<string, unknown> = {
-      updated_at: new Date().toISOString(),
+      updated_at: nowIso,
     };
     if (fullName !== undefined) updatePayload.full_name = fullName;
     if (phone !== undefined) updatePayload.phone = phone;
@@ -1190,6 +1194,10 @@ async function handleProfileMeUpdate(
       fullName !== undefined ||
       targetCourse !== undefined ||
       targetUniversity !== undefined ||
+      targetScore !== undefined ||
+      dailyStudyHours !== undefined ||
+      explanationPreference !== undefined ||
+      languagePreference !== undefined ||
       resolvedAiConfig !== undefined
     ) {
       const currentAnswers =
@@ -1201,6 +1209,10 @@ async function handleProfileMeUpdate(
         ...(fullName !== undefined ? { fullName } : {}),
         ...(targetCourse !== undefined ? { targetCourse } : {}),
         ...(targetUniversity !== undefined ? { targetUniversity } : {}),
+        ...(targetScore !== undefined ? { targetScore } : {}),
+        ...(dailyStudyHours !== undefined ? { dailyStudyHours } : {}),
+        ...(explanationPreference !== undefined ? { explanationPreference } : {}),
+        ...(languagePreference !== undefined ? { languagePreference } : {}),
         ...(resolvedAiConfig !== undefined ? { ai_config: resolvedAiConfig } : {}),
       };
     }
@@ -1218,6 +1230,67 @@ async function handleProfileMeUpdate(
       return res
         .status(500)
         .json({ error: updateErr?.message || 'Failed to update candidate profile.' });
+    }
+
+    // Keep structured projection tables aligned best-effort without failing profile updates
+    if (languagePreference !== undefined) {
+      try {
+        const preferredLanguageCode =
+          languagePreference === 'pidgin'
+            ? 'en-pidgin'
+            : languagePreference === 'mixed'
+            ? 'en-pidgin-mix'
+            : 'en';
+        await supabaseAdmin
+          .from('student_academic_profiles')
+          .update({ preferred_language: preferredLanguageCode, updated_at: nowIso })
+          .eq('user_id', user.id);
+      } catch {
+        // Optional structured projection table
+      }
+    }
+
+    if (dailyStudyHours !== undefined || explanationPreference !== undefined) {
+      try {
+        const mergedAnswers = (updatedProfile.onboarding_answers || {}) as Record<string, unknown>;
+        const dailyCommitment = String(dailyStudyHours ?? mergedAnswers.dailyStudyHours ?? '');
+        const explanationPref = String(
+          explanationPreference ?? mergedAnswers.explanationPreference ?? ''
+        );
+        const dailyGoalMinutes = /4\s*hour|4\+|3\+/i.test(dailyCommitment)
+          ? 180
+          : /2\s*[–-]\s*3/i.test(dailyCommitment)
+          ? 120
+          : /1\s*[–-]\s*2/i.test(dailyCommitment)
+          ? 90
+          : /1\s*hour\s*or\s*less|^\s*1\s*hour\s*$|30/i.test(dailyCommitment)
+          ? 45
+          : 30;
+        const preferredSessionMinutes = /4\s*hour|4\+|3\+/i.test(dailyCommitment)
+          ? 45
+          : /2\s*[–-]\s*3/i.test(dailyCommitment) || /1\s*[–-]\s*2/i.test(dailyCommitment)
+          ? 30
+          : /1\s*hour\s*or\s*less|^\s*1\s*hour\s*$|30/i.test(dailyCommitment)
+          ? 25
+          : 20;
+        const explanationStyle = /concise|brief|straight to the point/i.test(explanationPref)
+          ? 'concise'
+          : /^detailed/i.test(explanationPref)
+          ? 'detailed'
+          : 'step_by_step';
+        await supabaseAdmin.from('student_learning_preferences').upsert(
+          {
+            user_id: user.id,
+            daily_goal_minutes: dailyGoalMinutes,
+            preferred_session_minutes: preferredSessionMinutes,
+            explanation_style: explanationStyle,
+            updated_at: nowIso,
+          },
+          { onConflict: 'user_id' }
+        );
+      } catch {
+        // Optional structured projection table
+      }
     }
 
     res.set('Cache-Control', 'no-store');

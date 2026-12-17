@@ -1,6 +1,6 @@
 import { GoogleGenAI, type Schema } from '@google/genai';
 import { minimizeExternalPayload } from './controlPlane';
-import { invokeProvider } from './providers';
+import { invokeProvider, invokeProviderStream, type ProviderImagePart } from './providers';
 import type { AIProviderConfig } from './types';
 
 /**
@@ -20,6 +20,39 @@ export const DEFAULT_OPENAI_MODEL = 'gpt-4o-mini';
 export const DEFAULT_ANTHROPIC_MODEL = 'claude-3-5-haiku-latest';
 
 export type StudioProviderName = 'gemini' | 'deepseek' | 'openai' | 'anthropic';
+export type RequestedAiProvider = 'auto' | StudioProviderName;
+
+export interface AiCapabilities {
+  vision: boolean;
+  search: boolean;
+  streaming: boolean;
+  reasoning: boolean;
+}
+
+export interface PublicAiModelDescriptor {
+  id: string;
+  provider: StudioProviderName;
+  model: string;
+  label: string;
+  tagline: string;
+  configured: boolean;
+  isDefault: boolean;
+  capabilities: AiCapabilities;
+  supportsAutoVisionOcr: boolean;
+}
+
+export interface PublicAiModelsRegistry {
+  autoRecommended: {
+    id: 'auto';
+    provider: 'auto';
+    label: string;
+    tagline: string;
+    activeDefaultProvider: StudioProviderName | null;
+    activeDefaultModel: string | null;
+  };
+  models: PublicAiModelDescriptor[];
+  configuredCount: number;
+}
 
 let cachedClient: GoogleGenAI | null = null;
 let cachedKeyFingerprint = '';
@@ -100,6 +133,153 @@ export function getConfiguredStudioProviders(): Array<{
   }
 
   return list;
+}
+
+export function providerSupportsVision(provider: StudioProviderName, model: string): boolean {
+  const m = String(model || '').toLowerCase();
+  if (provider === 'gemini') return true;
+  if (provider === 'openai') {
+    if (m.includes('gpt-3.5') || m.includes('o1-mini')) return false;
+    return true;
+  }
+  if (provider === 'anthropic') {
+    return m.includes('claude-3') || m.includes('claude-4') || m.includes('sonnet') || m.includes('opus') || m.includes('haiku');
+  }
+  if (provider === 'deepseek') {
+    return m.includes('vl') || m.includes('vision');
+  }
+  return false;
+}
+
+export function formatPublicModelLabel(provider: StudioProviderName, model: string): string {
+  const m = String(model || '').trim();
+  if (provider === 'gemini') {
+    if (/gemini-4-hydrogen/i.test(m)) return 'Gemini 4';
+    return m.replace(/^models\//i, '').replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+  }
+  if (provider === 'deepseek') {
+    if (/deepseek-reasoner/i.test(m)) return 'DeepSeek R1';
+    if (/deepseek-chat/i.test(m)) return 'DeepSeek V3';
+    return `DeepSeek (${m})`;
+  }
+  if (provider === 'openai') {
+    if (/^gpt-4o-mini$/i.test(m)) return 'GPT-4o Mini';
+    if (/^gpt-4o$/i.test(m)) return 'GPT-4o';
+    return m.toUpperCase().startsWith('GPT') ? m : `OpenAI ${m}`;
+  }
+  if (provider === 'anthropic') {
+    if (/claude-3-5-haiku/i.test(m)) return 'Claude 3.5 Haiku';
+    if (/claude-3-5-sonnet/i.test(m)) return 'Claude 3.5 Sonnet';
+    if (/claude-3-7-sonnet/i.test(m)) return 'Claude 3.7 Sonnet';
+    return `Claude (${m})`;
+  }
+  return m;
+}
+
+function getProviderTagline(provider: StudioProviderName, model: string): string {
+  if (provider === 'gemini') return 'Live Google Search, vision & UTME syllabus reasoning';
+  if (provider === 'deepseek') {
+    return /reasoner/i.test(model)
+      ? 'Deep step-by-step math & science derivations'
+      : 'Fast math, coding & concise syllabus logic (auto-OCR for photos)';
+  }
+  if (provider === 'openai') return 'Multimodal problem solving & structured explanations';
+  if (provider === 'anthropic') return 'Careful essays, comprehension & science analysis';
+  return 'Configured AI study model';
+}
+
+function sanitizeRequestedModelForProvider(
+  provider: StudioProviderName,
+  requestedModel: string | undefined,
+  defaultModel: string
+): string {
+  const candidate = String(requestedModel || '').trim();
+  if (!candidate || candidate.length > 120) return defaultModel;
+  if (provider === 'gemini' && /^gemini-(1\.5|2\.0|pro)/i.test(candidate)) {
+    return defaultModel;
+  }
+  if (provider === 'gemini' && /^gemini-/i.test(candidate)) return candidate;
+  if (provider === 'deepseek' && /^deepseek/i.test(candidate)) return candidate;
+  if (provider === 'openai' && /^(gpt-|o1|o3|o4|chatgpt)/i.test(candidate)) return candidate;
+  if (provider === 'anthropic' && /^claude/i.test(candidate)) return candidate;
+  return defaultModel;
+}
+
+/**
+ * Returns zero-secret public descriptors of `SABI Auto` and all 4 native providers
+ * ordered according to `SABI_AI_PROVIDER_ORDER`.
+ */
+export function getPublicAiModelsRegistry(): PublicAiModelsRegistry {
+  const configuredList = getConfiguredStudioProviders();
+  const configuredMap = new Map(configuredList.map((entry) => [entry.provider, entry]));
+
+  const rawOrder = process.env.SABI_AI_PROVIDER_ORDER || 'gemini,deepseek,openai,anthropic';
+  const order = rawOrder
+    .split(',')
+    .map((p) => p.trim().toLowerCase())
+    .filter((p): p is StudioProviderName =>
+      p === 'gemini' || p === 'deepseek' || p === 'openai' || p === 'anthropic'
+    );
+  const uniqueOrder: StudioProviderName[] = Array.from(
+    new Set([...order, 'gemini', 'deepseek', 'openai', 'anthropic'])
+  );
+
+  const defaultModels: Record<StudioProviderName, string> = {
+    gemini: (() => {
+      const configured = process.env.SABI_GEMINI_MODEL?.trim();
+      return configured && !/^gemini-(1\.5|2\.0|pro)/i.test(configured)
+        ? configured
+        : DEFAULT_STUDIO_GEMINI_MODEL;
+    })(),
+    deepseek: process.env.SABI_DEEPSEEK_MODEL?.trim() || DEFAULT_DEEPSEEK_MODEL,
+    openai: process.env.SABI_OPENAI_MODEL?.trim() || DEFAULT_OPENAI_MODEL,
+    anthropic: process.env.SABI_ANTHROPIC_MODEL?.trim() || DEFAULT_ANTHROPIC_MODEL,
+  };
+
+  const hasAnyVisionProvider = configuredList.some((c) =>
+    providerSupportsVision(c.provider, c.model)
+  );
+  const defaultConfigured = configuredList[0] || null;
+
+  const models: PublicAiModelDescriptor[] = uniqueOrder.map((provider) => {
+    const active = configuredMap.get(provider);
+    const model = active?.model || defaultModels[provider];
+    const vision = providerSupportsVision(provider, model);
+    const search = provider === 'gemini';
+    const reasoning =
+      provider === 'gemini' ||
+      /reasoner|o1|o3|o4|sonnet|gpt-4o/i.test(model) ||
+      provider === 'deepseek';
+    return {
+      id: `${provider}:${model}`,
+      provider,
+      model,
+      label: formatPublicModelLabel(provider, model),
+      tagline: getProviderTagline(provider, model),
+      configured: Boolean(active),
+      isDefault: defaultConfigured?.provider === provider,
+      capabilities: {
+        vision,
+        search,
+        streaming: true,
+        reasoning,
+      },
+      supportsAutoVisionOcr: !vision && hasAnyVisionProvider,
+    };
+  });
+
+  return {
+    autoRecommended: {
+      id: 'auto',
+      provider: 'auto',
+      label: 'SABI Auto',
+      tagline: 'Smart UTME routing with Vision, Search & instant failover',
+      activeDefaultProvider: defaultConfigured?.provider ?? null,
+      activeDefaultModel: defaultConfigured?.model ?? null,
+    },
+    models,
+    configuredCount: configuredList.length,
+  };
 }
 
 export function isGeminiStudioConfigured(): boolean {
@@ -288,11 +468,16 @@ export async function generateMultiProviderText(input: {
   maxOutputTokens?: number;
   timeoutMs?: number;
   useGoogleSearch?: boolean;
+  requestedProvider?: RequestedAiProvider;
+  requestedModel?: string;
 }): Promise<{
   text: string;
   provider: StudioProviderName;
   model: string;
   groundingSources: GoogleSearchSource[];
+  requestedProvider?: RequestedAiProvider;
+  failoverUsed?: boolean;
+  visionPreStepProvider?: StudioProviderName;
 }> {
   return generateMultiProviderStream({
     ...input,
@@ -369,7 +554,9 @@ export interface MultiProviderAttachmentPart {
   extractedText?: string;
 }
 
-function parseInlineDataPart(att: MultiProviderAttachmentPart): { inlineData: { mimeType: string; data: string } } | null {
+function parseInlineDataPart(
+  att: MultiProviderAttachmentPart
+): { inlineData: ProviderImagePart } | null {
   if (!att.dataUrl || typeof att.dataUrl !== 'string') return null;
   const match = att.dataUrl.match(/^data:([a-z0-9.+-]+\/[a-z0-9.+-]+);base64,([A-Za-z0-9+/=]+)$/i);
   if (!match) return null;
@@ -377,6 +564,79 @@ function parseInlineDataPart(att: MultiProviderAttachmentPart): { inlineData: { 
   const data = match[2];
   if (!data || data.length > 4_800_000) return null;
   return { inlineData: { mimeType, data } };
+}
+
+async function extractVisualContentWithVisionProvider(
+  providers: Array<{
+    provider: StudioProviderName;
+    apiKey: string;
+    model: string;
+    baseUrl: string | null;
+  }>,
+  imageParts: ProviderImagePart[],
+  timeoutMs: number
+): Promise<{ ocrText: string; provider: StudioProviderName } | null> {
+  if (imageParts.length === 0) return null;
+  const visionProviders = providers.filter((p) => providerSupportsVision(p.provider, p.model));
+  if (visionProviders.length === 0) return null;
+
+  const ocrInstruction =
+    'You are an accurate Vision OCR transcriber for Nigerian UTME/WAEC study photos. Extract every visible question, equation (use standard LaTeX math), diagram label, table value, option A-D, and handwritten text faithfully. Do not invent illegible text.';
+  const ocrPrompt =
+    'Transcribe all text, equations, formulas, diagrams, and answer choices shown in the attached photo(s) clearly and faithfully.';
+
+  for (const vp of visionProviders) {
+    try {
+      if (vp.provider === 'gemini') {
+        const ai = getStudioGeminiClient();
+        const res = await ai.models.generateContent({
+          model: vp.model,
+          contents: [
+            {
+              role: 'user',
+              parts: [
+                { text: ocrPrompt },
+                ...imageParts.map((img) => ({ inlineData: img })),
+              ],
+            },
+          ],
+          config: {
+            systemInstruction: ocrInstruction,
+            temperature: 0.1,
+            maxOutputTokens: 1600,
+            abortSignal: AbortSignal.timeout(Math.min(14000, timeoutMs)),
+          },
+        });
+        const text = String(res.text || '').trim();
+        if (text) return { ocrText: text, provider: 'gemini' };
+      } else {
+        const res = await invokeProvider(
+          vp.provider,
+          {
+            name: vp.provider,
+            apiKey: vp.apiKey,
+            model: vp.model,
+            baseUrl: vp.baseUrl,
+            configured: true,
+          },
+          {
+            systemInstruction: ocrInstruction,
+            prompt: ocrPrompt,
+            temperature: 0.1,
+            maxOutputTokens: 1600,
+            timeoutMs: Math.min(14000, timeoutMs),
+            images: imageParts,
+          }
+        );
+        if (res.text?.trim()) {
+          return { ocrText: res.text.trim(), provider: vp.provider };
+        }
+      }
+    } catch {
+      continue;
+    }
+  }
+  return null;
 }
 
 export async function generateMultiProviderStream(input: {
@@ -388,15 +648,20 @@ export async function generateMultiProviderStream(input: {
   timeoutMs?: number;
   useGoogleSearch?: boolean;
   useUrlContext?: boolean;
+  requestedProvider?: RequestedAiProvider;
+  requestedModel?: string;
   onChunk?: (delta: string, accumulated: string) => void;
 }): Promise<{
   text: string;
   provider: StudioProviderName;
   model: string;
   groundingSources: GoogleSearchSource[];
+  requestedProvider?: RequestedAiProvider;
+  failoverUsed?: boolean;
+  visionPreStepProvider?: StudioProviderName;
 }> {
-  const providers = getConfiguredStudioProviders();
-  if (providers.length === 0) {
+  const configuredProviders = getConfiguredStudioProviders();
+  if (configuredProviders.length === 0) {
     throw new Error(
       'No AI provider API key is configured. Set GEMINI_API_KEY or DEEPSEEK_API_KEY in your server environment.'
     );
@@ -407,10 +672,73 @@ export async function generateMultiProviderStream(input: {
   const effectiveTimeoutMs = Math.max(25000, input.timeoutMs ?? 32000);
   const mediaParts = (input.attachments || [])
     .map(parseInlineDataPart)
-    .filter((p): p is { inlineData: { mimeType: string; data: string } } => p !== null);
+    .filter((p): p is { inlineData: ProviderImagePart } => p !== null);
+  const imageParts: ProviderImagePart[] = mediaParts
+    .filter((p) => p.inlineData.mimeType.startsWith('image/'))
+    .map((p) => p.inlineData);
+
+  const requestedProv: RequestedAiProvider =
+    input.requestedProvider &&
+    (input.requestedProvider === 'auto' ||
+      input.requestedProvider === 'gemini' ||
+      input.requestedProvider === 'deepseek' ||
+      input.requestedProvider === 'openai' ||
+      input.requestedProvider === 'anthropic')
+      ? input.requestedProvider
+      : 'auto';
+
+  let orderedCandidates = [...configuredProviders];
+  if (requestedProv !== 'auto') {
+    const preferredIdx = orderedCandidates.findIndex((p) => p.provider === requestedProv);
+    if (preferredIdx !== -1) {
+      const preferred = {
+        ...orderedCandidates[preferredIdx],
+        model: sanitizeRequestedModelForProvider(
+          requestedProv,
+          input.requestedModel,
+          orderedCandidates[preferredIdx].model
+        ),
+      };
+      orderedCandidates = [
+        preferred,
+        ...orderedCandidates.filter((p) => p.provider !== requestedProv),
+      ];
+    }
+  }
+
+  const primaryPlannedProvider = orderedCandidates[0]?.provider;
+  let cachedVisionOcr: { ocrText: string; provider: StudioProviderName } | null = null;
+  let visionOcrAttempted = false;
   let lastError: unknown = null;
 
-  for (const active of providers) {
+  for (const active of orderedCandidates) {
+    const isFailover =
+      (requestedProv !== 'auto' && active.provider !== requestedProv) ||
+      (requestedProv === 'auto' && active.provider !== primaryPlannedProvider);
+
+    let promptForProvider = safePrompt;
+    let usedVisionPreStep: StudioProviderName | undefined;
+
+    // If the student attached image(s) while routing to a text-only model (e.g. DeepSeek),
+    // transcribe equations/questions via the first configured Vision provider first so DeepSeek can reason over them cleanly.
+    if (imageParts.length > 0 && !providerSupportsVision(active.provider, active.model)) {
+      if (!visionOcrAttempted) {
+        visionOcrAttempted = true;
+        cachedVisionOcr = await extractVisualContentWithVisionProvider(
+          configuredProviders,
+          imageParts,
+          effectiveTimeoutMs
+        );
+      }
+      if (cachedVisionOcr?.ocrText) {
+        promptForProvider = `${safePrompt}\n\n[Vision OCR Transcription of Attached Image(s) via ${cachedVisionOcr.provider}]:\n${cachedVisionOcr.ocrText}`;
+        usedVisionPreStep = cachedVisionOcr.provider;
+      } else {
+        // Cannot read image directly without OCR; let a native Vision provider in queue handle it
+        continue;
+      }
+    }
+
     if (active.provider === 'gemini') {
       try {
         const ai = getStudioGeminiClient();
@@ -436,10 +764,10 @@ export async function generateMultiProviderStream(input: {
             ? [
                 {
                   role: 'user',
-                  parts: [{ text: safePrompt }, ...mediaParts],
+                  parts: [{ text: promptForProvider }, ...mediaParts],
                 },
               ]
-            : safePrompt;
+            : promptForProvider;
 
         const streamResponse = await ai.models.generateContentStream({
           model: active.model,
@@ -467,6 +795,8 @@ export async function generateMultiProviderStream(input: {
             provider: 'gemini',
             model: active.model,
             groundingSources: Array.from(sourceMap.values()),
+            requestedProvider: requestedProv,
+            failoverUsed: isFailover,
           };
         }
       } catch (err) {
@@ -476,33 +806,34 @@ export async function generateMultiProviderStream(input: {
       continue;
     }
 
-    // Failover providers (DeepSeek / OpenAI / Anthropic) with 25s+ timeout
+    // Native real SSE streaming for DeepSeek / OpenAI / Anthropic
     try {
-      const res = await invokeProvider(
-        active.provider,
-        {
-          name: active.provider,
-          apiKey: active.apiKey,
-          model: active.model,
-          baseUrl: active.baseUrl,
-          configured: true,
-        },
-        {
-          systemInstruction: safeSystemInstruction,
-          prompt: safePrompt,
-          temperature: input.temperature ?? 0.35,
-          maxOutputTokens: input.maxOutputTokens ?? 3200,
-          timeoutMs: effectiveTimeoutMs,
-        }
-      );
+      const providerConfig: AIProviderConfig = {
+        name: active.provider,
+        apiKey: active.apiKey,
+        model: active.model,
+        baseUrl: active.baseUrl,
+        configured: true,
+      };
+      const res = await invokeProviderStream(active.provider, providerConfig, {
+        systemInstruction: safeSystemInstruction,
+        prompt: promptForProvider,
+        temperature: input.temperature ?? 0.35,
+        maxOutputTokens: input.maxOutputTokens ?? 3200,
+        timeoutMs: effectiveTimeoutMs,
+        images: providerSupportsVision(active.provider, active.model) ? imageParts : undefined,
+        onChunk: input.onChunk,
+      });
       const cleaned = res.text.trim();
       if (cleaned) {
-        input.onChunk?.(cleaned, cleaned);
         return {
           text: cleaned,
           provider: active.provider,
           model: active.model,
           groundingSources: [],
+          requestedProvider: requestedProv,
+          failoverUsed: isFailover,
+          ...(usedVisionPreStep ? { visionPreStepProvider: usedVisionPreStep } : {}),
         };
       }
     } catch (err) {

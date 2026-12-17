@@ -28,6 +28,8 @@ import {
 } from '../utils/notificationsClient';
 import { getWonderlandDashboardState } from '../utils/wonderlandStudentState';
 import { loadPracticeAiConfig } from '../utils/sabiAiPracticeConfig';
+import { saveAssistantSettings } from '../utils/sabiAssistantStore';
+import { LANGUAGE_STYLE_OPTIONS } from '../data/onboardingQuestions';
 import { sound } from '../utils/soundEffects';
 import { readScopedItem, writeScopedItem } from '../utils/accountStorage';
 
@@ -112,6 +114,21 @@ export function Screen11AccountProfileWonderland() {
   const [targetUniversity, setTargetUniversity] = useState(
     storedOnboarding?.targetUniversity || ''
   );
+  const [targetScore, setTargetScore] = useState(() => {
+    const raw = profile?.target_score ?? storedOnboarding?.targetScore;
+    const num = Number(raw);
+    return Number.isFinite(num) && num >= 100 && num <= 400 ? String(Math.round(num)) : '280';
+  });
+  const [dailyStudyHours, setDailyStudyHours] = useState(
+    String(storedOnboarding?.dailyStudyHours || '2–3 hours')
+  );
+  const [explanationPreference, setExplanationPreference] = useState(
+    String(storedOnboarding?.explanationPreference || 'Detailed, step-by-step explanations')
+  );
+  const [languagePreference, setLanguagePreference] = useState<'english' | 'mixed' | 'pidgin'>(() => {
+    const raw = String(storedOnboarding?.languagePreference || 'english').toLowerCase();
+    return raw === 'pidgin' || raw === 'mixed' ? raw : 'english';
+  });
   const [prefs, setPrefs] = useState<AppPreferencesState>(loadPrefs);
   const [copied, setCopied] = useState(false);
   const [savingProfile, setSavingProfile] = useState(false);
@@ -124,11 +141,23 @@ export function Screen11AccountProfileWonderland() {
 
   useEffect(() => {
     if (profile?.full_name) setFullName(profile.full_name);
-    if (profile?.onboarding_answers?.targetCourse) {
-      setTargetCourse(String(profile.onboarding_answers.targetCourse));
+    const ans =
+      profile?.onboarding_answers && typeof profile.onboarding_answers === 'object'
+        ? profile.onboarding_answers
+        : null;
+    if (ans?.targetCourse) setTargetCourse(String(ans.targetCourse));
+    if (ans?.targetUniversity) setTargetUniversity(String(ans.targetUniversity));
+    const scoreNum = Number(profile?.target_score ?? ans?.targetScore);
+    if (Number.isFinite(scoreNum) && scoreNum >= 100 && scoreNum <= 400) {
+      setTargetScore(String(Math.round(scoreNum)));
     }
-    if (profile?.onboarding_answers?.targetUniversity) {
-      setTargetUniversity(String(profile.onboarding_answers.targetUniversity));
+    if (ans?.dailyStudyHours) setDailyStudyHours(String(ans.dailyStudyHours));
+    if (ans?.explanationPreference) setExplanationPreference(String(ans.explanationPreference));
+    if (ans?.languagePreference) {
+      const langRaw = String(ans.languagePreference).toLowerCase();
+      if (langRaw === 'english' || langRaw === 'mixed' || langRaw === 'pidgin') {
+        setLanguagePreference(langRaw);
+      }
     }
   }, [profile]);
 
@@ -212,14 +241,25 @@ export function Screen11AccountProfileWonderland() {
     const cleanedName = fullName.trim();
     const cleanedCourse = targetCourse.trim();
     const cleanedUniversity = targetUniversity.trim();
+    const parsedScore = Number(targetScore);
 
     if (cleanedName.length < 2) {
       setSaveError('Full name must be at least 2 characters.');
       return;
     }
+    if (!Number.isInteger(parsedScore) || parsedScore < 100 || parsedScore > 400) {
+      setSaveError('Target UTME score must be a whole number between 100 and 400.');
+      return;
+    }
 
     setSavingProfile(true);
-    const payload: Record<string, string> = { fullName: cleanedName };
+    const payload: Record<string, unknown> = {
+      fullName: cleanedName,
+      targetScore: parsedScore,
+      dailyStudyHours,
+      explanationPreference,
+      languagePreference,
+    };
     if (cleanedCourse.length >= 2) payload.targetCourse = cleanedCourse;
     if (cleanedUniversity.length >= 2) payload.targetUniversity = cleanedUniversity;
 
@@ -243,12 +283,23 @@ export function Screen11AccountProfileWonderland() {
         ...(storedOnboarding || {}),
         fullName: cleanedName,
         chosenSubjects: data.subjects.map(s => s.canonicalName),
+        targetScore: parsedScore,
+        dailyStudyHours,
+        explanationPreference,
+        languagePreference,
         ...(cleanedCourse ? { targetCourse: cleanedCourse } : {}),
         ...(cleanedUniversity ? { targetUniversity: cleanedUniversity } : {}),
       };
       writeScopedItem('sabi_onboarding_v3_answers', JSON.stringify(nextOnboarding), {
         mirrorUnscoped: true,
       });
+      saveAssistantSettings({
+        language: languagePreference === 'pidgin' ? 'pidgin' : 'english',
+        explanationDepth: /brief|straight|short/i.test(explanationPreference)
+          ? 'short'
+          : 'detailed',
+      });
+      window.dispatchEvent(new Event('sabi-progress-updated'));
     }
 
     void refreshProfile();
@@ -383,7 +434,7 @@ export function Screen11AccountProfileWonderland() {
                   />
                 </div>
 
-                <div className="sm:col-span-2">
+                <div>
                   <label
                     htmlFor="profile-university"
                     className="block text-[12.5px] font-extrabold text-[#4F3B73] mb-1.5"
@@ -397,6 +448,91 @@ export function Screen11AccountProfileWonderland() {
                     onChange={e => setTargetUniversity(e.target.value)}
                     className="w-full px-4 py-3 rounded-[14px] bg-[#FAF8FF] border border-[#E5DAF9] text-[14.5px] font-extrabold text-[#260559] focus:outline-none focus:ring-2 focus:ring-[#6C19E5]"
                   />
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="profile-target-score"
+                    className="block text-[12.5px] font-extrabold text-[#4F3B73] mb-1.5"
+                  >
+                    Target UTME Score (100–400)
+                  </label>
+                  <input
+                    id="profile-target-score"
+                    type="number"
+                    min={100}
+                    max={400}
+                    inputMode="numeric"
+                    value={targetScore}
+                    onChange={e => setTargetScore(e.target.value)}
+                    className="w-full px-4 py-3 rounded-[14px] bg-[#FAF8FF] border border-[#E5DAF9] text-[14.5px] font-extrabold text-[#260559] tabular-nums focus:outline-none focus:ring-2 focus:ring-[#6C19E5]"
+                  />
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="profile-daily-hours"
+                    className="block text-[12.5px] font-extrabold text-[#4F3B73] mb-1.5"
+                  >
+                    Daily Study Commitment
+                  </label>
+                  <select
+                    id="profile-daily-hours"
+                    value={dailyStudyHours}
+                    onChange={e => setDailyStudyHours(e.target.value)}
+                    className="w-full px-4 py-3 rounded-[14px] bg-[#FAF8FF] border border-[#E5DAF9] text-[14px] font-extrabold text-[#260559] focus:outline-none focus:ring-2 focus:ring-[#6C19E5]"
+                  >
+                    <option value="1 hour or less">1 hour or less</option>
+                    <option value="2–3 hours">2–3 hours</option>
+                    <option value="4 hours or more">4 hours or more</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="profile-language-style"
+                    className="block text-[12.5px] font-extrabold text-[#4F3B73] mb-1.5"
+                  >
+                    Tutor Language Style
+                  </label>
+                  <select
+                    id="profile-language-style"
+                    value={languagePreference}
+                    onChange={e =>
+                      setLanguagePreference(
+                        e.target.value as 'english' | 'mixed' | 'pidgin'
+                      )
+                    }
+                    className="w-full px-4 py-3 rounded-[14px] bg-[#FAF8FF] border border-[#E5DAF9] text-[14px] font-extrabold text-[#260559] focus:outline-none focus:ring-2 focus:ring-[#6C19E5]"
+                  >
+                    {LANGUAGE_STYLE_OPTIONS.map((opt) => (
+                      <option key={opt.id} value={opt.id}>
+                        {opt.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="sm:col-span-2">
+                  <label
+                    htmlFor="profile-explanation-style"
+                    className="block text-[12.5px] font-extrabold text-[#4F3B73] mb-1.5"
+                  >
+                    Default AI Explanation Style
+                  </label>
+                  <select
+                    id="profile-explanation-style"
+                    value={explanationPreference}
+                    onChange={e => setExplanationPreference(e.target.value)}
+                    className="w-full px-4 py-3 rounded-[14px] bg-[#FAF8FF] border border-[#E5DAF9] text-[14px] font-extrabold text-[#260559] focus:outline-none focus:ring-2 focus:ring-[#6C19E5]"
+                  >
+                    <option value="Detailed, step-by-step explanations">
+                      Detailed, step-by-step explanations
+                    </option>
+                    <option value="Brief and straight to the point">
+                      Brief and straight to the point
+                    </option>
+                  </select>
                 </div>
               </div>
 

@@ -171,13 +171,56 @@ function mergeMissingQuestionsFileIfPopulated(
   }
 }
 
-function normalizeAndSortEnvelopeFile(
+function writeFileIfChanged(filePath: string, nextContent: string): boolean {
+  try {
+    if (fs.existsSync(filePath) && fs.readFileSync(filePath, 'utf8') === nextContent) {
+      return false;
+    }
+  } catch {
+    // Fall through to write
+  }
+  fs.writeFileSync(filePath, nextContent, 'utf8');
+  return true;
+}
+
+function readEnvelopeReadOnly(
   filePath: string,
   defaults?: { subjectSlug: string; year: number; isOriginal: boolean }
 ) {
   if (!fs.existsSync(filePath)) return null;
   const raw = JSON.parse(fs.readFileSync(filePath, 'utf8'));
-  let questions: any[] = Array.isArray(raw)
+  const questions: any[] = Array.isArray(raw)
+    ? raw
+    : Array.isArray(raw?.questions)
+    ? raw.questions
+    : [];
+  const subjectName =
+    raw?.subject ||
+    questions.find((q) => typeof q?.subject === 'string' && q.subject.trim())?.subject ||
+    defaults?.subjectSlug;
+  return {
+    id: raw?.id || (defaults?.isOriginal ? 'original' : undefined),
+    variant: raw?.variant || (defaults?.isOriginal ? 'original' : undefined),
+    subject: subjectName,
+    subject_slug: raw?.subject_slug || defaults?.subjectSlug,
+    year: Number(raw?.year || defaults?.year),
+    total_questions: questions.length,
+    questions,
+  };
+}
+
+function normalizeAndSortEnvelopeFile(
+  filePath: string,
+  defaults?: { subjectSlug: string; year: number; isOriginal: boolean },
+  indexOnly = false
+) {
+  if (indexOnly) {
+    return readEnvelopeReadOnly(filePath, defaults);
+  }
+  if (!fs.existsSync(filePath)) return null;
+  const rawText = fs.readFileSync(filePath, 'utf8');
+  const raw = JSON.parse(rawText);
+  const questions: any[] = Array.isArray(raw)
     ? raw
     : Array.isArray(raw.questions)
     ? raw.questions
@@ -209,11 +252,12 @@ function normalizeAndSortEnvelopeFile(
     questions,
   };
 
-  fs.writeFileSync(filePath, JSON.stringify(orderedEnvelope, null, 2) + '\n', 'utf8');
+  writeFileIfChanged(filePath, JSON.stringify(orderedEnvelope, null, 2) + '\n');
   return orderedEnvelope;
 }
 
 function main() {
+  const indexOnly = process.argv.includes('--index-only');
   const rawSubjects = fs
     .readdirSync(QUESTION_BANK_DIR, { withFileTypes: true })
     .filter((d) => d.isDirectory() && d.name !== 'subjects')
@@ -257,18 +301,24 @@ function main() {
       const yrNum = Number(year);
       const origPath = path.join(subjectDir, year, 'original', 'questions.json');
       const missingPath = path.join(subjectDir, year, 'original', 'missing-questions.json');
-      mergeMissingQuestionsFileIfPopulated(missingPath, origPath, subject, yrNum);
+      if (!indexOnly) {
+        mergeMissingQuestionsFileIfPopulated(missingPath, origPath, subject, yrNum);
+      }
 
       let origCount = 0;
       let playableOrigCount = 0;
       let diagCount = 0;
 
       if (fs.existsSync(origPath)) {
-        const env = normalizeAndSortEnvelopeFile(origPath, {
-          subjectSlug: subject,
-          year: yrNum,
-          isOriginal: true,
-        });
+        const env = normalizeAndSortEnvelopeFile(
+          origPath,
+          {
+            subjectSlug: subject,
+            year: yrNum,
+            isOriginal: true,
+          },
+          indexOnly
+        );
         if (env) {
           subjectDisplayName = env.subject || subjectDisplayName;
           origCount = env.total_questions;
@@ -312,7 +362,7 @@ function main() {
           'questions.json'
         );
         if (fs.existsSync(twinPath)) {
-          const twinEnv = normalizeAndSortEnvelopeFile(twinPath);
+          const twinEnv = normalizeAndSortEnvelopeFile(twinPath, undefined, indexOnly);
           if (origCount > 0 || (twinEnv && twinEnv.total_questions > 0)) {
             const entry: DiscoveredFile = {
               subjectSlug: subject,
@@ -391,7 +441,7 @@ export function loadSubjectQuestions(): Question[] {
   return convertEnvelopesToRuntimeQuestions(ORIGINAL_ENVELOPES, TWIN_ENVELOPES);
 }
 `;
-    fs.writeFileSync(path.join(SUBJECTS_PACK_DIR, `${subject}.ts`), subjectPackCode, 'utf8');
+    writeFileIfChanged(path.join(SUBJECTS_PACK_DIR, `${subject}.ts`), subjectPackCode);
   }
 
   // Write master catalog.json
@@ -404,7 +454,7 @@ export function loadSubjectQuestions(): Question[] {
     total_diagrams: grandTotalDiagrams,
     subjects: catalogSubjects,
   };
-  fs.writeFileSync(CATALOG_FILE, JSON.stringify(catalogPayload, null, 2) + '\n', 'utf8');
+  writeFileIfChanged(CATALOG_FILE, JSON.stringify(catalogPayload, null, 2) + '\n');
 
   // Write lazy dynamic loader index (`src/data/question-bank/subjectLoaders.ts`)
   const loaderEntries = subjects
@@ -452,7 +502,7 @@ export async function loadSubjectQuestionPackBySlug(slug: string): Promise<Quest
   return loader();
 }
 `;
-  fs.writeFileSync(SUBJECT_LOADERS_FILE, subjectLoadersCode, 'utf8');
+  writeFileIfChanged(SUBJECT_LOADERS_FILE, subjectLoadersCode);
 
   // Write full server/CLI index (`src/data/question-bank/index.ts`)
   const importsBlock = discovered
@@ -558,7 +608,7 @@ export function getAllStructuredQuestionsAsRuntime(): Question[] {
 }
 `;
 
-  fs.writeFileSync(INDEX_FILE, code, 'utf8');
+  writeFileIfChanged(INDEX_FILE, code);
   console.log(
     `[SABI Question Bank Indexer] Arranged & registered ${discovered.filter((d) => d.isOriginal).length} subject-year original files and ${discovered.filter((d) => !d.isOriginal).length} twin files (${grandTotalOriginalQuestions} total Original questions) + ${subjects.length} lazy subject packs.`
   );

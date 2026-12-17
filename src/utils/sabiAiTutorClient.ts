@@ -1139,6 +1139,53 @@ export async function prepareAssistantPracticeDirectory(params: {
   };
 }
 
+export type PublicAiProviderId = 'auto' | 'gemini' | 'deepseek' | 'openai' | 'anthropic';
+
+export interface PublicAiModelOption {
+  id: string;
+  provider: 'gemini' | 'deepseek' | 'openai' | 'anthropic';
+  model: string;
+  label: string;
+  tagline: string;
+  configured: boolean;
+  isDefault: boolean;
+  capabilities: {
+    vision: boolean;
+    search: boolean;
+    streaming: boolean;
+    reasoning: boolean;
+  };
+  supportsAutoVisionOcr: boolean;
+}
+
+export interface AiModelsRegistryResponse {
+  autoRecommended: {
+    id: 'auto';
+    provider: 'auto';
+    label: string;
+    tagline: string;
+    activeDefaultProvider: string | null;
+    activeDefaultModel: string | null;
+  };
+  models: PublicAiModelOption[];
+  configuredCount: number;
+}
+
+export async function fetchAvailableAiModels(): Promise<AiModelsRegistryResponse | null> {
+  try {
+    const response = await apiFetch('/api/ai/models', {
+      method: 'GET',
+      headers: { Accept: 'application/json' },
+    });
+    if (!response.ok) return null;
+    const data = (await response.json()) as AiModelsRegistryResponse;
+    if (!data || !Array.isArray(data.models)) return null;
+    return data;
+  } catch {
+    return null;
+  }
+}
+
 export interface SabiAiChatRequestPayload {
   messages: Array<{ role: 'user' | 'assistant'; content: string }>;
   attachments?: AssistantAttachmentPayload[];
@@ -1159,6 +1206,8 @@ export interface SabiAiChatRequestPayload {
     accuracyPercent?: number | null;
   }>;
   learnerTelemetry?: Record<string, unknown>;
+  requestedProvider?: PublicAiProviderId;
+  requestedModel?: string;
 }
 
 export interface SabiAiChatResponseData {
@@ -1166,6 +1215,9 @@ export interface SabiAiChatResponseData {
   reply?: string;
   provider?: string;
   model?: string;
+  requestedProvider?: PublicAiProviderId;
+  failoverUsed?: boolean;
+  visionPreStepProvider?: string;
   simulated?: boolean;
   isFallback?: boolean;
   groundingSources?: AssistantGroundingSource[];

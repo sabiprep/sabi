@@ -2269,9 +2269,79 @@ export function registerStage3LearningRoutes(router: Router): void {
       pushDeduped(q);
     }
 
-    // Seamless verified catalog backfill if Supabase question_bank has fewer rows than requested
+    // Seamless verified catalog + subject-pack backfill if Supabase question_bank has fewer rows than requested
     if (combined.length < limit) {
       const subjectLowerSet = new Set(targetSubjects.map((s) => s.toLowerCase()));
+      const packBackfill: LiveFeedQuestionDto[] = [];
+      try {
+        const packSlugs = Array.from(
+          new Set(targetSubjects.map((s) => toSubjectSlug(s)).filter(Boolean))
+        );
+        const packLists = await Promise.all(
+          packSlugs.map((slug) => loadSubjectQuestionPackBySlug(slug).catch(() => [] as Question[]))
+        );
+        for (const pack of packLists) {
+          for (const q of pack) {
+            const subj = canonicalSubjectName(String(q.subject || ''));
+            if (!subjectLowerSet.has(subj.toLowerCase())) continue;
+            if (yearFilter && q.year !== yearFilter) continue;
+            if (difficultyFilter && !requestedTargetTier && q.difficulty !== difficultyFilter) {
+              continue;
+            }
+            if (poolFilter === 'original' && q.variant && q.variant !== 'original') continue;
+            if (
+              poolFilter === 'twin' &&
+              q.variant !== 'twin1' &&
+              q.variant !== 'twin2' &&
+              q.variant !== 'twin3'
+            ) {
+              continue;
+            }
+            if (isQuestionMissingRequiredMedia(q.question, q.image_url, q.media_payload)) {
+              continue;
+            }
+            if (
+              topicLock &&
+              requestedTopic &&
+              !topicsMatch(subj, q.subtopic || q.topic, requestedTopic, q.question)
+            ) {
+              continue;
+            }
+            packBackfill.push({
+              id: q.id,
+              subjectCanonical: subj,
+              subjectLabel: getShortSubjectLabel(subj),
+              topicLabel: q.subtopic || q.topic || 'Core Syllabus',
+              section: q.section || null,
+              passageGroupId: q.passage_group_id || null,
+              imageUrl: q.image_url || null,
+              mediaType: q.media_type || (q.image_url ? 'image' : 'none'),
+              mediaPayload: q.media_payload || null,
+              variant: q.variant || 'original',
+              parentQuestionId: q.parent_question_id || null,
+              contentHash:
+                q.content_hash || computeQuestionContentHash(subj, q.question, q.options),
+              appearedYears: q.appeared_years || (q.year ? [q.year] : []),
+              year: q.year,
+              difficulty: q.difficulty,
+              question: q.question,
+              options: q.options,
+              answer: q.answer,
+              explanationShort:
+                q.explanation_short ||
+                `Option ${q.answer} is correct based on the official JAMB ${subj} syllabus.`,
+              explanationFull: q.explanation || q.explanation_short || '',
+              explanationPidgin:
+                q.explanation_pidgin ||
+                `Na Option ${q.answer} be the correct answer for dis ${subj} question.`,
+              source: 'seed' as const,
+            });
+          }
+        }
+      } catch {
+        // Keep starter/seed fallback flowing smoothly
+      }
+
       const curatedBackfill: LiveFeedQuestionDto[] = getCuratedStarterQuestions()
         .filter((q) => {
           if (!subjectLowerSet.has(q.subjectCanonical.toLowerCase())) return false;
@@ -2335,7 +2405,7 @@ export function registerStage3LearningRoutes(router: Router): void {
         source: 'seed' as const,
       }));
 
-      const allBackfill = [...curatedBackfill, ...seedBackfill];
+      const allBackfill = [...packBackfill, ...curatedBackfill, ...seedBackfill];
       const unseenBackfill = allBackfill.filter(isUnseen);
       const seenBackfill = allBackfill.filter((q) => !isUnseen(q));
 

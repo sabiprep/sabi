@@ -57,12 +57,15 @@ import {
   buildAskSabiPromptFromHandoff,
   buildClientSyllabusChatReply,
   detectPracticeDirectoryIntent,
+  fetchAvailableAiModels,
   prepareAssistantPracticeDirectory,
   requestLiveAiDrill,
   requestSabiAiChat,
+  type AiModelsRegistryResponse,
   type AnswerLetter,
   type AssistantQuestionHandoff,
   type LiveAiDrillResponse,
+  type PublicAiProviderId,
 } from '../utils/sabiAiTutorClient';
 import {
   buildAssistantActionLaunchers,
@@ -99,6 +102,7 @@ import {
   type AssistantChatSession,
   type AssistantExplanationDepth,
   type AssistantLanguage,
+  type AssistantPreferredProvider,
   type AssistantPreparedPracticeDirectory,
 } from '../utils/sabiAssistantStore';
 import {
@@ -274,6 +278,8 @@ export function Screen23SabiAssistantWonderland() {
   const [inputText, setInputText] = useState('');
   const [pendingAttachments, setPendingAttachments] = useState<AssistantAttachmentPayload[]>([]);
   const [attachMenuOpen, setAttachMenuOpen] = useState(false);
+  const [modelRegistry, setModelRegistry] = useState<AiModelsRegistryResponse | null>(null);
+  const [modelMenuOpen, setModelMenuOpen] = useState(false);
   const [attachmentError, setAttachmentError] = useState<string | null>(null);
   const [isProcessingAttachments, setIsProcessingAttachments] = useState(false);
   const [isSending, setIsSending] = useState(false);
@@ -289,6 +295,7 @@ export function Screen23SabiAssistantWonderland() {
   const cameraInputRef = useRef<HTMLInputElement | null>(null);
   const docInputRef = useRef<HTMLInputElement | null>(null);
   const attachMenuContainerRef = useRef<HTMLDivElement | null>(null);
+  const modelMenuContainerRef = useRef<HTMLDivElement | null>(null);
   const handledHandoffSigRef = useRef<string | null>(null);
   const longPressTimerRef = useRef<number | null>(null);
   const longPressTriggeredRef = useRef(false);
@@ -381,18 +388,35 @@ export function Screen23SabiAssistantWonderland() {
     syncTextareaHeight();
   }, [inputText, syncTextareaHeight]);
 
-  // Dismiss attachment popover on outside tap/click or Escape
+  // Fetch live multi-provider model registry on mount
   useEffect(() => {
-    if (!attachMenuOpen) return;
+    let active = true;
+    void fetchAvailableAiModels().then((reg) => {
+      if (active && reg) {
+        setModelRegistry(reg);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  // Dismiss attachment or model popover on outside tap/click or Escape
+  useEffect(() => {
+    if (!attachMenuOpen && !modelMenuOpen) return;
     const handlePointerDown = (e: PointerEvent) => {
-      const container = attachMenuContainerRef.current;
-      if (container && !container.contains(e.target as Node)) {
+      const target = e.target as Node;
+      if (attachMenuOpen && attachMenuContainerRef.current && !attachMenuContainerRef.current.contains(target)) {
         setAttachMenuOpen(false);
+      }
+      if (modelMenuOpen && modelMenuContainerRef.current && !modelMenuContainerRef.current.contains(target)) {
+        setModelMenuOpen(false);
       }
     };
     const handleEsc = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setAttachMenuOpen(false);
+        setModelMenuOpen(false);
       }
     };
     window.addEventListener('pointerdown', handlePointerDown);
@@ -401,7 +425,7 @@ export function Screen23SabiAssistantWonderland() {
       window.removeEventListener('pointerdown', handlePointerDown);
       window.removeEventListener('keydown', handleEsc);
     };
-  }, [attachMenuOpen]);
+  }, [attachMenuOpen, modelMenuOpen]);
 
   // Track mobile virtual keyboard via visualViewport:
   // - On Android Native Capacitor APK: native adjustResize already handles layout cleanly; leave height untouched.
@@ -682,6 +706,35 @@ export function Screen23SabiAssistantWonderland() {
     playTapSafe();
     setSettings(saveAssistantSettings({ explanationDepth }));
   };
+
+  const handleSelectModel = (provider: AssistantPreferredProvider, model?: string) => {
+    playTapSafe();
+    setSettings(
+      saveAssistantSettings({
+        preferredProvider: provider,
+        preferredModel: provider === 'auto' ? undefined : model,
+      })
+    );
+    setModelMenuOpen(false);
+  };
+
+  const activePreferredProvider: PublicAiProviderId = settings.preferredProvider || 'auto';
+  const activeModelMatch = useMemo(() => {
+    if (activePreferredProvider === 'auto') return null;
+    return (
+      modelRegistry?.models.find((m) => m.provider === activePreferredProvider) || null
+    );
+  }, [activePreferredProvider, modelRegistry]);
+
+  const activeModelPillLabel = useMemo(() => {
+    if (activePreferredProvider === 'auto') return 'SABI Auto';
+    if (activeModelMatch?.label) return activeModelMatch.label;
+    if (activePreferredProvider === 'gemini') return 'Gemini 4';
+    if (activePreferredProvider === 'deepseek') return 'DeepSeek V3';
+    if (activePreferredProvider === 'openai') return 'GPT-4o Mini';
+    if (activePreferredProvider === 'anthropic') return 'Claude 3.5 Haiku';
+    return 'SABI Auto';
+  }, [activePreferredProvider, activeModelMatch]);
 
   const handleSubjectSelect = (canonicalName: string) => {
     playTapSafe();
@@ -1155,6 +1208,10 @@ export function Screen23SabiAssistantWonderland() {
           explanationPreference: settings.explanationDepth,
           stream: true,
           enableWebSearch: 'auto',
+          requestedProvider: activePreferredProvider,
+          ...(activePreferredProvider !== 'auto' && (settings.preferredModel || activeModelMatch?.model)
+            ? { requestedModel: settings.preferredModel || activeModelMatch?.model }
+            : {}),
           ...(rollingMemory ? { topicMemory: rollingMemory } : {}),
           chosenSubjects: chosenSubjectsList,
           isAutomatedCoachThread: isCoachThread,
@@ -3218,85 +3275,216 @@ export function Screen23SabiAssistantWonderland() {
               />
 
               <div className="flex items-center justify-between gap-2 pt-0.5">
-                <div ref={attachMenuContainerRef} className="relative flex items-center gap-1.5">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      playTapSafe();
-                      setAttachMenuOpen((prev) => !prev);
-                    }}
-                    aria-expanded={attachMenuOpen}
-                    aria-label="Attach photos or study documents"
-                    data-testid="assistant-attach-btn"
-                    className="w-11 h-11 rounded-[14px] bg-[#F5F0FF] hover:bg-[#EAE0FE] text-[#260559] flex items-center justify-center shrink-0 cursor-pointer active:translate-y-[1px]"
-                  >
-                    <Plus size={20} strokeWidth={2.6} />
-                  </button>
-
-                  {attachMenuOpen && (
-                    <div
-                      data-testid="assistant-attach-menu"
-                      role="menu"
-                      className="absolute bottom-[52px] left-0 z-40 w-[236px] rounded-[18px] bg-white border-2 border-[#E2D4FA] p-1.5 space-y-1 shadow-[0_12px_30px_rgba(38,5,89,0.2)]"
+                <div className="flex items-center gap-1.5 min-w-0">
+                  <div ref={attachMenuContainerRef} className="relative flex items-center">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        playTapSafe();
+                        setModelMenuOpen(false);
+                        setAttachMenuOpen((prev) => !prev);
+                      }}
+                      aria-expanded={attachMenuOpen}
+                      aria-label="Attach photos or study documents"
+                      data-testid="assistant-attach-btn"
+                      className="w-11 h-11 rounded-[14px] bg-[#F5F0FF] hover:bg-[#EAE0FE] text-[#260559] flex items-center justify-center shrink-0 cursor-pointer active:translate-y-[1px]"
                     >
-                      <button
-                        type="button"
-                        role="menuitem"
-                        onClick={() => photoInputRef.current?.click()}
-                        className="w-full min-h-[44px] px-3 py-2 rounded-[12px] hover:bg-[#F5F0FF] text-left text-[13px] font-extrabold text-[#260559] flex items-center gap-2.5 cursor-pointer"
-                      >
-                        <ImagePlus size={17} className="text-[#6C19E5] shrink-0" />
-                        <div className="min-w-0">
-                          <div>Upload Photos (Up to 5)</div>
-                          <div className="text-[10.5px] font-bold text-[#6E5C91]">
-                            Homework, notes or past paper
-                          </div>
-                        </div>
-                      </button>
+                      <Plus size={20} strokeWidth={2.6} />
+                    </button>
 
-                      <button
-                        type="button"
-                        role="menuitem"
-                        onClick={() => cameraInputRef.current?.click()}
-                        className="w-full min-h-[44px] px-3 py-2 rounded-[12px] hover:bg-[#F5F0FF] text-left text-[13px] font-extrabold text-[#260559] flex items-center gap-2.5 cursor-pointer"
+                    {attachMenuOpen && (
+                      <div
+                        data-testid="assistant-attach-menu"
+                        role="menu"
+                        className="absolute bottom-[52px] left-0 z-40 w-[236px] rounded-[18px] bg-white border-2 border-[#E2D4FA] p-1.5 space-y-1 shadow-[0_12px_30px_rgba(38,5,89,0.2)]"
                       >
-                        <Camera size={17} className="text-[#6C19E5] shrink-0" />
-                        <div className="min-w-0">
-                          <div>Take Photo</div>
-                          <div className="text-[10.5px] font-bold text-[#6E5C91]">
-                            Snap question with camera
+                        <button
+                          type="button"
+                          role="menuitem"
+                          onClick={() => photoInputRef.current?.click()}
+                          className="w-full min-h-[44px] px-3 py-2 rounded-[12px] hover:bg-[#F5F0FF] text-left text-[13px] font-extrabold text-[#260559] flex items-center gap-2.5 cursor-pointer"
+                        >
+                          <ImagePlus size={17} className="text-[#6C19E5] shrink-0" />
+                          <div className="min-w-0">
+                            <div>Upload Photos (Up to 5)</div>
+                            <div className="text-[10.5px] font-bold text-[#6E5C91]">
+                              Homework, notes or past paper
+                            </div>
                           </div>
-                        </div>
-                      </button>
+                        </button>
 
-                      <button
-                        type="button"
-                        role="menuitem"
-                        onClick={() => docInputRef.current?.click()}
-                        className="w-full min-h-[44px] px-3 py-2 rounded-[12px] hover:bg-[#F5F0FF] text-left text-[13px] font-extrabold text-[#260559] flex items-center gap-2.5 cursor-pointer"
+                        <button
+                          type="button"
+                          role="menuitem"
+                          onClick={() => cameraInputRef.current?.click()}
+                          className="w-full min-h-[44px] px-3 py-2 rounded-[12px] hover:bg-[#F5F0FF] text-left text-[13px] font-extrabold text-[#260559] flex items-center gap-2.5 cursor-pointer"
+                        >
+                          <Camera size={17} className="text-[#6C19E5] shrink-0" />
+                          <div className="min-w-0">
+                            <div>Take Photo</div>
+                            <div className="text-[10.5px] font-bold text-[#6E5C91]">
+                              Snap question with camera
+                            </div>
+                          </div>
+                        </button>
+
+                        <button
+                          type="button"
+                          role="menuitem"
+                          onClick={() => docInputRef.current?.click()}
+                          className="w-full min-h-[44px] px-3 py-2 rounded-[12px] hover:bg-[#F5F0FF] text-left text-[13px] font-extrabold text-[#260559] flex items-center gap-2.5 cursor-pointer"
+                        >
+                          <Paperclip size={17} className="text-[#6C19E5] shrink-0" />
+                          <div className="min-w-0">
+                            <div>Upload Document</div>
+                            <div className="text-[10.5px] font-bold text-[#6E5C91]">
+                              PDF, DOCX, TXT, CSV, MD
+                            </div>
+                          </div>
+                        </button>
+                      </div>
+                    )}
+                  </div>
+
+                  <div ref={modelMenuContainerRef} className="relative">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        playTapSafe();
+                        setAttachMenuOpen(false);
+                        setModelMenuOpen((prev) => !prev);
+                      }}
+                      aria-expanded={modelMenuOpen}
+                      data-testid="assistant-model-pill"
+                      aria-label={`AI model selector: ${activeModelPillLabel}`}
+                      className="min-h-[44px] px-3 py-2 rounded-[14px] bg-[#FAF7FF] hover:bg-[#EFE6FF] border border-[#E7DAFB] text-[#260559] text-[12.5px] font-extrabold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
+                    >
+                      <Sparkles size={13} className="text-[#6C19E5] shrink-0" />
+                      <span className="whitespace-nowrap">{activeModelPillLabel}</span>
+                      <ChevronDown
+                        size={13}
+                        className={`text-[#6E5C91] shrink-0 transition-transform ${
+                          modelMenuOpen ? 'rotate-180' : ''
+                        }`}
+                      />
+                    </button>
+
+                    {modelMenuOpen && (
+                      <div
+                        data-testid="assistant-model-menu"
+                        role="menu"
+                        className="absolute bottom-[52px] left-0 z-40 w-[296px] sm:w-[328px] rounded-[20px] bg-white border-2 border-[#E2D4FA] p-2 space-y-1 shadow-[0_14px_34px_rgba(38,5,89,0.22)]"
                       >
-                        <Paperclip size={17} className="text-[#6C19E5] shrink-0" />
-                        <div className="min-w-0">
-                          <div>Upload Document</div>
-                          <div className="text-[10.5px] font-bold text-[#6E5C91]">
-                            PDF, DOCX, TXT, CSV, MD
-                          </div>
+                        <div className="px-2.5 pt-1 pb-1.5 flex items-center justify-between">
+                          <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#6E5C91]">
+                            Choose Study Engine
+                          </span>
+                          <span className="text-[10.5px] font-bold text-[#6C19E5]">
+                            Failover Active
+                          </span>
                         </div>
-                      </button>
-                    </div>
-                  )}
 
-                  <button
-                    type="button"
-                    onClick={() => openAssistantDrawer('settings')}
-                    data-testid="assistant-model-pill"
-                    aria-label="SABI Auto model and tutor settings"
-                    className="min-h-[44px] px-3 py-2 rounded-[14px] bg-[#FAF7FF] hover:bg-[#EFE6FF] border border-[#E7DAFB] text-[#260559] text-[12.5px] font-extrabold inline-flex items-center gap-1.5 cursor-pointer"
-                  >
-                    <Sparkles size={13} className="text-[#6C19E5] shrink-0" />
-                    <span>SABI Auto</span>
-                    <ChevronDown size={13} className="text-[#6E5C91] shrink-0" />
-                  </button>
+                        <button
+                          type="button"
+                          role="menuitemradio"
+                          aria-checked={activePreferredProvider === 'auto'}
+                          onClick={() => handleSelectModel('auto')}
+                          className={`w-full px-3 py-2.5 rounded-[14px] text-left flex items-start justify-between gap-2.5 cursor-pointer transition-colors ${
+                            activePreferredProvider === 'auto'
+                              ? 'bg-[#F5F0FF] border border-[#D8C4FB]'
+                              : 'hover:bg-[#FAF7FF] border border-transparent'
+                          }`}
+                        >
+                          <div className="min-w-0">
+                            <div className="flex items-center gap-1.5">
+                              <Sparkles size={14} className="text-[#6C19E5] shrink-0" />
+                              <span className="text-[13px] font-extrabold text-[#260559]">
+                                SABI Auto
+                              </span>
+                              <span className="text-[10px] font-extrabold text-[#6C19E5]">
+                                · Recommended
+                              </span>
+                            </div>
+                            <p className="text-[11px] font-semibold text-[#6E5C91] leading-snug mt-0.5">
+                              {modelRegistry?.autoRecommended?.tagline ||
+                                'Smart UTME routing with Vision, Search & instant failover'}
+                            </p>
+                          </div>
+                          {activePreferredProvider === 'auto' && (
+                            <Check size={15} strokeWidth={2.8} className="text-[#6C19E5] shrink-0 mt-0.5" />
+                          )}
+                        </button>
+
+                        {(modelRegistry?.models || []).map((option) => {
+                          const isSelected = activePreferredProvider === option.provider;
+                          const capabilityLabels = [
+                            option.capabilities.vision
+                              ? 'Vision'
+                              : option.supportsAutoVisionOcr
+                              ? 'Auto-OCR'
+                              : null,
+                            option.capabilities.search ? 'Web Search' : null,
+                            option.capabilities.reasoning ? 'Reasoning' : null,
+                          ].filter(Boolean);
+
+                          return (
+                            <button
+                              key={option.id}
+                              type="button"
+                              role="menuitemradio"
+                              aria-checked={isSelected}
+                              disabled={!option.configured}
+                              onClick={() => handleSelectModel(option.provider, option.model)}
+                              className={`w-full px-3 py-2 rounded-[14px] text-left flex items-start justify-between gap-2.5 transition-colors ${
+                                !option.configured
+                                  ? 'opacity-45 cursor-not-allowed'
+                                  : isSelected
+                                  ? 'bg-[#F5F0FF] border border-[#D8C4FB] cursor-pointer'
+                                  : 'hover:bg-[#FAF7FF] border border-transparent cursor-pointer'
+                              }`}
+                            >
+                              <div className="min-w-0">
+                                <div className="flex items-center gap-1.5 flex-wrap">
+                                  <span className="text-[13px] font-extrabold text-[#260559]">
+                                    {option.label}
+                                  </span>
+                                  {!option.configured && (
+                                    <span className="text-[10px] font-bold text-[#9CA3AF]">
+                                      · Unavailable
+                                    </span>
+                                  )}
+                                </div>
+                                <p className="text-[11px] font-semibold text-[#6E5C91] leading-snug mt-0.5">
+                                  {capabilityLabels.join(' · ')}
+                                </p>
+                              </div>
+                              {isSelected && (
+                                <Check
+                                  size={15}
+                                  strokeWidth={2.8}
+                                  className="text-[#6C19E5] shrink-0 mt-0.5"
+                                />
+                              )}
+                            </button>
+                          );
+                        })}
+
+                        <div className="pt-1 mt-1 border-t border-[#F0E8FF]">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setModelMenuOpen(false);
+                              openAssistantDrawer('settings');
+                            }}
+                            className="w-full min-h-[40px] px-3 py-1.5 rounded-[12px] hover:bg-[#F5F0FF] text-left text-[12px] font-extrabold text-[#6C19E5] flex items-center justify-between cursor-pointer"
+                          >
+                            <span>Language, Depth & Subject Settings</span>
+                            <SlidersHorizontal size={13} className="shrink-0" />
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                  </div>
                 </div>
 
                 <div className="flex items-center gap-2">

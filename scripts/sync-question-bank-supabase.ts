@@ -406,20 +406,60 @@ async function runCli() {
     auth: { autoRefreshToken: false, persistSession: false },
   });
 
+  // Ensure a verified provenance source row exists when Phase 1.5 tables are active
+  let verifiedSourceId: string | null = null;
+  try {
+    const { data: sourceRow } = await supabase
+      .from('question_sources')
+      .upsert(
+        {
+          source_key: 'sabi-curated-utme-bank',
+          source_name: 'SABI Verified JAMB Past Question Bank',
+          source_type: 'official_past_question',
+          permitted_use: 'practice_display',
+          verification_status: 'verified',
+          checked_at: new Date().toISOString(),
+        },
+        { onConflict: 'source_key' }
+      )
+      .select('id')
+      .maybeSingle();
+    if (sourceRow?.id) verifiedSourceId = String(sourceRow.id);
+  } catch {
+    // Graceful fallback if question_sources table is not deployed in this environment
+  }
+
   let upserted = 0;
+  let supportsReviewMetadata = true;
   for (let i = 0; i < rows.length; i += BATCH_SIZE) {
-    const batch = rows.slice(i, i + BATCH_SIZE);
-    const { error } = await supabase
+    const rawBatch = rows.slice(i, i + BATCH_SIZE);
+    const enrichedBatch = supportsReviewMetadata
+      ? rawBatch.map((r) => ({
+          ...r,
+          review_status: r.status === 'published' ? 'approved' : 'needs_review',
+          ...(verifiedSourceId ? { source_id: verifiedSourceId } : {}),
+        }))
+      : rawBatch;
+
+    let { error } = await supabase
       .from('question_bank')
-      .upsert(batch, { onConflict: 'id' });
+      .upsert(enrichedBatch, { onConflict: 'id' });
+
+    if (error && /review_status|source_id|schema cache/i.test(error.message || '')) {
+      supportsReviewMetadata = false;
+      const retry = await supabase
+        .from('question_bank')
+        .upsert(rawBatch, { onConflict: 'id' });
+      error = retry.error;
+    }
 
     if (error) {
       console.error(
-        `[SABI Question Sync] Upsert failed at batch ${i}-${i + batch.length - 1}: ${error.message}`
+        `[SABI Question Sync] Upsert failed at batch ${i}-${i + rawBatch.length - 1}: ${error.message}`
       );
       process.exit(1);
     }
-    upserted += batch.length;
+    upserted += rawBatch.length;
     console.log(`[SABI Question Sync] Upserted ${upserted}/${rows.length} questions...`);
   }
 

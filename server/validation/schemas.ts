@@ -220,6 +220,9 @@ export const profileUpdateSchema = z.strictObject({
   targetCourse: z.string().trim().min(2).max(120).optional(),
   targetUniversity: z.string().trim().min(2).max(120).optional(),
   targetScore: z.number().int().min(100).max(400).optional(),
+  dailyStudyHours: z.string().trim().min(1).max(60).optional(),
+  explanationPreference: z.string().trim().min(1).max(120).optional(),
+  languagePreference: z.enum(['english', 'mixed', 'pidgin']).optional(),
   aiConfig: aiPracticeConfigSchema.optional(),
   ai_config: aiPracticeConfigSchema.optional(),
 }).refine(
@@ -230,6 +233,9 @@ export const profileUpdateSchema = z.strictObject({
     value.targetCourse !== undefined ||
     value.targetUniversity !== undefined ||
     value.targetScore !== undefined ||
+    value.dailyStudyHours !== undefined ||
+    value.explanationPreference !== undefined ||
+    value.languagePreference !== undefined ||
     value.aiConfig !== undefined ||
     value.ai_config !== undefined,
   { message: 'Provide at least one profile field to update.' }

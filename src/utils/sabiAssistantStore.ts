@@ -56,6 +56,23 @@ export interface LearnerSubjectTelemetry {
   weakTopics: string[];
 }
 
+export interface OnboardingPostureSnapshot {
+  targetScore?: number;
+  targetCourse?: string;
+  targetUniversity?: string;
+  currentClass?: string;
+  attempts?: string;
+  yearsOutOfSchool?: string;
+  subjectConfidence?: Record<string, number>;
+  prioritySubjects?: string[];
+  struggleType?: string;
+  troubleTopics?: string[];
+  studyStyle?: string;
+  dailyStudyHours?: string;
+  explanationPreference?: string;
+  languagePreference?: string;
+}
+
 export interface LearnerCoachTelemetry {
   firstName: string;
   todayIso: string;
@@ -89,6 +106,7 @@ export interface LearnerCoachTelemetry {
   priorityTopicLabel: string;
   priorityQueueStage: 'failure_recovery' | 'spaced_review' | 'syllabus_advance';
   priorityReason: string;
+  onboardingPosture?: OnboardingPostureSnapshot;
 }
 
 export interface AssistantPreparedQuestionItem {
@@ -160,10 +178,14 @@ export interface AssistantChatSession {
   coachDayIndex?: number;
 }
 
+export type AssistantPreferredProvider = 'auto' | 'gemini' | 'deepseek' | 'openai' | 'anthropic';
+
 export interface AssistantSettings {
   language: AssistantLanguage;
   explanationDepth: AssistantExplanationDepth;
   defaultSubject: string;
+  preferredProvider?: AssistantPreferredProvider;
+  preferredModel?: string;
 }
 
 export interface AssistantStarterPrompt {
@@ -212,6 +234,7 @@ const DEFAULT_SETTINGS: AssistantSettings = {
   language: 'english',
   explanationDepth: 'detailed',
   defaultSubject: 'All Subjects',
+  preferredProvider: 'auto',
 };
 
 const SUBJECT_STARTER_BANK: Record<string, { label: string; topic: string; prompt: string }[]> = {
@@ -485,6 +508,77 @@ function computeOfficialJambDateAndDays(nowDate = new Date()): {
   };
 }
 
+export function readOnboardingPostureFromStorage(): OnboardingPostureSnapshot | undefined {
+  if (typeof window === 'undefined') return undefined;
+  try {
+    const raw =
+      readScopedItem('sabi_onboarding_v3_answers') ||
+      readScopedItem('sabi_onboarding_wonderland_v3_draft') ||
+      readScopedItem('sabi_onboarding_v2_answers');
+    if (!raw) return undefined;
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object') return undefined;
+    const prioritySubjects = Array.isArray(parsed.prioritySubjects)
+      ? parsed.prioritySubjects.map(String).filter(Boolean)
+      : typeof parsed.prioritySubject === 'string' && parsed.prioritySubject.trim()
+      ? [parsed.prioritySubject.trim()]
+      : undefined;
+    const troubleTopics = Array.isArray(parsed.troubleTopics)
+      ? parsed.troubleTopics.map(String).filter(Boolean)
+      : typeof parsed.troubleTopic === 'string' && parsed.troubleTopic.trim()
+      ? parsed.troubleTopic
+          .split(',')
+          .map((t: string) => t.trim())
+          .filter(Boolean)
+      : undefined;
+    const parsedScore = Number(parsed.targetScore);
+    return {
+      ...(Number.isFinite(parsedScore) && parsedScore >= 100 && parsedScore <= 400
+        ? { targetScore: Math.round(parsedScore) }
+        : {}),
+      ...(typeof parsed.targetCourse === 'string' && parsed.targetCourse.trim()
+        ? { targetCourse: parsed.targetCourse.trim() }
+        : {}),
+      ...(typeof parsed.targetUniversity === 'string' && parsed.targetUniversity.trim()
+        ? { targetUniversity: parsed.targetUniversity.trim() }
+        : {}),
+      ...(typeof parsed.currentClass === 'string' && parsed.currentClass.trim()
+        ? { currentClass: parsed.currentClass.trim() }
+        : {}),
+      ...(typeof parsed.attempts === 'string' && parsed.attempts.trim()
+        ? { attempts: parsed.attempts.trim() }
+        : {}),
+      ...(typeof parsed.yearsOutOfSchool === 'string' && parsed.yearsOutOfSchool.trim()
+        ? { yearsOutOfSchool: parsed.yearsOutOfSchool.trim() }
+        : {}),
+      ...(parsed.subjectConfidence &&
+      typeof parsed.subjectConfidence === 'object' &&
+      !Array.isArray(parsed.subjectConfidence)
+        ? { subjectConfidence: parsed.subjectConfidence as Record<string, number> }
+        : {}),
+      ...(prioritySubjects && prioritySubjects.length > 0 ? { prioritySubjects } : {}),
+      ...(typeof parsed.struggleType === 'string' && parsed.struggleType.trim()
+        ? { struggleType: parsed.struggleType.trim() }
+        : {}),
+      ...(troubleTopics && troubleTopics.length > 0 ? { troubleTopics } : {}),
+      ...(typeof parsed.studyStyle === 'string' && parsed.studyStyle.trim()
+        ? { studyStyle: parsed.studyStyle.trim() }
+        : {}),
+      ...(typeof parsed.dailyStudyHours === 'string' && parsed.dailyStudyHours.trim()
+        ? { dailyStudyHours: parsed.dailyStudyHours.trim() }
+        : {}),
+      ...(typeof parsed.explanationPreference === 'string' && parsed.explanationPreference.trim()
+        ? { explanationPreference: parsed.explanationPreference.trim() }
+        : {}),
+      ...(typeof parsed.languagePreference === 'string' && parsed.languagePreference.trim()
+        ? { languagePreference: parsed.languagePreference.trim() }
+        : {}),
+    };
+  } catch {
+    return undefined;
+  }
+}
+
 /**
  * Phase 12: Builds a complete, real-time snapshot of the student's performance,
  * failures/mistakes, daily study activities, and official JAMB date countdown.
@@ -492,6 +586,7 @@ function computeOfficialJambDateAndDays(nowDate = new Date()): {
 export function buildLearnerCoachTelemetry(nowDate?: Date): LearnerCoachTelemetry {
   const effectiveNow = nowDate || new Date();
   const dashboard = getWonderlandDashboardState();
+  const onboardingPosture = readOnboardingPostureFromStorage();
   const chosenSubjects = dashboard.subjects.map((s) => s.canonicalName);
   const adaptiveQueue = buildPostLoginAdaptiveQueue(chosenSubjects, effectiveNow.toISOString());
   const ratings = getSubjectRatingsSnapshot();
@@ -589,6 +684,7 @@ export function buildLearnerCoachTelemetry(nowDate?: Date): LearnerCoachTelemetr
     priorityTopicLabel,
     priorityQueueStage,
     priorityReason,
+    ...(onboardingPosture ? { onboardingPosture } : {}),
   };
 }
 
@@ -1369,11 +1465,31 @@ export function searchAssistantSessions(
 }
 
 // --- Settings Store ---
+function normalizePreferredProvider(raw: unknown): AssistantPreferredProvider {
+  if (
+    raw === 'gemini' ||
+    raw === 'deepseek' ||
+    raw === 'openai' ||
+    raw === 'anthropic' ||
+    raw === 'auto'
+  ) {
+    return raw;
+  }
+  return 'auto';
+}
+
 export function loadAssistantSettings(): AssistantSettings {
   try {
     const raw = readScopedItem(SETTINGS_STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw) as Partial<AssistantSettings>;
+      const preferredProvider = normalizePreferredProvider(parsed.preferredProvider);
+      const preferredModel =
+        preferredProvider !== 'auto' &&
+        typeof parsed.preferredModel === 'string' &&
+        parsed.preferredModel.trim()
+          ? parsed.preferredModel.trim()
+          : undefined;
       return {
         language: parsed.language === 'pidgin' ? 'pidgin' : 'english',
         explanationDepth: parsed.explanationDepth === 'short' ? 'short' : 'detailed',
@@ -1381,12 +1497,26 @@ export function loadAssistantSettings(): AssistantSettings {
           typeof parsed.defaultSubject === 'string' && parsed.defaultSubject.trim()
             ? parsed.defaultSubject
             : 'All Subjects',
+        preferredProvider,
+        ...(preferredModel ? { preferredModel } : {}),
       };
     }
+    const onboarding = readOnboardingPostureFromStorage();
     const legacyLang = readScopedItem(LANGUAGE_STORAGE_KEY);
+    const derivedLang: AssistantLanguage =
+      legacyLang === 'pidgin' || onboarding?.languagePreference === 'pidgin'
+        ? 'pidgin'
+        : 'english';
+    const derivedDepth: AssistantExplanationDepth = /brief|straight|short/i.test(
+      onboarding?.explanationPreference || ''
+    )
+      ? 'short'
+      : 'detailed';
     return {
       ...DEFAULT_SETTINGS,
-      language: legacyLang === 'pidgin' ? 'pidgin' : 'english',
+      language: derivedLang,
+      explanationDepth: derivedDepth,
+      preferredProvider: 'auto',
     };
   } catch {
     return DEFAULT_SETTINGS;
@@ -1395,10 +1525,25 @@ export function loadAssistantSettings(): AssistantSettings {
 
 export function saveAssistantSettings(partial: Partial<AssistantSettings>): AssistantSettings {
   const current = loadAssistantSettings();
+  const nextProvider =
+    partial.preferredProvider !== undefined
+      ? normalizePreferredProvider(partial.preferredProvider)
+      : current.preferredProvider || 'auto';
+  const nextModelRaw =
+    nextProvider === 'auto'
+      ? undefined
+      : partial.preferredModel !== undefined
+      ? partial.preferredModel
+      : current.preferredModel;
+  const nextModel =
+    typeof nextModelRaw === 'string' && nextModelRaw.trim() ? nextModelRaw.trim() : undefined;
+
   const next: AssistantSettings = {
     language: partial.language ?? current.language,
     explanationDepth: partial.explanationDepth ?? current.explanationDepth,
     defaultSubject: partial.defaultSubject ?? current.defaultSubject,
+    preferredProvider: nextProvider,
+    ...(nextModel ? { preferredModel: nextModel } : {}),
   };
   if (typeof window !== 'undefined') {
     writeScopedItem(SETTINGS_STORAGE_KEY, JSON.stringify(next));
@@ -1598,6 +1743,47 @@ export function buildAssistantStarterPrompts(
         topic: weak.topicLabel,
         isWeakTopic: true,
         prompt: `I currently have ${weak.accuracy}% accuracy on ${weak.topicLabel} in ${entry.subject.canonicalName}. Explain the core rules clearly and walk me through a typical JAMB question.`,
+      });
+    }
+  }
+
+  const onboarding = readOnboardingPostureFromStorage();
+  if (onboarding) {
+    const candidatePriority =
+      selectedSubject === 'All Subjects'
+        ? onboarding.prioritySubjects?.[0] ||
+          Object.entries(onboarding.subjectConfidence || {}).sort((a, b) => a[1] - b[1])[0]?.[0]
+        : onboarding.prioritySubjects?.find(
+            (subj) => subj.toLowerCase() === selectedSubject.toLowerCase()
+          ) || selectedSubject;
+
+    if (Array.isArray(onboarding.troubleTopics) && onboarding.troubleTopics.length > 0) {
+      for (const topic of onboarding.troubleTopics.slice(0, 2)) {
+        const subjectForPrompt = candidatePriority || 'All Subjects';
+        pushPrompt({
+          id: `onboarding-trouble-${topic}`,
+          label: `Master ${topic}`,
+          subject: subjectForPrompt,
+          topic,
+          isWeakTopic: true,
+          prompt: `During onboarding I flagged "${topic}" as a trouble topic${subjectForPrompt !== 'All Subjects' ? ` in ${subjectForPrompt}` : ''}. Break it down step by step with key rules and give me a quick JAMB practice check.`,
+        });
+      }
+    }
+
+    if (
+      selectedSubject === 'All Subjects' &&
+      Array.isArray(onboarding.prioritySubjects) &&
+      onboarding.prioritySubjects.length > 0
+    ) {
+      const topWeakSubj = onboarding.prioritySubjects[0];
+      pushPrompt({
+        id: `onboarding-priority-${topWeakSubj}`,
+        label: `Boost ${getShortSubjectLabel(topWeakSubj)}`,
+        subject: topWeakSubj,
+        topic: 'Core Syllabus',
+        isWeakTopic: true,
+        prompt: `I selected ${topWeakSubj} as my priority subject for a ${onboarding.targetScore || 300} UTME target. Give me a focused starter plan and quiz me on the #1 high-yield concept.`,
       });
     }
   }

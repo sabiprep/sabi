@@ -604,13 +604,40 @@ export function getWonderlandDashboardState(): WonderlandDashboardState {
     (sum, entry) => sum + Math.max(0, entry?.levelsAttempted || 0),
     0
   );
+  const countUniqueHistoryRuns = (primaryKey: string, legacyKey: string): number => {
+    const parseArray = (raw: string | null): unknown[] => {
+      if (!raw) return [];
+      try {
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    };
+    const primary = parseArray(readScopedItem(primaryKey));
+    const legacy = parseArray(readScopedItem(legacyKey));
+    if (primary.length === 0) return legacy.length;
+    if (legacy.length === 0) return primary.length;
+    const seenIds = new Set<string>();
+    let total = 0;
+    for (const item of [...primary, ...legacy]) {
+      const id =
+        item && typeof item === 'object' && typeof (item as { id?: unknown }).id === 'string'
+          ? String((item as { id: string }).id).trim()
+          : '';
+      if (id) {
+        if (seenIds.has(id)) continue;
+        seenIds.add(id);
+      }
+      total += 1;
+    }
+    return total;
+  };
   let storedExamsCount = 0;
   try {
-    const cbtHist = JSON.parse(readScopedItem('sabi_cbt_history_v1') || '[]');
-    const customHist = JSON.parse(readScopedItem('sabi_custom_run_history_v1') || '[]');
     storedExamsCount =
-      (Array.isArray(cbtHist) ? cbtHist.length : 0) +
-      (Array.isArray(customHist) ? customHist.length : 0);
+      countUniqueHistoryRuns('sabi_cbt_mock_history_v1', 'sabi_cbt_history_v1') +
+      countUniqueHistoryRuns('sabi_custom_practice_history_v1', 'sabi_custom_run_history_v1');
   } catch {
     storedExamsCount = 0;
   }
