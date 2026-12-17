@@ -557,12 +557,13 @@ export interface MultiProviderAttachmentPart {
 function parseInlineDataPart(
   att: MultiProviderAttachmentPart
 ): { inlineData: ProviderImagePart } | null {
-  if (!att.dataUrl || typeof att.dataUrl !== 'string') return null;
-  const match = att.dataUrl.match(/^data:([a-z0-9.+-]+\/[a-z0-9.+-]+);base64,([A-Za-z0-9+/=]+)$/i);
+  const raw = att.dataUrl;
+  if (!raw || typeof raw !== 'string') return null;
+  const match = raw.trim().match(/^data:([a-z0-9.+-]+\/[a-z0-9.+-]+)(?:;[^,;]*)?;base64,([\s\S]+)$/i);
   if (!match) return null;
-  const mimeType = match[1].toLowerCase();
-  const data = match[2];
-  if (!data || data.length > 4_800_000) return null;
+  const mimeType = match[1].toLowerCase() === 'image/jpg' ? 'image/jpeg' : match[1].toLowerCase();
+  const data = match[2].replace(/\s+/g, '');
+  if (!data || data.length > 4_800_000 || !/^[A-Za-z0-9+/=]+$/.test(data)) return null;
   return { inlineData: { mimeType, data } };
 }
 
@@ -574,19 +575,33 @@ async function extractVisualContentWithVisionProvider(
     baseUrl: string | null;
   }>,
   imageParts: ProviderImagePart[],
+  pdfParts: ProviderImagePart[],
   timeoutMs: number
 ): Promise<{ ocrText: string; provider: StudioProviderName } | null> {
-  if (imageParts.length === 0) return null;
-  const visionProviders = providers.filter((p) => providerSupportsVision(p.provider, p.model));
-  if (visionProviders.length === 0) return null;
+  if (imageParts.length === 0 && pdfParts.length === 0) return null;
+
+  // For PDFs only, Gemini natively reads application/pdf inlineData
+  const candidateProviders =
+    imageParts.length > 0
+      ? providers.filter((p) => providerSupportsVision(p.provider, p.model))
+      : providers.filter((p) => p.provider === 'gemini');
+  if (candidateProviders.length === 0) return null;
 
   const ocrInstruction =
-    'You are an accurate Vision OCR transcriber for Nigerian UTME/WAEC study photos. Extract every visible question, equation (use standard LaTeX math), diagram label, table value, option A-D, and handwritten text faithfully. Do not invent illegible text.';
+    'You are an accurate Vision OCR transcriber for Nigerian UTME/WAEC study photos and documents. Extract every visible question, equation (use standard LaTeX math $...$), diagram label, table row, option A-D, and handwritten note faithfully. Label multiple items as Photo 1, Photo 2, etc. Do not invent illegible text.';
   const ocrPrompt =
-    'Transcribe all text, equations, formulas, diagrams, and answer choices shown in the attached photo(s) clearly and faithfully.';
+    imageParts.length > 0 && pdfParts.length > 0
+      ? `Transcribe all text, equations, formulas, diagrams, and answer choices across all ${imageParts.length} attached photo(s) and ${pdfParts.length} PDF file(s).`
+      : imageParts.length > 0
+      ? `Transcribe all text, equations, formulas, diagrams, and answer choices across all ${imageParts.length} attached photo(s) clearly and faithfully.`
+      : 'Read and transcribe all questions, text, equations, tables, and diagrams from the attached PDF document(s).';
 
-  for (const vp of visionProviders) {
+  for (const vp of candidateProviders) {
     try {
+      const partsForVp =
+        vp.provider === 'gemini' ? [...imageParts, ...pdfParts] : imageParts;
+      if (partsForVp.length === 0) continue;
+
       if (vp.provider === 'gemini') {
         const ai = getStudioGeminiClient();
         const res = await ai.models.generateContent({
@@ -596,15 +611,15 @@ async function extractVisualContentWithVisionProvider(
               role: 'user',
               parts: [
                 { text: ocrPrompt },
-                ...imageParts.map((img) => ({ inlineData: img })),
+                ...partsForVp.map((item) => ({ inlineData: item })),
               ],
             },
           ],
           config: {
             systemInstruction: ocrInstruction,
             temperature: 0.1,
-            maxOutputTokens: 1600,
-            abortSignal: AbortSignal.timeout(Math.min(14000, timeoutMs)),
+            maxOutputTokens: 2200,
+            abortSignal: AbortSignal.timeout(Math.min(16000, timeoutMs)),
           },
         });
         const text = String(res.text || '').trim();
@@ -623,8 +638,8 @@ async function extractVisualContentWithVisionProvider(
             systemInstruction: ocrInstruction,
             prompt: ocrPrompt,
             temperature: 0.1,
-            maxOutputTokens: 1600,
-            timeoutMs: Math.min(14000, timeoutMs),
+            maxOutputTokens: 2200,
+            timeoutMs: Math.min(16000, timeoutMs),
             images: imageParts,
           }
         );
@@ -676,6 +691,16 @@ export async function generateMultiProviderStream(input: {
   const imageParts: ProviderImagePart[] = mediaParts
     .filter((p) => p.inlineData.mimeType.startsWith('image/'))
     .map((p) => p.inlineData);
+  const pdfParts: ProviderImagePart[] = mediaParts
+    .filter((p) => p.inlineData.mimeType === 'application/pdf')
+    .map((p) => p.inlineData);
+  const hasSparseBinaryPdf = (input.attachments || []).some(
+    (att) =>
+      att.kind === 'document' &&
+      att.mimeType === 'application/pdf' &&
+      Boolean(att.dataUrl) &&
+      (!att.extractedText || att.extractedText.trim().length < 60)
+  );
 
   const requestedProv: RequestedAiProvider =
     input.requestedProvider &&
@@ -719,21 +744,28 @@ export async function generateMultiProviderStream(input: {
     let promptForProvider = safePrompt;
     let usedVisionPreStep: StudioProviderName | undefined;
 
-    // If the student attached image(s) while routing to a text-only model (e.g. DeepSeek),
-    // transcribe equations/questions via the first configured Vision provider first so DeepSeek can reason over them cleanly.
-    if (imageParts.length > 0 && !providerSupportsVision(active.provider, active.model)) {
+    const needsImageOcr =
+      imageParts.length > 0 && !providerSupportsVision(active.provider, active.model);
+    const needsPdfOcr =
+      pdfParts.length > 0 && hasSparseBinaryPdf && active.provider !== 'gemini';
+
+    // If routing to a text-only model (e.g. DeepSeek) or non-PDF provider on a scanned PDF,
+    // transcribe equations/questions via a configured Vision provider first so reasoning works seamlessly.
+    if (needsImageOcr || needsPdfOcr) {
       if (!visionOcrAttempted) {
         visionOcrAttempted = true;
         cachedVisionOcr = await extractVisualContentWithVisionProvider(
           configuredProviders,
-          imageParts,
+          needsImageOcr ? imageParts : [],
+          needsPdfOcr ? pdfParts : [],
           effectiveTimeoutMs
         );
       }
       if (cachedVisionOcr?.ocrText) {
-        promptForProvider = `${safePrompt}\n\n[Vision OCR Transcription of Attached Image(s) via ${cachedVisionOcr.provider}]:\n${cachedVisionOcr.ocrText}`;
+        const label = needsImageOcr ? 'Attached Image(s)' : 'Attached PDF';
+        promptForProvider = `${safePrompt}\n\n[Vision OCR Transcription of ${label} via ${cachedVisionOcr.provider}]:\n${cachedVisionOcr.ocrText}`;
         usedVisionPreStep = cachedVisionOcr.provider;
-      } else {
+      } else if (needsImageOcr) {
         // Cannot read image directly without OCR; let a native Vision provider in queue handle it
         continue;
       }

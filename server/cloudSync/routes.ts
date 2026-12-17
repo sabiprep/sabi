@@ -64,6 +64,16 @@ const attachedQuestionSchema = z.strictObject({
   sourceMode: z.enum(['smart', 'custom', 'cbt_review', 'mistakes']),
 });
 
+const compactedAttachmentMetaSchema = z.strictObject({
+  id: z.string().trim().min(1).max(120),
+  kind: z.enum(['image', 'document']),
+  name: z.string().trim().min(1).max(160),
+  mimeType: z.string().trim().min(3).max(140),
+  sizeBytes: z.number().int().min(0).max(12_000_000),
+  thumbnailDataUrl: z.string().max(160_000).optional(),
+  extractedText: z.string().max(6000).optional(),
+});
+
 const assistantMessageSchema = z.strictObject({
   id: z.string().trim().min(1).max(160),
   role: z.enum(['user', 'assistant']),
@@ -77,6 +87,7 @@ const assistantMessageSchema = z.strictObject({
     .optional(),
   preparedDirectory: preparedDirectorySchema.nullable().optional(),
   attachedQuestion: attachedQuestionSchema.nullable().optional(),
+  attachments: z.array(compactedAttachmentMetaSchema).max(6).optional(),
   isAutomatedCoachBriefing: z.boolean().optional(),
   coachBriefingDate: z.string().trim().max(32).nullable().optional(),
 });

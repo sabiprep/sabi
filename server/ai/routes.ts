@@ -31,8 +31,10 @@ import {
 } from '../../src/utils/sabiChatIntent';
 import { inferSubjectAndTopicFromConversation } from '../../src/utils/topicAliasMapper';
 import {
+  decodeBase64DataUrl,
   fetchUrlsFromConversation,
   lookupVerifiedBankToolContext,
+  processUploadedAttachmentsTool,
 } from './assistantTools';
 
 const router = Router();
@@ -184,18 +186,18 @@ const chatAttachmentSchema = z.strictObject({
   id: z.string().trim().min(1).max(80),
   kind: z.enum(['image', 'document']),
   name: z.string().trim().min(1).max(160),
-  mimeType: z.string().trim().min(3).max(120),
+  mimeType: z.string().trim().min(3).max(140),
   sizeBytes: z.number().int().min(0).max(8_000_000).optional(),
   dataUrl: z
     .string()
     .max(3_600_000)
     .regex(
-      /^data:(?:image\/(?:jpeg|jpg|png|webp|gif)|application\/pdf);base64,[A-Za-z0-9+/=]+$/i,
-      'Attachment must be a valid base64 PNG, JPEG, WebP, GIF, or PDF data URL.'
+      /^data:(?:image\/(?:jpeg|jpg|png|webp|gif)|application\/pdf|application\/vnd\.openxmlformats-officedocument\.wordprocessingml\.document|text\/(?:plain|markdown|csv)|application\/json)(?:;[^,;]*)?;base64,[\sA-Za-z0-9+/=]+$/i,
+      'Attachment must be a valid base64 image, PDF, DOCX, or text data URL.'
     )
     .optional(),
   thumbnailDataUrl: z.string().max(160_000).optional(),
-  extractedText: z.string().max(24_000).optional(),
+  extractedText: z.string().max(32_000).optional(),
 });
 
 const chatRequestSchema = z.strictObject({
@@ -380,6 +382,8 @@ export function buildSabiChatSystemInstruction(params: {
   useGoogleSearch: boolean;
   hasUrlsRead?: boolean;
   attachmentCount?: number;
+  attachmentManifestSummary?: string;
+  hasValidImages?: boolean;
 }): string {
   const telemetry = params.learnerTelemetry || {};
   const onboarding =
@@ -467,8 +471,10 @@ export function buildSabiChatSystemInstruction(params: {
     `Live Telemetry Snapshot: DaysToJamb=${typeof telemetry.daysToJamb === 'number' ? telemetry.daysToJamb : 'Upcoming'}; OverallAccuracy=${typeof telemetry.overallAccuracyPercent === 'number' ? `${telemetry.overallAccuracyPercent}%` : 'Calibrating'}; ActiveMistakes=${typeof telemetry.activeMistakesCount === 'number' ? telemetry.activeMistakesCount : 0}; Thread=${params.isAutomatedCoachThread ? 'Daily Coach' : 'Tutor Chat'}${topFailures ? `; Failures=${topFailures}` : ''}.`,
     `Approved Knowledge Library (DB RAG): ${params.approvedRagContext || 'Rely on verified Nigerian UTME syllabus principles.'}`,
     `Verified Question Bank Exemplars: ${params.exemplarContext || 'None matched directly.'}`,
-    `Active SABI Assistant Tools: AttachedFiles=${params.attachmentCount ?? 0} (images inspected directly with vision + extracted document text); URLReader=${params.hasUrlsRead ? 'ACTIVE (extracted webpage content supplied in prompt)' : 'READY'}; WebSearch=${params.useGoogleSearch ? 'ACTIVE (googleSearch enabled)' : 'AUTO'}; PracticeLaunchers=ACTIVE (Smart/Custom/CBT interactive launchers attached by UI).`,
-    params.useGoogleSearch || params.hasUrlsRead
+    `Active SABI Assistant Tools: AttachedFiles=${params.attachmentCount ?? 0} (${params.attachmentManifestSummary || 'images inspected directly with vision + extracted document text'}); URLReader=${params.hasUrlsRead ? 'ACTIVE (extracted webpage content supplied in prompt)' : 'READY'}; WebSearch=${params.useGoogleSearch ? 'ACTIVE (googleSearch enabled)' : 'AUTO'}; PracticeLaunchers=ACTIVE (Smart/Custom/CBT interactive launchers attached by UI).`,
+    params.hasValidImages
+      ? 'CRITICAL VISION & FILE TOOL DIRECTIVE: Valid verified image pixel buffer(s) and/or extracted file text are delivered directly in this request. Inspect EVERY attached photo and document page thoroughly (including equations, handwriting, diagrams, tables, and multiple pages) and answer all questions directly. NEVER claim an image did not come through or is unreadable when valid pixel data or OCR transcription is attached; only point out specific blurry lines if a cropped region is genuinely illegible.'
+      : params.useGoogleSearch || params.hasUrlsRead
       ? 'Web & URL Grounding Rules: Ground answers accurately in the retrieved webpage excerpts and Google Search sources. Cite real domains/titles cleanly and never fabricate URLs or unverified facts.'
       : 'Use verified UTME syllabus principles, uploaded files/photos, and attached DB knowledge.',
     intentDirective,
@@ -936,6 +942,8 @@ router.post(
         explanationPreference ||
         (/brief|straight|short/i.test(onboardingExplRaw) ? 'short' : 'detailed');
 
+      const attachmentToolResult = processUploadedAttachmentsTool(attachments);
+
       const systemInstruction = buildSabiChatSystemInstruction({
         firstName,
         targetScore: effectiveTargetScore,
@@ -958,23 +966,15 @@ router.post(
         isAutomatedCoachThread,
         useGoogleSearch,
         hasUrlsRead,
-        attachmentCount: attachments?.length || 0,
-      });
-
-      const attachmentContextLines = (attachments || []).map((att, idx) => {
-        if (att.kind === 'image') {
-          return `[Attached Image ${idx + 1}: "${att.name}" (${att.mimeType}) — inspect carefully as homework/assignment/diagram context.]`;
-        }
-        const docBody = att.extractedText
-          ? `\n--- Begin File "${att.name}" ---\n${att.extractedText.slice(0, 14000)}\n--- End File ---`
-          : `[Attached Document ${idx + 1}: "${att.name}" (${att.mimeType})]`;
-        return docBody;
+        attachmentCount: attachmentToolResult.enrichedAttachments.length,
+        attachmentManifestSummary: attachmentToolResult.manifestSummary,
+        hasValidImages: attachmentToolResult.hasValidImages,
       });
 
       const conversationPrompt = [
         ...messages.map((message) => `${message.role === 'user' ? 'Student' : 'Sabi'}: ${message.content}`),
-        ...(attachmentContextLines.length > 0
-          ? ['', 'Attached Student Files & Photos:', ...attachmentContextLines]
+        ...(attachmentToolResult.attachmentPromptBlock
+          ? ['', 'Attached Student Files & Photos (Inspected):', attachmentToolResult.attachmentPromptBlock]
           : []),
         ...(urlToolResult.urlToolContext
           ? ['', 'Retrieved Webpage Content (URL Reader Tool):', urlToolResult.urlToolContext]
@@ -1026,7 +1026,7 @@ router.post(
             const streamRes = await generateMultiProviderStream({
               systemInstruction,
               prompt: conversationPrompt,
-              attachments: (attachments || []).map((att) => ({
+              attachments: attachmentToolResult.enrichedAttachments.map((att) => ({
                 kind: att.kind,
                 name: att.name,
                 mimeType: att.mimeType,
@@ -1053,6 +1053,15 @@ router.post(
             failoverUsed = streamRes.failoverUsed === true;
             visionPreStepProvider = streamRes.visionPreStepProvider;
           } else {
+            const gatewayImages = attachmentToolResult.enrichedAttachments
+              .filter((att) => att.kind === 'image' && att.dataUrl)
+              .map((att) => decodeBase64DataUrl(att.dataUrl))
+              .filter((decoded): decoded is NonNullable<typeof decoded> => Boolean(decoded))
+              .map((decoded) => ({
+                mimeType: decoded.mimeType,
+                data: decoded.normalizedBase64,
+              }));
+
             const generated = await generateAIText({
               control: {
                 db: supabaseAdmin,
@@ -1063,6 +1072,7 @@ router.post(
               task: 'tutor_chat',
               systemInstruction,
               prompt: conversationPrompt,
+              ...(gatewayImages.length > 0 ? { images: gatewayImages } : {}),
               temperature: 0.35,
               maxOutputTokens: explanationPreference === 'short' ? 2000 : 3400,
               timeoutMs: 30000,

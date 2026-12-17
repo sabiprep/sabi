@@ -18,6 +18,7 @@ export type AIGenerationInput = {
   task: AITask;
   systemInstruction: string;
   prompt: string;
+  images?: Array<{ mimeType: string; data: string }>;
   temperature?: number;
   maxOutputTokens?: number;
   timeoutMs?: number;

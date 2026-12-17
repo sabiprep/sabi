@@ -1,5 +1,6 @@
 import dns from 'node:dns/promises';
 import net from 'node:net';
+import zlib from 'node:zlib';
 import { CURATED_STARTER_QUESTIONS } from '../../src/data/curatedStarterQuestions';
 import { SEED_QUESTIONS } from '../../src/data/questions';
 import { isQuestionMissingRequiredMedia } from '../../src/utils/questionFingerprinting';
@@ -624,3 +625,672 @@ export async function lookupVerifiedBankToolContext(input: {
 
   return collected;
 }
+
+// ============================================================================
+// Stage A4 — Server File-Reading & Deep Vision Inspection Pre-Tools
+// ============================================================================
+
+export interface ServerAttachmentInput {
+  id: string;
+  kind: 'image' | 'document';
+  name: string;
+  mimeType: string;
+  sizeBytes?: number;
+  dataUrl?: string;
+  thumbnailDataUrl?: string;
+  extractedText?: string;
+}
+
+export interface InspectedImageReport {
+  id: string;
+  name: string;
+  mimeType: string;
+  valid: boolean;
+  byteLength: number;
+  width?: number;
+  height?: number;
+  issue?: string;
+}
+
+export interface InspectedDocReport {
+  id: string;
+  name: string;
+  mimeType: string;
+  extractionMethod: 'server_pdf_zlib' | 'server_docx_zip' | 'structured_text' | 'client_text' | 'native_binary';
+  extractedChars: number;
+  hasNativeBinary: boolean;
+}
+
+export interface ProcessedAttachmentsToolResult {
+  enrichedAttachments: ServerAttachmentInput[];
+  inspectedImages: InspectedImageReport[];
+  inspectedDocs: InspectedDocReport[];
+  hasValidImages: boolean;
+  hasBinaryPdf: boolean;
+  attachmentPromptBlock: string;
+  manifestSummary: string;
+}
+
+const MAX_SERVER_DOC_TEXT_CHARS = 28_000;
+
+export function decodeBase64DataUrl(
+  rawDataUrl?: string | null
+): { mimeType: string; normalizedBase64: string; normalizedDataUrl: string; buffer: Buffer } | null {
+  if (!rawDataUrl || typeof rawDataUrl !== 'string') return null;
+  const trimmed = rawDataUrl.trim();
+  const match = trimmed.match(/^data:([a-z0-9.+-]+\/[a-z0-9.+-]+)(?:;[^,;]*)?;base64,([\s\S]+)$/i);
+  if (!match) return null;
+
+  const mimeType = match[1].toLowerCase() === 'image/jpg' ? 'image/jpeg' : match[1].toLowerCase();
+  const normalizedBase64 = match[2].replace(/\s+/g, '');
+  if (!normalizedBase64 || !/^[A-Za-z0-9+/=]+$/.test(normalizedBase64)) {
+    return null;
+  }
+  try {
+    const buffer = Buffer.from(normalizedBase64, 'base64');
+    if (buffer.length === 0) return null;
+    return {
+      mimeType,
+      normalizedBase64,
+      normalizedDataUrl: `data:${mimeType};base64,${normalizedBase64}`,
+      buffer,
+    };
+  } catch {
+    return null;
+  }
+}
+
+function unescapePdfLiteral(raw: string): string {
+  let out = '';
+  for (let i = 0; i < raw.length; i += 1) {
+    const ch = raw[i];
+    if (ch !== '\\') {
+      out += ch;
+      continue;
+    }
+    const next = raw[i + 1];
+    if (next === undefined) break;
+    if (next === 'n') {
+      out += '\n';
+      i += 1;
+    } else if (next === 'r') {
+      out += '\r';
+      i += 1;
+    } else if (next === 't') {
+      out += '\t';
+      i += 1;
+    } else if (next === 'b' || next === 'f') {
+      out += ' ';
+      i += 1;
+    } else if (next === '\\' || next === '(' || next === ')') {
+      out += next;
+      i += 1;
+    } else if (/[0-7]/.test(next)) {
+      const oct = raw.slice(i + 1, i + 4).match(/^[0-7]{1,3}/)?.[0] || next;
+      const code = parseInt(oct, 8);
+      if (code >= 32 && code <= 126) {
+        out += String.fromCharCode(code);
+      }
+      i += oct.length;
+    } else {
+      out += next;
+      i += 1;
+    }
+  }
+  return out;
+}
+
+function decodePdfHexString(hexRaw: string): string {
+  const clean = hexRaw.replace(/[^0-9A-Fa-f]/g, '');
+  if (clean.length < 2) return '';
+  const padded = clean.length % 2 === 1 ? `${clean}0` : clean;
+  const buf = Buffer.from(padded, 'hex');
+  // UTF-16BE BOM: FE FF
+  if (buf.length >= 2 && buf[0] === 0xfe && buf[1] === 0xff) {
+    let text = '';
+    for (let i = 2; i + 1 < buf.length; i += 2) {
+      const code = (buf[i] << 8) | buf[i + 1];
+      if (code >= 32 && code !== 0xfffd) {
+        text += String.fromCharCode(code);
+      }
+    }
+    return text;
+  }
+  return buf.toString('latin1').replace(/[^\x20-\x7E\n\r\t]/g, '');
+}
+
+function extractTextFromPdfContentStream(contentStr: string): string {
+  const chunks: string[] = [];
+
+  // Parse parenthesized literals (supports 1-level nested parens inside PDF literal) + hex strings before Tj / TJ / '
+  const opRegex = /(\[(?:[^[\]]|\[[^\]]*\])*\])\s*TJ|(\((?:\\.|[^()\\]|\([^()]*\))*\))\s*(?:Tj|'|")|<([0-9A-Fa-f\s]+)>\s*(?:Tj|')/g;
+  let match: RegExpExecArray | null;
+  while ((match = opRegex.exec(contentStr)) !== null) {
+    if (match[1]) {
+      // TJ array: [(hello) -120 (world)] or [<0041> -20 <0042>]
+      const arrayBody = match[1];
+      const partRegex = /\((?:\\.|[^()\\]|\([^()]*\))*\)|<([0-9A-Fa-f\s]+)>/g;
+      let partMatch: RegExpExecArray | null;
+      let line = '';
+      while ((partMatch = partRegex.exec(arrayBody)) !== null) {
+        if (partMatch[1]) {
+          line += decodePdfHexString(partMatch[1]);
+        } else {
+          line += unescapePdfLiteral(partMatch[0].slice(1, -1));
+        }
+      }
+      if (line.trim()) chunks.push(line.trim());
+    } else if (match[2]) {
+      const decoded = unescapePdfLiteral(match[2].slice(1, -1)).trim();
+      if (decoded) chunks.push(decoded);
+    } else if (match[3]) {
+      const decoded = decodePdfHexString(match[3]).trim();
+      if (decoded) chunks.push(decoded);
+    }
+    if (chunks.length >= 2500) break;
+  }
+
+  return chunks
+    .join(' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+/**
+ * Extracts text cleanly from both uncompressed and FlateDecode-compressed PDFs
+ * using Node's native `zlib.inflateSync` / `zlib.inflateRawSync`.
+ */
+export function extractPdfTextFromBuffer(buffer: Buffer): string {
+  if (!Buffer.isBuffer(buffer) || buffer.length === 0) return '';
+  const latin1 = buffer.toString('latin1');
+  const sections: string[] = [];
+
+  // 1. Scan any uncompressed literal operators directly
+  const direct = extractTextFromPdfContentStream(latin1);
+  if (direct && /[A-Za-z0-9]/.test(direct)) {
+    sections.push(direct);
+  }
+
+  // 2. Decompress all PDF stream objects (FlateDecode / compressed content streams)
+  const streamRegex = /stream\r?\n([\s\S]*?)\r?\n?endstream/g;
+  let streamMatch: RegExpExecArray | null;
+  let inflatedStreams = 0;
+
+  while ((streamMatch = streamRegex.exec(latin1)) !== null && inflatedStreams < 80) {
+    const bodyLatin1 = streamMatch[1];
+    if (!bodyLatin1 || bodyLatin1.length > 2_500_000) continue;
+
+    // Locate start byte offset in original binary Buffer to preserve exact binary bytes
+    const headerStart = streamMatch.index;
+    const lineBreakOffset = latin1.indexOf('\n', headerStart);
+    if (lineBreakOffset === -1) continue;
+    const startByte = lineBreakOffset + 1;
+    let endByte = streamMatch.index + streamMatch[0].length - 'endstream'.length;
+    while (endByte > startByte && (buffer[endByte - 1] === 0x0a || buffer[endByte - 1] === 0x0d)) {
+      endByte -= 1;
+    }
+    if (endByte <= startByte) continue;
+
+    const compressedSlice = buffer.subarray(startByte, endByte);
+    let decompressed: Buffer | null = null;
+    try {
+      decompressed = zlib.inflateSync(compressedSlice);
+    } catch {
+      try {
+        decompressed = zlib.inflateRawSync(compressedSlice);
+      } catch {
+        decompressed = null;
+      }
+    }
+
+    if (decompressed && decompressed.length > 0) {
+      inflatedStreams += 1;
+      const streamText = decompressed.toString('latin1');
+      if (/\b(?:BT|Tj|TJ|Tf)\b/.test(streamText)) {
+        const parsed = extractTextFromPdfContentStream(streamText);
+        if (parsed && /[A-Za-z0-9]/.test(parsed)) {
+          sections.push(parsed);
+        }
+      }
+    }
+  }
+
+  return sections
+    .join('\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim()
+    .slice(0, MAX_SERVER_DOC_TEXT_CHARS);
+}
+
+function decodeServerXmlEntities(raw: string): string {
+  return raw
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&apos;/g, "'")
+    .replace(/&#(\d+);/g, (_, dec) => {
+      const code = Number(dec);
+      return Number.isFinite(code) && code > 0 ? String.fromCodePoint(code) : '';
+    });
+}
+
+function wordXmlToServerMarkdown(xmlText: string): string {
+  const withTables = xmlText.replace(/<w:tbl\b[^>]*>([\s\S]*?)<\/w:tbl>/gi, (_tbl, tableBody) => {
+    const rows: string[] = [];
+    const trMatches = String(tableBody).match(/<w:tr\b[^>]*>[\s\S]*?<\/w:tr>/gi) || [];
+    for (const tr of trMatches) {
+      const cells: string[] = [];
+      const tcMatches = tr.match(/<w:tc\b[^>]*>[\s\S]*?<\/w:tc>/gi) || [];
+      for (const tc of tcMatches) {
+        const cellText = decodeServerXmlEntities(
+          tc
+            .replace(/<w:p\b[^>]*>/gi, ' ')
+            .replace(/<[^>]+>/g, '')
+            .replace(/\s+/g, ' ')
+            .trim()
+        );
+        cells.push(cellText.replace(/\|/g, '/'));
+      }
+      if (cells.some(Boolean)) {
+        rows.push(`| ${cells.join(' | ')} |`);
+      }
+    }
+    if (rows.length >= 2) {
+      const colCount = rows[0].split('|').length - 2;
+      rows.splice(1, 0, `| ${Array(Math.max(1, colCount)).fill('---').join(' | ')} |`);
+    }
+    return `\n${rows.join('\n')}\n`;
+  });
+
+  return decodeServerXmlEntities(
+    withTables
+      .replace(/<w:p\b[^>]*>/gi, '\n')
+      .replace(/<w:tab\s*\/>/gi, '\t')
+      .replace(/<w:br\s*[^>]*\/>/gi, '\n')
+      .replace(/<[^>]+>/g, '')
+  )
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+}
+
+/**
+ * Extracts paragraphs, headers/footers, and Word tables cleanly from a `.docx` buffer on the server
+ * via ZIP central directory + `zlib.inflateRawSync`.
+ */
+export function extractDocxTextFromBuffer(buffer: Buffer): string {
+  if (!Buffer.isBuffer(buffer) || buffer.length < 30) return '';
+
+  const readSlice = (dataStart: number, compSize: number, compression: number): string => {
+    if (compSize <= 0 || dataStart + compSize > buffer.length) return '';
+    const slice = buffer.subarray(dataStart, dataStart + compSize);
+    if (compression === 0) return slice.toString('utf8');
+    if (compression === 8) {
+      try {
+        return zlib.inflateRawSync(slice).toString('utf8');
+      } catch {
+        return '';
+      }
+    }
+    return '';
+  };
+
+  // Search EOCD (PK\x05\x06)
+  let eocdOffset = -1;
+  const searchStart = Math.max(0, buffer.length - 65557);
+  for (let i = buffer.length - 22; i >= searchStart; i -= 1) {
+    if (buffer[i] === 0x50 && buffer[i + 1] === 0x4b && buffer[i + 2] === 0x05 && buffer[i + 3] === 0x06) {
+      eocdOffset = i;
+      break;
+    }
+  }
+
+  const xmlParts: Array<{ name: string; xml: string }> = [];
+
+  if (eocdOffset !== -1) {
+    const cdSize = buffer.readUInt32LE(eocdOffset + 12);
+    const cdOffset = buffer.readUInt32LE(eocdOffset + 16);
+    let ptr = cdOffset;
+    const end = Math.min(buffer.length, cdOffset + cdSize);
+
+    while (ptr + 46 <= end) {
+      if (buffer[ptr] === 0x50 && buffer[ptr + 1] === 0x4b && buffer[ptr + 2] === 0x01 && buffer[ptr + 3] === 0x02) {
+        const compression = buffer.readUInt16LE(ptr + 10);
+        const compSize = buffer.readUInt32LE(ptr + 20);
+        const nameLen = buffer.readUInt16LE(ptr + 28);
+        const extraLen = buffer.readUInt16LE(ptr + 30);
+        const commentLen = buffer.readUInt16LE(ptr + 32);
+        const loc = buffer.readUInt32LE(ptr + 42);
+        const name = buffer.subarray(ptr + 46, ptr + 46 + nameLen).toString('utf8');
+
+        if (/^word\/(document|header\d*|footer\d*)\.xml$/i.test(name) && loc + 30 <= buffer.length) {
+          const lNameLen = buffer.readUInt16LE(loc + 26);
+          const lExtraLen = buffer.readUInt16LE(loc + 28);
+          const dataStart = loc + 30 + lNameLen + lExtraLen;
+          const xml = readSlice(dataStart, compSize, compression);
+          if (xml) xmlParts.push({ name, xml });
+        }
+        ptr += 46 + nameLen + extraLen + commentLen;
+      } else {
+        break;
+      }
+    }
+  }
+
+  if (xmlParts.length === 0) {
+    // Local file header scan fallback
+    let offset = 0;
+    while (offset + 30 <= buffer.length) {
+      if (buffer[offset] === 0x50 && buffer[offset + 1] === 0x4b && buffer[offset + 2] === 0x03 && buffer[offset + 3] === 0x04) {
+        const compression = buffer.readUInt16LE(offset + 8);
+        const compSize = buffer.readUInt32LE(offset + 18);
+        const nameLen = buffer.readUInt16LE(offset + 26);
+        const extraLen = buffer.readUInt16LE(offset + 28);
+        const nameStart = offset + 30;
+        const dataStart = nameStart + nameLen + extraLen;
+        const name = buffer.subarray(nameStart, nameStart + nameLen).toString('utf8');
+        if (/^word\/(document|header\d*|footer\d*)\.xml$/i.test(name)) {
+          const xml = readSlice(dataStart, compSize, compression);
+          if (xml) xmlParts.push({ name, xml });
+        }
+        offset = Math.max(offset + 30, dataStart + Math.max(0, compSize));
+      } else {
+        offset += 1;
+      }
+    }
+  }
+
+  xmlParts.sort((a, b) => {
+    if (a.name === 'word/document.xml') return -1;
+    if (b.name === 'word/document.xml') return 1;
+    return a.name.localeCompare(b.name);
+  });
+
+  return xmlParts
+    .map((p) => wordXmlToServerMarkdown(p.xml))
+    .filter(Boolean)
+    .join('\n\n')
+    .slice(0, MAX_SERVER_DOC_TEXT_CHARS);
+}
+
+function parseImageDimensionsFromBuffer(
+  buffer: Buffer,
+  declaredMime: string
+): { validFormat: boolean; detectedMime: string; width?: number; height?: number } {
+  if (buffer.length < 12) {
+    return { validFormat: false, detectedMime: declaredMime };
+  }
+
+  // PNG: 89 50 4E 47 0D 0A 1A 0A + IHDR
+  if (
+    buffer[0] === 0x89 &&
+    buffer[1] === 0x50 &&
+    buffer[2] === 0x4e &&
+    buffer[3] === 0x47
+  ) {
+    const width = buffer.length >= 24 ? buffer.readUInt32BE(16) : undefined;
+    const height = buffer.length >= 24 ? buffer.readUInt32BE(20) : undefined;
+    return { validFormat: true, detectedMime: 'image/png', width, height };
+  }
+
+  // JPEG: FF D8 FF ... SOF0 (C0) / SOF2 (C2)
+  if (buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff) {
+    let i = 2;
+    let width: number | undefined;
+    let height: number | undefined;
+    while (i + 9 < buffer.length) {
+      if (buffer[i] !== 0xff) {
+        i += 1;
+        continue;
+      }
+      const marker = buffer[i + 1];
+      if (marker === 0xd8 || marker === 0xd9 || marker === 0x01 || (marker >= 0xd0 && marker <= 0xd7)) {
+        i += 2;
+        continue;
+      }
+      if (i + 4 > buffer.length) break;
+      const segLen = buffer.readUInt16BE(i + 2);
+      if (segLen < 2) break;
+      if (
+        (marker === 0xc0 || marker === 0xc1 || marker === 0xc2 || marker === 0xc3) &&
+        i + 9 <= buffer.length
+      ) {
+        height = buffer.readUInt16BE(i + 5);
+        width = buffer.readUInt16BE(i + 7);
+        break;
+      }
+      i += 2 + segLen;
+    }
+    return { validFormat: true, detectedMime: 'image/jpeg', width, height };
+  }
+
+  // GIF: GIF87a / GIF89a
+  if (buffer.subarray(0, 4).toString('ascii') === 'GIF8' && buffer.length >= 10) {
+    return {
+      validFormat: true,
+      detectedMime: 'image/gif',
+      width: buffer.readUInt16LE(6),
+      height: buffer.readUInt16LE(8),
+    };
+  }
+
+  // WebP: RIFF....WEBP
+  if (
+    buffer.subarray(0, 4).toString('ascii') === 'RIFF' &&
+    buffer.subarray(8, 12).toString('ascii') === 'WEBP'
+  ) {
+    let width: number | undefined;
+    let height: number | undefined;
+    const chunk = buffer.subarray(12, 16).toString('ascii');
+    if (chunk === 'VP8X' && buffer.length >= 30) {
+      width = 1 + buffer.readUIntLE(24, 3);
+      height = 1 + buffer.readUIntLE(27, 3);
+    } else if (chunk === 'VP8 ' && buffer.length >= 30) {
+      width = buffer.readUInt16LE(26) & 0x3fff;
+      height = buffer.readUInt16LE(28) & 0x3fff;
+    }
+    return { validFormat: true, detectedMime: 'image/webp', width, height };
+  }
+
+  return { validFormat: false, detectedMime: declaredMime };
+}
+
+/**
+ * Validates attached image pixel buffers and builds an explicit verified manifest so the model
+ * knows exact delivered pixel dimensions/formats and can never mistakenly report missing images.
+ */
+export function inspectAttachedVisualsTool(
+  attachments: ServerAttachmentInput[]
+): {
+  inspectedImages: InspectedImageReport[];
+  normalizedAttachments: ServerAttachmentInput[];
+  hasValidImages: boolean;
+} {
+  const inspectedImages: InspectedImageReport[] = [];
+  const normalizedAttachments: ServerAttachmentInput[] = [];
+
+  for (const att of attachments) {
+    if (att.kind !== 'image') {
+      normalizedAttachments.push(att);
+      continue;
+    }
+    const candidateUrl = att.dataUrl || att.thumbnailDataUrl;
+    const decoded = decodeBase64DataUrl(candidateUrl);
+    if (!decoded) {
+      inspectedImages.push({
+        id: att.id,
+        name: att.name,
+        mimeType: att.mimeType,
+        valid: false,
+        byteLength: 0,
+        issue: 'Missing or invalid base64 image payload.',
+      });
+      normalizedAttachments.push(att);
+      continue;
+    }
+
+    const probe = parseImageDimensionsFromBuffer(decoded.buffer, decoded.mimeType);
+    if (!probe.validFormat || decoded.buffer.length < 32) {
+      inspectedImages.push({
+        id: att.id,
+        name: att.name,
+        mimeType: decoded.mimeType,
+        valid: false,
+        byteLength: decoded.buffer.length,
+        issue: 'Image buffer header is truncated or unreadable.',
+      });
+      normalizedAttachments.push(att);
+      continue;
+    }
+
+    inspectedImages.push({
+      id: att.id,
+      name: att.name,
+      mimeType: probe.detectedMime,
+      valid: true,
+      byteLength: decoded.buffer.length,
+      width: probe.width,
+      height: probe.height,
+    });
+    normalizedAttachments.push({
+      ...att,
+      mimeType: probe.detectedMime,
+      dataUrl: `data:${probe.detectedMime};base64,${decoded.normalizedBase64}`,
+    });
+  }
+
+  return {
+    inspectedImages,
+    normalizedAttachments,
+    hasValidImages: inspectedImages.some((r) => r.valid),
+  };
+}
+
+/**
+ * Server Attachment Pre-Tool:
+ * - Inspects and validates every attached image pixel buffer (`inspectAttachedVisualsTool`)
+ * - Decompresses FlateDecode PDFs & extracts Word tables/paragraphs from DOCX buffers
+ * - Formats structured attachment context blocks cleanly for Gemini, DeepSeek, OpenAI, and Anthropic
+ */
+export function processUploadedAttachmentsTool(
+  attachments?: ServerAttachmentInput[] | null
+): ProcessedAttachmentsToolResult {
+  const list = Array.isArray(attachments) ? attachments : [];
+  if (list.length === 0) {
+    return {
+      enrichedAttachments: [],
+      inspectedImages: [],
+      inspectedDocs: [],
+      hasValidImages: false,
+      hasBinaryPdf: false,
+      attachmentPromptBlock: '',
+      manifestSummary: 'None',
+    };
+  }
+
+  const visualResult = inspectAttachedVisualsTool(list);
+  const enrichedAttachments: ServerAttachmentInput[] = [];
+  const inspectedDocs: InspectedDocReport[] = [];
+  const contextLines: string[] = [];
+  let hasBinaryPdf = false;
+  let imageIdx = 0;
+  let docIdx = 0;
+
+  for (const item of visualResult.normalizedAttachments) {
+    if (item.kind === 'image') {
+      imageIdx += 1;
+      const report = visualResult.inspectedImages.find((r) => r.id === item.id);
+      if (report?.valid) {
+        const dims =
+          report.width && report.height ? ` ${report.width}x${report.height}px,` : '';
+        const kb = Math.max(1, Math.round(report.byteLength / 1024));
+        contextLines.push(
+          `[Attached Photo ${imageIdx}: "${item.name}" (${report.mimeType},${dims} ${kb} KB) — VALID pixel buffer delivered directly. Read ALL visible text, math, equations, diagrams, tables, and handwriting carefully.]`
+        );
+      } else {
+        contextLines.push(
+          `[Attached Photo ${imageIdx}: "${item.name}" (${item.mimeType}) — Warning: ${report?.issue || 'unreadable image buffer'}.]`
+        );
+      }
+      enrichedAttachments.push(item);
+      continue;
+    }
+
+    docIdx += 1;
+    let finalExtracted = (item.extractedText || '').trim();
+    let finalDataUrl = item.dataUrl;
+    let extractionMethod: InspectedDocReport['extractionMethod'] = finalExtracted
+      ? 'client_text'
+      : 'native_binary';
+
+    const decodedDoc = decodeBase64DataUrl(item.dataUrl);
+    const isPdf =
+      item.mimeType.toLowerCase().includes('pdf') || item.name.toLowerCase().endsWith('.pdf');
+    const isDocx =
+      item.mimeType.toLowerCase().includes('wordprocessingml') ||
+      item.name.toLowerCase().endsWith('.docx');
+
+    if (decodedDoc) {
+      finalDataUrl = decodedDoc.normalizedDataUrl;
+      if (isPdf) {
+        hasBinaryPdf = true;
+        const serverPdfText = extractPdfTextFromBuffer(decodedDoc.buffer);
+        if (serverPdfText.length > finalExtracted.length) {
+          finalExtracted = serverPdfText;
+          extractionMethod = 'server_pdf_zlib';
+        }
+      } else if (isDocx) {
+        const serverDocxText = extractDocxTextFromBuffer(decodedDoc.buffer);
+        if (serverDocxText.length > finalExtracted.length) {
+          finalExtracted = serverDocxText;
+          extractionMethod = 'server_docx_zip';
+        }
+      }
+    } else if (finalExtracted) {
+      extractionMethod =
+        item.name.toLowerCase().endsWith('.csv') || item.name.toLowerCase().endsWith('.json')
+          ? 'structured_text'
+          : 'client_text';
+    }
+
+    const enrichedDoc: ServerAttachmentInput = {
+      ...item,
+      ...(finalDataUrl ? { dataUrl: finalDataUrl } : {}),
+      ...(finalExtracted ? { extractedText: finalExtracted } : {}),
+    };
+    enrichedAttachments.push(enrichedDoc);
+
+    inspectedDocs.push({
+      id: item.id,
+      name: item.name,
+      mimeType: item.mimeType,
+      extractionMethod,
+      extractedChars: finalExtracted.length,
+      hasNativeBinary: Boolean(decodedDoc),
+    });
+
+    if (finalExtracted) {
+      contextLines.push(
+        `--- Begin File ${docIdx}: "${item.name}" (${item.mimeType}, extracted via ${extractionMethod}, ${finalExtracted.length} chars) ---\n${finalExtracted.slice(0, 18000)}\n--- End File "${item.name}" ---`
+      );
+    } else {
+      contextLines.push(
+        `[Attached Document ${docIdx}: "${item.name}" (${item.mimeType}) — binary PDF attached for direct multimodal/OCR page inspection.]`
+      );
+    }
+  }
+
+  const validImgCount = visualResult.inspectedImages.filter((r) => r.valid).length;
+  const manifestSummary = `${validImgCount} image(s) verified, ${inspectedDocs.length} document(s) processed`;
+
+  return {
+    enrichedAttachments,
+    inspectedImages: visualResult.inspectedImages,
+    inspectedDocs,
+    hasValidImages: visualResult.hasValidImages,
+    hasBinaryPdf,
+    attachmentPromptBlock: contextLines.join('\n\n'),
+    manifestSummary,
+  };
+}
+

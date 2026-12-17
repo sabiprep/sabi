@@ -10,7 +10,9 @@ import {
   ChevronLeft,
   Clock,
   Copy,
+  Download,
   ExternalLink,
+  Eye,
   FileText,
   Gem,
   Globe,
@@ -30,6 +32,8 @@ import {
   Trash2,
   X,
   Zap,
+  ZoomIn,
+  ZoomOut,
 } from 'lucide-react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { Capacitor } from '@capacitor/core';
@@ -43,6 +47,7 @@ import {
 } from '../components/common/QuestionContentRenderer';
 import MathText from '../components/MathText';
 import {
+  budgetAttachmentsForApiRequest,
   compactAttachmentForStorage,
   isSupportedDocumentFile,
   isSupportedImageFile,
@@ -53,6 +58,11 @@ import {
   processImageAttachment,
   type AssistantAttachmentPayload,
 } from '../utils/assistantAttachments';
+import {
+  hydrateAttachmentFromLocalCache,
+  hydrateAttachmentsFromLocalCache,
+  saveAttachmentsToLocalCache,
+} from '../utils/sabiAttachmentCache';
 import {
   buildAskSabiPromptFromHandoff,
   buildClientSyllabusChatReply,
@@ -282,12 +292,38 @@ export function Screen23SabiAssistantWonderland() {
   const [modelMenuOpen, setModelMenuOpen] = useState(false);
   const [attachmentError, setAttachmentError] = useState<string | null>(null);
   const [isProcessingAttachments, setIsProcessingAttachments] = useState(false);
+  const [viewingAttachment, setViewingAttachment] = useState<AssistantAttachmentPayload | null>(null);
+  const [viewerZoomed, setViewerZoomed] = useState(false);
+  const [viewerTextCopied, setViewerTextCopied] = useState(false);
   const [isSending, setIsSending] = useState(false);
   const [streamingPreviewText, setStreamingPreviewText] = useState('');
   const [errorBanner, setErrorBanner] = useState<ChatErrorBanner | null>(null);
   const [copiedMsgId, setCopiedMsgId] = useState<string | null>(null);
   const [keyboardOpen, setKeyboardOpen] = useState(false);
   const [webViewportHeight, setWebViewportHeight] = useState<number | null>(null);
+
+  useEffect(() => {
+    if (!viewingAttachment) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setViewingAttachment(null);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [viewingAttachment]);
+
+  const openAttachmentViewer = useCallback((att: AssistantAttachmentPayload) => {
+    playTapSafe();
+    setViewerZoomed(false);
+    setViewerTextCopied(false);
+    setViewingAttachment(att);
+    void hydrateAttachmentFromLocalCache(att).then((hydrated) => {
+      setViewingAttachment((current) =>
+        current && current.id === hydrated.id ? hydrated : current
+      );
+    });
+  }, []);
 
   const threadEndRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLTextAreaElement | null>(null);
@@ -1037,6 +1073,7 @@ export function Screen23SabiAssistantWonderland() {
 
       if (added.length > 0) {
         playTapSafe();
+        void saveAttachmentsToLocalCache(added);
         setPendingAttachments((prev) =>
           [...prev, ...added].slice(0, MAX_ASSISTANT_TOTAL_ATTACHMENTS)
         );
@@ -1195,11 +1232,52 @@ export function Screen23SabiAssistantWonderland() {
     );
     setStreamingPreviewText('');
 
+    let requestAttachments: AssistantAttachmentPayload[] = [];
+    if (attachmentsToUse.length > 0) {
+      await saveAttachmentsToLocalCache(attachmentsToUse);
+      const hydrated = await hydrateAttachmentsFromLocalCache(attachmentsToUse);
+      requestAttachments = budgetAttachmentsForApiRequest(hydrated);
+    } else {
+      // Follow-up turns: automatically re-hydrate recent thread attachments from local cache
+      const priorUserMsgs = (updatedSession?.messages || []).filter(
+        (m) => m.id !== userMsg.id && m.role === 'user'
+      );
+      let recentAttachmentMsg: AssistantChatMessage | undefined;
+      let userTurnsBack = 0;
+      for (let i = priorUserMsgs.length - 1; i >= 0 && userTurnsBack < 4; i -= 1) {
+        userTurnsBack += 1;
+        if (priorUserMsgs[i].attachments && priorUserMsgs[i].attachments!.length > 0) {
+          recentAttachmentMsg = priorUserMsgs[i];
+          break;
+        }
+      }
+      const referencesMedia =
+        userTurnsBack <= 1 ||
+        /\b(image|photo|picture|pic|screenshot|file|document|pdf|docx|upload|diagram|table|page|question\s*\d+|number\s*\d+|step\s*\d+|above|that|those|explain\s+(?:it|more|again)|check)\b/i.test(
+          trimmed
+        );
+      if (recentAttachmentMsg?.attachments?.length && referencesMedia) {
+        const hydratedFollowUp = await hydrateAttachmentsFromLocalCache(
+          recentAttachmentMsg.attachments
+        );
+        const usableFollowUp = hydratedFollowUp
+          .map((att) =>
+            att.kind === 'image' && !att.dataUrl && att.thumbnailDataUrl
+              ? { ...att, dataUrl: att.thumbnailDataUrl }
+              : att
+          )
+          .filter((att) => Boolean(att.dataUrl || att.extractedText));
+        if (usableFollowUp.length > 0) {
+          requestAttachments = budgetAttachmentsForApiRequest(usableFollowUp);
+        }
+      }
+    }
+
     const [result, preparedDirectory] = await Promise.all([
       requestSabiAiChat(
         {
           messages: payloadMessages,
-          ...(attachmentsToUse.length > 0 ? { attachments: attachmentsToUse } : {}),
+          ...(requestAttachments.length > 0 ? { attachments: requestAttachments } : {}),
           ...(resolvedSubjectForTurn && resolvedSubjectForTurn !== 'All Subjects'
             ? { subject: resolvedSubjectForTurn }
             : {}),
@@ -1365,7 +1443,7 @@ export function Screen23SabiAssistantWonderland() {
     setSessionsState({ sessions: sessionsAfterAi, activeId: sessionId });
   };
 
-  const handleRegenerateMessage = (assistantMsgId: string) => {
+  const handleRegenerateMessage = async (assistantMsgId: string) => {
     if (isSending) return;
     const idx = activeMessages.findIndex((m) => m.id === assistantMsgId);
     if (idx <= 0) return;
@@ -1373,7 +1451,11 @@ export function Screen23SabiAssistantWonderland() {
       .reverse()
       .find((m) => m.role === 'user');
     if (!precedingUser) return;
-    const replayAttachments = precedingUser.attachments?.map((att) =>
+    const hydrated =
+      precedingUser.attachments && precedingUser.attachments.length > 0
+        ? await hydrateAttachmentsFromLocalCache(precedingUser.attachments)
+        : [];
+    const replayAttachments = hydrated.map((att) =>
       att.kind === 'image' && !att.dataUrl && att.thumbnailDataUrl
         ? { ...att, dataUrl: att.thumbnailDataUrl }
         : att
@@ -1382,7 +1464,7 @@ export function Screen23SabiAssistantWonderland() {
       precedingUser.text,
       precedingUser.subject,
       precedingUser.topic,
-      replayAttachments || []
+      replayAttachments
     );
   };
 
@@ -2650,24 +2732,36 @@ export function Screen23SabiAssistantWonderland() {
                               {userImages.map((img) => {
                                 const src = img.thumbnailDataUrl || img.dataUrl;
                                 return src ? (
-                                  <div
+                                  <button
                                     key={img.id}
-                                    className="rounded-[12px] overflow-hidden border border-white/25 bg-[#2A085E]/40 aspect-square max-h-[160px]"
+                                    type="button"
+                                    onClick={() => openAttachmentViewer(img)}
+                                    data-testid="attachment-preview-trigger"
+                                    aria-label={`View image ${img.name}`}
+                                    className="group relative rounded-[12px] overflow-hidden border border-white/25 bg-[#2A085E]/40 aspect-square max-h-[160px] cursor-pointer hover:ring-2 hover:ring-[#FFE824] focus:outline-none focus:ring-2 focus:ring-[#FFE824]"
                                   >
                                     <img
                                       src={src}
                                       alt={img.name}
                                       className="w-full h-full object-cover"
                                     />
-                                  </div>
+                                    <span className="absolute bottom-1.5 right-1.5 px-1.5 py-0.5 rounded-md bg-[#2A085E]/85 text-[#FFE824] text-[10px] font-extrabold inline-flex items-center gap-1 opacity-90 group-hover:opacity-100">
+                                      <Eye size={10} />
+                                      View
+                                    </span>
+                                  </button>
                                 ) : (
-                                  <div
+                                  <button
                                     key={img.id}
-                                    className="px-2.5 py-1.5 rounded-[10px] bg-white/15 text-[11.5px] font-bold flex items-center gap-1.5"
+                                    type="button"
+                                    onClick={() => openAttachmentViewer(img)}
+                                    data-testid="attachment-preview-trigger"
+                                    aria-label={`View image ${img.name}`}
+                                    className="px-2.5 py-1.5 rounded-[10px] bg-white/15 hover:bg-white/25 text-[11.5px] font-bold flex items-center gap-1.5 cursor-pointer"
                                   >
                                     <ImagePlus size={13} />
                                     <span className="truncate">{img.name}</span>
-                                  </div>
+                                  </button>
                                 );
                               })}
                             </div>
@@ -2676,13 +2770,18 @@ export function Screen23SabiAssistantWonderland() {
                           {userDocs.length > 0 && (
                             <div className="flex flex-wrap gap-1.5">
                               {userDocs.map((doc) => (
-                                <div
+                                <button
                                   key={doc.id}
-                                  className="px-2.5 py-1 rounded-[10px] bg-white/15 border border-white/20 text-[11.5px] font-bold inline-flex items-center gap-1.5 max-w-full"
+                                  type="button"
+                                  onClick={() => openAttachmentViewer(doc)}
+                                  data-testid="attachment-preview-trigger"
+                                  aria-label={`Read attached file ${doc.name}`}
+                                  className="px-2.5 py-1 rounded-[10px] bg-white/15 hover:bg-white/25 border border-white/20 text-[11.5px] font-bold inline-flex items-center gap-1.5 max-w-full cursor-pointer"
                                 >
                                   <FileText size={13} className="shrink-0" />
-                                  <span className="truncate max-w-[190px]">{doc.name}</span>
-                                </div>
+                                  <span className="truncate max-w-[175px]">{doc.name}</span>
+                                  <Eye size={11} className="text-[#FFE824] shrink-0" />
+                                </button>
                               ))}
                             </div>
                           )}
@@ -3212,29 +3311,44 @@ export function Screen23SabiAssistantWonderland() {
                       className="relative shrink-0 rounded-[14px] border border-[#DECFFC] bg-[#FAF7FF] overflow-hidden"
                     >
                       {att.kind === 'image' && (att.thumbnailDataUrl || att.dataUrl) ? (
-                        <div className="w-16 h-16 relative">
+                        <button
+                          type="button"
+                          onClick={() => openAttachmentViewer(att)}
+                          data-testid="attachment-preview-trigger"
+                          aria-label={`Preview image ${att.name}`}
+                          className="w-16 h-16 relative block cursor-pointer hover:opacity-95 focus:outline-none focus:ring-2 focus:ring-[#6C19E5]"
+                        >
                           <img
                             src={att.thumbnailDataUrl || att.dataUrl}
                             alt={att.name}
                             className="w-full h-full object-cover"
                           />
-                        </div>
+                        </button>
                       ) : (
-                        <div className="h-16 px-3 flex items-center gap-2 max-w-[180px]">
+                        <button
+                          type="button"
+                          onClick={() => openAttachmentViewer(att)}
+                          data-testid="attachment-preview-trigger"
+                          aria-label={`Preview file ${att.name}`}
+                          className="h-16 pl-3 pr-7 flex items-center gap-2 max-w-[195px] text-left cursor-pointer hover:bg-[#EFE6FF]/60"
+                        >
                           <FileText size={16} className="text-[#6C19E5] shrink-0" />
                           <div className="min-w-0">
                             <div className="text-[11.5px] font-extrabold text-[#260559] truncate">
                               {att.name}
                             </div>
                             <div className="text-[10px] font-bold text-[#6E5C91]">
-                              {Math.max(1, Math.round(att.sizeBytes / 1024))} KB
+                              {Math.max(1, Math.round(att.sizeBytes / 1024))} KB · Tap to view
                             </div>
                           </div>
-                        </div>
+                        </button>
                       )}
                       <button
                         type="button"
-                        onClick={() => removePendingAttachment(att.id)}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          removePendingAttachment(att.id);
+                        }}
                         aria-label={`Remove ${att.name}`}
                         className="absolute top-1 right-1 w-5 h-5 rounded-full bg-[#2A085E]/90 text-white flex items-center justify-center cursor-pointer hover:bg-[#DC2626]"
                       >
@@ -3514,6 +3628,145 @@ export function Screen23SabiAssistantWonderland() {
           </form>
         </footer>
       </div>
+
+      {/* Tap-to-View Local Attachment Lightbox & Document Reader Modal */}
+      {viewingAttachment && (
+        <div
+          data-testid="assistant-attachment-viewer-modal"
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Attachment preview: ${viewingAttachment.name}`}
+          onClick={() => setViewingAttachment(null)}
+          className="fixed inset-0 z-50 bg-[#140B29]/80 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-[820px] max-h-[88dvh] rounded-[24px] bg-white border-2 border-[#DECFFC] shadow-[0_24px_60px_rgba(20,11,41,0.45)] flex flex-col overflow-hidden"
+          >
+            <header className="px-4 py-3 border-b border-[#EFE6FF] bg-[#FAF7FF] flex items-center justify-between gap-3 shrink-0">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className="w-9 h-9 rounded-[11px] bg-[#EFE6FF] text-[#6C19E5] flex items-center justify-center shrink-0">
+                  {viewingAttachment.kind === 'image' ? (
+                    <ImagePlus size={18} />
+                  ) : (
+                    <FileText size={18} />
+                  )}
+                </div>
+                <div className="min-w-0">
+                  <h2 className="text-[14px] font-extrabold text-[#260559] truncate">
+                    {viewingAttachment.name}
+                  </h2>
+                  <p className="text-[11px] font-bold text-[#6E5C91] truncate">
+                    {viewingAttachment.mimeType} ·{' '}
+                    {Math.max(1, Math.round((viewingAttachment.sizeBytes || 0) / 1024))} KB · Stored
+                    locally on device
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-1.5 shrink-0">
+                {viewingAttachment.kind === 'image' &&
+                  (viewingAttachment.dataUrl || viewingAttachment.thumbnailDataUrl) && (
+                    <button
+                      type="button"
+                      onClick={() => setViewerZoomed((z) => !z)}
+                      aria-label={viewerZoomed ? 'Fit image to screen' : 'Zoom image'}
+                      className="min-h-[36px] px-2.5 py-1.5 rounded-[10px] bg-[#F5F0FF] hover:bg-[#EAE0FE] text-[#260559] text-[12px] font-extrabold inline-flex items-center gap-1 cursor-pointer"
+                    >
+                      {viewerZoomed ? <ZoomOut size={14} /> : <ZoomIn size={14} />}
+                      <span className="hidden sm:inline">{viewerZoomed ? 'Fit' : 'Zoom'}</span>
+                    </button>
+                  )}
+
+                {viewingAttachment.kind === 'document' && viewingAttachment.extractedText && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      void navigator.clipboard
+                        ?.writeText(viewingAttachment.extractedText || '')
+                        .then(() => {
+                          setViewerTextCopied(true);
+                          window.setTimeout(() => setViewerTextCopied(false), 1800);
+                        })
+                        .catch(() => {});
+                    }}
+                    className="min-h-[36px] px-2.5 py-1.5 rounded-[10px] bg-[#F5F0FF] hover:bg-[#EAE0FE] text-[#260559] text-[12px] font-extrabold inline-flex items-center gap-1 cursor-pointer"
+                  >
+                    {viewerTextCopied ? <Check size={14} /> : <Copy size={14} />}
+                    <span>{viewerTextCopied ? 'Copied' : 'Copy text'}</span>
+                  </button>
+                )}
+
+                {viewingAttachment.dataUrl && (
+                  <a
+                    href={viewingAttachment.dataUrl}
+                    download={viewingAttachment.name}
+                    className="min-h-[36px] px-2.5 py-1.5 rounded-[10px] bg-[#F5F0FF] hover:bg-[#EAE0FE] text-[#260559] text-[12px] font-extrabold inline-flex items-center gap-1"
+                  >
+                    <Download size={14} />
+                    <span className="hidden sm:inline">Save</span>
+                  </a>
+                )}
+
+                <button
+                  type="button"
+                  onClick={() => setViewingAttachment(null)}
+                  aria-label="Close attachment viewer"
+                  data-testid="attachment-viewer-close-btn"
+                  className="w-9 h-9 rounded-[11px] bg-[#EFE6FF] hover:bg-[#E2D4FA] text-[#260559] flex items-center justify-center cursor-pointer"
+                >
+                  <X size={17} strokeWidth={2.6} />
+                </button>
+              </div>
+            </header>
+
+            <div className="flex-1 min-h-0 overflow-auto">
+              {viewingAttachment.kind === 'image' ? (
+                viewingAttachment.dataUrl || viewingAttachment.thumbnailDataUrl ? (
+                  <div className="min-h-[300px] bg-[#140B29] p-3 sm:p-5 flex items-center justify-center overflow-auto">
+                    <img
+                      src={viewingAttachment.dataUrl || viewingAttachment.thumbnailDataUrl}
+                      alt={viewingAttachment.name}
+                      className={
+                        viewerZoomed
+                          ? 'max-w-none w-auto rounded-[10px] shadow-xl'
+                          : 'max-w-full max-h-[68dvh] w-auto object-contain rounded-[10px] shadow-xl'
+                      }
+                    />
+                  </div>
+                ) : (
+                  <div className="p-8 text-center space-y-2 text-[#5B4980]">
+                    <p className="text-[14px] font-extrabold text-[#260559]">
+                      Full image preview is stored locally on the uploading device.
+                    </p>
+                    <p className="text-[12.5px] font-semibold">
+                      Re-attach this photo anytime to inspect or run a fresh solve on this device.
+                    </p>
+                  </div>
+                )
+              ) : (
+                <div className="p-4 sm:p-6 bg-[#FFFEF8] space-y-3">
+                  {viewingAttachment.extractedText ? (
+                    <pre className="whitespace-pre-wrap break-words font-sans text-[14px] sm:text-[15px] font-medium leading-relaxed text-[#260559]">
+                      {viewingAttachment.extractedText}
+                    </pre>
+                  ) : (
+                    <div className="py-8 text-center space-y-2 text-[#5B4980]">
+                      <p className="text-[14px] font-extrabold text-[#260559]">
+                        Binary PDF / Document Ready for SABI AI Inspection
+                      </p>
+                      <p className="text-[12.5px] font-semibold">
+                        This file is sent directly to SABI&apos;s server PDF reader and Vision OCR
+                        tools. Tap Save above to open it on your device.
+                      </p>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </SabiAppChrome>
   );
 }

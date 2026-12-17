@@ -160,6 +160,7 @@ export async function generateAIText(input: AIGenerationInput & {
         temperature: input.temperature ?? 0.3,
         maxOutputTokens: input.maxOutputTokens ?? 900,
         timeoutMs: input.timeoutMs ?? 8000,
+        ...(input.images && input.images.length > 0 ? { images: input.images } : {}),
       });
       const quality = validateAIOutput(input.task, result.text);
       const actualUsd = calculateAttemptCost({
