@@ -1294,3 +1294,138 @@ export function processUploadedAttachmentsTool(
   };
 }
 
+export interface StudyIllustrationToolInput {
+  title: string;
+  prompt: string;
+  subject?: string;
+  aspectRatio?: '1:1' | '4:3' | '16:9' | '3:4';
+}
+
+export interface StudyIllustrationToolResult {
+  ok: boolean;
+  imageDataUrl?: string;
+  mimeType?: string;
+  model?: string;
+  error?: string;
+  statusCode?: number;
+}
+
+/**
+ * Generates an educational textbook-style illustration using Gemini Interactions API
+ * (`gemini-3.1-flash-lite-image`). Returns an honest error when API key or image quota is unavailable.
+ */
+export async function generateStudyIllustrationTool(
+  input: StudyIllustrationToolInput
+): Promise<StudyIllustrationToolResult> {
+  const cleanTitle = String(input.title || '').trim().slice(0, 120);
+  const cleanPrompt = String(input.prompt || '').trim().slice(0, 1000);
+  const cleanSubject = String(input.subject || 'JAMB UTME').trim().slice(0, 80);
+  const aspectRatio =
+    input.aspectRatio === '1:1' ||
+    input.aspectRatio === '4:3' ||
+    input.aspectRatio === '16:9' ||
+    input.aspectRatio === '3:4'
+      ? input.aspectRatio
+      : '4:3';
+
+  if (!cleanPrompt) {
+    return {
+      ok: false,
+      statusCode: 400,
+      error: 'An illustration prompt is required.',
+    };
+  }
+
+  if (!process.env.GEMINI_API_KEY?.trim()) {
+    return {
+      ok: false,
+      statusCode: 503,
+      error: 'GEMINI_API_KEY is not configured on the server for illustration generation.',
+    };
+  }
+
+  const styledPrompt = [
+    `Create a clean, accurate, high-contrast educational textbook diagram for Nigerian JAMB UTME (${cleanSubject}).`,
+    cleanTitle ? `Title: ${cleanTitle}.` : '',
+    `Description: ${cleanPrompt}`,
+    'Style: flat crisp scientific/academic vector illustration on a pure white background, clear legible English labels, distinct violet/orange/emerald/navy accent colors, zero watermarks, zero photographic clutter.',
+  ]
+    .filter(Boolean)
+    .join(' ');
+
+  try {
+    const { getStudioGeminiClient } = await import('./geminiClient');
+    const ai = getStudioGeminiClient();
+    const interaction: any = await ai.interactions.create({
+      model: 'gemini-3.1-flash-lite-image',
+      input: styledPrompt,
+      response_format: {
+        type: 'image',
+        aspect_ratio: aspectRatio,
+      },
+      store: false,
+    });
+
+    let base64Data: string | undefined;
+    let mimeType = 'image/png';
+
+    if (interaction?.output_image?.data && typeof interaction.output_image.data === 'string') {
+      base64Data = interaction.output_image.data;
+      if (typeof interaction.output_image.mime_type === 'string') {
+        mimeType = interaction.output_image.mime_type;
+      }
+    } else if (Array.isArray(interaction?.outputs)) {
+      const imgOut = interaction.outputs.find(
+        (o: any) => o?.type === 'image' && typeof o?.data === 'string'
+      );
+      if (imgOut) {
+        base64Data = imgOut.data;
+        if (typeof imgOut.mime_type === 'string') mimeType = imgOut.mime_type;
+      }
+    } else if (Array.isArray(interaction?.steps)) {
+      for (const step of interaction.steps) {
+        const blocks = Array.isArray(step?.content)
+          ? step.content
+          : Array.isArray(step?.model_output?.content)
+          ? step.model_output.content
+          : [];
+        const imgBlock = blocks.find(
+          (b: any) => b?.type === 'image' && (typeof b?.data === 'string' || typeof b?.source?.data === 'string')
+        );
+        if (imgBlock) {
+          base64Data = imgBlock.data || imgBlock.source?.data;
+          mimeType = imgBlock.mime_type || imgBlock.source?.media_type || mimeType;
+          break;
+        }
+      }
+    }
+
+    if (!base64Data) {
+      return {
+        ok: false,
+        statusCode: 502,
+        error: 'The image model did not return an illustration. Please try refining your prompt.',
+      };
+    }
+
+    return {
+      ok: true,
+      statusCode: 200,
+      imageDataUrl: `data:${mimeType};base64,${base64Data}`,
+      mimeType,
+      model: 'gemini-3.1-flash-lite-image',
+    };
+  } catch (err: any) {
+    const rawMsg = String(err?.message || '');
+    const isQuotaOrBilling = /\b(429|403|quota|billing|RESOURCE_EXHAUSTED|PERMISSION_DENIED)\b/i.test(
+      rawMsg
+    );
+    return {
+      ok: false,
+      statusCode: isQuotaOrBilling ? 429 : 503,
+      error: isQuotaOrBilling
+        ? 'Image generation quota or billing is unavailable for the configured GEMINI_API_KEY.'
+        : 'Study illustration generation failed temporarily. Please try again later.',
+    };
+  }
+}

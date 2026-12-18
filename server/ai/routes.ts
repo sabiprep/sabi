@@ -33,6 +33,7 @@ import { inferSubjectAndTopicFromConversation } from '../../src/utils/topicAlias
 import {
   decodeBase64DataUrl,
   fetchUrlsFromConversation,
+  generateStudyIllustrationTool,
   lookupVerifiedBankToolContext,
   processUploadedAttachmentsTool,
 } from './assistantTools';
@@ -487,11 +488,48 @@ export function buildSabiChatSystemInstruction(params: {
     '- NEVER spell calculus notation out in long prose (do NOT write "integral from 0 to 2 of x squared dx" or "dy over dx"). Always render proper KaTeX symbols such as $$\\int_{0}^{2} x^2\\,dx$$, $$\\frac{dy}{dx}$$, $$\\frac{d}{dx}(3x^4)$$, $$\\lim_{x \\to 0} \\frac{\\sin x}{x} = 1$$, $$\\sum_{k=1}^{n} k$$, and $$\\left[F(x)\\right]_{a}^{b}$$.',
     '- For multi-line algebraic/calculus derivations, either use crisp numbered steps (`1.`, `2.`, `3.`) with inline `$...$` / single-line `$$...$$` display equations, or a clean `$$\\begin{aligned} ... \\end{aligned}$$` block, then clearly state **Final Answer:** and a quick check.',
     '- When solving uploaded assignment photos or documents, carefully read EVERY attached page/photo/file, list each question clearly, and explain every step cleanly.',
-    '- Use `> **Measure Point:** ` callouts for high-yield rules and Markdown pipe tables for comparisons.',
-    '- Use ```bar, ```line, ```pie, ```number-line (e.g. expression: -2 < x <= 4), or ```diagram blocks (types: right-triangle, triangle, circle, rectangle, trapezium, cylinder, cone, coordinate-graph, supply-demand, number-line, venn, vectors, bohr-atom, circuit, periodic-trend, wave) whenever a visual helps.',
+    '- Use `> **Measure Point:** ` callouts for high-yield rules and Markdown pipe tables (or LaTeX `\\begin{tabular}{l|c|r}...\\end{tabular}`) for structured data tables.',
+    '- Use ```bar, ```line, ```pie (supports `showDegrees: true` for JAMB angle/percentage sectors), ```histogram (class ranges like `10-20: 5`), ```ogive (cumulative frequency with Q1/Q2/Q3), ```scatter (pairs `(x, y)` with automatic best-fit line & `r`), or ```number-line (e.g. `expression: -2 < x <= 4`) whenever quantitative visuals help.',
+    '- Use ```diagram blocks with exact types: `right-triangle`, `triangle`, `circle`, `circle-theorem`, `rectangle`, `trapezium`, `cuboid`, `pyramid`, `prism`, `cylinder`, `cone`, `bearing`, `coordinate-graph` (supports `equation`/`y1`, `y2`, `y3`, `xmin`, `xmax`, `asymptote`, `tangent`, `shade: a,b`, `points`), `supply-demand`, `number-line`, `venn`, `venn-3`, `vectors`, `bohr-atom`, `circuit`, `lens-ray`, `mirror-ray`, `pulley`, `inclined-plane`, `titration`, `periodic-trend`, `wave`.',
+    '- For rich Biology, Geography, Anatomy, or complex Chemistry/Literature textbook drawings that SVG geometry cannot depict realistically, emit a ```illustration block with `title:`, `subject:`, `aspectRatio: 4:3`, and `prompt:` so the learner can generate a high-res labeled diagram on demand.',
     '- If generating custom inline <svg>, always include a clean viewBox (e.g. viewBox="0 0 360 220"), zero scripts/foreignObject, and font-size="13" or larger on every <text> label for mobile readability.',
   ].join('\n');
 }
+
+const studyIllustrationSchema = z.strictObject({
+  title: z.string().trim().min(2).max(120),
+  prompt: z.string().trim().min(5).max(1000),
+  subject: z.string().trim().max(80).optional(),
+  aspectRatio: z.enum(['1:1', '4:3', '16:9', '3:4']).optional(),
+});
+
+router.post(
+  '/illustration',
+  aiLimiter,
+  requireAuthOrOpenAiGuest,
+  validateBody(studyIllustrationSchema),
+  async (req, res) => {
+    const input = req.body as z.infer<typeof studyIllustrationSchema>;
+    const result = await generateStudyIllustrationTool({
+      title: input.title,
+      prompt: input.prompt,
+      subject: input.subject,
+      aspectRatio: input.aspectRatio,
+    });
+    if (!result.ok) {
+      return res.status(result.statusCode || 503).json({
+        ok: false,
+        error: result.error || 'Illustration generation is unavailable.',
+      });
+    }
+    return res.json({
+      ok: true,
+      imageDataUrl: result.imageDataUrl,
+      mimeType: result.mimeType,
+      model: result.model,
+    });
+  }
+);
 
 
 

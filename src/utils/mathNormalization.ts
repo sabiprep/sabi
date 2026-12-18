@@ -1136,6 +1136,20 @@ function repairPlainSectionLatexAndDelimiters(section: string): string {
       continue;
     }
 
+    // Preserve LaTeX \begin{tabular}...\end{tabular} blocks untouched for QuestionTableView parsing
+    if (!inDisplayBlock && /\\begin\{tabular\}/.test(trimmed)) {
+      let endIdx = idx;
+      while (endIdx < preLines.length && !/\\end\{tabular\}/.test(preLines[endIdx])) {
+        balancedLines.push(preLines[endIdx]);
+        endIdx += 1;
+      }
+      if (endIdx < preLines.length) {
+        balancedLines.push(preLines[endIdx]);
+      }
+      idx = endIdx;
+      continue;
+    }
+
     // Outside multi-line `$$`: fix prose-inside-$ spans and standalone unwrapped raw equation lines
     let fixedLine = repairLineProseInsideDollarSpans(rawLine);
     if (isStandaloneRawLatexEquationLine(fixedLine)) {

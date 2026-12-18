@@ -49,16 +49,23 @@ export interface QuestionChartSeriesPoint {
   label: string;
   value: number;
   color?: string;
+  x?: number;
+  y?: number;
+  lower?: number;
+  upper?: number;
 }
 
 export interface QuestionChartPayload {
-  chartType: 'bar' | 'line' | 'pie' | 'number-line';
+  chartType: 'bar' | 'line' | 'pie' | 'number-line' | 'histogram' | 'ogive' | 'scatter';
   title?: string;
   xLabel?: string;
   yLabel?: string;
   xMin?: number;
   xMax?: number;
   expression?: string;
+  showDegrees?: boolean;
+  showBestFit?: boolean;
+  showQuartiles?: boolean;
   data: QuestionChartSeriesPoint[];
 }
 

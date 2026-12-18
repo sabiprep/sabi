@@ -1,10 +1,21 @@
-import React from 'react';
+import React, { useState } from 'react';
+import { Image as ImageIcon, Loader2, Maximize2, Sparkles, X } from 'lucide-react';
 import MathText from '../MathText';
 import type { QuestionChartPayload, QuestionTablePayload } from '../../types';
 import {
+  computeDefiniteIntegralArea,
+  computeNiceTicks,
+  computeTangentLine,
+  evaluateSafeMathExpression,
+  findCurveIntersections,
+  findCurveRoots,
+  findCurveTurningPoints,
+  findVerticalAsymptotes,
+  parseLatexTabularBlock,
   parseNumberLineSpec,
   sanitizeAndCalibrateInlineSvg,
 } from '../../utils/visualGeometry';
+import { requestStudyIllustration } from '../../utils/sabiAiTutorClient';
 import {
   isCurrencyLikeDollarSpan,
   normalizeAlocMathAndMarkup,
@@ -13,23 +24,34 @@ import {
 } from '../../utils/mathNormalization';
 import { QuestionChartView, QuestionTableView } from './QuestionContentRenderer';
 
-export { parseNumberLineSpec, sanitizeAndCalibrateInlineSvg };
+export { evaluateSafeMathExpression, parseNumberLineSpec, sanitizeAndCalibrateInlineSvg };
 
 export type AiDiagramShapeType =
   | 'right-triangle'
   | 'triangle'
   | 'circle'
+  | 'circle-theorem'
   | 'rectangle'
   | 'trapezium'
+  | 'cuboid'
+  | 'pyramid'
+  | 'prism'
   | 'cylinder'
   | 'cone'
+  | 'bearing'
   | 'coordinate-graph'
   | 'supply-demand'
   | 'number-line'
   | 'venn'
+  | 'venn-3'
   | 'vectors'
   | 'bohr-atom'
   | 'circuit'
+  | 'lens-ray'
+  | 'mirror-ray'
+  | 'pulley'
+  | 'inclined-plane'
+  | 'titration'
   | 'periodic-trend'
   | 'wave'
   | 'custom-svg';
@@ -40,6 +62,15 @@ export interface AiDiagramSpec {
   caption?: string;
   labels?: Record<string, string>;
   svg?: string;
+}
+
+export interface AiIllustrationSpec {
+  title: string;
+  prompt: string;
+  subject?: string;
+  caption?: string;
+  aspectRatio?: '1:1' | '4:3' | '16:9' | '3:4';
+  imageUrl?: string;
 }
 
 interface AiRichTextProps {
@@ -189,6 +220,11 @@ export function parseAiTableFence(rawBody: string): QuestionTablePayload | null 
   const trimmed = rawBody.trim();
   if (!trimmed) return null;
 
+  if (/\\begin\{(?:tabular|array)\}/.test(trimmed)) {
+    const latexTable = parseLatexTabularBlock(trimmed);
+    if (latexTable) return latexTable;
+  }
+
   if (trimmed.startsWith('{')) {
     try {
       const parsed = JSON.parse(trimmed);
@@ -199,6 +235,7 @@ export function parseAiTableFence(rawBody: string): QuestionTablePayload | null 
           rows: parsed.rows.map((r: unknown) =>
             Array.isArray(r) ? r.map(String) : [String(r)]
           ),
+          ...(Array.isArray(parsed.alignments) ? { alignments: parsed.alignments } : {}),
         };
       }
     } catch {
@@ -229,41 +266,57 @@ export function parseAiTableFence(rawBody: string): QuestionTablePayload | null 
   };
 }
 
+type AiChartFenceHint =
+  | 'chart'
+  | 'pie'
+  | 'bar'
+  | 'line'
+  | 'graph'
+  | 'number-line'
+  | 'histogram'
+  | 'ogive'
+  | 'scatter';
+
+function normalizeChartTypeToken(rawType: string, fallback: QuestionChartPayload['chartType']): QuestionChartPayload['chartType'] {
+  const t = rawType.toLowerCase();
+  if (t.includes('hist')) return 'histogram';
+  if (t.includes('ogive') || t.includes('cumulative')) return 'ogive';
+  if (t.includes('scatter')) return 'scatter';
+  if (t === 'pie') return 'pie';
+  if (t === 'line') return 'line';
+  if (t.includes('number')) return 'number-line';
+  if (t === 'bar') return 'bar';
+  return fallback;
+}
+
 export function parseAiChartFence(
   rawBody: string,
-  fenceHint: 'chart' | 'pie' | 'bar' | 'line' | 'graph' | 'number-line' = 'chart'
+  fenceHint: AiChartFenceHint = 'chart'
 ): QuestionChartPayload | null {
   const trimmed = rawBody.trim();
   if (!trimmed) return null;
 
-  const defaultType: 'bar' | 'line' | 'pie' | 'number-line' =
-    fenceHint === 'pie'
-      ? 'pie'
-      : fenceHint === 'line'
-      ? 'line'
-      : fenceHint === 'number-line'
-      ? 'number-line'
-      : 'bar';
+  const defaultType: QuestionChartPayload['chartType'] = normalizeChartTypeToken(fenceHint, 'bar');
 
   if (trimmed.startsWith('[') || trimmed.startsWith('{')) {
     try {
       const parsed = JSON.parse(trimmed);
-      const rawType = String(
-        (!Array.isArray(parsed) && (parsed?.chartType || parsed?.type)) || defaultType
-      ).toLowerCase();
-      const chartType: 'bar' | 'line' | 'pie' | 'number-line' =
-        rawType === 'pie'
-          ? 'pie'
-          : rawType === 'line'
-          ? 'line'
-          : rawType.includes('number')
-          ? 'number-line'
-          : 'bar';
+      const chartType = normalizeChartTypeToken(
+        String((!Array.isArray(parsed) && (parsed?.chartType || parsed?.type)) || defaultType),
+        defaultType
+      );
 
       const rawArray = Array.isArray(parsed)
         ? parsed
         : Array.isArray(parsed?.data)
         ? parsed.data
+        : Array.isArray(parsed?.xValues) && Array.isArray(parsed?.yValues)
+        ? parsed.xValues.map((xv: unknown, i: number) => ({
+            label: String(xv),
+            x: Number(xv),
+            y: Number(parsed.yValues[i] ?? 0) || 0,
+            value: Number(parsed.yValues[i] ?? 0) || 0,
+          }))
         : Array.isArray(parsed?.labels) && Array.isArray(parsed?.values)
         ? parsed.labels.map((lbl: unknown, i: number) => ({
             label: String(lbl),
@@ -306,10 +359,23 @@ export function parseAiChartFence(
               : undefined,
           xMin: !Array.isArray(parsed) && typeof parsed?.xMin === 'number' ? parsed.xMin : undefined,
           xMax: !Array.isArray(parsed) && typeof parsed?.xMax === 'number' ? parsed.xMax : undefined,
+          ...(!Array.isArray(parsed) && typeof parsed?.showDegrees === 'boolean'
+            ? { showDegrees: parsed.showDegrees }
+            : {}),
+          ...(!Array.isArray(parsed) && typeof parsed?.showBestFit === 'boolean'
+            ? { showBestFit: parsed.showBestFit }
+            : {}),
+          ...(!Array.isArray(parsed) && typeof parsed?.showQuartiles === 'boolean'
+            ? { showQuartiles: parsed.showQuartiles }
+            : {}),
           data: rawArray
             .map((d: Record<string, unknown>) => ({
-              label: String(d?.label ?? d?.name ?? d?.x ?? ''),
-              value: Number(d?.value ?? d?.y ?? 0) || 0,
+              label: String(d?.label ?? d?.name ?? d?.range ?? d?.x ?? ''),
+              value: Number(d?.value ?? d?.frequency ?? d?.y ?? 0) || 0,
+              ...(typeof d?.x === 'number' && Number.isFinite(d.x) ? { x: d.x } : {}),
+              ...(typeof d?.y === 'number' && Number.isFinite(d.y) ? { y: d.y } : {}),
+              ...(typeof d?.lower === 'number' && Number.isFinite(d.lower) ? { lower: d.lower } : {}),
+              ...(typeof d?.upper === 'number' && Number.isFinite(d.upper) ? { upper: d.upper } : {}),
               ...(typeof d?.color === 'string' ? { color: d.color } : {}),
             }))
             .filter((d: { label: string }) => d.label.length > 0),
@@ -324,20 +390,22 @@ export function parseAiChartFence(
     .split('\n')
     .map((l) => l.trim())
     .filter(Boolean);
-  let chartType: 'bar' | 'line' | 'pie' | 'number-line' = defaultType;
+  let chartType: QuestionChartPayload['chartType'] = defaultType;
   let title: string | undefined;
   let xLabel: string | undefined;
   let yLabel: string | undefined;
   let expression: string | undefined;
   let xMin: number | undefined;
   let xMax: number | undefined;
-  const data: { label: string; value: number }[] = [];
+  let showDegrees: boolean | undefined;
+  let showBestFit: boolean | undefined;
+  let showQuartiles: boolean | undefined;
+  const data: QuestionChartPayload['data'] = [];
 
   for (const line of lines) {
     if (/^(?:type|chartType)\s*:/i.test(line)) {
       const t = line.replace(/^(?:type|chartType)\s*:/i, '').trim().toLowerCase();
-      if (t === 'pie' || t === 'line' || t === 'bar') chartType = t;
-      else if (t.includes('number')) chartType = 'number-line';
+      chartType = normalizeChartTypeToken(t, chartType);
       continue;
     }
     if (/^(?:title|caption)\s*:/i.test(line)) {
@@ -356,6 +424,18 @@ export function parseAiChartFence(
       expression = line.replace(/^expression\s*:/i, '').trim();
       continue;
     }
+    if (/^showdegrees\s*:/i.test(line)) {
+      showDegrees = !/^(false|0|no)$/i.test(line.replace(/^showdegrees\s*:/i, '').trim());
+      continue;
+    }
+    if (/^showbestfit\s*:/i.test(line)) {
+      showBestFit = !/^(false|0|no)$/i.test(line.replace(/^showbestfit\s*:/i, '').trim());
+      continue;
+    }
+    if (/^showquartiles\s*:/i.test(line)) {
+      showQuartiles = !/^(false|0|no)$/i.test(line.replace(/^showquartiles\s*:/i, '').trim());
+      continue;
+    }
     if (/^xmin\s*:/i.test(line)) {
       const n = Number(line.replace(/^xmin\s*:/i, '').trim());
       if (Number.isFinite(n)) xMin = n;
@@ -364,6 +444,15 @@ export function parseAiChartFence(
     if (/^xmax\s*:/i.test(line)) {
       const n = Number(line.replace(/^xmax\s*:/i, '').trim());
       if (Number.isFinite(n)) xMax = n;
+      continue;
+    }
+
+    // Scatter coordinate pair `(x, y)` or `x, y`
+    const pairMatch = line.match(/^\(?\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*\)?$/);
+    if (pairMatch && chartType === 'scatter') {
+      const x = Number(pairMatch[1]);
+      const y = Number(pairMatch[2]);
+      data.push({ label: `(${x}, ${y})`, value: y, x, y });
       continue;
     }
 
@@ -411,6 +500,9 @@ export function parseAiChartFence(
     ...(yLabel ? { yLabel } : {}),
     ...(xMin !== undefined ? { xMin } : {}),
     ...(xMax !== undefined ? { xMax } : {}),
+    ...(showDegrees !== undefined ? { showDegrees } : {}),
+    ...(showBestFit !== undefined ? { showBestFit } : {}),
+    ...(showQuartiles !== undefined ? { showQuartiles } : {}),
     data,
   };
 }
@@ -481,14 +573,22 @@ export function parseAiDiagramFence(rawBody: string): AiDiagramSpec | null {
 function normalizeDiagramShapeType(raw: string): AiDiagramShapeType {
   if (raw.includes('right') && raw.includes('triangle')) return 'right-triangle';
   if (raw.includes('trapez') || raw.includes('parallelogram')) return 'trapezium';
+  if (raw.includes('cuboid') || raw.includes('cube') || raw.includes('box')) return 'cuboid';
+  if (raw.includes('pyramid')) return 'pyramid';
+  if (raw.includes('prism')) return 'prism';
   if (raw.includes('cylinder')) return 'cylinder';
   if (raw.includes('cone')) return 'cone';
+  if (raw.includes('bearing') || raw.includes('compass')) return 'bearing';
   if (raw.includes('supply') || raw.includes('demand') || raw.includes('equilibrium')) {
     return 'supply-demand';
   }
   if (raw.includes('number') && raw.includes('line')) return 'number-line';
+  if (raw.includes('venn-3') || raw.includes('venn3') || raw.includes('3-set')) return 'venn-3';
   if (raw.includes('venn')) return 'venn';
   if (raw.includes('triangle')) return 'triangle';
+  if (raw.includes('circle-theorem') || raw.includes('theorem') || (raw.includes('circle') && raw.includes('tangent'))) {
+    return 'circle-theorem';
+  }
   if (raw.includes('circle') || raw.includes('sector')) return 'circle';
   if (raw.includes('rect') || raw.includes('square')) return 'rectangle';
   if (
@@ -498,89 +598,24 @@ function normalizeDiagramShapeType(raw: string): AiDiagramShapeType {
     raw.includes('linear') ||
     raw.includes('trig') ||
     raw.includes('axis') ||
-    raw.includes('function')
+    raw.includes('function') ||
+    raw.includes('cubic') ||
+    raw.includes('integral') ||
+    raw.includes('tangent')
   ) {
     return 'coordinate-graph';
   }
+  if (raw.includes('inclined') || raw.includes('slope') || raw.includes('ramp')) return 'inclined-plane';
+  if (raw.includes('pulley') || raw.includes('tension')) return 'pulley';
+  if (raw.includes('lens')) return 'lens-ray';
+  if (raw.includes('mirror') || raw.includes('concave') || raw.includes('convex')) return 'mirror-ray';
+  if (raw.includes('titrat') || raw.includes('burette') || raw.includes('flask')) return 'titration';
   if (raw.includes('vector') || raw.includes('force')) return 'vectors';
   if (raw.includes('atom') || raw.includes('bohr') || raw.includes('shell')) return 'bohr-atom';
   if (raw.includes('circuit') || raw.includes('ohm') || raw.includes('resistor')) return 'circuit';
   if (raw.includes('periodic')) return 'periodic-trend';
   if (raw.includes('wave') || raw.includes('sine')) return 'wave';
   return 'right-triangle';
-}
-
-/**
- * Safe mathematical expression evaluator (no eval / Function constructor) for plotting
- * polynomials, linear equations, and basic trig/reciprocal curves on coordinate-graph SVGs.
- */
-export function evaluateSafeMathExpression(rawExpr: string, x: number): number | null {
-  const expr = rawExpr
-    .replace(/^\s*(?:y|f\(x\))\s*=\s*/i, '')
-    .replace(/\s+/g, '')
-    .replace(/−/g, '-')
-    .replace(/\*\*/g, '^')
-    .toLowerCase();
-  if (!expr) return null;
-
-  // Handle sin/cos/tan wrappers cleanly e.g. 2sin(x)+1 or sin(2x)
-  const trigMatch = expr.match(
-    /^([+-]?\d*(?:\.\d+)?)?\*?(sin|cos)\(([+-]?\d*(?:\.\d+)?)?\*?x\)([+-]\d+(?:\.\d+)?)?$/
-  );
-  if (trigMatch) {
-    const ampRaw = trigMatch[1];
-    const amp =
-      ampRaw === undefined || ampRaw === '' || ampRaw === '+'
-        ? 1
-        : ampRaw === '-'
-        ? -1
-        : Number(ampRaw);
-    const fn = trigMatch[2];
-    const freqRaw = trigMatch[3];
-    const freq =
-      freqRaw === undefined || freqRaw === '' || freqRaw === '+'
-        ? 1
-        : freqRaw === '-'
-        ? -1
-        : Number(freqRaw);
-    const shift = trigMatch[4] ? Number(trigMatch[4]) : 0;
-    if (!Number.isFinite(amp) || !Number.isFinite(freq) || !Number.isFinite(shift)) return null;
-    return amp * (fn === 'sin' ? Math.sin(freq * x) : Math.cos(freq * x)) + shift;
-  }
-
-  // Split polynomial/linear expression into additive signed terms like +2x^2, -3x, +4
-  const normalizedTerms = expr.startsWith('-') || expr.startsWith('+') ? expr : `+${expr}`;
-  const terms = normalizedTerms.match(/[+-][^+-]+/g);
-  if (!terms || terms.join('') !== normalizedTerms) return null;
-
-  let sum = 0;
-  for (const term of terms) {
-    if (term.includes('/')) {
-      const divMatch = term.match(/^([+-]?\d+(?:\.\d+)?)\/x(?:\^(\d+))?$/);
-      if (!divMatch) return null;
-      const num = Number(divMatch[1]);
-      const pwr = divMatch[2] ? Number(divMatch[2]) : 1;
-      if (!Number.isFinite(num) || !Number.isFinite(pwr) || Math.abs(x) < 1e-4) return null;
-      sum += num / Math.pow(x, pwr);
-      continue;
-    }
-
-    const polyMatch = term.match(/^([+-]?(?:\d+(?:\.\d+)?)?)\*?(?:(x)(?:\^(\d+(?:\.\d+)?))?)?$/);
-    if (!polyMatch || !term.slice(1)) return null;
-    const coeffStr = polyMatch[1];
-    const hasX = Boolean(polyMatch[2]);
-    const exp = polyMatch[3] ? Number(polyMatch[3]) : hasX ? 1 : 0;
-    const coeff =
-      coeffStr === '+' || coeffStr === ''
-        ? 1
-        : coeffStr === '-'
-        ? -1
-        : Number(coeffStr);
-    if (!Number.isFinite(coeff) || !Number.isFinite(exp)) return null;
-    sum += coeff * (hasX ? Math.pow(x, exp) : 1);
-  }
-
-  return Number.isFinite(sum) ? sum : null;
 }
 
 function parseExplicitCoordinatePoints(raw?: string): Array<{ x: number; y: number }> {
@@ -591,85 +626,239 @@ function parseExplicitCoordinatePoints(raw?: string): Array<{ x: number; y: numb
     .filter((p) => Number.isFinite(p.x) && Number.isFinite(p.y));
 }
 
+function sampleCurveSegments(
+  expr: string,
+  xmin: number,
+  xmax: number,
+  steps = 110
+): Array<Array<{ x: number; y: number }>> {
+  const segments: Array<Array<{ x: number; y: number }>> = [];
+  let current: Array<{ x: number; y: number }> = [];
+  let prevY: number | null = null;
+  const maxAbsJump = 45;
+
+  for (let i = 0; i <= steps; i += 1) {
+    const x = xmin + ((xmax - xmin) * i) / steps;
+    const y = evaluateSafeMathExpression(expr, x);
+    const isValid = y !== null && Number.isFinite(y) && Math.abs(y) < 500;
+    const isJump =
+      isValid &&
+      prevY !== null &&
+      Math.abs(y - prevY) > maxAbsJump &&
+      y * prevY < 0;
+
+    if (!isValid || isJump) {
+      if (current.length >= 2) segments.push(current);
+      current = isValid ? [{ x, y }] : [];
+    } else {
+      current.push({ x, y });
+    }
+    prevY = isValid ? y : null;
+  }
+  if (current.length >= 2) segments.push(current);
+  return segments;
+}
+
 function renderParametricCoordinateGraph(labels: Record<string, string>) {
-  const eq = labels.equation || labels.fn || labels.y || labels.formula || '';
+  const primaryEq = labels.equation || labels.y1 || labels.fn || labels.y || labels.formula || '';
+  const secondaryEq = labels.y2 || labels.equation2 || '';
+  const tertiaryEq = labels.y3 || labels.equation3 || '';
+  const curveSpecs = [
+    { eq: primaryEq, color: '#6C19E5', name: labels.y1_label || 'y₁' },
+    { eq: secondaryEq, color: '#FF7A00', name: labels.y2_label || 'y₂' },
+    { eq: tertiaryEq, color: '#059669', name: labels.y3_label || 'y₃' },
+  ].filter((c) => Boolean(c.eq));
+
   const xminNum = Number(labels.xmin);
   const xmaxNum = Number(labels.xmax);
   const xmin = Number.isFinite(xminNum) ? xminNum : -5;
   const xmax = Number.isFinite(xmaxNum) && xmaxNum > xmin ? xmaxNum : 5;
   const explicitPoints = parseExplicitCoordinatePoints(labels.points);
 
-  const sampled: Array<{ x: number; y: number }> = [];
-  if (eq) {
-    const steps = 48;
-    for (let i = 0; i <= steps; i++) {
-      const x = xmin + ((xmax - xmin) * i) / steps;
-      const y = evaluateSafeMathExpression(eq, x);
-      if (y !== null && Math.abs(y) < 1e4) {
-        sampled.push({ x, y });
-      }
-    }
+  const sampledCurves = curveSpecs.map((spec) => ({
+    ...spec,
+    segments: sampleCurveSegments(spec.eq, xmin, xmax, 110),
+  }));
+
+  const hasSampledCurve = sampledCurves.some((c) => c.segments.length > 0);
+  const fallbackSegments = !hasSampledCurve
+    ? explicitPoints.length >= 2
+      ? [explicitPoints]
+      : [
+          Array.from({ length: 41 }, (_, i) => {
+            const x = -4 + (8 * i) / 40;
+            return { x, y: x * x - 4 };
+          }),
+        ]
+    : [];
+
+  const activeCurves = hasSampledCurve
+    ? sampledCurves
+    : [{ eq: 'y = x^2 - 4', color: '#6C19E5', name: 'y₁', segments: fallbackSegments }];
+
+  const allFlatPoints = activeCurves.flatMap((c) => c.segments.flat());
+  const allY = [
+    ...allFlatPoints.map((p) => p.y).filter((y) => Math.abs(y) < 120),
+    ...explicitPoints.map((p) => p.y),
+    0,
+  ];
+  let ymin = Number.isFinite(Number(labels.ymin)) ? Number(labels.ymin) : Math.min(...allY);
+  let ymax = Number.isFinite(Number(labels.ymax)) ? Number(labels.ymax) : Math.max(...allY);
+  if (!Number.isFinite(ymin) || !Number.isFinite(ymax) || Math.abs(ymax - ymin) < 1) {
+    ymin = -5;
+    ymax = 5;
+  }
+  // Clamp extreme rational/tan spikes so the main curve stays readable
+  if (!Number.isFinite(Number(labels.ymin)) && !Number.isFinite(Number(labels.ymax))) {
+    const yPad = (ymax - ymin) * 0.14;
+    ymin = Math.max(-60, ymin - yPad);
+    ymax = Math.min(60, ymax + yPad);
   }
 
-  // Fallback parabola if no parseable equation or points were supplied
-  const activeCurve =
-    sampled.length >= 2
-      ? sampled
-      : explicitPoints.length >= 2
-      ? explicitPoints
-      : Array.from({ length: 41 }, (_, i) => {
-          const x = -4 + (8 * i) / 40;
-          return { x, y: x * x - 4 };
-        });
-
-  const allY = [...activeCurve.map((p) => p.y), ...explicitPoints.map((p) => p.y), 0];
-  let ymin = Math.min(...allY);
-  let ymax = Math.max(...allY);
-  if (Math.abs(ymax - ymin) < 1) {
-    ymin -= 2;
-    ymax += 2;
-  }
-  const yPad = (ymax - ymin) * 0.14;
-  ymin -= yPad;
-  ymax += yPad;
-
-  const left = 44;
-  const right = 290;
+  const left = 46;
+  const right = 294;
   const top = 18;
   const bottom = 152;
   const toSvgX = (x: number) => left + ((x - xmin) / (xmax - xmin)) * (right - left);
   const toSvgY = (y: number) => bottom - ((y - ymin) / (ymax - ymin)) * (bottom - top);
+  const clampSvgY = (y: number) => Math.min(bottom + 2, Math.max(top - 2, toSvgY(y)));
 
   const xAxisY = Math.min(bottom, Math.max(top, toSvgY(0)));
   const yAxisX = Math.min(right, Math.max(left, toSvgX(0)));
+  const xTicks = computeNiceTicks(xmin, xmax, 5);
+  const yTicks = computeNiceTicks(ymin, ymax, 4);
 
-  const polyPoints = activeCurve
-    .map((pt) => `${toSvgX(pt.x).toFixed(1)},${toSvgY(pt.y).toFixed(1)}`)
-    .join(' ');
+  // Asymptotes (explicit or auto-detected vertical asymptotes)
+  const explicitAsymRaw = labels.asymptote || labels.asymptotes || '';
+  const explicitAsymNums = explicitAsymRaw
+    .split(/[,;]/)
+    .map((s) => Number(s.replace(/[^0-9.\-]/g, '')))
+    .filter((n) => Number.isFinite(n) && n >= xmin && n <= xmax);
+  const autoAsymptotes =
+    primaryEq && explicitAsymNums.length === 0
+      ? findVerticalAsymptotes(primaryEq, xmin, xmax)
+      : [];
+  const asymptotes = explicitAsymNums.length > 0 ? explicitAsymNums : autoAsymptotes;
 
-  // Detect key intercept/turning point from sampled curve
-  const yIntercept =
-    xmin <= 0 && xmax >= 0 && eq ? evaluateSafeMathExpression(eq, 0) : null;
-  const extrema = activeCurve.reduce((best, p) => (p.y < best.y ? p : best), activeCurve[0]);
-  const highlightPoints =
+  // Shaded definite integral area (`shade: "0,2"` or `integral_from` / `integral_to`)
+  let shadeRange: [number, number] | null = null;
+  if (labels.shade) {
+    const parts = labels.shade.split(/[,\s]+to\s+|\s*,\s*/i).map(Number);
+    if (parts.length >= 2 && Number.isFinite(parts[0]) && Number.isFinite(parts[1]) && parts[0] !== parts[1]) {
+      shadeRange = [Math.min(parts[0], parts[1]), Math.max(parts[0], parts[1])];
+    }
+  } else if (labels.integral_from !== undefined && labels.integral_to !== undefined) {
+    const a = Number(labels.integral_from);
+    const b = Number(labels.integral_to);
+    if (Number.isFinite(a) && Number.isFinite(b) && a !== b) {
+      shadeRange = [Math.min(a, b), Math.max(a, b)];
+    }
+  }
+  const shadedAreaPath = (() => {
+    if (!shadeRange || !primaryEq) return null;
+    const [a, b] = shadeRange;
+    const lo = Math.max(xmin, a);
+    const hi = Math.min(xmax, b);
+    if (hi <= lo) return null;
+    const pts: Array<{ x: number; y: number }> = [];
+    for (let i = 0; i <= 36; i += 1) {
+      const x = lo + ((hi - lo) * i) / 36;
+      const y = evaluateSafeMathExpression(primaryEq, x);
+      if (y !== null && Number.isFinite(y)) pts.push({ x, y });
+    }
+    if (pts.length < 2) return null;
+    const areaVal = computeDefiniteIntegralArea(primaryEq, a, b);
+    const d = [
+      `M ${toSvgX(lo).toFixed(1)} ${xAxisY.toFixed(1)}`,
+      ...pts.map((p) => `L ${toSvgX(p.x).toFixed(1)} ${clampSvgY(p.y).toFixed(1)}`),
+      `L ${toSvgX(hi).toFixed(1)} ${xAxisY.toFixed(1)}`,
+      'Z',
+    ].join(' ');
+    return { d, areaVal, a, b };
+  })();
+
+  // Tangent line (`tangent: "1"` or `tangent_x: "1"`)
+  const tangentXRaw = labels.tangent ?? labels.tangent_x;
+  const tangentInfo =
+    primaryEq && tangentXRaw !== undefined && Number.isFinite(Number(tangentXRaw))
+      ? computeTangentLine(primaryEq, Number(tangentXRaw))
+      : null;
+
+  // Auto-detect roots, turning points, and intersections
+  const roots = primaryEq ? findCurveRoots(primaryEq, xmin, xmax) : [];
+  const turningPts = primaryEq ? findCurveTurningPoints(primaryEq, xmin, xmax) : [];
+  const intersections =
+    primaryEq && secondaryEq ? findCurveIntersections(primaryEq, secondaryEq, xmin, xmax) : [];
+
+  const highlightPoints: Array<{ x: number; y: number; color: string }> =
     explicitPoints.length > 0
-      ? explicitPoints.slice(0, 5)
+      ? explicitPoints.slice(0, 5).map((p) => ({ ...p, color: '#FF7A00' }))
       : [
-          ...(yIntercept !== null ? [{ x: 0, y: yIntercept }] : []),
-          ...(eq.includes('^2') || !eq ? [extrema] : []),
-        ];
+          ...intersections.slice(0, 2).map((p) => ({ x: p.x, y: p.y, color: '#DC2626' })),
+          ...turningPts.slice(0, 2).map((p) => ({ x: p.x, y: p.y, color: '#059669' })),
+          ...roots.slice(0, 2).map((rx) => ({ x: rx, y: 0, color: '#FF7A00' })),
+        ].slice(0, 4);
+
+  const legendText =
+    activeCurves.length > 1
+      ? activeCurves.map((c) => `${c.name}: ${c.eq}`).join(' · ')
+      : primaryEq || labels.vertex || '';
 
   return (
-    <g>
-      {/* Subtle gridlines */}
-      {[0.25, 0.5, 0.75].map((r, i) => {
-        const gy = bottom - r * (bottom - top);
-        const gx = left + r * (right - left);
+    <g data-testid="ai-coordinate-graph">
+      {/* Subtle proportional gridlines & numbered ticks */}
+      {xTicks.map((tx) => {
+        const gx = toSvgX(tx);
         return (
-          <g key={`cg-${i}`}>
-            <line x1={left} y1={gy} x2={right} y2={gy} stroke="#E8DDFB" strokeDasharray="3 3" strokeWidth="1" />
+          <g key={`cgx-${tx}`}>
             <line x1={gx} y1={top} x2={gx} y2={bottom} stroke="#E8DDFB" strokeDasharray="3 3" strokeWidth="1" />
+            {Math.abs(tx) > 1e-6 && (
+              <text x={gx} y={Math.min(bottom + 14, xAxisY + 15)} textAnchor="middle" fontSize="13" fontWeight="700" fill="#5A467A">
+                {Number.isInteger(tx) ? tx : tx.toFixed(1)}
+              </text>
+            )}
           </g>
+        );
+      })}
+      {yTicks.map((ty) => {
+        const gy = toSvgY(ty);
+        if (gy < top - 2 || gy > bottom + 2) return null;
+        return (
+          <g key={`cgy-${ty}`}>
+            <line x1={left} y1={gy} x2={right} y2={gy} stroke="#E8DDFB" strokeDasharray="3 3" strokeWidth="1" />
+            {Math.abs(ty) > 1e-6 && (
+              <text x={left - 6} y={gy + 4} textAnchor="end" fontSize="13" fontWeight="700" fill="#5A467A">
+                {Number.isInteger(ty) ? ty : ty.toFixed(1)}
+              </text>
+            )}
+          </g>
+        );
+      })}
+
+      {/* Shaded definite integral area */}
+      {shadedAreaPath && (
+        <path
+          d={shadedAreaPath.d}
+          fill="rgba(108, 25, 229, 0.18)"
+          stroke="rgba(108, 25, 229, 0.45)"
+          strokeWidth="1.2"
+        />
+      )}
+
+      {/* Vertical asymptotes */}
+      {asymptotes.map((ax, idx) => {
+        const sx = toSvgX(ax);
+        return (
+          <line
+            key={`asym-${idx}`}
+            x1={sx}
+            y1={top}
+            x2={sx}
+            y2={bottom}
+            stroke="#DC2626"
+            strokeWidth="1.8"
+            strokeDasharray="5 4"
+          />
         );
       })}
 
@@ -677,44 +866,86 @@ function renderParametricCoordinateGraph(labels: Record<string, string>) {
       <line x1={left} y1={xAxisY} x2={right} y2={xAxisY} stroke="#260559" strokeWidth="2.2" />
       <line x1={yAxisX} y1={top} x2={yAxisX} y2={bottom} stroke="#260559" strokeWidth="2.2" />
 
-      {/* Plotted Curve */}
-      <polyline fill="none" stroke="#6C19E5" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" points={polyPoints} />
+      {/* Plotted Curves (split across discontinuities) */}
+      {activeCurves.map((curve, cIdx) =>
+        curve.segments.map((seg, sIdx) => (
+          <polyline
+            key={`crv-${cIdx}-${sIdx}`}
+            fill="none"
+            stroke={curve.color}
+            strokeWidth={cIdx === 0 ? '3.1' : '2.6'}
+            strokeDasharray={cIdx === 2 ? '6 3' : undefined}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            points={seg
+              .map((pt) => `${toSvgX(pt.x).toFixed(1)},${clampSvgY(pt.y).toFixed(1)}`)
+              .join(' ')}
+          />
+        ))
+      )}
 
-      {/* Highlighted Coordinates / Turning Point */}
+      {/* Tangent line */}
+      {tangentInfo && (() => {
+        const tDx = Math.max(1, (xmax - xmin) * 0.25);
+        const x1 = Math.max(xmin, tangentInfo.x0 - tDx);
+        const x2 = Math.min(xmax, tangentInfo.x0 + tDx);
+        const y1 = tangentInfo.y0 + tangentInfo.slope * (x1 - tangentInfo.x0);
+        const y2 = tangentInfo.y0 + tangentInfo.slope * (x2 - tangentInfo.x0);
+        return (
+          <g>
+            <line
+              x1={toSvgX(x1)}
+              y1={clampSvgY(y1)}
+              x2={toSvgX(x2)}
+              y2={clampSvgY(y2)}
+              stroke="#DC2626"
+              strokeWidth="2.2"
+              strokeDasharray="6 3"
+            />
+            <circle cx={toSvgX(tangentInfo.x0)} cy={clampSvgY(tangentInfo.y0)} r="4.5" fill="#DC2626" stroke="#fff" strokeWidth="1.4" />
+          </g>
+        );
+      })()}
+
+      {/* Highlighted Roots / Turning Points / Intersections */}
       {highlightPoints.map((pt, idx) => {
         const cx = toSvgX(pt.x);
-        const cy = toSvgY(pt.y);
-        const formattedX = Number.isInteger(pt.x) ? pt.x : pt.x.toFixed(1);
-        const formattedY = Number.isInteger(pt.y) ? pt.y : pt.y.toFixed(1);
+        const cy = clampSvgY(pt.y);
+        const fx = Number.isInteger(pt.x) ? pt.x : pt.x.toFixed(1);
+        const fy = Number.isInteger(pt.y) ? pt.y : pt.y.toFixed(1);
         return (
           <g key={`hp-${idx}`}>
-            <circle cx={cx} cy={cy} r="4.5" fill={idx === 0 ? '#FF7A00' : '#059669'} stroke="#fff" strokeWidth="1.4" />
+            <circle cx={cx} cy={cy} r="4.5" fill={pt.color} stroke="#fff" strokeWidth="1.4" />
             <text
-              x={Math.min(right - 18, Math.max(left + 18, cx + 6))}
-              y={Math.max(top + 14, cy - 8)}
+              x={Math.min(right - 22, Math.max(left + 12, cx + 6))}
+              y={Math.max(top + 14, cy - 7)}
               fontSize="13"
               fontWeight="800"
               fill="#260559"
             >
-              ({formattedX}, {formattedY})
+              ({fx}, {fy})
             </text>
           </g>
         );
       })}
 
-      {/* Axis labels & Bounds */}
+      {/* Axis labels & Footer summary */}
       <text x={right + 6} y={xAxisY + 4} fontSize="13" fontWeight="800" fill="#260559">
         {labels.xlabel || 'x'}
       </text>
       <text x={yAxisX + 6} y={top + 4} fontSize="13" fontWeight="800" fill="#260559">
         {labels.ylabel || 'y'}
       </text>
-      <text x={left} y="174" fontSize="13" fontWeight="700" fill="#5A467A">
-        x ∈ [{xmin}, {xmax}]
+      <text x={left} y="182" fontSize="13" fontWeight="700" fill="#5A467A">
+        {shadedAreaPath && shadedAreaPath.areaVal !== null
+          ? `∫ ≈ ${shadedAreaPath.areaVal.toFixed(2)}`
+          : tangentInfo
+          ? `m = ${tangentInfo.slope.toFixed(2)}`
+          : `x ∈ [${xmin}, ${xmax}]`}
       </text>
-      {(eq || labels.vertex) && (
-        <text x={right} y="174" textAnchor="end" fontSize="13" fontWeight="800" fill="#6C19E5">
-          {eq || labels.vertex}
+      {legendText && (
+        <text x={right} y="182" textAnchor="end" fontSize="13" fontWeight="800" fill="#6C19E5">
+          {legendText.slice(0, 34)}
         </text>
       )}
     </g>
@@ -771,41 +1002,72 @@ export function AiDiagramView({ spec }: { spec: AiDiagramSpec }) {
         role="img"
         aria-label={spec.title || `JAMB ${spec.shapeType} diagram`}
       >
-        {spec.shapeType === 'right-triangle' && (
-          <g>
-            <polygon
-              points="55,148 235,148 55,36"
-              fill="#EFE6FF"
-              stroke="#6C19E5"
-              strokeWidth="3"
-              strokeLinejoin="round"
-            />
-            <polyline
-              points="55,130 73,130 73,148"
-              fill="none"
-              stroke="#260559"
-              strokeWidth="2.2"
-            />
-            <path
-              d="M 198 148 A 37 37 0 0 1 204 129"
-              fill="none"
-              stroke="#FF7A00"
-              strokeWidth="2.5"
-            />
-            <text x="184" y="140" fontSize="13" fontWeight="800" fill="#C2410C">
-              {labels.angle || 'θ'}
-            </text>
-            <text x="145" y="170" textAnchor="middle" fontSize="13.5" fontWeight="800" fill="#260559">
-              {labels.base || labels.adjacent || labels.b || 'Adjacent (b)'}
-            </text>
-            <text x="44" y="96" textAnchor="end" fontSize="13.5" fontWeight="800" fill="#260559">
-              {labels.height || labels.opposite || labels.a || 'Opposite (a)'}
-            </text>
-            <text x="158" y="82" textAnchor="start" fontSize="13.5" fontWeight="800" fill="#6C19E5">
-              {labels.hypotenuse || labels.c || 'Hypotenuse (c)'}
-            </text>
-          </g>
-        )}
+        {spec.shapeType === 'right-triangle' && (() => {
+          const oppNum = parseFloat(String(labels.opposite || labels.height || labels.a || ''));
+          const adjNum = parseFloat(String(labels.adjacent || labels.base || labels.b || ''));
+          const angleNum = parseFloat(String(labels.angle || ''));
+          let ratioH = 112;
+          let ratioW = 180;
+          if (Number.isFinite(oppNum) && oppNum > 0 && Number.isFinite(adjNum) && adjNum > 0) {
+            const scale = Math.min(185 / adjNum, 114 / oppNum);
+            ratioW = Math.max(76, Math.min(185, adjNum * scale));
+            ratioH = Math.max(62, Math.min(114, oppNum * scale));
+          } else if (Number.isFinite(angleNum) && angleNum > 8 && angleNum < 82) {
+            const rad = (angleNum * Math.PI) / 180;
+            const tanV = Math.tan(rad);
+            if (tanV >= 1) {
+              ratioH = 112;
+              ratioW = Math.max(64, Math.min(185, 112 / tanV));
+            } else {
+              ratioW = 180;
+              ratioH = Math.max(54, Math.min(112, 180 * tanV));
+            }
+          }
+          const x0 = 62;
+          const y0 = 148;
+          const xRight = x0 + ratioW;
+          const yTop = y0 - ratioH;
+          const arcR = Math.min(34, ratioW * 0.28, ratioH * 0.45);
+          const theta = Math.atan2(ratioH, ratioW);
+          const arcEndX = xRight - arcR * Math.cos(theta);
+          const arcEndY = y0 - arcR * Math.sin(theta);
+
+          return (
+            <g>
+              <polygon
+                points={`${x0},${y0} ${xRight},${y0} ${x0},${yTop}`}
+                fill="#EFE6FF"
+                stroke="#6C19E5"
+                strokeWidth="3"
+                strokeLinejoin="round"
+              />
+              <polyline
+                points={`${x0},${y0 - 16} ${x0 + 16},${y0 - 16} ${x0 + 16},${y0}`}
+                fill="none"
+                stroke="#260559"
+                strokeWidth="2.2"
+              />
+              <path
+                d={`M ${xRight - arcR} ${y0} A ${arcR} ${arcR} 0 0 1 ${arcEndX.toFixed(1)} ${arcEndY.toFixed(1)}`}
+                fill="none"
+                stroke="#FF7A00"
+                strokeWidth="2.5"
+              />
+              <text x={xRight - arcR - 14} y={y0 - 8} fontSize="13" fontWeight="800" fill="#C2410C">
+                {labels.angle || 'θ'}
+              </text>
+              <text x={(x0 + xRight) / 2} y="171" textAnchor="middle" fontSize="13.5" fontWeight="800" fill="#260559">
+                {labels.base || labels.adjacent || labels.b || 'Adjacent (b)'}
+              </text>
+              <text x={x0 - 10} y={(y0 + yTop) / 2 + 4} textAnchor="end" fontSize="13.5" fontWeight="800" fill="#260559">
+                {labels.height || labels.opposite || labels.a || 'Opposite (a)'}
+              </text>
+              <text x={(x0 + xRight) / 2 + 12} y={(y0 + yTop) / 2 - 8} textAnchor="start" fontSize="13.5" fontWeight="800" fill="#6C19E5">
+                {labels.hypotenuse || labels.c || 'Hypotenuse (c)'}
+              </text>
+            </g>
+          );
+        })()}
 
         {spec.shapeType === 'triangle' && (
           <g>
@@ -1072,7 +1334,133 @@ export function AiDiagramView({ spec }: { spec: AiDiagramSpec }) {
           );
         })()}
 
-        {spec.shapeType === 'venn' && (
+        {spec.shapeType === 'circle-theorem' && (
+          <g data-testid="ai-diagram-circle-theorem">
+            <circle cx="160" cy="96" r="64" fill="#EFE6FF" stroke="#6C19E5" strokeWidth="3" />
+            <circle cx="160" cy="96" r="4" fill="#260559" />
+            {/* Angle at center vs circumference */}
+            <line x1="160" y1="32" x2="108" y2="132" stroke="#6C19E5" strokeWidth="2.2" />
+            <line x1="160" y1="32" x2="212" y2="132" stroke="#6C19E5" strokeWidth="2.2" />
+            <line x1="160" y1="96" x2="108" y2="132" stroke="#FF7A00" strokeWidth="2.4" />
+            <line x1="160" y1="96" x2="212" y2="132" stroke="#FF7A00" strokeWidth="2.4" />
+            {labels.tangent && (
+              <>
+                <line x1="92" y1="160" x2="228" y2="160" stroke="#059669" strokeWidth="2.6" />
+                <line x1="160" y1="96" x2="160" y2="160" stroke="#059669" strokeWidth="1.8" strokeDasharray="4 3" />
+                <text x="234" y="164" fontSize="13" fontWeight="800" fill="#059669">{labels.tangent}</text>
+              </>
+            )}
+            <text x="160" y="23" textAnchor="middle" fontSize="13" fontWeight="800" fill="#6C19E5">
+              {labels.top || 'θ'}
+            </text>
+            <text x="160" y="122" textAnchor="middle" fontSize="13" fontWeight="800" fill="#C2410C">
+              {labels.center || '2θ'}
+            </text>
+            <text x="148" y="96" textAnchor="end" fontSize="13" fontWeight="800" fill="#260559">O</text>
+            <text x="98" y="142" textAnchor="end" fontSize="13" fontWeight="800" fill="#260559">{labels.a || 'A'}</text>
+            <text x="222" y="142" textAnchor="start" fontSize="13" fontWeight="800" fill="#260559">{labels.b || 'B'}</text>
+          </g>
+        )}
+
+        {spec.shapeType === 'bearing' && (() => {
+          const degRaw = parseFloat(String(labels.angle || labels.bearing || '60'));
+          const deg = Number.isFinite(degRaw) ? ((degRaw % 360) + 360) % 360 : 60;
+          const rad = ((deg - 90) * Math.PI) / 180;
+          const cx = 165;
+          const cy = 98;
+          const rayLen = 62;
+          const tx = cx + rayLen * Math.cos(rad);
+          const ty = cy + rayLen * Math.sin(rad);
+          const arcR = 28;
+          const ax = cx + arcR * Math.cos(rad);
+          const ay = cy + arcR * Math.sin(rad);
+          const largeArc = deg > 180 ? 1 : 0;
+          return (
+            <g data-testid="ai-diagram-bearing">
+              <circle cx={cx} cy={cy} r="58" fill="#FAF7FF" stroke="#E2D4FA" strokeWidth="2" />
+              <line x1={cx} y1={cy - 68} x2={cx} y2={cy + 68} stroke="#5A467A" strokeWidth="1.8" strokeDasharray="4 3" />
+              <line x1={cx - 68} y1={cy} x2={cx + 68} y2={cy} stroke="#5A467A" strokeWidth="1.8" strokeDasharray="4 3" />
+              <path
+                d={`M ${cx} ${cy - arcR} A ${arcR} ${arcR} 0 ${largeArc} 1 ${ax.toFixed(1)} ${ay.toFixed(1)}`}
+                fill="none"
+                stroke="#FF7A00"
+                strokeWidth="2.8"
+              />
+              <line x1={cx} y1={cy} x2={tx} y2={ty} stroke="#6C19E5" strokeWidth="3.2" />
+              <circle cx={cx} cy={cy} r="4.5" fill="#260559" />
+              <circle cx={tx} cy={ty} r="4.5" fill="#6C19E5" />
+              <text x={cx} y={cy - 74} textAnchor="middle" fontSize="13" fontWeight="800" fill="#260559">N</text>
+              <text x={cx} y={cy + 83} textAnchor="middle" fontSize="13" fontWeight="800" fill="#5A467A">S</text>
+              <text x={cx + 76} y={cy + 5} textAnchor="start" fontSize="13" fontWeight="800" fill="#5A467A">E</text>
+              <text x={cx - 76} y={cy + 5} textAnchor="end" fontSize="13" fontWeight="800" fill="#5A467A">W</text>
+              <text x={cx + 34} y={cy - 34} fontSize="13" fontWeight="800" fill="#C2410C">
+                {String(Math.round(deg)).padStart(3, '0')}°
+              </text>
+              {labels.distance && (
+                <text x={(cx + tx) / 2 + 8} y={(cy + ty) / 2 + 16} fontSize="13" fontWeight="800" fill="#6C19E5">
+                  {labels.distance}
+                </text>
+              )}
+            </g>
+          );
+        })()}
+
+        {spec.shapeType === 'cuboid' && (
+          <g data-testid="ai-diagram-cuboid">
+            <polygon points="82,66 202,66 202,146 82,146" fill="#EFE6FF" stroke="#6C19E5" strokeWidth="2.8" />
+            <polygon points="82,66 126,34 246,34 202,66" fill="#DFCFFA" stroke="#6C19E5" strokeWidth="2.6" />
+            <polygon points="202,66 246,34 246,114 202,146" fill="#D5BFFB" stroke="#6C19E5" strokeWidth="2.6" />
+            <line x1="126" y1="34" x2="126" y2="114" stroke="#6C19E5" strokeWidth="1.8" strokeDasharray="4 4" />
+            <line x1="82" y1="146" x2="126" y2="114" stroke="#6C19E5" strokeWidth="1.8" strokeDasharray="4 4" />
+            <line x1="126" y1="114" x2="246" y2="114" stroke="#6C19E5" strokeWidth="1.8" strokeDasharray="4 4" />
+            <text x="142" y="168" textAnchor="middle" fontSize="13" fontWeight="800" fill="#260559">{labels.length || labels.l || 'l'}</text>
+            <text x="234" y="138" fontSize="13" fontWeight="800" fill="#C2410C">{labels.width || labels.w || 'w'}</text>
+            <text x="254" y="80" fontSize="13" fontWeight="800" fill="#260559">{labels.height || labels.h || 'h'}</text>
+          </g>
+        )}
+
+        {spec.shapeType === 'pyramid' && (
+          <g data-testid="ai-diagram-pyramid">
+            <polygon points="165,24 88,138 192,152" fill="#EFE6FF" stroke="#6C19E5" strokeWidth="2.8" strokeLinejoin="round" />
+            <polygon points="165,24 192,152 246,120" fill="#DFCFFA" stroke="#6C19E5" strokeWidth="2.8" strokeLinejoin="round" />
+            <line x1="88" y1="138" x2="142" y2="108" stroke="#6C19E5" strokeWidth="1.8" strokeDasharray="4 4" />
+            <line x1="142" y1="108" x2="246" y2="120" stroke="#6C19E5" strokeWidth="1.8" strokeDasharray="4 4" />
+            <line x1="165" y1="24" x2="167" y2="129" stroke="#FF7A00" strokeWidth="2.2" strokeDasharray="4 3" />
+            <text x="172" y="96" fontSize="13" fontWeight="800" fill="#C2410C">{labels.height || labels.h || 'h'}</text>
+            <text x="140" y="168" textAnchor="middle" fontSize="13" fontWeight="800" fill="#260559">{labels.base || labels.b || 'Base'}</text>
+          </g>
+        )}
+
+        {spec.shapeType === 'prism' && (
+          <g data-testid="ai-diagram-prism">
+            <polygon points="72,140 120,56 168,140" fill="#EFE6FF" stroke="#6C19E5" strokeWidth="2.8" strokeLinejoin="round" />
+            <polygon points="120,56 218,38 266,122 168,140" fill="#DFCFFA" stroke="#6C19E5" strokeWidth="2.6" strokeLinejoin="round" />
+            <line x1="72" y1="140" x2="170" y2="122" stroke="#6C19E5" strokeWidth="1.8" strokeDasharray="4 4" />
+            <line x1="170" y1="122" x2="266" y2="122" stroke="#6C19E5" strokeWidth="1.8" strokeDasharray="4 4" />
+            <line x1="170" y1="122" x2="218" y2="38" stroke="#6C19E5" strokeWidth="1.8" strokeDasharray="4 4" />
+            <text x="120" y="162" textAnchor="middle" fontSize="13" fontWeight="800" fill="#260559">{labels.base || labels.b || 'b'}</text>
+            <text x="234" y="152" textAnchor="middle" fontSize="13" fontWeight="800" fill="#C2410C">{labels.length || labels.l || 'L'}</text>
+          </g>
+        )}
+
+        {(spec.shapeType === 'venn-3' || (spec.shapeType === 'venn' && Boolean(labels.setC || labels.onlyC || labels.abc))) && (
+          <g data-testid="ai-diagram-venn-3">
+            <rect x="30" y="18" width="270" height="158" rx="14" fill="#FFFFFF" stroke="#260559" strokeWidth="2.2" />
+            <circle cx="142" cy="78" r="44" fill="rgba(108, 25, 229, 0.14)" stroke="#6C19E5" strokeWidth="2.5" />
+            <circle cx="188" cy="78" r="44" fill="rgba(255, 122, 0, 0.14)" stroke="#FF7A00" strokeWidth="2.5" />
+            <circle cx="165" cy="118" r="44" fill="rgba(5, 150, 105, 0.14)" stroke="#059669" strokeWidth="2.5" />
+            <text x="90" y="42" textAnchor="middle" fontSize="13" fontWeight="800" fill="#6C19E5">{labels.setA || 'A'}</text>
+            <text x="240" y="42" textAnchor="middle" fontSize="13" fontWeight="800" fill="#C2410C">{labels.setB || 'B'}</text>
+            <text x="220" y="154" textAnchor="start" fontSize="13" fontWeight="800" fill="#059669">{labels.setC || 'C'}</text>
+            <text x="122" y="72" textAnchor="middle" fontSize="13" fontWeight="800" fill="#260559">{labels.onlyA || 'a'}</text>
+            <text x="208" y="72" textAnchor="middle" fontSize="13" fontWeight="800" fill="#260559">{labels.onlyB || 'b'}</text>
+            <text x="165" y="140" textAnchor="middle" fontSize="13" fontWeight="800" fill="#260559">{labels.onlyC || 'c'}</text>
+            <text x="165" y="96" textAnchor="middle" fontSize="13" fontWeight="800" fill="#6C19E5">{labels.abc || '∩'}</text>
+            <text x="288" y="38" textAnchor="end" fontSize="13" fontWeight="800" fill="#5A467A">{labels.universal || 'ξ'}</text>
+          </g>
+        )}
+
+        {spec.shapeType === 'venn' && !(labels.setC || labels.onlyC || labels.abc) && (
           <g>
             <rect x="34" y="24" width="262" height="140" rx="14" fill="#FFFFFF" stroke="#260559" strokeWidth="2.2" />
             <circle cx="132" cy="96" r="48" fill="rgba(108, 25, 229, 0.16)" stroke="#6C19E5" strokeWidth="2.8" />
@@ -1148,16 +1536,141 @@ export function AiDiagramView({ spec }: { spec: AiDiagramSpec }) {
         )}
 
         {spec.shapeType === 'circuit' && (
-          <g>
-            <rect x="54" y="38" width="222" height="110" fill="none" stroke="#260559" strokeWidth="2.6" />
-            <rect x="118" y="24" width="94" height="28" rx="6" fill="#EFE6FF" stroke="#6C19E5" strokeWidth="2.4" />
-            <text x="165" y="43" textAnchor="middle" fontSize="13" fontWeight="800" fill="#6C19E5">
+          <g data-testid="ai-diagram-circuit">
+            <rect x="52" y="40" width="226" height="106" fill="none" stroke="#260559" strokeWidth="2.6" />
+            {/* Resistor */}
+            <rect x="118" y="26" width="94" height="28" rx="6" fill="#EFE6FF" stroke="#6C19E5" strokeWidth="2.4" />
+            <text x="165" y="45" textAnchor="middle" fontSize="13" fontWeight="800" fill="#6C19E5">
               {labels.resistor || 'R (Ω)'}
             </text>
-            <rect x="120" y="134" width="90" height="28" rx="6" fill="#FFF7D6" stroke="#D97706" strokeWidth="2.4" />
-            <text x="165" y="153" textAnchor="middle" fontSize="13" fontWeight="800" fill="#B45309">
-              {labels.voltage || 'V = IR'}
+            {/* Ammeter */}
+            <circle cx="278" cy="93" r="17" fill="#FFFFFF" stroke="#059669" strokeWidth="2.4" />
+            <text x="278" y="98" textAnchor="middle" fontSize="13" fontWeight="800" fill="#059669">
+              {labels.ammeter || 'A'}
             </text>
+            {/* Voltmeter branch */}
+            <polyline points="96,40 96,14 234,14 234,40" fill="none" stroke="#FF7A00" strokeWidth="1.8" strokeDasharray="4 3" />
+            <circle cx="165" cy="14" r="11" fill="#FFF7D6" stroke="#FF7A00" strokeWidth="2" />
+            <text x="165" y="19" textAnchor="middle" fontSize="13" fontWeight="800" fill="#C2410C">V</text>
+            {/* Battery symbol */}
+            <rect x="148" y="132" width="34" height="28" fill="#FAF7FF" />
+            <line x1="154" y1="128" x2="154" y2="164" stroke="#260559" strokeWidth="3.2" />
+            <line x1="168" y1="136" x2="168" y2="156" stroke="#260559" strokeWidth="3.2" />
+            <text x="165" y="182" textAnchor="middle" fontSize="13" fontWeight="800" fill="#B45309">
+              {labels.voltage || 'E / V = IR'}
+            </text>
+          </g>
+        )}
+
+        {(spec.shapeType === 'lens-ray' || spec.shapeType === 'mirror-ray') && (
+          <g data-testid={`ai-diagram-${spec.shapeType}`}>
+            {/* Principal axis */}
+            <line x1="20" y1="96" x2="310" y2="96" stroke="#5A467A" strokeWidth="1.8" strokeDasharray="4 3" />
+            {/* Convex Lens or Concave Mirror */}
+            {spec.shapeType === 'lens-ray' ? (
+              <path d="M 165 26 Q 182 96 165 166 Q 148 96 165 26 Z" fill="#EFE6FF" stroke="#6C19E5" strokeWidth="2.6" />
+            ) : (
+              <path d="M 225 28 Q 252 96 225 164" fill="none" stroke="#6C19E5" strokeWidth="4" />
+            )}
+            {/* Object arrow */}
+            <line x1="68" y1="96" x2="68" y2="48" stroke="#059669" strokeWidth="3.2" />
+            <polygon points="68,42 62,54 74,54" fill="#059669" />
+            {/* Principal rays */}
+            <line x1="68" y1="48" x2={spec.shapeType === 'lens-ray' ? '165' : '236'} y2="48" stroke="#FF7A00" strokeWidth="2" />
+            <line
+              x1={spec.shapeType === 'lens-ray' ? '165' : '236'}
+              y1="48"
+              x2={spec.shapeType === 'lens-ray' ? '268' : '116'}
+              y2={spec.shapeType === 'lens-ray' ? '138' : '138'}
+              stroke="#FF7A00"
+              strokeWidth="2"
+            />
+            {spec.shapeType === 'lens-ray' && (
+              <line x1="68" y1="48" x2="268" y2="138" stroke="#6C19E5" strokeWidth="1.8" />
+            )}
+            {/* Real inverted image arrow */}
+            <line
+              x1={spec.shapeType === 'lens-ray' ? '268' : '116'}
+              y1="96"
+              x2={spec.shapeType === 'lens-ray' ? '268' : '116'}
+              y2="132"
+              stroke="#DC2626"
+              strokeWidth="3.2"
+            />
+            <polygon
+              points={
+                spec.shapeType === 'lens-ray'
+                  ? '268,140 262,128 274,128'
+                  : '116,140 110,128 122,128'
+              }
+              fill="#DC2626"
+            />
+            <text x="68" y="114" textAnchor="middle" fontSize="13" fontWeight="800" fill="#059669">{labels.object || 'Obj'}</text>
+            <text x="118" y="114" textAnchor="middle" fontSize="13" fontWeight="800" fill="#260559">{labels.f || 'F'}</text>
+            <text x={spec.shapeType === 'lens-ray' ? '215' : '175'} y="114" textAnchor="middle" fontSize="13" fontWeight="800" fill="#260559">{labels.f2 || 'F'}</text>
+            <text x={spec.shapeType === 'lens-ray' ? '268' : '116'} y="158" textAnchor="middle" fontSize="13" fontWeight="800" fill="#DC2626">{labels.image || 'Img'}</text>
+          </g>
+        )}
+
+        {spec.shapeType === 'inclined-plane' && (() => {
+          const degRaw = parseFloat(String(labels.angle || '30'));
+          const deg = Number.isFinite(degRaw) ? Math.max(12, Math.min(55, degRaw)) : 30;
+          const rad = (deg * Math.PI) / 180;
+          const xBase = 56;
+          const yBase = 152;
+          const run = 210;
+          const rise = Math.min(116, run * Math.tan(rad));
+          const slopeX = xBase + run;
+          const slopeY = yBase - rise;
+          return (
+            <g data-testid="ai-diagram-inclined-plane">
+              <polygon points={`${xBase},${yBase} ${slopeX},${yBase} ${slopeX},${slopeY}`} fill="#EFE6FF" stroke="#6C19E5" strokeWidth="2.8" strokeLinejoin="round" />
+              {/* Block centered on slope */}
+              <g transform={`translate(${xBase + run * 0.52}, ${yBase - rise * 0.52}) rotate(${-deg})`}>
+                <rect x="-24" y="-32" width="48" height="32" rx="4" fill="#FFF7D6" stroke="#FF7A00" strokeWidth="2.6" />
+                <text x="0" y="-11" textAnchor="middle" fontSize="13" fontWeight="800" fill="#C2410C">{labels.mass || 'm'}</text>
+                <line x1="0" y1="-32" x2="0" y2="-66" stroke="#059669" strokeWidth="2.4" />
+                <text x="8" y="-58" fontSize="13" fontWeight="800" fill="#059669">R</text>
+                <line x1="-24" y1="-16" x2="-60" y2="-16" stroke="#6C19E5" strokeWidth="2.4" />
+                <text x="-66" y="-12" textAnchor="end" fontSize="13" fontWeight="800" fill="#6C19E5">{labels.f || 'mg sinθ'}</text>
+              </g>
+              <text x={xBase + 38} y={yBase - 10} fontSize="13" fontWeight="800" fill="#C2410C">{deg}°</text>
+            </g>
+          );
+        })()}
+
+        {spec.shapeType === 'pulley' && (
+          <g data-testid="ai-diagram-pulley">
+            <rect x="115" y="14" width="100" height="10" rx="3" fill="#260559" />
+            <line x1="165" y1="24" x2="165" y2="54" stroke="#260559" strokeWidth="3" />
+            <circle cx="165" cy="54" r="22" fill="#EFE6FF" stroke="#6C19E5" strokeWidth="3" />
+            <line x1="143" y1="54" x2="143" y2="128" stroke="#260559" strokeWidth="2.4" />
+            <line x1="187" y1="54" x2="187" y2="112" stroke="#260559" strokeWidth="2.4" />
+            <rect x="122" y="128" width="42" height="36" rx="5" fill="#FFF7D6" stroke="#FF7A00" strokeWidth="2.4" />
+            <rect x="166" y="112" width="42" height="36" rx="5" fill="#ECFDF5" stroke="#059669" strokeWidth="2.4" />
+            <text x="143" y="151" textAnchor="middle" fontSize="13" fontWeight="800" fill="#C2410C">{labels.m1 || 'm₁'}</text>
+            <text x="187" y="135" textAnchor="middle" fontSize="13" fontWeight="800" fill="#059669">{labels.m2 || 'm₂'}</text>
+            <text x="132" y="96" textAnchor="end" fontSize="13" fontWeight="800" fill="#6C19E5">T</text>
+            <text x="198" y="90" fontSize="13" fontWeight="800" fill="#6C19E5">T</text>
+          </g>
+        )}
+
+        {spec.shapeType === 'titration' && (
+          <g data-testid="ai-diagram-titration">
+            {/* Retort stand & base */}
+            <line x1="90" y1="20" x2="90" y2="168" stroke="#260559" strokeWidth="4" />
+            <rect x="64" y="164" width="160" height="8" rx="3" fill="#260559" />
+            <line x1="90" y1="54" x2="152" y2="54" stroke="#5A467A" strokeWidth="3.2" />
+            {/* Burette */}
+            <rect x="150" y="18" width="18" height="86" rx="2" fill="#EFE6FF" stroke="#6C19E5" strokeWidth="2.2" />
+            <rect x="152" y="42" width="14" height="60" fill="rgba(108,25,229,0.28)" />
+            <line x1="159" y1="104" x2="159" y2="122" stroke="#6C19E5" strokeWidth="2.2" />
+            <circle cx="159" cy="108" r="4" fill="#FF7A00" />
+            {/* Conical flask */}
+            <polygon points="150,126 168,126 196,162 122,162" fill="#ECFDF5" stroke="#059669" strokeWidth="2.4" strokeLinejoin="round" />
+            <text x="178" y="54" fontSize="13" fontWeight="800" fill="#6C19E5">{labels.burette || 'Burette (Acid)'}</text>
+            <text x="204" y="150" fontSize="13" fontWeight="800" fill="#059669">{labels.flask || 'Conical Flask'}</text>
+            <text x="90" y="14" textAnchor="middle" fontSize="13" fontWeight="800" fill="#260559">Stand</text>
           </g>
         )}
 
@@ -1203,16 +1716,179 @@ export function AiDiagramView({ spec }: { spec: AiDiagramSpec }) {
   );
 }
 
+export function parseAiIllustrationFence(rawBody: string): AiIllustrationSpec | null {
+  const trimmed = rawBody.trim();
+  if (!trimmed) return null;
+
+  if (trimmed.startsWith('{')) {
+    try {
+      const parsed = JSON.parse(trimmed);
+      const prompt = String(parsed.prompt || parsed.description || '').trim();
+      const title = String(parsed.title || 'Study Illustration').trim();
+      if (!prompt && !parsed.imageUrl) return null;
+      return {
+        title,
+        prompt: prompt || title,
+        ...(typeof parsed.subject === 'string' ? { subject: parsed.subject } : {}),
+        ...(typeof parsed.caption === 'string' ? { caption: parsed.caption } : {}),
+        ...(typeof parsed.imageUrl === 'string' ? { imageUrl: parsed.imageUrl } : {}),
+        aspectRatio:
+          parsed.aspectRatio === '1:1' ||
+          parsed.aspectRatio === '4:3' ||
+          parsed.aspectRatio === '16:9' ||
+          parsed.aspectRatio === '3:4'
+            ? parsed.aspectRatio
+            : '4:3',
+      };
+    } catch {
+      // fall through
+    }
+  }
+
+  let title = 'Study Illustration';
+  let prompt = '';
+  let subject: string | undefined;
+  let caption: string | undefined;
+  let aspectRatio: AiIllustrationSpec['aspectRatio'] = '4:3';
+  const freeLines: string[] = [];
+
+  for (const rawLine of trimmed.split('\n')) {
+    const line = rawLine.trim();
+    if (!line) continue;
+    const kv = line.match(/^(title|prompt|subject|caption|aspectRatio|aspect)\s*:\s*(.+)$/i);
+    if (!kv) {
+      freeLines.push(line);
+      continue;
+    }
+    const key = kv[1].toLowerCase();
+    const val = kv[2].trim();
+    if (key === 'title') title = val;
+    else if (key === 'prompt') prompt = val;
+    else if (key === 'subject') subject = val;
+    else if (key === 'caption') caption = val;
+    else if (val === '1:1' || val === '4:3' || val === '16:9' || val === '3:4') {
+      aspectRatio = val;
+    }
+  }
+
+  if (!prompt) prompt = freeLines.join(' ').trim() || title;
+  return { title, prompt, ...(subject ? { subject } : {}), ...(caption ? { caption } : {}), aspectRatio };
+}
+
+export function AiIllustrationView({ spec }: { spec: AiIllustrationSpec }) {
+  const [imgUrl, setImgUrl] = useState<string | null>(spec.imageUrl || null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [zoomed, setZoomed] = useState(false);
+
+  const handleGenerate = async () => {
+    setLoading(true);
+    setError(null);
+    const res = await requestStudyIllustration({
+      title: spec.title,
+      prompt: spec.prompt,
+      subject: spec.subject,
+      aspectRatio: spec.aspectRatio || '4:3',
+    });
+    setLoading(false);
+    if (res.ok && res.imageDataUrl) {
+      setImgUrl(res.imageDataUrl);
+    } else {
+      setError(res.error || 'Could not generate illustration right now.');
+    }
+  };
+
+  return (
+    <div
+      data-testid="ai-study-illustration"
+      className="my-3 rounded-[18px] bg-[#FAF7FF] border-2 border-[#E2D4FA] p-4 flex flex-col items-center gap-2.5"
+    >
+      <div className="flex items-center gap-2 text-[14.5px] font-extrabold text-[#260559] text-center">
+        <ImageIcon size={16} className="text-[#6C19E5] shrink-0" />
+        <span>{spec.title}</span>
+      </div>
+
+      {imgUrl ? (
+        <>
+          <button
+            type="button"
+            onClick={() => setZoomed(true)}
+            className="group relative rounded-[14px] bg-white p-2 border border-[#DFCFFA] cursor-zoom-in max-w-full"
+            aria-label={`Zoom illustration: ${spec.title}`}
+          >
+            <img
+              src={imgUrl}
+              alt={spec.title}
+              className="max-h-[290px] w-auto object-contain rounded-[10px]"
+            />
+            <span className="mt-1.5 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#F3ECFF] text-[#6C19E5] text-[12px] font-extrabold">
+              <Maximize2 size={11} />
+              <span>Tap to zoom</span>
+            </span>
+          </button>
+          {zoomed && (
+            <div
+              role="dialog"
+              aria-modal="true"
+              className="fixed inset-0 z-50 bg-black/85 backdrop-blur-xs flex flex-col items-center justify-center p-4"
+              onClick={() => setZoomed(false)}
+            >
+              <button
+                type="button"
+                onClick={() => setZoomed(false)}
+                className="self-end mb-3 px-3.5 py-2 rounded-full bg-white text-[#260559] font-extrabold text-[13px] inline-flex items-center gap-1.5 cursor-pointer"
+              >
+                <X size={16} />
+                <span>Close</span>
+              </button>
+              <img
+                src={imgUrl}
+                alt={spec.title}
+                onClick={(e) => e.stopPropagation()}
+                className="max-w-[94vw] max-h-[80dvh] object-contain rounded-[16px] bg-white p-2"
+              />
+            </div>
+          )}
+        </>
+      ) : (
+        <div className="w-full max-w-[440px] flex flex-col items-center gap-2 text-center">
+          <p className="text-[14px] font-medium text-[#5A467A] leading-snug">{spec.prompt}</p>
+          <button
+            type="button"
+            disabled={loading}
+            onClick={handleGenerate}
+            className="mt-1 inline-flex items-center gap-1.5 px-4 py-2 rounded-[12px] bg-[#6C19E5] text-[#FFE824] font-extrabold text-[13.5px] cursor-pointer disabled:opacity-60"
+          >
+            {loading ? <Loader2 size={15} className="animate-spin" /> : <Sparkles size={15} />}
+            <span>{loading ? 'Generating Illustration…' : 'Generate Illustration'}</span>
+          </button>
+          {error && (
+            <p className="text-[13px] font-bold text-[#B91C1C] mt-1">{error}</p>
+          )}
+        </div>
+      )}
+
+      {spec.caption && (
+        <div className="text-[13px] font-bold text-[#5A467A] text-center">
+          <MathText text={spec.caption} />
+        </div>
+      )}
+    </div>
+  );
+}
+
 type SegmentBlock =
   | { kind: 'prose'; content: string }
   | { kind: 'math'; content: string }
   | { kind: 'table'; table: QuestionTablePayload }
   | { kind: 'chart'; chart: QuestionChartPayload }
-  | { kind: 'diagram'; diagram: AiDiagramSpec };
+  | { kind: 'diagram'; diagram: AiDiagramSpec }
+  | { kind: 'illustration'; illustration: AiIllustrationSpec };
 
 /**
- * Splits raw SABI AI markdown into structured visual blocks (`table`, `chart`/`pie`/`bar`/`line`/`graph`/`number-line`,
- * `diagram`/`shape`/`svg`, raw inline `<svg>...</svg>`, or multi-line `$$...$$`/`\\[...\\]`/```math blocks)
+ * Splits raw SABI AI markdown into structured visual blocks (`table`, LaTeX `\begin{tabular}`/`\begin{array}`,
+ * `chart`/`pie`/`bar`/`line`/`histogram`/`ogive`/`scatter`/`graph`/`number-line`, `diagram`/`shape`/`svg`,
+ * `illustration`, raw inline `<svg>...</svg>`, or multi-line `$$...$$`/`\\[...\\]`/```math blocks)
  * and rich prose blocks so every explanation and calculus derivation renders in full visual detail.
  */
 export function tokenizeRichBlocks(inputText: string): SegmentBlock[] {
@@ -1243,9 +1919,10 @@ export function tokenizeRichBlocks(inputText: string): SegmentBlock[] {
   };
 
   const richFenceRegex =
-    /^```(table|chart|pie|bar|line|graph|number-line|diagram|shape|svg|math|latex)[ \t]*\r?\n([\s\S]*?)```/i;
+    /^```(table|chart|pie|bar|line|graph|histogram|ogive|scatter|number-line|diagram|shape|svg|illustration|math|latex)[ \t]*\r?\n([\s\S]*?)```/i;
   const genericFenceRegex = /^```[^\n]*\r?\n[\s\S]*?```/;
   const svgRegex = /^<svg\b[\s\S]*?<\/svg>/i;
+  const latexTabularRegex = /^\\begin\{(tabular|array)\}(?:\[[^\]]*\])?\{[^}]*\}[\s\S]*?\\end\{\1\}/;
 
   let proseStart = 0;
   let i = 0;
@@ -1278,12 +1955,12 @@ export function tokenizeRichBlocks(inputText: string): SegmentBlock[] {
           fenceKind === 'bar' ||
           fenceKind === 'line' ||
           fenceKind === 'graph' ||
+          fenceKind === 'histogram' ||
+          fenceKind === 'ogive' ||
+          fenceKind === 'scatter' ||
           fenceKind === 'number-line'
         ) {
-          const chart = parseAiChartFence(
-            fenceBody,
-            fenceKind as 'chart' | 'pie' | 'bar' | 'line' | 'graph' | 'number-line'
-          );
+          const chart = parseAiChartFence(fenceBody, fenceKind as AiChartFenceHint);
           if (chart) {
             segments.push({ kind: 'chart', chart });
           } else {
@@ -1293,6 +1970,13 @@ export function tokenizeRichBlocks(inputText: string): SegmentBlock[] {
           const diagram = parseAiDiagramFence(fenceBody);
           if (diagram) {
             segments.push({ kind: 'diagram', diagram });
+          } else {
+            segments.push({ kind: 'prose', content: fenceBody });
+          }
+        } else if (fenceKind === 'illustration') {
+          const illustration = parseAiIllustrationFence(fenceBody);
+          if (illustration) {
+            segments.push({ kind: 'illustration', illustration });
           } else {
             segments.push({ kind: 'prose', content: fenceBody });
           }
@@ -1307,6 +1991,21 @@ export function tokenizeRichBlocks(inputText: string): SegmentBlock[] {
       if (codeMatch) {
         i += codeMatch[0].length;
         continue;
+      }
+    }
+
+    // 1b. Standalone LaTeX \begin{tabular}...\end{tabular} or \begin{array}...\end{array}
+    if (rawText[i] === '\\' && (rawText.startsWith('\\begin{tabular}', i) || rawText.startsWith('\\begin{array}', i))) {
+      const tabMatch = rawText.slice(i).match(latexTabularRegex);
+      if (tabMatch) {
+        const table = parseLatexTabularBlock(tabMatch[0]);
+        if (table) {
+          pushProseSlice(proseStart, i);
+          segments.push({ kind: 'table', table });
+          i += tabMatch[0].length;
+          proseStart = i;
+          continue;
+        }
       }
     }
 
@@ -1495,6 +2194,9 @@ export function AiRichText({
         }
         if (segment.kind === 'diagram') {
           return <AiDiagramView key={`dgm-${segIdx}`} spec={segment.diagram} />;
+        }
+        if (segment.kind === 'illustration') {
+          return <AiIllustrationView key={`ill-${segIdx}`} spec={segment.illustration} />;
         }
 
         const blocks = segment.content

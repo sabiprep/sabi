@@ -1392,5 +1392,52 @@ export async function requestSabiAiChat(
     }
   }
 }
+export interface StudyIllustrationRequestPayload {
+  title: string;
+  prompt: string;
+  subject?: string;
+  aspectRatio?: '1:1' | '4:3' | '16:9' | '3:4';
+}
 
+export interface StudyIllustrationResponse {
+  ok: boolean;
+  imageDataUrl?: string;
+  mimeType?: string;
+  model?: string;
+  error?: string;
+}
 
+export async function requestStudyIllustration(
+  payload: StudyIllustrationRequestPayload
+): Promise<StudyIllustrationResponse> {
+  try {
+    const response = await apiFetch('/api/ai/illustration', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+      },
+      body: JSON.stringify(payload),
+    });
+    const data = (await response.json().catch(() => null)) as StudyIllustrationResponse | null;
+    if (!response.ok || !data?.imageDataUrl) {
+      return {
+        ok: false,
+        error:
+          data?.error ||
+          'Illustration generation is currently unavailable. Check GEMINI_API_KEY image quota on the server.',
+      };
+    }
+    return {
+      ok: true,
+      imageDataUrl: data.imageDataUrl,
+      mimeType: data.mimeType || 'image/png',
+      model: data.model || 'gemini-3.1-flash-lite-image',
+    };
+  } catch (err: any) {
+    return {
+      ok: false,
+      error: err?.message || 'Network error while generating illustration.',
+    };
+  }
+}

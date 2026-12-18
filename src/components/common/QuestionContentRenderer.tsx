@@ -13,7 +13,10 @@ import {
   isQuestionMissingRequiredMedia,
 } from '../../utils/questionFingerprinting';
 import {
+  computeLinearRegression,
+  computeNiceTicks,
   computeProportionalChartXPositions,
+  parseHistogramRangeLabel,
   parseNumberLineSpec,
   sanitizeAndCalibrateInlineSvg,
 } from '../../utils/visualGeometry';
@@ -114,7 +117,8 @@ export function QuestionTableView({
 }
 
 /**
- * Renders deterministic SVG Bar, Line, Pie, or Number-Line charts from structured JSON coordinates.
+ * Renders deterministic SVG Bar, Line, Pie (with % and °), Histogram, Ogive (Cumulative Frequency),
+ * Scatter (+ best-fit line), or Number-Line charts from structured JSON coordinates.
  * Uses proportional numeric X-axis scaling for numeric domains and >=13px calibrated SVG labels.
  */
 export function QuestionChartView({
@@ -277,7 +281,331 @@ export function QuestionChartView({
         </div>
       )}
 
-      {chart.chartType === 'bar' || chart.chartType === 'line' ? (
+      {chart.chartType === 'histogram' ? (
+        (() => {
+          const bins = points.map((pt, idx) => {
+            const parsedRange = parseHistogramRangeLabel(pt.label);
+            const lower =
+              typeof pt.lower === 'number' && Number.isFinite(pt.lower)
+                ? pt.lower
+                : parsedRange
+                ? parsedRange[0]
+                : idx;
+            const upper =
+              typeof pt.upper === 'number' && Number.isFinite(pt.upper)
+                ? pt.upper
+                : parsedRange
+                ? parsedRange[1]
+                : lower + 1;
+            const value = Math.max(0, Number(pt.value) || 0);
+            return { lower, upper: upper > lower ? upper : lower + 1, value, pt };
+          });
+          const minX = Math.min(...bins.map((b) => b.lower));
+          const maxX = Math.max(...bins.map((b) => b.upper));
+          const maxH = Math.max(1, ...bins.map((b) => b.value));
+          const yTicks = computeNiceTicks(0, maxH * 1.12, 5);
+          const yTopVal = Math.max(maxH * 1.08, yTicks[yTicks.length - 1] || maxH);
+          const xSpan = Math.max(1e-6, maxX - minX);
+          const toX = (v: number) => plotLeft + ((v - minX) / xSpan) * (plotRight - plotLeft);
+          const toHistY = (v: number) => plotBottom - (v / yTopVal) * plotHeight;
+          const boundaries = Array.from(
+            new Set(bins.flatMap((b) => [b.lower, b.upper]))
+          ).sort((a, b) => a - b);
+
+          return (
+            <svg
+              viewBox="0 0 380 220"
+              className="w-full max-w-[460px] mx-auto h-auto overflow-visible"
+              role="img"
+              aria-label={chart.title || 'Histogram chart'}
+              data-testid="sabi-histogram-svg"
+            >
+              <line x1={plotLeft} y1={plotTop - 8} x2={plotLeft} y2={plotBottom} stroke="#4A356E" strokeWidth="2.2" />
+              <line x1={plotLeft} y1={plotBottom} x2={plotRight} y2={plotBottom} stroke="#4A356E" strokeWidth="2.2" />
+              {yTicks.map((tv) => {
+                const y = toHistY(tv);
+                if (y < plotTop - 10 || y > plotBottom + 2) return null;
+                return (
+                  <g key={`hy-${tv}`}>
+                    <line x1={plotLeft} y1={y} x2={plotRight} y2={y} stroke="#E5DCF7" strokeDasharray="3 3" strokeWidth="1" />
+                    <text x={plotLeft - 8} y={y + 4.5} textAnchor="end" fontSize="13" fontWeight="700" fill="#5A467A">
+                      {tv}
+                    </text>
+                  </g>
+                );
+              })}
+              {bins.map((bin, idx) => {
+                const x1 = toX(bin.lower);
+                const x2 = toX(bin.upper);
+                const w = Math.max(4, x2 - x1);
+                const barY = toHistY(bin.value);
+                const barH = Math.max(1, plotBottom - barY);
+                const fill = bin.pt.color || defaultPalette[idx % defaultPalette.length];
+                return (
+                  <g key={`hist-bin-${idx}`}>
+                    <rect
+                      x={x1}
+                      y={barY}
+                      width={w}
+                      height={barH}
+                      fill={fill}
+                      stroke="#FFFFFF"
+                      strokeWidth="1.8"
+                    />
+                    <text
+                      x={x1 + w / 2}
+                      y={Math.max(plotTop + 10, barY - 6)}
+                      textAnchor="middle"
+                      fontSize="13"
+                      fontWeight="800"
+                      fill="#260559"
+                    >
+                      {bin.value}
+                    </text>
+                  </g>
+                );
+              })}
+              {boundaries.map((bnd, idx) => {
+                if (boundaries.length > 8 && idx % 2 === 1 && idx !== boundaries.length - 1) return null;
+                const bx = toX(bnd);
+                return (
+                  <g key={`hb-${bnd}`}>
+                    <line x1={bx} y1={plotBottom} x2={bx} y2={plotBottom + 5} stroke="#4A356E" strokeWidth="1.8" />
+                    <text x={bx} y={plotBottom + 21} textAnchor="middle" fontSize="13" fontWeight="700" fill="#3B2264">
+                      {Number.isInteger(bnd) ? bnd : bnd.toFixed(1)}
+                    </text>
+                  </g>
+                );
+              })}
+            </svg>
+          );
+        })()
+      ) : chart.chartType === 'ogive' ? (
+        (() => {
+          const parsedPts = points.map((pt, idx) => {
+            const range = parseHistogramRangeLabel(pt.label);
+            const upper =
+              typeof pt.upper === 'number' && Number.isFinite(pt.upper)
+                ? pt.upper
+                : typeof pt.x === 'number' && Number.isFinite(pt.x)
+                ? pt.x
+                : range
+                ? range[1]
+                : Number(pt.label.replace(/[^\d.-]/g, '')) || idx + 1;
+            const lower =
+              typeof pt.lower === 'number' && Number.isFinite(pt.lower)
+                ? pt.lower
+                : range
+                ? range[0]
+                : idx === 0
+                ? Math.max(0, upper - 10)
+                : upper;
+            return { lower, upper, y: Math.max(0, Number(pt.y ?? pt.value) || 0), label: pt.label };
+          });
+          // Determine if values are already cumulative or frequencies
+          const isNonDecreasing = parsedPts.every(
+            (p, idx) => idx === 0 || p.y >= parsedPts[idx - 1].y
+          );
+          const cumPts: Array<{ x: number; y: number }> = [];
+          if (parsedPts.length > 0) {
+            cumPts.push({ x: parsedPts[0].lower, y: 0 });
+            let running = 0;
+            for (const p of parsedPts) {
+              running = isNonDecreasing ? p.y : running + p.y;
+              cumPts.push({ x: p.upper, y: running });
+            }
+          }
+          const minX = Math.min(...cumPts.map((p) => p.x));
+          const maxX = Math.max(...cumPts.map((p) => p.x));
+          const totalFreq = Math.max(1, ...cumPts.map((p) => p.y));
+          const xSpan = Math.max(1e-6, maxX - minX);
+          const toX = (v: number) => plotLeft + ((v - minX) / xSpan) * (plotRight - plotLeft);
+          const toOgiveY = (v: number) => plotBottom - (v / (totalFreq * 1.08)) * plotHeight;
+          const xTicks = computeNiceTicks(minX, maxX, 5);
+          const yTicks = computeNiceTicks(0, totalFreq, 4);
+          const showQuartiles = chart.showQuartiles !== false && cumPts.length >= 2;
+          const findXAtCum = (target: number) => {
+            for (let i = 1; i < cumPts.length; i += 1) {
+              const a = cumPts[i - 1];
+              const b = cumPts[i];
+              if (target >= a.y && target <= b.y && b.y > a.y) {
+                return a.x + ((target - a.y) / (b.y - a.y)) * (b.x - a.x);
+              }
+            }
+            return null;
+          };
+          const quartiles = showQuartiles
+            ? [
+                { key: 'Q₁', val: totalFreq * 0.25, color: '#059669' },
+                { key: 'Q₂', val: totalFreq * 0.5, color: '#FF7A00' },
+                { key: 'Q₃', val: totalFreq * 0.75, color: '#DC2626' },
+              ].map((q) => ({ ...q, xVal: findXAtCum(q.val) }))
+            : [];
+
+          return (
+            <svg
+              viewBox="0 0 380 226"
+              className="w-full max-w-[460px] mx-auto h-auto overflow-visible"
+              role="img"
+              aria-label={chart.title || 'Cumulative frequency curve (ogive)'}
+              data-testid="sabi-ogive-svg"
+            >
+              <line x1={plotLeft} y1={plotTop - 8} x2={plotLeft} y2={plotBottom} stroke="#4A356E" strokeWidth="2.2" />
+              <line x1={plotLeft} y1={plotBottom} x2={plotRight} y2={plotBottom} stroke="#4A356E" strokeWidth="2.2" />
+              {yTicks.map((tv) => {
+                const y = toOgiveY(tv);
+                return (
+                  <g key={`oy-${tv}`}>
+                    <line x1={plotLeft} y1={y} x2={plotRight} y2={y} stroke="#E5DCF7" strokeDasharray="3 3" strokeWidth="1" />
+                    <text x={plotLeft - 8} y={y + 4.5} textAnchor="end" fontSize="13" fontWeight="700" fill="#5A467A">
+                      {tv}
+                    </text>
+                  </g>
+                );
+              })}
+              {xTicks.map((tx) => {
+                const x = toX(tx);
+                return (
+                  <g key={`ox-${tx}`}>
+                    <line x1={x} y1={plotBottom} x2={x} y2={plotBottom + 5} stroke="#4A356E" strokeWidth="1.8" />
+                    <text x={x} y={plotBottom + 21} textAnchor="middle" fontSize="13" fontWeight="700" fill="#3B2264">
+                      {tx}
+                    </text>
+                  </g>
+                );
+              })}
+              {quartiles.map((q) => {
+                if (q.xVal === null) return null;
+                const qx = toX(q.xVal);
+                const qy = toOgiveY(q.val);
+                return (
+                  <g key={q.key}>
+                    <line x1={plotLeft} y1={qy} x2={qx} y2={qy} stroke={q.color} strokeWidth="1.6" strokeDasharray="4 3" />
+                    <line x1={qx} y1={qy} x2={qx} y2={plotBottom} stroke={q.color} strokeWidth="1.6" strokeDasharray="4 3" />
+                    <circle cx={qx} cy={qy} r="4" fill={q.color} stroke="#fff" strokeWidth="1.2" />
+                    <text x={qx + 4} y={Math.max(plotTop + 12, qy - 6)} fontSize="13" fontWeight="800" fill={q.color}>
+                      {q.key}≈{q.xVal.toFixed(1)}
+                    </text>
+                  </g>
+                );
+              })}
+              <polyline
+                fill="none"
+                stroke="#6C19E5"
+                strokeWidth="3.2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                points={cumPts.map((p) => `${toX(p.x).toFixed(1)},${toOgiveY(p.y).toFixed(1)}`).join(' ')}
+              />
+              {cumPts.map((p, idx) => (
+                <circle key={`op-${idx}`} cx={toX(p.x)} cy={toOgiveY(p.y)} r="4" fill="#6C19E5" stroke="#fff" strokeWidth="1.4" />
+              ))}
+            </svg>
+          );
+        })()
+      ) : chart.chartType === 'scatter' ? (
+        (() => {
+          const coords = points
+            .map((pt, idx) => {
+              const x =
+                typeof pt.x === 'number' && Number.isFinite(pt.x)
+                  ? pt.x
+                  : Number(String(pt.label).replace(/[^\d.-]/g, ''));
+              const y = typeof pt.y === 'number' && Number.isFinite(pt.y) ? pt.y : Number(pt.value);
+              return { x: Number.isFinite(x) ? x : idx + 1, y: Number.isFinite(y) ? y : 0, color: pt.color };
+            })
+            .filter((p) => Number.isFinite(p.x) && Number.isFinite(p.y));
+          if (coords.length === 0) return null;
+          let minX = Math.min(...coords.map((p) => p.x));
+          let maxX = Math.max(...coords.map((p) => p.x));
+          let minY = Math.min(...coords.map((p) => p.y));
+          let maxY = Math.max(...coords.map((p) => p.y));
+          if (maxX === minX) {
+            minX -= 1;
+            maxX += 1;
+          }
+          if (maxY === minY) {
+            minY -= 1;
+            maxY += 1;
+          }
+          const xPad = (maxX - minX) * 0.1;
+          const yPad = (maxY - minY) * 0.12;
+          minX -= xPad;
+          maxX += xPad;
+          minY -= yPad;
+          maxY += yPad;
+          const toX = (v: number) => plotLeft + ((v - minX) / (maxX - minX)) * (plotRight - plotLeft);
+          const toScY = (v: number) => plotBottom - ((v - minY) / (maxY - minY)) * plotHeight;
+          const xTicks = computeNiceTicks(minX, maxX, 5);
+          const yTicks = computeNiceTicks(minY, maxY, 5);
+          const reg = chart.showBestFit !== false ? computeLinearRegression(coords) : null;
+
+          return (
+            <div>
+              <svg
+                viewBox="0 0 380 222"
+                className="w-full max-w-[460px] mx-auto h-auto overflow-visible"
+                role="img"
+                aria-label={chart.title || 'Scatter plot'}
+                data-testid="sabi-scatter-svg"
+              >
+                <line x1={plotLeft} y1={plotTop - 8} x2={plotLeft} y2={plotBottom} stroke="#4A356E" strokeWidth="2.2" />
+                <line x1={plotLeft} y1={plotBottom} x2={plotRight} y2={plotBottom} stroke="#4A356E" strokeWidth="2.2" />
+                {yTicks.map((tv) => {
+                  const y = toScY(tv);
+                  return (
+                    <g key={`sy-${tv}`}>
+                      <line x1={plotLeft} y1={y} x2={plotRight} y2={y} stroke="#E5DCF7" strokeDasharray="3 3" strokeWidth="1" />
+                      <text x={plotLeft - 8} y={y + 4.5} textAnchor="end" fontSize="13" fontWeight="700" fill="#5A467A">
+                        {tv}
+                      </text>
+                    </g>
+                  );
+                })}
+                {xTicks.map((tx) => {
+                  const x = toX(tx);
+                  return (
+                    <g key={`sx-${tx}`}>
+                      <line x1={x} y1={plotTop} x2={x} y2={plotBottom} stroke="#F0E9FC" strokeDasharray="3 3" strokeWidth="1" />
+                      <text x={x} y={plotBottom + 20} textAnchor="middle" fontSize="13" fontWeight="700" fill="#3B2264">
+                        {tx}
+                      </text>
+                    </g>
+                  );
+                })}
+                {reg && (
+                  <line
+                    x1={toX(minX)}
+                    y1={Math.min(plotBottom, Math.max(plotTop, toScY(reg.slope * minX + reg.intercept)))}
+                    x2={toX(maxX)}
+                    y2={Math.min(plotBottom, Math.max(plotTop, toScY(reg.slope * maxX + reg.intercept)))}
+                    stroke="#FF7A00"
+                    strokeWidth="2.6"
+                    strokeDasharray="6 4"
+                  />
+                )}
+                {coords.map((pt, idx) => (
+                  <circle
+                    key={`sc-${idx}`}
+                    cx={toX(pt.x)}
+                    cy={toScY(pt.y)}
+                    r="5.2"
+                    fill={pt.color || '#6C19E5'}
+                    stroke="#FFFFFF"
+                    strokeWidth="1.5"
+                  />
+                ))}
+              </svg>
+              {reg && (
+                <div className="mt-1.5 text-center text-[13.5px] font-extrabold text-[#C2410C]">
+                  Best-fit line: y = {reg.slope.toFixed(2)}x {reg.intercept >= 0 ? '+' : '−'}{' '}
+                  {Math.abs(reg.intercept).toFixed(2)} (r = {reg.r.toFixed(2)})
+                </div>
+              )}
+            </div>
+          );
+        })()
+      ) : chart.chartType === 'bar' || chart.chartType === 'line' ? (
         <svg
           viewBox="0 0 380 218"
           className="w-full max-w-[440px] mx-auto h-auto overflow-visible"
@@ -417,10 +745,10 @@ export function QuestionChartView({
           })()}
         </svg>
       ) : (
-        <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+        <div className="flex flex-col sm:flex-row items-center justify-center gap-5">
           <svg
-            viewBox="0 0 200 200"
-            className="w-[172px] h-[172px] shrink-0 overflow-visible"
+            viewBox="0 0 212 212"
+            className="w-[186px] h-[186px] shrink-0 overflow-visible"
             role="img"
             aria-label={chart.title || 'Pie chart'}
             data-testid="sabi-pie-chart-svg"
@@ -431,9 +759,10 @@ export function QuestionChartView({
                 1
               );
               let cumulativeAngle = -Math.PI / 2;
-              const cx = 100;
-              const cy = 100;
-              const r = 82;
+              const cx = 106;
+              const cy = 106;
+              const r = 88;
+              const showDegrees = chart.showDegrees !== false;
 
               return points.map((pt, idx) => {
                 const val = Math.max(0, Number(pt.value) || 0);
@@ -445,15 +774,12 @@ export function QuestionChartView({
 
                 if (sliceAngle >= Math.PI * 2 - 0.001) {
                   return (
-                    <circle
-                      key={`pie-full-${idx}`}
-                      cx={cx}
-                      cy={cy}
-                      r={r}
-                      fill={fill}
-                      stroke="#FFFFFF"
-                      strokeWidth="2"
-                    />
+                    <g key={`pie-full-${idx}`}>
+                      <circle cx={cx} cy={cy} r={r} fill={fill} stroke="#FFFFFF" strokeWidth="2.5" />
+                      <text x={cx} y={cy + 5} textAnchor="middle" fontSize="14" fontWeight="800" fill="#FFFFFF">
+                        {showDegrees ? '360°' : '100%'}
+                      </text>
+                    </g>
                   );
                 }
 
@@ -469,18 +795,31 @@ export function QuestionChartView({
                 const lx = cx + labelR * Math.cos(midAngle);
                 const ly = cy + labelR * Math.sin(midAngle);
                 const pct = Math.round((val / total) * 100);
+                const deg = Math.round((val / total) * 360 * 10) / 10;
 
                 return (
                   <g key={`pie-slice-${idx}`}>
-                    <path d={pathData} fill={fill} stroke="#FFFFFF" strokeWidth="2" />
-                    {pct >= 9 && (
+                    <path d={pathData} fill={fill} stroke="#FFFFFF" strokeWidth="2.2" />
+                    {sliceAngle >= 0.42 && (
                       <text
                         x={lx}
-                        y={ly + 4.5}
+                        y={ly + (showDegrees && sliceAngle >= 0.7 ? -2 : 4.5)}
                         textAnchor="middle"
                         fontSize="13"
                         fontWeight="800"
                         fill="#FFFFFF"
+                      >
+                        {showDegrees ? `${Number.isInteger(deg) ? deg : deg.toFixed(0)}°` : `${pct}%`}
+                      </text>
+                    )}
+                    {showDegrees && sliceAngle >= 0.7 && (
+                      <text
+                        x={lx}
+                        y={ly + 13}
+                        textAnchor="middle"
+                        fontSize="13"
+                        fontWeight="700"
+                        fill="rgba(255,255,255,0.92)"
                       >
                         {pct}%
                       </text>
@@ -491,29 +830,37 @@ export function QuestionChartView({
             })()}
           </svg>
 
-          <div className="flex flex-wrap sm:flex-col justify-center gap-2 text-[15px] sm:text-[16px] font-bold">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[14px] sm:text-[15px] font-bold w-full max-w-[340px]">
             {(() => {
               const total = Math.max(
                 points.reduce((sum, p) => sum + Math.max(0, Number(p.value) || 0), 0),
                 1
               );
+              const showDegrees = chart.showDegrees !== false;
               return points.map((pt, idx) => {
                 const val = Math.max(0, Number(pt.value) || 0);
-                const pct = Math.round((val / total) * 100);
+                const pct = Math.round((val / total) * 1000) / 10;
+                const deg = Math.round((val / total) * 360 * 10) / 10;
                 return (
                   <div
                     key={`pie-item-${idx}`}
-                    className="px-3 py-1.5 rounded-full bg-white border border-[#DFCFFA] flex items-center gap-2"
+                    className="px-3 py-2 rounded-[12px] bg-white border border-[#DFCFFA] flex items-start gap-2"
                   >
                     <span
-                      className="w-3 h-3 rounded-full shrink-0"
+                      className="mt-1.5 w-3 h-3 rounded-full shrink-0"
                       style={{
                         backgroundColor: pt.color || defaultPalette[idx % defaultPalette.length],
                       }}
                     />
-                    <span>
-                      <MathText text={pt.label} />: <strong>{pt.value}</strong> ({pct}%)
-                    </span>
+                    <div className="min-w-0 leading-snug">
+                      <div className="text-[#260559] font-extrabold truncate">
+                        <MathText text={pt.label} />
+                      </div>
+                      <div className="text-[13px] font-bold text-[#5A467A]">
+                        {pt.value} · {Number.isInteger(pct) ? pct : pct.toFixed(1)}%
+                        {showDegrees ? ` · ${Number.isInteger(deg) ? deg : deg.toFixed(1)}°` : ''}
+                      </div>
+                    </div>
                   </div>
                 );
               });
