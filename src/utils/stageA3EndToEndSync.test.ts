@@ -197,7 +197,7 @@ describe('Stage A3 — End-to-End Onboarding, Profile, Storage & Question Bank S
     ) as { scripts?: Record<string, string> };
 
     expect(pkg.scripts?.['questions:index:live']).toContain('--index-only');
-    expect(pkg.scripts?.build).toContain('update-question-bank-index.ts --index-only');
+    expect(pkg.scripts?.prebuild).toContain('update-question-bank-index.ts --index-only');
     expect(pkg.scripts?.['android:sync']).toContain('update-question-bank-index.ts --index-only');
     expect(pkg.scripts?.['android:apk:debug']).toContain('update-question-bank-index.ts --index-only');
     expect(pkg.scripts?.['android:apk:release']).toContain('update-question-bank-index.ts --index-only');

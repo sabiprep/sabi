@@ -930,8 +930,14 @@ function isProseContaminatedInlineMath(inner: string): boolean {
   // Markdown bold `**` NEVER exists inside valid KaTeX
   if (/\*\*/.test(inner)) return true;
 
-  // Strip explicit LaTeX \text{...}/\mathrm{...} and \command names before counting prose words
+  // Never unwrap structured LaTeX environments (matrix, array, aligned, cases, etc.)
+  if (/\\begin\{(?:matrix|pmatrix|bmatrix|vmatrix|array|aligned|cases)\}/.test(inner)) {
+    return false;
+  }
+
+  // Strip explicit LaTeX \text{...}/\mathrm{...}, \begin/\end{...}, and \command names before counting prose words
   const stripped = inner
+    .replace(/\\(?:begin|end)\{[A-Za-z*]+\}/g, ' ')
     .replace(/\\(?:text|mathrm|mathbf|operatorname|mathcal)\{[^{}]*\}/g, ' ')
     .replace(/\\[A-Za-z]+/g, ' ');
 
@@ -1217,7 +1223,9 @@ export function normalizeAlocMathAndMarkup(raw: string): string {
     .replace(/\\\\\[([\s\S]*?)\\\\\]/g, '$$$$$1$$$$')
     .replace(/\\\[([\s\S]*?)\\\]/g, '$$$$$1$$$$')
     .replace(/\\\\\(([\s\S]*?)\\\\\)/g, '$$$1$$')
-    .replace(/\\\(([\s\S]*?)\\\)/g, '$$$1$$');
+    .replace(/\\\(([\s\S]*?)\\\)/g, '$$$1$$')
+    // Repair OCR double underscores on calculus operators (e.g. `∫__(1)^(3)` -> `∫_(1)^(3)`)
+    .replace(/([∫∑∏]|\\(?:int|sum|prod))\s*__+/g, '$1_');
 
   // Stage A5: repair corrupted LaTeX commands, glued `$$`, prose-inside-$, and unwrapped equation lines
   const pre = repairBrokenLatexAndDelimiters(preEntities);

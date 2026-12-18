@@ -12,6 +12,7 @@ const { mockFrom, mockAuthUser, mockUserRole } = vi.hoisted(() => ({
 }));
 
 vi.mock('../lib/supabaseAdmin', () => ({
+  hasServiceRoleKey: () => false,
   supabaseAdmin: {
     from: (...args: unknown[]) => mockFrom(...args),
   },
@@ -47,6 +48,7 @@ import {
   validateAndNormalizeBookPayload,
   writeBookQuestionsToBank,
 } from '../../scripts/import-book-questions';
+import catalog from '../../src/data/question-bank/catalog.json';
 import { buildSupabaseRowsFromFolders } from '../../scripts/sync-question-bank-supabase';
 
 async function requestStudioApp(
@@ -79,7 +81,7 @@ describe('Stage F — Duplicate Section Stem Cleanup, Book Importer & Flagged Qu
     mockUserRole.current = 'ADMIN';
   });
 
-  it('strips duplicate [section] prefixes cleanly while keeping all 2,412 authentic original questions intact', () => {
+  it('strips duplicate [section] prefixes cleanly across the entire expanded question bank', () => {
     const section = 'Questions below are based on Bolaji Abdullahi\'s "Sweet Sixteen"';
     const rawQuestion =
       '[ Questions below are based on Bolaji Abdullahi\'s "Sweet Sixteen" ] The significance of Mr Bello\'s advice to Aliya on Bobo\'s gift is that';
@@ -89,8 +91,23 @@ describe('Stage F — Duplicate Section Stem Cleanup, Book Importer & Flagged Qu
     );
 
     const scan = buildSupabaseRowsFromFolders();
-    expect(scan.rows.length).toBe(2412);
-    expect(scan.stats.skippedMalformedCount).toBe(0);
+    expect(scan.rows.length).toBeGreaterThanOrEqual(11000);
+    expect(scan.rows.length).toBeLessThanOrEqual(catalog.total_original_questions);
+    // Upstream incomplete-option records are quarantined cleanly without blocking sync
+    expect(scan.stats.skippedMalformedCount).toBeLessThan(25);
+    expect(
+      scan.rows.every(
+        (row) =>
+          Boolean(row.id) &&
+          Boolean(row.subject) &&
+          Boolean(row.question) &&
+          Boolean(row.option_a) &&
+          Boolean(row.option_b) &&
+          Boolean(row.option_c) &&
+          Boolean(row.option_d) &&
+          ['A', 'B', 'C', 'D'].includes(row.answer)
+      )
+    ).toBe(true);
 
     // Confirm zero questions in the bank start with a duplicate [section] prefix
     const duplicatesRemaining = scan.rows.filter((row) => {

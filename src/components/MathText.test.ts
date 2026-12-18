@@ -104,7 +104,7 @@ describe('Stage 1 — KaTeX ALOC Normalizer & Question Content Renderer', () => 
     ]);
   });
 
-  it('renders all 2,412 bundled JAMB questions and explanations cleanly through KaTeX with zero regressions (Phase B)', () => {
+  it('renders all bundled JAMB questions (11,000+) and explanations cleanly through KaTeX with zero regressions', () => {
     const bankDir = path.resolve(process.cwd(), 'src/data/question-bank');
     const files = collectQuestionBankFiles(bankDir);
     let questionCount = 0;
@@ -160,8 +160,8 @@ describe('Stage 1 — KaTeX ALOC Normalizer & Question Content Renderer', () => 
       }
     }
 
-    expect(questionCount).toBeGreaterThanOrEqual(2400);
-  }, 20000);
+    expect(questionCount).toBeGreaterThanOrEqual(11000);
+  }, 30000);
 
   it('strips raw HTML and LaTeX into readable plain text for canvas snapshot exports', () => {
     const raw = 'Simplify $7.14 \\times 10^{-3}$ and H<sub>2</sub>O with <u>underline</u>';

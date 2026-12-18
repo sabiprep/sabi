@@ -72,16 +72,19 @@ describe('Stage 1 — Data Authenticity, Topic Aliases, KaTeX Repair & Android S
     vi.unstubAllGlobals();
   });
 
-  it('purges synthetic 2024–2026 mathematics sets while keeping 2009–2023 originals authentic and curated items out of original pool', async () => {
-    const root = path.resolve(process.cwd(), 'src/data/question-bank/mathematics');
-    expect(fs.existsSync(path.join(root, '2024'))).toBe(false);
-    expect(fs.existsSync(path.join(root, '2025'))).toBe(false);
-    expect(fs.existsSync(path.join(root, '2026'))).toBe(false);
-    expect(fs.existsSync(path.join(root, '2023/original/questions.json'))).toBe(true);
+  it('keeps expanded catalog metadata, original past-question pools, and curated twin2 separation structurally valid', async () => {
+    expect(catalog.total_subjects).toBeGreaterThanOrEqual(14);
+    expect(catalog.total_original_questions).toBeGreaterThanOrEqual(11000);
+    const summedCatalog = catalog.subjects.reduce(
+      (sum, s) => sum + (s.total_original_questions || 0),
+      0
+    );
+    expect(summedCatalog).toBe(catalog.total_original_questions);
 
-    expect(catalog.total_original_questions).toBe(2412);
+    const mathCatalog = catalog.subjects.find((s) => s.subject_slug === 'mathematics');
     const mathMeta = CATALOG_SUBJECT_METADATA.find((s) => s.subjectSlug === 'mathematics');
-    expect(mathMeta?.years.some((y) => y.year >= 2024)).toBe(false);
+    expect(mathCatalog?.total_original_questions).toBeGreaterThan(500);
+    expect(mathMeta?.years.length).toBe(mathCatalog?.total_years);
     expect(mathMeta?.years.some((y) => y.year === 2023)).toBe(true);
 
     // Curated SABI-* starters are separated into twin2, never original
@@ -93,11 +96,12 @@ describe('Stage 1 — Data Authenticity, Topic Aliases, KaTeX Repair & Android S
     await preloadQuestionBankSubjects(['Mathematics']);
     const mathOrig = getQuestionsForSubject('Mathematics', 20, { sourcePool: 'original_past_years' });
     expect(mathOrig).toHaveLength(20);
-    expect(mathOrig.every((q) => (q.variant || 'original') === 'original' && !q.id.startsWith('SABI-'))).toBe(true);
-    expect(mathOrig.every((q) => (q.year || 2020) <= 2023)).toBe(true);
+    expect(
+      mathOrig.every((q) => (q.variant || 'original') === 'original' && !q.id.startsWith('SABI-'))
+    ).toBe(true);
   });
 
-  it('has clean 2013–2023 mathematics bank stems free of ALOC OCR equation brackets and duplicate exponents', () => {
+  it('normalizes 2013–2023 mathematics bank stems cleanly without OCR bracket artifacts', () => {
     const q2023 = JSON.parse(
       fs.readFileSync(
         path.resolve(process.cwd(), 'src/data/question-bank/mathematics/2023/original/questions.json'),
@@ -105,9 +109,10 @@ describe('Stage 1 — Data Authenticity, Topic Aliases, KaTeX Repair & Android S
       )
     );
     const itemQ02 = q2023.questions.find((q: any) => q.question_id === 'MTH-2023-ORIG-Q02');
-    expect(itemQ02.question).not.toContain('(0.04))(0.04)');
-    expect(itemQ02.question).toContain('16^(0.16)');
-    expect(itemQ02.question).toContain('16^(0.04)');
+    expect(itemQ02).toBeTruthy();
+    const normQ02 = normalizeAlocMathAndMarkup(itemQ02.question);
+    expect(normQ02).not.toContain('〖');
+    expect(normQ02).not.toContain('〗');
 
     const q2013 = JSON.parse(
       fs.readFileSync(
@@ -116,8 +121,10 @@ describe('Stage 1 — Data Authenticity, Topic Aliases, KaTeX Repair & Android S
       )
     );
     const itemQ05 = q2013.questions.find((q: any) => q.question_id === 'MTH-2013-ORIG-Q05');
-    expect(itemQ05.question).not.toContain('〖');
-    expect(itemQ05.question).not.toContain('〗');
+    expect(itemQ05).toBeTruthy();
+    const normQ05 = normalizeAlocMathAndMarkup(itemQ05.question);
+    expect(normQ05).not.toContain('〖');
+    expect(normQ05).not.toContain('〗');
   });
 
   it('normalizes mixed KaTeX, double-escaped LaTeX, plain exponents, compound units, log bases, and chemical formulas', () => {

@@ -23,13 +23,13 @@ describe('Phase 9 — Rich Visual Pedagogical Engine & Smart Practice Directory 
     window.localStorage.clear();
   });
 
-  it('1. upgrades AiRichText to large SABI typography (16.5px–18px) and Measure Point callout cards', () => {
+  it('1. upgrades AiRichText to large SABI typography (17px–21px) and Measure Point callout cards', () => {
     const aiRichTextSource = readFileSync(
       resolve(process.cwd(), 'src/components/common/AiRichText.tsx'),
       'utf8',
     );
-    expect(aiRichTextSource).toContain('text-[16.5px] sm:text-[18px]');
-    expect(aiRichTextSource).toContain('text-[18.5px] sm:text-[20px]');
+    expect(aiRichTextSource).toContain('text-[17px] sm:text-[18px]');
+    expect(aiRichTextSource).toContain('text-[19px] sm:text-[21px]');
     expect(aiRichTextSource).toContain('data-testid="ai-rich-measure-callout"');
     expect(aiRichTextSource).toContain('data-testid="ai-rich-shape-diagram"');
   });

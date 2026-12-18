@@ -195,6 +195,7 @@ describe('Stage 1 / Stage 4 — SABI Assistant Multi-Chat Store, Settings, AI Cr
       language: 'pidgin',
       explanationDepth: 'short',
       defaultSubject: 'Mathematics',
+      preferredProvider: 'auto',
     });
     expect(loadAssistantSettings()).toEqual(saved);
 
