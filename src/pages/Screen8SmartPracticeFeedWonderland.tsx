@@ -22,7 +22,10 @@ import { StatusBar, Style } from '@capacitor/status-bar';
 import confetti from 'canvas-confetti';
 import { preloadQuestionBankSubjects } from '../data/clientQuestionBank';
 import { getWonderlandDashboardState } from '../utils/wonderlandStudentState';
-import { recordTopicPracticeCooldown } from '../utils/dailyFailurePlan';
+import {
+  recordSessionTopicCooldownsIfEligible,
+  recordTopicPracticeCooldown,
+} from '../utils/dailyFailurePlan';
 import {
   buildSmartPracticeBatchSlots,
   buildSmartPracticeDeck,
@@ -263,6 +266,7 @@ export function Screen8SmartPracticeFeedWonderland() {
 
   const restoredSessionRef = useRef<boolean>(Boolean(initialRestoredSession));
   const sessionCompletedRef = useRef<boolean>(false);
+  const recordsRef = useRef<PracticeAnswerRecord[]>([]);
   const lastSignatureRef = useRef<string>(sessionSignature);
   const topicBatchRequestedKeyRef = useRef<string>('');
   const [topicBatchLoading, setTopicBatchLoading] = useState(false);
@@ -707,8 +711,13 @@ export function Screen8SmartPracticeFeedWonderland() {
   ]);
 
   useEffect(() => {
+    recordsRef.current = records;
+  }, [records]);
+
+  useEffect(() => {
     return () => {
       if (!sessionCompletedRef.current) {
+        recordSessionTopicCooldownsIfEligible(recordsRef.current);
         flushActiveSmartPracticeSession();
       }
     };
@@ -2278,6 +2287,7 @@ export function Screen8SmartPracticeFeedWonderland() {
               <button
                 type="button"
                 onClick={() => {
+                  recordSessionTopicCooldownsIfEligible(recordsRef.current);
                   sessionCompletedRef.current = true;
                   clearActiveSmartPracticeSession();
                   navigate(returnTo || '/home');

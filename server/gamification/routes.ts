@@ -1,3 +1,4 @@
+import { timingSafeEqual } from 'node:crypto';
 import { Router, type Request, type Response } from 'express';
 import { z } from 'zod';
 import { supabaseAdmin } from '../lib/supabaseAdmin';
@@ -63,6 +64,71 @@ const TIER_QUERY_SCHEMA = z.enum([
   'silver',
   'gold',
 ]);
+
+const cronRefreshInactivitySchema = z
+  .strictObject({
+    seasonKey: z.string().trim().min(3).max(64).regex(/^[a-zA-Z0-9_-]+$/).optional(),
+    todayWat: z.string().trim().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+  })
+  .optional();
+
+function timingSafeTokenMatch(received: string, expected: string): boolean {
+  const left = Buffer.from(received);
+  const right = Buffer.from(expected);
+  return left.length === right.length && timingSafeEqual(left, right);
+}
+
+function verifyInternalJobToken(headers: {
+  authorization?: string;
+  jobTokenHeader?: string;
+  signalSecretHeader?: string;
+}): { configured: boolean; authorized: boolean } {
+  const expected = process.env.SABI_INTERNAL_JOB_TOKEN?.trim();
+  if (!expected) {
+    return { configured: false, authorized: false };
+  }
+
+  let bearerToken: string | undefined;
+  const authHeader = headers.authorization?.trim();
+  if (authHeader && /^Bearer\s+/i.test(authHeader)) {
+    bearerToken = authHeader.replace(/^Bearer\s+/i, '').trim();
+  }
+
+  const candidates = [
+    bearerToken,
+    headers.jobTokenHeader?.trim(),
+    headers.signalSecretHeader?.trim(),
+  ].filter((tok): tok is string => Boolean(tok && tok.length > 0));
+
+  for (const candidate of candidates) {
+    if (timingSafeTokenMatch(candidate, expected)) {
+      return { configured: true, authorized: true };
+    }
+  }
+  return { configured: true, authorized: false };
+}
+
+async function runRefreshStaleLeagueInactivity(
+  seasonKey: string,
+  todayWat: string
+): Promise<{ ok: boolean; updatedCount: number; errorMessage?: string }> {
+  if (typeof (supabaseAdmin as any).rpc !== 'function') {
+    return { ok: false, updatedCount: 0, errorMessage: 'rpc_unavailable' };
+  }
+  try {
+    const rpcRes = (await supabaseAdmin.rpc('refresh_stale_league_inactivity', {
+      p_season_key: seasonKey,
+      p_today_wat: todayWat,
+    })) as { data?: unknown; error?: { message?: string } | null } | null;
+    if (rpcRes?.error) {
+      return { ok: false, updatedCount: 0, errorMessage: 'rpc_failed' };
+    }
+    const updatedCount = Number.isFinite(Number(rpcRes?.data)) ? Math.max(0, Number(rpcRes?.data)) : 0;
+    return { ok: true, updatedCount };
+  } catch {
+    return { ok: false, updatedCount: 0, errorMessage: 'rpc_exception' };
+  }
+}
 
 interface UserLeagueMetaSnapshot {
   tier: PlacedLeagueTier;
@@ -206,14 +272,7 @@ async function fetchIndexedSeasonStandingsFromDb(currentUserId: string): Promise
   let hadDbSuccess = false;
 
   // Best-effort server-side persistence of 7d/10d/14d inactivity statuses
-  if (typeof (supabaseAdmin as any).rpc === 'function') {
-    await Promise.resolve(
-      supabaseAdmin.rpc('refresh_stale_league_inactivity', {
-        p_season_key: CURRENT_LEAGUE_SEASON_KEY,
-        p_today_wat: todayWat,
-      })
-    ).catch(() => null);
-  }
+  await runRefreshStaleLeagueInactivity(CURRENT_LEAGUE_SEASON_KEY, todayWat).catch(() => null);
 
   try {
     const divisionPromises = PLACED_LEAGUE_TIERS.map((tier) =>
@@ -791,6 +850,49 @@ async function handleGetLeague(req: Request, res: Response) {
 
 router.get('/league', requireAuth, handleGetLeague);
 router.get('/leagues', requireAuth, handleGetLeague);
+
+router.post('/cron/refresh-inactivity', async (req, res) => {
+  const auth = verifyInternalJobToken({
+    authorization: typeof req.headers.authorization === 'string' ? req.headers.authorization : undefined,
+    jobTokenHeader:
+      typeof req.headers['x-sabi-job-token'] === 'string' ? req.headers['x-sabi-job-token'] : undefined,
+    signalSecretHeader:
+      typeof req.headers['x-sabi-signal-secret'] === 'string'
+        ? req.headers['x-sabi-signal-secret']
+        : undefined,
+  });
+
+  if (!auth.configured) {
+    return res.status(503).json({ error: 'Internal cron job token is not configured.' });
+  }
+  if (!auth.authorized) {
+    return res.status(401).json({ error: 'Unauthorized internal job request.' });
+  }
+
+  const rawBody =
+    req.body && typeof req.body === 'object' && Object.keys(req.body as Record<string, unknown>).length > 0
+      ? req.body
+      : undefined;
+  const parsed = cronRefreshInactivitySchema.safeParse(rawBody);
+  if (!parsed.success) {
+    return res.status(400).json({ error: 'Invalid inactivity refresh request parameters.' });
+  }
+
+  const seasonKey = parsed.data?.seasonKey || CURRENT_LEAGUE_SEASON_KEY;
+  const todayWat = parsed.data?.todayWat || getLagosIsoDate();
+  const result = await runRefreshStaleLeagueInactivity(seasonKey, todayWat);
+  if (!result.ok) {
+    return res.status(503).json({ error: 'League inactivity refresh is temporarily unavailable.' });
+  }
+
+  return res.json({
+    ok: true,
+    seasonKey,
+    todayWat,
+    updatedCount: result.updatedCount,
+    executedAt: new Date().toISOString(),
+  });
+});
 
 router.get('/admin/rules', requireAuth, requireRole('ADMIN', 'MASTER_ADMIN'), async (_req, res) => {
   const { data, error } = await supabaseAdmin

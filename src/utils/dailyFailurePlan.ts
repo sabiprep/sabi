@@ -1,11 +1,48 @@
 import { getShortSubjectLabel } from '../data/curatedStarterQuestions';
 import { toSubjectSlug } from './questionFingerprinting';
 import { CANONICAL_TOPIC_DEFINITIONS, topicsMatch } from './topicAliasMapper';
-import { getRealUserProgress, isTopicGraduated, type TopicProgressStat } from './userProgressStore';
+import {
+  getEvidenceGateState,
+  getRealUserProgress,
+  getSubjectActiveDaysCount,
+  isTopicGraduated,
+  type TopicProgressStat,
+  type UserRealProgress,
+} from './userProgressStore';
+import {
+  SCORE_PREDICTION_MIN_ATTEMPTS_PER_SUBJECT,
+  SCORE_PREDICTION_MIN_SUBJECT_DAYS,
+  SCORE_PREDICTION_REQUIRED_PRACTICE_DAYS,
+} from '../../shared/scorePrediction';
 import { scheduleStudyVaultCloudSync } from './studyVaultSync';
 import { readScopedItem, writeScopedItem } from './accountStorage';
 
 export type AdaptiveQueueStage = 'failure_recovery' | 'spaced_review' | 'syllabus_advance';
+
+export const SUBJECT_COVERAGE_MIN_CRAM_ATTEMPTS = 20;
+export const SUBJECT_COVERAGE_MIN_UNLOCK_ATTEMPTS = SCORE_PREDICTION_MIN_ATTEMPTS_PER_SUBJECT;
+export const SUBJECT_COVERAGE_MIN_UNLOCK_DAYS = SCORE_PREDICTION_MIN_SUBJECT_DAYS;
+export const EVIDENCE_GATE_REQUIRED_DAYS = SCORE_PREDICTION_REQUIRED_PRACTICE_DAYS;
+export const PARTIAL_SESSION_COOLDOWN_MIN_ANSWERS = 5;
+
+export interface SubjectCoverageGuardItem {
+  subjectCanonical: string;
+  subjectLabel: string;
+  attempts: number;
+  activeDays: number;
+}
+
+export interface SubjectCoverageGuardStatus {
+  active: boolean;
+  isEvidenceGateWindow: boolean;
+  activePracticeDays: number;
+  requiredPracticeDays: number;
+  crammedSubjects: string[];
+  unassessedSubjects: SubjectCoverageGuardItem[];
+  recommendedSubject: string | null;
+  recommendedSubjectLabel: string | null;
+  message: string | null;
+}
 
 export interface DailyFailureDrillPlan {
   subjectCanonical: string;
@@ -20,6 +57,8 @@ export interface DailyFailureDrillPlan {
   isSpacedReviewDue: boolean;
   graduatedCount: number;
   totalSyllabusCount: number;
+  coverageGuardActive?: boolean;
+  coverageGuardMessage?: string | null;
 }
 
 export interface AdaptiveQueueEntry {
@@ -42,6 +81,7 @@ export interface PostLoginAdaptiveQueueResult {
   graduatedCount: number;
   totalSyllabusCount: number;
   activeMistakesCount: number;
+  coverageGuard: SubjectCoverageGuardStatus;
 }
 
 export interface DiagnosticBaselineResult {
@@ -109,6 +149,96 @@ export function recordTopicPracticeCooldown(
   } catch {
     // ignore storage errors
   }
+}
+
+export interface SessionTopicAnswerLite {
+  subject?: string;
+  subjectCanonical?: string;
+  topic?: string;
+  topicLabel?: string;
+}
+
+/**
+ * Applies anti-stall topic cooldown when a student answers at least `minAnswers`
+ * questions (including early exit from a partial Smart Practice session).
+ */
+export function recordSessionTopicCooldownsIfEligible(
+  records: readonly SessionTopicAnswerLite[],
+  minAnswers: number = PARTIAL_SESSION_COOLDOWN_MIN_ANSWERS,
+  nowMs: number = Date.now()
+): number {
+  if (!Array.isArray(records) || records.length < minAnswers) return 0;
+  const seen = new Set<string>();
+  let recordedCount = 0;
+  for (const rec of records) {
+    const subj = String(rec?.subjectCanonical || rec?.subject || '').trim();
+    const topic = String(rec?.topicLabel || rec?.topic || '').trim();
+    if (!subj || !topic) continue;
+    const key = buildCooldownKey(subj, topic);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    recordTopicPracticeCooldown(subj, topic, nowMs);
+    recordedCount += 1;
+  }
+  return recordedCount;
+}
+
+/**
+ * Evaluates Day 1–5 balanced subject coverage during the Evidence Gate window.
+ * Triggers when at least one subject has >= 20 attempts while another registered
+ * subject still has < 10 attempts or < 2 active practice days.
+ */
+export function evaluateSubjectCoverageBalance(
+  chosenSubjects: string[],
+  progressOverride?: UserRealProgress
+): SubjectCoverageGuardStatus {
+  const validSubjects =
+    chosenSubjects.length > 0
+      ? chosenSubjects
+      : ['English Language', 'Mathematics', 'Physics', 'Chemistry'];
+  const progress = progressOverride || getRealUserProgress();
+  const evidenceGate = getEvidenceGateState(progress);
+  const isEvidenceGateWindow = evidenceGate.activePracticeDays < EVIDENCE_GATE_REQUIRED_DAYS;
+
+  const subjectStats: SubjectCoverageGuardItem[] = validSubjects.map((subj) => ({
+    subjectCanonical: subj,
+    subjectLabel: getShortSubjectLabel(subj),
+    attempts: Math.max(0, progress.subjectStats?.[subj]?.solved || 0),
+    activeDays: getSubjectActiveDaysCount(subj, progress),
+  }));
+
+  const crammedSubjects = subjectStats
+    .filter((s) => s.attempts >= SUBJECT_COVERAGE_MIN_CRAM_ATTEMPTS)
+    .map((s) => s.subjectCanonical);
+
+  const unassessedSubjects = subjectStats
+    .filter(
+      (s) =>
+        s.attempts < SUBJECT_COVERAGE_MIN_UNLOCK_ATTEMPTS ||
+        s.activeDays < SUBJECT_COVERAGE_MIN_UNLOCK_DAYS
+    )
+    .sort((a, b) => a.attempts - b.attempts || a.activeDays - b.activeDays);
+
+  const active =
+    isEvidenceGateWindow && crammedSubjects.length >= 1 && unassessedSubjects.length >= 1;
+  const topUnassessed = unassessedSubjects[0] || null;
+  const message = active && topUnassessed
+    ? `Day ${evidenceGate.activePracticeDays}/${EVIDENCE_GATE_REQUIRED_DAYS} balance check: Unlock ${
+        unassessedSubjects.map((s) => s.subjectLabel).join(', ')
+      } (${topUnassessed.attempts}/${SUBJECT_COVERAGE_MIN_UNLOCK_ATTEMPTS} Qs · ${topUnassessed.activeDays}/${SUBJECT_COVERAGE_MIN_UNLOCK_DAYS}d) before drilling failures in already-tested subjects.`
+    : null;
+
+  return {
+    active,
+    isEvidenceGateWindow,
+    activePracticeDays: evidenceGate.activePracticeDays,
+    requiredPracticeDays: EVIDENCE_GATE_REQUIRED_DAYS,
+    crammedSubjects,
+    unassessedSubjects,
+    recommendedSubject: active ? topUnassessed?.subjectCanonical || null : null,
+    recommendedSubjectLabel: active ? topUnassessed?.subjectLabel || null : null,
+    message,
+  };
 }
 
 export function isTopicInCooldown(
@@ -473,14 +603,35 @@ export function buildPostLoginAdaptiveQueue(
     return [...fresh, ...cooled];
   };
 
+  const coverageGuard = evaluateSubjectCoverageBalance(validSubjects, progress);
+  const prioritizedSyllabusQueue = prioritizeNonCooled(syllabusQueue);
+  if (coverageGuard.active && coverageGuard.unassessedSubjects.length > 0) {
+    const unassessedOrder = new Map(
+      coverageGuard.unassessedSubjects.map((s, idx) => [s.subjectCanonical.toLowerCase(), idx])
+    );
+    prioritizedSyllabusQueue.sort((a, b) => {
+      const aCooled = isTopicInCooldown(a.subjectCanonical, a.topicLabel, nowMs) ? 1 : 0;
+      const bCooled = isTopicInCooldown(b.subjectCanonical, b.topicLabel, nowMs) ? 1 : 0;
+      if (aCooled !== bCooled) return aCooled - bCooled;
+      const aRank = unassessedOrder.has(a.subjectCanonical.toLowerCase())
+        ? (unassessedOrder.get(a.subjectCanonical.toLowerCase()) as number)
+        : 999;
+      const bRank = unassessedOrder.has(b.subjectCanonical.toLowerCase())
+        ? (unassessedOrder.get(b.subjectCanonical.toLowerCase()) as number)
+        : 999;
+      return aRank - bRank;
+    });
+  }
+
   return {
     failureTopics: prioritizeNonCooled(failureTopics),
     dueGraduatedReviews: prioritizeNonCooled(dueGraduatedReviews),
-    syllabusQueue: prioritizeNonCooled(syllabusQueue),
+    syllabusQueue: prioritizedSyllabusQueue,
     graduatedTopics,
     graduatedCount,
     totalSyllabusCount,
     activeMistakesCount: relevantMistakes.length,
+    coverageGuard,
   };
 }
 
@@ -495,6 +646,35 @@ export function getDailyFailureDrillPlan(chosenSubjects: string[]): DailyFailure
       : ['English Language', 'Mathematics', 'Physics', 'Chemistry'];
   const queue = buildPostLoginAdaptiveQueue(validSubjects);
   const weakTopicsCount = queue.failureTopics.filter((f) => typeof f.accuracyPercent === 'number').length;
+
+  // Day 1–5 Balanced Subject Coverage Guard: prompt students to unlock unassessed subjects
+  // before returning to failure recovery in already-crammed subjects.
+  if (queue.coverageGuard.active && queue.coverageGuard.recommendedSubject) {
+    const recSubj = queue.coverageGuard.recommendedSubject;
+    const recLabel = queue.coverageGuard.recommendedSubjectLabel || getShortSubjectLabel(recSubj);
+    const matchingEntry =
+      queue.syllabusQueue.find(
+        (entry) => entry.subjectCanonical.toLowerCase() === recSubj.toLowerCase()
+      ) || queue.syllabusQueue[0];
+    return {
+      subjectCanonical: recSubj,
+      subjectLabel: recLabel,
+      topicLabel: matchingEntry?.topicLabel || getCanonicalSyllabusTopicsForSubject(recSubj)[0],
+      evidence:
+        queue.coverageGuard.message ||
+        `${recLabel} · Unlock balanced 5-day coverage before revisiting past failures`,
+      missedCount: queue.activeMistakesCount,
+      weakTopicsCount,
+      estimatedMinutes: 6,
+      isFailureDriven: false,
+      queueStage: 'syllabus_advance',
+      isSpacedReviewDue: false,
+      graduatedCount: queue.graduatedCount,
+      totalSyllabusCount: queue.totalSyllabusCount,
+      coverageGuardActive: true,
+      coverageGuardMessage: queue.coverageGuard.message,
+    };
+  }
 
   // Stage 1: Failure-first (active missed questions or ungraduated weak topics)
   if (queue.failureTopics.length > 0) {
