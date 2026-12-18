@@ -53,9 +53,16 @@ import {
   setActiveStorageUserId,
   writeScopedItem,
 } from '../utils/accountStorage';
+import { clearUserAttachmentCache } from '../utils/sabiAttachmentCache';
 
 export type AuthStatus = 'loading' | 'authenticated' | 'unauthenticated';
 export type ProfileHydrationStatus = 'idle' | 'hydrating' | 'verified' | 'degraded';
+
+export interface SignOutOptions {
+  skipCloudFlush?: boolean;
+  clearLocalAttachments?: boolean;
+  targetUserId?: string | null;
+}
 
 export interface AuthContextValue {
   status: AuthStatus;
@@ -68,7 +75,7 @@ export interface AuthContextValue {
   onboardingCompleted: boolean;
   refreshProfile: () => Promise<SabiCandidateProfile | null>;
   markOnboardingCompleted: (updatedAnswers?: Record<string, any>, subjects?: string[]) => void;
-  signOut: () => Promise<void>;
+  signOut: (options?: SignOutOptions) => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -147,6 +154,59 @@ export function clearUserDeviceCache(extraUserIds?: Array<string | null | undefi
   resetInMemorySmartPracticeCaches();
   clearSessionSolutionRecords();
   purgeAccountScopedStorageKeys(ACCOUNT_SCOPED_STORAGE_KEYS, extraUserIds);
+}
+
+/**
+ * Executes the sign-out / post-deletion cleanup sequence safely:
+ * - Captures the active user ID before localStorage keys are purged so scoped IndexedDB
+ *   attachment cleanup targets the right account instead of falling back to 'guest'.
+ * - Skips the Study Vault cloud flush and uses local-only Supabase sign-out when the
+ *   account was just deleted server-side (preventing doomed requests and 1.5 s delays).
+ */
+export async function runSignOutFlow(
+  options: SignOutOptions = {},
+  deps: {
+    currentUserId?: string | null;
+    flushStudyVault?: () => Promise<boolean>;
+    supabaseSignOut?: (opts?: { scope: 'local' | 'global' }) => Promise<unknown>;
+    clearAttachments?: (userId?: string | null) => Promise<void>;
+    clearDeviceCache?: (extraUserIds?: Array<string | null | undefined>) => void;
+  } = {}
+): Promise<void> {
+  const rawUserId = options.targetUserId ?? deps.currentUserId ?? getActiveStorageUserId();
+  const capturedUserId = typeof rawUserId === 'string' && rawUserId.trim() ? rawUserId.trim() : null;
+  const shouldSkipFlush = options.skipCloudFlush === true;
+  const flushFn = deps.flushStudyVault ?? flushStudyVaultCloudSync;
+  const clearAttachmentsFn = deps.clearAttachments ?? clearUserAttachmentCache;
+  const clearDeviceFn = deps.clearDeviceCache ?? clearUserDeviceCache;
+
+  try {
+    if (!shouldSkipFlush) {
+      await Promise.race([
+        flushFn().catch(() => false),
+        new Promise((resolve) => setTimeout(resolve, 1500)),
+      ]);
+    }
+    if (deps.supabaseSignOut) {
+      await deps.supabaseSignOut(shouldSkipFlush ? { scope: 'local' } : undefined);
+    } else if (isSupabaseConfigured) {
+      await (shouldSkipFlush
+        ? supabase.auth.signOut({ scope: 'local' })
+        : supabase.auth.signOut());
+    }
+  } catch {
+    // Always clear local session state even if network sign-out fails
+  }
+
+  if (options.clearLocalAttachments) {
+    try {
+      await clearAttachmentsFn(capturedUserId);
+    } catch {
+      // Non-blocking if IndexedDB is unavailable in constrained environments
+    }
+  }
+
+  clearDeviceFn(capturedUserId ? [capturedUserId] : undefined);
 }
 
 /**
@@ -660,27 +720,21 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     []
   );
 
-  const signOut = useCallback(async () => {
-    inflightHydrationRef.current = null;
-    try {
-      await Promise.race([
-        flushStudyVaultCloudSync().catch(() => false),
-        new Promise((resolve) => setTimeout(resolve, 1500)),
-      ]);
-      if (isSupabaseConfigured) {
-        await supabase.auth.signOut();
-      }
-    } catch {
-      // Always clear local session state even if network sign-out fails
-    }
-    clearUserDeviceCache();
-    setSession(null);
-    setUser(null);
-    setProfile(null);
-    setProfileHydrationStatus('idle');
-    setProfileSyncError(null);
-    setStatus('unauthenticated');
-  }, []);
+  const signOut = useCallback(
+    async (options?: SignOutOptions) => {
+      inflightHydrationRef.current = null;
+      await runSignOutFlow(options, {
+        currentUserId: user?.id ?? profile?.id ?? null,
+      });
+      setSession(null);
+      setUser(null);
+      setProfile(null);
+      setProfileHydrationStatus('idle');
+      setProfileSyncError(null);
+      setStatus('unauthenticated');
+    },
+    [user?.id, profile?.id]
+  );
 
   useEffect(() => {
     let cancelled = false;

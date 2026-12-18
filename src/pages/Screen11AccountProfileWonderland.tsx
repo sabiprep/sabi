@@ -325,6 +325,7 @@ export function Screen11AccountProfileWonderland() {
       return;
     }
 
+    const deletedUserId = user?.id ?? profile?.id ?? null;
     setDeletingAccount(true);
     setDeleteAccountError('');
 
@@ -337,7 +338,11 @@ export function Screen11AccountProfileWonderland() {
       return;
     }
 
-    await signOut();
+    await signOut({
+      skipCloudFlush: true,
+      clearLocalAttachments: true,
+      targetUserId: deletedUserId,
+    });
     setDeletingAccount(false);
     setShowDeleteModal(false);
     navigate('/welcome', { replace: true });
