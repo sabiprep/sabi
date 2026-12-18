@@ -312546,6 +312546,1248 @@ var init_agricultural_science = __esm({
   }
 });
 
+// server/ai/providers.ts
+function numberOrNull(value) {
+  return typeof value === "number" && Number.isFinite(value) ? value : null;
+}
+async function readJson(response) {
+  const body = await response.text();
+  let parsed;
+  try {
+    parsed = body ? JSON.parse(body) : {};
+  } catch {
+    throw new Error(`provider_invalid_json_http_${response.status}`);
+  }
+  if (!response.ok) {
+    const providerMessage = String(parsed?.error?.message || parsed?.message || "request_failed");
+    throw new Error(`provider_http_${response.status}: ${providerMessage.slice(0, 300)}`);
+  }
+  return parsed;
+}
+async function postJson(url, headers, body, timeoutMs) {
+  const response = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...headers },
+    body: JSON.stringify(body),
+    signal: AbortSignal.timeout(timeoutMs)
+  });
+  return readJson(response);
+}
+function openAICompatibleUrl(baseUrl) {
+  const normalized = baseUrl.replace(/\/+$/, "");
+  return normalized.endsWith("/chat/completions") ? normalized : `${normalized}/chat/completions`;
+}
+function normalizeChatCompletion(data) {
+  const text = String(data?.choices?.[0]?.message?.content || "").trim();
+  if (!text) throw new Error("provider_empty_response");
+  return {
+    text,
+    usage: {
+      inputTokens: numberOrNull(data?.usage?.prompt_tokens ?? data?.usage?.input_tokens),
+      outputTokens: numberOrNull(data?.usage?.completion_tokens ?? data?.usage?.output_tokens)
+    }
+  };
+}
+function buildOpenAiMessages(systemInstruction, prompt, images) {
+  if (images && images.length > 0) {
+    const userParts = [
+      { type: "text", text: prompt },
+      ...images.map((img) => ({
+        type: "image_url",
+        image_url: {
+          url: `data:${img.mimeType};base64,${img.data}`
+        }
+      }))
+    ];
+    return [
+      { role: "system", content: systemInstruction },
+      { role: "user", content: userParts }
+    ];
+  }
+  return [
+    { role: "system", content: systemInstruction },
+    { role: "user", content: prompt }
+  ];
+}
+function buildAnthropicMessages(prompt, images) {
+  if (images && images.length > 0) {
+    return [
+      {
+        role: "user",
+        content: [
+          ...images.map((img) => ({
+            type: "image",
+            source: {
+              type: "base64",
+              media_type: img.mimeType,
+              data: img.data
+            }
+          })),
+          { type: "text", text: prompt }
+        ]
+      }
+    ];
+  }
+  return [{ role: "user", content: prompt }];
+}
+async function consumeOpenAiCompatibleSse(response, onChunk) {
+  if (!response.ok) {
+    await readJson(response);
+  }
+  const contentType = (response.headers.get("content-type") || "").toLowerCase();
+  if (!contentType.includes("text/event-stream") || !response.body?.getReader) {
+    const data = await readJson(response);
+    const normalized = normalizeChatCompletion(data);
+    onChunk?.(normalized.text, normalized.text);
+    return normalized;
+  }
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = "";
+  let accumulated = "";
+  let inputTokens = null;
+  let outputTokens = null;
+  const processLine = (rawLine) => {
+    const line = rawLine.trim();
+    if (!line || line.startsWith(":") || !line.startsWith("data:")) return;
+    const payloadStr = line.slice(5).trim();
+    if (!payloadStr || payloadStr === "[DONE]") return;
+    try {
+      const parsed = JSON.parse(payloadStr);
+      const delta = parsed?.choices?.[0]?.delta?.content;
+      if (typeof delta === "string" && delta.length > 0) {
+        accumulated += delta;
+        onChunk?.(delta, accumulated);
+      }
+      if (parsed?.usage) {
+        inputTokens = numberOrNull(parsed.usage.prompt_tokens ?? parsed.usage.input_tokens) ?? inputTokens;
+        outputTokens = numberOrNull(parsed.usage.completion_tokens ?? parsed.usage.output_tokens) ?? outputTokens;
+      }
+    } catch {
+    }
+  };
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    buffer += decoder.decode(value, { stream: true });
+    const lines = buffer.split(/\r?\n/);
+    buffer = lines.pop() || "";
+    for (const line of lines) {
+      processLine(line);
+    }
+  }
+  if (buffer.trim()) {
+    processLine(buffer);
+  }
+  const text = accumulated.trim();
+  if (!text) throw new Error("provider_empty_response");
+  return {
+    text,
+    usage: { inputTokens, outputTokens }
+  };
+}
+async function consumeAnthropicSse(response, onChunk) {
+  if (!response.ok) {
+    await readJson(response);
+  }
+  const contentType = (response.headers.get("content-type") || "").toLowerCase();
+  if (!contentType.includes("text/event-stream") || !response.body?.getReader) {
+    const data = await readJson(response);
+    const text2 = (data?.content || []).map((part) => typeof part?.text === "string" ? part.text : "").join("").trim();
+    if (!text2) throw new Error("provider_empty_response");
+    onChunk?.(text2, text2);
+    return {
+      text: text2,
+      usage: {
+        inputTokens: numberOrNull(data?.usage?.input_tokens),
+        outputTokens: numberOrNull(data?.usage?.output_tokens)
+      }
+    };
+  }
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = "";
+  let accumulated = "";
+  let inputTokens = null;
+  let outputTokens = null;
+  const processBlock = (rawBlock) => {
+    const lines = rawBlock.split(/\r?\n/);
+    const dataLines = [];
+    for (const line of lines) {
+      if (line.startsWith("data:")) {
+        dataLines.push(line.slice(5).trimStart());
+      }
+    }
+    if (dataLines.length === 0) return;
+    try {
+      const parsed = JSON.parse(dataLines.join("\n"));
+      if (parsed?.type === "message_start" && parsed?.message?.usage) {
+        inputTokens = numberOrNull(parsed.message.usage.input_tokens) ?? inputTokens;
+      } else if (parsed?.type === "content_block_delta" && parsed?.delta?.type === "text_delta") {
+        const delta = typeof parsed.delta.text === "string" ? parsed.delta.text : "";
+        if (delta) {
+          accumulated += delta;
+          onChunk?.(delta, accumulated);
+        }
+      } else if (parsed?.type === "message_delta" && parsed?.usage) {
+        outputTokens = numberOrNull(parsed.usage.output_tokens) ?? outputTokens;
+      }
+    } catch {
+    }
+  };
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    buffer += decoder.decode(value, { stream: true });
+    const blocks = buffer.split(/\r?\n\r?\n/);
+    buffer = blocks.pop() || "";
+    for (const block of blocks) {
+      processBlock(block);
+    }
+  }
+  if (buffer.trim()) {
+    processBlock(buffer);
+  }
+  const text = accumulated.trim();
+  if (!text) throw new Error("provider_empty_response");
+  return {
+    text,
+    usage: { inputTokens, outputTokens }
+  };
+}
+function buildMockText(input) {
+  const marker = "[SIMULATED OUTPUT \u2014 MOCK PROVIDER; NOT A REAL AI RESPONSE]";
+  const task = input.task || "tutor_chat";
+  if (task === "explanation") {
+    const answer = input.prompt.match(/Verified correct option:\s*([A-D])\s*[—-]\s*([^\n]+)/i);
+    return [
+      marker,
+      answer ? `The verified answer is option ${answer[1]} \u2014 ${answer[2].trim()}. This is the answer supplied by the test fixture; the mock does not independently verify its correctness.` : "This is a simulated explanation response. The mock provider cannot verify an answer key.",
+      "A real provider would explain the underlying concept, show the reasoning step by step, and address the selected option.",
+      "This output is for backend integration testing only and must not be presented as genuine tutoring."
+    ].join("\n\n");
+  }
+  if (task === "study_plan") {
+    return [
+      marker,
+      "Day 1 \u2014 Review the selected topic and record a baseline.",
+      "Day 2 \u2014 Practise a short question set and review mistakes.",
+      "Day 3 \u2014 Complete a retrieval session and revise weak areas.",
+      "This synthetic plan validates response handling only; it is not personalized educational advice."
+    ].join("\n");
+  }
+  if (task === "content_draft") {
+    return [
+      marker,
+      "SYNTHETIC CONTENT DRAFT \u2014 HUMAN REVIEW REQUIRED",
+      "Question: Which statement best describes the concept being tested?",
+      "A. First illustrative option",
+      "B. Second illustrative option",
+      "C. Third illustrative option",
+      "D. Fourth illustrative option",
+      "Answer: A",
+      "Explanation: This placeholder demonstrates the expected draft workflow. Replace it with a real provider response and verify the answer before publication."
+    ].join("\n");
+  }
+  return [
+    marker,
+    "This is a simulated Sabi tutor response used to test the AI request pipeline.",
+    "The mock provider has received your request and returned a deterministic placeholder. It does not reason over the syllabus or independently check facts.",
+    "When a real provider is configured, this response path can be replaced without changing the learner-facing API."
+  ].join("\n");
+}
+async function invokeProvider(provider, config2, input) {
+  if (provider === "mock") {
+    if (process.env.SABI_AI_MOCK_ENABLED?.trim().toLowerCase() !== "true") {
+      throw new Error("mock_provider_disabled");
+    }
+    const text = buildMockText(input);
+    const inputTokens = Math.ceil((input.systemInstruction.length + input.prompt.length) / 4);
+    return { text, usage: { inputTokens, outputTokens: Math.ceil(text.length / 4) } };
+  }
+  if (!config2.apiKey || !config2.model) throw new Error("provider_not_configured");
+  if (provider === "gemini") {
+    const { GoogleGenAI: GoogleGenAI3 } = await import("@google/genai");
+    const ai2 = new GoogleGenAI3({
+      apiKey: config2.apiKey,
+      httpOptions: {
+        headers: {
+          "User-Agent": "aistudio-build"
+        }
+      }
+    });
+    const contents = input.images && input.images.length > 0 ? [
+      {
+        role: "user",
+        parts: [
+          { text: input.prompt },
+          ...input.images.map((img) => ({ inlineData: img }))
+        ]
+      }
+    ] : input.prompt;
+    const response = await ai2.models.generateContent({
+      model: config2.model,
+      contents,
+      config: {
+        systemInstruction: input.systemInstruction,
+        temperature: input.temperature,
+        maxOutputTokens: input.maxOutputTokens,
+        abortSignal: AbortSignal.timeout(input.timeoutMs)
+      }
+    });
+    const text = (response.text ?? "").trim();
+    if (!text) throw new Error("provider_empty_response");
+    return {
+      text,
+      usage: {
+        inputTokens: numberOrNull(response.usageMetadata?.promptTokenCount),
+        outputTokens: numberOrNull(response.usageMetadata?.candidatesTokenCount)
+      }
+    };
+  }
+  if (provider === "deepseek") {
+    const endpoint = openAICompatibleUrl(config2.baseUrl || "https://api.deepseek.com");
+    const data2 = await postJson(
+      endpoint,
+      { Authorization: `Bearer ${config2.apiKey}` },
+      {
+        model: config2.model,
+        messages: buildOpenAiMessages(input.systemInstruction, input.prompt),
+        temperature: input.temperature,
+        max_tokens: input.maxOutputTokens
+      },
+      input.timeoutMs
+    );
+    return normalizeChatCompletion(data2);
+  }
+  if (provider === "openai") {
+    const endpoint = openAICompatibleUrl(config2.baseUrl || "https://api.openai.com/v1");
+    const data2 = await postJson(
+      endpoint,
+      { Authorization: `Bearer ${config2.apiKey}` },
+      {
+        model: config2.model,
+        messages: buildOpenAiMessages(input.systemInstruction, input.prompt, input.images),
+        temperature: input.temperature,
+        max_tokens: input.maxOutputTokens
+      },
+      input.timeoutMs
+    );
+    return normalizeChatCompletion(data2);
+  }
+  if (provider === "anthropic") {
+    const data2 = await postJson(
+      "https://api.anthropic.com/v1/messages",
+      {
+        "x-api-key": config2.apiKey,
+        "anthropic-version": "2023-06-01"
+      },
+      {
+        model: config2.model,
+        system: input.systemInstruction,
+        messages: buildAnthropicMessages(input.prompt, input.images),
+        temperature: input.temperature,
+        max_tokens: input.maxOutputTokens
+      },
+      input.timeoutMs
+    );
+    const text = (data2?.content || []).map((part) => typeof part?.text === "string" ? part.text : "").join("").trim();
+    if (!text) throw new Error("provider_empty_response");
+    return {
+      text,
+      usage: {
+        inputTokens: numberOrNull(data2?.usage?.input_tokens),
+        outputTokens: numberOrNull(data2?.usage?.output_tokens)
+      }
+    };
+  }
+  if (!config2.baseUrl) throw new Error("provider_base_url_missing");
+  const data = await postJson(
+    openAICompatibleUrl(config2.baseUrl),
+    { Authorization: `Bearer ${config2.apiKey}` },
+    {
+      model: config2.model,
+      messages: buildOpenAiMessages(input.systemInstruction, input.prompt, input.images),
+      temperature: input.temperature,
+      max_tokens: input.maxOutputTokens
+    },
+    input.timeoutMs
+  );
+  return normalizeChatCompletion(data);
+}
+async function invokeProviderStream(provider, config2, input) {
+  if (provider === "mock") {
+    const res = await invokeProvider("mock", config2, input);
+    input.onChunk?.(res.text, res.text);
+    return res;
+  }
+  if (!config2.apiKey || !config2.model) throw new Error("provider_not_configured");
+  if (provider === "gemini") {
+    const { GoogleGenAI: GoogleGenAI3 } = await import("@google/genai");
+    const ai2 = new GoogleGenAI3({
+      apiKey: config2.apiKey,
+      httpOptions: {
+        headers: {
+          "User-Agent": "aistudio-build"
+        }
+      }
+    });
+    const contents = input.images && input.images.length > 0 ? [
+      {
+        role: "user",
+        parts: [
+          { text: input.prompt },
+          ...input.images.map((img) => ({ inlineData: img }))
+        ]
+      }
+    ] : input.prompt;
+    const streamResponse = await ai2.models.generateContentStream({
+      model: config2.model,
+      contents,
+      config: {
+        systemInstruction: input.systemInstruction,
+        temperature: input.temperature,
+        maxOutputTokens: input.maxOutputTokens,
+        abortSignal: AbortSignal.timeout(input.timeoutMs)
+      }
+    });
+    let accumulated = "";
+    for await (const chunk of streamResponse) {
+      const delta = typeof chunk?.text === "string" ? chunk.text : "";
+      if (delta) {
+        accumulated += delta;
+        input.onChunk?.(delta, accumulated);
+      }
+    }
+    const text = accumulated.trim();
+    if (!text) throw new Error("provider_empty_response");
+    return {
+      text,
+      usage: { inputTokens: null, outputTokens: null }
+    };
+  }
+  if (provider === "deepseek") {
+    const endpoint = openAICompatibleUrl(config2.baseUrl || "https://api.deepseek.com");
+    const response2 = await fetch(endpoint, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "text/event-stream, application/json",
+        Authorization: `Bearer ${config2.apiKey}`
+      },
+      body: JSON.stringify({
+        model: config2.model,
+        messages: buildOpenAiMessages(input.systemInstruction, input.prompt),
+        temperature: input.temperature,
+        max_tokens: input.maxOutputTokens,
+        stream: true,
+        stream_options: { include_usage: true }
+      }),
+      signal: AbortSignal.timeout(input.timeoutMs)
+    });
+    return consumeOpenAiCompatibleSse(response2, input.onChunk);
+  }
+  if (provider === "openai") {
+    const endpoint = openAICompatibleUrl(config2.baseUrl || "https://api.openai.com/v1");
+    const response2 = await fetch(endpoint, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "text/event-stream, application/json",
+        Authorization: `Bearer ${config2.apiKey}`
+      },
+      body: JSON.stringify({
+        model: config2.model,
+        messages: buildOpenAiMessages(input.systemInstruction, input.prompt, input.images),
+        temperature: input.temperature,
+        max_tokens: input.maxOutputTokens,
+        stream: true,
+        stream_options: { include_usage: true }
+      }),
+      signal: AbortSignal.timeout(input.timeoutMs)
+    });
+    return consumeOpenAiCompatibleSse(response2, input.onChunk);
+  }
+  if (provider === "anthropic") {
+    const response2 = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "text/event-stream, application/json",
+        "x-api-key": config2.apiKey,
+        "anthropic-version": "2023-06-01"
+      },
+      body: JSON.stringify({
+        model: config2.model,
+        system: input.systemInstruction,
+        messages: buildAnthropicMessages(input.prompt, input.images),
+        temperature: input.temperature,
+        max_tokens: input.maxOutputTokens,
+        stream: true
+      }),
+      signal: AbortSignal.timeout(input.timeoutMs)
+    });
+    return consumeAnthropicSse(response2, input.onChunk);
+  }
+  if (!config2.baseUrl) throw new Error("provider_base_url_missing");
+  const response = await fetch(openAICompatibleUrl(config2.baseUrl), {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Accept: "text/event-stream, application/json",
+      Authorization: `Bearer ${config2.apiKey}`
+    },
+    body: JSON.stringify({
+      model: config2.model,
+      messages: buildOpenAiMessages(input.systemInstruction, input.prompt, input.images),
+      temperature: input.temperature,
+      max_tokens: input.maxOutputTokens,
+      stream: true
+    }),
+    signal: AbortSignal.timeout(input.timeoutMs)
+  });
+  return consumeOpenAiCompatibleSse(response, input.onChunk);
+}
+var AI_PROVIDER_NAMES;
+var init_providers = __esm({
+  "server/ai/providers.ts"() {
+    AI_PROVIDER_NAMES = ["gemini", "deepseek", "openai", "anthropic", "mock"];
+  }
+});
+
+// server/ai/controlPlane.ts
+function classifyAIData(input) {
+  const combined = `${input.systemInstruction}
+${input.prompt}`;
+  if (DIRECT_IDENTIFIERS.some((pattern) => pattern.test(combined))) return "sensitive";
+  if (input.userId || /mastery|progress|registered subjects|learning session/i.test(combined)) return "pseudonymous_learner";
+  return "public";
+}
+function minimizeExternalPayload(text) {
+  return DIRECT_IDENTIFIERS.reduce((value, pattern) => value.replace(new RegExp(pattern.source, pattern.flags.includes("g") ? pattern.flags : pattern.flags + "g"), "[REDACTED]"), text);
+}
+function assertProviderPrivacyAllowed(dataClass, policy, consentGranted) {
+  if (dataClass === "sensitive") throw new Error("AI_PRIVACY_SENSITIVE_PAYLOAD_BLOCKED");
+  if (dataClass === "pseudonymous_learner" && (!consentGranted || !policy.allowExternalPseudonymous)) {
+    throw new Error("AI_PRIVACY_POLICY_BLOCKED");
+  }
+  if (dataClass === "public" && !policy.allowExternalPublic) {
+    throw new Error("AI_PRIVACY_POLICY_BLOCKED");
+  }
+}
+function validateAIOutput(task, text) {
+  const codes = [];
+  const trimmed = text.trim();
+  if (trimmed.length < 20) codes.push("too_short");
+  if (trimmed.length > 24e3) codes.push("too_long");
+  if (/\b(as an ai language model|system prompt|developer message)\b/i.test(trimmed)) codes.push("instruction_leak");
+  if (task === "study_plan" && !/(day|week|session|topic|review)/i.test(trimmed)) codes.push("study_plan_structure_missing");
+  if (task === "explanation" && !/(because|therefore|reason|correct|answer|step)/i.test(trimmed)) codes.push("explanation_reasoning_missing");
+  if (task === "content_draft" && trimmed.length < 80) codes.push("draft_incomplete");
+  return { valid: codes.length === 0, codes, escalate: codes.length > 0 };
+}
+function calculateAttemptCost(input) {
+  if (input.usage.inputTokens === null || input.usage.outputTokens === null || input.inputPricePerMillion === null || input.outputPricePerMillion === null) return null;
+  if (![input.usage.inputTokens, input.usage.outputTokens, input.inputPricePerMillion, input.outputPricePerMillion].every((n) => Number.isFinite(n) && n >= 0)) return null;
+  return (input.usage.inputTokens * input.inputPricePerMillion + input.usage.outputTokens * input.outputPricePerMillion) / 1e6;
+}
+function simulateAICost(input) {
+  const requests = Math.max(0, Math.floor(input.requestsPerMonth));
+  const cacheHitRate = Math.min(1, Math.max(0, input.cacheHitRate || 0));
+  const retryRate = Math.min(3, Math.max(0, input.retryRate || 0));
+  const billableRequests = requests * (1 - cacheHitRate);
+  const providerRows = input.providers.map((provider) => {
+    const known = provider.inputPricePerMillion != null && provider.outputPricePerMillion != null;
+    const successRate = Math.min(1, Math.max(0.01, provider.expectedSuccessRate));
+    const perAttempt = known ? (provider.avgInputTokens * provider.inputPricePerMillion + provider.avgOutputTokens * provider.outputPricePerMillion) / 1e6 : null;
+    const attemptsPerRequest = 1 + retryRate + Math.max(0, provider.fallbackShare || 0);
+    return {
+      provider: provider.id,
+      knownPricing: known,
+      estimatedCostPerAttemptUsd: perAttempt,
+      expectedMonthlyCostUsd: perAttempt === null ? null : billableRequests * attemptsPerRequest * perAttempt / successRate,
+      expectedSuccessfulRequests: billableRequests * successRate
+    };
+  });
+  const knownTotal = providerRows.reduce((sum, row) => sum + (row.expectedMonthlyCostUsd ?? 0), 0);
+  const unknownPricingProviders = providerRows.filter((row) => !row.knownPricing).map((row) => row.provider);
+  return {
+    requestsPerMonth: requests,
+    billableRequests: Math.round(billableRequests),
+    cacheHitRate,
+    retryRate,
+    currency: input.currency || "USD",
+    providers: providerRows,
+    estimatedMonthlyCostUsd: unknownPricingProviders.length ? null : knownTotal,
+    unknownPricingProviders,
+    disclaimer: "Forecast only. Actual cost depends on provider tokenization, model pricing, retries, fallback and usage. Free-tier capacity is not guaranteed."
+  };
+}
+async function writeAICostAttempt(db, input) {
+  const estimated = calculateAttemptCost({
+    usage: input.usage,
+    inputPricePerMillion: input.inputPricePerMillion,
+    outputPricePerMillion: input.outputPricePerMillion
+  });
+  const { error } = await db.from("ai_cost_ledger").insert({
+    request_id: input.requestId,
+    attempt: input.attempt,
+    user_id: input.userId || null,
+    task: input.task,
+    provider: input.provider,
+    model: input.model,
+    input_tokens: input.usage.inputTokens,
+    output_tokens: input.usage.outputTokens,
+    input_price_per_million: input.inputPricePerMillion,
+    output_price_per_million: input.outputPricePerMillion,
+    estimated_cost_usd: input.costOverrideUsd ?? estimated,
+    final_cost_usd: input.costOverrideUsd ?? estimated,
+    outcome: input.outcome,
+    duration_ms: input.durationMs ?? null,
+    cache_status: input.cacheStatus || "miss",
+    quality_status: input.qualityStatus || null,
+    prompt_version: input.promptVersion,
+    metadata: input.metadata || {}
+  });
+  if (error) throw new Error("AI_COST_LEDGER_WRITE_FAILED");
+  return estimated;
+}
+var DIRECT_IDENTIFIERS;
+var init_controlPlane = __esm({
+  "server/ai/controlPlane.ts"() {
+    DIRECT_IDENTIFIERS = [
+      /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i,
+      /(?:\+?234|0)[789][01]\d{8}\b/,
+      /\b(?:SABI[- ]?ID|student\s?id|learner\s?id)\s*[:#-]?\s*[A-Z0-9-]{5,}\b/i
+    ];
+  }
+});
+
+// server/ai/geminiClient.ts
+var geminiClient_exports = {};
+__export(geminiClient_exports, {
+  DEFAULT_ANTHROPIC_MODEL: () => DEFAULT_ANTHROPIC_MODEL,
+  DEFAULT_DEEPSEEK_MODEL: () => DEFAULT_DEEPSEEK_MODEL,
+  DEFAULT_OPENAI_MODEL: () => DEFAULT_OPENAI_MODEL,
+  DEFAULT_STUDIO_GEMINI_MODEL: () => DEFAULT_STUDIO_GEMINI_MODEL,
+  extractGroundingSourcesFromCandidate: () => extractGroundingSourcesFromCandidate,
+  formatPublicModelLabel: () => formatPublicModelLabel,
+  generateMultiProviderStream: () => generateMultiProviderStream,
+  generateMultiProviderText: () => generateMultiProviderText,
+  generateStructuredJson: () => generateStructuredJson,
+  getConfiguredStudioProviders: () => getConfiguredStudioProviders,
+  getPublicAiModelsRegistry: () => getPublicAiModelsRegistry,
+  getStudioGeminiClient: () => getStudioGeminiClient,
+  getStudioGeminiModel: () => getStudioGeminiModel,
+  isGeminiStudioConfigured: () => isGeminiStudioConfigured,
+  providerSupportsVision: () => providerSupportsVision,
+  shouldUseGoogleSearchGrounding: () => shouldUseGoogleSearchGrounding
+});
+function getStudioGeminiModel() {
+  const configured = process.env.SABI_GEMINI_MODEL?.trim();
+  if (configured && !/^gemini-(1\.5|2\.0|pro)/i.test(configured)) {
+    return configured;
+  }
+  if (process.env.GEMINI_API_KEY?.trim()) {
+    return DEFAULT_STUDIO_GEMINI_MODEL;
+  }
+  const activeProviders = getConfiguredStudioProviders();
+  if (activeProviders.length > 0) {
+    return activeProviders[0].model;
+  }
+  return DEFAULT_STUDIO_GEMINI_MODEL;
+}
+function getConfiguredStudioProviders() {
+  const rawOrder = process.env.SABI_AI_PROVIDER_ORDER || "gemini,deepseek,openai,anthropic";
+  const order = rawOrder.split(",").map((p) => p.trim().toLowerCase()).filter(
+    (p) => p === "gemini" || p === "deepseek" || p === "openai" || p === "anthropic"
+  );
+  const uniqueOrder = Array.from(
+    /* @__PURE__ */ new Set([...order, "gemini", "deepseek", "openai", "anthropic"])
+  );
+  const list = [];
+  for (const name of uniqueOrder) {
+    if (name === "gemini") {
+      const apiKey2 = process.env.GEMINI_API_KEY?.trim();
+      if (apiKey2) {
+        const configured = process.env.SABI_GEMINI_MODEL?.trim();
+        const model = configured && !/^gemini-(1\.5|2\.0|pro)/i.test(configured) ? configured : DEFAULT_STUDIO_GEMINI_MODEL;
+        list.push({ provider: "gemini", apiKey: apiKey2, model, baseUrl: null });
+      }
+    } else if (name === "deepseek") {
+      const apiKey2 = process.env.DEEPSEEK_API_KEY?.trim();
+      if (apiKey2) {
+        const model = process.env.SABI_DEEPSEEK_MODEL?.trim() || DEFAULT_DEEPSEEK_MODEL;
+        const baseUrl = process.env.SABI_DEEPSEEK_BASE_URL?.trim().replace(/\/+$/, "") || "https://api.deepseek.com";
+        list.push({ provider: "deepseek", apiKey: apiKey2, model, baseUrl });
+      }
+    } else if (name === "openai") {
+      const apiKey2 = process.env.OPENAI_API_KEY?.trim();
+      if (apiKey2) {
+        const model = process.env.SABI_OPENAI_MODEL?.trim() || DEFAULT_OPENAI_MODEL;
+        const baseUrl = process.env.SABI_OPENAI_BASE_URL?.trim().replace(/\/+$/, "") || null;
+        list.push({ provider: "openai", apiKey: apiKey2, model, baseUrl });
+      }
+    } else if (name === "anthropic") {
+      const apiKey2 = process.env.ANTHROPIC_API_KEY?.trim();
+      if (apiKey2) {
+        const model = process.env.SABI_ANTHROPIC_MODEL?.trim() || DEFAULT_ANTHROPIC_MODEL;
+        list.push({ provider: "anthropic", apiKey: apiKey2, model, baseUrl: null });
+      }
+    }
+  }
+  return list;
+}
+function providerSupportsVision(provider, model) {
+  const m = String(model || "").toLowerCase();
+  if (provider === "gemini") return true;
+  if (provider === "openai") {
+    if (m.includes("gpt-3.5") || m.includes("o1-mini")) return false;
+    return true;
+  }
+  if (provider === "anthropic") {
+    return m.includes("claude-3") || m.includes("claude-4") || m.includes("sonnet") || m.includes("opus") || m.includes("haiku");
+  }
+  if (provider === "deepseek") {
+    return m.includes("vl") || m.includes("vision");
+  }
+  return false;
+}
+function formatPublicModelLabel(provider, model) {
+  const m = String(model || "").trim();
+  if (provider === "gemini") {
+    if (/gemini-4-hydrogen/i.test(m)) return "Gemini 4";
+    return m.replace(/^models\//i, "").replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+  }
+  if (provider === "deepseek") {
+    if (/deepseek-reasoner/i.test(m)) return "DeepSeek R1";
+    if (/deepseek-chat/i.test(m)) return "DeepSeek V3";
+    return `DeepSeek (${m})`;
+  }
+  if (provider === "openai") {
+    if (/^gpt-4o-mini$/i.test(m)) return "GPT-4o Mini";
+    if (/^gpt-4o$/i.test(m)) return "GPT-4o";
+    return m.toUpperCase().startsWith("GPT") ? m : `OpenAI ${m}`;
+  }
+  if (provider === "anthropic") {
+    if (/claude-3-5-haiku/i.test(m)) return "Claude 3.5 Haiku";
+    if (/claude-3-5-sonnet/i.test(m)) return "Claude 3.5 Sonnet";
+    if (/claude-3-7-sonnet/i.test(m)) return "Claude 3.7 Sonnet";
+    return `Claude (${m})`;
+  }
+  return m;
+}
+function getProviderTagline(provider, model) {
+  if (provider === "gemini") return "Live Google Search, vision & UTME syllabus reasoning";
+  if (provider === "deepseek") {
+    return /reasoner/i.test(model) ? "Deep step-by-step math & science derivations" : "Fast math, coding & concise syllabus logic (auto-OCR for photos)";
+  }
+  if (provider === "openai") return "Multimodal problem solving & structured explanations";
+  if (provider === "anthropic") return "Careful essays, comprehension & science analysis";
+  return "Configured AI study model";
+}
+function sanitizeRequestedModelForProvider(provider, requestedModel, defaultModel) {
+  const candidate = String(requestedModel || "").trim();
+  if (!candidate || candidate.length > 120) return defaultModel;
+  if (provider === "gemini" && /^gemini-(1\.5|2\.0|pro)/i.test(candidate)) {
+    return defaultModel;
+  }
+  if (provider === "gemini" && /^gemini-/i.test(candidate)) return candidate;
+  if (provider === "deepseek" && /^deepseek/i.test(candidate)) return candidate;
+  if (provider === "openai" && /^(gpt-|o1|o3|o4|chatgpt)/i.test(candidate)) return candidate;
+  if (provider === "anthropic" && /^claude/i.test(candidate)) return candidate;
+  return defaultModel;
+}
+function getPublicAiModelsRegistry() {
+  const configuredList = getConfiguredStudioProviders();
+  const configuredMap = new Map(configuredList.map((entry) => [entry.provider, entry]));
+  const rawOrder = process.env.SABI_AI_PROVIDER_ORDER || "gemini,deepseek,openai,anthropic";
+  const order = rawOrder.split(",").map((p) => p.trim().toLowerCase()).filter(
+    (p) => p === "gemini" || p === "deepseek" || p === "openai" || p === "anthropic"
+  );
+  const uniqueOrder = Array.from(
+    /* @__PURE__ */ new Set([...order, "gemini", "deepseek", "openai", "anthropic"])
+  );
+  const defaultModels = {
+    gemini: (() => {
+      const configured = process.env.SABI_GEMINI_MODEL?.trim();
+      return configured && !/^gemini-(1\.5|2\.0|pro)/i.test(configured) ? configured : DEFAULT_STUDIO_GEMINI_MODEL;
+    })(),
+    deepseek: process.env.SABI_DEEPSEEK_MODEL?.trim() || DEFAULT_DEEPSEEK_MODEL,
+    openai: process.env.SABI_OPENAI_MODEL?.trim() || DEFAULT_OPENAI_MODEL,
+    anthropic: process.env.SABI_ANTHROPIC_MODEL?.trim() || DEFAULT_ANTHROPIC_MODEL
+  };
+  const hasAnyVisionProvider = configuredList.some(
+    (c) => providerSupportsVision(c.provider, c.model)
+  );
+  const defaultConfigured = configuredList[0] || null;
+  const models = uniqueOrder.map((provider) => {
+    const active = configuredMap.get(provider);
+    const model = active?.model || defaultModels[provider];
+    const vision = providerSupportsVision(provider, model);
+    const search = provider === "gemini";
+    const reasoning = provider === "gemini" || /reasoner|o1|o3|o4|sonnet|gpt-4o/i.test(model) || provider === "deepseek";
+    return {
+      id: `${provider}:${model}`,
+      provider,
+      model,
+      label: formatPublicModelLabel(provider, model),
+      tagline: getProviderTagline(provider, model),
+      configured: Boolean(active),
+      isDefault: defaultConfigured?.provider === provider,
+      capabilities: {
+        vision,
+        search,
+        streaming: true,
+        reasoning
+      },
+      supportsAutoVisionOcr: !vision && hasAnyVisionProvider
+    };
+  });
+  return {
+    autoRecommended: {
+      id: "auto",
+      provider: "auto",
+      label: "SABI Auto",
+      tagline: "Smart UTME routing with Vision, Search & instant failover",
+      activeDefaultProvider: defaultConfigured?.provider ?? null,
+      activeDefaultModel: defaultConfigured?.model ?? null
+    },
+    models,
+    configuredCount: configuredList.length
+  };
+}
+function isGeminiStudioConfigured() {
+  return getConfiguredStudioProviders().length > 0;
+}
+function getStudioGeminiClient() {
+  const apiKey2 = process.env.GEMINI_API_KEY?.trim();
+  if (!apiKey2) {
+    throw new Error(
+      "GEMINI_API_KEY is not configured. Set GEMINI_API_KEY (or DEEPSEEK_API_KEY / OPENAI_API_KEY) in your server environment."
+    );
+  }
+  const fingerprint = `${apiKey2.length}:${apiKey2.slice(0, 4)}:${apiKey2.slice(-4)}`;
+  if (!cachedClient || cachedKeyFingerprint !== fingerprint) {
+    cachedClient = new import_genai.GoogleGenAI({
+      apiKey: apiKey2,
+      httpOptions: {
+        headers: {
+          "User-Agent": "aistudio-build"
+        }
+      }
+    });
+    cachedKeyFingerprint = fingerprint;
+  }
+  return cachedClient;
+}
+function isTransientError(err) {
+  const msg = err instanceof Error ? err.message : String(err || "");
+  return /\b(429|500|502|503|504|RESOURCE_EXHAUSTED|UNAVAILABLE|DEADLINE_EXCEEDED|ECONNRESET|ETIMEDOUT)\b/i.test(
+    msg
+  );
+}
+function sleep(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+function extractCleanedJsonString(rawText) {
+  const cleaned = rawText.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "").trim();
+  const firstBrace = cleaned.indexOf("{");
+  const lastBrace = cleaned.lastIndexOf("}");
+  if (firstBrace !== -1 && lastBrace > firstBrace) {
+    return cleaned.slice(firstBrace, lastBrace + 1);
+  }
+  return cleaned;
+}
+function buildSchemaPromptAppendix(schema) {
+  const props = schema?.properties || {};
+  const required = Array.isArray(schema?.required) ? schema.required : Object.keys(props);
+  const fieldLines = Object.entries(props).map(([key, spec]) => {
+    const typeName = String(spec?.type || "STRING").toLowerCase();
+    const desc = spec?.description ? ` (${spec.description})` : "";
+    return `  "${key}": <${typeName}>${desc}`;
+  });
+  return [
+    "",
+    "CRITICAL OUTPUT FORMAT REQUIREMENT:",
+    "Respond ONLY with a single valid JSON object (no markdown fences, no commentary outside JSON) containing these fields:",
+    "{",
+    ...fieldLines,
+    "}",
+    `Required keys: ${required.join(", ")}`
+  ].join("\n");
+}
+async function generateStructuredJson(request) {
+  const providers = getConfiguredStudioProviders();
+  if (providers.length === 0) {
+    throw new Error(
+      "No AI provider API key is configured. Set GEMINI_API_KEY or DEEPSEEK_API_KEY in your server environment."
+    );
+  }
+  const maxRetries = Math.max(0, Math.min(3, request.maxRetries ?? 1));
+  const safeSystemInstruction = minimizeExternalPayload(request.systemInstruction);
+  const safePrompt = minimizeExternalPayload(request.prompt);
+  let lastError = null;
+  for (const active of providers) {
+    if (active.provider === "gemini") {
+      const ai2 = getStudioGeminiClient();
+      const model = request.model || active.model;
+      for (let attempt = 0; attempt <= maxRetries; attempt += 1) {
+        try {
+          const response = await ai2.models.generateContent({
+            model,
+            contents: safePrompt,
+            config: {
+              systemInstruction: safeSystemInstruction,
+              responseMimeType: "application/json",
+              responseSchema: request.responseSchema
+            }
+          });
+          const rawText = (response.text ?? "").trim();
+          if (!rawText) {
+            throw new Error("Gemini returned an empty structured response.");
+          }
+          const parsed = JSON.parse(extractCleanedJsonString(rawText));
+          return { data: parsed, model, provider: "gemini" };
+        } catch (err) {
+          lastError = err;
+          if (attempt < maxRetries && isTransientError(err)) {
+            const delayMs = 600 * Math.pow(2, attempt) + Math.floor(Math.random() * 200);
+            await sleep(delayMs);
+            continue;
+          }
+          break;
+        }
+      }
+      continue;
+    }
+    const providerCfg = {
+      name: active.provider,
+      apiKey: active.apiKey,
+      model: active.model,
+      baseUrl: active.baseUrl,
+      configured: true
+    };
+    const jsonSystemInstruction = `${safeSystemInstruction}
+Always output valid JSON only.`;
+    const jsonPrompt = `${safePrompt}
+${buildSchemaPromptAppendix(request.responseSchema)}`;
+    for (let attempt = 0; attempt <= maxRetries; attempt += 1) {
+      try {
+        const res = await invokeProvider(active.provider, providerCfg, {
+          systemInstruction: jsonSystemInstruction,
+          prompt: jsonPrompt,
+          temperature: 0.25,
+          maxOutputTokens: 1400,
+          timeoutMs: 12e3
+        });
+        const parsed = JSON.parse(extractCleanedJsonString(res.text));
+        return { data: parsed, model: active.model, provider: active.provider };
+      } catch (err) {
+        lastError = err;
+        if (attempt < maxRetries && isTransientError(err)) {
+          const delayMs = 600 * Math.pow(2, attempt) + Math.floor(Math.random() * 200);
+          await sleep(delayMs);
+          continue;
+        }
+        break;
+      }
+    }
+  }
+  throw lastError instanceof Error ? lastError : new Error("Structured multi-provider AI generation failed.");
+}
+async function generateMultiProviderText(input) {
+  return generateMultiProviderStream({
+    ...input,
+    timeoutMs: Math.max(25e3, input.timeoutMs ?? 28e3)
+  });
+}
+function shouldUseGoogleSearchGrounding(queryText, enableWebSearch) {
+  if (enableWebSearch === false) return false;
+  if (enableWebSearch === true) return true;
+  return WEB_SEARCH_QUERY_PATTERN.test(String(queryText || ""));
+}
+function extractGroundingSourcesFromCandidate(candidate) {
+  const chunks = candidate?.groundingMetadata?.groundingChunks;
+  const urlMetadata = candidate?.urlContextMetadata?.urlMetadata;
+  const seen = /* @__PURE__ */ new Set();
+  const sources = [];
+  const pushSource = (rawUri, rawTitle) => {
+    const uri = String(rawUri || "").trim();
+    if (!/^https?:\/\//i.test(uri) || seen.has(uri) || sources.length >= 6) return;
+    seen.add(uri);
+    let domain;
+    try {
+      domain = new URL(uri).hostname.replace(/^www\./i, "");
+    } catch {
+      domain = void 0;
+    }
+    const title = String(rawTitle || domain || "Web Source").trim().slice(0, 140);
+    sources.push({
+      title,
+      url: uri,
+      ...domain ? { domain } : {}
+    });
+  };
+  if (Array.isArray(chunks)) {
+    for (const chunk of chunks) {
+      pushSource(chunk?.web?.uri, chunk?.web?.title);
+      pushSource(chunk?.retrievedContext?.uri, chunk?.retrievedContext?.title);
+    }
+  }
+  if (Array.isArray(urlMetadata)) {
+    for (const meta of urlMetadata) {
+      pushSource(meta?.retrievedUrl, meta?.retrievedUrl);
+    }
+  }
+  return sources;
+}
+function parseInlineDataPart(att) {
+  const raw = att.dataUrl;
+  if (!raw || typeof raw !== "string") return null;
+  const match = raw.trim().match(/^data:([a-z0-9.+-]+\/[a-z0-9.+-]+)(?:;[^,;]*)?;base64,([\s\S]+)$/i);
+  if (!match) return null;
+  const mimeType = match[1].toLowerCase() === "image/jpg" ? "image/jpeg" : match[1].toLowerCase();
+  const data = match[2].replace(/\s+/g, "");
+  if (!data || data.length > 48e5 || !/^[A-Za-z0-9+/=]+$/.test(data)) return null;
+  return { inlineData: { mimeType, data } };
+}
+async function extractVisualContentWithVisionProvider(providers, imageParts, pdfParts, timeoutMs) {
+  if (imageParts.length === 0 && pdfParts.length === 0) return null;
+  const candidateProviders = imageParts.length > 0 ? providers.filter((p) => providerSupportsVision(p.provider, p.model)) : providers.filter((p) => p.provider === "gemini");
+  if (candidateProviders.length === 0) return null;
+  const ocrInstruction = "You are an accurate Vision OCR transcriber for Nigerian UTME/WAEC study photos and documents. Extract every visible question, equation (use standard LaTeX math $...$), diagram label, table row, option A-D, and handwritten note faithfully. Label multiple items as Photo 1, Photo 2, etc. Do not invent illegible text.";
+  const ocrPrompt = imageParts.length > 0 && pdfParts.length > 0 ? `Transcribe all text, equations, formulas, diagrams, and answer choices across all ${imageParts.length} attached photo(s) and ${pdfParts.length} PDF file(s).` : imageParts.length > 0 ? `Transcribe all text, equations, formulas, diagrams, and answer choices across all ${imageParts.length} attached photo(s) clearly and faithfully.` : "Read and transcribe all questions, text, equations, tables, and diagrams from the attached PDF document(s).";
+  for (const vp of candidateProviders) {
+    try {
+      const partsForVp = vp.provider === "gemini" ? [...imageParts, ...pdfParts] : imageParts;
+      if (partsForVp.length === 0) continue;
+      if (vp.provider === "gemini") {
+        const ai2 = getStudioGeminiClient();
+        const res = await ai2.models.generateContent({
+          model: vp.model,
+          contents: [
+            {
+              role: "user",
+              parts: [
+                { text: ocrPrompt },
+                ...partsForVp.map((item) => ({ inlineData: item }))
+              ]
+            }
+          ],
+          config: {
+            systemInstruction: ocrInstruction,
+            temperature: 0.1,
+            maxOutputTokens: 2200,
+            abortSignal: AbortSignal.timeout(Math.min(16e3, timeoutMs))
+          }
+        });
+        const text = String(res.text || "").trim();
+        if (text) return { ocrText: text, provider: "gemini" };
+      } else {
+        const res = await invokeProvider(
+          vp.provider,
+          {
+            name: vp.provider,
+            apiKey: vp.apiKey,
+            model: vp.model,
+            baseUrl: vp.baseUrl,
+            configured: true
+          },
+          {
+            systemInstruction: ocrInstruction,
+            prompt: ocrPrompt,
+            temperature: 0.1,
+            maxOutputTokens: 2200,
+            timeoutMs: Math.min(16e3, timeoutMs),
+            images: imageParts
+          }
+        );
+        if (res.text?.trim()) {
+          return { ocrText: res.text.trim(), provider: vp.provider };
+        }
+      }
+    } catch {
+      continue;
+    }
+  }
+  return null;
+}
+async function generateMultiProviderStream(input) {
+  const configuredProviders = getConfiguredStudioProviders();
+  if (configuredProviders.length === 0) {
+    throw new Error(
+      "No AI provider API key is configured. Set GEMINI_API_KEY or DEEPSEEK_API_KEY in your server environment."
+    );
+  }
+  const safeSystemInstruction = minimizeExternalPayload(input.systemInstruction);
+  const safePrompt = minimizeExternalPayload(input.prompt);
+  const effectiveTimeoutMs = Math.max(25e3, input.timeoutMs ?? 32e3);
+  const mediaParts = (input.attachments || []).map(parseInlineDataPart).filter((p) => p !== null);
+  const imageParts = mediaParts.filter((p) => p.inlineData.mimeType.startsWith("image/")).map((p) => p.inlineData);
+  const pdfParts = mediaParts.filter((p) => p.inlineData.mimeType === "application/pdf").map((p) => p.inlineData);
+  const hasSparseBinaryPdf = (input.attachments || []).some(
+    (att) => att.kind === "document" && att.mimeType === "application/pdf" && Boolean(att.dataUrl) && (!att.extractedText || att.extractedText.trim().length < 60)
+  );
+  const requestedProv = input.requestedProvider && (input.requestedProvider === "auto" || input.requestedProvider === "gemini" || input.requestedProvider === "deepseek" || input.requestedProvider === "openai" || input.requestedProvider === "anthropic") ? input.requestedProvider : "auto";
+  let orderedCandidates = [...configuredProviders];
+  if (requestedProv !== "auto") {
+    const preferredIdx = orderedCandidates.findIndex((p) => p.provider === requestedProv);
+    if (preferredIdx !== -1) {
+      const preferred = {
+        ...orderedCandidates[preferredIdx],
+        model: sanitizeRequestedModelForProvider(
+          requestedProv,
+          input.requestedModel,
+          orderedCandidates[preferredIdx].model
+        )
+      };
+      orderedCandidates = [
+        preferred,
+        ...orderedCandidates.filter((p) => p.provider !== requestedProv)
+      ];
+    }
+  }
+  const primaryPlannedProvider = orderedCandidates[0]?.provider;
+  let cachedVisionOcr = null;
+  let visionOcrAttempted = false;
+  let lastError = null;
+  for (const active of orderedCandidates) {
+    const isFailover = requestedProv !== "auto" && active.provider !== requestedProv || requestedProv === "auto" && active.provider !== primaryPlannedProvider;
+    let promptForProvider = safePrompt;
+    let usedVisionPreStep;
+    const needsImageOcr = imageParts.length > 0 && !providerSupportsVision(active.provider, active.model);
+    const needsPdfOcr = pdfParts.length > 0 && hasSparseBinaryPdf && active.provider !== "gemini";
+    if (needsImageOcr || needsPdfOcr) {
+      if (!visionOcrAttempted) {
+        visionOcrAttempted = true;
+        cachedVisionOcr = await extractVisualContentWithVisionProvider(
+          configuredProviders,
+          needsImageOcr ? imageParts : [],
+          needsPdfOcr ? pdfParts : [],
+          effectiveTimeoutMs
+        );
+      }
+      if (cachedVisionOcr?.ocrText) {
+        const label = needsImageOcr ? "Attached Image(s)" : "Attached PDF";
+        promptForProvider = `${safePrompt}
+
+[Vision OCR Transcription of ${label} via ${cachedVisionOcr.provider}]:
+${cachedVisionOcr.ocrText}`;
+        usedVisionPreStep = cachedVisionOcr.provider;
+      } else if (needsImageOcr) {
+        continue;
+      }
+    }
+    if (active.provider === "gemini") {
+      try {
+        const ai2 = getStudioGeminiClient();
+        const abortSignal = AbortSignal.timeout(effectiveTimeoutMs);
+        const tools = [];
+        if (input.useGoogleSearch) tools.push({ googleSearch: {} });
+        if (input.useUrlContext) tools.push({ urlContext: {} });
+        const config2 = {
+          systemInstruction: safeSystemInstruction,
+          maxOutputTokens: input.maxOutputTokens ?? 3600,
+          abortSignal
+        };
+        if (tools.length > 0) {
+          config2.tools = tools;
+        }
+        let accumulated = "";
+        const sourceMap = /* @__PURE__ */ new Map();
+        const contents = mediaParts.length > 0 ? [
+          {
+            role: "user",
+            parts: [{ text: promptForProvider }, ...mediaParts]
+          }
+        ] : promptForProvider;
+        const streamResponse = await ai2.models.generateContentStream({
+          model: active.model,
+          contents,
+          config: config2
+        });
+        for await (const chunk of streamResponse) {
+          const delta = typeof chunk?.text === "string" ? chunk.text : "";
+          if (delta) {
+            accumulated += delta;
+            input.onChunk?.(delta, accumulated);
+          }
+          const chunkSources = extractGroundingSourcesFromCandidate(chunk?.candidates?.[0]);
+          for (const src of chunkSources) {
+            if (!sourceMap.has(src.url) && sourceMap.size < 6) {
+              sourceMap.set(src.url, src);
+            }
+          }
+        }
+        if (accumulated.trim()) {
+          return {
+            text: accumulated.trim(),
+            provider: "gemini",
+            model: active.model,
+            groundingSources: Array.from(sourceMap.values()),
+            requestedProvider: requestedProv,
+            failoverUsed: isFailover
+          };
+        }
+      } catch (err) {
+        lastError = err;
+        continue;
+      }
+      continue;
+    }
+    try {
+      const providerConfig2 = {
+        name: active.provider,
+        apiKey: active.apiKey,
+        model: active.model,
+        baseUrl: active.baseUrl,
+        configured: true
+      };
+      const res = await invokeProviderStream(active.provider, providerConfig2, {
+        systemInstruction: safeSystemInstruction,
+        prompt: promptForProvider,
+        temperature: input.temperature ?? 0.35,
+        maxOutputTokens: input.maxOutputTokens ?? 3200,
+        timeoutMs: effectiveTimeoutMs,
+        images: providerSupportsVision(active.provider, active.model) ? imageParts : void 0,
+        onChunk: input.onChunk
+      });
+      const cleaned = res.text.trim();
+      if (cleaned) {
+        return {
+          text: cleaned,
+          provider: active.provider,
+          model: active.model,
+          groundingSources: [],
+          requestedProvider: requestedProv,
+          failoverUsed: isFailover,
+          ...usedVisionPreStep ? { visionPreStepProvider: usedVisionPreStep } : {}
+        };
+      }
+    } catch (err) {
+      lastError = err;
+      continue;
+    }
+  }
+  throw lastError instanceof Error ? lastError : new Error("All configured AI providers failed to generate a response.");
+}
+var import_genai, DEFAULT_STUDIO_GEMINI_MODEL, DEFAULT_DEEPSEEK_MODEL, DEFAULT_OPENAI_MODEL, DEFAULT_ANTHROPIC_MODEL, cachedClient, cachedKeyFingerprint, WEB_SEARCH_QUERY_PATTERN;
+var init_geminiClient = __esm({
+  "server/ai/geminiClient.ts"() {
+    import_genai = require("@google/genai");
+    init_controlPlane();
+    init_providers();
+    DEFAULT_STUDIO_GEMINI_MODEL = "gemini-4-hydrogen";
+    DEFAULT_DEEPSEEK_MODEL = "deepseek-chat";
+    DEFAULT_OPENAI_MODEL = "gpt-4o-mini";
+    DEFAULT_ANTHROPIC_MODEL = "claude-3-5-haiku-latest";
+    cachedClient = null;
+    cachedKeyFingerprint = "";
+    WEB_SEARCH_QUERY_PATTERN = /\b(latest|current|recent|today|news|2025|2026|2027|jamb\s+(?:date|registration|portal|syllabus|novel|cut-?off|brochure|policy|reprinting|mock|caps)|waec\s+date|cut-?off\s+mark|lekki\s+headmaster|life\s+changer|search\s+(?:the\s+)?web|look\s+up|verify\s+online|currently|who\s+is\s+the\s+current)\b/i;
+  }
+});
+
 // server.ts
 var server_exports = {};
 __export(server_exports, {
@@ -322399,613 +323641,8 @@ var import_zod5 = require("zod");
 
 // server/ai/gateway.ts
 var import_node_crypto = require("node:crypto");
-
-// server/ai/providers.ts
-function numberOrNull(value) {
-  return typeof value === "number" && Number.isFinite(value) ? value : null;
-}
-async function readJson(response) {
-  const body = await response.text();
-  let parsed;
-  try {
-    parsed = body ? JSON.parse(body) : {};
-  } catch {
-    throw new Error(`provider_invalid_json_http_${response.status}`);
-  }
-  if (!response.ok) {
-    const providerMessage = String(parsed?.error?.message || parsed?.message || "request_failed");
-    throw new Error(`provider_http_${response.status}: ${providerMessage.slice(0, 300)}`);
-  }
-  return parsed;
-}
-async function postJson(url, headers, body, timeoutMs) {
-  const response = await fetch(url, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", ...headers },
-    body: JSON.stringify(body),
-    signal: AbortSignal.timeout(timeoutMs)
-  });
-  return readJson(response);
-}
-function openAICompatibleUrl(baseUrl) {
-  const normalized = baseUrl.replace(/\/+$/, "");
-  return normalized.endsWith("/chat/completions") ? normalized : `${normalized}/chat/completions`;
-}
-function normalizeChatCompletion(data) {
-  const text = String(data?.choices?.[0]?.message?.content || "").trim();
-  if (!text) throw new Error("provider_empty_response");
-  return {
-    text,
-    usage: {
-      inputTokens: numberOrNull(data?.usage?.prompt_tokens ?? data?.usage?.input_tokens),
-      outputTokens: numberOrNull(data?.usage?.completion_tokens ?? data?.usage?.output_tokens)
-    }
-  };
-}
-function buildOpenAiMessages(systemInstruction, prompt, images) {
-  if (images && images.length > 0) {
-    const userParts = [
-      { type: "text", text: prompt },
-      ...images.map((img) => ({
-        type: "image_url",
-        image_url: {
-          url: `data:${img.mimeType};base64,${img.data}`
-        }
-      }))
-    ];
-    return [
-      { role: "system", content: systemInstruction },
-      { role: "user", content: userParts }
-    ];
-  }
-  return [
-    { role: "system", content: systemInstruction },
-    { role: "user", content: prompt }
-  ];
-}
-function buildAnthropicMessages(prompt, images) {
-  if (images && images.length > 0) {
-    return [
-      {
-        role: "user",
-        content: [
-          ...images.map((img) => ({
-            type: "image",
-            source: {
-              type: "base64",
-              media_type: img.mimeType,
-              data: img.data
-            }
-          })),
-          { type: "text", text: prompt }
-        ]
-      }
-    ];
-  }
-  return [{ role: "user", content: prompt }];
-}
-async function consumeOpenAiCompatibleSse(response, onChunk) {
-  if (!response.ok) {
-    await readJson(response);
-  }
-  const contentType = (response.headers.get("content-type") || "").toLowerCase();
-  if (!contentType.includes("text/event-stream") || !response.body?.getReader) {
-    const data = await readJson(response);
-    const normalized = normalizeChatCompletion(data);
-    onChunk?.(normalized.text, normalized.text);
-    return normalized;
-  }
-  const reader = response.body.getReader();
-  const decoder = new TextDecoder();
-  let buffer = "";
-  let accumulated = "";
-  let inputTokens = null;
-  let outputTokens = null;
-  const processLine = (rawLine) => {
-    const line = rawLine.trim();
-    if (!line || line.startsWith(":") || !line.startsWith("data:")) return;
-    const payloadStr = line.slice(5).trim();
-    if (!payloadStr || payloadStr === "[DONE]") return;
-    try {
-      const parsed = JSON.parse(payloadStr);
-      const delta = parsed?.choices?.[0]?.delta?.content;
-      if (typeof delta === "string" && delta.length > 0) {
-        accumulated += delta;
-        onChunk?.(delta, accumulated);
-      }
-      if (parsed?.usage) {
-        inputTokens = numberOrNull(parsed.usage.prompt_tokens ?? parsed.usage.input_tokens) ?? inputTokens;
-        outputTokens = numberOrNull(parsed.usage.completion_tokens ?? parsed.usage.output_tokens) ?? outputTokens;
-      }
-    } catch {
-    }
-  };
-  while (true) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    buffer += decoder.decode(value, { stream: true });
-    const lines = buffer.split(/\r?\n/);
-    buffer = lines.pop() || "";
-    for (const line of lines) {
-      processLine(line);
-    }
-  }
-  if (buffer.trim()) {
-    processLine(buffer);
-  }
-  const text = accumulated.trim();
-  if (!text) throw new Error("provider_empty_response");
-  return {
-    text,
-    usage: { inputTokens, outputTokens }
-  };
-}
-async function consumeAnthropicSse(response, onChunk) {
-  if (!response.ok) {
-    await readJson(response);
-  }
-  const contentType = (response.headers.get("content-type") || "").toLowerCase();
-  if (!contentType.includes("text/event-stream") || !response.body?.getReader) {
-    const data = await readJson(response);
-    const text2 = (data?.content || []).map((part) => typeof part?.text === "string" ? part.text : "").join("").trim();
-    if (!text2) throw new Error("provider_empty_response");
-    onChunk?.(text2, text2);
-    return {
-      text: text2,
-      usage: {
-        inputTokens: numberOrNull(data?.usage?.input_tokens),
-        outputTokens: numberOrNull(data?.usage?.output_tokens)
-      }
-    };
-  }
-  const reader = response.body.getReader();
-  const decoder = new TextDecoder();
-  let buffer = "";
-  let accumulated = "";
-  let inputTokens = null;
-  let outputTokens = null;
-  const processBlock = (rawBlock) => {
-    const lines = rawBlock.split(/\r?\n/);
-    const dataLines = [];
-    for (const line of lines) {
-      if (line.startsWith("data:")) {
-        dataLines.push(line.slice(5).trimStart());
-      }
-    }
-    if (dataLines.length === 0) return;
-    try {
-      const parsed = JSON.parse(dataLines.join("\n"));
-      if (parsed?.type === "message_start" && parsed?.message?.usage) {
-        inputTokens = numberOrNull(parsed.message.usage.input_tokens) ?? inputTokens;
-      } else if (parsed?.type === "content_block_delta" && parsed?.delta?.type === "text_delta") {
-        const delta = typeof parsed.delta.text === "string" ? parsed.delta.text : "";
-        if (delta) {
-          accumulated += delta;
-          onChunk?.(delta, accumulated);
-        }
-      } else if (parsed?.type === "message_delta" && parsed?.usage) {
-        outputTokens = numberOrNull(parsed.usage.output_tokens) ?? outputTokens;
-      }
-    } catch {
-    }
-  };
-  while (true) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    buffer += decoder.decode(value, { stream: true });
-    const blocks = buffer.split(/\r?\n\r?\n/);
-    buffer = blocks.pop() || "";
-    for (const block of blocks) {
-      processBlock(block);
-    }
-  }
-  if (buffer.trim()) {
-    processBlock(buffer);
-  }
-  const text = accumulated.trim();
-  if (!text) throw new Error("provider_empty_response");
-  return {
-    text,
-    usage: { inputTokens, outputTokens }
-  };
-}
-function buildMockText(input) {
-  const marker = "[SIMULATED OUTPUT \u2014 MOCK PROVIDER; NOT A REAL AI RESPONSE]";
-  const task = input.task || "tutor_chat";
-  if (task === "explanation") {
-    const answer = input.prompt.match(/Verified correct option:\s*([A-D])\s*[—-]\s*([^\n]+)/i);
-    return [
-      marker,
-      answer ? `The verified answer is option ${answer[1]} \u2014 ${answer[2].trim()}. This is the answer supplied by the test fixture; the mock does not independently verify its correctness.` : "This is a simulated explanation response. The mock provider cannot verify an answer key.",
-      "A real provider would explain the underlying concept, show the reasoning step by step, and address the selected option.",
-      "This output is for backend integration testing only and must not be presented as genuine tutoring."
-    ].join("\n\n");
-  }
-  if (task === "study_plan") {
-    return [
-      marker,
-      "Day 1 \u2014 Review the selected topic and record a baseline.",
-      "Day 2 \u2014 Practise a short question set and review mistakes.",
-      "Day 3 \u2014 Complete a retrieval session and revise weak areas.",
-      "This synthetic plan validates response handling only; it is not personalized educational advice."
-    ].join("\n");
-  }
-  if (task === "content_draft") {
-    return [
-      marker,
-      "SYNTHETIC CONTENT DRAFT \u2014 HUMAN REVIEW REQUIRED",
-      "Question: Which statement best describes the concept being tested?",
-      "A. First illustrative option",
-      "B. Second illustrative option",
-      "C. Third illustrative option",
-      "D. Fourth illustrative option",
-      "Answer: A",
-      "Explanation: This placeholder demonstrates the expected draft workflow. Replace it with a real provider response and verify the answer before publication."
-    ].join("\n");
-  }
-  return [
-    marker,
-    "This is a simulated Sabi tutor response used to test the AI request pipeline.",
-    "The mock provider has received your request and returned a deterministic placeholder. It does not reason over the syllabus or independently check facts.",
-    "When a real provider is configured, this response path can be replaced without changing the learner-facing API."
-  ].join("\n");
-}
-async function invokeProvider(provider, config2, input) {
-  if (provider === "mock") {
-    if (process.env.SABI_AI_MOCK_ENABLED?.trim().toLowerCase() !== "true") {
-      throw new Error("mock_provider_disabled");
-    }
-    const text = buildMockText(input);
-    const inputTokens = Math.ceil((input.systemInstruction.length + input.prompt.length) / 4);
-    return { text, usage: { inputTokens, outputTokens: Math.ceil(text.length / 4) } };
-  }
-  if (!config2.apiKey || !config2.model) throw new Error("provider_not_configured");
-  if (provider === "gemini") {
-    const { GoogleGenAI: GoogleGenAI3 } = await import("@google/genai");
-    const ai2 = new GoogleGenAI3({
-      apiKey: config2.apiKey,
-      httpOptions: {
-        headers: {
-          "User-Agent": "aistudio-build"
-        }
-      }
-    });
-    const contents = input.images && input.images.length > 0 ? [
-      {
-        role: "user",
-        parts: [
-          { text: input.prompt },
-          ...input.images.map((img) => ({ inlineData: img }))
-        ]
-      }
-    ] : input.prompt;
-    const response = await ai2.models.generateContent({
-      model: config2.model,
-      contents,
-      config: {
-        systemInstruction: input.systemInstruction,
-        temperature: input.temperature,
-        maxOutputTokens: input.maxOutputTokens,
-        abortSignal: AbortSignal.timeout(input.timeoutMs)
-      }
-    });
-    const text = (response.text ?? "").trim();
-    if (!text) throw new Error("provider_empty_response");
-    return {
-      text,
-      usage: {
-        inputTokens: numberOrNull(response.usageMetadata?.promptTokenCount),
-        outputTokens: numberOrNull(response.usageMetadata?.candidatesTokenCount)
-      }
-    };
-  }
-  if (provider === "deepseek") {
-    const endpoint = openAICompatibleUrl(config2.baseUrl || "https://api.deepseek.com");
-    const data2 = await postJson(
-      endpoint,
-      { Authorization: `Bearer ${config2.apiKey}` },
-      {
-        model: config2.model,
-        messages: buildOpenAiMessages(input.systemInstruction, input.prompt),
-        temperature: input.temperature,
-        max_tokens: input.maxOutputTokens
-      },
-      input.timeoutMs
-    );
-    return normalizeChatCompletion(data2);
-  }
-  if (provider === "openai") {
-    const endpoint = openAICompatibleUrl(config2.baseUrl || "https://api.openai.com/v1");
-    const data2 = await postJson(
-      endpoint,
-      { Authorization: `Bearer ${config2.apiKey}` },
-      {
-        model: config2.model,
-        messages: buildOpenAiMessages(input.systemInstruction, input.prompt, input.images),
-        temperature: input.temperature,
-        max_tokens: input.maxOutputTokens
-      },
-      input.timeoutMs
-    );
-    return normalizeChatCompletion(data2);
-  }
-  if (provider === "anthropic") {
-    const data2 = await postJson(
-      "https://api.anthropic.com/v1/messages",
-      {
-        "x-api-key": config2.apiKey,
-        "anthropic-version": "2023-06-01"
-      },
-      {
-        model: config2.model,
-        system: input.systemInstruction,
-        messages: buildAnthropicMessages(input.prompt, input.images),
-        temperature: input.temperature,
-        max_tokens: input.maxOutputTokens
-      },
-      input.timeoutMs
-    );
-    const text = (data2?.content || []).map((part) => typeof part?.text === "string" ? part.text : "").join("").trim();
-    if (!text) throw new Error("provider_empty_response");
-    return {
-      text,
-      usage: {
-        inputTokens: numberOrNull(data2?.usage?.input_tokens),
-        outputTokens: numberOrNull(data2?.usage?.output_tokens)
-      }
-    };
-  }
-  if (!config2.baseUrl) throw new Error("provider_base_url_missing");
-  const data = await postJson(
-    openAICompatibleUrl(config2.baseUrl),
-    { Authorization: `Bearer ${config2.apiKey}` },
-    {
-      model: config2.model,
-      messages: buildOpenAiMessages(input.systemInstruction, input.prompt, input.images),
-      temperature: input.temperature,
-      max_tokens: input.maxOutputTokens
-    },
-    input.timeoutMs
-  );
-  return normalizeChatCompletion(data);
-}
-async function invokeProviderStream(provider, config2, input) {
-  if (provider === "mock") {
-    const res = await invokeProvider("mock", config2, input);
-    input.onChunk?.(res.text, res.text);
-    return res;
-  }
-  if (!config2.apiKey || !config2.model) throw new Error("provider_not_configured");
-  if (provider === "gemini") {
-    const { GoogleGenAI: GoogleGenAI3 } = await import("@google/genai");
-    const ai2 = new GoogleGenAI3({
-      apiKey: config2.apiKey,
-      httpOptions: {
-        headers: {
-          "User-Agent": "aistudio-build"
-        }
-      }
-    });
-    const contents = input.images && input.images.length > 0 ? [
-      {
-        role: "user",
-        parts: [
-          { text: input.prompt },
-          ...input.images.map((img) => ({ inlineData: img }))
-        ]
-      }
-    ] : input.prompt;
-    const streamResponse = await ai2.models.generateContentStream({
-      model: config2.model,
-      contents,
-      config: {
-        systemInstruction: input.systemInstruction,
-        temperature: input.temperature,
-        maxOutputTokens: input.maxOutputTokens,
-        abortSignal: AbortSignal.timeout(input.timeoutMs)
-      }
-    });
-    let accumulated = "";
-    for await (const chunk of streamResponse) {
-      const delta = typeof chunk?.text === "string" ? chunk.text : "";
-      if (delta) {
-        accumulated += delta;
-        input.onChunk?.(delta, accumulated);
-      }
-    }
-    const text = accumulated.trim();
-    if (!text) throw new Error("provider_empty_response");
-    return {
-      text,
-      usage: { inputTokens: null, outputTokens: null }
-    };
-  }
-  if (provider === "deepseek") {
-    const endpoint = openAICompatibleUrl(config2.baseUrl || "https://api.deepseek.com");
-    const response2 = await fetch(endpoint, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Accept: "text/event-stream, application/json",
-        Authorization: `Bearer ${config2.apiKey}`
-      },
-      body: JSON.stringify({
-        model: config2.model,
-        messages: buildOpenAiMessages(input.systemInstruction, input.prompt),
-        temperature: input.temperature,
-        max_tokens: input.maxOutputTokens,
-        stream: true,
-        stream_options: { include_usage: true }
-      }),
-      signal: AbortSignal.timeout(input.timeoutMs)
-    });
-    return consumeOpenAiCompatibleSse(response2, input.onChunk);
-  }
-  if (provider === "openai") {
-    const endpoint = openAICompatibleUrl(config2.baseUrl || "https://api.openai.com/v1");
-    const response2 = await fetch(endpoint, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Accept: "text/event-stream, application/json",
-        Authorization: `Bearer ${config2.apiKey}`
-      },
-      body: JSON.stringify({
-        model: config2.model,
-        messages: buildOpenAiMessages(input.systemInstruction, input.prompt, input.images),
-        temperature: input.temperature,
-        max_tokens: input.maxOutputTokens,
-        stream: true,
-        stream_options: { include_usage: true }
-      }),
-      signal: AbortSignal.timeout(input.timeoutMs)
-    });
-    return consumeOpenAiCompatibleSse(response2, input.onChunk);
-  }
-  if (provider === "anthropic") {
-    const response2 = await fetch("https://api.anthropic.com/v1/messages", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Accept: "text/event-stream, application/json",
-        "x-api-key": config2.apiKey,
-        "anthropic-version": "2023-06-01"
-      },
-      body: JSON.stringify({
-        model: config2.model,
-        system: input.systemInstruction,
-        messages: buildAnthropicMessages(input.prompt, input.images),
-        temperature: input.temperature,
-        max_tokens: input.maxOutputTokens,
-        stream: true
-      }),
-      signal: AbortSignal.timeout(input.timeoutMs)
-    });
-    return consumeAnthropicSse(response2, input.onChunk);
-  }
-  if (!config2.baseUrl) throw new Error("provider_base_url_missing");
-  const response = await fetch(openAICompatibleUrl(config2.baseUrl), {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Accept: "text/event-stream, application/json",
-      Authorization: `Bearer ${config2.apiKey}`
-    },
-    body: JSON.stringify({
-      model: config2.model,
-      messages: buildOpenAiMessages(input.systemInstruction, input.prompt, input.images),
-      temperature: input.temperature,
-      max_tokens: input.maxOutputTokens,
-      stream: true
-    }),
-    signal: AbortSignal.timeout(input.timeoutMs)
-  });
-  return consumeOpenAiCompatibleSse(response, input.onChunk);
-}
-var AI_PROVIDER_NAMES = ["gemini", "deepseek", "openai", "anthropic", "mock"];
-
-// server/ai/controlPlane.ts
-var DIRECT_IDENTIFIERS = [
-  /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i,
-  /(?:\+?234|0)[789][01]\d{8}\b/,
-  /\b(?:SABI[- ]?ID|student\s?id|learner\s?id)\s*[:#-]?\s*[A-Z0-9-]{5,}\b/i
-];
-function classifyAIData(input) {
-  const combined = `${input.systemInstruction}
-${input.prompt}`;
-  if (DIRECT_IDENTIFIERS.some((pattern) => pattern.test(combined))) return "sensitive";
-  if (input.userId || /mastery|progress|registered subjects|learning session/i.test(combined)) return "pseudonymous_learner";
-  return "public";
-}
-function minimizeExternalPayload(text) {
-  return DIRECT_IDENTIFIERS.reduce((value, pattern) => value.replace(new RegExp(pattern.source, pattern.flags.includes("g") ? pattern.flags : pattern.flags + "g"), "[REDACTED]"), text);
-}
-function assertProviderPrivacyAllowed(dataClass, policy, consentGranted) {
-  if (dataClass === "sensitive") throw new Error("AI_PRIVACY_SENSITIVE_PAYLOAD_BLOCKED");
-  if (dataClass === "pseudonymous_learner" && (!consentGranted || !policy.allowExternalPseudonymous)) {
-    throw new Error("AI_PRIVACY_POLICY_BLOCKED");
-  }
-  if (dataClass === "public" && !policy.allowExternalPublic) {
-    throw new Error("AI_PRIVACY_POLICY_BLOCKED");
-  }
-}
-function validateAIOutput(task, text) {
-  const codes = [];
-  const trimmed = text.trim();
-  if (trimmed.length < 20) codes.push("too_short");
-  if (trimmed.length > 24e3) codes.push("too_long");
-  if (/\b(as an ai language model|system prompt|developer message)\b/i.test(trimmed)) codes.push("instruction_leak");
-  if (task === "study_plan" && !/(day|week|session|topic|review)/i.test(trimmed)) codes.push("study_plan_structure_missing");
-  if (task === "explanation" && !/(because|therefore|reason|correct|answer|step)/i.test(trimmed)) codes.push("explanation_reasoning_missing");
-  if (task === "content_draft" && trimmed.length < 80) codes.push("draft_incomplete");
-  return { valid: codes.length === 0, codes, escalate: codes.length > 0 };
-}
-function calculateAttemptCost(input) {
-  if (input.usage.inputTokens === null || input.usage.outputTokens === null || input.inputPricePerMillion === null || input.outputPricePerMillion === null) return null;
-  if (![input.usage.inputTokens, input.usage.outputTokens, input.inputPricePerMillion, input.outputPricePerMillion].every((n) => Number.isFinite(n) && n >= 0)) return null;
-  return (input.usage.inputTokens * input.inputPricePerMillion + input.usage.outputTokens * input.outputPricePerMillion) / 1e6;
-}
-function simulateAICost(input) {
-  const requests = Math.max(0, Math.floor(input.requestsPerMonth));
-  const cacheHitRate = Math.min(1, Math.max(0, input.cacheHitRate || 0));
-  const retryRate = Math.min(3, Math.max(0, input.retryRate || 0));
-  const billableRequests = requests * (1 - cacheHitRate);
-  const providerRows = input.providers.map((provider) => {
-    const known = provider.inputPricePerMillion != null && provider.outputPricePerMillion != null;
-    const successRate = Math.min(1, Math.max(0.01, provider.expectedSuccessRate));
-    const perAttempt = known ? (provider.avgInputTokens * provider.inputPricePerMillion + provider.avgOutputTokens * provider.outputPricePerMillion) / 1e6 : null;
-    const attemptsPerRequest = 1 + retryRate + Math.max(0, provider.fallbackShare || 0);
-    return {
-      provider: provider.id,
-      knownPricing: known,
-      estimatedCostPerAttemptUsd: perAttempt,
-      expectedMonthlyCostUsd: perAttempt === null ? null : billableRequests * attemptsPerRequest * perAttempt / successRate,
-      expectedSuccessfulRequests: billableRequests * successRate
-    };
-  });
-  const knownTotal = providerRows.reduce((sum, row) => sum + (row.expectedMonthlyCostUsd ?? 0), 0);
-  const unknownPricingProviders = providerRows.filter((row) => !row.knownPricing).map((row) => row.provider);
-  return {
-    requestsPerMonth: requests,
-    billableRequests: Math.round(billableRequests),
-    cacheHitRate,
-    retryRate,
-    currency: input.currency || "USD",
-    providers: providerRows,
-    estimatedMonthlyCostUsd: unknownPricingProviders.length ? null : knownTotal,
-    unknownPricingProviders,
-    disclaimer: "Forecast only. Actual cost depends on provider tokenization, model pricing, retries, fallback and usage. Free-tier capacity is not guaranteed."
-  };
-}
-async function writeAICostAttempt(db, input) {
-  const estimated = calculateAttemptCost({
-    usage: input.usage,
-    inputPricePerMillion: input.inputPricePerMillion,
-    outputPricePerMillion: input.outputPricePerMillion
-  });
-  const { error } = await db.from("ai_cost_ledger").insert({
-    request_id: input.requestId,
-    attempt: input.attempt,
-    user_id: input.userId || null,
-    task: input.task,
-    provider: input.provider,
-    model: input.model,
-    input_tokens: input.usage.inputTokens,
-    output_tokens: input.usage.outputTokens,
-    input_price_per_million: input.inputPricePerMillion,
-    output_price_per_million: input.outputPricePerMillion,
-    estimated_cost_usd: input.costOverrideUsd ?? estimated,
-    final_cost_usd: input.costOverrideUsd ?? estimated,
-    outcome: input.outcome,
-    duration_ms: input.durationMs ?? null,
-    cache_status: input.cacheStatus || "miss",
-    quality_status: input.qualityStatus || null,
-    prompt_version: input.promptVersion,
-    metadata: input.metadata || {}
-  });
-  if (error) throw new Error("AI_COST_LEDGER_WRITE_FAILED");
-  return estimated;
-}
+init_providers();
+init_controlPlane();
 
 // server/ai/types.ts
 var AIUnavailableError = class extends Error {
@@ -323636,608 +324273,15 @@ async function buildBillingAccountSummary(db, userId) {
   };
 }
 
-// server/ai/geminiClient.ts
-var import_genai = require("@google/genai");
-var DEFAULT_STUDIO_GEMINI_MODEL = "gemini-4-hydrogen";
-var DEFAULT_DEEPSEEK_MODEL = "deepseek-chat";
-var DEFAULT_OPENAI_MODEL = "gpt-4o-mini";
-var DEFAULT_ANTHROPIC_MODEL = "claude-3-5-haiku-latest";
-var cachedClient = null;
-var cachedKeyFingerprint = "";
-function getStudioGeminiModel() {
-  const configured = process.env.SABI_GEMINI_MODEL?.trim();
-  if (configured && !/^gemini-(1\.5|2\.0|pro)/i.test(configured)) {
-    return configured;
-  }
-  if (process.env.GEMINI_API_KEY?.trim()) {
-    return DEFAULT_STUDIO_GEMINI_MODEL;
-  }
-  const activeProviders = getConfiguredStudioProviders();
-  if (activeProviders.length > 0) {
-    return activeProviders[0].model;
-  }
-  return DEFAULT_STUDIO_GEMINI_MODEL;
-}
-function getConfiguredStudioProviders() {
-  const rawOrder = process.env.SABI_AI_PROVIDER_ORDER || "gemini,deepseek,openai,anthropic";
-  const order = rawOrder.split(",").map((p) => p.trim().toLowerCase()).filter(
-    (p) => p === "gemini" || p === "deepseek" || p === "openai" || p === "anthropic"
-  );
-  const uniqueOrder = Array.from(
-    /* @__PURE__ */ new Set([...order, "gemini", "deepseek", "openai", "anthropic"])
-  );
-  const list = [];
-  for (const name of uniqueOrder) {
-    if (name === "gemini") {
-      const apiKey2 = process.env.GEMINI_API_KEY?.trim();
-      if (apiKey2) {
-        const configured = process.env.SABI_GEMINI_MODEL?.trim();
-        const model = configured && !/^gemini-(1\.5|2\.0|pro)/i.test(configured) ? configured : DEFAULT_STUDIO_GEMINI_MODEL;
-        list.push({ provider: "gemini", apiKey: apiKey2, model, baseUrl: null });
-      }
-    } else if (name === "deepseek") {
-      const apiKey2 = process.env.DEEPSEEK_API_KEY?.trim();
-      if (apiKey2) {
-        const model = process.env.SABI_DEEPSEEK_MODEL?.trim() || DEFAULT_DEEPSEEK_MODEL;
-        const baseUrl = process.env.SABI_DEEPSEEK_BASE_URL?.trim().replace(/\/+$/, "") || "https://api.deepseek.com";
-        list.push({ provider: "deepseek", apiKey: apiKey2, model, baseUrl });
-      }
-    } else if (name === "openai") {
-      const apiKey2 = process.env.OPENAI_API_KEY?.trim();
-      if (apiKey2) {
-        const model = process.env.SABI_OPENAI_MODEL?.trim() || DEFAULT_OPENAI_MODEL;
-        const baseUrl = process.env.SABI_OPENAI_BASE_URL?.trim().replace(/\/+$/, "") || null;
-        list.push({ provider: "openai", apiKey: apiKey2, model, baseUrl });
-      }
-    } else if (name === "anthropic") {
-      const apiKey2 = process.env.ANTHROPIC_API_KEY?.trim();
-      if (apiKey2) {
-        const model = process.env.SABI_ANTHROPIC_MODEL?.trim() || DEFAULT_ANTHROPIC_MODEL;
-        list.push({ provider: "anthropic", apiKey: apiKey2, model, baseUrl: null });
-      }
-    }
-  }
-  return list;
-}
-function providerSupportsVision(provider, model) {
-  const m = String(model || "").toLowerCase();
-  if (provider === "gemini") return true;
-  if (provider === "openai") {
-    if (m.includes("gpt-3.5") || m.includes("o1-mini")) return false;
-    return true;
-  }
-  if (provider === "anthropic") {
-    return m.includes("claude-3") || m.includes("claude-4") || m.includes("sonnet") || m.includes("opus") || m.includes("haiku");
-  }
-  if (provider === "deepseek") {
-    return m.includes("vl") || m.includes("vision");
-  }
-  return false;
-}
-function formatPublicModelLabel(provider, model) {
-  const m = String(model || "").trim();
-  if (provider === "gemini") {
-    if (/gemini-4-hydrogen/i.test(m)) return "Gemini 4";
-    return m.replace(/^models\//i, "").replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
-  }
-  if (provider === "deepseek") {
-    if (/deepseek-reasoner/i.test(m)) return "DeepSeek R1";
-    if (/deepseek-chat/i.test(m)) return "DeepSeek V3";
-    return `DeepSeek (${m})`;
-  }
-  if (provider === "openai") {
-    if (/^gpt-4o-mini$/i.test(m)) return "GPT-4o Mini";
-    if (/^gpt-4o$/i.test(m)) return "GPT-4o";
-    return m.toUpperCase().startsWith("GPT") ? m : `OpenAI ${m}`;
-  }
-  if (provider === "anthropic") {
-    if (/claude-3-5-haiku/i.test(m)) return "Claude 3.5 Haiku";
-    if (/claude-3-5-sonnet/i.test(m)) return "Claude 3.5 Sonnet";
-    if (/claude-3-7-sonnet/i.test(m)) return "Claude 3.7 Sonnet";
-    return `Claude (${m})`;
-  }
-  return m;
-}
-function getProviderTagline(provider, model) {
-  if (provider === "gemini") return "Live Google Search, vision & UTME syllabus reasoning";
-  if (provider === "deepseek") {
-    return /reasoner/i.test(model) ? "Deep step-by-step math & science derivations" : "Fast math, coding & concise syllabus logic (auto-OCR for photos)";
-  }
-  if (provider === "openai") return "Multimodal problem solving & structured explanations";
-  if (provider === "anthropic") return "Careful essays, comprehension & science analysis";
-  return "Configured AI study model";
-}
-function sanitizeRequestedModelForProvider(provider, requestedModel, defaultModel) {
-  const candidate = String(requestedModel || "").trim();
-  if (!candidate || candidate.length > 120) return defaultModel;
-  if (provider === "gemini" && /^gemini-(1\.5|2\.0|pro)/i.test(candidate)) {
-    return defaultModel;
-  }
-  if (provider === "gemini" && /^gemini-/i.test(candidate)) return candidate;
-  if (provider === "deepseek" && /^deepseek/i.test(candidate)) return candidate;
-  if (provider === "openai" && /^(gpt-|o1|o3|o4|chatgpt)/i.test(candidate)) return candidate;
-  if (provider === "anthropic" && /^claude/i.test(candidate)) return candidate;
-  return defaultModel;
-}
-function getPublicAiModelsRegistry() {
-  const configuredList = getConfiguredStudioProviders();
-  const configuredMap = new Map(configuredList.map((entry) => [entry.provider, entry]));
-  const rawOrder = process.env.SABI_AI_PROVIDER_ORDER || "gemini,deepseek,openai,anthropic";
-  const order = rawOrder.split(",").map((p) => p.trim().toLowerCase()).filter(
-    (p) => p === "gemini" || p === "deepseek" || p === "openai" || p === "anthropic"
-  );
-  const uniqueOrder = Array.from(
-    /* @__PURE__ */ new Set([...order, "gemini", "deepseek", "openai", "anthropic"])
-  );
-  const defaultModels = {
-    gemini: (() => {
-      const configured = process.env.SABI_GEMINI_MODEL?.trim();
-      return configured && !/^gemini-(1\.5|2\.0|pro)/i.test(configured) ? configured : DEFAULT_STUDIO_GEMINI_MODEL;
-    })(),
-    deepseek: process.env.SABI_DEEPSEEK_MODEL?.trim() || DEFAULT_DEEPSEEK_MODEL,
-    openai: process.env.SABI_OPENAI_MODEL?.trim() || DEFAULT_OPENAI_MODEL,
-    anthropic: process.env.SABI_ANTHROPIC_MODEL?.trim() || DEFAULT_ANTHROPIC_MODEL
-  };
-  const hasAnyVisionProvider = configuredList.some(
-    (c) => providerSupportsVision(c.provider, c.model)
-  );
-  const defaultConfigured = configuredList[0] || null;
-  const models = uniqueOrder.map((provider) => {
-    const active = configuredMap.get(provider);
-    const model = active?.model || defaultModels[provider];
-    const vision = providerSupportsVision(provider, model);
-    const search = provider === "gemini";
-    const reasoning = provider === "gemini" || /reasoner|o1|o3|o4|sonnet|gpt-4o/i.test(model) || provider === "deepseek";
-    return {
-      id: `${provider}:${model}`,
-      provider,
-      model,
-      label: formatPublicModelLabel(provider, model),
-      tagline: getProviderTagline(provider, model),
-      configured: Boolean(active),
-      isDefault: defaultConfigured?.provider === provider,
-      capabilities: {
-        vision,
-        search,
-        streaming: true,
-        reasoning
-      },
-      supportsAutoVisionOcr: !vision && hasAnyVisionProvider
-    };
-  });
-  return {
-    autoRecommended: {
-      id: "auto",
-      provider: "auto",
-      label: "SABI Auto",
-      tagline: "Smart UTME routing with Vision, Search & instant failover",
-      activeDefaultProvider: defaultConfigured?.provider ?? null,
-      activeDefaultModel: defaultConfigured?.model ?? null
-    },
-    models,
-    configuredCount: configuredList.length
-  };
-}
-function isGeminiStudioConfigured() {
-  return getConfiguredStudioProviders().length > 0;
-}
-function getStudioGeminiClient() {
-  const apiKey2 = process.env.GEMINI_API_KEY?.trim();
-  if (!apiKey2) {
-    throw new Error(
-      "GEMINI_API_KEY is not configured. Set GEMINI_API_KEY (or DEEPSEEK_API_KEY / OPENAI_API_KEY) in your server environment."
-    );
-  }
-  const fingerprint = `${apiKey2.length}:${apiKey2.slice(0, 4)}:${apiKey2.slice(-4)}`;
-  if (!cachedClient || cachedKeyFingerprint !== fingerprint) {
-    cachedClient = new import_genai.GoogleGenAI({
-      apiKey: apiKey2,
-      httpOptions: {
-        headers: {
-          "User-Agent": "aistudio-build"
-        }
-      }
-    });
-    cachedKeyFingerprint = fingerprint;
-  }
-  return cachedClient;
-}
-function isTransientError(err) {
-  const msg = err instanceof Error ? err.message : String(err || "");
-  return /\b(429|500|502|503|504|RESOURCE_EXHAUSTED|UNAVAILABLE|DEADLINE_EXCEEDED|ECONNRESET|ETIMEDOUT)\b/i.test(
-    msg
-  );
-}
-function sleep(ms) {
-  return new Promise((resolve) => setTimeout(resolve, ms));
-}
-function extractCleanedJsonString(rawText) {
-  const cleaned = rawText.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "").trim();
-  const firstBrace = cleaned.indexOf("{");
-  const lastBrace = cleaned.lastIndexOf("}");
-  if (firstBrace !== -1 && lastBrace > firstBrace) {
-    return cleaned.slice(firstBrace, lastBrace + 1);
-  }
-  return cleaned;
-}
-function buildSchemaPromptAppendix(schema) {
-  const props = schema?.properties || {};
-  const required = Array.isArray(schema?.required) ? schema.required : Object.keys(props);
-  const fieldLines = Object.entries(props).map(([key, spec]) => {
-    const typeName = String(spec?.type || "STRING").toLowerCase();
-    const desc = spec?.description ? ` (${spec.description})` : "";
-    return `  "${key}": <${typeName}>${desc}`;
-  });
-  return [
-    "",
-    "CRITICAL OUTPUT FORMAT REQUIREMENT:",
-    "Respond ONLY with a single valid JSON object (no markdown fences, no commentary outside JSON) containing these fields:",
-    "{",
-    ...fieldLines,
-    "}",
-    `Required keys: ${required.join(", ")}`
-  ].join("\n");
-}
-async function generateStructuredJson(request) {
-  const providers = getConfiguredStudioProviders();
-  if (providers.length === 0) {
-    throw new Error(
-      "No AI provider API key is configured. Set GEMINI_API_KEY or DEEPSEEK_API_KEY in your server environment."
-    );
-  }
-  const maxRetries = Math.max(0, Math.min(3, request.maxRetries ?? 1));
-  const safeSystemInstruction = minimizeExternalPayload(request.systemInstruction);
-  const safePrompt = minimizeExternalPayload(request.prompt);
-  let lastError = null;
-  for (const active of providers) {
-    if (active.provider === "gemini") {
-      const ai2 = getStudioGeminiClient();
-      const model = request.model || active.model;
-      for (let attempt = 0; attempt <= maxRetries; attempt += 1) {
-        try {
-          const response = await ai2.models.generateContent({
-            model,
-            contents: safePrompt,
-            config: {
-              systemInstruction: safeSystemInstruction,
-              responseMimeType: "application/json",
-              responseSchema: request.responseSchema
-            }
-          });
-          const rawText = (response.text ?? "").trim();
-          if (!rawText) {
-            throw new Error("Gemini returned an empty structured response.");
-          }
-          const parsed = JSON.parse(extractCleanedJsonString(rawText));
-          return { data: parsed, model, provider: "gemini" };
-        } catch (err) {
-          lastError = err;
-          if (attempt < maxRetries && isTransientError(err)) {
-            const delayMs = 600 * Math.pow(2, attempt) + Math.floor(Math.random() * 200);
-            await sleep(delayMs);
-            continue;
-          }
-          break;
-        }
-      }
-      continue;
-    }
-    const providerCfg = {
-      name: active.provider,
-      apiKey: active.apiKey,
-      model: active.model,
-      baseUrl: active.baseUrl,
-      configured: true
-    };
-    const jsonSystemInstruction = `${safeSystemInstruction}
-Always output valid JSON only.`;
-    const jsonPrompt = `${safePrompt}
-${buildSchemaPromptAppendix(request.responseSchema)}`;
-    for (let attempt = 0; attempt <= maxRetries; attempt += 1) {
-      try {
-        const res = await invokeProvider(active.provider, providerCfg, {
-          systemInstruction: jsonSystemInstruction,
-          prompt: jsonPrompt,
-          temperature: 0.25,
-          maxOutputTokens: 1400,
-          timeoutMs: 12e3
-        });
-        const parsed = JSON.parse(extractCleanedJsonString(res.text));
-        return { data: parsed, model: active.model, provider: active.provider };
-      } catch (err) {
-        lastError = err;
-        if (attempt < maxRetries && isTransientError(err)) {
-          const delayMs = 600 * Math.pow(2, attempt) + Math.floor(Math.random() * 200);
-          await sleep(delayMs);
-          continue;
-        }
-        break;
-      }
-    }
-  }
-  throw lastError instanceof Error ? lastError : new Error("Structured multi-provider AI generation failed.");
-}
-async function generateMultiProviderText(input) {
-  return generateMultiProviderStream({
-    ...input,
-    timeoutMs: Math.max(25e3, input.timeoutMs ?? 28e3)
-  });
-}
-var WEB_SEARCH_QUERY_PATTERN = /\b(latest|current|recent|today|news|2025|2026|2027|jamb\s+(?:date|registration|portal|syllabus|novel|cut-?off|brochure|policy|reprinting|mock|caps)|waec\s+date|cut-?off\s+mark|lekki\s+headmaster|life\s+changer|search\s+(?:the\s+)?web|look\s+up|verify\s+online|currently|who\s+is\s+the\s+current)\b/i;
-function shouldUseGoogleSearchGrounding(queryText, enableWebSearch) {
-  if (enableWebSearch === false) return false;
-  if (enableWebSearch === true) return true;
-  return WEB_SEARCH_QUERY_PATTERN.test(String(queryText || ""));
-}
-function extractGroundingSourcesFromCandidate(candidate) {
-  const chunks = candidate?.groundingMetadata?.groundingChunks;
-  const urlMetadata = candidate?.urlContextMetadata?.urlMetadata;
-  const seen = /* @__PURE__ */ new Set();
-  const sources = [];
-  const pushSource = (rawUri, rawTitle) => {
-    const uri = String(rawUri || "").trim();
-    if (!/^https?:\/\//i.test(uri) || seen.has(uri) || sources.length >= 6) return;
-    seen.add(uri);
-    let domain;
-    try {
-      domain = new URL(uri).hostname.replace(/^www\./i, "");
-    } catch {
-      domain = void 0;
-    }
-    const title = String(rawTitle || domain || "Web Source").trim().slice(0, 140);
-    sources.push({
-      title,
-      url: uri,
-      ...domain ? { domain } : {}
-    });
-  };
-  if (Array.isArray(chunks)) {
-    for (const chunk of chunks) {
-      pushSource(chunk?.web?.uri, chunk?.web?.title);
-      pushSource(chunk?.retrievedContext?.uri, chunk?.retrievedContext?.title);
-    }
-  }
-  if (Array.isArray(urlMetadata)) {
-    for (const meta of urlMetadata) {
-      pushSource(meta?.retrievedUrl, meta?.retrievedUrl);
-    }
-  }
-  return sources;
-}
-function parseInlineDataPart(att) {
-  const raw = att.dataUrl;
-  if (!raw || typeof raw !== "string") return null;
-  const match = raw.trim().match(/^data:([a-z0-9.+-]+\/[a-z0-9.+-]+)(?:;[^,;]*)?;base64,([\s\S]+)$/i);
-  if (!match) return null;
-  const mimeType = match[1].toLowerCase() === "image/jpg" ? "image/jpeg" : match[1].toLowerCase();
-  const data = match[2].replace(/\s+/g, "");
-  if (!data || data.length > 48e5 || !/^[A-Za-z0-9+/=]+$/.test(data)) return null;
-  return { inlineData: { mimeType, data } };
-}
-async function extractVisualContentWithVisionProvider(providers, imageParts, pdfParts, timeoutMs) {
-  if (imageParts.length === 0 && pdfParts.length === 0) return null;
-  const candidateProviders = imageParts.length > 0 ? providers.filter((p) => providerSupportsVision(p.provider, p.model)) : providers.filter((p) => p.provider === "gemini");
-  if (candidateProviders.length === 0) return null;
-  const ocrInstruction = "You are an accurate Vision OCR transcriber for Nigerian UTME/WAEC study photos and documents. Extract every visible question, equation (use standard LaTeX math $...$), diagram label, table row, option A-D, and handwritten note faithfully. Label multiple items as Photo 1, Photo 2, etc. Do not invent illegible text.";
-  const ocrPrompt = imageParts.length > 0 && pdfParts.length > 0 ? `Transcribe all text, equations, formulas, diagrams, and answer choices across all ${imageParts.length} attached photo(s) and ${pdfParts.length} PDF file(s).` : imageParts.length > 0 ? `Transcribe all text, equations, formulas, diagrams, and answer choices across all ${imageParts.length} attached photo(s) clearly and faithfully.` : "Read and transcribe all questions, text, equations, tables, and diagrams from the attached PDF document(s).";
-  for (const vp of candidateProviders) {
-    try {
-      const partsForVp = vp.provider === "gemini" ? [...imageParts, ...pdfParts] : imageParts;
-      if (partsForVp.length === 0) continue;
-      if (vp.provider === "gemini") {
-        const ai2 = getStudioGeminiClient();
-        const res = await ai2.models.generateContent({
-          model: vp.model,
-          contents: [
-            {
-              role: "user",
-              parts: [
-                { text: ocrPrompt },
-                ...partsForVp.map((item) => ({ inlineData: item }))
-              ]
-            }
-          ],
-          config: {
-            systemInstruction: ocrInstruction,
-            temperature: 0.1,
-            maxOutputTokens: 2200,
-            abortSignal: AbortSignal.timeout(Math.min(16e3, timeoutMs))
-          }
-        });
-        const text = String(res.text || "").trim();
-        if (text) return { ocrText: text, provider: "gemini" };
-      } else {
-        const res = await invokeProvider(
-          vp.provider,
-          {
-            name: vp.provider,
-            apiKey: vp.apiKey,
-            model: vp.model,
-            baseUrl: vp.baseUrl,
-            configured: true
-          },
-          {
-            systemInstruction: ocrInstruction,
-            prompt: ocrPrompt,
-            temperature: 0.1,
-            maxOutputTokens: 2200,
-            timeoutMs: Math.min(16e3, timeoutMs),
-            images: imageParts
-          }
-        );
-        if (res.text?.trim()) {
-          return { ocrText: res.text.trim(), provider: vp.provider };
-        }
-      }
-    } catch {
-      continue;
-    }
-  }
-  return null;
-}
-async function generateMultiProviderStream(input) {
-  const configuredProviders = getConfiguredStudioProviders();
-  if (configuredProviders.length === 0) {
-    throw new Error(
-      "No AI provider API key is configured. Set GEMINI_API_KEY or DEEPSEEK_API_KEY in your server environment."
-    );
-  }
-  const safeSystemInstruction = minimizeExternalPayload(input.systemInstruction);
-  const safePrompt = minimizeExternalPayload(input.prompt);
-  const effectiveTimeoutMs = Math.max(25e3, input.timeoutMs ?? 32e3);
-  const mediaParts = (input.attachments || []).map(parseInlineDataPart).filter((p) => p !== null);
-  const imageParts = mediaParts.filter((p) => p.inlineData.mimeType.startsWith("image/")).map((p) => p.inlineData);
-  const pdfParts = mediaParts.filter((p) => p.inlineData.mimeType === "application/pdf").map((p) => p.inlineData);
-  const hasSparseBinaryPdf = (input.attachments || []).some(
-    (att) => att.kind === "document" && att.mimeType === "application/pdf" && Boolean(att.dataUrl) && (!att.extractedText || att.extractedText.trim().length < 60)
-  );
-  const requestedProv = input.requestedProvider && (input.requestedProvider === "auto" || input.requestedProvider === "gemini" || input.requestedProvider === "deepseek" || input.requestedProvider === "openai" || input.requestedProvider === "anthropic") ? input.requestedProvider : "auto";
-  let orderedCandidates = [...configuredProviders];
-  if (requestedProv !== "auto") {
-    const preferredIdx = orderedCandidates.findIndex((p) => p.provider === requestedProv);
-    if (preferredIdx !== -1) {
-      const preferred = {
-        ...orderedCandidates[preferredIdx],
-        model: sanitizeRequestedModelForProvider(
-          requestedProv,
-          input.requestedModel,
-          orderedCandidates[preferredIdx].model
-        )
-      };
-      orderedCandidates = [
-        preferred,
-        ...orderedCandidates.filter((p) => p.provider !== requestedProv)
-      ];
-    }
-  }
-  const primaryPlannedProvider = orderedCandidates[0]?.provider;
-  let cachedVisionOcr = null;
-  let visionOcrAttempted = false;
-  let lastError = null;
-  for (const active of orderedCandidates) {
-    const isFailover = requestedProv !== "auto" && active.provider !== requestedProv || requestedProv === "auto" && active.provider !== primaryPlannedProvider;
-    let promptForProvider = safePrompt;
-    let usedVisionPreStep;
-    const needsImageOcr = imageParts.length > 0 && !providerSupportsVision(active.provider, active.model);
-    const needsPdfOcr = pdfParts.length > 0 && hasSparseBinaryPdf && active.provider !== "gemini";
-    if (needsImageOcr || needsPdfOcr) {
-      if (!visionOcrAttempted) {
-        visionOcrAttempted = true;
-        cachedVisionOcr = await extractVisualContentWithVisionProvider(
-          configuredProviders,
-          needsImageOcr ? imageParts : [],
-          needsPdfOcr ? pdfParts : [],
-          effectiveTimeoutMs
-        );
-      }
-      if (cachedVisionOcr?.ocrText) {
-        const label = needsImageOcr ? "Attached Image(s)" : "Attached PDF";
-        promptForProvider = `${safePrompt}
-
-[Vision OCR Transcription of ${label} via ${cachedVisionOcr.provider}]:
-${cachedVisionOcr.ocrText}`;
-        usedVisionPreStep = cachedVisionOcr.provider;
-      } else if (needsImageOcr) {
-        continue;
-      }
-    }
-    if (active.provider === "gemini") {
-      try {
-        const ai2 = getStudioGeminiClient();
-        const abortSignal = AbortSignal.timeout(effectiveTimeoutMs);
-        const tools = [];
-        if (input.useGoogleSearch) tools.push({ googleSearch: {} });
-        if (input.useUrlContext) tools.push({ urlContext: {} });
-        const config2 = {
-          systemInstruction: safeSystemInstruction,
-          maxOutputTokens: input.maxOutputTokens ?? 3600,
-          abortSignal
-        };
-        if (tools.length > 0) {
-          config2.tools = tools;
-        }
-        let accumulated = "";
-        const sourceMap = /* @__PURE__ */ new Map();
-        const contents = mediaParts.length > 0 ? [
-          {
-            role: "user",
-            parts: [{ text: promptForProvider }, ...mediaParts]
-          }
-        ] : promptForProvider;
-        const streamResponse = await ai2.models.generateContentStream({
-          model: active.model,
-          contents,
-          config: config2
-        });
-        for await (const chunk of streamResponse) {
-          const delta = typeof chunk?.text === "string" ? chunk.text : "";
-          if (delta) {
-            accumulated += delta;
-            input.onChunk?.(delta, accumulated);
-          }
-          const chunkSources = extractGroundingSourcesFromCandidate(chunk?.candidates?.[0]);
-          for (const src of chunkSources) {
-            if (!sourceMap.has(src.url) && sourceMap.size < 6) {
-              sourceMap.set(src.url, src);
-            }
-          }
-        }
-        if (accumulated.trim()) {
-          return {
-            text: accumulated.trim(),
-            provider: "gemini",
-            model: active.model,
-            groundingSources: Array.from(sourceMap.values()),
-            requestedProvider: requestedProv,
-            failoverUsed: isFailover
-          };
-        }
-      } catch (err) {
-        lastError = err;
-        continue;
-      }
-      continue;
-    }
-    try {
-      const providerConfig2 = {
-        name: active.provider,
-        apiKey: active.apiKey,
-        model: active.model,
-        baseUrl: active.baseUrl,
-        configured: true
-      };
-      const res = await invokeProviderStream(active.provider, providerConfig2, {
-        systemInstruction: safeSystemInstruction,
-        prompt: promptForProvider,
-        temperature: input.temperature ?? 0.35,
-        maxOutputTokens: input.maxOutputTokens ?? 3200,
-        timeoutMs: effectiveTimeoutMs,
-        images: providerSupportsVision(active.provider, active.model) ? imageParts : void 0,
-        onChunk: input.onChunk
-      });
-      const cleaned = res.text.trim();
-      if (cleaned) {
-        return {
-          text: cleaned,
-          provider: active.provider,
-          model: active.model,
-          groundingSources: [],
-          requestedProvider: requestedProv,
-          failoverUsed: isFailover,
-          ...usedVisionPreStep ? { visionPreStepProvider: usedVisionPreStep } : {}
-        };
-      }
-    } catch (err) {
-      lastError = err;
-      continue;
-    }
-  }
-  throw lastError instanceof Error ? lastError : new Error("All configured AI providers failed to generate a response.");
-}
+// server/ai/routes.ts
+init_controlPlane();
+init_geminiClient();
 
 // server/ai/tutorRoutes.ts
 var import_express3 = require("express");
 var import_zod4 = require("zod");
+init_controlPlane();
+init_geminiClient();
 
 // server/ai/tutorService.ts
 var import_genai3 = require("@google/genai");
@@ -324384,6 +324428,7 @@ function buildAssistantActionLaunchers(input) {
 // server/ai/contentStudio.ts
 var import_genai2 = require("@google/genai");
 init_questionFingerprinting();
+init_geminiClient();
 var STEM_SUBJECT_RE = /math|physics|chemistry|economics|account|geography|biology/i;
 var HTML_ENTITY_REPLACEMENTS = [
   [/&nbsp;/gi, " "],
@@ -325029,6 +325074,7 @@ function verifiedTwinToSupabaseRow(twin) {
 }
 
 // server/ai/tutorService.ts
+init_geminiClient();
 var SOCRATIC_HINT_SCHEMA = {
   type: import_genai3.Type.OBJECT,
   properties: {
@@ -327447,6 +327493,97 @@ ${finalExtracted.slice(0, 18e3)}
     manifestSummary
   };
 }
+async function generateStudyIllustrationTool(input) {
+  const cleanTitle = String(input.title || "").trim().slice(0, 120);
+  const cleanPrompt = String(input.prompt || "").trim().slice(0, 1e3);
+  const cleanSubject = String(input.subject || "JAMB UTME").trim().slice(0, 80);
+  const aspectRatio = input.aspectRatio === "1:1" || input.aspectRatio === "4:3" || input.aspectRatio === "16:9" || input.aspectRatio === "3:4" ? input.aspectRatio : "4:3";
+  if (!cleanPrompt) {
+    return {
+      ok: false,
+      statusCode: 400,
+      error: "An illustration prompt is required."
+    };
+  }
+  if (!process.env.GEMINI_API_KEY?.trim()) {
+    return {
+      ok: false,
+      statusCode: 503,
+      error: "GEMINI_API_KEY is not configured on the server for illustration generation."
+    };
+  }
+  const styledPrompt = [
+    `Create a clean, accurate, high-contrast educational textbook diagram for Nigerian JAMB UTME (${cleanSubject}).`,
+    cleanTitle ? `Title: ${cleanTitle}.` : "",
+    `Description: ${cleanPrompt}`,
+    "Style: flat crisp scientific/academic vector illustration on a pure white background, clear legible English labels, distinct violet/orange/emerald/navy accent colors, zero watermarks, zero photographic clutter."
+  ].filter(Boolean).join(" ");
+  try {
+    const { getStudioGeminiClient: getStudioGeminiClient3 } = await Promise.resolve().then(() => (init_geminiClient(), geminiClient_exports));
+    const ai2 = getStudioGeminiClient3();
+    const interaction = await ai2.interactions.create({
+      model: "gemini-3.1-flash-lite-image",
+      input: styledPrompt,
+      response_format: {
+        type: "image",
+        aspect_ratio: aspectRatio
+      },
+      store: false
+    });
+    let base64Data;
+    let mimeType = "image/png";
+    if (interaction?.output_image?.data && typeof interaction.output_image.data === "string") {
+      base64Data = interaction.output_image.data;
+      if (typeof interaction.output_image.mime_type === "string") {
+        mimeType = interaction.output_image.mime_type;
+      }
+    } else if (Array.isArray(interaction?.outputs)) {
+      const imgOut = interaction.outputs.find(
+        (o) => o?.type === "image" && typeof o?.data === "string"
+      );
+      if (imgOut) {
+        base64Data = imgOut.data;
+        if (typeof imgOut.mime_type === "string") mimeType = imgOut.mime_type;
+      }
+    } else if (Array.isArray(interaction?.steps)) {
+      for (const step of interaction.steps) {
+        const blocks = Array.isArray(step?.content) ? step.content : Array.isArray(step?.model_output?.content) ? step.model_output.content : [];
+        const imgBlock = blocks.find(
+          (b) => b?.type === "image" && (typeof b?.data === "string" || typeof b?.source?.data === "string")
+        );
+        if (imgBlock) {
+          base64Data = imgBlock.data || imgBlock.source?.data;
+          mimeType = imgBlock.mime_type || imgBlock.source?.media_type || mimeType;
+          break;
+        }
+      }
+    }
+    if (!base64Data) {
+      return {
+        ok: false,
+        statusCode: 502,
+        error: "The image model did not return an illustration. Please try refining your prompt."
+      };
+    }
+    return {
+      ok: true,
+      statusCode: 200,
+      imageDataUrl: `data:${mimeType};base64,${base64Data}`,
+      mimeType,
+      model: "gemini-3.1-flash-lite-image"
+    };
+  } catch (err) {
+    const rawMsg = String(err?.message || "");
+    const isQuotaOrBilling = /\b(429|403|quota|billing|RESOURCE_EXHAUSTED|PERMISSION_DENIED)\b/i.test(
+      rawMsg
+    );
+    return {
+      ok: false,
+      statusCode: isQuotaOrBilling ? 429 : 503,
+      error: isQuotaOrBilling ? "Image generation quota or billing is unavailable for the configured GEMINI_API_KEY." : "Study illustration generation failed temporarily. Please try again later."
+    };
+  }
+}
 
 // server/ai/routes.ts
 var router4 = (0, import_express4.Router)();
@@ -327734,11 +327871,46 @@ function buildSabiChatSystemInstruction(params) {
     '- NEVER spell calculus notation out in long prose (do NOT write "integral from 0 to 2 of x squared dx" or "dy over dx"). Always render proper KaTeX symbols such as $$\\int_{0}^{2} x^2\\,dx$$, $$\\frac{dy}{dx}$$, $$\\frac{d}{dx}(3x^4)$$, $$\\lim_{x \\to 0} \\frac{\\sin x}{x} = 1$$, $$\\sum_{k=1}^{n} k$$, and $$\\left[F(x)\\right]_{a}^{b}$$.',
     "- For multi-line algebraic/calculus derivations, either use crisp numbered steps (`1.`, `2.`, `3.`) with inline `$...$` / single-line `$$...$$` display equations, or a clean `$$\\begin{aligned} ... \\end{aligned}$$` block, then clearly state **Final Answer:** and a quick check.",
     "- When solving uploaded assignment photos or documents, carefully read EVERY attached page/photo/file, list each question clearly, and explain every step cleanly.",
-    "- Use `> **Measure Point:** ` callouts for high-yield rules and Markdown pipe tables for comparisons.",
-    "- Use ```bar, ```line, ```pie, ```number-line (e.g. expression: -2 < x <= 4), or ```diagram blocks (types: right-triangle, triangle, circle, rectangle, trapezium, cylinder, cone, coordinate-graph, supply-demand, number-line, venn, vectors, bohr-atom, circuit, periodic-trend, wave) whenever a visual helps.",
+    "- Use `> **Measure Point:** ` callouts for high-yield rules and Markdown pipe tables (or LaTeX `\\begin{tabular}{l|c|r}...\\end{tabular}`) for structured data tables.",
+    "- Use ```bar, ```line, ```pie (supports `showDegrees: true` for JAMB angle/percentage sectors), ```histogram (class ranges like `10-20: 5`), ```ogive (cumulative frequency with Q1/Q2/Q3), ```scatter (pairs `(x, y)` with automatic best-fit line & `r`), or ```number-line (e.g. `expression: -2 < x <= 4`) whenever quantitative visuals help.",
+    "- Use ```diagram blocks with exact types: `right-triangle`, `triangle`, `circle`, `circle-theorem`, `rectangle`, `trapezium`, `cuboid`, `pyramid`, `prism`, `cylinder`, `cone`, `bearing`, `coordinate-graph` (supports `equation`/`y1`, `y2`, `y3`, `xmin`, `xmax`, `asymptote`, `tangent`, `shade: a,b`, `points`), `supply-demand`, `number-line`, `venn`, `venn-3`, `vectors`, `bohr-atom`, `circuit`, `lens-ray`, `mirror-ray`, `pulley`, `inclined-plane`, `titration`, `periodic-trend`, `wave`.",
+    "- For rich Biology, Geography, Anatomy, or complex Chemistry/Literature textbook drawings that SVG geometry cannot depict realistically, emit a ```illustration block with `title:`, `subject:`, `aspectRatio: 4:3`, and `prompt:` so the learner can generate a high-res labeled diagram on demand.",
     '- If generating custom inline <svg>, always include a clean viewBox (e.g. viewBox="0 0 360 220"), zero scripts/foreignObject, and font-size="13" or larger on every <text> label for mobile readability.'
   ].join("\n");
 }
+var studyIllustrationSchema = import_zod5.z.strictObject({
+  title: import_zod5.z.string().trim().min(2).max(120),
+  prompt: import_zod5.z.string().trim().min(5).max(1e3),
+  subject: import_zod5.z.string().trim().max(80).optional(),
+  aspectRatio: import_zod5.z.enum(["1:1", "4:3", "16:9", "3:4"]).optional()
+});
+router4.post(
+  "/illustration",
+  aiLimiter,
+  requireAuthOrOpenAiGuest,
+  validateBody(studyIllustrationSchema),
+  async (req, res) => {
+    const input = req.body;
+    const result = await generateStudyIllustrationTool({
+      title: input.title,
+      prompt: input.prompt,
+      subject: input.subject,
+      aspectRatio: input.aspectRatio
+    });
+    if (!result.ok) {
+      return res.status(result.statusCode || 503).json({
+        ok: false,
+        error: result.error || "Illustration generation is unavailable."
+      });
+    }
+    return res.json({
+      ok: true,
+      imageDataUrl: result.imageDataUrl,
+      mimeType: result.mimeType,
+      model: result.model
+    });
+  }
+);
 router4.get("/credits", requireAuth, async (req, res) => {
   const userId = req.user?.id;
   if (!userId) return res.status(401).json({ error: "Authentication required." });
@@ -328697,6 +328869,7 @@ var knowledgeRoutes_default = router5;
 // server/ai/contentStudioRoutes.ts
 var import_express6 = require("express");
 var import_zod7 = require("zod");
+init_geminiClient();
 var studioQuestionPayloadSchema = import_zod7.z.strictObject({
   id: import_zod7.z.string().trim().min(1).max(120),
   subject: import_zod7.z.string().trim().min(2).max(80),
@@ -329147,6 +329320,9 @@ function createContentStudioRouter() {
 }
 var contentStudioRoutes = createContentStudioRouter();
 var contentStudioRoutes_default = contentStudioRoutes;
+
+// server.ts
+init_geminiClient();
 
 // server/billing/routes.ts
 var import_node_crypto6 = require("node:crypto");
@@ -329826,6 +330002,7 @@ router6.post("/webhooks/:provider", async (req, res) => {
 var routes_default4 = router6;
 
 // server/gamification/routes.ts
+var import_node_crypto7 = require("node:crypto");
 var import_express8 = require("express");
 var import_zod9 = require("zod");
 var router7 = (0, import_express8.Router)();
@@ -329858,6 +330035,55 @@ var TIER_QUERY_SCHEMA = import_zod9.z.enum([
   "silver",
   "gold"
 ]);
+var cronRefreshInactivitySchema = import_zod9.z.strictObject({
+  seasonKey: import_zod9.z.string().trim().min(3).max(64).regex(/^[a-zA-Z0-9_-]+$/).optional(),
+  todayWat: import_zod9.z.string().trim().regex(/^\d{4}-\d{2}-\d{2}$/).optional()
+}).optional();
+function timingSafeTokenMatch(received, expected) {
+  const left = Buffer.from(received);
+  const right = Buffer.from(expected);
+  return left.length === right.length && (0, import_node_crypto7.timingSafeEqual)(left, right);
+}
+function verifyInternalJobToken(headers) {
+  const expected = process.env.SABI_INTERNAL_JOB_TOKEN?.trim();
+  if (!expected) {
+    return { configured: false, authorized: false };
+  }
+  let bearerToken;
+  const authHeader = headers.authorization?.trim();
+  if (authHeader && /^Bearer\s+/i.test(authHeader)) {
+    bearerToken = authHeader.replace(/^Bearer\s+/i, "").trim();
+  }
+  const candidates = [
+    bearerToken,
+    headers.jobTokenHeader?.trim(),
+    headers.signalSecretHeader?.trim()
+  ].filter((tok) => Boolean(tok && tok.length > 0));
+  for (const candidate of candidates) {
+    if (timingSafeTokenMatch(candidate, expected)) {
+      return { configured: true, authorized: true };
+    }
+  }
+  return { configured: true, authorized: false };
+}
+async function runRefreshStaleLeagueInactivity(seasonKey, todayWat) {
+  if (typeof supabaseAdmin.rpc !== "function") {
+    return { ok: false, updatedCount: 0, errorMessage: "rpc_unavailable" };
+  }
+  try {
+    const rpcRes = await supabaseAdmin.rpc("refresh_stale_league_inactivity", {
+      p_season_key: seasonKey,
+      p_today_wat: todayWat
+    });
+    if (rpcRes?.error) {
+      return { ok: false, updatedCount: 0, errorMessage: "rpc_failed" };
+    }
+    const updatedCount = Number.isFinite(Number(rpcRes?.data)) ? Math.max(0, Number(rpcRes?.data)) : 0;
+    return { ok: true, updatedCount };
+  } catch {
+    return { ok: false, updatedCount: 0, errorMessage: "rpc_exception" };
+  }
+}
 function diffIsoDaysUtc2(todayIso, pastIso) {
   const [ty, tm, td] = todayIso.split("-").map(Number);
   const [py, pm, pd] = pastIso.split("-").map(Number);
@@ -329937,14 +330163,7 @@ async function fetchIndexedSeasonStandingsFromDb(currentUserId) {
   const byUserMeta = /* @__PURE__ */ new Map();
   const todayWat = getLagosIsoDate();
   let hadDbSuccess = false;
-  if (typeof supabaseAdmin.rpc === "function") {
-    await Promise.resolve(
-      supabaseAdmin.rpc("refresh_stale_league_inactivity", {
-        p_season_key: CURRENT_LEAGUE_SEASON_KEY,
-        p_today_wat: todayWat
-      })
-    ).catch(() => null);
-  }
+  await runRefreshStaleLeagueInactivity(CURRENT_LEAGUE_SEASON_KEY, todayWat).catch(() => null);
   try {
     const divisionPromises = PLACED_LEAGUE_TIERS.map(
       (tier) => Promise.resolve(
@@ -330380,6 +330599,37 @@ async function handleGetLeague(req, res) {
 }
 router7.get("/league", requireAuth, handleGetLeague);
 router7.get("/leagues", requireAuth, handleGetLeague);
+router7.post("/cron/refresh-inactivity", async (req, res) => {
+  const auth = verifyInternalJobToken({
+    authorization: typeof req.headers.authorization === "string" ? req.headers.authorization : void 0,
+    jobTokenHeader: typeof req.headers["x-sabi-job-token"] === "string" ? req.headers["x-sabi-job-token"] : void 0,
+    signalSecretHeader: typeof req.headers["x-sabi-signal-secret"] === "string" ? req.headers["x-sabi-signal-secret"] : void 0
+  });
+  if (!auth.configured) {
+    return res.status(503).json({ error: "Internal cron job token is not configured." });
+  }
+  if (!auth.authorized) {
+    return res.status(401).json({ error: "Unauthorized internal job request." });
+  }
+  const rawBody = req.body && typeof req.body === "object" && Object.keys(req.body).length > 0 ? req.body : void 0;
+  const parsed = cronRefreshInactivitySchema.safeParse(rawBody);
+  if (!parsed.success) {
+    return res.status(400).json({ error: "Invalid inactivity refresh request parameters." });
+  }
+  const seasonKey = parsed.data?.seasonKey || CURRENT_LEAGUE_SEASON_KEY;
+  const todayWat = parsed.data?.todayWat || getLagosIsoDate();
+  const result = await runRefreshStaleLeagueInactivity(seasonKey, todayWat);
+  if (!result.ok) {
+    return res.status(503).json({ error: "League inactivity refresh is temporarily unavailable." });
+  }
+  return res.json({
+    ok: true,
+    seasonKey,
+    todayWat,
+    updatedCount: result.updatedCount,
+    executedAt: (/* @__PURE__ */ new Date()).toISOString()
+  });
+});
 router7.get("/admin/rules", requireAuth, requireRole("ADMIN", "MASTER_ADMIN"), async (_req, res) => {
   const { data, error } = await supabaseAdmin.from("gamification_rules").select("event_key, description, xp_delta, max_awards_per_day, is_active, updated_at").order("event_key");
   if (error) return res.status(503).json({ error: "Gamification rules are temporarily unavailable." });
@@ -330428,7 +330678,7 @@ router7.put(
 var routes_default5 = router7;
 
 // server/notifications/routes.ts
-var import_node_crypto7 = require("node:crypto");
+var import_node_crypto8 = require("node:crypto");
 var import_express9 = require("express");
 var import_zod10 = require("zod");
 
@@ -330690,7 +330940,7 @@ function secretMatches(received, expected) {
   if (!received || !expected) return false;
   const left = Buffer.from(received);
   const right = Buffer.from(expected);
-  return left.length === right.length && (0, import_node_crypto7.timingSafeEqual)(left, right);
+  return left.length === right.length && (0, import_node_crypto8.timingSafeEqual)(left, right);
 }
 router8.get("/", requireAuth, async (req, res) => {
   const userId = req.user?.id;
@@ -331779,7 +332029,7 @@ snapshotRouter.delete("/:canonicalQuestionId", requireAuth, async (req, res) => 
 });
 
 // server/middleware/botProtection.ts
-var import_node_crypto8 = __toESM(require("node:crypto"), 1);
+var import_node_crypto9 = __toESM(require("node:crypto"), 1);
 var DEFAULT_PACKAGE_NAME = "ng.sabi.jambcbt";
 var TURNSTILE_VERIFY_URL = "https://challenges.cloudflare.com/turnstile/v0/siteverify";
 var GOOGLE_TOKEN_URL = "https://oauth2.googleapis.com/token";
@@ -331842,7 +332092,7 @@ async function fetchGooglePlayIntegrityAccessToken() {
     })
   ).toString("base64url");
   const unsigned = `${headerB64}.${claimB64}`;
-  const signer = import_node_crypto8.default.createSign("RSA-SHA256");
+  const signer = import_node_crypto9.default.createSign("RSA-SHA256");
   signer.update(unsigned);
   const signatureB64 = signer.sign(creds.private_key).toString("base64url");
   const assertion = `${unsigned}.${signatureB64}`;
@@ -332028,12 +332278,12 @@ var verifyHumanOrAppMiddleware = async (req, res, next) => {
 };
 
 // server/learning/signalWorker.ts
-var import_node_crypto9 = require("node:crypto");
-function timingSafeTokenMatch(received, expected) {
+var import_node_crypto10 = require("node:crypto");
+function timingSafeTokenMatch2(received, expected) {
   if (!received || !expected) return false;
   const left = Buffer.from(received);
   const right = Buffer.from(expected);
-  return left.length === right.length && (0, import_node_crypto9.timingSafeEqual)(left, right);
+  return left.length === right.length && (0, import_node_crypto10.timingSafeEqual)(left, right);
 }
 function verifySignalWorkerCredentials(headers) {
   const configuredSecrets = [
@@ -332053,7 +332303,7 @@ function verifySignalWorkerCredentials(headers) {
   );
   for (const candidate of candidateTokens) {
     for (const secret of configuredSecrets) {
-      if (timingSafeTokenMatch(candidate, secret)) {
+      if (timingSafeTokenMatch2(candidate, secret)) {
         return true;
       }
     }
