@@ -1,0 +1,41 @@
+name: Sabi League Inactivity Refresh
+
+# Operational daily cron, not release CI. Skips cleanly with a warning when
+# secrets are absent so it never fails checks on unconfigured repos or forks.
+on:
+  schedule:
+    - cron: '5 0 * * *' # Daily at 00:05 UTC (01:05 WAT)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sabi-league-inactivity
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 1
+    env:
+      API_BASE_URL: ${{ secrets.SABI_API_BASE_URL }}
+      JOB_TOKEN: ${{ secrets.SABI_INTERNAL_JOB_TOKEN }}
+    steps:
+      - name: Refresh stale league inactivity
+        if: ${{ env.API_BASE_URL != '' && env.JOB_TOKEN != '' }}
+        run: |
+          case "$API_BASE_URL" in
+            https://*) ;;
+            *) echo "SABI_API_BASE_URL must use HTTPS"; exit 1 ;;
+          esac
+          curl --fail-with-body --silent --show-error --max-time 25 \
+            -X POST "${API_BASE_URL%/}/api/gamification/cron/refresh-inactivity" \
+            -H "Authorization: Bearer $JOB_TOKEN" \
+            -H "Content-Type: application/json" \
+            --data '{}'
+
+      - name: Skip when cron secrets are missing
+        if: ${{ env.API_BASE_URL == '' || env.JOB_TOKEN == '' }}
+        run: |
+          echo "::warning::League inactivity cron is disabled. Configure SABI_API_BASE_URL and SABI_INTERNAL_JOB_TOKEN in GitHub repository Actions secrets."
