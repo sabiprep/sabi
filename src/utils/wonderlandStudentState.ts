@@ -111,6 +111,9 @@ export interface WonderlandDashboardState {
   dailyDrillIsFailureDriven: boolean;
   dailyDrillIsSpacedReview: boolean;
   dailyDrillQueueStage: 'failure_recovery' | 'spaced_review' | 'syllabus_advance';
+  coverageGuardActive: boolean;
+  coverageGuardMessage: string | null;
+  coverageGuardUnassessedCount: number;
   graduatedTopicsCount: number;
   totalSyllabusTopicsCount: number;
   dailyDrillMissedCount: number;
@@ -541,9 +544,15 @@ export function getWonderlandDashboardState(): WonderlandDashboardState {
       const bPri = onboardingPrioritySet.has(b.canonicalName.toLowerCase()) ? 0 : 1;
       return aPri - bPri;
     })[0] || subjects[0];
+  const coverageGuardActive = Boolean(failurePlan.coverageGuardActive);
+  const hasFailurePlanPriority =
+    coverageGuardActive ||
+    failurePlan.isFailureDriven ||
+    failurePlan.isSpacedReviewDue ||
+    failurePlan.graduatedCount > 0;
+
   const priorityCanonical =
-    ((failurePlan.isFailureDriven || failurePlan.isSpacedReviewDue || failurePlan.graduatedCount > 0) &&
-      failurePlan.subjectCanonical) ||
+    (hasFailurePlanPriority && failurePlan.subjectCanonical) ||
     (blueprintActive && blueprintSubject) ||
     (onboardingActive && onboardingSubject) ||
     failurePlan.subjectCanonical ||
@@ -555,20 +564,18 @@ export function getWonderlandDashboardState(): WonderlandDashboardState {
   };
 
   const recommendedTopic =
-    ((failurePlan.isFailureDriven || failurePlan.isSpacedReviewDue || failurePlan.graduatedCount > 0) &&
-      failurePlan.topicLabel) ||
+    (hasFailurePlanPriority && failurePlan.topicLabel) ||
     (blueprintActive && blueprintTopic) ||
     (onboardingActive && onboardingTopic) ||
     failurePlan.topicLabel ||
     SUBJECT_TOPIC_DEFAULTS[priorityCanonical] ||
     'Periodic table trends';
 
-  const recommendedEvidence =
-    failurePlan.isFailureDriven || failurePlan.isSpacedReviewDue || failurePlan.graduatedCount > 0
-      ? failurePlan.evidence
-      : blueprintActive
-      ? `${focusMeta.shortName} · structured by SABI AI`
-      : failurePlan.evidence;
+  const recommendedEvidence = hasFailurePlanPriority
+    ? failurePlan.evidence
+    : blueprintActive
+    ? `${focusMeta.shortName} · structured by SABI AI`
+    : failurePlan.evidence;
 
   // Strictly real streak, XP, level, and daily goal — zero fake defaults
   const streakDays = realProgress.streakDays;
@@ -797,12 +804,15 @@ export function getWonderlandDashboardState(): WonderlandDashboardState {
     recommendedTopic,
     recommendedEvidence,
     recommendedMinutes:
-      failurePlan.isFailureDriven || failurePlan.isSpacedReviewDue
+      hasFailurePlanPriority
         ? failurePlan.estimatedMinutes
         : activeBlueprint?.recommendedMinutes || failurePlan.estimatedMinutes || 8,
     dailyDrillIsFailureDriven: failurePlan.isFailureDriven,
     dailyDrillIsSpacedReview: failurePlan.isSpacedReviewDue,
     dailyDrillQueueStage: failurePlan.queueStage,
+    coverageGuardActive,
+    coverageGuardMessage: failurePlan.coverageGuardMessage || null,
+    coverageGuardUnassessedCount: coverageGuardActive ? Math.max(1, subjects.filter((s) => s.attempts < 10 || (s.activeDays ?? 0) < 2).length) : 0,
     graduatedTopicsCount: failurePlan.graduatedCount,
     totalSyllabusTopicsCount: failurePlan.totalSyllabusCount,
     dailyDrillMissedCount: failurePlan.missedCount,

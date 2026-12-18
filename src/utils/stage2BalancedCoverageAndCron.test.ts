@@ -27,6 +27,9 @@ import {
   TOPIC_COOLDOWN_KEY,
 } from './dailyFailurePlan';
 import { saveRealUserProgress, type UserRealProgress } from './userProgressStore';
+import { getWonderlandDashboardState } from './wonderlandStudentState';
+import { buildLearnerCoachTelemetry } from './sabiAssistantStore';
+import { writeScopedItem } from './accountStorage';
 
 const CHOSEN_SUBJECTS = ['English Language', 'Mathematics', 'Physics', 'Chemistry'];
 
@@ -273,7 +276,100 @@ describe('Stage 2 — 5-Day Balanced Subject Coverage, Partial Cooldown & Inacti
     expect(isTopicInCooldown('Chemistry', 'Atomic Structure', nowMs)).toBe(true);
   });
 
-  it('wires balanced coverage banner in Screen7 and partial-session cooldown in Screen8', () => {
+  it('keeps Home, SABI AI telemetry, and Recommendations aligned with Day 1-5 balance even when onboarding or blueprint targets the crammed subject', () => {
+    // New user selects Mathematics as priority trouble subject during onboarding,
+    // and ranks Physics lower confidence (1) than Chemistry (4) to test onboarding tie-breaking.
+    writeScopedItem(
+      'sabi_onboarding_v3_answers',
+      JSON.stringify({
+        firstName: 'Tunde',
+        subjects: CHOSEN_SUBJECTS,
+        prioritySubjects: ['Mathematics'],
+        troubleTopics: ['Algebra'],
+        subjectConfidence: {
+          'English Language': 3,
+          Mathematics: 1,
+          Physics: 1,
+          Chemistry: 4,
+        },
+      })
+    );
+    writeScopedItem(
+      'sabi_practice_ai_config_v1',
+      JSON.stringify({
+        blueprint: {
+          recommendedSubjectCanonical: 'Mathematics',
+          recommendedTopic: 'Algebra',
+          recommendedMinutes: 12,
+        },
+      })
+    );
+
+    const progress = makeBaseProgress({
+      subjectStats: {
+        Mathematics: { solved: 24, correct: 8, activeDates: ['2026-12-16', '2026-12-17'] },
+        'English Language': { solved: 12, correct: 9, activeDates: ['2026-12-16', '2026-12-17'] },
+        Physics: { solved: 0, correct: 0, activeDates: [] },
+        Chemistry: { solved: 0, correct: 0, activeDates: [] },
+      },
+      topicStats: {
+        Mathematics: {
+          Algebra: {
+            solved: 14,
+            correct: 4,
+            lastPracticedAt: '2026-12-17T10:00:00.000Z',
+            lastMissedAt: '2026-12-17T10:00:00.000Z',
+            correctStreak: 0,
+          },
+        },
+      },
+      dailyActivityLog: {
+        '2026-12-16': {
+          date: '2026-12-16',
+          questionsPracticed: 18,
+          correctCount: 9,
+          levelsAttempted: 1,
+          flawlessLevelsCleared: 0,
+          subjectsPracticed: ['Mathematics', 'English Language'],
+        },
+        '2026-12-17': {
+          date: '2026-12-17',
+          questionsPracticed: 18,
+          correctCount: 8,
+          levelsAttempted: 1,
+          flawlessLevelsCleared: 0,
+          subjectsPracticed: ['Mathematics', 'English Language'],
+        },
+      },
+    });
+    saveRealUserProgress(progress);
+
+    // 1. Adaptive queue exposes priorityStage = 'coverage_balance' and breaks 0-attempt tie
+    //    between Physics (confidence 1) and Chemistry (confidence 4) using onboarding data.
+    const queue = buildPostLoginAdaptiveQueue(CHOSEN_SUBJECTS);
+    expect(queue.priorityStage).toBe('coverage_balance');
+    expect(queue.coverageGuard.active).toBe(true);
+    expect(queue.coverageGuard.recommendedSubject).toBe('Physics');
+    expect(queue.failureTopics[0].subjectCanonical).toBe('Mathematics');
+
+    // 2. Home dashboard state prioritizes Physics balance check over Mathematics onboarding & blueprint
+    const dashboard = getWonderlandDashboardState();
+    expect(dashboard.coverageGuardActive).toBe(true);
+    expect(dashboard.recommendedSubjectCanonical).toBe('Physics');
+    expect(dashboard.recommendedEvidence).toContain('Day 2/5 balance check');
+
+    // 3. SABI AI telemetry prioritizes Physics while keeping Mathematics failure recorded
+    const telemetry = buildLearnerCoachTelemetry(new Date('2026-12-17T12:00:00.000Z'));
+    expect(telemetry.prioritySubjectCanonical).toBe('Physics');
+    expect(telemetry.priorityQueueStage).toBe('syllabus_advance');
+    expect(telemetry.topFailureTopics.some((f) => f.subjectCanonical === 'Mathematics')).toBe(true);
+  });
+
+  it('wires balanced coverage banner in Screen7, Screen5, Screen20 and partial-session cooldown in Screen8', () => {
+    const screen5 = fs.readFileSync(
+      path.resolve(process.cwd(), 'src/pages/Screen5HomeWonderland.tsx'),
+      'utf8'
+    );
     const screen7 = fs.readFileSync(
       path.resolve(process.cwd(), 'src/pages/Screen7ProgressWonderland.tsx'),
       'utf8'
@@ -282,12 +378,24 @@ describe('Stage 2 — 5-Day Balanced Subject Coverage, Partial Cooldown & Inacti
       path.resolve(process.cwd(), 'src/pages/Screen8SmartPracticeFeedWonderland.tsx'),
       'utf8'
     );
+    const screen20 = fs.readFileSync(
+      path.resolve(process.cwd(), 'src/pages/Screen20RecommendationsWonderland.tsx'),
+      'utf8'
+    );
+
+    expect(screen5).toContain('isCoverageBalanceActive');
+    expect(screen5).toContain('!isCoverageBalanceActive && !hasLocalFailureFix ? boost.focusTopics[0]');
+    expect(screen5).toContain('Balance Check');
 
     expect(screen7).toContain('evaluateSubjectCoverageBalance');
     expect(screen7).toContain('data-testid="coverage-guard-banner"');
     expect(screen7).toContain('/practice/setup?pace=smart&scope=focus&focus=');
 
     expect(screen8).toContain('recordSessionTopicCooldownsIfEligible(recordsRef.current)');
+
+    expect(screen20).toContain('data-testid="recommendations-coverage-guard-banner"');
+    expect(screen20).toContain('QUEUED AFTER BALANCE');
+    expect(screen20).toContain('isCoverageBalance: true');
   });
 
   it('protects POST /api/gamification/cron/refresh-inactivity with fail-closed timing-safe SABI_INTERNAL_JOB_TOKEN auth', async () => {

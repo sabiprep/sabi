@@ -274,28 +274,38 @@ export function Screen5HomeWonderland() {
   };
 
   const recommendedPace = 'smart';
-  // Strictly order: 1. Failure-First Fix -> 2. Due Graduated Spaced Review -> 3. Syllabus Advancement
-  const hasLocalFailureFix = data.dailyDrillIsFailureDriven;
-  const topFocusTopic = !hasLocalFailureFix ? boost.focusTopics[0] || null : null;
-  const isFailureFixActive = hasLocalFailureFix || Boolean(topFocusTopic);
-  const topDueReview = !isFailureFixActive ? boost.dueReviews[0] || null : null;
-  const isDueReviewActive = !isFailureFixActive && (Boolean(topDueReview) || data.dailyDrillIsSpacedReview);
+  // Strictly order: 0. Day 1–5 Balanced Coverage Guard -> 1. Failure-First Fix -> 2. Due Graduated Spaced Review -> 3. Syllabus Advancement
+  const isCoverageBalanceActive = Boolean(data.coverageGuardActive);
+  const hasLocalFailureFix = !isCoverageBalanceActive && data.dailyDrillIsFailureDriven;
+  const topFocusTopic =
+    !isCoverageBalanceActive && !hasLocalFailureFix ? boost.focusTopics[0] || null : null;
+  const isFailureFixActive = !isCoverageBalanceActive && (hasLocalFailureFix || Boolean(topFocusTopic));
+  const topDueReview =
+    !isCoverageBalanceActive && !isFailureFixActive ? boost.dueReviews[0] || null : null;
+  const isDueReviewActive =
+    !isCoverageBalanceActive &&
+    !isFailureFixActive &&
+    (Boolean(topDueReview) || data.dailyDrillIsSpacedReview);
 
-  const focusCanonical =
-    (hasLocalFailureFix ? data.recommendedSubjectCanonical : undefined) ||
-    topFocusTopic?.subject ||
-    topDueReview?.subject ||
-    data.recommendedSubjectCanonical ||
-    data.subjects.find(s => s.displayLabel === data.recommendedSubject)?.canonicalName ||
-    data.subjects[3]?.canonicalName ||
-    'Chemistry';
+  const focusCanonical = isCoverageBalanceActive
+    ? data.recommendedSubjectCanonical
+    : (hasLocalFailureFix ? data.recommendedSubjectCanonical : undefined) ||
+      topFocusTopic?.subject ||
+      topDueReview?.subject ||
+      data.recommendedSubjectCanonical ||
+      data.subjects.find(s => s.displayLabel === data.recommendedSubject)?.canonicalName ||
+      data.subjects[3]?.canonicalName ||
+      'Chemistry';
 
-  const activeTopicTitle =
-    (hasLocalFailureFix ? data.recommendedTopic : undefined) ||
-    topFocusTopic?.topic ||
-    topDueReview?.topic ||
-    data.recommendedTopic;
-  const activeTopicEvidence = hasLocalFailureFix
+  const activeTopicTitle = isCoverageBalanceActive
+    ? data.recommendedTopic
+    : (hasLocalFailureFix ? data.recommendedTopic : undefined) ||
+      topFocusTopic?.topic ||
+      topDueReview?.topic ||
+      data.recommendedTopic;
+  const activeTopicEvidence = isCoverageBalanceActive
+    ? data.coverageGuardMessage || data.recommendedEvidence
+    : hasLocalFailureFix
     ? data.recommendedEvidence
     : topFocusTopic
     ? `${topFocusTopic.subject} · Topic mastery ${topFocusTopic.masteryScore}% (${topFocusTopic.attemptedCount} attempts)`
@@ -303,8 +313,8 @@ export function Screen5HomeWonderland() {
     ? `${topDueReview.subject} · ${topDueReview.reason}`
     : data.recommendedEvidence;
   const activeTargetTier =
-    (isFailureFixActive && topFocusTopic?.targetTier) ||
-    topDueReview?.targetTier ||
+    (!isCoverageBalanceActive && isFailureFixActive && topFocusTopic?.targetTier) ||
+    (!isCoverageBalanceActive && topDueReview?.targetTier) ||
     boost.subjectPostures[focusCanonical]?.targetTier ||
     resolveAdaptiveTargetTier({ subjectCanonical: focusCanonical }).targetTier;
   const activeTierLabel = TWIN_TIER_META[activeTargetTier].label;
@@ -515,12 +525,16 @@ export function Screen5HomeWonderland() {
                 <div className="flex items-center gap-1.5 text-[12px] font-extrabold min-w-0 truncate">
                   <span
                     className={
-                      isFailureFixActive || isDueReviewActive
+                      isCoverageBalanceActive
+                        ? 'text-[#6D28D9]'
+                        : isFailureFixActive || isDueReviewActive
                         ? 'text-[#C2410C]'
                         : 'text-[#6C19E5]'
                     }
                   >
-                    {isFailureFixActive
+                    {isCoverageBalanceActive
+                      ? `Day ${data.activePracticeDays}/${data.requiredPracticeDays} Balance Check`
+                      : isFailureFixActive
                       ? 'Daily Drill · Failure Fix'
                       : isDueReviewActive
                       ? `Spaced Review (${Math.max(1, boost.dueReviewCount)})`
@@ -571,7 +585,7 @@ export function Screen5HomeWonderland() {
                     boxShadow: '0 4px 0 #46099E',
                   }}
                 >
-                  START
+                  <span>{isCoverageBalanceActive ? 'UNLOCK' : 'START'}</span>
                 </button>
               </div>
             </section>

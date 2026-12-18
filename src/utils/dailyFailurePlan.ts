@@ -82,6 +82,7 @@ export interface PostLoginAdaptiveQueueResult {
   totalSyllabusCount: number;
   activeMistakesCount: number;
   coverageGuard: SubjectCoverageGuardStatus;
+  priorityStage: AdaptiveQueueStage | 'coverage_balance';
 }
 
 export interface DiagnosticBaselineResult {
@@ -211,13 +212,30 @@ export function evaluateSubjectCoverageBalance(
     .filter((s) => s.attempts >= SUBJECT_COVERAGE_MIN_CRAM_ATTEMPTS)
     .map((s) => s.subjectCanonical);
 
+  const { subjectConfidence, prioritySubjects } = readOnboardingPreferencesLite();
+
   const unassessedSubjects = subjectStats
     .filter(
       (s) =>
         s.attempts < SUBJECT_COVERAGE_MIN_UNLOCK_ATTEMPTS ||
         s.activeDays < SUBJECT_COVERAGE_MIN_UNLOCK_DAYS
     )
-    .sort((a, b) => a.attempts - b.attempts || a.activeDays - b.activeDays);
+    .sort((a, b) => {
+      if (a.attempts !== b.attempts) return a.attempts - b.attempts;
+      if (a.activeDays !== b.activeDays) return a.activeDays - b.activeDays;
+      const aConf =
+        typeof subjectConfidence[a.subjectCanonical] === 'number'
+          ? subjectConfidence[a.subjectCanonical]
+          : 3;
+      const bConf =
+        typeof subjectConfidence[b.subjectCanonical] === 'number'
+          ? subjectConfidence[b.subjectCanonical]
+          : 3;
+      if (aConf !== bConf) return aConf - bConf;
+      const aPri = prioritySubjects.has(a.subjectCanonical.toLowerCase()) ? 0 : 1;
+      const bPri = prioritySubjects.has(b.subjectCanonical.toLowerCase()) ? 0 : 1;
+      return aPri - bPri;
+    });
 
   const active =
     isEvidenceGateWindow && crammedSubjects.length >= 1 && unassessedSubjects.length >= 1;
@@ -623,15 +641,26 @@ export function buildPostLoginAdaptiveQueue(
     });
   }
 
+  const orderedFailures = prioritizeNonCooled(failureTopics);
+  const orderedDueReviews = prioritizeNonCooled(dueGraduatedReviews);
+  const priorityStage: AdaptiveQueueStage | 'coverage_balance' = coverageGuard.active
+    ? 'coverage_balance'
+    : orderedFailures.length > 0
+    ? 'failure_recovery'
+    : orderedDueReviews.length > 0
+    ? 'spaced_review'
+    : 'syllabus_advance';
+
   return {
-    failureTopics: prioritizeNonCooled(failureTopics),
-    dueGraduatedReviews: prioritizeNonCooled(dueGraduatedReviews),
+    failureTopics: orderedFailures,
+    dueGraduatedReviews: orderedDueReviews,
     syllabusQueue: prioritizedSyllabusQueue,
     graduatedTopics,
     graduatedCount,
     totalSyllabusCount,
     activeMistakesCount: relevantMistakes.length,
     coverageGuard,
+    priorityStage,
   };
 }
 

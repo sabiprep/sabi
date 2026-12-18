@@ -13,7 +13,11 @@ import {
 import { useNavigate } from 'react-router-dom';
 import { SabiAppChrome } from '../components/common/SabiAppChrome';
 import { getWonderlandDashboardState } from '../utils/wonderlandStudentState';
-import { buildPostLoginAdaptiveQueue } from '../utils/dailyFailurePlan';
+import {
+  SUBJECT_COVERAGE_MIN_UNLOCK_ATTEMPTS,
+  SUBJECT_COVERAGE_MIN_UNLOCK_DAYS,
+  buildPostLoginAdaptiveQueue,
+} from '../utils/dailyFailurePlan';
 import { loadMistakesVault } from '../utils/cbtAndCustomEngine';
 import {
   getCachedLearningBoostSnapshot,
@@ -36,6 +40,7 @@ interface StudyQueueBlock {
   path: string;
   cta: string;
   isDueReview?: boolean;
+  isCoverageBalance?: boolean;
 }
 
 /**
@@ -116,13 +121,64 @@ export function Screen20RecommendationsWonderland() {
       .sort((a, b) => a.percent - b.percent);
   }, [boost.scorePrediction.activePracticeDays, boost.subjectPostures, data.activePracticeDays, data.subjects]);
 
+  const adaptiveQueue = useMemo(
+    () => buildPostLoginAdaptiveQueue(chosenSubjects),
+    [chosenSubjects, progressRev]
+  );
+
   const studyPlanBlocks = useMemo<StudyQueueBlock[]>(() => {
     const blocks: StudyQueueBlock[] = [];
     const usedTopics = new Set<string>();
-    const adaptiveQueue = buildPostLoginAdaptiveQueue(chosenSubjects);
+    const guard = adaptiveQueue.coverageGuard;
 
-    // 1. Failure-First: Active missed / weak topics (local failures + server focusTopics)
-    for (const failure of adaptiveQueue.failureTopics.slice(0, 2)) {
+    // 0. Day 1–5 Balanced Subject Coverage Guard: unlock under-assessed subjects FIRST
+    // before returning to failure drills in already-crammed subjects.
+    if (guard.active && guard.unassessedSubjects.length > 0) {
+      for (const unassessed of guard.unassessedSubjects) {
+        if (blocks.length >= 2) break;
+        const syllabusMatch = adaptiveQueue.syllabusQueue.find(
+          (entry) =>
+            entry.subjectCanonical.toLowerCase() === unassessed.subjectCanonical.toLowerCase()
+        );
+        const topicLabel = syllabusMatch?.topicLabel || 'Core Foundations';
+        const key = `${unassessed.subjectCanonical.toLowerCase()}::${topicLabel.toLowerCase()}`;
+        if (usedTopics.has(key)) continue;
+        usedTopics.add(key);
+
+        const subjObj = rankedSubjects.find(
+          (s) => s.canonicalName.toLowerCase() === unassessed.subjectCanonical.toLowerCase()
+        );
+        const targetTier = subjObj?.targetTier || 'twin2';
+        const tierLabel = subjObj?.tierLabel || TWIN_TIER_META.twin2.label;
+
+        blocks.push({
+          id: `balance-${blocks.length + 1}`,
+          tag: `DAY ${guard.activePracticeDays}/${guard.requiredPracticeDays} BALANCE CHECK`,
+          tierLabel,
+          title: `${unassessed.subjectLabel}: ${topicLabel}`,
+          evidence: `${unassessed.attempts}/${SUBJECT_COVERAGE_MIN_UNLOCK_ATTEMPTS} Qs · ${unassessed.activeDays}/${SUBJECT_COVERAGE_MIN_UNLOCK_DAYS}d — unlock before revisiting crammed-subject failures`,
+          minutes: 8,
+          path: `/practice/session?pace=smart&scope=single&focus=${encodeURIComponent(
+            unassessed.subjectCanonical
+          )}&topic=${encodeURIComponent(topicLabel)}&topicLock=1&count=15&tier=${targetTier}&fresh=1`,
+          cta: `Unlock ${unassessed.subjectLabel}`,
+          isCoverageBalance: true,
+        });
+      }
+    }
+
+    // 1. Failure-First: Active missed / weak topics (queued after balance during Days 1–5 guard)
+    const crammedSet = new Set(guard.crammedSubjects.map((s) => s.toLowerCase()));
+    const sortedFailures = guard.active
+      ? [...adaptiveQueue.failureTopics].sort((a, b) => {
+          const aCram = crammedSet.has(a.subjectCanonical.toLowerCase()) ? 1 : 0;
+          const bCram = crammedSet.has(b.subjectCanonical.toLowerCase()) ? 1 : 0;
+          return aCram - bCram;
+        })
+      : adaptiveQueue.failureTopics;
+
+    for (const failure of sortedFailures.slice(0, 2)) {
+      if (blocks.length >= 3) break;
       const key = `${failure.subjectCanonical.toLowerCase()}::${failure.topicLabel.toLowerCase()}`;
       if (usedTopics.has(key)) continue;
       usedTopics.add(key);
@@ -131,10 +187,14 @@ export function Screen20RecommendationsWonderland() {
         boost.subjectPostures[failure.subjectCanonical]?.targetTier ||
         resolveAdaptiveTargetTier({ subjectCanonical: failure.subjectCanonical }).targetTier;
       const tierLabel = TWIN_TIER_META[postureTier].label;
+      const deferredByBalance =
+        guard.active && crammedSet.has(failure.subjectCanonical.toLowerCase());
 
       blocks.push({
         id: `fail-${blocks.length + 1}`,
-        tag: `PRIORITY #${blocks.length + 1} · FAILURE FIX`,
+        tag: deferredByBalance
+          ? 'QUEUED AFTER BALANCE · SAVED FAILURE'
+          : `PRIORITY #${blocks.length + 1} · FAILURE FIX`,
         tierLabel,
         title: `${failure.subjectLabel}: ${failure.topicLabel}`,
         evidence: failure.evidence,
@@ -146,7 +206,15 @@ export function Screen20RecommendationsWonderland() {
       });
     }
 
-    for (const focus of boost.focusTopics) {
+    const sortedFocus = guard.active
+      ? [...boost.focusTopics].sort((a, b) => {
+          const aCram = crammedSet.has(a.subject.toLowerCase()) ? 1 : 0;
+          const bCram = crammedSet.has(b.subject.toLowerCase()) ? 1 : 0;
+          return aCram - bCram;
+        })
+      : boost.focusTopics;
+
+    for (const focus of sortedFocus) {
       if (blocks.length >= 3) break;
       const key = `${focus.subject.toLowerCase()}::${focus.topic.toLowerCase()}`;
       if (usedTopics.has(key)) continue;
@@ -155,10 +223,13 @@ export function Screen20RecommendationsWonderland() {
       const subjDisplay =
         data.subjects.find((s) => s.canonicalName.toLowerCase() === focus.subject.toLowerCase())
           ?.displayLabel || focus.subject;
+      const deferredByBalance = guard.active && crammedSet.has(focus.subject.toLowerCase());
 
       blocks.push({
         id: `focus-${blocks.length + 1}`,
-        tag: `PRIORITY #${blocks.length + 1} · WEAK TOPIC`,
+        tag: deferredByBalance
+          ? 'QUEUED AFTER BALANCE · WEAK TOPIC'
+          : `PRIORITY #${blocks.length + 1} · WEAK TOPIC`,
         tierLabel: focus.tierLabel,
         title: `${subjDisplay}: ${focus.topic}`,
         evidence: `Topic mastery ${focus.masteryScore}% across ${focus.attemptedCount} attempt${
@@ -229,7 +300,7 @@ export function Screen20RecommendationsWonderland() {
     }
 
     return blocks;
-  }, [boost.dueReviews, boost.focusTopics, boost.subjectPostures, chosenSubjects, data.subjects, rankedSubjects]);
+  }, [adaptiveQueue, boost.dueReviews, boost.focusTopics, boost.subjectPostures, data.subjects, rankedSubjects]);
 
   const totalMinutes = studyPlanBlocks.reduce((s, b) => s + b.minutes, 0);
 
@@ -307,11 +378,31 @@ export function Screen20RecommendationsWonderland() {
               </button>
             </section>
 
+            {adaptiveQueue.coverageGuard.active && adaptiveQueue.coverageGuard.message && (
+              <div
+                data-testid="recommendations-coverage-guard-banner"
+                className="rounded-[20px] bg-[#F5F3FF] border border-[#C4B5FD] px-4 py-3 text-[#2E1065]"
+              >
+                <div className="text-[11px] font-extrabold uppercase tracking-[0.06em] text-[#6D28D9]">
+                  Day {adaptiveQueue.coverageGuard.activePracticeDays}/
+                  {adaptiveQueue.coverageGuard.requiredPracticeDays} Balanced Subject Coverage
+                </div>
+                <p className="mt-1 text-[13px] font-bold leading-snug text-[#3B0764]">
+                  {adaptiveQueue.coverageGuard.message} Your missed questions remain safely saved
+                  and queued right after you unlock these subjects.
+                </p>
+              </div>
+            )}
+
             {studyPlanBlocks.map((block) => (
               <section
                 key={block.id}
                 className={`bg-white rounded-[22px] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
-                  block.isDueReview ? 'border-2 border-[#FF7A00]' : ''
+                  block.isCoverageBalance
+                    ? 'border-2 border-[#7C3AED]'
+                    : block.isDueReview
+                    ? 'border-2 border-[#FF7A00]'
+                    : ''
                 }`}
                 style={{ boxShadow: '0 4px 0 #E2C700' }}
               >
@@ -319,7 +410,9 @@ export function Screen20RecommendationsWonderland() {
                   <div className="flex flex-wrap items-center gap-2 mb-1">
                     <span
                       className={`px-2.5 py-0.5 rounded-full text-[10.5px] font-extrabold uppercase tracking-wider ${
-                        block.isDueReview
+                        block.isCoverageBalance
+                          ? 'bg-[#EDE9FE] text-[#6D28D9]'
+                          : block.isDueReview
                           ? 'bg-[#FFF0E0] text-[#C2410C]'
                           : 'bg-[#EFE6FF] text-[#6C19E5]'
                       }`}

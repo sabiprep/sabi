@@ -629,32 +629,48 @@ export function buildLearnerCoachTelemetry(nowDate?: Date): LearnerCoachTelemetr
     intervalDays: r.intervalDays ?? 1,
   }));
 
-  const prioritySubjectCanonical =
-    topFailureTopics[0]?.subjectCanonical ||
-    dueSpacedReviewTopics[0]?.subjectCanonical ||
-    dashboard.recommendedSubjectCanonical ||
-    chosenSubjects[0] ||
-    'Chemistry';
-  const prioritySubjectLabel = getShortSubjectLabel(prioritySubjectCanonical);
-  const priorityTopicLabel =
-    topFailureTopics[0]?.topicLabel ||
-    dueSpacedReviewTopics[0]?.topicLabel ||
-    dashboard.recommendedTopic ||
-    'Periodic table trends';
-  const priorityQueueStage =
-    topFailureTopics.length > 0
-      ? 'failure_recovery'
-      : dueSpacedReviewTopics.length > 0
-      ? 'spaced_review'
-      : 'syllabus_advance';
+  const isCoverageGuardActive = Boolean(
+    adaptiveQueue.coverageGuard.active && adaptiveQueue.coverageGuard.recommendedSubject
+  );
+  const topUnassessedSyllabusTopic = isCoverageGuardActive
+    ? adaptiveQueue.syllabusQueue.find(
+        (entry) =>
+          entry.subjectCanonical.toLowerCase() ===
+          adaptiveQueue.coverageGuard.recommendedSubject?.toLowerCase()
+      )?.topicLabel
+    : undefined;
 
-  const priorityReason =
-    topFailureTopics.length > 0
-      ? topFailureTopics[0].evidence
-      : dueSpacedReviewTopics.length > 0
-      ? `${prioritySubjectLabel} · Spaced review due (${dueSpacedReviewTopics[0].intervalDays}d retention check)`
-      : dashboard.recommendedEvidence ||
-        `${prioritySubjectLabel} · Next high-yield JAMB syllabus topic`;
+  const prioritySubjectCanonical = isCoverageGuardActive
+    ? (adaptiveQueue.coverageGuard.recommendedSubject as string)
+    : topFailureTopics[0]?.subjectCanonical ||
+      dueSpacedReviewTopics[0]?.subjectCanonical ||
+      dashboard.recommendedSubjectCanonical ||
+      chosenSubjects[0] ||
+      'Chemistry';
+  const prioritySubjectLabel = getShortSubjectLabel(prioritySubjectCanonical);
+  const priorityTopicLabel = isCoverageGuardActive
+    ? topUnassessedSyllabusTopic || dashboard.recommendedTopic || 'Core Foundations'
+    : topFailureTopics[0]?.topicLabel ||
+      dueSpacedReviewTopics[0]?.topicLabel ||
+      dashboard.recommendedTopic ||
+      'Periodic table trends';
+  const priorityQueueStage = isCoverageGuardActive
+    ? 'syllabus_advance'
+    : topFailureTopics.length > 0
+    ? 'failure_recovery'
+    : dueSpacedReviewTopics.length > 0
+    ? 'spaced_review'
+    : 'syllabus_advance';
+
+  const priorityReason = isCoverageGuardActive
+    ? adaptiveQueue.coverageGuard.message ||
+      `${prioritySubjectLabel} · Unlock balanced 5-day coverage before revisiting past failures`
+    : topFailureTopics.length > 0
+    ? topFailureTopics[0].evidence
+    : dueSpacedReviewTopics.length > 0
+    ? `${prioritySubjectLabel} · Spaced review due (${dueSpacedReviewTopics[0].intervalDays}d retention check)`
+    : dashboard.recommendedEvidence ||
+      `${prioritySubjectLabel} · Next high-yield JAMB syllabus topic`;
 
   return {
     firstName: dashboard.firstName,
